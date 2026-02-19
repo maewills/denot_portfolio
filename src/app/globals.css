@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+
+@theme {
+  /* Color palette: Zen Occult */
+  --color-paper: #f0ead8;
+  --color-paper-dark: #e6decb;
+  --color-ink: #1a1714;
+  --color-charcoal: #3d3832;
+  --color-ash: #6b6560;
+  --color-mist: #c4bca8;
+  --color-rule: #d4ccba;
+  --color-seal: #6e1515;
+  --color-seal-light: #f5eded;
+
+  /* Typography */
+  --font-display: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* Spacing refinements */
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+  --spacing-26: 6.5rem;
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── Base Reset ─────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Body + Grain Texture ───────────────────────────────────────────────── */
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Paper grain overlay — extremely subtle */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+
+::selection {
+  background-color: rgba(110, 21, 21, 0.12);
+  color: var(--color-ink);
+}
+
+/* ─── Focus Styles ───────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--color-seal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-mist);
+  border-radius: 2px;
+}
+
+/* ─── Typography Utilities ───────────────────────────────────────────────── */
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .text-ink {
+    color: var(--color-ink);
+  }
+  .text-charcoal {
+    color: var(--color-charcoal);
+  }
+  .text-ash {
+    color: var(--color-ash);
+  }
+  .text-mist {
+    color: var(--color-mist);
+  }
+  .text-seal {
+    color: var(--color-seal);
+  }
+
+  .bg-paper {
+    background-color: var(--color-paper);
+  }
+  .bg-paper-dark {
+    background-color: var(--color-paper-dark);
+  }
+  .bg-seal {
+    background-color: var(--color-seal);
+  }
+  .bg-seal-light {
+    background-color: var(--color-seal-light);
+  }
+
+  .border-rule {
+    border-color: var(--color-rule);
+  }
+
+  .tracking-wide-display {
+    letter-spacing: 0.04em;
+  }
+
+  /* Tarot-style horizontal rule */
+  .divider-tarot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-mist);
+  }
+  .divider-tarot::before,
+  .divider-tarot::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+  }
+
+  /* Ink bleed on hover underline */
+  .hover-underline {
+    position: relative;
+  }
+  .hover-underline::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--color-ink);
+    transition: width 0.3s var(--ease-out-expo);
+  }
+  .hover-underline:hover::after {
+    width: 100%;
+  }
+
+  /* Wax seal dot */
+  .seal-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-seal);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+}
+
+/* ─── Animation Keyframes ────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ─── Illustration Float ─────────────────────────────────────────────────── */
+
+.illus-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illus-float {
+    animation: none;
+  }
+}
+
+/* ─── Modal ──────────────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
