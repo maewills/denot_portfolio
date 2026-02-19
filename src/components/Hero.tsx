@@ -12,85 +12,127 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center pt-16 overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-center pt-20 pb-24 overflow-hidden"
     >
-      {/* Background moon — top right */}
+      {/* ── Large ghost — bleeds off right edge ───────────────────────── */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.08 }}
-        transition={{ duration: 1.5, delay: 0.8 }}
-        className="absolute top-20 right-6 lg:right-20 pointer-events-none illus-float"
+        animate={{ opacity: 0.22 }}
+        transition={{ duration: 1.6, delay: 0.7 }}
+        className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none illus-float hidden lg:block"
         aria-hidden="true"
+        style={{ transform: "translateY(-52%) translateX(8%)" }}
       >
-        <Moon
-          className="w-28 h-28 lg:w-44 lg:h-44"
+        <Ghost
+          className="w-[420px] h-[520px]"
           style={{ color: "var(--color-charcoal)" }}
         />
       </motion.div>
 
-      {/* Subtle vertical rule — far left */}
+      {/* ── Moon — upper right ────────────────────────────────────────── */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.18 }}
+        transition={{ duration: 1.8, delay: 1.0 }}
+        className="absolute top-24 right-8 lg:right-64 pointer-events-none illus-float hidden md:block"
+        aria-hidden="true"
+      >
+        <Moon
+          className="w-20 h-20 lg:w-28 lg:h-28"
+          style={{ color: "var(--color-charcoal)" }}
+        />
+      </motion.div>
+
+      {/* ── Ghost — mobile only (smaller, centered) ───────────────────── */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.12 }}
+        transition={{ duration: 1.4, delay: 0.6 }}
+        className="absolute right-4 top-28 pointer-events-none illus-float lg:hidden"
+        aria-hidden="true"
+      >
+        <Ghost
+          className="w-28 h-36"
+          style={{ color: "var(--color-charcoal)" }}
+        />
+      </motion.div>
+
+      {/* ── Thin left accent rule ─────────────────────────────────────── */}
       <div
-        className="absolute left-0 top-32 bottom-0 w-px hidden lg:block"
-        style={{ backgroundColor: "var(--color-rule)", opacity: 0.5 }}
+        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block"
+        style={{ backgroundColor: "var(--color-rule)" }}
       />
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-12 w-full py-24 lg:py-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Content column */}
-          <div className="lg:col-span-8 xl:col-span-7">
+      <div className="max-w-6xl mx-auto px-6 lg:px-16 w-full">
 
-            {/* Pre-heading */}
-            <motion.p
-              initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-              className="text-xs font-medium tracking-widest uppercase mb-10"
-              style={{ color: "var(--color-ash)", letterSpacing: "0.18em" }}
-            >
-              App Developer &amp; Product Designer
-            </motion.p>
+        {/* Pre-heading with flanking rules */}
+        <motion.div
+          initial={reducedMotion ? undefined : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+          className="flex items-center gap-5 mb-10"
+        >
+          <div className="w-10 h-px" style={{ backgroundColor: "var(--color-rule)" }} />
+          <p
+            className="text-xs font-medium tracking-widest uppercase whitespace-nowrap"
+            style={{ color: "var(--color-ash)", letterSpacing: "0.22em" }}
+          >
+            App Developer &amp; Product Designer
+          </p>
+          <div className="w-10 h-px" style={{ backgroundColor: "var(--color-rule)" }} />
+        </motion.div>
 
-            {/* H1 */}
-            <motion.h1
-              initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.22, ease: EASE }}
-              className="font-display text-ink leading-none mb-10"
+        {/* ── Headline ─────────────────────────────────────────────────── */}
+        <div className="lg:max-w-[72%]">
+          <motion.h1
+            initial={reducedMotion ? undefined : { opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.0, delay: 0.2, ease: EASE }}
+            className="font-display text-ink"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(4rem, 12vw, 11rem)",
+              letterSpacing: "-0.02em",
+              lineHeight: "0.92",
+              fontWeight: 400,
+            }}
+          >
+            I build calm
+            <br />
+            <span style={{ paddingLeft: "clamp(1.5rem, 4vw, 4.5rem)" }}>
+              apps with
+            </span>
+            <br />
+            <em
               style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(3.5rem, 9vw, 8rem)",
-                letterSpacing: "-0.01em",
-                lineHeight: "0.94",
+                fontStyle: "italic",
+                color: "var(--color-ink)",
               }}
             >
-              I build calm
-              <br />
-              apps with
-              <br />
-              <em style={{ fontStyle: "italic", color: "var(--color-ink)" }}>
-                teeth.
-              </em>
-            </motion.h1>
+              teeth.
+            </em>
+          </motion.h1>
+        </div>
 
-            {/* Tarot divider rule */}
-            <motion.div
-              initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.38, ease: EASE }}
-              className="mb-10"
-            >
-              <div
-                className="w-20 h-px"
-                style={{ backgroundColor: "var(--color-mist)" }}
-              />
-            </motion.div>
-
-            {/* Subheading */}
-            <motion.p
-              initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.44, ease: EASE }}
-              className="text-lg lg:text-xl leading-relaxed max-w-lg mb-14"
+        {/* ── Rule + body ──────────────────────────────────────────────── */}
+        <motion.div
+          initial={reducedMotion ? undefined : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
+          className="mt-12 flex items-start gap-10"
+        >
+          {/* Vertical accent */}
+          <div
+            className="hidden lg:block shrink-0 mt-1"
+            style={{
+              width: "1px",
+              height: "80px",
+              backgroundColor: "var(--color-seal)",
+            }}
+          />
+          <div>
+            <p
+              className="text-lg lg:text-xl max-w-lg"
               style={{
                 color: "var(--color-charcoal)",
                 lineHeight: "1.75",
@@ -100,18 +142,18 @@ export function Hero() {
               Product-minded developer building focused, considered tools at
               the intersection of clarity and craft — iOS, web, and wherever
               the work demands.
-            </motion.p>
+            </p>
 
             {/* CTAs */}
             <motion.div
-              initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
+              initial={reducedMotion ? undefined : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.54, ease: EASE }}
-              className="flex flex-wrap gap-4"
+              transition={{ duration: 0.8, delay: 0.68, ease: EASE }}
+              className="mt-10 flex flex-wrap gap-4"
             >
               <a
                 href="#work"
-                className="inline-flex items-center gap-3 px-8 py-3.5 text-sm font-medium transition-all duration-300"
+                className="inline-flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all duration-300"
                 style={{
                   backgroundColor: "var(--color-ink)",
                   color: "var(--color-paper)",
@@ -119,19 +161,19 @@ export function Hero() {
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.backgroundColor =
-                    "var(--color-charcoal)";
+                    "var(--color-seal)";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLElement).style.backgroundColor =
                     "var(--color-ink)";
                 }}
               >
-                <span className="seal-dot" />
+                <span className="seal-dot" style={{ backgroundColor: "rgba(240,234,216,0.5)" }} />
                 View Projects
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center px-8 py-3.5 text-sm font-medium border transition-all duration-300"
+                className="inline-flex items-center px-8 py-4 text-sm font-medium border transition-all duration-300"
                 style={{
                   borderColor: "var(--color-rule)",
                   color: "var(--color-charcoal)",
@@ -152,43 +194,24 @@ export function Hero() {
               </a>
             </motion.div>
           </div>
-
-          {/* Ghost illustration column */}
-          <div className="lg:col-span-4 xl:col-span-5 flex items-center justify-center lg:justify-end">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.15 }}
-              transition={{ duration: 1.4, delay: 0.9 }}
-              className="illus-float"
-              aria-hidden="true"
-            >
-              <Ghost
-                className="w-48 h-60 lg:w-64 lg:h-80"
-                style={{ color: "var(--color-charcoal)" }}
-              />
-            </motion.div>
-          </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Scroll indicator */}
+      {/* ── Scroll indicator ──────────────────────────────────────────── */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1.4 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         aria-hidden="true"
       >
         <p
           className="text-xs tracking-widest uppercase"
-          style={{ color: "var(--color-mist)", letterSpacing: "0.18em" }}
+          style={{ color: "var(--color-mist)", letterSpacing: "0.2em" }}
         >
           Scroll
         </p>
-        <div
-          className="w-px h-10"
-          style={{ backgroundColor: "var(--color-rule)" }}
-        />
+        <div className="w-px h-12" style={{ backgroundColor: "var(--color-rule)" }} />
       </motion.div>
     </section>
   );

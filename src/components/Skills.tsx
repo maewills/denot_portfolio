@@ -48,9 +48,9 @@ export function Skills() {
             className="font-display leading-none"
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: "clamp(2.4rem, 5vw, 3.8rem)",
+              fontSize: "clamp(2.8rem, 6vw, 4.5rem)",
               color: "var(--color-ink)",
-              letterSpacing: "-0.01em",
+              letterSpacing: "-0.02em",
             }}
           >
             The instruments.
@@ -71,7 +71,7 @@ export function Skills() {
                 delay: i * 0.06,
                 ease: "easeOut",
               }}
-              className="px-7 py-7 transition-colors duration-300 group"
+              className="px-8 py-8 transition-colors duration-300 group"
               style={{ backgroundColor: "var(--color-paper)" }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLElement).style.backgroundColor =
@@ -82,23 +82,17 @@ export function Skills() {
                   "var(--color-paper)";
               }}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-4">
                 <span
-                  className="mt-2 shrink-0"
-                  style={{
-                    width: "4px",
-                    height: "4px",
-                    borderRadius: "50%",
-                    backgroundColor: "var(--color-mist)",
-                    display: "inline-block",
-                  }}
+                  className="mt-1.5 shrink-0 seal-dot"
                 />
                 <div>
                   <p
-                    className="font-medium text-sm mb-1.5"
+                    className="font-medium mb-2"
                     style={{
                       color: "var(--color-ink)",
                       fontFamily: "var(--font-sans)",
+                      fontSize: "0.95rem",
                     }}
                   >
                     {skill.label}
@@ -108,6 +102,7 @@ export function Skills() {
                     style={{
                       color: "var(--color-ash)",
                       fontFamily: "var(--font-sans)",
+                      lineHeight: "1.7",
                     }}
                   >
                     {skill.description}

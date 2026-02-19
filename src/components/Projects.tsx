@@ -44,18 +44,12 @@ function ProjectCard({
       initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{
-        duration: 0.7,
-        delay: index * 0.1,
-        ease: "easeOut",
-      }}
-      className="relative flex flex-col border cursor-pointer group transition-all duration-400"
+      transition={{ duration: 0.7, delay: index * 0.1, ease: "easeOut" }}
+      className="relative flex flex-col border cursor-pointer transition-all duration-300"
       style={{
         borderColor: hovered ? "var(--color-charcoal)" : "var(--color-rule)",
-        backgroundColor: hovered
-          ? "var(--color-paper-dark)"
-          : "transparent",
-        padding: "2rem 2rem 2.5rem",
+        backgroundColor: hovered ? "var(--color-paper-dark)" : "transparent",
+        padding: "2.5rem 2.5rem 3rem",
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -70,35 +64,35 @@ function ProjectCard({
       role="button"
       aria-label={`View case study: ${project.name}`}
     >
-      {/* Seal dot + year */}
-      <div className="flex items-center justify-between mb-8">
+      {/* Seal dot + year + illustration */}
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <span className="seal-dot" />
           <span
             className="text-xs font-medium tracking-widest uppercase"
-            style={{ color: "var(--color-ash)", letterSpacing: "0.14em" }}
+            style={{ color: "var(--color-ash)", letterSpacing: "0.16em" }}
           >
-            {project.year}
+            {project.year} · {project.role}
           </span>
         </div>
-        {/* Illustration — appears on hover */}
+        {/* Illustration — faint always, crisp on hover */}
         <motion.div
-          animate={{ opacity: hovered ? 1 : 0 }}
-          transition={{ duration: reducedMotion ? 0.01 : 0.25 }}
+          animate={{ opacity: hovered ? 0.85 : 0.18 }}
+          transition={{ duration: reducedMotion ? 0.01 : 0.3 }}
           aria-hidden="true"
         >
           <CardIllustration type={project.illustration} />
         </motion.div>
       </div>
 
-      {/* Project name */}
+      {/* Project name — much bigger */}
       <h3
-        className="font-display mb-2 leading-tight"
+        className="font-display leading-none mb-4"
         style={{
           fontFamily: "var(--font-display)",
-          fontSize: "clamp(1.8rem, 4vw, 2.6rem)",
+          fontSize: "clamp(2.4rem, 5vw, 3.5rem)",
           color: "var(--color-ink)",
-          letterSpacing: "0.01em",
+          letterSpacing: "-0.01em",
         }}
       >
         {project.name}
@@ -106,66 +100,62 @@ function ProjectCard({
 
       {/* Tagline */}
       <p
-        className="text-sm leading-relaxed mb-8 flex-1"
+        className="text-sm leading-relaxed flex-1"
         style={{
           color: "var(--color-charcoal)",
           fontFamily: "var(--font-sans)",
-          lineHeight: "1.7",
+          lineHeight: "1.75",
         }}
       >
         {project.tagline}
       </p>
 
-      {/* Role */}
-      <p
-        className="text-xs font-medium mb-5"
-        style={{
-          color: "var(--color-ash)",
-          fontFamily: "var(--font-sans)",
-        }}
-      >
-        {project.role}
-      </p>
+      {/* Divider */}
+      <div
+        className="my-6"
+        style={{ height: "1px", backgroundColor: "var(--color-rule)" }}
+      />
 
-      {/* Stack tags */}
-      <div className="flex flex-wrap gap-2 mb-8">
-        {project.stack.slice(0, 3).map((tech) => (
-          <span
-            key={tech}
-            className="text-xs px-2.5 py-1 border"
-            style={{
-              borderColor: "var(--color-rule)",
-              color: "var(--color-ash)",
-              fontFamily: "var(--font-sans)",
-            }}
-          >
-            {tech}
-          </span>
-        ))}
-        {project.stack.length > 3 && (
-          <span
-            className="text-xs px-2.5 py-1"
-            style={{
-              color: "var(--color-mist)",
-              fontFamily: "var(--font-sans)",
-            }}
-          >
-            +{project.stack.length - 3}
-          </span>
-        )}
+      {/* Stack tags + CTA row */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {project.stack.slice(0, 3).map((tech) => (
+            <span
+              key={tech}
+              className="text-xs px-2.5 py-1 border"
+              style={{
+                borderColor: "var(--color-rule)",
+                color: "var(--color-ash)",
+                fontFamily: "var(--font-sans)",
+              }}
+            >
+              {tech}
+            </span>
+          ))}
+          {project.stack.length > 3 && (
+            <span
+              className="text-xs px-2.5 py-1"
+              style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
+            >
+              +{project.stack.length - 3}
+            </span>
+          )}
+        </div>
+
+        {/* CTA arrow — always visible, animates on hover */}
+        <motion.span
+          animate={{
+            x: hovered ? 4 : 0,
+            color: hovered ? "var(--color-ink)" : "var(--color-mist)",
+          }}
+          transition={{ duration: reducedMotion ? 0.01 : 0.2 }}
+          className="text-lg shrink-0"
+          style={{ fontFamily: "var(--font-sans)" }}
+          aria-hidden="true"
+        >
+          →
+        </motion.span>
       </div>
-
-      {/* CTA — appears on hover */}
-      <motion.div
-        animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 4 }}
-        transition={{ duration: reducedMotion ? 0.01 : 0.25 }}
-        className="flex items-center gap-2 text-sm font-medium"
-        style={{ color: "var(--color-ink)", fontFamily: "var(--font-sans)" }}
-        aria-hidden="true"
-      >
-        <span>View Case Study</span>
-        <span>→</span>
-      </motion.div>
     </motion.article>
   );
 }
@@ -204,9 +194,9 @@ export function Projects() {
             className="font-display leading-none"
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: "clamp(2.4rem, 5vw, 3.8rem)",
+              fontSize: "clamp(2.8rem, 6vw, 4.5rem)",
               color: "var(--color-ink)",
-              letterSpacing: "-0.01em",
+              letterSpacing: "-0.02em",
             }}
           >
             Four quiet labors.

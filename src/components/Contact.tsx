@@ -40,9 +40,9 @@ export function Contact() {
                 className="font-display leading-none mb-6"
                 style={{
                   fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.4rem, 5vw, 3.8rem)",
+                  fontSize: "clamp(2.8rem, 6vw, 4.5rem)",
                   color: "var(--color-ink)",
-                  letterSpacing: "-0.01em",
+                  letterSpacing: "-0.02em",
                 }}
               >
                 Let&apos;s make
@@ -173,8 +173,8 @@ export function Contact() {
             aria-hidden="true"
           >
             <Pumpkin
-              className="w-40 h-44 lg:w-56 lg:h-60 illus-float"
-              style={{ color: "var(--color-charcoal)", opacity: 0.12 } as React.CSSProperties}
+              className="w-44 h-48 lg:w-64 lg:h-72 illus-float"
+              style={{ color: "var(--color-charcoal)", opacity: 0.20 } as React.CSSProperties}
             />
           </motion.div>
         </div>
