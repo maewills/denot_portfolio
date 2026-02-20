@@ -5,90 +5,130 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
+/* Vintage Halloween black cat — arched back, glowing eyes, curled tail */
 export function Cat({ className = "", style }: IllustrationProps) {
   return (
     <svg
-      viewBox="0 0 80 90"
+      viewBox="0 0 120 130"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       style={style}
       aria-hidden="true"
     >
-      {/* Body */}
+      {/* Arched back body */}
       <ellipse
-        cx="40"
-        cy="66"
-        rx="22"
-        ry="18"
+        cx="56"
+        cy="90"
+        rx="30"
+        ry="22"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
+        fill="currentColor"
+        fillOpacity="0.07"
+      />
+      {/* Raised rump hump (arched) */}
+      <path
+        d="M26 88 C24 70 30 55 46 50 C50 48 52 45 56 42"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
       />
       {/* Head */}
       <ellipse
-        cx="40"
-        cy="36"
-        rx="16"
-        ry="14"
+        cx="58"
+        cy="42"
+        rx="20"
+        ry="18"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
+        fill="currentColor"
+        fillOpacity="0.07"
       />
-      {/* Left ear */}
+      {/* Left ear — tall triangle */}
       <path
-        d="M26 27 L20 14 L32 24"
+        d="M40 32 L34 12 L50 28"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
         strokeLinejoin="round"
         strokeLinecap="round"
+      />
+      {/* Left ear inner */}
+      <path
+        d="M40 30 L36 17 L48 28"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeOpacity="0.3"
+        strokeLinejoin="round"
+        fill="none"
       />
       {/* Right ear */}
       <path
-        d="M54 27 L60 14 L48 24"
+        d="M76 32 L83 12 L66 28"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      {/* Eyes */}
-      <ellipse cx="33" cy="35" rx="3" ry="3.5" fill="currentColor" />
-      <ellipse cx="47" cy="35" rx="3" ry="3.5" fill="currentColor" />
-      {/* Nose */}
+      {/* Right ear inner */}
       <path
-        d="M39 41 L41 41"
+        d="M75 30 L80 17 L68 28"
         stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
+        strokeWidth="1"
+        strokeOpacity="0.3"
+        strokeLinejoin="round"
+        fill="none"
       />
+      {/* Eyes — large, glowing ovals */}
+      <ellipse cx="47" cy="40" rx="5.5" ry="6" fill="currentColor" fillOpacity="0.9" />
+      <ellipse cx="44.5" cy="38" rx="1.5" ry="1.8" fill="currentColor" fillOpacity="0.15" />
+      <ellipse cx="69" cy="40" rx="5.5" ry="6" fill="currentColor" fillOpacity="0.9" />
+      <ellipse cx="66.5" cy="38" rx="1.5" ry="1.8" fill="currentColor" fillOpacity="0.15" />
+      {/* Slit pupils */}
+      <ellipse cx="47" cy="40" rx="1.8" ry="5.5" fill="currentColor" fillOpacity="0.6" />
+      <ellipse cx="69" cy="40" rx="1.8" ry="5.5" fill="currentColor" fillOpacity="0.6" />
+      {/* Nose — small triangle */}
+      <path d="M57 49 L59 46 L61 49 Z" fill="currentColor" fillOpacity="0.8" />
+      {/* Mouth */}
       <path
-        d="M40 41 L38 44 M40 41 L42 44"
+        d="M59 49 L57 52 M59 49 L61 52"
         stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
       {/* Whiskers left */}
       <path
-        d="M24 38 L34 40 M24 42 L34 41"
+        d="M20 43 L42 46 M22 49 L42 48"
         stroke="currentColor"
-        strokeWidth="0.8"
+        strokeWidth="0.9"
         strokeLinecap="round"
-        opacity="0.6"
+        strokeOpacity="0.55"
       />
       {/* Whiskers right */}
       <path
-        d="M56 38 L46 40 M56 42 L46 41"
+        d="M96 43 L74 46 M94 49 L74 48"
         stroke="currentColor"
-        strokeWidth="0.8"
+        strokeWidth="0.9"
         strokeLinecap="round"
-        opacity="0.6"
+        strokeOpacity="0.55"
       />
-      {/* Tail */}
+      {/* Curled tail — signature Halloween cat */}
       <path
-        d="M62 74 C72 66 76 56 68 48 C64 44 58 48 62 54"
+        d="M86 98 C100 88 108 72 98 60 C90 50 78 54 80 64 C82 72 90 70 88 62"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
         strokeLinecap="round"
         fill="none"
       />
+      {/* Front paws */}
+      <ellipse cx="40" cy="112" rx="8" ry="4" stroke="currentColor" strokeWidth="1.8" fill="currentColor" fillOpacity="0.05" />
+      <ellipse cx="62" cy="112" rx="8" ry="4" stroke="currentColor" strokeWidth="1.8" fill="currentColor" fillOpacity="0.05" />
+      {/* Paw claw lines */}
+      <path d="M35 112 L35 116 M40 113 L40 117 M45 112 L45 116" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.5" />
+      <path d="M57 112 L57 116 M62 113 L62 117 M67 112 L67 116" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.5" />
+      {/* Fur texture marks */}
+      <path d="M45 90 L48 85 M52 88 L55 82 M60 90 L62 84" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeOpacity="0.2" />
     </svg>
   );
 }

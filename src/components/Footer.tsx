@@ -3,50 +3,69 @@ export function Footer() {
 
   return (
     <footer
-      className="py-10 px-6 lg:px-12"
-      style={{ borderTop: "1px solid var(--color-rule)" }}
+      className="py-12 px-6 lg:px-12"
+      style={{
+        borderTop: "1px solid var(--color-rule)",
+        background: "linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-dark) 100%)",
+      }}
     >
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p
-          className="text-xs"
-          style={{
-            color: "var(--color-mist)",
-            fontFamily: "var(--font-sans)",
-          }}
-        >
-          © {year} Elias Vann. Made with intention.
-        </p>
+      <div className="max-w-6xl mx-auto">
+        {/* Ornament rule */}
+        <div className="ornament-line mb-8" />
 
-        {/* Tarot-style tiny sigil */}
-        <div
-          className="flex items-center gap-3 text-xs"
-          style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
-        >
-          <div
-            className="w-10 h-px"
-            style={{ backgroundColor: "var(--color-rule)" }}
-          />
-          <span
-            className="font-display italic text-base"
-            style={{ fontFamily: "var(--font-display)", letterSpacing: "0.06em" }}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+          <p
+            className="text-xs"
+            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
           >
-            EV
-          </span>
+            © {year} Elias Vann. Made with intention.
+          </p>
+
+          {/* Sigil */}
           <div
-            className="w-10 h-px"
-            style={{ backgroundColor: "var(--color-rule)" }}
-          />
+            className="flex items-center gap-4"
+            style={{ color: "var(--color-mist)" }}
+          >
+            <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, transparent, var(--color-rule))" }} />
+            {/* Pumpkin dot */}
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.6 }}
+            />
+            <span
+              className="font-display italic text-base"
+              style={{
+                fontFamily: "var(--font-display)",
+                letterSpacing: "0.06em",
+                color: "var(--color-mist)",
+              }}
+            >
+              EV
+            </span>
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.6 }}
+            />
+            <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, var(--color-rule), transparent)" }} />
+          </div>
+
+          <p
+            className="text-xs"
+            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
+          >
+            Built with Next.js · Portland, OR
+          </p>
         </div>
 
-        <p
-          className="text-xs"
-          style={{
-            color: "var(--color-mist)",
-            fontFamily: "var(--font-sans)",
-          }}
-        >
-          Built with Next.js · Portland, OR
-        </p>
+        {/* Bottom GSAP credit */}
+        <div className="mt-6 flex justify-center">
+          <p
+            className="text-xs"
+            style={{ color: "var(--color-rule)", fontFamily: "var(--font-sans)", letterSpacing: "0.1em" }}
+          >
+            Animated with GSAP · Three.js · Lenis
+          </p>
+        </div>
       </div>
     </footer>
   );

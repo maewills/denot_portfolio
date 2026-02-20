@@ -1,100 +1,252 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { SplitText } from "gsap/SplitText";
 import { Ghost } from "./illustrations/Ghost";
 import { Moon } from "./illustrations/Moon";
+import { Bat } from "./illustrations/Bat";
+import { HauntedScene } from "./HauntedScene";
 
-const EASE = "easeOut" as const;
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  Hero — Vintage Halloween storybook entrance                               */
+/*  GSAP SplitText timeline · Three.js atmospheric canvas · ink typography   */
+/* ─────────────────────────────────────────────────────────────────────────── */
 
 export function Hero() {
-  const reducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const preheadRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLParagraphElement>(null);
+  const ctasRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const moonRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const batsRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const ctx = gsap.context(() => {
+      if (prefersReduced) {
+        // Skip to final state instantly
+        gsap.set(
+          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, moonRef.current, ghostRef.current, batsRef.current],
+          { opacity: 1, y: 0, x: 0, scale: 1 }
+        );
+        return;
+      }
+
+      // ── Initial hidden states ────────────────────────────────────────────
+      gsap.set(overlayRef.current, { opacity: 1 });
+      gsap.set(moonRef.current, { opacity: 0, scale: 0.7, rotate: -15, y: -30 });
+      gsap.set(ghostRef.current, { opacity: 0, x: 60, scale: 0.9 });
+      gsap.set(batsRef.current, { opacity: 0 });
+      gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
+      gsap.set(bodyRef.current, { opacity: 0, y: 28 });
+      gsap.set(ctasRef.current, { opacity: 0, y: 24 });
+      gsap.set(scrollRef.current, { opacity: 0 });
+
+      // ── SplitText headline ───────────────────────────────────────────────
+      const split = new SplitText(headlineRef.current, {
+        type: "chars,lines",
+        charsClass: "split-char",
+        linesClass: "overflow-hidden",
+      });
+
+      gsap.set(split.chars, { opacity: 0, y: "120%", rotateX: -80 });
+
+      // ── Master timeline ──────────────────────────────────────────────────
+      const tl = gsap.timeline({
+        defaults: { ease: "power4.out" },
+      });
+
+      // Atmospheric overlay fades
+      tl.to(overlayRef.current, { opacity: 0, duration: 1.8, ease: "power2.inOut" }, 0);
+
+      // Moon drifts in from upper right
+      tl.to(
+        moonRef.current,
+        { opacity: 0.28, scale: 1, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
+        0.3
+      );
+
+      // Ghost materialises from right
+      tl.to(
+        ghostRef.current,
+        { opacity: 0.18, x: 0, scale: 1, duration: 2.2, ease: "power3.out" },
+        0.5
+      );
+
+      // Bats flit in
+      tl.to(batsRef.current, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, 0.8);
+
+      // Pre-heading wipes left-to-right
+      tl.to(
+        preheadRef.current,
+        { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "power3.out" },
+        0.6
+      );
+
+      // Headline chars cascade up from below
+      tl.to(
+        split.chars,
+        {
+          opacity: 1,
+          y: "0%",
+          rotateX: 0,
+          duration: 1.0,
+          stagger: {
+            amount: 0.7,
+            ease: "power2.out",
+          },
+          ease: "power3.out",
+        },
+        0.85
+      );
+
+      // Body paragraph rises
+      tl.to(bodyRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.5);
+
+      // CTAs
+      tl.to(ctasRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
+
+      // Scroll indicator
+      tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
+
+      // Cleanup
+      return () => {
+        split.revert();
+      };
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-20 pb-24 overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(ellipse at 70% 50%, rgba(61,29,92,0.06) 0%, transparent 65%), var(--color-paper)",
+      }}
     >
-      {/* ── Large ghost — bleeds off right edge ───────────────────────── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.22 }}
-        transition={{ duration: 1.6, delay: 0.7 }}
-        className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none illus-float hidden lg:block"
-        aria-hidden="true"
-        style={{ transform: "translateY(-52%) translateX(8%)" }}
-      >
-        <Ghost
-          className="w-[420px] h-[520px]"
-          style={{ color: "var(--color-charcoal)" }}
-        />
-      </motion.div>
+      {/* ── Three.js WebGL atmospheric background ─────────────────────── */}
+      <HauntedScene />
 
-      {/* ── Moon — upper right ────────────────────────────────────────── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.18 }}
-        transition={{ duration: 1.8, delay: 1.0 }}
-        className="absolute top-24 right-8 lg:right-64 pointer-events-none illus-float hidden md:block"
+      {/* ── Dark cinematic overlay (fades out on load) ─────────────────── */}
+      <div
+        ref={overlayRef}
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
+        }}
+        aria-hidden="true"
+      />
+
+      {/* ── Moon — glowing, upper right ────────────────────────────────── */}
+      <div
+        ref={moonRef}
+        className="absolute top-16 right-6 lg:right-24 pointer-events-none z-20 illus-float-slow illus-moon-glow"
         aria-hidden="true"
       >
         <Moon
-          className="w-20 h-20 lg:w-28 lg:h-28"
-          style={{ color: "var(--color-charcoal)" }}
+          className="w-24 h-24 lg:w-40 lg:h-40"
+          style={{ color: "var(--color-moon)" }}
         />
-      </motion.div>
+      </div>
 
-      {/* ── Ghost — mobile only (smaller, centered) ───────────────────── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.12 }}
-        transition={{ duration: 1.4, delay: 0.6 }}
-        className="absolute right-4 top-28 pointer-events-none illus-float lg:hidden"
+      {/* ── Ghost — right side, large ──────────────────────────────────── */}
+      <div
+        ref={ghostRef}
+        className="absolute right-0 top-1/2 -translate-y-[52%] translate-x-[12%] pointer-events-none z-20 illus-float hidden lg:block"
         aria-hidden="true"
       >
         <Ghost
-          className="w-28 h-36"
+          className="w-[380px] h-[480px]"
           style={{ color: "var(--color-charcoal)" }}
         />
-      </motion.div>
+      </div>
 
-      {/* ── Thin left accent rule ─────────────────────────────────────── */}
+      {/* ── Bats — scattered ───────────────────────────────────────────── */}
       <div
-        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block"
-        style={{ backgroundColor: "var(--color-rule)" }}
+        ref={batsRef}
+        className="absolute inset-0 pointer-events-none z-20"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute illus-bat"
+          style={{ top: "18%", left: "12%", animationDelay: "0s" }}
+        >
+          <Bat className="w-12 h-7" style={{ color: "var(--color-charcoal)", opacity: 0.25 }} />
+        </div>
+        <div
+          className="absolute illus-bat hidden md:block"
+          style={{ top: "28%", left: "32%", animationDelay: "1.4s", animationDuration: "6s" }}
+        >
+          <Bat className="w-8 h-5" style={{ color: "var(--color-charcoal)", opacity: 0.18 }} />
+        </div>
+        <div
+          className="absolute illus-bat hidden lg:block"
+          style={{ top: "12%", right: "28%", animationDelay: "0.7s", animationDuration: "7s" }}
+        >
+          <Bat className="w-10 h-6" style={{ color: "var(--color-charcoal)", opacity: 0.2 }} />
+        </div>
+      </div>
+
+      {/* ── Left accent rule ───────────────────────────────────────────── */}
+      <div
+        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block z-20"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, var(--color-rule) 30%, var(--color-rule) 70%, transparent)",
+        }}
       />
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-16 w-full">
+      {/* ── Content ────────────────────────────────────────────────────── */}
+      <div className="relative z-30 max-w-6xl mx-auto px-6 lg:px-16 w-full">
 
-        {/* Pre-heading with flanking rules */}
-        <motion.div
-          initial={reducedMotion ? undefined : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+        {/* Pre-heading — clipped wipe reveal */}
+        <div
+          ref={preheadRef}
           className="flex items-center gap-5 mb-10"
+          style={{ clipPath: "inset(0 100% 0 0)" }}
         >
-          <div className="w-10 h-px" style={{ backgroundColor: "var(--color-rule)" }} />
+          <div
+            className="w-10 h-px"
+            style={{ backgroundColor: "var(--color-rule)" }}
+          />
           <p
             className="text-xs font-medium tracking-widest uppercase whitespace-nowrap"
-            style={{ color: "var(--color-ash)", letterSpacing: "0.22em" }}
+            style={{ color: "var(--color-ash)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
           >
             App Developer &amp; Product Designer
           </p>
-          <div className="w-10 h-px" style={{ backgroundColor: "var(--color-rule)" }} />
-        </motion.div>
+          {/* Tiny pumpkin orange dot */}
+          <span
+            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+            style={{ backgroundColor: "var(--color-pumpkin)" }}
+          />
+        </div>
 
-        {/* ── Headline ─────────────────────────────────────────────────── */}
-        <div className="lg:max-w-[72%]">
-          <motion.h1
-            initial={reducedMotion ? undefined : { opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.0, delay: 0.2, ease: EASE }}
-            className="font-display text-ink"
+        {/* ── Headline — SplitText target ──────────────────────────────── */}
+        <div className="lg:max-w-[70%]" style={{ perspective: "600px" }}>
+          <h1
+            ref={headlineRef}
+            className="font-display"
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: "clamp(4rem, 12vw, 11rem)",
-              letterSpacing: "-0.02em",
-              lineHeight: "0.92",
+              fontSize: "clamp(4rem, 11.5vw, 10.5rem)",
+              letterSpacing: "-0.03em",
+              lineHeight: "0.9",
               fontWeight: 400,
+              color: "var(--color-ink)",
             }}
           >
             I build calm
@@ -106,32 +258,30 @@ export function Hero() {
             <em
               style={{
                 fontStyle: "italic",
-                color: "var(--color-ink)",
+                fontWeight: 300,
+                color: "var(--color-pumpkin)",
               }}
             >
               teeth.
             </em>
-          </motion.h1>
+          </h1>
         </div>
 
         {/* ── Rule + body ──────────────────────────────────────────────── */}
-        <motion.div
-          initial={reducedMotion ? undefined : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          className="mt-12 flex items-start gap-10"
-        >
-          {/* Vertical accent */}
+        <div className="mt-14 flex items-start gap-10">
+          {/* Vertical pumpkin accent */}
           <div
             className="hidden lg:block shrink-0 mt-1"
             style={{
-              width: "1px",
-              height: "80px",
-              backgroundColor: "var(--color-seal)",
+              width: "2px",
+              height: "88px",
+              background: "linear-gradient(180deg, var(--color-pumpkin) 0%, transparent 100%)",
             }}
           />
+
           <div>
             <p
+              ref={bodyRef}
               className="text-lg lg:text-xl max-w-lg"
               style={{
                 color: "var(--color-charcoal)",
@@ -145,44 +295,46 @@ export function Hero() {
             </p>
 
             {/* CTAs */}
-            <motion.div
-              initial={reducedMotion ? undefined : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.68, ease: EASE }}
-              className="mt-10 flex flex-wrap gap-4"
-            >
+            <div ref={ctasRef} className="mt-10 flex flex-wrap gap-4">
               <a
                 href="#work"
-                className="inline-flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all duration-300"
+                className="group inline-flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all duration-400"
                 style={{
                   backgroundColor: "var(--color-ink)",
                   color: "var(--color-paper)",
                   fontFamily: "var(--font-sans)",
+                  border: "2px solid var(--color-ink)",
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor =
-                    "var(--color-seal)";
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.backgroundColor = "var(--color-pumpkin)";
+                  el.style.borderColor = "var(--color-pumpkin)";
                 }}
                 onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor =
-                    "var(--color-ink)";
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.backgroundColor = "var(--color-ink)";
+                  el.style.borderColor = "var(--color-ink)";
                 }}
               >
-                <span className="seal-dot" style={{ backgroundColor: "rgba(240,234,216,0.5)" }} />
+                <span
+                  className="w-2 h-2 rounded-full flex-shrink-0 transition-colors duration-300"
+                  style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
+                />
                 View Projects
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center px-8 py-4 text-sm font-medium border transition-all duration-300"
+                className="inline-flex items-center px-8 py-4 text-sm font-medium border-2 transition-all duration-300"
                 style={{
                   borderColor: "var(--color-rule)",
                   color: "var(--color-charcoal)",
                   fontFamily: "var(--font-sans)",
+                  backgroundColor: "transparent",
                 }}
                 onMouseEnter={(e) => {
                   const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = "var(--color-charcoal)";
-                  el.style.color = "var(--color-ink)";
+                  el.style.borderColor = "var(--color-pumpkin)";
+                  el.style.color = "var(--color-pumpkin)";
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget as HTMLElement;
@@ -192,27 +344,42 @@ export function Hero() {
               >
                 Contact ↗
               </a>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* ── Scroll indicator ──────────────────────────────────────────── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.4 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+      {/* ── Scroll indicator ───────────────────────────────────────────── */}
+      <div
+        ref={scrollRef}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-30"
         aria-hidden="true"
       >
         <p
           className="text-xs tracking-widest uppercase"
-          style={{ color: "var(--color-mist)", letterSpacing: "0.2em" }}
+          style={{ color: "var(--color-mist)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
         >
           Scroll
         </p>
-        <div className="w-px h-12" style={{ backgroundColor: "var(--color-rule)" }} />
-      </motion.div>
+        <div
+          className="w-px"
+          style={{
+            height: "52px",
+            background: "linear-gradient(180deg, var(--color-rule) 0%, transparent 100%)",
+          }}
+        />
+        {/* Animated pumpkin dot */}
+        <div
+          className="w-2 h-2 rounded-full illus-float"
+          style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.7, animationDuration: "2.5s" }}
+        />
+      </div>
+
+      {/* ── Bottom ornament line ───────────────────────────────────────── */}
+      <div
+        className="absolute bottom-0 left-0 right-0 ornament-line z-30"
+        aria-hidden="true"
+      />
     </section>
   );
 }
