@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { SplitText } from "gsap/SplitText";
+import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { Ghost } from "./illustrations/Ghost";
 import { Moon } from "./illustrations/Moon";
 import { Bat } from "./illustrations/Bat";
@@ -15,6 +14,7 @@ import { HauntedScene } from "./HauntedScene";
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const bgImageRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const preheadRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
@@ -70,14 +70,14 @@ export function Hero() {
       // Moon drifts in from upper right
       tl.to(
         moonRef.current,
-        { opacity: 0.28, scale: 1, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
+        { opacity: 0.55, scale: 1, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
         0.3
       );
 
       // Ghost materialises from right
       tl.to(
         ghostRef.current,
-        { opacity: 0.18, x: 0, scale: 1, duration: 2.2, ease: "power3.out" },
+        { opacity: 0.32, x: 0, scale: 1, duration: 2.2, ease: "power3.out" },
         0.5
       );
 
@@ -117,9 +117,28 @@ export function Hero() {
       // Scroll indicator
       tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
 
+      // ── Parallax background image ────────────────────────────────────────
+      if (bgImageRef.current) {
+        gsap.fromTo(
+          bgImageRef.current,
+          { y: "0%" },
+          {
+            y: "22%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1.2,
+            },
+          }
+        );
+      }
+
       // Cleanup
       return () => {
         split.revert();
+        ScrollTrigger.getAll().forEach((st) => st.kill());
       };
     }, sectionRef);
 
@@ -131,11 +150,45 @@ export function Hero() {
       ref={sectionRef}
       id="hero"
       className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(ellipse at 70% 50%, rgba(61,29,92,0.06) 0%, transparent 65%), var(--color-paper)",
-      }}
+      style={{ backgroundColor: "var(--color-paper)" }}
     >
+      {/* ── Parallax background image ───────────────────────────────────── */}
+      <div
+        ref={bgImageRef}
+        className="absolute left-0 right-0 pointer-events-none"
+        style={{
+          top: "-18%",
+          bottom: "-18%",
+          backgroundImage: "url('/autumn-bg.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center 65%",
+          willChange: "transform",
+        }}
+        aria-hidden="true"
+      />
+
+      {/* ── Warm paper wash — blends photo into palette ─────────────────── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 100%)",
+          zIndex: 1,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* ── Vignette edge darkening ─────────────────────────────────────── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(26,15,2,0.22) 100%)",
+          zIndex: 2,
+        }}
+        aria-hidden="true"
+      />
+
       {/* ── Three.js WebGL atmospheric background ─────────────────────── */}
       <HauntedScene />
 

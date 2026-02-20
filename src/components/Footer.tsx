@@ -3,13 +3,13 @@ export function Footer() {
 
   return (
     <footer
-      className="py-12 px-6 lg:px-12"
+      className="py-12"
       style={{
         borderTop: "1px solid var(--color-rule)",
         background: "linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-dark) 100%)",
       }}
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto px-6 lg:px-16">
         {/* Ornament rule */}
         <div className="ornament-line mb-8" />
 

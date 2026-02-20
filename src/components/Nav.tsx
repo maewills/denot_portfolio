@@ -76,7 +76,7 @@ export function Nav() {
           borderBottom: scrolled ? "1px solid var(--color-rule)" : "1px solid transparent",
         }}
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-6 lg:px-16 h-16 flex items-center justify-between">
           {/* Logo */}
           <a
             ref={logoRef}

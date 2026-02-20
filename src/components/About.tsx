@@ -87,10 +87,10 @@ export function About() {
     <section
       ref={sectionRef}
       id="about"
-      className="py-24 lg:py-32"
+      className="py-28 lg:py-36"
       style={{ borderTop: "1px solid var(--color-rule)" }}
     >
-      <div className="max-w-6xl mx-auto px-6 lg:px-12">
+      <div className="max-w-6xl mx-auto px-6 lg:px-16">
         {/* Header */}
         <div ref={headerRef} className="mb-16 lg:mb-20">
           <div className="section-label mb-8">The Maker</div>
