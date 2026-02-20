@@ -1,30 +1,45 @@
 @import "tailwindcss";
 
-/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+/* ─── Design Tokens — Vintage Halloween 1920s–1950s ────────────────────── */
 
 @theme {
-  /* Color palette: Zen Occult */
-  --color-paper: #f0ead8;
-  --color-paper-dark: #e6decb;
-  --color-ink: #1a1714;
-  --color-charcoal: #3d3832;
-  --color-ash: #6b6560;
-  --color-mist: #c4bca8;
-  --color-rule: #d4ccba;
-  --color-seal: #6e1515;
+  /* Core palette */
+  --color-paper: #f2e4c4;
+  --color-paper-dark: #e8d4a0;
+  --color-paper-aged: #d4bc88;
+  --color-ink: #1a0f02;
+  --color-charcoal: #2c1d0a;
+  --color-ash: #7a5c38;
+  --color-mist: #a88c68;
+  --color-rule: #c8a868;
+
+  /* Halloween accent palette */
+  --color-pumpkin: #c4520a;
+  --color-pumpkin-glow: #f07820;
+  --color-moon: #d4b860;
+  --color-purple: #3d1d5c;
+  --color-purple-light: #7a4aaf;
+  --color-blood: #8b1515;
+  --color-olive: #4a5420;
+  --color-midnight: #150c2a;
+  --color-fog: rgba(200, 168, 104, 0.12);
+
+  /* Legacy aliases (used in older components) */
+  --color-seal: var(--color-blood);
   --color-seal-light: #f5eded;
 
   /* Typography */
   --font-display: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 
-  /* Spacing refinements */
+  /* Spacing */
   --spacing-18: 4.5rem;
   --spacing-22: 5.5rem;
   --spacing-26: 6.5rem;
 
   /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
 }
 
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
@@ -38,15 +53,12 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto; /* Lenis handles this */
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
@@ -56,7 +68,7 @@ html {
   }
 }
 
-/* ─── Body + Grain Texture ───────────────────────────────────────────────── */
+/* ─── Body ───────────────────────────────────────────────────────────────── */
 
 body {
   background-color: var(--color-paper);
@@ -70,29 +82,41 @@ body {
   overflow-x: hidden;
 }
 
-/* Paper grain overlay — extremely subtle */
+/* ─── Paper grain + print texture overlay ───────────────────────────────── */
+
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.45'/%3E%3C/svg%3E");
-  background-size: 300px 300px;
-  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 9999;
+}
+
+/* Vintage halftone dot overlay at section boundaries */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(26, 15, 2, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+  pointer-events: none;
+  z-index: 9998;
 }
 
 /* ─── Selection ──────────────────────────────────────────────────────────── */
 
 ::selection {
-  background-color: rgba(110, 21, 21, 0.12);
+  background-color: rgba(196, 82, 10, 0.2);
   color: var(--color-ink);
 }
 
 /* ─── Focus Styles ───────────────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 2px solid var(--color-seal);
+  outline: 2px solid var(--color-pumpkin);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -106,55 +130,39 @@ body::after {
   background: var(--color-paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-mist);
+  background: var(--color-rule);
   border-radius: 2px;
 }
 
-/* ─── Typography Utilities ───────────────────────────────────────────────── */
+/* ─── Utility Classes ────────────────────────────────────────────────────── */
 
 @layer utilities {
   .font-display {
     font-family: var(--font-display);
   }
 
-  .text-ink {
-    color: var(--color-ink);
-  }
-  .text-charcoal {
-    color: var(--color-charcoal);
-  }
-  .text-ash {
-    color: var(--color-ash);
-  }
-  .text-mist {
-    color: var(--color-mist);
-  }
-  .text-seal {
-    color: var(--color-seal);
-  }
+  /* Text color tokens */
+  .text-ink        { color: var(--color-ink); }
+  .text-charcoal   { color: var(--color-charcoal); }
+  .text-ash        { color: var(--color-ash); }
+  .text-mist       { color: var(--color-mist); }
+  .text-seal       { color: var(--color-blood); }
+  .text-pumpkin    { color: var(--color-pumpkin); }
+  .text-moon       { color: var(--color-moon); }
+  .text-purple     { color: var(--color-purple); }
 
-  .bg-paper {
-    background-color: var(--color-paper);
-  }
-  .bg-paper-dark {
-    background-color: var(--color-paper-dark);
-  }
-  .bg-seal {
-    background-color: var(--color-seal);
-  }
-  .bg-seal-light {
-    background-color: var(--color-seal-light);
-  }
+  /* Background tokens */
+  .bg-paper        { background-color: var(--color-paper); }
+  .bg-paper-dark   { background-color: var(--color-paper-dark); }
+  .bg-midnight     { background-color: var(--color-midnight); }
+  .bg-seal         { background-color: var(--color-blood); }
+  .bg-seal-light   { background-color: var(--color-seal-light); }
+  .bg-pumpkin      { background-color: var(--color-pumpkin); }
 
-  .border-rule {
-    border-color: var(--color-rule);
-  }
+  /* Border */
+  .border-rule     { border-color: var(--color-rule); }
 
-  .tracking-wide-display {
-    letter-spacing: 0.04em;
-  }
-
-  /* Tarot-style horizontal rule */
+  /* Storybook tarot divider */
   .divider-tarot {
     display: flex;
     align-items: center;
@@ -169,7 +177,7 @@ body::after {
     background: currentColor;
   }
 
-  /* Ink bleed on hover underline */
+  /* Ink bleed underline on hover */
   .hover-underline {
     position: relative;
   }
@@ -180,8 +188,8 @@ body::after {
     left: 0;
     width: 0;
     height: 1px;
-    background: var(--color-ink);
-    transition: width 0.3s var(--ease-out-expo);
+    background: var(--color-pumpkin);
+    transition: width 0.35s var(--ease-out-expo);
   }
   .hover-underline:hover::after {
     width: 100%;
@@ -192,61 +200,143 @@ body::after {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: var(--color-seal);
+    background-color: var(--color-pumpkin);
     display: inline-block;
     flex-shrink: 0;
   }
+
+  /* Section label rule */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-ash);
+  }
+  .section-label::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  /* Vintage ornament line */
+  .ornament-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-rule), transparent);
+  }
+
+  /* Glow text — moon gold */
+  .text-glow-moon {
+    text-shadow:
+      0 0 20px rgba(212, 184, 96, 0.6),
+      0 0 40px rgba(212, 184, 96, 0.2);
+  }
+
+  /* Inked outline border (thick) */
+  .border-ink {
+    border: 2px solid var(--color-ink);
+  }
+
+  /* GSAP clip-path reveal helper */
+  .clip-hidden {
+    clip-path: inset(0 100% 0 0);
+  }
+  .clip-visible {
+    clip-path: inset(0 0% 0 0);
+  }
 }
 
-/* ─── Animation Keyframes ────────────────────────────────────────────────── */
+/* ─── Keyframe Animations ────────────────────────────────────────────────── */
 
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-10px) rotate(0.5deg); }
+  66%       { transform: translateY(-4px) rotate(-0.5deg); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-14px); }
 }
 
 @keyframes drawLine {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
 }
 
-/* ─── Illustration Float ─────────────────────────────────────────────────── */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  10%       { opacity: 0.92; }
+  20%       { opacity: 1; }
+  45%       { opacity: 0.88; }
+  60%       { opacity: 1; }
+  80%       { opacity: 0.94; }
+}
+
+@keyframes batFly {
+  0%   { transform: translateX(0) translateY(0) scaleX(1); }
+  25%  { transform: translateX(8px) translateY(-6px) scaleX(1); }
+  50%  { transform: translateX(14px) translateY(-2px) scaleX(-1); }
+  75%  { transform: translateX(6px) translateY(-8px) scaleX(-1); }
+  100% { transform: translateX(0) translateY(0) scaleX(1); }
+}
+
+@keyframes moonGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(212, 184, 96, 0.5)); }
+  50%       { filter: drop-shadow(0 0 20px rgba(212, 184, 96, 0.9)); }
+}
+
+@keyframes candleFlicker {
+  0%, 100% { transform: scaleY(1) skewX(0deg); opacity: 1; }
+  25%       { transform: scaleY(1.08) skewX(2deg); opacity: 0.9; }
+  50%       { transform: scaleY(0.94) skewX(-1deg); opacity: 1; }
+  75%       { transform: scaleY(1.04) skewX(1deg); opacity: 0.95; }
+}
+
+/* ─── Illustration Animations ────────────────────────────────────────────── */
 
 .illus-float {
-  animation: float 6s ease-in-out infinite;
+  animation: float 7s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.illus-float-slow {
+  animation: floatSlow 9s ease-in-out infinite;
+}
+
+.illus-moon-glow {
+  animation: moonGlow 4s ease-in-out infinite;
+}
+
+.illus-bat {
+  animation: batFly 5s ease-in-out infinite;
+}
+
+.illus-flicker {
+  animation: flicker 3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .illus-float {
+  .illus-float,
+  .illus-float-slow,
+  .illus-moon-glow,
+  .illus-bat,
+  .illus-flicker {
     animation: none;
   }
 }
@@ -254,6 +344,53 @@ body::after {
 /* ─── Modal ──────────────────────────────────────────────────────────────── */
 
 .modal-overlay {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* ─── GSAP SplitText chars ───────────────────────────────────────────────── */
+
+.split-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ─── Vintage ink stamp effect ───────────────────────────────────────────── */
+
+.ink-stamp {
+  position: relative;
+}
+.ink-stamp::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-pumpkin);
+  opacity: 0.3;
+  transform: rotate(-1.5deg);
+}
+
+/* ─── Vintage card border ────────────────────────────────────────────────── */
+
+.vintage-card {
+  position: relative;
+  border: 1px solid var(--color-rule);
+}
+.vintage-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--color-rule);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ─── Section dim band ───────────────────────────────────────────────────── */
+
+.band-dark {
+  background: linear-gradient(
+    180deg,
+    var(--color-paper) 0%,
+    var(--color-paper-aged) 50%,
+    var(--color-paper) 100%
+  );
 }
