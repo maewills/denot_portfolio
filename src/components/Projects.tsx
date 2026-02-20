@@ -234,7 +234,7 @@ export function Projects() {
       <section
         ref={sectionRef}
         id="work"
-        className="max-w-6xl mx-auto px-6 lg:px-12 py-28 lg:py-36"
+        className="max-w-6xl mx-auto px-6 lg:px-16 py-28 lg:py-36"
       >
         <div ref={headerRef} className="mb-16 lg:mb-20">
           <div className="section-label mb-8">Selected Work</div>

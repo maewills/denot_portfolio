@@ -67,10 +67,10 @@ export function Contact() {
     <section
       ref={sectionRef}
       id="contact"
-      className="py-24 lg:py-40"
+      className="py-28 lg:py-44"
       style={{ borderTop: "1px solid var(--color-rule)" }}
     >
-      <div className="max-w-6xl mx-auto px-6 lg:px-12">
+      <div className="max-w-6xl mx-auto px-6 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
 
           {/* Content */}

@@ -73,10 +73,10 @@ export function Skills() {
     <section
       ref={sectionRef}
       id="skills"
-      className="py-24 lg:py-32 band-dark"
+      className="py-28 lg:py-36 band-dark"
       style={{ borderTop: "1px solid var(--color-rule)" }}
     >
-      <div className="max-w-6xl mx-auto px-6 lg:px-12">
+      <div className="max-w-6xl mx-auto px-6 lg:px-16">
         <div ref={headerRef} className="mb-16 lg:mb-20">
           <div className="section-label mb-8">Capabilities</div>
           <h2

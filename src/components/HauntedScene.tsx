@@ -182,7 +182,7 @@ export function HauntedScene() {
       ref={canvasRef}
       aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: 0.55, mixBlendMode: "screen" }}
+      style={{ opacity: 0.55, mixBlendMode: "screen", zIndex: 3 }}
     />
   );
 }
