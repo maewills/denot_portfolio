@@ -6,6 +6,7 @@ import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { WalkingSprite } from "@/components/WalkingSprite";
+import { FallingLeaves } from "@/components/FallingLeaves";
 
 /* ── Sprite frame arrays ─────────────────────────────────────────────────── */
 const CAT_FRAMES = [
@@ -55,6 +56,14 @@ function CharacterStage({
 export default function Home() {
   return (
     <>
+      {/*
+        Global leaf layer — position:fixed so leaves drift across ALL sections
+        continuously. zIndex sits above content but below nav (Nav is z-50+).
+        count=22 gives a dense-but-not-overwhelming shower.
+        includeBats adds 3 bat sprites for spooky depth.
+      */}
+      <FallingLeaves isFixed count={22} minSize={14} maxSize={42} zIndex={8} includeBats />
+
       <Nav />
       <main>
         <Hero />

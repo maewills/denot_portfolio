@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
-import { FallingLeaves } from "./FallingLeaves";
 import { WalkingSprite } from "./WalkingSprite";
 
 const WITCH_FRAMES = [
@@ -74,9 +73,6 @@ export function Contact() {
         paddingBottom: "9rem",
       }}
     >
-      {/* Falling leaves + bats */}
-      <FallingLeaves count={14} includeBats={true} />
-
       {/* Atmospheric radial glows */}
       <div
         className="absolute inset-0 pointer-events-none"
