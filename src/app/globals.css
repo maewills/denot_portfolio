@@ -394,3 +394,96 @@ body::before {
     var(--color-paper) 100%
   );
 }
+
+/* ─── Book page corner ornaments ─────────────────────────────────────────── */
+
+.book-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(26, 15, 2, 0.18);
+  border-style: solid;
+  border-width: 0;
+}
+.book-corner-tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.book-corner-tr {
+  top: 10px;
+  right: 10px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.book-corner-bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.book-corner-br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+/* ─── Book spread grid — mobile fallback ─────────────────────────────────── */
+
+.book-spread {
+  position: relative;
+}
+
+/* ─── Page curl hint on bottom-right corner of right page ────────────────── */
+
+.book-right-page::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    rgba(26, 15, 2, 0.08) 50%
+  );
+  pointer-events: none;
+}
+
+/* ─── 3D book preserve ───────────────────────────────────────────────────── */
+
+.book-spread,
+.book-left-page,
+.book-right-page {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* ─── Page turn perspective container ───────────────────────────────────── */
+
+@keyframes pageFlipIn {
+  from { transform: rotateY(90deg); }
+  to   { transform: rotateY(0deg); }
+}
+
+@keyframes pageFlipOut {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(-90deg); }
+}
+
+/* ─── Storybook prose drop cap ───────────────────────────────────────────── */
+
+.storybook-prose p:first-of-type::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.8rem;
+  line-height: 0.75;
+  float: left;
+  margin-right: 0.12em;
+  margin-top: 0.1em;
+  color: var(--color-pumpkin);
+  font-style: italic;
+}
