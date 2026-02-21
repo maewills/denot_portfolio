@@ -56,13 +56,8 @@ function CharacterStage({
 export default function Home() {
   return (
     <>
-      {/*
-        Global leaf layer — position:fixed so leaves drift across ALL sections
-        continuously. zIndex sits above content but below nav (Nav is z-50+).
-        count=22 gives a dense-but-not-overwhelming shower.
-        includeBats adds 3 bat sprites for spooky depth.
-      */}
-      <FallingLeaves isFixed count={22} minSize={14} maxSize={42} zIndex={8} includeBats />
+      {/* Global leaf layer — position:fixed so leaves drift across ALL sections */}
+      <FallingLeaves isFixed count={22} minSize={18} maxSize={52} zIndex={8} />
 
       <Nav />
       <main>
