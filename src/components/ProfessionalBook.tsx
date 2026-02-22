@@ -580,7 +580,8 @@ export function ProfessionalBook() {
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
 
       {/* Global Styles */}
-      <style jsx>{`
+      <style dangerouslySetInnerHTML={{
+        __html: `
         /* 3D Book Effects */
         .antique-book {
           transform-style: preserve-3d;
@@ -614,26 +615,16 @@ export function ProfessionalBook() {
         /* Remove shiny reflections from flip book */
         .antique-book .stf__page {
           background: transparent !important;
-        }
-
-        .antique-book .stf__shadow {
-          opacity: 0.3 !important;
-        }
-
-        /* Completely eliminate shine from flip book */
-        .antique-book * {
-          -webkit-backface-visibility: hidden !important;
-          backface-visibility: hidden !important;
+          box-shadow: none !important;
         }
 
         .antique-book .stf__item {
-          background: linear-gradient(135deg, #f5e6d3 0%, #e8d4b0 100%) !important;
-          filter: brightness(1.0) saturate(0.9) contrast(0.95) !important;
+          background: transparent !important;
           box-shadow: none !important;
-          -webkit-box-reflect: none !important;
         }
 
-        .antique-book .stf__item--back {
+        /* Remove glossy effects from pages */
+        .antique-book .stf__item--hard {
           background: linear-gradient(225deg, #e8d4b0 0%, #dcc4a0 100%) !important;
           filter: brightness(0.65) saturate(0.5) contrast(0.75) !important;
           box-shadow: none !important;
@@ -685,7 +676,8 @@ export function ProfessionalBook() {
           box-reflect: none !important;
           text-shadow: none !important;
         }
-      `}</style>
+        `
+      }} />
         
         {/* Navigation Arrows */}
         <div style={{ 
