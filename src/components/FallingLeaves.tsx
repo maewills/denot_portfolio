@@ -3,9 +3,9 @@
 /**
  * FallingLeaves — 14 watercolour leaf PNGs, continuous fall + footer settle.
  *
- * Phase 1 (always): leaves drift slowly through the full viewport, looping.
+ * Phase 1 (always): leaves drift through the full viewport, looping.
  *   Every leaf starts at a random angle — none are upright.
- *   Fall speed 16–30 s, pendulum sway 35–110 px, free tumble rotation.
+ *   Fall speed 7.5–8.5 s, pendulum sway 35–110 px, free tumble rotation.
  *
  * Phase 2 (on scroll): ScrollTrigger fires when the footer's BOTTOM edge
  *   reaches the viewport's bottom edge — i.e. the user is at the very end
@@ -58,13 +58,13 @@ function startFall(
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const fallDur = 16 + Math.random() * 14;       // 16–30 s  slow & graceful
+  const fallDur = 7.5 + Math.random() * 1.0;     // ~8 s
   const swayAmt = 35 + Math.random() * 75;
-  const swayDur = 3.0 + Math.random() * 4.5;
+  const swayDur = 2.5 + Math.random() * 2.0;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
   const endRot  = startRot + (Math.random() - 0.5) * 220;
 
-  gsap.to(el, { opacity: 0.88, duration: 2.5, delay, ease: "power1.out" });
+  gsap.to(el, { opacity: 0.88, duration: 0.9, delay, ease: "power1.out" });
 
   gsap.to(el, {
     y:          containerH + 160,

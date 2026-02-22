@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <>
       {/* Global leaf layer — position:fixed, drifts across ALL sections continuously */}
-      <FallingLeaves isFixed count={40} minSize={20} maxSize={68} zIndex={8} />
+      <FallingLeaves isFixed count={40} minSize={24} maxSize={82} zIndex={8} />
 
       <Nav />
       <main>
