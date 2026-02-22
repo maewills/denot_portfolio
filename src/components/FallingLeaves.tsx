@@ -173,21 +173,23 @@ export function FallingLeaves({
 
         const leftPct  = parseFloat(el.style.left);
         const leafLeft = (leftPct / 100) * containerW;
-        const targetX  = slot.absX - leafLeft;
-        const targetY  = containerH - slot.yOffset - size + 120;
+        
+        // Land naturally on ground at very bottom of footer
+        const targetY  = containerH - size - 10;  // position at bottom minus leaf size and small gap
+        const targetRot = (Math.random() - 0.5) * 30;  // small random rotation for natural landing
 
-        /* Scale duration by remaining distance — far leaves sweep dramatically */
+        /* Scale duration by remaining distance — far leaves fall longer */
         const currentY  = (gsap.getProperty(el, "y") as number) ?? 0;
         const travelPct = Math.abs(targetY - currentY) / containerH;
-        const duration  = 1.6 + travelPct * 2.8;
+        const duration  = 1.2 + travelPct * 1.5;
 
         gsap.to(el, {
-          x:        0,  // keep current horizontal position, don't swap sides
+          x:        0,  // keep current horizontal position
           y:        targetY,
-          rotation: slot.rot,
-          opacity:  0.92,
+          rotation: targetRot,
+          opacity:  0.88,
           duration,
-          ease:     "power2.inOut",
+          ease:     "power1.out",  // more natural falling ease
         });
       });
     };
