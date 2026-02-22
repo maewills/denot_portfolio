@@ -182,7 +182,7 @@ export function FallingLeaves({
         const duration  = 1.6 + travelPct * 2.8;
 
         gsap.to(el, {
-          x:        targetX,
+          x:        0,  // keep current horizontal position, don't swap sides
           y:        targetY,
           rotation: slot.rot,
           opacity:  0.92,
