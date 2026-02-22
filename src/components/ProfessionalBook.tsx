@@ -19,17 +19,20 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
 /* ── Book Component matching the demo style ─────────────────────────────────────────────────── */
 export function ProfessionalBook() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
 
   const goToNextPage = () => {
     if (bookRef.current) {
-      bookRef.current.pageFlip().flipNext();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (bookRef.current as any).pageFlip().flipNext();
     }
   };
 
   const goToPrevPage = () => {
     if (bookRef.current) {
-      bookRef.current.pageFlip().flipPrev();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (bookRef.current as any).pageFlip().flipPrev();
     }
   };
 
@@ -231,7 +234,6 @@ export function ProfessionalBook() {
         {/* Project Pages - Left and Right Page Spreads */}
         {projects.map((project, index) => {
           const [src] = ILLUS[project.illustration];
-          const pageNumber = String(index + 1).padStart(2, "0");
           
           // Left page - Illustration
           const leftPage = (

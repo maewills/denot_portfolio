@@ -24,7 +24,7 @@ function calculatePageTurn(
   // Calculate fold position
   const startX = side === "right" ? bookWidth : 0;
   const startY = cursorY;
-  let l = side === "right" ? bookWidth - cursorX : cursorX;
+  const l = side === "right" ? bookWidth - cursorX : cursorX;
 
   if (l > cursorY) {
     // Use corner folding logic
