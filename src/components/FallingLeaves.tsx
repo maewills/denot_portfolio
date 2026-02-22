@@ -1,56 +1,81 @@
 "use client";
 
 /**
- * FallingLeaves — 14 watercolour leaf PNGs, slow continuous pendulum-sway.
+ * FallingLeaves — 14 watercolour leaf PNGs, continuous fall + footer settle.
  *
- * Leaves drift gracefully down the full viewport height and loop forever —
- * there is no "settle" phase here.  The footer pile is handled separately
- * by the static LeafPile inside Footer.tsx.
+ * Phase 1 (always): leaves drift slowly through the full viewport, looping.
+ *   Every leaf starts at a random angle — none are upright.
+ *   Fall speed 16–30 s, pendulum sway 35–110 px, free tumble rotation.
  *
- * Physics:
- *   • Fall speed  — 16–30 s per viewport height (very slow, dreamy)
- *   • Sway        — pendulum sine, 3–7.5 s half-period, 35–110 px amplitude
- *   • Rotation    — tumbles freely, random start + continuous ±110° swing
- *   • Every leaf  — unique starting angle, never upright
- *   • Stagger     — entries spread over 20 s so the air is always full
+ * Phase 2 (on scroll): ScrollTrigger fires when the footer's BOTTOM edge
+ *   reaches the viewport's bottom edge — i.e. the user is at the very end
+ *   of the page and can see the real footer floor.  Every in-flight leaf
+ *   then sweeps to its pile position at the viewport bottom (= footer floor).
+ *   No more looping after that point.
  */
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 /* ── 14 individual leaf PNGs ─────────────────────────────────────────────── */
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
 
-/* ── Per-leaf spawn (reused on each loop) ────────────────────────────────── */
-function spawnLeaf(el: HTMLImageElement, containerH: number, delay = 0) {
+/* ── Pile slot generator ──────────────────────────────────────────────────── */
+interface PileSlot { absX: number; rot: number; yOffset: number }
+
+function generatePilePositions(count: number, vw: number): PileSlot[] {
+  const center    = vw / 2;
+  const halfWidth = vw * 0.48;   // spans almost full width
+
+  const slots: PileSlot[] = Array.from({ length: count }, () => {
+    const absX      = center + (Math.random() - 0.5) * 2 * halfWidth;
+    const dist      = Math.abs(absX - center) / halfWidth;
+    const moundPeak = 90 * (1 - dist * dist);   // bell-curve mound
+    return {
+      absX,
+      rot:     Math.random() * 360 - 180,
+      yOffset: 5 + Math.random() * (moundPeak + 10),
+    };
+  });
+
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  return slots;
+}
+
+/* ── Per-leaf continuous fall (loops until settled flag flips) ───────────── */
+function startFall(
+  el:        HTMLImageElement,
+  containerH: number,
+  delay       = 0,
+  settled:    { value: boolean },
+) {
   gsap.killTweensOf(el);
 
-  /* Fresh horizontal position each cycle */
   el.style.left = `${-5 + Math.random() * 110}%`;
-
-  const startRot = (Math.random() - 0.5) * 360;   // any angle to start
+  const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  /* Timing */
-  const fallDur = 16 + Math.random() * 14;         // 16–30 s — slow & graceful
-  const swayAmt = 35 + Math.random() * 75;         // 35–110 px lateral swing
-  const swayDur = 3.0 + Math.random() * 4.5;       // 3–7.5 s per sway half
+  const fallDur = 16 + Math.random() * 14;       // 16–30 s  slow & graceful
+  const swayAmt = 35 + Math.random() * 75;
+  const swayDur = 3.0 + Math.random() * 4.5;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
   const endRot  = startRot + (Math.random() - 0.5) * 220;
 
-  /* Gentle fade-in as leaf enters from top */
   gsap.to(el, { opacity: 0.88, duration: 2.5, delay, ease: "power1.out" });
 
-  /* Fall — restart on complete so leaves loop forever */
   gsap.to(el, {
     y:          containerH + 160,
     duration:   fallDur,
     delay,
     ease:       "none",
-    onComplete: () => spawnLeaf(el, containerH, 0),
+    onComplete: () => {
+      if (!settled.value) startFall(el, containerH, 0, settled);
+    },
   });
 
-  /* Pendulum sway (X) */
   gsap.to(el, {
     x:        `+=${swayAmt * swayDir}`,
     ease:     "sine.inOut",
@@ -60,7 +85,6 @@ function spawnLeaf(el: HTMLImageElement, containerH: number, delay = 0) {
     delay,
   });
 
-  /* Free tumble — slightly different period from sway for organic feel */
   gsap.to(el, {
     rotation: endRot,
     ease:     "sine.inOut",
@@ -99,18 +123,23 @@ export function FallingLeaves({
     const containerH = isFixed
       ? window.innerHeight
       : (container.clientHeight || window.innerHeight);
+    const containerW = container.clientWidth || window.innerWidth;
 
-    /* Distribute all 14 images evenly then shuffle for visual variety */
+    const pileSlots = generatePilePositions(count, containerW);
+    const settled   = { value: false };
+
+    /* Distribute all 14 images evenly then shuffle */
     const imgAssignments = Array.from({ length: count }, (_, i) => i % LEAF_SRCS.length);
     for (let i = imgAssignments.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [imgAssignments[i], imgAssignments[j]] = [imgAssignments[j], imgAssignments[i]];
     }
 
-    const leafEls: HTMLImageElement[] = [];
+    interface LeafRec { el: HTMLImageElement; size: number; slot: PileSlot }
+    const records: LeafRec[] = [];
 
     for (let i = 0; i < count; i++) {
-      const t    = Math.pow(Math.random(), 1.5);   // bias toward smaller leaves
+      const t    = Math.pow(Math.random(), 1.5);
       const size = Math.round(minSize + t * (maxSize - minSize));
 
       const img = document.createElement("img");
@@ -130,17 +159,51 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      leafEls.push(img);
-
-      /* Stagger entry over 20 s — air is never empty, never looks like a burst */
-      spawnLeaf(img, containerH, (i / count) * 20);
+      startFall(img, containerH, (i / count) * 20, settled);
+      records.push({ el: img, size, slot: pileSlots[i] });
     }
 
-    return () => {
-      leafEls.forEach(el => {
+    /* ── Settle: fires when footer bottom hits viewport bottom ───────────── */
+    const triggerSettle = () => {
+      if (settled.value) return;
+      settled.value = true;
+
+      records.forEach(({ el, size, slot }) => {
         gsap.killTweensOf(el);
-        el.remove();
+
+        const leftPct  = parseFloat(el.style.left);
+        const leafLeft = (leftPct / 100) * containerW;
+        const targetX  = slot.absX - leafLeft;
+        const targetY  = containerH - slot.yOffset - size + 120;
+
+        /* Scale duration by remaining distance — far leaves sweep dramatically */
+        const currentY  = (gsap.getProperty(el, "y") as number) ?? 0;
+        const travelPct = Math.abs(targetY - currentY) / containerH;
+        const duration  = 1.6 + travelPct * 2.8;
+
+        gsap.to(el, {
+          x:        targetX,
+          y:        targetY,
+          rotation: slot.rot,
+          opacity:  0.92,
+          duration,
+          ease:     "power2.inOut",
+        });
       });
+    };
+
+    /* ScrollTrigger: "footer bottom" == "viewport bottom" → user is at page end */
+    const st = ScrollTrigger.create({
+      trigger: "footer",
+      start:   "bottom bottom",
+      onEnter: triggerSettle,
+      once:    true,
+    });
+
+    return () => {
+      st.kill();
+      settled.value = true;
+      records.forEach(({ el }) => { gsap.killTweensOf(el); el.remove(); });
     };
   }, [count, isFixed, minSize, maxSize]);
 
