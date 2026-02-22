@@ -177,15 +177,8 @@ export function FallingLeaves({
         const currentY = gsap.getProperty(el, "y") as number;
         const currentRot = gsap.getProperty(el, "rotation") as number;
         
-        // Calculate position to land in footer pile area
-        const footerElement = document.querySelector("footer");
-        const footerRect = footerElement?.getBoundingClientRect();
-        const viewportHeight = window.innerHeight;
-        
-        // Land in the middle of the footer pile area
-        const footerTop = footerRect?.top || viewportHeight - 200;
-        const pileAreaTop = footerTop + 100;  // Start of pile area within footer
-        const targetY = pileAreaTop + 50;  // Land within the pile area
+        // Calculate position to land at actual page bottom (not viewport fold)
+        const targetY = containerH - 50;  // Land near bottom of container (actual page)
         const targetRot = currentRot + (Math.random() - 0.5) * 10;  // Small adjustment to current rotation
 
         // Set current state first to prevent jumping
