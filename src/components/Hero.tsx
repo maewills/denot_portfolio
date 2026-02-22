@@ -64,18 +64,18 @@ export function Hero() {
       // Atmospheric overlay fades
       tl.to(overlayRef.current, { opacity: 0, duration: 1.8, ease: "power2.inOut" }, 0);
 
-      // Moon drifts in from upper right with glow
+      // Moon drifts in from upper right with strong glow
       tl.to(
         moonRef.current,
-        { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
+        { opacity: 1, scale: 1.2, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
         0.3
       );
 
-      // Moon fades out as background establishes
+      // Moon fades out slowly as background establishes
       tl.to(
         moonRef.current,
-        { opacity: 0, scale: 0.8, duration: 1.5, ease: "power2.inOut" },
-        2.5
+        { opacity: 0, scale: 0.9, duration: 2.0, ease: "power2.inOut" },
+        3.5
       );
 
       // Ghost materialises from right
@@ -210,17 +210,17 @@ export function Hero() {
         className="absolute top-16 right-6 lg:right-24 pointer-events-none z-20"
         aria-hidden="true"
         style={{
-          filter: 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.4))',
+          filter: 'drop-shadow(0 0 30px rgba(255, 255, 255, 1)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 90px rgba(255, 255, 255, 0.3))',
         }}
       >
         <Image
           src="/moon.png"
           alt="Moon"
-          width={160}
-          height={160}
-          className="w-24 h-24 lg:w-40 lg:h-40 object-contain"
+          width={200}
+          height={200}
+          className="w-32 h-32 lg:w-48 lg:h-48 object-contain"
           style={{
-            filter: 'brightness(1.2) contrast(1.1)',
+            filter: 'brightness(1.5) contrast(1.3) saturate(1.2)',
           }}
         />
       </div>
