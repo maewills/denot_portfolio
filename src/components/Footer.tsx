@@ -1,38 +1,41 @@
 /* ── Footer ─────────────────────────────────────────────────────────────────
    U-shaped leaf pile design using PNG assets:
      • Hand-drawn ground line behind all leaves
-     • Pile PNGs arranged in U-shape: higher edges, lower center
+     • Pile PNGs arranged naturally: overlapping, varied positions, both pile types
      • Individual scattered leaves for detail
      • Footer text elevated above the pile
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Pile PNGs arranged in U-shape — higher at edges, lower at center */
+/* Pile PNGs arranged naturally — overlapping, varied positions, both pile types */
 const PILE_ARRANGEMENT = [
-  // Left edge - higher pile
-  { left: "-15%", w: "35%", flip: false, op: 0.95 },
-  { left: "5%", w: "28%", flip: true, op: 0.90 },
-  { left: "25%", w: "22%", flip: false, op: 0.85 },
+  // Left edge - overlapping piles with variety
+  { src: "/pile of leaves 2.png", left: "-18%", w: "32%", flip: false, op: 0.92, bottom: 0 },
+  { src: "/pile of leaves 1.png", left: "-8%", w: "24%", flip: true, op: 0.88, bottom: 5 },
+  { src: "/pile of leaves 2.png", left: "8%", w: "28%", flip: false, op: 0.85, bottom: 0 },
+  { src: "/pile of leaves 1.png", left: "22%", w: "20%", flip: true, op: 0.82, bottom: 8 },
   
-  // Center - lower pile
-  { left: "40%", w: "18%", flip: true, op: 0.80 },
-  { left: "55%", w: "16%", flip: false, op: 0.78 },
-  { left: "70%", w: "18%", flip: true, op: 0.80 },
+  // Center - scattered smaller piles
+  { src: "/pile of leaves 1.png", left: "38%", w: "16%", flip: false, op: 0.78, bottom: 12 },
+  { src: "/pile of leaves 2.png", left: "48%", w: "14%", flip: true, op: 0.75, bottom: 5 },
+  { src: "/pile of leaves 1.png", left: "58%", w: "18%", flip: false, op: 0.77, bottom: 10 },
   
-  // Right edge - higher pile
-  { left: "82%", w: "22%", flip: false, op: 0.85 },
-  { left: "95%", w: "28%", flip: true, op: 0.90 },
-  { left: "110%", w: "35%", flip: false, op: 0.95 },
+  // Right edge - overlapping piles with variety
+  { src: "/pile of leaves 2.png", left: "72%", w: "22%", flip: true, op: 0.83, bottom: 3 },
+  { src: "/pile of leaves 1.png", left: "85%", w: "26%", flip: false, op: 0.87, bottom: 0 },
+  { src: "/pile of leaves 2.png", left: "98%", w: "30%", flip: true, op: 0.90, bottom: 0 },
+  { src: "/pile of leaves 1.png", left: "112%", w: "24%", flip: false, op: 0.86, bottom: 6 },
 ] as const;
 
 /* Individual scattered leaves for added detail */
 const SCATTERED_LEAVES = [
-  { src: "/leaf 2.png",  left: "2%",  bottom: 130, rot: -45, size: 42 },
-  { src: "/leaf 7.png",  left: "15%", bottom: 110, rot:  78,  size: 40 },
-  { src: "/leaf 4.png",  left: "32%", bottom: 75,  rot: -23, size: 44 },
-  { src: "/leaf 9.png",  left: "48%", bottom: 55,  rot:  134, size: 38 },
-  { src: "/leaf 14.png", left: "65%", bottom: 70,  rot: -89, size: 41 },
-  { src: "/leaf 6.png",  left: "82%", bottom: 115, rot:  45, size: 43 },
-  { src: "/leaf 11.png", left: "95%", bottom: 135, rot: -67, size: 39 },
+  { src: "/leaf 2.png",  left: "-5%", bottom: 135, rot: -45, size: 42 },
+  { src: "/leaf 7.png",  left: "12%", bottom: 115, rot:  78,  size: 40 },
+  { src: "/leaf 4.png",  left: "28%", bottom: 85, rot: -23, size: 44 },
+  { src: "/leaf 9.png",  left: "45%", bottom: 65, rot:  134, size: 38 },
+  { src: "/leaf 14.png", left: "62%", bottom: 80, rot: -89, size: 41 },
+  { src: "/leaf 6.png",  left: "78%", bottom: 120, rot:  45, size: 43 },
+  { src: "/leaf 11.png", left: "92%", bottom: 140, rot: -67, size: 39 },
+  { src: "/leaf 3.png",  left: "105%", bottom: 125, rot:  112, size: 42 },
 ] as const;
 
 export function Footer() {
@@ -103,23 +106,23 @@ export function Footer() {
           />
         </svg>
 
-        {/* ── Pile PNGs arranged in U-shape (higher edges, lower center) ─────────── */}
+        {/* ── Natural overlapping pile arrangement ─────────────────────────────── */}
         {PILE_ARRANGEMENT.map((pile, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`pile-${i}`}
-            src="/pile of leaves 2.png"
+            src={pile.src}
             alt=""
             style={{
               position:     "absolute",
-              bottom:       0,
+              bottom:       pile.bottom,
               left:         pile.left,
               width:        pile.w,
               height:       "auto",
               mixBlendMode: "multiply",
               opacity:      pile.op,
               transform:    pile.flip ? "scaleX(-1)" : undefined,
-              zIndex:       2,  // above ground line
+              zIndex:       2 + i % 2,  // slight z-index variation for depth
             }}
           />
         ))}
