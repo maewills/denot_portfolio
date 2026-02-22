@@ -376,28 +376,22 @@ export function Projects() {
         id="work"
         className="w-full relative overflow-hidden"
         style={{
-          background: "linear-gradient(180deg, var(--color-midnight) 0%, #1a0932 50%, var(--color-midnight) 100%)",
-          borderTop:    "4px solid rgba(212,184,96,0.28)",
-          borderBottom: "4px solid rgba(212,184,96,0.28)",
+          background:   "var(--color-paper)",
+          borderTop:    "1px solid var(--color-rule)",
+          borderBottom: "1px solid var(--color-rule)",
           paddingTop:   "5rem",
           paddingBottom:"6rem",
         }}
       >
-        {/* Atmospheric glows */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{
-          background:
-            "radial-gradient(ellipse at 18% 28%, rgba(212,184,96,0.07) 0%, transparent 42%)," +
-            "radial-gradient(ellipse at 82% 72%, rgba(122,74,175,0.09) 0%, transparent 38%)",
-        }} />
 
         <div className="max-w-6xl mx-auto px-4 lg:px-10">
           {/* Header */}
           <div className="proj-header mb-10 text-center">
             <p className="mb-3 tracking-widest uppercase"
-              style={{ fontFamily:"var(--font-sans)", fontSize:"0.62rem", color:"rgba(212,184,96,0.75)", letterSpacing:"0.26em" }}>
+              style={{ fontFamily:"var(--font-sans)", fontSize:"0.62rem", color:"var(--color-ash)", letterSpacing:"0.26em" }}>
               ✦ Selected Work ✦
             </p>
-            <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(2.8rem,6vw,4.8rem)", color:"var(--color-paper)", letterSpacing:"-0.025em", lineHeight:1 }}>
+            <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(2.8rem,6vw,4.8rem)", color:"var(--color-ink)", letterSpacing:"-0.025em", lineHeight:1 }}>
               Four quiet labors.
             </h2>
           </div>
@@ -410,8 +404,8 @@ export function Projects() {
               maxWidth: "900px",
               aspectRatio: "16 / 9",
               boxShadow:
-                "0 40px 100px rgba(0,0,0,0.6)," +
-                "0 0 0 1px rgba(212,184,96,0.18)," +
+                "0 20px 60px rgba(0,0,0,0.15)," +
+                "0 0 0 1px var(--color-rule)," +
                 "inset 0 0 60px rgba(26,15,2,0.05)",
               borderRadius: "2px",
               overflow: "hidden",
@@ -501,7 +495,7 @@ export function Projects() {
               className="transition-transform duration-200"
               style={{
                 fontFamily:"var(--font-display)", fontSize:"1.6rem", lineHeight:1,
-                color: flipping ? "rgba(212,184,96,0.25)" : "rgba(212,184,96,0.8)",
+                color: flipping ? "rgba(26,15,2,0.25)" : "var(--color-ink)",
                 background:"none", border:"none",
                 cursor: flipping ? "default" : "pointer",
               }}
@@ -526,7 +520,7 @@ export function Projects() {
                   style={{
                     width: i === currentIdx ? "30px" : "8px",
                     height:"8px", borderRadius:"4px", border:"none", padding:0,
-                    background: i === currentIdx ? "rgba(212,184,96,0.9)" : "rgba(212,184,96,0.22)",
+                    background: i === currentIdx ? "var(--color-ink)" : "rgba(26,15,2,0.2)",
                     cursor:"pointer",
                     transition:"all 0.45s cubic-bezier(0.16,1,0.3,1)",
                   }}
@@ -541,7 +535,7 @@ export function Projects() {
               className="transition-transform duration-200"
               style={{
                 fontFamily:"var(--font-display)", fontSize:"1.6rem", lineHeight:1,
-                color: flipping ? "rgba(212,184,96,0.25)" : "rgba(212,184,96,0.8)",
+                color: flipping ? "rgba(26,15,2,0.25)" : "var(--color-ink)",
                 background:"none", border:"none",
                 cursor: flipping ? "default" : "pointer",
               }}

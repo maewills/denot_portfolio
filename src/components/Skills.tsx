@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { WalkingSprite } from "./WalkingSprite";
 
 const SKILLS = [
   { roman: "I",    label: "Product Thinking",     description: "Problem framing, roadmaps, tradeoffs",      glyph: "⚙" },
@@ -16,13 +15,6 @@ const SKILLS = [
   { roman: "IX",   label: "Accessibility",         description: "WCAG 2.1 AA, semantic HTML, ARIA",         glyph: "⬡" },
 ];
 
-const DOGGO_FRAMES = [
-  "/doggo%201.png",
-  "/doggo%202.png",
-  "/doggo%203.png",
-  "/doggo%204.png",
-  "/doggo%205.png",
-];
 
 export function Skills() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -241,17 +233,6 @@ export function Skills() {
         </p>
       </div>
 
-      {/* Walking doggo */}
-      <WalkingSprite
-        frames={DOGGO_FRAMES}
-        bottom="0px"
-        direction="ltr"
-        duration={22}
-        delay={1.5}
-        width={110}
-        height={90}
-        scale={1}
-      />
     </section>
   );
 }

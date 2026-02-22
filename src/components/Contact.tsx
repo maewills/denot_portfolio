@@ -3,13 +3,6 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
-import { WalkingSprite } from "./WalkingSprite";
-
-const WITCH_FRAMES = [
-  "/witch%201.png",
-  "/witch%202.png",
-  "/witch%203.png",
-];
 
 export function Contact() {
   const sectionRef  = useRef<HTMLElement>(null);
@@ -67,22 +60,12 @@ export function Contact() {
       id="contact"
       className="w-full relative overflow-hidden"
       style={{
-        background: "linear-gradient(180deg, var(--color-midnight) 0%, #0d0820 60%, #1a0f2a 100%)",
-        borderTop: "4px solid rgba(212,184,96,0.25)",
+        background: "var(--color-paper)",
+        borderTop: "1px solid var(--color-rule)",
         paddingTop: "6rem",
         paddingBottom: "9rem",
       }}
     >
-      {/* Atmospheric radial glows */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse at 15% 80%, rgba(196,82,10,0.08) 0%, transparent 45%), " +
-            "radial-gradient(ellipse at 85% 20%, rgba(212,184,96,0.07) 0%, transparent 40%)",
-        }}
-      />
 
       <div className="relative max-w-6xl mx-auto px-6 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
@@ -96,7 +79,7 @@ export function Contact() {
               style={{
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.62rem",
-                color: "rgba(212,184,96,0.7)",
+                color: "var(--color-ash)",
                 letterSpacing: "0.26em",
               }}
             >
@@ -109,7 +92,7 @@ export function Contact() {
                 style={{
                   fontFamily: "var(--font-display)",
                   fontSize: "clamp(2.8rem, 6vw, 4.8rem)",
-                  color: "var(--color-paper)",
+                  color: "var(--color-ink)",
                   letterSpacing: "-0.025em",
                   lineHeight: 1,
                   marginBottom: "1rem",
@@ -125,7 +108,7 @@ export function Contact() {
                 style={{
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.92rem",
-                  color: "rgba(242,228,196,0.6)",
+                  color: "var(--color-charcoal)",
                   lineHeight: 1.8,
                   maxWidth: "440px",
                 }}
@@ -160,7 +143,7 @@ export function Contact() {
                     fontFamily: "var(--font-sans)",
                     fontSize: "0.85rem",
                     fontWeight: 500,
-                    color: "var(--color-paper)",
+                    color: "var(--color-ink)",
                   }}
                 >
                   Available for new projects
@@ -169,7 +152,7 @@ export function Contact() {
                   style={{
                     fontFamily: "var(--font-sans)",
                     fontSize: "0.75rem",
-                    color: "rgba(242,228,196,0.5)",
+                    color: "var(--color-mist)",
                     marginTop: "0.2rem",
                   }}
                 >
@@ -187,9 +170,9 @@ export function Contact() {
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.85rem",
                   fontWeight: 500,
-                  color: "var(--color-ink)",
-                  backgroundColor: "var(--color-paper)",
-                  border: "2px solid var(--color-paper)",
+                  color: "var(--color-paper)",
+                  backgroundColor: "var(--color-ink)",
+                  border: "2px solid var(--color-ink)",
                   transition: "background 0.25s, color 0.25s, border-color 0.25s",
                   textDecoration: "none",
                 }}
@@ -201,9 +184,9 @@ export function Contact() {
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget;
-                  el.style.backgroundColor = "var(--color-paper)";
-                  el.style.borderColor = "var(--color-paper)";
-                  el.style.color = "var(--color-ink)";
+                  el.style.backgroundColor = "var(--color-ink)";
+                  el.style.borderColor = "var(--color-ink)";
+                  el.style.color = "var(--color-paper)";
                 }}
               >
                 <span
@@ -233,15 +216,15 @@ export function Contact() {
                     style={{
                       fontFamily: "var(--font-sans)",
                       fontSize: "0.82rem",
-                      color: "rgba(242,228,196,0.45)",
+                      color: "var(--color-ash)",
                       textDecoration: "none",
                       transition: "color 0.2s",
                     }}
                     onMouseEnter={(e) =>
-                      ((e.currentTarget as HTMLElement).style.color = "rgba(212,184,96,0.85)")
+                      ((e.currentTarget as HTMLElement).style.color = "var(--color-pumpkin)")
                     }
                     onMouseLeave={(e) =>
-                      ((e.currentTarget as HTMLElement).style.color = "rgba(242,228,196,0.45)")
+                      ((e.currentTarget as HTMLElement).style.color = "var(--color-ash)")
                     }
                   >
                     {link.label} ↗
@@ -292,7 +275,7 @@ export function Contact() {
         <div
           className="text-center mt-16"
           style={{
-            borderTop: "1px solid rgba(212,184,96,0.12)",
+            borderTop: "1px solid var(--color-rule)",
             paddingTop: "2rem",
           }}
         >
@@ -300,7 +283,7 @@ export function Contact() {
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "1.2rem",
-              color: "rgba(212,184,96,0.25)",
+              color: "var(--color-rule)",
               letterSpacing: "0.3em",
             }}
             aria-hidden="true"
@@ -310,17 +293,6 @@ export function Contact() {
         </div>
       </div>
 
-      {/* Witch flies across */}
-      <WalkingSprite
-        frames={WITCH_FRAMES}
-        bottom="60px"
-        direction="rtl"
-        duration={18}
-        delay={0}
-        width={120}
-        height={110}
-        scale={1}
-      />
     </section>
   );
 }

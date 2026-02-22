@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { Ghost } from "./illustrations/Ghost";
 import { Moon } from "./illustrations/Moon";
-import { Bat } from "./illustrations/Bat";
 import { HauntedScene } from "./HauntedScene";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -22,7 +21,6 @@ export function Hero() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const moonRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
-  const batsRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,7 +32,7 @@ export function Hero() {
       if (prefersReduced) {
         // Skip to final state instantly
         gsap.set(
-          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, moonRef.current, ghostRef.current, batsRef.current],
+          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, moonRef.current, ghostRef.current],
           { opacity: 1, y: 0, x: 0, scale: 1 }
         );
         return;
@@ -44,7 +42,6 @@ export function Hero() {
       gsap.set(overlayRef.current, { opacity: 1 });
       gsap.set(moonRef.current, { opacity: 0, scale: 0.7, rotate: -15, y: -30 });
       gsap.set(ghostRef.current, { opacity: 0, x: 60, scale: 0.9 });
-      gsap.set(batsRef.current, { opacity: 0 });
       gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
       gsap.set(bodyRef.current, { opacity: 0, y: 28 });
       gsap.set(ctasRef.current, { opacity: 0, y: 24 });
@@ -80,9 +77,6 @@ export function Hero() {
         { opacity: 0.32, x: 0, scale: 1, duration: 2.2, ease: "power3.out" },
         0.5
       );
-
-      // Bats flit in
-      tl.to(batsRef.current, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, 0.8);
 
       // Pre-heading wipes left-to-right
       tl.to(
@@ -225,32 +219,6 @@ export function Hero() {
           className="w-[380px] h-[480px]"
           style={{ color: "var(--color-charcoal)" }}
         />
-      </div>
-
-      {/* ── Bats — scattered ───────────────────────────────────────────── */}
-      <div
-        ref={batsRef}
-        className="absolute inset-0 pointer-events-none z-20"
-        aria-hidden="true"
-      >
-        <div
-          className="absolute illus-bat"
-          style={{ top: "18%", left: "12%", animationDelay: "0s" }}
-        >
-          <Bat className="w-12 h-7" style={{ color: "var(--color-charcoal)", opacity: 0.25 }} />
-        </div>
-        <div
-          className="absolute illus-bat hidden md:block"
-          style={{ top: "28%", left: "32%", animationDelay: "1.4s", animationDuration: "6s" }}
-        >
-          <Bat className="w-8 h-5" style={{ color: "var(--color-charcoal)", opacity: 0.18 }} />
-        </div>
-        <div
-          className="absolute illus-bat hidden lg:block"
-          style={{ top: "12%", right: "28%", animationDelay: "0.7s", animationDuration: "7s" }}
-        >
-          <Bat className="w-10 h-6" style={{ color: "var(--color-charcoal)", opacity: 0.2 }} />
-        </div>
       </div>
 
       {/* ── Left accent rule ───────────────────────────────────────────── */}

@@ -18,13 +18,6 @@ const MUMMY_FRAMES = [
   "/mummy.png",
   "/mummy%202.png",
 ];
-const BAT_FRAMES = [
-  "/bat%201.png",
-  "/bat%202.png",
-  "/bat%203.png",
-  "/bat%204.png",
-  "/bat%205.png",
-];
 
 /* ── Interstitial stage — thin strip for walking characters ──────────────── */
 function CharacterStage({
@@ -64,7 +57,7 @@ export default function Home() {
         <Hero />
 
         {/* Cat parade — hero → projects */}
-        <CharacterStage height={72} background="var(--color-midnight)">
+        <CharacterStage height={72} background="transparent">
           <WalkingSprite
             frames={CAT_FRAMES}
             bottom="0px"
@@ -78,33 +71,10 @@ export default function Home() {
 
         <Projects />
 
-        {/* Bat flurry — projects → skills */}
-        <CharacterStage height={60} background="linear-gradient(180deg,var(--color-midnight) 0%,#f2e4c4 100%)">
-          <WalkingSprite
-            frames={BAT_FRAMES}
-            bottom="10px"
-            direction="rtl"
-            duration={10}
-            delay={0}
-            width={80}
-            height={60}
-          />
-          <WalkingSprite
-            frames={BAT_FRAMES}
-            bottom="30px"
-            direction="ltr"
-            duration={13}
-            delay={3}
-            width={60}
-            height={50}
-            scale={0.75}
-          />
-        </CharacterStage>
-
         <Skills />
 
         {/* Mummy stumble — skills → about */}
-        <CharacterStage height={72} background="linear-gradient(180deg,#e8d0a0 0%,#f4e6c8 100%)">
+        <CharacterStage height={72} background="transparent">
           <WalkingSprite
             frames={MUMMY_FRAMES}
             bottom="0px"

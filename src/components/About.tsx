@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { WalkingSprite } from "./WalkingSprite";
 
 const PRINCIPLES = [
   "Calm is a feature, not an absence of ambition.",
@@ -14,12 +13,6 @@ const PRINCIPLES = [
   "Good design disappears. Great design is never noticed.",
 ];
 
-const SKEL_FRAMES = [
-  "/skelington%201.png",
-  "/skelington%202.png",
-  "/skelington%203.png",
-  "/skelington%204.png",
-];
 
 export function About() {
   const sectionRef    = useRef<HTMLElement>(null);
@@ -339,17 +332,6 @@ export function About() {
         </div>
       </div>
 
-      {/* Walking skeleton from right */}
-      <WalkingSprite
-        frames={SKEL_FRAMES}
-        bottom="0px"
-        direction="rtl"
-        duration={26}
-        delay={4}
-        width={100}
-        height={110}
-        scale={1}
-      />
     </section>
   );
 }

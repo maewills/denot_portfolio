@@ -30,7 +30,7 @@ function generatePilePositions(count: number, vw: number): PileSlot[] {
   const slots: PileSlot[] = Array.from({ length: count }, () => {
     const absX      = center + (Math.random() - 0.5) * 2 * halfWidth;
     const dist      = Math.abs(absX - center) / halfWidth;
-    const moundPeak = 90 * (1 - dist * dist);   // bell-curve mound
+    const moundPeak = 20 + 90 * (dist * dist);  // edge-heavy: tall at edges, low at center
     return {
       absX,
       rot:     Math.random() * 360 - 180,
@@ -159,7 +159,7 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      startFall(img, containerH, (i / count) * 20, settled);
+      startFall(img, containerH, (i / count) * 5, settled);
       records.push({ el: img, size, slot: pileSlots[i] });
     }
 
@@ -192,6 +192,9 @@ export function FallingLeaves({
       });
     };
 
+    /* Auto-settle after 8 s regardless of scroll */
+    const autoSettle = setTimeout(triggerSettle, 8000);
+
     /* ScrollTrigger: "footer bottom" == "viewport bottom" → user is at page end */
     const st = ScrollTrigger.create({
       trigger: "footer",
@@ -201,6 +204,7 @@ export function FallingLeaves({
     });
 
     return () => {
+      clearTimeout(autoSettle);
       st.kill();
       settled.value = true;
       records.forEach(({ el }) => { gsap.killTweensOf(el); el.remove(); });
