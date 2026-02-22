@@ -1,40 +1,38 @@
 /* ── Footer ─────────────────────────────────────────────────────────────────
-   Simple leaf pile design:
+   U-shaped leaf pile design using PNG assets:
      • Hand-drawn ground line behind all leaves
-     • Individual leaves positioned to create higher edges, lower center
-     • Consistent leaf sizes throughout
+     • Pile PNGs arranged in U-shape: higher edges, lower center
+     • Individual scattered leaves for detail
      • Footer text elevated above the pile
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Individual leaves arranged in U-shaped pile pattern — higher at edges, lower at center */
-const LEAF_PILE = [
+/* Pile PNGs arranged in U-shape — higher at edges, lower at center */
+const PILE_ARRANGEMENT = [
   // Left edge - higher pile
-  { src: "/leaf 2.png",  left: "-2%", bottom: 120, rot: -45, size: 42 },
-  { src: "/leaf 7.png",  left: "3%",  bottom: 115, rot:  78,  size: 40 },
-  { src: "/leaf 4.png",  left: "8%",  bottom: 108, rot: -23, size: 44 },
-  { src: "/leaf 9.png",  left: "12%", bottom: 95,  rot:  134, size: 38 },
+  { left: "-15%", w: "35%", flip: false, op: 0.95 },
+  { left: "5%", w: "28%", flip: true, op: 0.90 },
+  { left: "25%", w: "22%", flip: false, op: 0.85 },
   
-  // Left-mid - getting lower
-  { src: "/leaf 14.png", left: "18%", bottom: 75,  rot: -89, size: 41 },
-  { src: "/leaf 6.png",  left: "24%", bottom: 65,  rot:  45, size: 43 },
-  { src: "/leaf 11.png", left: "30%", bottom: 55,  rot: -67, size: 39 },
-  
-  // Center - lowest pile
-  { src: "/leaf 3.png",  left: "38%", bottom: 45,  rot:  112, size: 42 },
-  { src: "/leaf 8.png",  left: "45%", bottom: 42,  rot: -34, size: 40 },
-  { src: "/leaf 12.png", left: "52%", bottom: 45,  rot:  156, size: 38 },
-  { src: "/leaf 5.png",  left: "58%", bottom: 50,  rot: -78, size: 41 },
-  
-  // Right-mid - getting higher
-  { src: "/leaf 10.png", left: "65%", bottom: 65,  rot:  23, size: 43 },
-  { src: "/leaf 13.png", left: "72%", bottom: 80,  rot: -145, size: 39 },
-  { src: "/leaf 1.png",  left: "78%", bottom: 95,  rot:  67, size: 42 },
+  // Center - lower pile
+  { left: "40%", w: "18%", flip: true, op: 0.80 },
+  { left: "55%", w: "16%", flip: false, op: 0.78 },
+  { left: "70%", w: "18%", flip: true, op: 0.80 },
   
   // Right edge - higher pile
-  { src: "/leaf 2.png",  left: "85%", bottom: 110, rot: -123, size: 40 },
-  { src: "/leaf 7.png",  left: "91%", bottom: 118, rot:  89,  size: 44 },
-  { src: "/leaf 4.png",  left: "96%", bottom: 125, rot: -12, size: 41 },
-  { src: "/leaf 9.png",  left: "102%", bottom: 120, rot:  145, size: 38 },
+  { left: "82%", w: "22%", flip: false, op: 0.85 },
+  { left: "95%", w: "28%", flip: true, op: 0.90 },
+  { left: "110%", w: "35%", flip: false, op: 0.95 },
+] as const;
+
+/* Individual scattered leaves for added detail */
+const SCATTERED_LEAVES = [
+  { src: "/leaf 2.png",  left: "2%",  bottom: 130, rot: -45, size: 42 },
+  { src: "/leaf 7.png",  left: "15%", bottom: 110, rot:  78,  size: 40 },
+  { src: "/leaf 4.png",  left: "32%", bottom: 75,  rot: -23, size: 44 },
+  { src: "/leaf 9.png",  left: "48%", bottom: 55,  rot:  134, size: 38 },
+  { src: "/leaf 14.png", left: "65%", bottom: 70,  rot: -89, size: 41 },
+  { src: "/leaf 6.png",  left: "82%", bottom: 115, rot:  45, size: 43 },
+  { src: "/leaf 11.png", left: "95%", bottom: 135, rot: -67, size: 39 },
 ] as const;
 
 export function Footer() {
@@ -105,11 +103,32 @@ export function Footer() {
           />
         </svg>
 
-        {/* ── Individual leaves arranged in U-shaped pile ──────────────────────── */}
-        {LEAF_PILE.map((leaf, i) => (
+        {/* ── Pile PNGs arranged in U-shape (higher edges, lower center) ─────────── */}
+        {PILE_ARRANGEMENT.map((pile, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={i}
+            key={`pile-${i}`}
+            src="/pile of leaves 2.png"
+            alt=""
+            style={{
+              position:     "absolute",
+              bottom:       0,
+              left:         pile.left,
+              width:        pile.w,
+              height:       "auto",
+              mixBlendMode: "multiply",
+              opacity:      pile.op,
+              transform:    pile.flip ? "scaleX(-1)" : undefined,
+              zIndex:       2,  // above ground line
+            }}
+          />
+        ))}
+
+        {/* ── Individual scattered leaves for detail ─────────────────────────────── */}
+        {SCATTERED_LEAVES.map((leaf, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={`leaf-${i}`}
             src={leaf.src}
             alt=""
             style={{
@@ -122,7 +141,7 @@ export function Footer() {
               transform:    `rotate(${leaf.rot}deg)`,
               mixBlendMode: "multiply",
               opacity:      0.88,
-              zIndex:       2,  // above ground line
+              zIndex:       3,  // above pile PNGs
             }}
           />
         ))}
