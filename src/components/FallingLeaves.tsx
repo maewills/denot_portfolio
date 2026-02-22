@@ -168,28 +168,35 @@ export function FallingLeaves({
       if (settled.value) return;
       settled.value = true;
 
-      records.forEach(({ el, size, slot }) => {
-        gsap.killTweensOf(el);
-
-        const leftPct  = parseFloat(el.style.left);
-        const leafLeft = (leftPct / 100) * containerW;
+      records.forEach(({ el, size }) => {
+        gsap.killTweensOf(el);  // Kill ALL existing tweens
         
-        // Land naturally on ground at very bottom of footer
-        const targetY  = containerH - size - 10;  // position at bottom minus leaf size and small gap
-        const targetRot = (Math.random() - 0.5) * 30;  // small random rotation for natural landing
+        // Get current position
+        const currentX = gsap.getProperty(el, "x") as number;
+        const currentY = gsap.getProperty(el, "y") as number;
+        
+        // Calculate absolute bottom position (footer ground level)
+        const viewportBottom = window.innerHeight;
+        const footerTop = document.querySelector("footer")?.getBoundingClientRect().top || viewportBottom - 200;
+        const groundLevel = viewportBottom - footerTop;
+        const targetY = groundLevel - size - 5;  // 5px above ground
+        
+        // Small final rotation for natural landing
+        const targetRot = (Math.random() - 0.5) * 20;
 
-        /* Scale duration by remaining distance — far leaves fall longer */
-        const currentY  = (gsap.getProperty(el, "y") as number) ?? 0;
-        const travelPct = Math.abs(targetY - currentY) / containerH;
-        const duration  = 1.2 + travelPct * 1.5;
+        gsap.set(el, { 
+          x: currentX,  // Keep current horizontal position
+          y: currentY 
+        });
 
         gsap.to(el, {
-          x:        0,  // keep current horizontal position
-          y:        targetY,
+          x: currentX,  // Maintain horizontal position
+          y: targetY,
           rotation: targetRot,
-          opacity:  0.88,
-          duration,
-          ease:     "power1.out",  // more natural falling ease
+          opacity: 0.85,
+          duration: 1.5,
+          ease: "power2.out",
+          overwrite: "auto"  // Force overwrite any existing animations
         });
       });
     };
