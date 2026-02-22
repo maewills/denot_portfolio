@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { Ghost } from "./illustrations/Ghost";
 import { HauntedScene } from "./HauntedScene";
+import { MoonMinimal } from "./MoonMinimal";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Hero — Vintage Halloween storybook entrance                               */
@@ -19,7 +20,6 @@ export function Hero() {
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const moonRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -32,7 +32,7 @@ export function Hero() {
       if (prefersReduced) {
         // Skip to final state instantly
         gsap.set(
-          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, moonRef.current, ghostRef.current],
+          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, ghostRef.current],
           { opacity: 1, y: 0, x: 0, scale: 1 }
         );
         return;
@@ -40,7 +40,6 @@ export function Hero() {
 
       // ── Initial hidden states ────────────────────────────────────────────
       gsap.set(overlayRef.current, { opacity: 1 });
-      gsap.set(moonRef.current, { opacity: 0, scale: 0.7, rotate: -15, y: -30 });
       gsap.set(ghostRef.current, { opacity: 0, x: 60, scale: 0.9 });
       gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
       gsap.set(bodyRef.current, { opacity: 0, y: 28 });
@@ -61,22 +60,8 @@ export function Hero() {
         defaults: { ease: "power4.out" },
       });
 
-      // Atmospheric overlay fades
-      tl.to(overlayRef.current, { opacity: 0, duration: 1.8, ease: "power2.inOut" }, 0);
-
-      // Moon drifts in from upper right with strong glow
-      tl.to(
-        moonRef.current,
-        { opacity: 1, scale: 1.2, rotate: 0, y: 0, duration: 2.0, ease: "power3.out" },
-        0.3
-      );
-
-      // Moon fades out slowly as background establishes
-      tl.to(
-        moonRef.current,
-        { opacity: 0, scale: 0.9, duration: 2.0, ease: "power2.inOut" },
-        3.5
-      );
+      // Atmospheric overlay fades - more graceful transition
+      tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
 
       // Ghost materialises from right
       tl.to(
@@ -174,18 +159,6 @@ export function Hero() {
         style={{
           background:
             "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 100%)",
-          zIndex: 1,
-        }}
-        aria-hidden="true"
-      />
-
-      {/* ── Vignette edge darkening ─────────────────────────────────────── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(26,15,2,0.22) 100%)",
-          zIndex: 2,
         }}
         aria-hidden="true"
       />
@@ -204,26 +177,8 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      {/* ── Moon — glowing PNG, upper right ─────────────────────────────── */}
-      <div
-        ref={moonRef}
-        className="absolute top-16 right-6 lg:right-24 pointer-events-none z-20"
-        aria-hidden="true"
-        style={{
-          filter: 'drop-shadow(0 0 30px rgba(255, 255, 255, 1)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 90px rgba(255, 255, 255, 0.3))',
-        }}
-      >
-        <Image
-          src="/moon.png"
-          alt="Moon"
-          width={200}
-          height={200}
-          className="w-32 h-32 lg:w-48 lg:h-48 object-contain"
-          style={{
-            filter: 'brightness(1.5) contrast(1.3) saturate(1.2)',
-          }}
-        />
-      </div>
+      {/* ── Moon — glowing PNG, behind hero text ─────────────────────────────── */}
+      <MoonMinimal />
 
       {/* ── Ghost — right side, large ──────────────────────────────────── */}
       <div

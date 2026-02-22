@@ -323,6 +323,19 @@ body::before {
   animation: moonGlow 4s ease-in-out infinite;
 }
 
+.moon-fade {
+  animation: moonFade 4s ease-in-out forwards;
+}
+
+@keyframes moonFade {
+  0%, 37.5% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .illus-bat {
   animation: batFly 5s ease-in-out infinite;
 }
@@ -335,6 +348,7 @@ body::before {
   .illus-float,
   .illus-float-slow,
   .illus-moon-glow,
+  .moon-fade,
   .illus-bat,
   .illus-flicker {
     animation: none;
