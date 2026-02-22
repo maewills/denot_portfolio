@@ -80,7 +80,7 @@ export function Footer() {
           aria-hidden="true"
           style={{
             position:      "absolute",
-            bottom:        10,  // moved up 5px from 5
+            bottom:        13,  // moved up 3px from 10
             left:          0,
             width:         "100%",
             height:        24,
@@ -94,7 +94,7 @@ export function Footer() {
                C515,9 555,16 595,13 C635,10 675,15 715,12
                C755,9 795,16 835,13 C875,10 915,15 955,12
                C975,11 990,14 1005,13"
-            stroke="rgba(55,22,4,0.18)"
+            stroke="rgba(139,69,19,0.3)"
             strokeWidth="5"
             fill="none"
             strokeLinecap="round"
@@ -106,7 +106,7 @@ export function Footer() {
                C515,8 555,15 595,12 C635,9 675,14 715,11
                C755,8 795,15 835,12 C875,9 915,14 955,11
                C975,10 990,13 1005,12"
-            stroke="rgba(85,42,10,0.58)"
+            stroke="rgba(160,82,45,0.4)"
             strokeWidth="2.2"
             fill="none"
             strokeLinecap="round"
