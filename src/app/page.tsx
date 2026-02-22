@@ -1,6 +1,5 @@
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { Projects } from "@/components/Projects";
 import { Skills } from "@/components/Skills";
 import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
@@ -17,17 +16,26 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <Projects />
 
         {/* Professional Book Demo Section */}
-        <section className="py-16 bg-gradient-to-br from-amber-50 to-orange-50">
-          <div className="max-w-6xl mx-auto px-4">
-            <h2 className="text-4xl font-bold text-center mb-4 text-gray-800" style={{ fontFamily:"var(--font-display)" }}>
-              Interactive Portfolio Book
-            </h2>
-            <p className="text-center mb-8 text-gray-600" style={{ fontFamily:"var(--font-sans)" }}>
-              Experience realistic page turning animations with your project showcase
-            </p>
+        <section className="py-16" style={{ 
+          backgroundColor: 'var(--color-paper)',
+          borderTop: '1px solid var(--color-rule)',
+          borderBottom: '1px solid var(--color-rule)',
+          paddingTop: '5rem',
+          paddingBottom: '6rem',
+        }}>
+          <div className="max-w-6xl mx-auto px-4 lg:px-10">
+            {/* Header */}
+            <div className="proj-header mb-10 text-center">
+              <p className="mb-3 tracking-widest uppercase"
+                style={{ fontFamily:"var(--font-sans)", fontSize:"0.62rem", color:"var(--color-ash)", letterSpacing:"0.26em" }}>
+                ✦ Selected Work ✦
+              </p>
+              <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(2.8rem,6vw,4.8rem)", color:"var(--color-ink)", letterSpacing:"-0.025em", lineHeight:1 }}>
+                Four quiet labors.
+              </h2>
+            </div>
             <ProfessionalBook />
           </div>
         </section>

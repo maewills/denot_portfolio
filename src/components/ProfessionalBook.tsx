@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import HTMLFlipBook from "react-pageflip";
 import { projects } from "@/data/projects";
 import { Project } from "@/types";
@@ -19,18 +19,33 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
 /* ── Book Component matching the demo style ─────────────────────────────────────────────────── */
 export function ProfessionalBook() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const bookRef = useRef<any>(null);
+
+  const goToNextPage = () => {
+    if (bookRef.current) {
+      bookRef.current.pageFlip().flipNext();
+    }
+  };
+
+  const goToPrevPage = () => {
+    if (bookRef.current) {
+      bookRef.current.pageFlip().flipPrev();
+    }
+  };
 
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: 'linear-gradient(to bottom, #2a1810, #1a0e08)', 
+      background: 'var(--color-paper)', 
       display: 'flex', 
       justifyContent: 'center', 
       alignItems: 'center',
       padding: '20px',
       fontFamily: 'var(--font-serif)'
     }}>
-      <HTMLFlipBook 
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px' }}>
+        <HTMLFlipBook 
+          ref={bookRef} 
         width={370} 
         height={500}
         maxShadowOpacity={0.1}
@@ -485,6 +500,85 @@ export function ProfessionalBook() {
           text-shadow: none !important;
         }
       `}</style>
+        
+        {/* Navigation Arrows */}
+        <div style={{ 
+          display: 'flex', 
+          gap: '40px', 
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          <button
+            onClick={goToPrevPage}
+            style={{
+              background: 'linear-gradient(135deg, #8B4513, #654321)',
+              border: '2px solid #5a3825',
+              borderRadius: '50%',
+              width: '50px',
+              height: '50px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: '#f4e4d4',
+              fontSize: '1.2rem',
+              fontWeight: 'bold',
+              boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.transform = 'scale(1.1)';
+              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.4)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+            }}
+          >
+            ←
+          </button>
+          
+          <div style={{
+            color: '#2c1810',
+            fontSize: '0.9rem',
+            fontFamily: 'var(--font-sans)',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+          }}>
+            Navigate Pages
+          </div>
+          
+          <button
+            onClick={goToNextPage}
+            style={{
+              background: 'linear-gradient(135deg, #8B4513, #654321)',
+              border: '2px solid #5a3825',
+              borderRadius: '50%',
+              width: '50px',
+              height: '50px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: '#f4e4d4',
+              fontSize: '1.2rem',
+              fontWeight: 'bold',
+              boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.transform = 'scale(1.1)';
+              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.4)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+            }}
+          >
+            →
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
