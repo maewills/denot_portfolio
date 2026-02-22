@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import HTMLFlipBook from "react-pageflip";
+import React, { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
+
+const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
+  ssr: false,
+  loading: () => <div>Loading book...</div>
+});
 import { projects } from "@/data/projects";
 import { Project } from "@/types";
 import { CaseStudyModal } from "./CaseStudyModal";
