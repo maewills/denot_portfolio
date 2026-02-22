@@ -30,7 +30,7 @@ function generatePilePositions(count: number, vw: number): PileSlot[] {
   const slots: PileSlot[] = Array.from({ length: count }, () => {
     const absX      = center + (Math.random() - 0.5) * 2 * halfWidth;
     const dist      = Math.abs(absX - center) / halfWidth;
-    const moundPeak = 20 + 90 * (dist * dist);  // edge-heavy: tall at edges, low at center
+    const moundPeak = 15 + 120 * (dist * dist);  // dramatically edge-heavy: very tall at edges, very low at center
     return {
       absX,
       rot:     Math.random() * 360 - 180,

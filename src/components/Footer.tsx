@@ -19,34 +19,34 @@ const PILE2_EXTRAS = [
   { left:  "42%", w: "68%", flip: true,  op: 0.80 },  // right — wider for edge bulk
 ] as const;
 
-/* 12 compact mounds — tapered: large at edges, smaller at center */
+/* 12 compact mounds — dramatically higher at edges, very low at center */
 const MOUNDS = [
-  { left:  "-5%", w: "21%", flip: false, op: 0.92 },  // left edge — tallest
-  { left:   "5%", w: "18%", flip: true,  op: 0.87 },
-  { left:  "15%", w: "16%", flip: false, op: 0.84 },
-  { left:  "24%", w: "13%", flip: true,  op: 0.81 },
-  { left:  "33%", w: "12%", flip: false, op: 0.79 },  // center — shortest
-  { left:  "42%", w: "12%", flip: true,  op: 0.79 },
-  { left:  "51%", w: "12%", flip: false, op: 0.80 },
-  { left:  "60%", w: "13%", flip: true,  op: 0.81 },
-  { left:  "70%", w: "16%", flip: false, op: 0.84 },
-  { left:  "80%", w: "18%", flip: true,  op: 0.87 },
-  { left:  "89%", w: "21%", flip: false, op: 0.92 },  // right edge — tallest
-  { left:  "98%", w: "15%", flip: true,  op: 0.85 },  // right bleed
+  { left:  "-8%", w: "26%", flip: false, op: 1.0 },   // left edge — tallest
+  { left:   "2%", w: "22%", flip: true,  op: 0.95 },
+  { left:  "12%", w: "18%", flip: false, op: 0.90 },
+  { left:  "22%", w: "14%", flip: true,  op: 0.85 },
+  { left:  "32%", w: "10%", flip: false, op: 0.80 },  // center-left — very low
+  { left:  "42%", w: "8%",  flip: true,  op: 0.78 },   // center — lowest
+  { left:  "52%", w: "8%",  flip: false, op: 0.78 },  // center — lowest
+  { left:  "62%", w: "10%", flip: true,  op: 0.80 },   // center-right — very low
+  { left:  "72%", w: "14%", flip: false, op: 0.85 },
+  { left:  "82%", w: "18%", flip: true,  op: 0.90 },
+  { left:  "92%", w: "22%", flip: false, op: 0.95 },
+  { left: "102%", w: "26%", flip: true,  op: 1.0 },   // right edge — tallest
 ] as const;
 
-/* Individual leaves — sizes increased 20 % from baseline */
+/* Individual leaves — consistent sizes, no dramatic scaling */
 const SCATTERED = [
-  { src: "/leaf 2.png",  left: "3%",  bottom: 95,  rot: -65,  size: 66 },
-  { src: "/leaf 7.png",  left: "13%", bottom: 70,  rot:  148, size: 48 },
-  { src: "/leaf 4.png",  left: "23%", bottom: 102, rot: -28,  size: 74 },
-  { src: "/leaf 9.png",  left: "35%", bottom: 74,  rot:  88,  size: 41 },
-  { src: "/leaf 14.png", left: "47%", bottom: 88,  rot: -112, size: 58 },
-  { src: "/leaf 6.png",  left: "59%", bottom: 70,  rot:  52,  size: 62 },
-  { src: "/leaf 11.png", left: "71%", bottom: 98,  rot: -78,  size: 46 },
-  { src: "/leaf 3.png",  left: "81%", bottom: 76,  rot:  35,  size: 70 },
-  { src: "/leaf 8.png",  left: "91%", bottom: 90,  rot: -138, size: 52 },
-  { src: "/leaf 12.png", left: "50%", bottom: 114, rot:  170, size: 43 },
+  { src: "/leaf 2.png",  left: "3%",  bottom: 95,  rot: -65,  size: 45 },
+  { src: "/leaf 7.png",  left: "13%", bottom: 70,  rot:  148, size: 42 },
+  { src: "/leaf 4.png",  left: "23%", bottom: 102, rot: -28, size: 48 },
+  { src: "/leaf 9.png",  left: "35%", bottom: 74,  rot:  88,  size: 38 },
+  { src: "/leaf 14.png", left: "47%", bottom: 88, rot: -112, size: 40 },
+  { src: "/leaf 6.png",  left: "59%", bottom: 70,  rot:  52,  size: 44 },
+  { src: "/leaf 11.png", left: "71%", bottom: 98, rot: -78, size: 39 },
+  { src: "/leaf 3.png",  left: "81%", bottom: 76,  rot:  35,  size: 46 },
+  { src: "/leaf 8.png",  left: "91%", bottom: 90,  rot: -138, size: 41 },
+  { src: "/leaf 12.png", left: "50%", bottom: 114, rot:  170, size: 37 },
 ] as const;
 
 export function Footer() {
@@ -76,9 +76,9 @@ export function Footer() {
           zIndex:        0,
         }}
       >
-        {/* ── Hand-drawn ground line — sits BEHIND the leaves ──────────────
+        {/* ── Hand-drawn ground line — sits BEHIND all leaves ──────────────
              Placed first in DOM so all leaf images render on top of it.
-             Positioned low (bottom: 35) so it peeks just below the pile.
+             Positioned very low (bottom: 20) so it's clearly behind all pile elements.
              ──────────────────────────────────────────────────────────────── */}
         <svg
           viewBox="0 0 1000 24"
@@ -86,11 +86,12 @@ export function Footer() {
           aria-hidden="true"
           style={{
             position:      "absolute",
-            bottom:        35,
+            bottom:        20,
             left:          0,
             width:         "100%",
             height:        24,
             pointerEvents: "none",
+            zIndex:        0,  // ensure it's behind all leaf elements
           }}
         >
           <path
