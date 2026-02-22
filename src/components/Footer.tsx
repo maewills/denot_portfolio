@@ -8,30 +8,30 @@
 
 /* Pile PNGs arranged naturally — overlapping, varied positions, all three pile types */
 const PILE_ARRANGEMENT = [
-  // Left edge - overlapping piles with variety including pile-3
-  { src: "/pile of leaves 3.png", left: "-22%", w: "32%", flip: false, op: 0.90, bottom: 3 },
-  { src: "/pile of leaves 2.png", left: "-15%", w: "37%", flip: true, op: 0.92, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-8%", w: "32%", flip: false, op: 0.88, bottom: 6 },
-  { src: "/pile of leaves 1.png", left: "-2%", w: "28%", flip: true, op: 0.85, bottom: 8 },
-  { src: "/pile of leaves 3.png", left: "8%", w: "32%", flip: false, op: 0.85, bottom: 5 },
-  { src: "/pile of leaves 2.png", left: "18%", w: "25%", flip: true, op: 0.83, bottom: 2 },
+  // Left edge - much higher piles for strong U-shape
+  { src: "/pile of leaves 3.png", left: "-22%", w: "38%", flip: false, op: 0.95, bottom: 0 },
+  { src: "/pile of leaves 2.png", left: "-15%", w: "42%", flip: true, op: 0.92, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "-8%", w: "36%", flip: false, op: 0.90, bottom: 3 },
+  { src: "/pile of leaves 1.png", left: "-2%", w: "32%", flip: true, op: 0.88, bottom: 5 },
+  { src: "/pile of leaves 3.png", left: "8%", w: "34%", flip: false, op: 0.85, bottom: 8 },
+  { src: "/pile of leaves 2.png", left: "18%", w: "28%", flip: true, op: 0.83, bottom: 12 },
   
-  // Center - filled with pile-3 for better coverage
-  { src: "/pile of leaves 3.png", left: "30%", w: "32%", flip: true, op: 0.78, bottom: 8 },
-  { src: "/pile of leaves 1.png", left: "40%", w: "16%", flip: false, op: 0.73, bottom: 10 },
-  { src: "/pile of leaves 3.png", left: "50%", w: "32%", flip: true, op: 0.76, bottom: 7 },
-  { src: "/pile of leaves 1.png", left: "60%", w: "16%", flip: false, op: 0.74, bottom: 9 },
+  // Center - much lower piles for deep U-shape
+  { src: "/pile of leaves 3.png", left: "30%", w: "24%", flip: true, op: 0.75, bottom: 18 },
+  { src: "/pile of leaves 1.png", left: "40%", w: "12%", flip: false, op: 0.70, bottom: 25 },
+  { src: "/pile of leaves 3.png", left: "50%", w: "20%", flip: true, op: 0.72, bottom: 20 },
+  { src: "/pile of leaves 1.png", left: "60%", w: "12%", flip: false, op: 0.68, bottom: 22 },
   
-  // Right edge - overlapping piles with variety including pile-3
-  { src: "/pile of leaves 2.png", left: "70%", w: "23%", flip: true, op: 0.81, bottom: 4 },
-  { src: "/pile of leaves 1.png", left: "75%", w: "28%", flip: false, op: 0.84, bottom: 2 },
-  { src: "/pile of leaves 3.png", left: "80%", w: "32%", flip: false, op: 0.86, bottom: 2 },
-  { src: "/pile of leaves 2.png", left: "88%", w: "26%", flip: true, op: 0.88, bottom: 1 },
-  { src: "/pile of leaves 3.png", left: "92%", w: "32%", flip: true, op: 0.89, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "100%", w: "28%", flip: false, op: 0.87, bottom: 3 },
-  { src: "/pile of leaves 3.png", left: "110%", w: "32%", flip: false, op: 0.91, bottom: 3 },
-  { src: "/pile of leaves 2.png", left: "118%", w: "35%", flip: true, op: 0.87, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "125%", w: "15%", flip: false, op: 0.85, bottom: 2 },  // cut in half, peak flush with edge
+  // Right edge - much higher piles for strong U-shape
+  { src: "/pile of leaves 2.png", left: "70%", w: "28%", flip: true, op: 0.81, bottom: 15 },
+  { src: "/pile of leaves 1.png", left: "75%", w: "34%", flip: false, op: 0.84, bottom: 10 },
+  { src: "/pile of leaves 3.png", left: "80%", w: "38%", flip: false, op: 0.86, bottom: 8 },
+  { src: "/pile of leaves 2.png", left: "88%", w: "30%", flip: true, op: 0.88, bottom: 5 },
+  { src: "/pile of leaves 3.png", left: "92%", w: "36%", flip: true, op: 0.89, bottom: 3 },
+  { src: "/pile of leaves 1.png", left: "100%", w: "32%", flip: false, op: 0.87, bottom: 8 },
+  { src: "/pile of leaves 3.png", left: "110%", w: "38%", flip: false, op: 0.91, bottom: 5 },
+  { src: "/pile of leaves 2.png", left: "118%", w: "40%", flip: true, op: 0.87, bottom: 2 },
+  { src: "/pile of leaves 1.png", left: "125%", w: "20%", flip: false, op: 0.85, bottom: 3 },  // cut in half, peak flush with edge
 ] as const;
 
 /* Individual scattered leaves for added detail */
@@ -80,7 +80,7 @@ export function Footer() {
           aria-hidden="true"
           style={{
             position:      "absolute",
-            bottom:        5,  // moved down 10px from 15
+            bottom:        10,  // moved up 5px from 5
             left:          0,
             width:         "100%",
             height:        24,
