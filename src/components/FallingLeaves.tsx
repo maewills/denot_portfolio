@@ -188,8 +188,8 @@ export function FallingLeaves({
           y: targetY,
           rotation: targetRot,
           opacity: 0.7,  // Slightly transparent to blend with piles
-          duration: 2.0,
-          ease: "power1.inOut",  // Smooth falling motion
+          duration: 3.5,  // Fixed duration for consistent pace
+          ease: "none",  // No easing for consistent speed
           overwrite: "auto"  // Force overwrite any existing animations
         });
       });
