@@ -87,21 +87,102 @@ export function ProfessionalBook() {
             border: '2px solid #5a3825',
             boxShadow: 'inset 0 0 30px rgba(0,0,0,0.3), 0 8px 16px rgba(0,0,0,0.4)',
             position: 'relative',
+            transform: 'perspective(1000px) rotateY(0deg)',
+            transformStyle: 'preserve-3d',
           }}>
+            {/* Book Spine */}
             <div style={{
               position: 'absolute',
-              inset: 0,
+              left: '-20px',
+              top: '0',
+              width: '20px',
+              height: '100%',
+              background: 'linear-gradient(90deg, #4a2c17 0%, #654321 50%, #4a2c17 100%)',
+              borderRadius: '3px 0 0 3px',
+              border: '2px solid #5a3825',
+              borderRight: 'none',
+              boxShadow: 'inset -2px 0 8px rgba(0,0,0,0.4), -4px 0 12px rgba(0,0,0,0.3)',
+              transform: 'rotateY(-15deg)',
+              transformOrigin: 'right center',
+            }}>
+              {/* Spine text */}
+              <div style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%) rotate(-90deg)',
+                fontSize: '0.8rem',
+                fontWeight: 'bold',
+                letterSpacing: '2px',
+                color: '#f4e4d4',
+                textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
+                whiteSpace: 'nowrap',
+              }}>
+                PORTFOLIO
+              </div>
+            </div>
+
+            {/* Page edges (visible from right side) */}
+            <div style={{
+              position: 'absolute',
+              right: '-8px',
+              top: '0',
+              width: '8px',
+              height: '100%',
+              background: 'linear-gradient(90deg, #f0ddb0 0%, #e8ceaa 50%, #f0ddb0 100%)',
+              borderRadius: '0 3px 3px 0',
+              border: '1px solid rgba(139, 69, 19, 0.2)',
+              borderLeft: 'none',
+              boxShadow: 'inset 2px 0 4px rgba(26,15,2,0.1), 2px 0 6px rgba(0,0,0,0.15)',
+              transform: 'rotateY(5deg)',
+              transformOrigin: 'left center',
+            }}>
+              {/* Individual page lines */}
+              {[...Array(20)].map((_, i) => (
+                <div key={i} style={{
+                  position: 'absolute',
+                  left: '0',
+                  top: `${i * 5}%`,
+                  width: '100%',
+                  height: '1px',
+                  background: 'rgba(26,15,2,0.05)',
+                }} />
+              ))}
+            </div>
+
+            {/* Book cover texture overlay */}
+            <div style={{
+              position: 'absolute',
+              inset: '0',
               background: 'repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 6px)',
               borderRadius: '3px',
             }} />
             <div style={{
               position: 'absolute',
-              inset: 0,
+              inset: '0',
               background: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.02) 3px, rgba(0,0,0,0.02) 6px)',
               borderRadius: '3px',
             }} />
+
+            {/* Leather-like texture */}
+            <div style={{
+              position: 'absolute',
+              inset: '0',
+              background: 'radial-gradient(ellipse at 30% 40%, rgba(139, 69, 19, 0.1) 0%, transparent 50%), radial-gradient(ellipse at 70% 60%, rgba(101, 67, 33, 0.1) 0%, transparent 50%)',
+              borderRadius: '3px',
+            }} />
+
+            {/* Embossed border effect */}
+            <div style={{
+              position: 'absolute',
+              inset: '12px',
+              border: '1px solid rgba(244, 228, 212, 0.2)',
+              borderRadius: '2px',
+              boxShadow: 'inset 0 0 10px rgba(0,0,0,0.2)',
+            }} />
             
             <div style={{ position: 'relative', zIndex: 1 }}>
+              {/* Central emblem with 3D effect */}
               <div style={{
                 width: '80px',
                 height: '80px',
@@ -112,15 +193,24 @@ export function ProfessionalBook() {
                 justifyContent: 'center',
                 marginBottom: '20px',
                 background: 'rgba(139, 69, 19, 0.3)',
+                boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3)',
+                transform: 'perspective(200px) translateZ(10px)',
               }}>
-                <span style={{ fontSize: '2rem', fontWeight: 'bold', letterSpacing: '2px' }}>PD</span>
+                <span style={{ 
+                  fontSize: '2rem', 
+                  fontWeight: 'bold', 
+                  letterSpacing: '2px',
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.6)',
+                  transform: 'perspective(100px) translateZ(5px)'
+                }}>PD</span>
               </div>
               <h1 style={{ 
                 fontSize: '2.2rem', 
                 marginBottom: '15px', 
                 fontFamily: 'var(--font-display)',
-                textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
-                letterSpacing: '1px'
+                textShadow: '3px 3px 6px rgba(0,0,0,0.7)',
+                letterSpacing: '1px',
+                transform: 'perspective(100px) translateZ(3px)'
               }}>
                 Portfolio
               </h1>
@@ -129,7 +219,8 @@ export function ProfessionalBook() {
                 opacity: 0.9, 
                 fontFamily: 'var(--font-sans)',
                 fontStyle: 'italic',
-                textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                textShadow: '2px 2px 4px rgba(0,0,0,0.6)',
+                transform: 'perspective(100px) translateZ(2px)'
               }}>
                 A Collection of Works
               </p>
@@ -189,6 +280,32 @@ export function ProfessionalBook() {
                 <div style={{
                   position: 'absolute',
                   top: '12px',
+                  right: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                
+                {/* Bottom corner decorations */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  left: '12px',
+                  right: '12px',
+                  height: '1px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  left: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
                   right: '12px',
                   width: '1px',
                   height: '15px',
@@ -289,20 +406,72 @@ export function ProfessionalBook() {
                 display: 'flex',
                 flexDirection: 'column',
                 padding: '2rem 2.2rem',
-                background: 'linear-gradient(225deg, #f2e4c4 0%, #edd5a4 55%, #e0c888 100%)',
+                background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
                 borderRadius: '0 3px 3px 0',
-                boxShadow: 'inset 10px 0 28px rgba(26,15,2,0.05), 0 4px 8px rgba(0,0,0,0.2)',
+                boxShadow: 'inset 10px 0 28px rgba(26,15,2,0.07), 0 4px 8px rgba(0,0,0,0.2)',
                 position: 'relative',
                 border: '1px solid rgba(139, 69, 19, 0.2)',
-                borderLeft: 'none',
+                borderLeft: '2px solid rgba(26,15,2,0.18)',
               }}>
-                {/* Paper texture overlay */}
+                {/* Paper texture overlay - only horizontal lines */}
                 <div style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(26,15,2,0.035) 30px)',
+                  background: 'repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(26,15,2,0.04) 30px)',
                   borderRadius: '0 3px 3px 0',
                   pointerEvents: 'none',
+                }} />
+                
+                {/* Corner decorations - more prominent */}
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  left: '12px',
+                  right: '12px',
+                  height: '1px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  left: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                
+                {/* Bottom corner decorations */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  left: '12px',
+                  right: '12px',
+                  height: '1px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  left: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  right: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
                 <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -411,13 +580,30 @@ export function ProfessionalBook() {
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
 
       {/* Global Styles */}
-      <style jsx global>{`
+      <style jsx>{`
+        /* 3D Book Effects */
+        .antique-book {
+          transform-style: preserve-3d;
+          perspective: 1000px;
+        }
+        
+        .antique-book .antique-cover:hover {
+          transform: translateY(-5px) rotateX(2deg);
+          transition: all 0.3s ease;
+        }
+        
+        .antique-book .page-content {
+          transform-style: preserve-3d;
+          backface-visibility: hidden;
+        }
+        
+        /* Page styling */
         .antique-book .page {
           background: transparent !important;
           box-shadow: none !important;
         }
 
-        .antique-page {
+        .antique-book .antique-cover {
           filter: brightness(0.95) contrast(0.95);
         }
 
