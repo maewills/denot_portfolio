@@ -177,8 +177,9 @@ export function FallingLeaves({
         const currentY = gsap.getProperty(el, "y") as number;
         const currentRot = gsap.getProperty(el, "rotation") as number;
         
-        // Calculate position to land at actual page bottom (not viewport fold)
-        const targetY = containerH - 50;  // Land near bottom of container (actual page)
+        // Make leaves disappear when they reach pile area
+        const targetY = containerH - 100;  // Position where piles start
+        const disappearY = containerH - 80;   // Slightly above pile area for fade out
         const targetRot = currentRot + (Math.random() - 0.5) * 10;  // Small adjustment to current rotation
 
         // Set current state first to prevent jumping
@@ -189,15 +190,19 @@ export function FallingLeaves({
           opacity: 0.88
         });
 
-        // Start fresh animation from current position
+        // Start fresh animation from current position - fade out at pile area
         gsap.to(el, {
           x: currentX,  // Keep horizontal position exactly
-          y: targetY,
-          rotation: targetRot,
-          opacity: 0.7,
-          duration: 4.0,  // Longer duration for very consistent, slow fall
-          ease: "linear",  // Completely linear for exact same speed
-          overwrite: "auto"  // Overwrite everything
+          y: disappearY,  // Stop just above pile area
+          rotation: currentRot,  // Keep current rotation
+          opacity: 0,  // Fade out completely
+          duration: 3.0,  // Duration to reach pile area
+          ease: "linear",  // Consistent speed
+          overwrite: "auto",  // Overwrite everything
+          onComplete: () => {
+            // Remove the element completely when faded
+            el.remove();
+          }
         });
       });
     };
