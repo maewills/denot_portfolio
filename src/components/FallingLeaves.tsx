@@ -173,29 +173,23 @@ export function FallingLeaves({
         
         // Get current position
         const currentX = gsap.getProperty(el, "x") as number;
-        const currentY = gsap.getProperty(el, "y") as number;
         
-        // Calculate absolute bottom position (footer ground level)
-        const viewportBottom = window.innerHeight;
-        const footerTop = document.querySelector("footer")?.getBoundingClientRect().top || viewportBottom - 200;
-        const groundLevel = viewportBottom - footerTop;
-        const targetY = groundLevel - size - 5;  // 5px above ground
+        // Calculate position to blend into footer piles (bottom of page)
+        const footerElement = document.querySelector("footer");
+        const footerRect = footerElement?.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
         
-        // Small final rotation for natural landing
-        const targetRot = (Math.random() - 0.5) * 20;
-
-        gsap.set(el, { 
-          x: currentX,  // Keep current horizontal position
-          y: currentY 
-        });
+        // Position leaves at the bottom of the footer where the piles are
+        const targetY = viewportHeight + 200;  // Fall well into footer area
+        const targetRot = (Math.random() - 0.5) * 15;  // Small rotation for natural blend
 
         gsap.to(el, {
           x: currentX,  // Maintain horizontal position
           y: targetY,
           rotation: targetRot,
-          opacity: 0.85,
-          duration: 1.5,
-          ease: "power2.out",
+          opacity: 0.7,  // Slightly transparent to blend with piles
+          duration: 2.0,
+          ease: "power1.inOut",  // Smooth falling motion
           overwrite: "auto"  // Force overwrite any existing animations
         });
       });
