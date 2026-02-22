@@ -15,15 +15,17 @@ const PILE_ARRANGEMENT = [
   { src: "/pile of leaves 3.png", left: "8%", w: "26%", flip: true, op: 0.85, bottom: 5 },
   { src: "/pile of leaves 2.png", left: "18%", w: "22%", flip: false, op: 0.83, bottom: 2 },
   
-  // Center - minimal low piles (no humps)
+  // Center - filled with pile-3 for better coverage
+  { src: "/pile of leaves 3.png", left: "35%", w: "16%", flip: false, op: 0.75, bottom: 8 },
   { src: "/pile of leaves 1.png", left: "45%", w: "14%", flip: true, op: 0.73, bottom: 10 },
+  { src: "/pile of leaves 3.png", left: "55%", w: "16%", flip: true, op: 0.76, bottom: 7 },
   
   // Right edge - overlapping piles with variety including pile-3
   { src: "/pile of leaves 2.png", left: "72%", w: "20%", flip: false, op: 0.81, bottom: 4 },
-  { src: "/pile of leaves 1.png", left: "85%", w: "24%", flip: true, op: 0.86, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "95%", w: "28%", flip: false, op: 0.89, bottom: 3 },
-  { src: "/pile of leaves 2.png", left: "105%", w: "30%", flip: true, op: 0.91, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "115%", w: "26%", flip: false, op: 0.87, bottom: 6 },
+  { src: "/pile of leaves 3.png", left: "85%", w: "24%", flip: true, op: 0.86, bottom: 2 },
+  { src: "/pile of leaves 1.png", left: "95%", w: "26%", flip: false, op: 0.89, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "105%", w: "28%", flip: true, op: 0.91, bottom: 3 },
+  { src: "/pile of leaves 2.png", left: "115%", w: "30%", flip: false, op: 0.87, bottom: 0 },
 ] as const;
 
 /* Individual scattered leaves for added detail */
