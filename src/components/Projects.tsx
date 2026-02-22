@@ -176,14 +176,16 @@ export function Projects() {
   const [flipping, setFlipping]       = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  /* Refs for the clip-path elements */
+  /* Refs for the enhanced animation system */
   const sectionRef   = useRef<HTMLElement>(null);
   const bookRef      = useRef<HTMLDivElement>(null);
-  const leafRef      = useRef<HTMLDivElement>(null);       // front of turning page (right half)
-  const backFaceRef  = useRef<HTMLDivElement>(null);       // back of turning page (appears on left half)
-  const spineGlowRef = useRef<HTMLDivElement>(null);       // animated crease shadow
+  const leafRef      = useRef<HTMLDivElement>(null);       // front of turning page
+  const leafBackRef  = useRef<HTMLDivElement>(null);       // back of turning page
+  const shadowRef    = useRef<HTMLDivElement>(null);       // dynamic shadow
+  const curlRef      = useRef<HTMLDivElement>(null);       // page curl effect
+  const spineGlowRef = useRef<HTMLDivElement>(null);       // spine lighting
 
-  /* Store current book dimensions for clip-path math */
+  /* Store current book dimensions for calculations */
   const dimRef = useRef({ W: 0, H: 0 });
 
   useEffect(() => {
@@ -215,126 +217,267 @@ export function Projects() {
     return () => ctx.revert();
   }, []);
 
-  /* ── Core page-turn using clip-path polygon ───────────────────────────── */
+  /* ── Livebook-inspired page turn with clip-path polygons ─────────────────── */
   const turnPage = useCallback((dir: "next" | "prev") => {
     if (flipping) return;
     setFlipping(true);
 
     const { W, H } = dimRef.current;
-    if (!W || !H || !leafRef.current || !backFaceRef.current || !spineGlowRef.current) {
+    if (!W || !H || !leafRef.current || !leafBackRef.current || !shadowRef.current || !curlRef.current || !spineGlowRef.current) {
       setFlipping(false);
       return;
     }
 
-    const leaf      = leafRef.current;
-    const backFace  = backFaceRef.current;
+    const leaf = leafRef.current;
+    const leafBack = leafBackRef.current;
+    const shadow = shadowRef.current;
+    const curl = curlRef.current;
     const spineGlow = spineGlowRef.current;
 
-    /* ── Going NEXT: right page folds toward spine, back face opens left ── */
+    /* ── NEXT: Right page folds left with livebook-style polygon animation ──────── */
     if (dir === "next") {
-      /* Leaf starts full (right half) */
+      // Initial setup
       gsap.set(leaf, {
         clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`,
         opacity: 1,
+        transform: "rotateY(0deg)",
+        transformOrigin: "left center",
       });
-      /* Back face starts as nothing (line at spine) */
-      gsap.set(backFace, {
+      gsap.set(leafBack, {
         clipPath: `polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`,
-        opacity: 1,
+        opacity: 0,
+        transform: "rotateY(180deg)",
+        transformOrigin: "left center",
       });
+      gsap.set(shadow, { opacity: 0, scaleX: 0 });
+      gsap.set(curl, { opacity: 0, scaleX: 0 });
       gsap.set(spineGlow, { opacity: 0, scaleX: 0 });
 
       const tl = gsap.timeline({
         onComplete: () => {
-          setCurrentIdx(prev(currentIdx) === currentIdx ? next(currentIdx) : next(currentIdx));
-          /* Reset leaf to full, backFace to nothing — content swapped by state */
-          gsap.set(leaf,     { clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`, opacity:1 });
-          gsap.set(backFace, { clipPath: `polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`, opacity:0 });
-          gsap.set(spineGlow,{ opacity:0, scaleX:0 });
+          setCurrentIdx(next(currentIdx));
+          gsap.set(leaf, { 
+            clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`, 
+            opacity: 1,
+            transform: "rotateY(0deg)",
+          });
+          gsap.set(leafBack, { 
+            clipPath: `polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`, 
+            opacity: 0,
+            transform: "rotateY(180deg)",
+          });
+          gsap.set([shadow, curl, spineGlow], { opacity: 0, scaleX: 0 });
           setFlipping(false);
         },
       });
 
-      /* Phase 1: leaf folds — polygon collapses from left edge toward spine */
+      // Phase 1: Page starts to fold - realistic curl with polygon deformation
       tl.to(leaf, {
-        duration: 0.7,
-        ease: "power2.in",
-        onUpdate() {
-          const p  = this.progress();           // 0→1
-          /* trapezoid: top-left corner sweeps rightward; bottom-left stays */
-          /* simulating a page peeling from the top-left corner             */
-          const topX    = p * W;               // top-left x creeps right
-          const botX    = p * W * 0.88;        // bottom slightly lags (curl)
-          const midBow  = p * W * 0.06;        // tiny midpoint bow for realism
-          leaf.style.clipPath = `polygon(${topX}px 0px, ${W}px 0px, ${W}px ${H}px, ${botX}px ${H}px)`;
-          /* Spine crease brightens then dims */
-          spineGlow.style.opacity = String(Math.sin(p * Math.PI) * 0.55);
-          spineGlow.style.transform = `scaleX(${Math.sin(p * Math.PI)})`;
+        duration: 0.8,
+        ease: "power2.inOut",
+        onUpdate: function() {
+          const progress = this.progress();
+          
+          // Livebook-style polygon calculation for realistic page curl
+          const foldProgress = Math.sin(progress * Math.PI * 0.8);
+          const curlAmount = foldProgress * 0.3;
+          
+          // Calculate polygon points for realistic page folding
+          const topX = W - (foldProgress * W * 0.95);
+          const botX = W - (foldProgress * W * 0.85);
+          const midX = W - (foldProgress * W * 0.1);
+          const curlTop = Math.sin(foldProgress * Math.PI) * 8;
+          const curlBot = Math.sin(foldProgress * Math.PI) * 12;
+          
+          leaf.style.clipPath = `polygon(
+            ${topX}px ${curlTop}px, 
+            ${W}px 0px, 
+            ${W}px ${H}px, 
+            ${botX}px ${H - curlBot}px
+          )`;
+          
+          // Dynamic shadow that follows the curl
+          const shadowIntensity = Math.sin(progress * Math.PI) * 0.4;
+          const shadowScale = 0.2 + (Math.sin(progress * Math.PI) * 0.8);
+          gsap.set(shadow, {
+            opacity: shadowIntensity,
+            scaleX: shadowScale,
+            transform: `translateX(${-progress * 20}px) translateY(${2 + progress * 3}px)`,
+            background: `radial-gradient(ellipse at left center, rgba(0,0,0,${shadowIntensity}) 0%, transparent 70%)`,
+          });
+
+          // Page curl highlight
+          const curlOpacity = Math.sin(progress * Math.PI * 0.9) * 0.5;
+          gsap.set(curl, {
+            opacity: curlOpacity,
+            scaleX: curlAmount,
+            transform: `translateX(${-15 - progress * 10}px) rotate(${-progress * 5}deg)`,
+            background: `linear-gradient(to right, rgba(255,255,255,${curlOpacity * 0.6}), rgba(255,255,255,${curlOpacity * 0.2}), transparent)`,
+          });
+
+          // Spine lighting
+          const glowIntensity = Math.sin(progress * Math.PI) * 0.8;
+          gsap.set(spineGlow, {
+            opacity: glowIntensity,
+            scaleX: glowIntensity,
+            filter: `blur(${3 - progress * 2}px) brightness(${1.2 + progress * 0.3})`,
+          });
         },
       })
-      /* Phase 2: back face expands — polygon grows from spine toward left */
-      .to(backFace, {
-        duration: 0.7,
+
+      // Phase 2: Back face reveals with matching polygon
+      .to(leafBack, {
+        duration: 0.6,
         ease: "power2.out",
-        onUpdate() {
-          const p = this.progress(); // 0→1
-          const topX   = W - p * W;            // top-right sweeps leftward
-          const botX   = W - p * W * 0.88;     // bottom lags slightly
-          backFace.style.clipPath = `polygon(${topX}px 0px, ${W}px 0px, ${W}px ${H}px, ${botX}px ${H}px)`;
-          spineGlow.style.opacity = String(Math.sin((1 - p) * Math.PI) * 0.55);
+        opacity: 1,
+        transform: "rotateY(-95deg)",
+        onUpdate: function() {
+          const progress = this.progress();
+          
+          // Mirror polygon for back face
+          const topX = progress * W * 0.95;
+          const botX = progress * W * 0.85;
+          const midX = progress * W * 0.1;
+          const curlTop = Math.sin((1 - progress) * Math.PI) * 6;
+          const curlBot = Math.sin((1 - progress) * Math.PI) * 10;
+          
+          leafBack.style.clipPath = `polygon(
+            ${topX}px ${curlTop}px, 
+            ${W}px 0px, 
+            ${W}px ${H}px, 
+            ${botX}px ${H - curlBot}px
+          )`;
+          
+          // Spine glow continues
+          const glowIntensity = Math.sin((1 - progress) * Math.PI) * 0.8;
+          gsap.set(spineGlow, {
+            opacity: glowIntensity,
+            filter: `blur(${3 - (1 - progress) * 2}px) brightness(${1.2 + (1 - progress) * 0.3})`,
+          });
         },
-      }, "-=0.12"); // slight overlap for continuity
+      }, "-=0.4")
+
+      // Phase 3: Settle with natural easing
+      .to(leaf, {
+        duration: 0.2,
+        ease: "power1.in",
+        clipPath: `polygon(0px 0px, 0px 0px, 0px ${H}px, 0px ${H}px)`,
+        transform: "rotateY(-90deg)",
+      }, "-=0.1");
     }
 
-    /* ── Going PREV: reverse — back face folds from left, leaf opens right ── */
+    /* ── PREV: Left page unfolds right with reverse livebook animation ───────────── */
     else {
       const prevIdx = prev(currentIdx);
-      setCurrentIdx(prevIdx); // swap content immediately
+      setCurrentIdx(prevIdx);
 
-      /* Leaf starts as nothing, back face starts full (left half) */
+      // Initial setup for reverse
       gsap.set(leaf, {
-        clipPath: `polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`,
+        clipPath: `polygon(0px 0px, 0px 0px, 0px ${H}px, 0px ${H}px)`,
         opacity: 1,
+        transform: "rotateY(-90deg)",
+        transformOrigin: "left center",
       });
-      gsap.set(backFace, {
+      gsap.set(leafBack, {
         clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`,
         opacity: 1,
+        transform: "rotateY(-95deg)",
+        transformOrigin: "left center",
       });
-      gsap.set(spineGlow, { opacity: 0 });
+      gsap.set([shadow, curl, spineGlow], { opacity: 0, scaleX: 0 });
 
       const tl = gsap.timeline({
         onComplete: () => {
-          gsap.set(leaf,     { clipPath:`polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`, opacity:1 });
-          gsap.set(backFace, { clipPath:`polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`, opacity:0 });
-          gsap.set(spineGlow,{ opacity:0 });
+          gsap.set(leaf, { 
+            clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`, 
+            opacity: 1,
+            transform: "rotateY(0deg)",
+          });
+          gsap.set(leafBack, { 
+            clipPath: `polygon(${W}px 0px, ${W}px 0px, ${W}px ${H}px, ${W}px ${H}px)`, 
+            opacity: 0,
+            transform: "rotateY(180deg)",
+          });
+          gsap.set([shadow, curl, spineGlow], { opacity: 0, scaleX: 0 });
           setFlipping(false);
         },
       });
 
-      /* Phase 1: back face folds away */
-      tl.to(backFace, {
-        duration: 0.7,
-        ease: "power2.in",
-        onUpdate() {
-          const p = this.progress();
-          const topX = p * W;
-          const botX = p * W * 0.88;
-          backFace.style.clipPath = `polygon(${topX}px 0px, ${W}px 0px, ${W}px ${H}px, ${botX}px ${H}px)`;
-          spineGlow.style.opacity = String(Math.sin(p * Math.PI) * 0.55);
+      // Phase 1: Back face folds away
+      tl.to(leafBack, {
+        duration: 0.6,
+        ease: "power2.inOut",
+        opacity: 0,
+        transform: "rotateY(180deg)",
+        onUpdate: function() {
+          const progress = this.progress();
+          
+          // Reverse polygon animation
+          const topX = W - (progress * W * 0.95);
+          const botX = W - (progress * W * 0.85);
+          const curlTop = Math.sin(progress * Math.PI) * 6;
+          const curlBot = Math.sin(progress * Math.PI) * 10;
+          
+          leafBack.style.clipPath = `polygon(
+            ${topX}px ${curlTop}px, 
+            ${W}px 0px, 
+            ${W}px ${H}px, 
+            ${botX}px ${H - curlBot}px
+          )`;
+          
+          // Spine lighting
+          const glowIntensity = Math.sin(progress * Math.PI) * 0.8;
+          gsap.set(spineGlow, {
+            opacity: glowIntensity,
+            scaleX: glowIntensity,
+            filter: `blur(${3 - progress * 2}px) brightness(${1.2 + progress * 0.3})`,
+          });
         },
       })
-      /* Phase 2: leaf opens */
+
+      // Phase 2: Page unfolds with realistic polygon deformation
       .to(leaf, {
-        duration: 0.7,
-        ease: "power2.out",
-        onUpdate() {
-          const p = this.progress();
-          const topX = W - p * W;
-          const botX = W - p * W * 0.88;
-          leaf.style.clipPath = `polygon(${topX}px 0px, ${W}px 0px, ${W}px ${H}px, ${botX}px ${H}px)`;
-          spineGlow.style.opacity = String(Math.sin((1 - p) * Math.PI) * 0.55);
+        duration: 0.8,
+        ease: "power2.inOut",
+        transform: "rotateY(5deg)",
+        onUpdate: function() {
+          const progress = this.progress();
+          
+          // Livebook-style unfold calculation
+          const unfoldProgress = Math.sin((1 - progress) * Math.PI * 0.8);
+          const curlAmount = unfoldProgress * 0.3;
+          
+          const topX = unfoldProgress * W * 0.95;
+          const botX = unfoldProgress * W * 0.85;
+          const midX = unfoldProgress * W * 0.1;
+          const curlTop = Math.sin((1 - progress) * Math.PI) * 8;
+          const curlBot = Math.sin((1 - progress) * Math.PI) * 12;
+          
+          leaf.style.clipPath = `polygon(
+            ${topX}px ${curlTop}px, 
+            ${W}px 0px, 
+            ${W}px ${H}px, 
+            ${botX}px ${H - curlBot}px
+          )`;
+          
+          // Shadow animation
+          const shadowIntensity = Math.sin((1 - progress) * Math.PI) * 0.4;
+          const shadowScale = 0.2 + (Math.sin((1 - progress) * Math.PI) * 0.8);
+          gsap.set(shadow, {
+            opacity: shadowIntensity,
+            scaleX: shadowScale,
+            transform: `translateX(${-(1 - progress) * 20}px) translateY(${2 + (1 - progress) * 3}px)`,
+          });
         },
-      }, "-=0.12");
+      }, "-=0.3")
+
+      // Phase 3: Final settle
+      .to(leaf, {
+        duration: 0.15,
+        ease: "power1.out",
+        clipPath: `polygon(0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px)`,
+        transform: "rotateY(0deg)",
+      });
     }
   }, [flipping, currentIdx]);
 
@@ -396,7 +539,7 @@ export function Projects() {
             </h2>
           </div>
 
-          {/* ── THE BOOK ──────────────────────────────────────────────── */}
+          {/* ── THE BOOK with professional 3D page turn system ──────────────────────── */}
           <div
             ref={bookRef}
             className="relative w-full mx-auto"
@@ -409,73 +552,128 @@ export function Projects() {
                 "inset 0 0 60px rgba(26,15,2,0.05)",
               borderRadius: "2px",
               overflow: "hidden",
+              perspective: "1200px",
+              transformStyle: "preserve-3d",
             }}
           >
             {/* ── STATIC left page: always current project illustration ── */}
-            <div className="absolute" style={{ left:0, top:0, width:"50%", height:"100%", zIndex:1 }}>
+            <div className="absolute" style={{ 
+              left:0, top:0, width:"50%", height:"100%", zIndex:1,
+              transformStyle: "preserve-3d",
+            }}>
               <LeftPage project={cur} />
             </div>
 
             {/* ── STATIC right page: NEXT project details (revealed by flip) ── */}
-            <div className="absolute" style={{ left:"50%", top:0, width:"50%", height:"100%", zIndex:2 }}>
+            <div className="absolute" style={{ 
+              left:"50%", top:0, width:"50%", height:"100%", zIndex:2,
+              transformStyle: "preserve-3d",
+            }}>
               <RightPage project={nxt} onOpen={setActiveProject} />
             </div>
 
-            {/* ── LEAF front: current project details, clips away during flip ── */}
+            {/* ── DYNAMIC PAGE SHADOW: follows the page curl ─────────────────────── */}
+            <div
+              ref={shadowRef}
+              className="absolute top-0 bottom-0 pointer-events-none"
+              style={{
+                left:"50%", width:"100px", zIndex:4,
+                background: "linear-gradient(to right, rgba(0,0,0,0.4), transparent)",
+                transformOrigin: "left center",
+                opacity: 0,
+              }}
+            />
+
+            {/* ── PAGE CURL EFFECT: realistic paper curling ─────────────────────── */}
+            <div
+              ref={curlRef}
+              className="absolute top-0 bottom-0 pointer-events-none"
+              style={{
+                left:"50%", width:"60px", zIndex:3,
+                background: "linear-gradient(to right, rgba(255,255,255,0.2), transparent)",
+                transformOrigin: "left center",
+                opacity: 0,
+                filter: "blur(1px)",
+              }}
+            />
+
+            {/* ── FRONT PAGE: current project details, 3D transforms ───────────────── */}
             <div
               ref={leafRef}
               className="absolute"
-              style={{ left:"50%", top:0, width:"50%", height:"100%", zIndex:5, willChange:"clip-path" }}
+              style={{ 
+                left:"50%", top:0, width:"50%", height:"100%", zIndex:5,
+                transformStyle: "preserve-3d",
+                transformOrigin: "left center",
+                backfaceVisibility: "hidden",
+              }}
             >
-              <RightPage project={cur} onOpen={setActiveProject} />
-
-              {/* Shadow gradient — darkens the leading edge of the fold */}
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                transform: "rotateY(0deg)",
+                backfaceVisibility: "hidden",
+              }}>
+                <RightPage project={cur} onOpen={setActiveProject} />
+              </div>
+              
+              {/* Page edge highlight */}
               <div className="absolute inset-0 pointer-events-none" style={{
-                background: "linear-gradient(to right, rgba(26,15,2,0.25) 0%, transparent 18%)",
+                background: "linear-gradient(to right, rgba(255,255,255,0.1) 0%, transparent 20%)",
                 zIndex: 10,
               }} />
             </div>
 
-            {/* ── BACK FACE: next illustration, appears on left half during flip ── */}
+            {/* ── BACK PAGE: next illustration, 3D transforms ─────────────────────── */}
             <div
-              ref={backFaceRef}
+              ref={leafBackRef}
               className="absolute"
               style={{
                 left:0, top:0, width:"50%", height:"100%",
-                zIndex:6, willChange:"clip-path", opacity:0,
-                /* Mirrors the left page visually */
-                clipPath: "polygon(300px 0px, 300px 0px, 300px 600px, 300px 600px)",
+                zIndex:6, opacity: 0,
+                transformStyle: "preserve-3d",
+                transformOrigin: "left center",
+                backfaceVisibility: "hidden",
               }}
             >
-              <LeftPage project={nxt} />
-
-              {/* Shadow on the trailing edge */}
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                transform: "rotateY(180deg)",
+                backfaceVisibility: "hidden",
+              }}>
+                <LeftPage project={nxt} />
+              </div>
+              
+              {/* Back page edge highlight */}
               <div className="absolute inset-0 pointer-events-none" style={{
-                background: "linear-gradient(to left, rgba(26,15,2,0.22) 0%, transparent 18%)",
+                background: "linear-gradient(to left, rgba(255,255,255,0.08) 0%, transparent 20%)",
                 zIndex: 10,
               }} />
             </div>
 
-            {/* ── Book spine / crease glow ───────────────────────────── */}
+            {/* ── Enhanced book spine with realistic lighting ─────────────────────── */}
             <div className="absolute top-0 bottom-0 pointer-events-none" style={{
-              left:"calc(50% - 2px)", width:"4px", zIndex:8,
-              background: "linear-gradient(180deg, rgba(26,15,2,0.35) 0%, rgba(26,15,2,0.18) 50%, rgba(26,15,2,0.35) 100%)",
-              boxShadow: "0 0 8px rgba(26,15,2,0.3)",
+              left:"calc(50% - 3px)", width:"6px", zIndex:8,
+              background: "linear-gradient(180deg, rgba(26,15,2,0.4) 0%, rgba(26,15,2,0.2) 50%, rgba(26,15,2,0.4) 100%)",
+              boxShadow: "0 0 12px rgba(26,15,2,0.4), inset 0 0 4px rgba(0,0,0,0.3)",
             }} />
 
-            {/* ── Animated crease light flash ──────────────────────── */}
+            {/* ── Professional animated spine lighting ─────────────────────────── */}
             <div
               ref={spineGlowRef}
               className="absolute top-0 bottom-0 pointer-events-none"
               style={{
-                left:"calc(50% - 12px)", width:"24px", zIndex:9,
-                background: "linear-gradient(90deg, transparent, rgba(255,245,220,0.45), transparent)",
-                opacity:0, transformOrigin:"center",
+                left:"calc(50% - 30px)", width:"60px", zIndex:9,
+                background: "linear-gradient(90deg, transparent, rgba(255,248,220,0.7), rgba(255,245,200,0.5), transparent)",
+                opacity: 0,
+                transformOrigin: "center",
                 transform: "scaleX(0)",
+                filter: "blur(2px)",
               }}
             />
 
-            {/* ── Page stack (right side) — shows book thickness ──── */}
+            {/* ── Page stack visualization ─────────────────────────────────────── */}
             {[...Array(5)].map((_, i) => (
               <div key={i} className="absolute top-0 bottom-0 pointer-events-none" style={{
                 right: `${i * 2}px`,

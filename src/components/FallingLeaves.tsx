@@ -172,15 +172,12 @@ export function FallingLeaves({
         // Completely stop all animations on this element
         gsap.killTweensOf(el);
         
-        // Reset to current visual position
+        // Maintain vertical spacing - don't flatten into a line
         const currentX = gsap.getProperty(el, "x") as number;
         const currentY = gsap.getProperty(el, "y") as number;
         const currentRot = gsap.getProperty(el, "rotation") as number;
-        
-        // Make leaves disappear when they reach bottom of piles
-        const targetY = containerH + 50;  // Fall to bottom of pile area
-        const disappearY = containerH + 30;   // Start fade just before bottom
-        const targetRot = currentRot + (Math.random() - 0.5) * 10;  // Small adjustment to current rotation
+        const fallDistance = (containerH + 50) - currentY;  // Distance each leaf needs to fall
+        const targetY = currentY + fallDistance;  // Fall from current position
 
         // Set current state first to prevent jumping
         gsap.set(el, {

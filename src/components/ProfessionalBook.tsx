@@ -1,0 +1,490 @@
+"use client";
+
+import React, { useState } from "react";
+import HTMLFlipBook from "react-pageflip";
+import { projects } from "@/data/projects";
+import { Project } from "@/types";
+import { CaseStudyModal } from "./CaseStudyModal";
+import Image from "next/image";
+
+/* ── Illustration map ──────────────────────────────────────────────────────── */
+const ILLUS: Record<Project["illustration"], [string, string]> = {
+  ghost:   ["/ghost%201.png",   "/ghost%202.png"],
+  moon:    ["/moon.png",        "/moon.png"],
+  cat:     ["/cat%201.png",     "/cat%202.png"],
+  pumpkin: ["/pumpkin%201.png", "/pumpkin%202.png"],
+};
+
+
+/* ── Book Component matching the demo style ─────────────────────────────────────────────────── */
+export function ProfessionalBook() {
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+
+  return (
+    <div style={{ 
+      minHeight: '100vh', 
+      background: 'linear-gradient(to bottom, #2a1810, #1a0e08)', 
+      display: 'flex', 
+      justifyContent: 'center', 
+      alignItems: 'center',
+      padding: '20px',
+      fontFamily: 'var(--font-serif)'
+    }}>
+      <HTMLFlipBook 
+        width={370} 
+        height={500}
+        maxShadowOpacity={0.1}
+        drawShadow={true}
+        showCover={true}
+        size='fixed'
+        className="antique-book"
+        style={{}}
+        startPage={0}
+        minWidth={300}
+        minHeight={400}
+        maxWidth={800}
+        maxHeight={600}
+        flippingTime={600}
+        useMouseEvents={true}
+        swipeDistance={30}
+        showPageCorners={true}
+        mobileScrollSupport={true}
+        usePortrait={false}
+        startZIndex={1}
+        autoSize={false}
+        clickEventForward={true}
+        disableFlipByClick={false}
+      >
+        {/* Cover Page */}
+        <div className="page antique-cover" style={{ background: 'transparent' }}>
+          <div className="page-content cover" style={{
+            background: 'linear-gradient(135deg, #8B4513 0%, #654321 50%, #8B4513 100%)',
+            color: '#f4e4d4',
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '30px',
+            textAlign: 'center',
+            borderRadius: '3px',
+            border: '2px solid #5a3825',
+            boxShadow: 'inset 0 0 30px rgba(0,0,0,0.3), 0 8px 16px rgba(0,0,0,0.4)',
+            position: 'relative',
+          }}>
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 6px)',
+              borderRadius: '3px',
+            }} />
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.02) 3px, rgba(0,0,0,0.02) 6px)',
+              borderRadius: '3px',
+            }} />
+            
+            <div style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                width: '80px',
+                height: '80px',
+                border: '3px solid #f4e4d4',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '20px',
+                background: 'rgba(139, 69, 19, 0.3)',
+              }}>
+                <span style={{ fontSize: '2rem', fontWeight: 'bold', letterSpacing: '2px' }}>PD</span>
+              </div>
+              <h1 style={{ 
+                fontSize: '2.2rem', 
+                marginBottom: '15px', 
+                fontFamily: 'var(--font-display)',
+                textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
+                letterSpacing: '1px'
+              }}>
+                Portfolio
+              </h1>
+              <p style={{ 
+                fontSize: '1rem', 
+                opacity: 0.9, 
+                fontFamily: 'var(--font-sans)',
+                fontStyle: 'italic',
+                textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+              }}>
+                A Collection of Works
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Project Pages - Left and Right Page Spreads */}
+        {projects.map((project, index) => {
+          const [src] = ILLUS[project.illustration];
+          const pageNumber = String(index + 1).padStart(2, "0");
+          
+          // Left page - Illustration
+          const leftPage = (
+            <div className="page antique-page left-page" key={`${project.name}-left`}>
+              <div className="page-content left-content" style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2.5rem 2rem',
+                background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
+                borderRadius: '3px 0 0 3px',
+                boxShadow: 'inset -12px 0 30px rgba(26,15,2,0.07), 0 4px 8px rgba(0,0,0,0.2)',
+                position: 'relative',
+                border: '1px solid rgba(139, 69, 19, 0.1)',
+                borderRight: '2px solid rgba(26,15,2,0.18)',
+              }}>
+                {/* Paper texture overlay - only horizontal lines */}
+                <div style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(26,15,2,0.04) 30px)',
+                  borderRadius: '3px 0 0 3px',
+                  pointerEvents: 'none',
+                }} />
+                
+                {/* Corner decorations - more prominent */}
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  left: '12px',
+                  right: '12px',
+                  height: '1px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  left: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  width: '1px',
+                  height: '15px',
+                  background: 'rgba(139, 69, 19, 0.3)',
+                }} />
+                
+                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%' }}>
+                  {/* Page number with diamonds - exact styling */}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    marginBottom: '30px',
+                    fontSize: '0.6rem',
+                    color: '#d2691e',
+                    fontFamily: 'system-ui, -apple-system, sans-serif',
+                    letterSpacing: '0.24em',
+                    textTransform: 'uppercase',
+                  }}>
+                    <span style={{ fontSize: '0.7rem' }}>◆</span>
+                    <span>{String(index + 1).padStart(2, '0')} OF {String(projects.length).padStart(2, '0')}</span>
+                    <span style={{ fontSize: '0.7rem' }}>◆</span>
+                  </div>
+
+                  {/* Illustration with shadow */}
+                  <div style={{
+                    position: 'relative',
+                    display: 'inline-block',
+                    marginBottom: '30px',
+                  }}>
+                    <Image
+                      src={src}
+                      alt={project.name}
+                      width={160}
+                      height={160}
+                      unoptimized
+                      style={{
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 8px 16px rgba(26,15,2,0.15))',
+                      }}
+                    />
+                  </div>
+
+                  {/* Project title - exact font and spacing */}
+                  <h3 style={{
+                    fontSize: '1.5rem',
+                    color: '#2c1810',
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1,
+                    fontFamily: 'var(--font-display)',
+                    marginBottom: '8px',
+                    fontWeight: 'normal',
+                  }}>
+                    {project.name}
+                  </h3>
+                  
+                  {/* Year and role - exact styling */}
+                  <p style={{
+                    fontSize: '0.6rem',
+                    color: '#6b4423',
+                    fontFamily: 'var(--font-sans)',
+                    letterSpacing: '0.1em',
+                  }}>
+                    {project.year} · {project.role}
+                  </p>
+                </div>
+                
+                {/* Bottom left corner logo */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '16px',
+                  left: '16px',
+                  width: '24px',
+                  height: '24px',
+                  border: '2px solid #8B4513',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '0.8rem',
+                  fontWeight: 'bold',
+                  color: '#8B4513',
+                  fontFamily: 'Georgia, serif',
+                }}>
+                  N
+                </div>
+              </div>
+            </div>
+          );
+
+          // Right page - Details
+          const rightPage = (
+            <div className="page antique-page right-page" key={`${project.name}-right`}>
+              <div className="page-content right-content" style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '2rem 2.2rem',
+                background: 'linear-gradient(225deg, #f2e4c4 0%, #edd5a4 55%, #e0c888 100%)',
+                borderRadius: '0 3px 3px 0',
+                boxShadow: 'inset 10px 0 28px rgba(26,15,2,0.05), 0 4px 8px rgba(0,0,0,0.2)',
+                position: 'relative',
+                border: '1px solid rgba(139, 69, 19, 0.2)',
+                borderLeft: 'none',
+              }}>
+                {/* Paper texture overlay */}
+                <div style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(26,15,2,0.035) 30px)',
+                  borderRadius: '0 3px 3px 0',
+                  pointerEvents: 'none',
+                }} />
+                
+                <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <p style={{ 
+                    marginBottom: '0.75rem', 
+                    fontSize: '0.55rem', 
+                    color: 'var(--color-ash)', 
+                    letterSpacing: '0.2em', 
+                    textTransform: 'uppercase',
+                    fontFamily: 'var(--font-sans)',
+                  }}>
+                    — Case Study
+                  </p>
+
+                  <h4 style={{
+                    fontStyle: 'italic',
+                    fontSize: '1.1rem',
+                    color: 'var(--color-ink)',
+                    lineHeight: 1.3,
+                    marginBottom: '0.75rem',
+                    fontFamily: 'var(--font-display)',
+                  }}>
+                    &ldquo;{project.tagline}&rdquo;
+                  </h4>
+
+                  <div style={{ 
+                    height: '1px', 
+                    background: 'linear-gradient(90deg, var(--color-rule), transparent)', 
+                    opacity: 0.55,
+                    marginBottom: '0.75rem',
+                  }} />
+
+                  <div style={{ marginBottom: '0.75rem' }}>
+                    <p style={{ 
+                      marginBottom: '0.25rem', 
+                      fontSize: '0.55rem', 
+                      color: 'var(--color-pumpkin)', 
+                      letterSpacing: '0.2em', 
+                      textTransform: 'uppercase',
+                      fontFamily: 'var(--font-sans)',
+                    }}>
+                      The Problem
+                    </p>
+                    <p style={{ 
+                      fontSize: '0.7rem', 
+                      color: 'var(--color-charcoal)', 
+                      lineHeight: 1.5,
+                      fontFamily: 'var(--font-sans)',
+                    }}>
+                      {project.problem}
+                    </p>
+                  </div>
+
+                  <div style={{ marginBottom: '0.75rem', flex: 1 }}>
+                    <p style={{ 
+                      marginBottom: '0.5rem', 
+                      fontSize: '0.55rem', 
+                      color: 'var(--color-pumpkin)', 
+                      letterSpacing: '0.2em', 
+                      textTransform: 'uppercase',
+                      fontFamily: 'var(--font-sans)',
+                    }}>
+                      Outcomes
+                    </p>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                      {project.outcomes.slice(0, 2).map((outcome, i) => (
+                        <li key={i} style={{ 
+                          display: 'flex', 
+                          alignItems: 'flex-start', 
+                          gap: '0.5rem',
+                          fontSize: '0.65rem', 
+                          color: 'var(--color-charcoal)', 
+                          lineHeight: 1.4,
+                          marginBottom: '0.25rem',
+                          fontFamily: 'var(--font-sans)',
+                        }}>
+                          <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
+                          {outcome}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
+                    {project.stack.slice(0, 3).map((tech) => (
+                      <span key={tech} style={{ 
+                        fontSize: '0.5rem', 
+                        color: 'var(--color-ash)', 
+                        border: '1px solid var(--color-rule)', 
+                        padding: '0.1rem 0.3rem',
+                        fontFamily: 'var(--font-sans)',
+                      }}>
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+
+          return [leftPage, rightPage];
+        }).flat()}
+      </HTMLFlipBook>
+
+      <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
+
+      {/* Global Styles */}
+      <style jsx global>{`
+        .antique-book .page {
+          background: transparent !important;
+          box-shadow: none !important;
+        }
+
+        .antique-page {
+          filter: brightness(0.95) contrast(0.95);
+        }
+
+        .antique-cover {
+          filter: brightness(0.9) contrast(1.1);
+        }
+
+        /* Remove shiny reflections from flip book */
+        .antique-book .stf__page {
+          background: transparent !important;
+        }
+
+        .antique-book .stf__shadow {
+          opacity: 0.3 !important;
+        }
+
+        /* Completely eliminate shine from flip book */
+        .antique-book * {
+          -webkit-backface-visibility: hidden !important;
+          backface-visibility: hidden !important;
+        }
+
+        .antique-book .stf__item {
+          background: linear-gradient(135deg, #f5e6d3 0%, #e8d4b0 100%) !important;
+          filter: brightness(1.0) saturate(0.9) contrast(0.95) !important;
+          box-shadow: none !important;
+          -webkit-box-reflect: none !important;
+        }
+
+        .antique-book .stf__item--back {
+          background: linear-gradient(225deg, #e8d4b0 0%, #dcc4a0 100%) !important;
+          filter: brightness(0.65) saturate(0.5) contrast(0.75) !important;
+          box-shadow: none !important;
+        }
+
+        /* Aggressive glare removal during flip */
+        .antique-book .stf__item.flipping,
+        .antique-book .stf__item.flipping * {
+          filter: brightness(0.6) saturate(0.4) contrast(0.7) !important;
+          box-shadow: none !important;
+          -webkit-box-reflect: none !important;
+        }
+
+        /* Remove all shadows and highlights */
+        .antique-book .stf__shadow,
+        .antique-book .stf__shadow--left,
+        .antique-book .stf__shadow--right {
+          opacity: 0 !important;
+          display: none !important;
+        }
+
+        /* Remove any glossy pseudo-elements */
+        .antique-book .stf__item::before,
+        .antique-book .stf__item::after,
+        .antique-book .stf__page::before,
+        .antique-book .stf__page::after {
+          display: none !important;
+          content: none !important;
+        }
+
+        /* Matte overlay for all pages */
+        .antique-book .stf__page {
+          filter: brightness(1.0) saturate(0.9) contrast(0.95) !important;
+          box-shadow: none !important;
+        }
+
+        /* Remove device level shine */
+        .antique-book .stf__device,
+        .antique-book .stf__device * {
+          filter: brightness(0.85) saturate(0.6) !important;
+          box-shadow: none !important;
+        }
+
+        /* Force matte appearance */
+        .antique-book .stf__item,
+        .antique-book .stf__page,
+        .antique-book .stf__device {
+          -webkit-box-reflect: none !important;
+          box-reflect: none !important;
+          text-shadow: none !important;
+        }
+      `}</style>
+    </div>
+  );
+}

@@ -8,30 +8,29 @@
 
 /* Pile PNGs arranged naturally — overlapping, varied positions, all three pile types */
 const PILE_ARRANGEMENT = [
-  // Left edge - much higher piles for strong U-shape
-  { src: "/pile of leaves 3.png", left: "-22%", w: "38%", flip: false, op: 0.95, bottom: 0 },
-  { src: "/pile of leaves 2.png", left: "-15%", w: "42%", flip: true, op: 0.92, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-8%", w: "36%", flip: false, op: 0.90, bottom: 3 },
-  { src: "/pile of leaves 1.png", left: "-2%", w: "32%", flip: true, op: 0.88, bottom: 5 },
-  { src: "/pile of leaves 3.png", left: "8%", w: "34%", flip: false, op: 0.85, bottom: 8 },
-  { src: "/pile of leaves 2.png", left: "18%", w: "28%", flip: true, op: 0.83, bottom: 12 },
+  // Left edge - big pile moved all the way to left
+  { src: "/pile of leaves 3.png", left: "-35%", w: "57%", flip: false, op: 0.90, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "-25%", w: "51%", flip: true, op: 0.92, bottom: 2 },
+  { src: "/pile of leaves 3.png", left: "-15%", w: "46%", flip: false, op: 0.88, bottom: 5 },
+  { src: "/pile of leaves 1.png", left: "5%", w: "30%", flip: true, op: 0.85, bottom: 8 },
   
-  // Center - much lower piles for deep U-shape
-  { src: "/pile of leaves 3.png", left: "30%", w: "24%", flip: true, op: 0.75, bottom: 18 },
-  { src: "/pile of leaves 1.png", left: "40%", w: "12%", flip: false, op: 0.70, bottom: 25 },
-  { src: "/pile of leaves 3.png", left: "50%", w: "20%", flip: true, op: 0.72, bottom: 20 },
-  { src: "/pile of leaves 1.png", left: "60%", w: "12%", flip: false, op: 0.68, bottom: 22 },
+  // Center-left - mostly pile-3 with flips
+  { src: "/pile of leaves 3.png", left: "18%", w: "38%", flip: true, op: 0.82, bottom: 12 },
+  { src: "/pile of leaves 3.png", left: "28%", w: "32%", flip: false, op: 0.78, bottom: 15 },
+  { src: "/pile of leaves 1.png", left: "38%", w: "18%", flip: true, op: 0.75, bottom: 18 },
+  { src: "/pile of leaves 3.png", left: "45%", w: "27%", flip: true, op: 0.70, bottom: 25 },
+  { src: "/pile of leaves 3.png", left: "52%", w: "30%", flip: false, op: 0.72, bottom: 20 },
+  { src: "/pile of leaves 3.png", left: "60%", w: "24%", flip: true, op: 0.68, bottom: 22 },
+  { src: "/pile of leaves 3.png", left: "68%", w: "32%", flip: false, op: 0.74, bottom: 15 },
   
-  // Right edge - much higher piles for strong U-shape
-  { src: "/pile of leaves 2.png", left: "70%", w: "28%", flip: true, op: 0.81, bottom: 15 },
-  { src: "/pile of leaves 1.png", left: "75%", w: "34%", flip: false, op: 0.84, bottom: 10 },
-  { src: "/pile of leaves 3.png", left: "80%", w: "38%", flip: false, op: 0.86, bottom: 8 },
-  { src: "/pile of leaves 2.png", left: "88%", w: "30%", flip: true, op: 0.88, bottom: 5 },
-  { src: "/pile of leaves 3.png", left: "92%", w: "36%", flip: true, op: 0.89, bottom: 3 },
-  { src: "/pile of leaves 1.png", left: "100%", w: "32%", flip: false, op: 0.87, bottom: 8 },
-  { src: "/pile of leaves 3.png", left: "110%", w: "38%", flip: false, op: 0.91, bottom: 5 },
-  { src: "/pile of leaves 2.png", left: "118%", w: "40%", flip: true, op: 0.87, bottom: 2 },
-  { src: "/pile of leaves 1.png", left: "125%", w: "20%", flip: false, op: 0.85, bottom: 3 },  // cut in half, peak flush with edge
+  // Right edge - more pile-3 with flips
+  { src: "/pile of leaves 3.png", left: "75%", w: "38%", flip: true, op: 0.81, bottom: 4 },
+  { src: "/pile of leaves 1.png", left: "85%", w: "32%", flip: false, op: 0.84, bottom: 2 },
+  { src: "/pile of leaves 3.png", left: "92%", w: "49%", flip: true, op: 0.86, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "100%", w: "43%", flip: false, op: 0.88, bottom: 3 },
+  { src: "/pile of leaves 3.png", left: "108%", w: "46%", flip: true, op: 0.91, bottom: 5 },
+  { src: "/pile of leaves 2.png", left: "118%", w: "47%", flip: true, op: 0.87, bottom: 2 },
+  { src: "/pile of leaves 1.png", left: "125%", w: "22%", flip: false, op: 0.85, bottom: 3 },  // cut in half, peak flush with edge
 ] as const;
 
 /* Individual scattered leaves for added detail */
@@ -94,7 +93,7 @@ export function Footer() {
                C515,9 555,16 595,13 C635,10 675,15 715,12
                C755,9 795,16 835,13 C875,10 915,15 955,12
                C975,11 990,14 1005,13"
-            stroke="rgba(139,69,19,0.3)"
+            stroke="rgba(205,133,63,0.6)"
             strokeWidth="5"
             fill="none"
             strokeLinecap="round"
@@ -106,7 +105,7 @@ export function Footer() {
                C515,8 555,15 595,12 C635,9 675,14 715,11
                C755,8 795,15 835,12 C875,9 915,14 955,11
                C975,10 990,13 1005,12"
-            stroke="rgba(160,82,45,0.4)"
+            stroke="rgba(222,184,135,0.7)"
             strokeWidth="2.2"
             fill="none"
             strokeLinecap="round"
