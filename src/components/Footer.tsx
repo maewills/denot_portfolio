@@ -6,24 +6,30 @@
      • Footer text elevated above the pile
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Pile PNGs arranged naturally — overlapping, varied positions, both pile types */
+/* Pile PNGs arranged naturally — overlapping, varied positions, all three pile types */
 const PILE_ARRANGEMENT = [
-  // Left edge - overlapping piles with variety
-  { src: "/pile of leaves 2.png", left: "-18%", w: "32%", flip: false, op: 0.92, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "-8%", w: "24%", flip: true, op: 0.88, bottom: 5 },
-  { src: "/pile of leaves 2.png", left: "8%", w: "28%", flip: false, op: 0.85, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "22%", w: "20%", flip: true, op: 0.82, bottom: 8 },
+  // Left edge - overlapping piles with variety including pile-3
+  { src: "/pile of leaves 3.png", left: "-20%", w: "28%", flip: false, op: 0.90, bottom: 3 },
+  { src: "/pile of leaves 2.png", left: "-15%", w: "32%", flip: true, op: 0.92, bottom: 0 },
+  { src: "/pile of leaves 1.png", left: "-5%", w: "24%", flip: false, op: 0.88, bottom: 8 },
+  { src: "/pile of leaves 3.png", left: "8%", w: "26%", flip: true, op: 0.85, bottom: 5 },
+  { src: "/pile of leaves 2.png", left: "18%", w: "22%", flip: false, op: 0.83, bottom: 2 },
   
-  // Center - scattered smaller piles
-  { src: "/pile of leaves 1.png", left: "38%", w: "16%", flip: false, op: 0.78, bottom: 12 },
-  { src: "/pile of leaves 2.png", left: "48%", w: "14%", flip: true, op: 0.75, bottom: 5 },
-  { src: "/pile of leaves 1.png", left: "58%", w: "18%", flip: false, op: 0.77, bottom: 10 },
+  // Center-left - scattered smaller piles
+  { src: "/pile of leaves 1.png", left: "32%", w: "18%", flip: true, op: 0.78, bottom: 12 },
+  { src: "/pile of leaves 3.png", left: "42%", w: "16%", flip: false, op: 0.75, bottom: 8 },
+  { src: "/pile of leaves 2.png", left: "50%", w: "14%", flip: true, op: 0.73, bottom: 6 },
   
-  // Right edge - overlapping piles with variety
-  { src: "/pile of leaves 2.png", left: "72%", w: "22%", flip: true, op: 0.83, bottom: 3 },
-  { src: "/pile of leaves 1.png", left: "85%", w: "26%", flip: false, op: 0.87, bottom: 0 },
-  { src: "/pile of leaves 2.png", left: "98%", w: "30%", flip: true, op: 0.90, bottom: 0 },
-  { src: "/pile of leaves 1.png", left: "112%", w: "24%", flip: false, op: 0.86, bottom: 6 },
+  // Center-right - scattered smaller piles  
+  { src: "/pile of leaves 1.png", left: "58%", w: "16%", flip: false, op: 0.76, bottom: 10 },
+  { src: "/pile of leaves 3.png", left: "68%", w: "18%", flip: true, op: 0.78, bottom: 7 },
+  { src: "/pile of leaves 2.png", left: "75%", w: "20%", flip: false, op: 0.81, bottom: 4 },
+  
+  // Right edge - overlapping piles with variety including pile-3
+  { src: "/pile of leaves 1.png", left: "85%", w: "24%", flip: true, op: 0.86, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "95%", w: "28%", flip: false, op: 0.89, bottom: 3 },
+  { src: "/pile of leaves 2.png", left: "105%", w: "30%", flip: true, op: 0.91, bottom: 0 },
+  { src: "/pile of leaves 1.png", left: "115%", w: "26%", flip: false, op: 0.87, bottom: 6 },
 ] as const;
 
 /* Individual scattered leaves for added detail */
