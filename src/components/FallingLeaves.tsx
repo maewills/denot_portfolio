@@ -169,28 +169,36 @@ export function FallingLeaves({
       settled.value = true;
 
       records.forEach(({ el, size }) => {
-        gsap.killTweensOf(el);  // Kill ALL existing tweens
+        // Completely stop all animations on this element
+        gsap.killTweensOf(el);
         
-        // Get current position
+        // Reset to current visual position
         const currentX = gsap.getProperty(el, "x") as number;
+        const currentY = gsap.getProperty(el, "y") as number;
+        const currentRot = gsap.getProperty(el, "rotation") as number;
         
-        // Calculate position to blend into footer piles (bottom of page)
-        const footerElement = document.querySelector("footer");
-        const footerRect = footerElement?.getBoundingClientRect();
+        // Calculate position to blend into footer piles
         const viewportHeight = window.innerHeight;
-        
-        // Position leaves at the bottom of the footer where the piles are
-        const targetY = viewportHeight + 200;  // Fall well into footer area
-        const targetRot = (Math.random() - 0.5) * 15;  // Small rotation for natural blend
+        const targetY = viewportHeight + 250;  // Fall well into footer area
+        const targetRot = currentRot + (Math.random() - 0.5) * 10;  // Small adjustment to current rotation
 
+        // Set current state first to prevent jumping
+        gsap.set(el, {
+          x: currentX,
+          y: currentY,
+          rotation: currentRot,
+          opacity: 0.88
+        });
+
+        // Start fresh animation from current position
         gsap.to(el, {
-          x: currentX,  // Maintain horizontal position
+          x: currentX,  // Keep horizontal position exactly
           y: targetY,
           rotation: targetRot,
-          opacity: 0.7,  // Slightly transparent to blend with piles
-          duration: 3.5,  // Fixed duration for consistent pace
-          ease: "none",  // No easing for consistent speed
-          overwrite: "auto"  // Force overwrite any existing animations
+          opacity: 0.7,
+          duration: 4.0,  // Longer duration for very consistent, slow fall
+          ease: "linear",  // Completely linear for exact same speed
+          overwrite: "auto"  // Overwrite everything
         });
       });
     };
