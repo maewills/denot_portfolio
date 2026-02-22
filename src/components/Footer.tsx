@@ -72,6 +72,21 @@ export function Footer() {
           zIndex:        1,
         }}
       >
+        {/* ── Darker tint background behind hand-drawn line ──────────────────────── */}
+        <div
+          style={{
+            position:      "absolute",
+            bottom:        8,  // positioned behind the hand-drawn line
+            left:          "-10%",  // extend beyond edges
+            right:         "-10%",
+            height:        40,
+            background:    "linear-gradient(180deg, rgba(139,69,19,0.15) 0%, rgba(101,67,33,0.25) 100%)",
+            pointerEvents: "none",
+            zIndex:        -1,  // behind the hand-drawn line
+            filter:        "blur(4px)",  // softer edge effect
+          }}
+        />
+
         {/* ── Hand-drawn ground line — BEHIND all leaves ──────────────────────── */}
         <svg
           viewBox="0 0 1000 24"
