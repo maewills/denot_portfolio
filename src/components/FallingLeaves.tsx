@@ -51,6 +51,7 @@ function startFall(
   containerH: number,
   delay       = 0,
   settled:    { value: boolean },
+  isFixed:    boolean = false,
 ) {
   gsap.killTweensOf(el);
 
@@ -58,7 +59,10 @@ function startFall(
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const fallDur = 7.5 + Math.random() * 1.0;     // ~8 s
+  const fallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
+  const actualFallDur = isFixed 
+    ? fallDur * (document.documentElement.scrollHeight / window.innerHeight) // Scale duration by distance ratio
+    : fallDur;
   const swayAmt = 35 + Math.random() * 75;
   const swayDur = 2.5 + Math.random() * 2.0;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
@@ -68,11 +72,11 @@ function startFall(
 
   gsap.to(el, {
     y:          containerH + 160,
-    duration:   fallDur,
+    duration:   actualFallDur,
     delay,
     ease:       "none",
     onComplete: () => {
-      if (!settled.value) startFall(el, containerH, 0, settled);
+      if (!settled.value) startFall(el, containerH, 0, settled, isFixed);
     },
   });
 
@@ -121,7 +125,7 @@ export function FallingLeaves({
 
     const container  = containerRef.current;
     const containerH = isFixed
-      ? window.innerHeight
+      ? document.documentElement.scrollHeight // Full document height
       : (container.clientHeight || window.innerHeight);
     const containerW = container.clientWidth || window.innerWidth;
 
@@ -159,7 +163,7 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      startFall(img, containerH, (i / count) * 5, settled);
+      startFall(img, containerH, (i / count) * 5, settled, isFixed);
       records.push({ el: img, size, slot: pileSlots[i] });
     }
 
@@ -168,34 +172,35 @@ export function FallingLeaves({
       if (settled.value) return;
       settled.value = true;
 
+      // Calculate actual fall duration for consistent speed
+      const baseFallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
+      const actualFallDur = isFixed 
+        ? baseFallDur * (document.documentElement.scrollHeight / window.innerHeight) // Scale duration by distance ratio
+        : baseFallDur;
+
       records.forEach(({ el, size }) => {
-        // Completely stop all animations on this element
-        gsap.killTweensOf(el);
-        
-        // Maintain vertical spacing - don't flatten into a line
+        // Get current animation state
         const currentX = gsap.getProperty(el, "x") as number;
         const currentY = gsap.getProperty(el, "y") as number;
         const currentRot = gsap.getProperty(el, "rotation") as number;
-        const fallDistance = (containerH + 50) - currentY;  // Distance each leaf needs to fall
-        const targetY = currentY + fallDistance;  // Fall from current position
+        
+        // Calculate remaining fall distance and time for consistent speed
+        const remainingFallDistance = (containerH + 160) - currentY;
+        const baseFallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
+        const actualFallDur = isFixed 
+          ? baseFallDur * (document.documentElement.scrollHeight / window.innerHeight)
+          : baseFallDur;
+        const remainingFallTime = (remainingFallDistance / (containerH + 160)) * actualFallDur;
 
-        // Set current state first to prevent jumping
-        gsap.set(el, {
-          x: currentX,
-          y: currentY,
-          rotation: currentRot,
-          opacity: 0.88
-        });
-
-        // Start fresh animation - fall to bottom of piles then fade out
+        // Only kill the vertical fall animation, preserve sway and rotation
+        gsap.killTweensOf(el, { y: true });
+        
+        // Continue the vertical fall with same slow speed
         gsap.to(el, {
-          x: currentX,  // Keep horizontal position exactly
-          y: targetY,  // Fall to bottom of pile area
-          rotation: currentRot,  // Keep current rotation
-          opacity: 0.88,  // Maintain opacity during fall
-          duration: 4.0,  // Longer duration for full fall
-          ease: "linear",  // Consistent speed
-          overwrite: "auto",  // Overwrite everything
+          y: containerH + 160,
+          duration: remainingFallTime,
+          ease: "none",
+          overwrite: "auto",
           onComplete: () => {
             // Quick fade out at bottom
             gsap.to(el, {
