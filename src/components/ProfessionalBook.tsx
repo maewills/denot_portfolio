@@ -330,36 +330,37 @@ export function ProfessionalBook() {
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
-                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%' }}>
+                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%', display: 'flex', flexDirection: 'column', height: '100%' }}>
                   {/* Page number with diamonds - exact styling */}
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '8px',
-                    marginBottom: '30px',
-                    fontSize: '0.6rem',
+                    gap: isMobile ? '4px' : '8px',
+                    marginBottom: isMobile ? '10px' : '30px',
+                    fontSize: isMobile ? '0.5rem' : '0.6rem',
                     color: '#d2691e',
                     fontFamily: 'system-ui, -apple-system, sans-serif',
                     letterSpacing: '0.24em',
                     textTransform: 'uppercase',
+                    marginTop: isMobile ? 'auto' : '0',
                   }}>
-                    <span style={{ fontSize: '0.7rem' }}>◆</span>
+                    <span style={{ fontSize: isMobile ? '0.6rem' : '0.7rem' }}>◆</span>
                     <span>{String(index + 1).padStart(2, '0')} OF {String(projects.length).padStart(2, '0')}</span>
-                    <span style={{ fontSize: '0.7rem' }}>◆</span>
+                    <span style={{ fontSize: isMobile ? '0.6rem' : '0.7rem' }}>◆</span>
                   </div>
 
                   {/* Illustration with shadow */}
                   <div style={{
                     position: 'relative',
                     display: 'inline-block',
-                    marginBottom: '30px',
+                    marginBottom: isMobile ? '15px' : '30px',
                   }}>
                     <Image
                       src={src}
                       alt={project.name}
-                      width={160}
-                      height={160}
+                      width={isMobile ? 120 : 160}
+                      height={isMobile ? 120 : 160}
                       unoptimized
                       style={{
                         objectFit: 'contain',
@@ -392,26 +393,7 @@ export function ProfessionalBook() {
                   </p>
                 </div>
                 
-                {/* Bottom left corner logo */}
-                <div style={{
-                  position: 'absolute',
-                  bottom: '16px',
-                  left: '16px',
-                  width: '24px',
-                  height: '24px',
-                  border: '2px solid #8B4513',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.8rem',
-                  fontWeight: 'bold',
-                  color: '#8B4513',
-                  fontFamily: 'Georgia, serif',
-                }}>
-                  N
-                </div>
-              </div>
+                              </div>
             </div>
           );
 
@@ -700,75 +682,87 @@ export function ProfessionalBook() {
         {/* Navigation Arrows */}
         <div style={{ 
           display: 'flex', 
-          gap: '40px', 
+          gap: isMobile ? '20px' : '40px', 
           alignItems: 'center',
-          justifyContent: 'center'
+          justifyContent: 'center',
+          marginTop: isMobile ? '20px' : '30px'
         }}>
           <button
             onClick={goToPrevPage}
             style={{
-              background: 'linear-gradient(135deg, #8B4513, #654321)',
-              border: '2px solid #5a3825',
-              borderRadius: '50%',
-              width: '50px',
-              height: '50px',
+              background: 'transparent',
+              border: `2px solid #8B4513`,
+              borderRadius: isMobile ? '8px' : '12px',
+              width: isMobile ? '40px' : '50px',
+              height: isMobile ? '40px' : '50px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#f4e4d4',
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
-              transition: 'all 0.3s ease',
+              color: '#8B4513',
+              fontSize: isMobile ? '1rem' : '1.2rem',
+              fontWeight: '300',
+              fontFamily: 'var(--font-serif)',
+              boxShadow: 'none',
+              transition: 'all 0.2s ease',
+              letterSpacing: '0.05em',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'scale(1.1)';
-              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.4)';
+              e.currentTarget.style.background = '#8B4513';
+              e.currentTarget.style.color = '#f4e4d4';
+              e.currentTarget.style.transform = 'translateX(-2px)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'scale(1)';
-              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.color = '#8B4513';
+              e.currentTarget.style.transform = 'translateX(0)';
             }}
           >
             ←
           </button>
           
-          <div style={{
-            color: '#2c1810',
-            fontSize: '0.9rem',
-            fontFamily: 'var(--font-sans)',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-          }}>
-            Navigate Pages
-          </div>
+          {!isMobile && (
+            <div style={{
+              color: '#2c1810',
+              fontSize: '0.85rem',
+              fontFamily: 'var(--font-sans)',
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              opacity: 0.7,
+            }}>
+              Navigate
+            </div>
+          )}
           
           <button
             onClick={goToNextPage}
             style={{
-              background: 'linear-gradient(135deg, #8B4513, #654321)',
-              border: '2px solid #5a3825',
-              borderRadius: '50%',
-              width: '50px',
-              height: '50px',
+              background: 'transparent',
+              border: `2px solid #8B4513`,
+              borderRadius: isMobile ? '8px' : '12px',
+              width: isMobile ? '40px' : '50px',
+              height: isMobile ? '40px' : '50px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#f4e4d4',
-              fontSize: '1.2rem',
-              fontWeight: 'bold',
-              boxShadow: '0 4px 8px rgba(0,0,0,0.3)',
-              transition: 'all 0.3s ease',
+              color: '#8B4513',
+              fontSize: isMobile ? '1rem' : '1.2rem',
+              fontWeight: '300',
+              fontFamily: 'var(--font-serif)',
+              boxShadow: 'none',
+              transition: 'all 0.2s ease',
+              letterSpacing: '0.05em',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'scale(1.1)';
-              e.currentTarget.style.boxShadow = '0 6px 12px rgba(0,0,0,0.4)';
+              e.currentTarget.style.background = '#8B4513';
+              e.currentTarget.style.color = '#f4e4d4';
+              e.currentTarget.style.transform = 'translateX(2px)';
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'scale(1)';
-              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.color = '#8B4513';
+              e.currentTarget.style.transform = 'translateX(0)';
             }}
           >
             →
