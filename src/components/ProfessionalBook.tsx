@@ -25,6 +25,7 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
 export function ProfessionalBook() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
 
@@ -36,6 +37,29 @@ export function ProfessionalBook() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    if (bookRef.current) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const pageFlip = (bookRef.current as any).pageFlip();
+      
+      const handlePageChange = (e: any) => {
+        console.log('Page changed to:', e.data);
+        setCurrentPage(e.data);
+      };
+      
+      // Try different event names
+      pageFlip.on('flip', handlePageChange);
+      pageFlip.on('changePage', handlePageChange);
+      pageFlip.on('update', handlePageChange);
+      
+      return () => {
+        pageFlip.off('flip', handlePageChange);
+        pageFlip.off('changePage', handlePageChange);
+        pageFlip.off('update', handlePageChange);
+      };
+    }
   }, []);
 
   const goToNextPage = () => {
@@ -62,7 +86,12 @@ export function ProfessionalBook() {
       padding: 'clamp(60px, 18vw, 80px)',
       fontFamily: 'var(--font-serif)'
     }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px', width: '100%', maxWidth: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px', width: '100%', maxWidth: '100%', position: 'relative' }}
+        onMouseDown={() => {
+          if (currentPage === 0) {
+            setCurrentPage(1);
+          }
+        }}>
         <HTMLFlipBook 
           ref={bookRef} 
         width={isMobile ? 140 : 370} 
@@ -88,6 +117,10 @@ export function ProfessionalBook() {
         autoSize={false}
         clickEventForward={true}
         disableFlipByClick={false}
+        onFlip={(e: any) => {
+          console.log('Flip event:', e);
+          setCurrentPage(e.data);
+        }}
       >
         {/* Cover Page */}
         <div className="page antique-cover" style={{ background: 'transparent' }}>
@@ -577,6 +610,46 @@ export function ProfessionalBook() {
         }).flat()}
       </HTMLFlipBook>
 
+      {/* Animated Pointer with OPEN text */}
+      <div style={{
+        position: 'absolute',
+        top: 'calc(50% - 40px)',
+        left: isMobile ? '10%' : '15%',
+        transform: 'translateY(-50%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '10px',
+        zIndex: 10,
+        animation: currentPage === 0 ? 'bounce 2s infinite' : 'none',
+        pointerEvents: 'none',
+        opacity: currentPage === 0 ? 1 : 0,
+      }}>
+        <Image
+          src="/pointer.png"
+          alt="Pointer finger"
+          width={isMobile ? 80 : 120}
+          height={isMobile ? 80 : 120}
+          unoptimized
+          style={{
+            objectFit: 'contain',
+            filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.3))',
+            transform: 'rotate(15deg)',
+          }}
+        />
+        <div style={{
+          fontSize: isMobile ? '0.9rem' : '1.1rem',
+          fontWeight: 'bold',
+          color: '#8B4513',
+          fontFamily: 'var(--font-display)',
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          textShadow: '1px 1px 2px rgba(0,0,0,0.2)',
+        }}>
+          OPEN
+        </div>
+      </div>
+
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
 
       {/* Global Styles */}
@@ -675,6 +748,28 @@ export function ProfessionalBook() {
           -webkit-box-reflect: none !important;
           box-reflect: none !important;
           text-shadow: none !important;
+        }
+
+        /* Pointer animations */
+        @keyframes bounce {
+          0%, 20%, 50%, 80%, 100% {
+            transform: translateY(-50%) translateX(0);
+          }
+          40% {
+            transform: translateY(-50%) translateX(10px);
+          }
+          60% {
+            transform: translateY(-50%) translateX(5px);
+          }
+        }
+
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.6;
+          }
         }
         `
       }} />
