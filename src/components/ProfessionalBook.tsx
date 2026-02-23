@@ -610,21 +610,57 @@ export function ProfessionalBook() {
         }).flat()}
       </HTMLFlipBook>
 
+      {/* Left Side Clickable Area */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: isMobile ? '50%' : '40%',
+          height: '100%',
+          zIndex: 1,
+          pointerEvents: currentPage === 0 ? 'auto' : 'none',
+          cursor: currentPage === 0 ? 'pointer' : 'default',
+        }}
+        onMouseDown={(e) => {
+          console.log('Left area clicked!');
+          e.stopPropagation();
+          if (currentPage === 0) {
+            goToNextPage();
+            setCurrentPage(1);
+          }
+        }}
+      />
+
       {/* Animated Pointer with OPEN text */}
-      <div style={{
-        position: 'absolute',
-        top: 'calc(50% - 40px)',
-        left: isMobile ? '10%' : '15%',
-        transform: 'translateY(-50%)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '10px',
-        zIndex: 10,
-        animation: currentPage === 0 ? 'bounce 2s infinite' : 'none',
-        pointerEvents: 'none',
-        opacity: currentPage === 0 ? 1 : 0,
-      }}>
+      <button
+        style={{
+          position: 'absolute',
+          top: 'calc(50% - 40px)',
+          left: isMobile ? '-40px' : '15%',
+          transform: 'translateY(-50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
+          zIndex: 10,
+          animation: currentPage === 0 ? 'bounce 2s infinite' : 'none',
+          pointerEvents: currentPage === 0 ? 'auto' : 'none',
+          opacity: currentPage === 0 ? 1 : 0,
+          cursor: currentPage === 0 ? 'pointer' : 'default',
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+        }}
+        onMouseDown={(e) => {
+          console.log('Button clicked!');
+          e.stopPropagation();
+          if (currentPage === 0) {
+            goToNextPage();
+            setCurrentPage(1);
+          }
+        }}
+      >
         <Image
           src="/pointer.png"
           alt="Pointer finger"
@@ -635,6 +671,7 @@ export function ProfessionalBook() {
             objectFit: 'contain',
             filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.3))',
             transform: 'rotate(15deg)',
+            pointerEvents: 'none',
           }}
         />
         <div style={{
@@ -645,10 +682,11 @@ export function ProfessionalBook() {
           letterSpacing: '0.1em',
           textTransform: 'uppercase',
           textShadow: '1px 1px 2px rgba(0,0,0,0.2)',
+          pointerEvents: 'none',
         }}>
           OPEN
         </div>
-      </div>
+      </button>
 
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
 
