@@ -72,6 +72,20 @@ export function Footer() {
           zIndex:        1,
         }}
       >
+        {/* ── Warm paper wash overlay for faded effect ───────────────────────── */}
+        <div
+          style={{
+            position:      "absolute",
+            bottom:        0,
+            left:          "-10%",
+            right:         "-10%",
+            height:        "200px",
+            background:
+              "linear-gradient(180deg, rgba(242,228,196,0.25) 0%, rgba(232,212,160,0.35) 45%, rgba(232,210,155,0.30) 85%, rgba(242,228,196,0.20) 100%)",
+            pointerEvents: "none",
+            zIndex:        4,  // above leaves but below footer text
+          }}
+        />
         {/* ── Darker tint background behind hand-drawn line ──────────────────────── */}
         <div
           style={{
@@ -141,8 +155,8 @@ export function Footer() {
               left:         pile.left,
               width:        pile.w,
               height:       "auto",
-              mixBlendMode: "multiply",
-              opacity:      pile.op,
+              filter:       "blur(0.3px) contrast(1.05) saturate(1.1)",
+              opacity:      pile.op * 0.65, // Reduced opacity for faded effect
               transform:    pile.flip ? "scaleX(-1)" : undefined,
               zIndex:       2 + i % 2,  // slight z-index variation for depth
             }}
@@ -164,8 +178,8 @@ export function Footer() {
               height:       leaf.size,
               objectFit:    "contain",
               transform:    `rotate(${leaf.rot}deg)`,
-              mixBlendMode: "multiply",
-              opacity:      0.88,
+              filter:       "blur(0.3px) contrast(1.05) saturate(1.1)",
+              opacity:      0.88 * 0.65, // Reduced opacity for faded effect
               zIndex:       3,  // above pile PNGs
             }}
           />
