@@ -330,14 +330,14 @@ export function ProfessionalBook() {
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
-                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%', display: isMobile ? 'flex' : 'block', flexDirection: 'column', height: isMobile ? '100%' : 'auto' }}>
                   {/* Page number with diamonds - exact styling */}
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: isMobile ? '4px' : '8px',
-                    marginBottom: isMobile ? '10px' : '30px',
+                    marginBottom: isMobile ? '8px' : '30px',
                     fontSize: isMobile ? '0.5rem' : '0.6rem',
                     color: '#d2691e',
                     fontFamily: 'system-ui, -apple-system, sans-serif',
@@ -354,7 +354,7 @@ export function ProfessionalBook() {
                   <div style={{
                     position: 'relative',
                     display: 'inline-block',
-                    marginBottom: isMobile ? '15px' : '30px',
+                    marginBottom: isMobile ? '8px' : '30px',
                   }}>
                     <Image
                       src={src}
