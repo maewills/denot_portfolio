@@ -147,7 +147,7 @@ export function Hero() {
         style={{
           top: "0%",
           bottom: "0%",
-          backgroundImage: "url('/autumn-bg.png')",
+          backgroundImage: "url('/denot background transparent bottonm.png')",
           backgroundSize: "cover",
           backgroundPosition: "center 60%",
           filter: "contrast(1.05) saturate(1.1)",
@@ -163,7 +163,7 @@ export function Hero() {
         style={{
           top: "0%",
           bottom: "0%",
-          backgroundImage: "url('/autumn-bg.png')",
+          backgroundImage: "url('/denot background transparent bottonm.png')",
           backgroundSize: "cover",
           backgroundPosition: "center 50%",
           filter: "blur(3px) contrast(1.1) saturate(1.3)",
