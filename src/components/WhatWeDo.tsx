@@ -1,86 +1,36 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { Ghost } from "./illustrations/Ghost";
+import { useRef, useEffect } from "react";
 
 export function WhatWeDo() {
   const sectionRef = useRef<HTMLElement>(null);
-  const curvedTextRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const colorPanelRef = useRef<HTMLDivElement>(null);
 
+  const text = "What we do * Not just products";
+  const chars = text.split("");
+
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Animate SVG curved text letter by letter
-      const svgTexts = curvedTextRef.current?.querySelectorAll("textPath");
-      if (svgTexts) {
-        svgTexts.forEach((textPath, textIndex) => {
-          const text = textPath.textContent || "";
-          const letters = text.split("");
-          
-          // Clear the original text
-          textPath.textContent = "";
-          
-          // Create individual tspans for each letter
-          letters.forEach((letter, i) => {
-            const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-            tspan.textContent = letter === " " ? "\u00A0" : letter;
-            tspan.style.opacity = "0";
-            tspan.style.transform = "scale(0.8)";
-            tspan.style.transformOrigin = "center";
-            textPath.appendChild(tspan);
-            
-            // Animate each letter
-            gsap.to(tspan, {
-              opacity: 1,
-              scale: 1,
-              duration: 0.6,
-              delay: textIndex * 0.3 + i * 0.1,
-              ease: "back.out(1.7)",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 70%",
-                once: true,
-              },
-            });
-          });
-        });
-      }
-
-      // Animate the ghost
-      if (ghostRef.current) {
-        gsap.from(ghostRef.current, {
-          scale: 0.8,
-          opacity: 0,
-          y: 50,
-          duration: 2,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 60%",
-            once: true,
-          },
-        });
-      }
-
-      // Animate the color panel
-      if (colorPanelRef.current) {
-        gsap.from(colorPanelRef.current, {
-          scaleX: 0,
-          opacity: 0,
-          duration: 1.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 50%",
-            once: true,
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
+    // Stop animation after 3 iterations and show all letters
+    const charElements = document.querySelectorAll('.char');
+    charElements.forEach((char) => {
+      let iterations = 0;
+      const handleAnimationIteration = () => {
+        iterations++;
+        if (iterations >= 3) {
+          // Move to final position and stop animation
+          const charElement = char as HTMLElement;
+          const offset = getComputedStyle(charElement).getPropertyValue('--offset');
+          charElement.style.animation = 'none';
+          charElement.style.offsetDistance = `calc(${offset} + 24rem)`;
+        }
+      };
+      (char as HTMLElement).addEventListener('animationiteration', handleAnimationIteration);
+      
+      return () => {
+        (char as HTMLElement).removeEventListener('animationiteration', handleAnimationIteration);
+      };
+    });
   }, []);
 
   return (
@@ -96,32 +46,51 @@ export function WhatWeDo() {
       {/* Side-by-Side Layout - 2/3 and 1/3 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 h-screen">
         
-        {/* Left Side - 2/3 - Skellington with Curved Text */}
+        {/* Left Side - 2/3 - Skellington with Animated Text */}
         <div className="relative overflow-hidden bg-gradient-to-br from-paper-dark to-paper lg:col-span-2">
-          {/* Ghost Image */}
+          {/* Skelington Image */}
           <div ref={ghostRef} className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/4">
-            <Ghost 
-              className="w-64 h-80 lg:w-80 lg:h-96"
-              style={{ color: "var(--color-charcoal)" }}
+            <img 
+              src="/skelington 1.png"
+              alt="Skelington illustration"
+              className="w-64 h-80 lg:w-80 lg:h-96 object-contain"
+              style={{ filter: "brightness(0) saturate(100%) invert(0%)" }}
             />
           </div>
           
-          {/* Curved Text Overlay - True Arc */}
+          {/* Animated Text using manual character splitting */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div ref={curvedTextRef} className="relative w-full max-w-2xl">
-              {/* Arc text container - tilted up 30 degrees from right */}
-              <svg className="w-full h-96" viewBox="0 0 500 300" style={{ transform: "rotate(-30deg)" }}>
-                <defs>
-                  <path id="textPath" d="M 50,200 Q 250,50 450,200" fill="none" />
-                </defs>
-                
-                {/* Main heading on arc */}
-                <text className="text-display fill-ink" style={{ fontSize: "48px", fontWeight: 300 }}>
-                  <textPath href="#textPath" startOffset="50%" textAnchor="middle">
-                    What we do * Not just products
-                  </textPath>
-                </text>
-              </svg>
+            <div className="relative" style={{ 
+              width: "515px", 
+              height: "168px"
+            }}>
+              <h2 
+                className="font-mono text-2xl lg:text-3xl uppercase"
+                style={{ 
+                  fontFamily: "Inconsolata, monospace",
+                  color: "var(--color-ink)",
+                  textTransform: "uppercase"
+                }}
+              >
+                {chars.map((char, index) => (
+                  <span
+                    key={index}
+                    className="char"
+                    style={{
+                      "--char-index": index,
+                      "--char-total": chars.length,
+                      "--offset": `calc(${index} * 1rem)`,
+                      "--delay": `calc(${index} * 30ms)`,
+                      offsetPath: "path('M.4 84.1s127.4 188 267.7 0 247.3 0 247.3 0')",
+                      offsetDistance: `calc(${index} * 1rem)`,
+                      position: "absolute",
+                      animation: "move 1500ms infinite alternate forwards var(--delay, 0ms)"
+                    } as React.CSSProperties}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                ))}
+              </h2>
             </div>
           </div>
         </div>
