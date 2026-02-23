@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
-import { Ghost } from "./illustrations/Ghost";
 import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";
 
@@ -15,12 +14,12 @@ import { MoonMinimal } from "./MoonMinimal";
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const bgImageRef = useRef<HTMLDivElement>(null);
+  const bgImageRef2 = useRef<HTMLDivElement>(null); // Additional parallax layer
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const preheadRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const ghostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export function Hero() {
       if (prefersReduced) {
         // Skip to final state instantly
         gsap.set(
-          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current, ghostRef.current],
+          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current],
           { opacity: 1, y: 0, x: 0, scale: 1 }
         );
         return;
@@ -40,7 +39,6 @@ export function Hero() {
 
       // ── Initial hidden states ────────────────────────────────────────────
       gsap.set(overlayRef.current, { opacity: 1 });
-      gsap.set(ghostRef.current, { opacity: 0, x: 60, scale: 0.9 });
       gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
       gsap.set(bodyRef.current, { opacity: 0, y: 28 });
       gsap.set(ctasRef.current, { opacity: 0, y: 24 });
@@ -62,13 +60,6 @@ export function Hero() {
 
       // Atmospheric overlay fades - more graceful transition
       tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
-
-      // Ghost materialises from right
-      tl.to(
-        ghostRef.current,
-        { opacity: 0.32, x: 0, scale: 1, duration: 2.2, ease: "power3.out" },
-        0.5
-      );
 
       // Pre-heading wipes left-to-right
       tl.to(
@@ -103,19 +94,56 @@ export function Hero() {
       // Scroll indicator
       tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
 
-      // ── Parallax background image ────────────────────────────────────────
+      // ── Enhanced Parallax background image ────────────────────────────────────────
       if (bgImageRef.current) {
+        // Main parallax effect
         gsap.fromTo(
           bgImageRef.current,
-          { y: "0%" },
+          { y: "0%", scale: 1 },
           {
-            y: "22%",
+            y: "40%",
+            scale: 1.1,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
               start: "top top",
               end: "bottom top",
-              scrub: 1.2,
+              scrub: 1.5,
+            },
+          }
+        );
+
+        // Add subtle rotation for more dynamic effect
+        gsap.fromTo(
+          bgImageRef.current,
+          { rotation: 0 },
+          {
+            rotation: 2,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 2,
+            },
+          }
+        );
+      }
+
+      // ── Secondary parallax layer for depth ─────────────────────────────────────
+      if (bgImageRef2.current) {
+        gsap.fromTo(
+          bgImageRef2.current,
+          { y: "0%", opacity: 0.3 },
+          {
+            y: "60%",
+            opacity: 0.6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1.8,
             },
           }
         );
@@ -138,17 +166,35 @@ export function Hero() {
       className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden"
       style={{ backgroundColor: "var(--color-paper)" }}
     >
-      {/* ── Parallax background image ───────────────────────────────────── */}
+      {/* ── Enhanced Parallax background image ───────────────────────────────────── */}
       <div
         ref={bgImageRef}
-        className="absolute left-0 right-0 pointer-events-none"
+        className="absolute left-0 right-0 pointer-events-none will-change-transform"
         style={{
-          top: "-18%",
-          bottom: "-18%",
+          top: "-25%",
+          bottom: "-25%",
           backgroundImage: "url('/autumn-bg.png')",
           backgroundSize: "cover",
           backgroundPosition: "center 65%",
-          willChange: "transform",
+          filter: "contrast(1.1) saturate(1.2)",
+          transform: "translateZ(0)", // Hardware acceleration
+        }}
+        aria-hidden="true"
+      />
+
+      {/* ── Secondary parallax layer for added depth ───────────────────────────── */}
+      <div
+        ref={bgImageRef2}
+        className="absolute left-0 right-0 pointer-events-none will-change-transform"
+        style={{
+          top: "-30%",
+          bottom: "-30%",
+          backgroundImage: "url('/autumn-bg.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center 55%",
+          filter: "blur(2px) contrast(1.2) saturate(1.5)",
+          opacity: 0.3,
+          transform: "translateZ(0) scale(1.05)",
         }}
         aria-hidden="true"
       />
@@ -180,18 +226,6 @@ export function Hero() {
       {/* ── Moon — glowing PNG, behind hero text ─────────────────────────────── */}
       <MoonMinimal />
 
-      {/* ── Ghost — right side, large ──────────────────────────────────── */}
-      <div
-        ref={ghostRef}
-        className="absolute right-0 top-1/2 -translate-y-[52%] translate-x-[12%] pointer-events-none z-20 illus-float hidden lg:block"
-        aria-hidden="true"
-      >
-        <Ghost
-          className="w-[380px] h-[480px]"
-          style={{ color: "var(--color-charcoal)" }}
-        />
-      </div>
-
       {/* ── Left accent rule ───────────────────────────────────────────── */}
       <div
         className="absolute left-0 top-0 bottom-0 w-px hidden lg:block z-20"
@@ -202,139 +236,102 @@ export function Hero() {
       />
 
       {/* ── Content ────────────────────────────────────────────────────── */}
-      <div className="relative z-30 max-w-6xl mx-auto px-6 lg:px-16 w-full">
+      <div className="relative z-30 container w-full pl-8 lg:pl-16">
 
-        {/* Pre-heading — clipped wipe reveal */}
+        {/* Pre-heading */}
         <div
           ref={preheadRef}
-          className="flex items-center gap-5 mb-10"
+          className="flex items-center gap-5 mb-12"
           style={{ clipPath: "inset(0 100% 0 0)" }}
         >
           <div
-            className="w-10 h-px"
+            className="w-12 h-px"
             style={{ backgroundColor: "var(--color-rule)" }}
           />
           <p
-            className="text-xs font-medium tracking-widest uppercase whitespace-nowrap"
-            style={{ color: "var(--color-ash)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
+            className="text-caption font-medium tracking-widest uppercase whitespace-nowrap"
+            style={{ color: "var(--color-ash)", letterSpacing: "0.26em" }}
           >
-            App Developer &amp; Product Designer
+            Making. Marking. Meaning.
           </p>
-          {/* Tiny pumpkin orange dot */}
           <span
-            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+            className="w-2 h-2 rounded-full flex-shrink-0"
             style={{ backgroundColor: "var(--color-pumpkin)" }}
           />
         </div>
 
-        {/* ── Headline — SplitText target ──────────────────────────────── */}
-        <div className="lg:max-w-[70%]" style={{ perspective: "600px" }}>
+        {/* ── Headline ──────────────────────────────────────── */}
+        <div className="lg:max-w-[80%]" style={{ perspective: "600px" }}>
           <h1
             ref={headlineRef}
-            className="font-display"
+            className="text-display"
             style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(4rem, 11.5vw, 10.5rem)",
-              letterSpacing: "-0.03em",
-              lineHeight: "0.9",
+              fontSize: "clamp(5rem, 12vw, 11rem)",
+              letterSpacing: "-0.04em",
+              lineHeight: "0.85",
               fontWeight: 400,
               color: "var(--color-ink)",
             }}
           >
-            I build calm
-            <br />
-            <span style={{ paddingLeft: "clamp(1.5rem, 4vw, 4.5rem)" }}>
-              apps with
-            </span>
-            <br />
-            <em
-              style={{
-                fontStyle: "italic",
-                fontWeight: 300,
-                color: "var(--color-pumpkin)",
-              }}
-            >
-              teeth.
-            </em>
+            Denot
           </h1>
         </div>
 
-        {/* ── Rule + body ──────────────────────────────────────────────── */}
-        <div className="mt-14 flex items-start gap-10">
-          {/* Vertical pumpkin accent */}
+        {/* ── Sub-headline ──────────────────────────────────── */}
+        <div className="mt-8 mb-16">
+          <h2
+            className="text-display"
+            style={{
+              fontSize: "clamp(2rem, 4vw, 3.2rem)",
+              letterSpacing: "-0.02em",
+              lineHeight: "1.2",
+              fontWeight: 400,
+              color: "var(--color-charcoal)",
+            }}
+          >
+            Making. Marking. Meaning.
+          </h2>
+        </div>
+
+        {/* ── Body text ──────────────────────────────────────── */}
+        <div className="mt-14 flex items-start gap-12">
+          {/* Vertical accent */}
           <div
-            className="hidden lg:block shrink-0 mt-1"
+            className="hidden lg:block shrink-0 mt-2"
             style={{
               width: "2px",
-              height: "88px",
+              height: "120px",
               background: "linear-gradient(180deg, var(--color-pumpkin) 0%, transparent 100%)",
             }}
           />
 
-          <div>
+          <div className="container-content">
             <p
               ref={bodyRef}
-              className="text-lg lg:text-xl max-w-lg"
-              style={{
-                color: "var(--color-charcoal)",
-                lineHeight: "1.75",
-                fontFamily: "var(--font-sans)",
-              }}
+              className="text-body text-lg lg:text-xl mb-12"
+              style={{ lineHeight: "1.75" }}
             >
-              Product-minded developer building focused, considered tools at
-              the intersection of clarity and craft — iOS, web, and wherever
-              the work demands.
+              We design and build carefully considered apps, websites, and digital worlds — 
+              where craft, atmosphere, and engineering meet.
             </p>
 
             {/* CTAs */}
-            <div ref={ctasRef} className="mt-10 flex flex-wrap gap-4">
+            <div ref={ctasRef} className="flex flex-wrap gap-4">
               <a
                 href="#work"
-                className="group inline-flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all duration-400"
-                style={{
-                  backgroundColor: "var(--color-ink)",
-                  color: "var(--color-paper)",
-                  fontFamily: "var(--font-sans)",
-                  border: "2px solid var(--color-ink)",
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.backgroundColor = "var(--color-pumpkin)";
-                  el.style.borderColor = "var(--color-pumpkin)";
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.backgroundColor = "var(--color-ink)";
-                  el.style.borderColor = "var(--color-ink)";
-                }}
+                className="btn btn-primary btn-large"
               >
                 <span
-                  className="w-2 h-2 rounded-full flex-shrink-0 transition-colors duration-300"
+                  className="w-2 h-2 rounded-full flex-shrink-0"
                   style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
                 />
-                View Projects
+                View Work
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center px-8 py-4 text-sm font-medium border-2 transition-all duration-300"
-                style={{
-                  borderColor: "var(--color-rule)",
-                  color: "var(--color-charcoal)",
-                  fontFamily: "var(--font-sans)",
-                  backgroundColor: "transparent",
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = "var(--color-pumpkin)";
-                  el.style.color = "var(--color-pumpkin)";
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = "var(--color-rule)";
-                  el.style.color = "var(--color-charcoal)";
-                }}
+                className="btn btn-secondary btn-large btn-arrow"
               >
-                Contact ↗
+                Start a Project
               </a>
             </div>
           </div>

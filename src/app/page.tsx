@@ -1,11 +1,16 @@
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { Skills } from "@/components/Skills";
-import { About } from "@/components/About";
+import { MeanderingTimeline } from "@/components/MeanderingTimeline";
+import { ProfessionalBook } from "@/components/ProfessionalBook";
+import { Intro } from "@/components/Intro";
+import { WhatWeDo } from "@/components/WhatWeDo";
+import { HowWeWork } from "@/components/HowWeWork";
+import { WhoWeWorkWith } from "@/components/WhoWeWorkWith";
+import { AboutMegan } from "@/components/AboutMegan";
+import { Closing } from "@/components/Closing";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { FallingLeaves } from "@/components/FallingLeaves";
-import { ProfessionalBook } from "@/components/ProfessionalBook";
 
 export default function Home() {
   return (
@@ -16,23 +21,30 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-
+        
+        {/* Meandering Timeline - Novel curved flow between concepts */}
+        <MeanderingTimeline />
+        
+        {/* INTRO Section */}
+        <Intro />
+        
         {/* Professional Book Demo Section */}
-        <section className="py-16" style={{ 
+        <section id="work" className="section-compact" style={{ 
           backgroundColor: 'var(--color-paper)',
           borderTop: '1px solid var(--color-rule)',
           borderBottom: '1px solid var(--color-rule)',
-          paddingTop: '5rem',
-          paddingBottom: '6rem',
         }}>
-          <div className="max-w-6xl mx-auto px-4 lg:px-10">
+          <div className="container">
             {/* Header */}
-            <div className="proj-header mb-10 text-center">
-              <p className="mb-3 tracking-widest uppercase"
-                style={{ fontFamily:"var(--font-sans)", fontSize:"0.62rem", color:"var(--color-ash)", letterSpacing:"0.26em" }}>
+            <div className="text-center mb-12">
+              <p className="text-caption mb-6 tracking-widest uppercase">
                 ✦ Selected Work ✦
               </p>
-              <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(2.8rem,6vw,4.8rem)", color:"var(--color-ink)", letterSpacing:"-0.025em", lineHeight:1 }}>
+              <h2 className="text-display" style={{ 
+                fontSize: "clamp(2.8rem,6vw,4.8rem)", 
+                color: "var(--color-ink)", 
+                lineHeight: 1 
+              }}>
                 Four quiet labors.
               </h2>
             </div>
@@ -40,8 +52,21 @@ export default function Home() {
           </div>
         </section>
 
-        <Skills />
-        <About />
+        {/* WHAT WE DO Section */}
+        <WhatWeDo />
+        
+        {/* HOW WE WORK Section */}
+        <HowWeWork />
+        
+        {/* WHO WE WORK WITH Section */}
+        <WhoWeWorkWith />
+        
+        {/* ABOUT MEGAN Section */}
+        <AboutMegan />
+        
+        {/* CLOSING Section */}
+        <Closing />
+        
         <Contact />
       </main>
       <Footer />

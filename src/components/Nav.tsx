@@ -6,7 +6,9 @@ import { gsap } from "@/lib/gsap";
 
 const NAV_LINKS = [
   { href: "#work",    label: "Work" },
-  { href: "#skills",  label: "Skills" },
+  { href: "#what-we-do", label: "What We Do" },
+  { href: "#philosophy", label: "Philosophy" },
+  { href: "#how-we-work", label: "How We Work" },
   { href: "#about",   label: "About" },
   { href: "#contact", label: "Contact" },
 ];
@@ -76,19 +78,18 @@ export function Nav() {
           borderBottom: scrolled ? "1px solid var(--color-rule)" : "1px solid transparent",
         }}
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-16 h-16 flex items-center justify-between">
+        <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
           <a
             ref={logoRef}
             href="#"
-            className="font-display text-xl font-medium"
+            className="text-display text-xl font-medium"
             style={{
-              fontFamily: "var(--font-display)",
               letterSpacing: "0.04em",
               color: "var(--color-ink)",
             }}
           >
-            Elias Vann
+            Denot
           </a>
 
           {/* Desktop links */}
@@ -97,8 +98,8 @@ export function Nav() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium hover-underline transition-colors duration-200"
-                style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-sans)" }}
+                className="text-small font-medium hover-underline transition-colors duration-200"
+                style={{ color: "var(--color-charcoal)" }}
                 onMouseEnter={(e) => ((e.target as HTMLElement).style.color = "var(--color-pumpkin)")}
                 onMouseLeave={(e) => ((e.target as HTMLElement).style.color = "var(--color-charcoal)")}
               >
@@ -112,8 +113,8 @@ export function Nav() {
             {/* Available badge */}
             <div
               ref={badgeRef}
-              className="hidden md:flex items-center gap-2 text-xs font-medium"
-              style={{ color: "var(--color-ash)", fontFamily: "var(--font-sans)" }}
+              className="hidden md:flex items-center gap-2 text-caption font-medium"
+              style={{ color: "var(--color-ash)" }}
             >
               <span
                 className="w-2 h-2 rounded-full flex-shrink-0 illus-flicker"
@@ -163,21 +164,21 @@ export function Nav() {
             className="fixed top-16 left-0 right-0 z-40 border-b"
             style={{ backgroundColor: "var(--color-paper)", borderColor: "var(--color-rule)" }}
           >
-            <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col gap-5">
+            <div className="container py-6 flex flex-col gap-5">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={handleLinkClick}
-                  className="text-lg font-medium hover-underline"
-                  style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-sans)" }}
+                  className="text-body text-lg font-medium hover-underline"
+                  style={{ color: "var(--color-charcoal)" }}
                 >
                   {link.label}
                 </a>
               ))}
               <div
-                className="flex items-center gap-2 text-xs font-medium pt-2 border-t"
-                style={{ color: "var(--color-ash)", borderColor: "var(--color-rule)", fontFamily: "var(--font-sans)" }}
+                className="flex items-center gap-2 text-caption font-medium pt-2 border-t"
+                style={{ color: "var(--color-ash)", borderColor: "var(--color-rule)" }}
               >
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--color-pumpkin)" }} />
                 <span>Available for projects</span>

@@ -3,31 +3,31 @@ import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "Elias Vann — App Developer & Product Designer",
+  title: "Denot — Making. Marking. Meaning.",
   description:
-    "Building calm, focused apps with a playful macabre edge. Product-minded developer at the intersection of clarity and craft.",
+    "We design and build carefully considered apps, websites, and digital worlds — where craft, atmosphere, and engineering meet.",
   keywords: [
-    "app developer",
-    "product designer",
-    "iOS developer",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "SwiftUI",
-    "animation",
-    "GSAP",
+    "digital design",
+    "app development",
+    "web development",
+    "product design",
+    "brand creation",
+    "digital experiences",
+    "craft",
+    "atmosphere",
+    "engineering",
   ],
-  authors: [{ name: "Elias Vann" }],
+  authors: [{ name: "Denot" }],
   openGraph: {
-    title: "Elias Vann — App Developer",
-    description: "Building calm apps with teeth.",
+    title: "Denot — Making. Marking. Meaning.",
+    description: "We design and build carefully considered apps, websites, and digital worlds.",
     type: "website",
-    siteName: "Elias Vann",
+    siteName: "Denot",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Elias Vann — App Developer",
-    description: "Building calm apps with teeth.",
+    title: "Denot — Making. Marking. Meaning.",
+    description: "We design and build carefully considered apps, websites, and digital worlds.",
   },
   robots: {
     index: true,
