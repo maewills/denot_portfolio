@@ -94,59 +94,33 @@ export function Hero() {
       // Scroll indicator
       tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
 
-      // ── Enhanced Parallax background image ────────────────────────────────────────
+      // ── Fixed position with fade effect instead of parallax ─────────────────────
       if (bgImageRef.current) {
-        // Main parallax effect
-        gsap.fromTo(
-          bgImageRef.current,
-          { y: "0%", scale: 1 },
-          {
-            y: "40%",
-            scale: 1.1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1.5,
-            },
-          }
-        );
-
-        // Add subtle rotation for more dynamic effect
-        gsap.fromTo(
-          bgImageRef.current,
-          { rotation: 0 },
-          {
-            rotation: 2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 2,
-            },
-          }
-        );
+        // Keep the background fixed and fade it out as you scroll
+        gsap.to(bgImageRef.current, {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom 80%", // Fade out over most of the section
+            scrub: 1.5,
+          },
+        });
       }
 
-      // ── Secondary parallax layer for depth ─────────────────────────────────────
+      // ── Secondary layer also fades out ─────────────────────────────────────
       if (bgImageRef2.current) {
-        gsap.fromTo(
-          bgImageRef2.current,
-          { y: "0%", opacity: 0.3 },
-          {
-            y: "60%",
-            opacity: 0.6,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1.8,
-            },
-          }
-        );
+        gsap.to(bgImageRef2.current, {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 20%", // Start fading slightly later
+            end: "bottom 60%",
+            scrub: 2,
+          },
+        });
       }
 
       // Cleanup
@@ -166,45 +140,46 @@ export function Hero() {
       className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden"
       style={{ backgroundColor: "var(--color-paper)" }}
     >
-      {/* ── Enhanced Parallax background image ───────────────────────────────────── */}
+      {/* ── Static background image with color overlay treatment ─────────────────── */}
       <div
         ref={bgImageRef}
-        className="absolute left-0 right-0 pointer-events-none will-change-transform"
+        className="absolute left-0 right-0 pointer-events-none"
         style={{
-          top: "-25%",
-          bottom: "-25%",
+          top: "0%",
+          bottom: "0%",
           backgroundImage: "url('/autumn-bg.png')",
           backgroundSize: "cover",
-          backgroundPosition: "center 65%",
-          filter: "contrast(1.1) saturate(1.2)",
-          transform: "translateZ(0)", // Hardware acceleration
+          backgroundPosition: "center 60%",
+          filter: "contrast(1.05) saturate(1.1)",
+          transform: "translateZ(0)",
         }}
         aria-hidden="true"
       />
 
-      {/* ── Secondary parallax layer for added depth ───────────────────────────── */}
+      {/* ── Secondary atmospheric layer ───────────────────────────────────── */}
       <div
         ref={bgImageRef2}
-        className="absolute left-0 right-0 pointer-events-none will-change-transform"
+        className="absolute left-0 right-0 pointer-events-none"
         style={{
-          top: "-30%",
-          bottom: "-30%",
+          top: "0%",
+          bottom: "0%",
           backgroundImage: "url('/autumn-bg.png')",
           backgroundSize: "cover",
-          backgroundPosition: "center 55%",
-          filter: "blur(2px) contrast(1.2) saturate(1.5)",
-          opacity: 0.3,
-          transform: "translateZ(0) scale(1.05)",
+          backgroundPosition: "center 50%",
+          filter: "blur(3px) contrast(1.1) saturate(1.3)",
+          opacity: 0.2,
+          transform: "translateZ(0) scale(1.03)",
         }}
         aria-hidden="true"
       />
 
-      {/* ── Warm paper wash — blends photo into palette ─────────────────── */}
+      {/* ── Extended warm paper wash for better blending ─────────────────── */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 100%)",
+            "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 85%, rgba(242,228,196,0.4) 100%)",
+          bottom: "-30vh" // Extended into next section
         }}
         aria-hidden="true"
       />
@@ -363,12 +338,6 @@ export function Hero() {
           style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.7, animationDuration: "2.5s" }}
         />
       </div>
-
-      {/* ── Bottom ornament line ───────────────────────────────────────── */}
-      <div
-        className="absolute bottom-0 left-0 right-0 ornament-line z-30"
-        aria-hidden="true"
-      />
     </section>
   );
 }

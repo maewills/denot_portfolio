@@ -1,12 +1,12 @@
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { MeanderingTimeline } from "@/components/MeanderingTimeline";
 import { ProfessionalBook } from "@/components/ProfessionalBook";
 import { Intro } from "@/components/Intro";
 import { WhatWeDo } from "@/components/WhatWeDo";
 import { HowWeWork } from "@/components/HowWeWork";
 import { WhoWeWorkWith } from "@/components/WhoWeWorkWith";
 import { AboutMegan } from "@/components/AboutMegan";
+import { HorizontalScroll } from "@/components/HorizontalScroll";
 import { Closing } from "@/components/Closing";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
@@ -21,9 +21,6 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        
-        {/* Meandering Timeline - Novel curved flow between concepts */}
-        <MeanderingTimeline />
         
         {/* INTRO Section */}
         <Intro />
@@ -66,6 +63,9 @@ export default function Home() {
         
         {/* CLOSING Section */}
         <Closing />
+        
+        {/* HORIZONTAL SCROLL Section */}
+        <HorizontalScroll />
         
         <Contact />
       </main>

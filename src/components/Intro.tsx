@@ -34,17 +34,11 @@ export function Intro() {
     <section
       ref={sectionRef}
       className="section min-h-screen flex items-center justify-center relative overflow-hidden"
-      style={{ backgroundColor: "var(--color-paper)" }}
+      style={{ 
+        background: "linear-gradient(180deg, #E9D5A6 0%, #EDDCA9 100%)"
+      }}
     >
-      {/* Subtle background */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="h-full w-full" style={{
-          backgroundImage: `
-            radial-gradient(circle at 30% 40%, var(--color-pumpkin) 0%, transparent 50%),
-            radial-gradient(circle at 70% 60%, var(--color-purple) 0%, transparent 50%)
-          `
-        }} />
-      </div>
+      {/* No gradient overlay - seamless blend with Hero fade */}
 
       {/* Main content */}
       <div ref={contentRef} className="container relative z-10 container-tight content-left">
