@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import { gsap } from "@/lib/gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -17,8 +16,6 @@ const PRINCIPLES = [
 export function About() {
   const sectionRef    = useRef<HTMLElement>(null);
   const leftRef       = useRef<HTMLDivElement>(null);
-  const rightRef      = useRef<HTMLDivElement>(null);
-  const catImageRef   = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -34,23 +31,6 @@ export function About() {
           scrollTrigger: { trigger: leftRef.current, start: "top 82%", once: true },
         });
       }
-
-      // Right column
-      const rightChildren = rightRef.current?.querySelectorAll(".about-reveal");
-      if (rightChildren) {
-        gsap.from(Array.from(rightChildren), {
-          opacity: 0, x: 24, stagger: 0.1, duration: 0.8, ease: "power3.out",
-          scrollTrigger: { trigger: rightRef.current, start: "top 80%", once: true },
-        });
-      }
-
-      // Cat parallax
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top bottom",
-        end: "bottom top",
-        onUpdate: (self) => gsap.set(catImageRef.current, { y: self.progress * -40 }),
-      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -106,11 +86,8 @@ export function About() {
           </h2>
         </div>
 
-        {/* Two-column storybook spread */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-
-          {/* Left — Bio + principles */}
-          <div ref={leftRef} className="lg:col-span-7 space-y-8">
+        {/* Single column storybook layout */}
+        <div ref={leftRef} className="max-w-4xl space-y-8">
 
             {/* Storybook intro paragraph with drop cap */}
             <div
@@ -208,125 +185,6 @@ export function About() {
                   </li>
                 ))}
               </ol>
-            </div>
-          </div>
-
-          {/* Right — Cat illustration + stats */}
-          <div ref={rightRef} className="lg:col-span-5 flex flex-col items-center gap-8">
-
-            {/* Vintage cat illustration */}
-            <div
-              ref={catImageRef}
-              className="about-reveal relative"
-              aria-hidden="true"
-              style={{ width: "180px" }}
-            >
-              {/* Moon glow halo */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: "-20px",
-                  background: "radial-gradient(circle at 50% 50%, rgba(212,184,96,0.15) 0%, transparent 65%)",
-                  zIndex: 0,
-                }}
-              />
-              <Image
-                src="/cat%201.png"
-                alt="A halloween cat"
-                width={180}
-                height={180}
-                unoptimized
-                style={{
-                  display: "block",
-                  position: "relative",
-                  zIndex: 1,
-                  filter: "drop-shadow(0 6px 18px rgba(26,15,2,0.18))",
-                  animation: "float 7s ease-in-out infinite",
-                }}
-              />
-            </div>
-
-            {/* Stats in a vintage passport/luggage label */}
-            <div
-              className="about-reveal w-full"
-              style={{
-                border: "2px solid rgba(26,15,2,0.12)",
-                padding: "1.5rem",
-                position: "relative",
-                background: "rgba(255,255,255,0.3)",
-              }}
-            >
-              {/* Label header */}
-              <div
-                className="text-center mb-4 pb-3"
-                style={{ borderBottom: "1px solid rgba(26,15,2,0.1)" }}
-              >
-                <p
-                  style={{
-                    fontFamily: "var(--font-sans)",
-                    fontSize: "0.58rem",
-                    color: "var(--color-pumpkin)",
-                    letterSpacing: "0.22em",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  ✦ The Maker&apos;s Record ✦
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {[
-                  { label: "Based in",        value: "Portland, OR" },
-                  { label: "Working since",   value: "2017" },
-                  { label: "Apps shipped",    value: "12" },
-                  { label: "Preferred stack", value: "Swift + Next.js" },
-                ].map((fact) => (
-                  <div
-                    key={fact.label}
-                    className="about-reveal flex justify-between items-baseline"
-                  >
-                    <span
-                      style={{
-                        fontFamily: "var(--font-sans)",
-                        fontSize: "0.72rem",
-                        color: "var(--color-ash)",
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      {fact.label}
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "1.1rem",
-                        color: "var(--color-ink)",
-                      }}
-                    >
-                      {fact.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bottom ornament */}
-              <div
-                className="text-center mt-4 pt-3"
-                style={{ borderTop: "1px solid rgba(26,15,2,0.1)" }}
-              >
-                <span
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "1rem",
-                    color: "var(--color-rule)",
-                    opacity: 0.6,
-                    letterSpacing: "0.2em",
-                  }}
-                  aria-hidden="true"
-                >
-                  ❧
-                </span>
-              </div>
             </div>
           </div>
         </div>

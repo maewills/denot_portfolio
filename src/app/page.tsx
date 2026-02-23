@@ -2,7 +2,6 @@ import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
 import { ProfessionalBook } from "@/components/ProfessionalBook";
 import { Intro } from "@/components/Intro";
-import { WhatWeDo } from "@/components/WhatWeDo";
 import { HowWeWork } from "@/components/HowWeWork";
 import { WhoWeWorkWith } from "@/components/WhoWeWorkWith";
 import { AboutMegan } from "@/components/AboutMegan";
@@ -26,10 +25,10 @@ export default function Home() {
         <Intro />
         
         {/* Professional Book Demo Section */}
-        <section id="work" className="section-compact" style={{ 
-          backgroundColor: 'var(--color-paper)',
-          borderTop: '1px solid var(--color-rule)',
-          borderBottom: '1px solid var(--color-rule)',
+        <section id="work" style={{ 
+          backgroundColor: '#ECDBA9',
+          paddingTop: '2rem',
+          paddingBottom: '2rem',
         }}>
           <div className="container">
             {/* Header */}
@@ -42,16 +41,13 @@ export default function Home() {
                 color: "var(--color-ink)", 
                 lineHeight: 1 
               }}>
-                Four quiet labors.
+                Where story meets structure.
               </h2>
             </div>
             <ProfessionalBook />
           </div>
         </section>
 
-        {/* WHAT WE DO Section */}
-        <WhatWeDo />
-        
         {/* HOW WE WORK Section */}
         <HowWeWork />
         

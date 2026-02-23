@@ -227,7 +227,7 @@ export function Hero() {
             className="text-caption font-medium tracking-widest uppercase whitespace-nowrap"
             style={{ color: "var(--color-ash)", letterSpacing: "0.26em" }}
           >
-            Making. Marking. Meaning.
+            MAKE A MARK
           </p>
           <span
             className="w-2 h-2 rounded-full flex-shrink-0"
@@ -235,7 +235,7 @@ export function Hero() {
           />
         </div>
 
-        {/* ── Headline ──────────────────────────────────────── */}
+        {/* ── Headline ──────────────────────────────── */}
         <div className="lg:max-w-[80%]" style={{ perspective: "600px" }}>
           <h1
             ref={headlineRef}
@@ -264,7 +264,7 @@ export function Hero() {
               color: "var(--color-charcoal)",
             }}
           >
-            Making. Marking. Meaning.
+            AppCraft for the strange.
           </h2>
         </div>
 
@@ -286,8 +286,7 @@ export function Hero() {
               className="text-body text-lg lg:text-xl mb-12"
               style={{ lineHeight: "1.75" }}
             >
-              We design and build carefully considered apps, websites, and digital worlds — 
-              where craft, atmosphere, and engineering meet.
+              A maker-minded studio for custom apps, story-led sites, and digital worlds.
             </p>
 
             {/* CTAs */}

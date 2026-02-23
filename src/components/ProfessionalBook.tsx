@@ -24,8 +24,19 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
 /* ── Book Component matching the demo style ─────────────────────────────────────────────────── */
 export function ProfessionalBook() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const goToNextPage = () => {
     if (bookRef.current) {
@@ -44,18 +55,18 @@ export function ProfessionalBook() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: 'var(--color-paper)', 
+      background: '#ECDBA9', 
       display: 'flex', 
       justifyContent: 'center', 
       alignItems: 'center',
-      padding: '20px',
+      padding: 'clamp(60px, 18vw, 80px)',
       fontFamily: 'var(--font-serif)'
     }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px', width: '100%', maxWidth: '100%' }}>
         <HTMLFlipBook 
           ref={bookRef} 
-        width={370} 
-        height={500}
+        width={isMobile ? 140 : 370} 
+        height={isMobile ? 200 : 500}
         maxShadowOpacity={0.1}
         drawShadow={true}
         showCover={true}
@@ -63,10 +74,10 @@ export function ProfessionalBook() {
         className="antique-book"
         style={{}}
         startPage={0}
-        minWidth={300}
-        minHeight={400}
-        maxWidth={800}
-        maxHeight={600}
+        minWidth={isMobile ? 120 : 280}
+        minHeight={isMobile ? 180 : 350}
+        maxWidth={isMobile ? 160 : 800}
+        maxHeight={isMobile ? 240 : 600}
         flippingTime={600}
         useMouseEvents={true}
         swipeDistance={30}
@@ -250,7 +261,7 @@ export function ProfessionalBook() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '2.5rem 2rem',
+                padding: 'clamp(1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem)',
                 background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
                 borderRadius: '3px 0 0 3px',
                 boxShadow: 'inset -12px 0 30px rgba(26,15,2,0.07), 0 4px 8px rgba(0,0,0,0.2)',
@@ -359,7 +370,7 @@ export function ProfessionalBook() {
 
                   {/* Project title - exact font and spacing */}
                   <h3 style={{
-                    fontSize: '1.5rem',
+                    fontSize: isMobile ? '1rem' : '1.5rem',
                     color: '#2c1810',
                     letterSpacing: '-0.02em',
                     lineHeight: 1,
@@ -372,7 +383,7 @@ export function ProfessionalBook() {
                   
                   {/* Year and role - exact styling */}
                   <p style={{
-                    fontSize: '0.6rem',
+                    fontSize: isMobile ? '0.5rem' : '0.6rem',
                     color: '#6b4423',
                     fontFamily: 'var(--font-sans)',
                     letterSpacing: '0.1em',
@@ -412,7 +423,7 @@ export function ProfessionalBook() {
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                padding: '2rem 2.2rem',
+                padding: 'clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2.2rem)',
                 background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
                 borderRadius: '0 3px 3px 0',
                 boxShadow: 'inset 10px 0 28px rgba(26,15,2,0.07), 0 4px 8px rgba(0,0,0,0.2)',
@@ -484,7 +495,7 @@ export function ProfessionalBook() {
                 <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <p style={{ 
                     marginBottom: '0.75rem', 
-                    fontSize: '0.55rem', 
+                    fontSize: isMobile ? '0.45rem' : '0.55rem', 
                     color: 'var(--color-ash)', 
                     letterSpacing: '0.2em', 
                     textTransform: 'uppercase',
@@ -495,7 +506,7 @@ export function ProfessionalBook() {
 
                   <h4 style={{
                     fontStyle: 'italic',
-                    fontSize: '1.1rem',
+                    fontSize: isMobile ? '0.9rem' : '1.1rem',
                     color: 'var(--color-ink)',
                     lineHeight: 1.3,
                     marginBottom: '0.75rem',
@@ -511,10 +522,10 @@ export function ProfessionalBook() {
                     marginBottom: '0.75rem',
                   }} />
 
-                  <div style={{ marginBottom: '0.75rem' }}>
+                  <div style={{ marginBottom: '0.75rem', display: isMobile ? 'none' : 'block' }}>
                     <p style={{ 
                       marginBottom: '0.25rem', 
-                      fontSize: '0.55rem', 
+                      fontSize: isMobile ? '0.45rem' : '0.55rem', 
                       color: 'var(--color-pumpkin)', 
                       letterSpacing: '0.2em', 
                       textTransform: 'uppercase',
@@ -523,7 +534,7 @@ export function ProfessionalBook() {
                       The Problem
                     </p>
                     <p style={{ 
-                      fontSize: '0.7rem', 
+                      fontSize: isMobile ? '0.6rem' : '0.7rem', 
                       color: 'var(--color-charcoal)', 
                       lineHeight: 1.5,
                       fontFamily: 'var(--font-sans)',
@@ -532,10 +543,10 @@ export function ProfessionalBook() {
                     </p>
                   </div>
 
-                  <div style={{ marginBottom: '0.75rem', flex: 1 }}>
+                  <div style={{ marginBottom: '0.75rem', flex: 1, display: isMobile ? 'none' : 'block' }}>
                     <p style={{ 
                       marginBottom: '0.5rem', 
-                      fontSize: '0.55rem', 
+                      fontSize: isMobile ? '0.45rem' : '0.55rem', 
                       color: 'var(--color-pumpkin)', 
                       letterSpacing: '0.2em', 
                       textTransform: 'uppercase',
@@ -549,7 +560,7 @@ export function ProfessionalBook() {
                           display: 'flex', 
                           alignItems: 'flex-start', 
                           gap: '0.5rem',
-                          fontSize: '0.65rem', 
+                          fontSize: isMobile ? '0.55rem' : '0.65rem', 
                           color: 'var(--color-charcoal)', 
                           lineHeight: 1.4,
                           marginBottom: '0.25rem',
@@ -565,7 +576,7 @@ export function ProfessionalBook() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
                     {project.stack.slice(0, 3).map((tech) => (
                       <span key={tech} style={{ 
-                        fontSize: '0.5rem', 
+                        fontSize: isMobile ? '0.4rem' : '0.5rem', 
                         color: 'var(--color-ash)', 
                         border: '1px solid var(--color-rule)', 
                         padding: '0.1rem 0.3rem',
