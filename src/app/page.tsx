@@ -10,6 +10,8 @@ import { Closing } from "@/components/Closing";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { FallingLeaves } from "@/components/FallingLeaves";
+import { MagicalModalTest } from "@/components/MagicalModalTest";
+import { ElegantModalTest } from "@/components/ElegantModalTest";
 
 export default function Home() {
   return (
@@ -47,6 +49,12 @@ export default function Home() {
             <ProfessionalBook />
           </div>
         </section>
+
+        {/* MAGICAL MODAL TEST Section */}
+        <MagicalModalTest />
+
+        {/* ELEGANT MODAL TEST Section */}
+        <ElegantModalTest />
 
         {/* HOW WE WORK Section */}
         <HowWeWork />

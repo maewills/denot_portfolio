@@ -10,6 +10,8 @@ const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
 import { projects } from "@/data/projects";
 import { Project } from "@/types";
 import { CaseStudyModal } from "./CaseStudyModal";
+import { ElegantModal } from "./ElegantModal";
+import type { ElegantAnimationType } from "./ElegantModal";
 import Image from "next/image";
 
 /* ── Illustration map ──────────────────────────────────────────────────────── */
@@ -26,6 +28,9 @@ export function ProfessionalBook() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
+  const [isElegantModalOpen, setIsElegantModalOpen] = useState(false);
+  const [selectedAnimation, setSelectedAnimation] = useState<ElegantAnimationType>('ripple');
+  const modalButtonRef = useRef<HTMLButtonElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
 
@@ -586,6 +591,39 @@ export function ProfessionalBook() {
                         </li>
                       ))}
                     </ul>
+                    
+                    {/* Ripple Modal Button */}
+                    <div style={{ marginTop: '1rem' }}>
+                      <button
+                        ref={modalButtonRef}
+                        onClick={() => setIsElegantModalOpen(true)}
+                        className="btn btn-secondary btn-large btn-arrow"
+                        style={{
+                          width: '100%',
+                          fontSize: isMobile ? '0.8rem' : '0.9rem',
+                          padding: isMobile ? '0.8rem 1.5rem' : '1rem 2rem',
+                          borderRadius: '0px',
+                          border: `2px solid var(--color-moon)`,
+                          color: 'var(--color-moon)',
+                          fontFamily: 'var(--font-sans)',
+                          fontWeight: '500',
+                          letterSpacing: '0.05em',
+                          textTransform: 'uppercase',
+                          background: 'rgba(212, 184, 96, 0.1)',
+                          transition: 'all 0.3s ease'
+                        }}
+                        onMouseOver={(e) => {
+                          e.currentTarget.style.background = 'var(--color-moon)';
+                          e.currentTarget.style.color = 'var(--color-paper)';
+                        }}
+                        onMouseOut={(e) => {
+                          e.currentTarget.style.background = 'rgba(212, 184, 96, 0.1)';
+                          e.currentTarget.style.color = 'var(--color-moon)';
+                        }}
+                      >
+                        View Animation Details
+                      </button>
+                    </div>
                   </div>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
@@ -689,6 +727,91 @@ export function ProfessionalBook() {
       </button>
 
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
+      
+      {/* Elegant Modal */}
+      <ElegantModal
+        isOpen={isElegantModalOpen}
+        onClose={() => setIsElegantModalOpen(false)}
+        title="Ripple Animation"
+        animationType={selectedAnimation}
+        buttonRef={modalButtonRef}
+      >
+        <div className="modal-ripple-body">
+          <div className="modal-ripple-page-header">
+            <div className="modal-ripple-chapter">
+              <span className="modal-ripple-diamond">◆</span>
+              <span>CHAPTER 01</span>
+              <span className="modal-ripple-diamond">◆</span>
+            </div>
+            
+            <div className="modal-ripple-page-number">
+              <span className="modal-ripple-diamond">◆</span>
+              <span>01 OF 05</span>
+              <span className="modal-ripple-diamond">◆</span>
+            </div>
+          </div>
+
+          <div className="modal-ripple-content-layout">
+            <div className="modal-ripple-icon-section">
+              <div className="modal-ripple-icon">💧</div>
+              
+              <h3 className="modal-ripple-animation-title">Ripple</h3>
+              
+              <p className="modal-ripple-subtitle">
+                Elegant Animation · Modal Design
+              </p>
+            </div>
+
+            <div className="modal-ripple-details-section">
+              <p className="modal-ripple-case-study-label">
+                — Case Study
+              </p>
+
+              <h4 className="modal-ripple-case-study-title">
+                &ldquo;The Art of Ripple Animation&rdquo;
+              </h4>
+
+              <div className="modal-ripple-divider"></div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <p className="modal-ripple-section-label">
+                  The Technique
+                </p>
+                <p className="modal-ripple-section-content">
+                  Clean, minimal animation with subtle particle effects that create a peaceful, water-like expansion from the button origin, embodying simplicity and elegance.
+                </p>
+              </div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <p className="modal-ripple-section-label">
+                  Key Features
+                </p>
+                <ul className="modal-ripple-features-list">
+                  <li className="modal-ripple-feature-item">
+                    <span className="modal-ripple-feature-bullet">✦</span>
+                    80 transparent floating particles
+                  </li>
+                  <li className="modal-ripple-feature-item">
+                    <span className="modal-ripple-feature-bullet">✦</span>
+                    5% opacity modal entrance
+                  </li>
+                  <li className="modal-ripple-feature-item">
+                    <span className="modal-ripple-feature-bullet">✦</span>
+                    Clean, minimal aesthetic
+                  </li>
+                </ul>
+              </div>
+
+              <div className="modal-ripple-tech-tags">
+                <span className="modal-ripple-tech-tag">GSAP</span>
+                <span className="modal-ripple-tech-tag">React</span>
+                <span className="modal-ripple-tech-tag">Animation</span>
+                <span className="modal-ripple-tech-tag">Modal Design</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ElegantModal>
 
       {/* Global Styles */}
       <style dangerouslySetInnerHTML={{
@@ -825,7 +948,7 @@ export function ProfessionalBook() {
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,
-              borderRadius: isMobile ? '8px' : '12px',
+              borderRadius: '0px',
               width: isMobile ? '40px' : '50px',
               height: isMobile ? '40px' : '50px',
               display: 'flex',
@@ -872,7 +995,7 @@ export function ProfessionalBook() {
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,
-              borderRadius: isMobile ? '8px' : '12px',
+              borderRadius: '0px',
               width: isMobile ? '40px' : '50px',
               height: isMobile ? '40px' : '50px',
               display: 'flex',
