@@ -59,7 +59,7 @@ function startFall(
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const fallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
+  const fallDur = 12 + Math.random() * 4.0;     // 12-16 s base duration
   const actualFallDur = isFixed 
     ? fallDur * (document.documentElement.scrollHeight / window.innerHeight) // Scale duration by distance ratio
     : fallDur;
@@ -186,7 +186,7 @@ export function FallingLeaves({
         
         // Calculate remaining fall distance and time for consistent speed
         const remainingFallDistance = (containerH + 160) - currentY;
-        const baseFallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
+        const baseFallDur = 12 + Math.random() * 4.0;     // 12-16 s base duration
         const actualFallDur = isFixed 
           ? baseFallDur * (document.documentElement.scrollHeight / window.innerHeight)
           : baseFallDur;
@@ -219,17 +219,8 @@ export function FallingLeaves({
     /* Auto-settle after 8 s regardless of scroll */
     const autoSettle = setTimeout(triggerSettle, 8000);
 
-    /* ScrollTrigger: "footer bottom" == "viewport bottom" → user is at page end */
-    const st = ScrollTrigger.create({
-      trigger: "footer",
-      start:   "bottom bottom",
-      onEnter: triggerSettle,
-      once:    true,
-    });
-
     return () => {
       clearTimeout(autoSettle);
-      st.kill();
       settled.value = true;
       records.forEach(({ el }) => { gsap.killTweensOf(el); el.remove(); });
     };
