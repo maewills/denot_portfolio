@@ -179,6 +179,8 @@ export function Hero() {
         style={{
           background:
             "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 85%, rgba(242,228,196,0.4) 100%)",
+          maskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
           bottom: "-30vh" // Extended into next section
         }}
         aria-hidden="true"
@@ -290,7 +292,7 @@ export function Hero() {
             </p>
 
             {/* CTAs */}
-            <div ref={ctasRef} className="flex flex-wrap gap-4">
+            <div ref={ctasRef} className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
               <a
                 href="#work"
                 className="btn btn-primary btn-large"

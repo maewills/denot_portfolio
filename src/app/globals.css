@@ -291,7 +291,7 @@ body::before {
 .btn-secondary {
   background-color: transparent;
   color: var(--color-charcoal);
-  border-color: var(--color-rule);
+  border-color: var(--color-pumpkin);
   position: relative;
 }
 
@@ -878,90 +878,6 @@ body::before {
   100% {
     offset-distance: calc(var(--offset) + 24rem);
   }
-}
-
-/* ─── Default Button Style ───────────────────────────────────────────────────── */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-xl);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
-  border: 2px solid transparent;
-  border-radius: 0;
-  cursor: pointer;
-  transition: all 0.4s var(--ease-smooth);
-  position: relative;
-  overflow: hidden;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  letter-spacing: 0.02em;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
-}
-
-/* Primary button - ink background */
-.btn-primary {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-  border-color: var(--color-ink);
-  box-shadow: 0 1px 3px rgba(26, 15, 2, 0.12);
-}
-
-.btn-primary:hover {
-  background-color: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(196, 82, 10, 0.25);
-}
-
-.btn-primary:active {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(196, 82, 10, 0.2);
-}
-
-.btn-secondary {
-  color: var(--color-paper);
-  border: 2px solid var(--color-rule);
-  background: transparent;
-  padding: 1rem 2rem;
-  font-size: 1rem;
-  font-weight: 500;
-  border-radius: 0;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-secondary:hover {
-  color: var(--color-moon);
-  border-color: var(--color-moon);
-  background: rgba(212, 184, 96, 0.1);
-}
-
-.btn-large {
-  padding: 1.5rem 3rem;
-  font-size: 1.125rem;
-}
-
-.btn-arrow::after {
-  content: '→';
-  margin-left: 0.5rem;
-  transition: transform 0.2s ease;
-}
-
-.btn-arrow:hover::after {
-  transform: translateX(4px);
 }
 
 /* ─── Default Ripple Modal Style ─────────────────────────────────────────────────── */

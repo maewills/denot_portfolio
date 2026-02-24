@@ -601,24 +601,6 @@ export function ProfessionalBook() {
                         style={{
                           width: '100%',
                           fontSize: isMobile ? '0.8rem' : '0.9rem',
-                          padding: isMobile ? '0.8rem 1.5rem' : '1rem 2rem',
-                          borderRadius: '0px',
-                          border: `2px solid var(--color-moon)`,
-                          color: 'var(--color-moon)',
-                          fontFamily: 'var(--font-sans)',
-                          fontWeight: '500',
-                          letterSpacing: '0.05em',
-                          textTransform: 'uppercase',
-                          background: 'rgba(212, 184, 96, 0.1)',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseOver={(e) => {
-                          e.currentTarget.style.background = 'var(--color-moon)';
-                          e.currentTarget.style.color = 'var(--color-paper)';
-                        }}
-                        onMouseOut={(e) => {
-                          e.currentTarget.style.background = 'rgba(212, 184, 96, 0.1)';
-                          e.currentTarget.style.color = 'var(--color-moon)';
                         }}
                       >
                         View Animation Details
