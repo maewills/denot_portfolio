@@ -168,7 +168,7 @@ export function ProfessionalBook() {
                 top: '50%',
                 left: '50%',
                 transform: 'translate(-50%, -50%) rotate(-90deg)',
-                fontSize: '0.8rem',
+                fontSize: isMobile ? '0.56rem' : '0.8rem',
                 fontWeight: 'bold',
                 letterSpacing: '2px',
                 color: '#f4e4d4',
@@ -239,30 +239,8 @@ export function ProfessionalBook() {
             }} />
             
             <div style={{ position: 'relative', zIndex: 1 }}>
-              {/* Central emblem with 3D effect */}
-              <div style={{
-                width: '80px',
-                height: '80px',
-                border: '3px solid #f4e4d4',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '20px',
-                background: 'rgba(139, 69, 19, 0.3)',
-                boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3)',
-                transform: 'perspective(200px) translateZ(10px)',
-              }}>
-                <span style={{ 
-                  fontSize: '2rem', 
-                  fontWeight: 'bold', 
-                  letterSpacing: '2px',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.6)',
-                  transform: 'perspective(100px) translateZ(5px)'
-                }}>PD</span>
-              </div>
               <h1 style={{ 
-                fontSize: '2.2rem', 
+                fontSize: isMobile ? '1.54rem' : '2.2rem', 
                 marginBottom: '15px', 
                 fontFamily: 'var(--font-display)',
                 textShadow: '3px 3px 6px rgba(0,0,0,0.7)',
@@ -593,33 +571,58 @@ export function ProfessionalBook() {
                     </ul>
                     
                     {/* Ripple Modal Button */}
-                    <div style={{ marginTop: '1rem' }}>
+                    <div style={{ marginBottom: '0.75rem', display: isMobile ? 'none' : 'block', paddingTop: '1rem', paddingBottom: '1rem' }}>
                       <button
                         ref={modalButtonRef}
                         onClick={() => setIsElegantModalOpen(true)}
-                        className="btn btn-secondary btn-large btn-arrow"
+                        className="btn btn-arrow"
                         style={{
-                          width: '100%',
-                          fontSize: isMobile ? '0.8rem' : '0.9rem',
+                          width: 'auto',
+                          fontSize: '0.9rem',
+                          padding: '0.8rem 1.2rem',
+                          justifyContent: 'flex-start',
+                          textAlign: 'left',
+                          backgroundColor: 'var(--color-ink)',
+                          color: 'var(--color-paper)',
+                          border: '2px solid var(--color-ink)',
                         }}
                       >
-                        View Animation Details
+                        Read more
                       </button>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
-                    {project.stack.slice(0, 3).map((tech) => (
-                      <span key={tech} style={{ 
-                        fontSize: isMobile ? '0.4rem' : '0.5rem', 
-                        color: 'var(--color-ash)', 
-                        border: '1px solid var(--color-rule)', 
-                        padding: '0.1rem 0.3rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        {tech}
-                      </span>
-                    ))}
+                    {isMobile ? (
+                      <button
+                        onClick={() => setIsElegantModalOpen(true)}
+                        className="btn btn-arrow"
+                        style={{
+                          width: 'auto',
+                          fontSize: '0.65rem',
+                          padding: '0.6rem 1rem',
+                          justifyContent: 'flex-start',
+                          textAlign: 'left',
+                          backgroundColor: 'var(--color-ink)',
+                          color: 'var(--color-paper)',
+                          border: '2px solid var(--color-ink)',
+                        }}
+                      >
+                        Read more
+                      </button>
+                    ) : (
+                      project.stack.slice(0, 3).map((tech) => (
+                        <span key={tech} style={{ 
+                          fontSize: '0.5rem', 
+                          color: 'var(--color-ash)', 
+                          border: '1px solid var(--color-rule)', 
+                          padding: '0.1rem 0.3rem',
+                          fontFamily: 'var(--font-sans)',
+                        }}>
+                          {tech}
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
