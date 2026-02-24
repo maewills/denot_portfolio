@@ -60,19 +60,6 @@ export function Closing() {
     >
       <div className="container container-tight content-left">
         <div ref={contentRef} className="space-y-20">
-          {/* Main statement */}
-          <div className="space-y-8">
-            <p className="text-display text-3xl lg:text-5xl leading-tight max-w-[90%]">
-              We are not here to scale noise.
-            </p>
-
-            <div className="content-block">
-              <p className="text-body text-lg lg:text-xl leading-relaxed">
-                We build brands, products, and digital spaces that feel made — and mean something to the people who enter them.
-              </p>
-            </div>
-          </div>
-
           {/* Brand statement */}
           <div ref={brandRef} className="vintage-card p-16 lg:p-20 text-center relative overflow-hidden">
             {/* Decorative corner elements */}

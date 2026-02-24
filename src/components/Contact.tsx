@@ -7,7 +7,6 @@ import { gsap } from "@/lib/gsap";
 export function Contact() {
   const sectionRef  = useRef<HTMLElement>(null);
   const contentRef  = useRef<HTMLDivElement>(null);
-  const ghostRef    = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -30,29 +29,10 @@ export function Contact() {
           },
         });
       }
-
-      gsap.from(ghostRef.current, {
-        opacity: 0,
-        scale: 0.8,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ghostRef.current, start: "top 82%", once: true },
-      });
-
-      gsap.to(ghostRef.current, {
-        y: -30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.5,
-        },
-      });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [contentRef]);
 
   return (
     <section
@@ -62,8 +42,8 @@ export function Contact() {
       style={{
         background: "var(--color-paper)",
         borderTop: "1px solid var(--color-rule)",
-        paddingTop: "6rem",
-        paddingBottom: "9rem",
+        paddingTop: "0",
+        paddingBottom: "0",
       }}
     >
 
@@ -72,52 +52,6 @@ export function Contact() {
 
           {/* Left — content */}
           <div ref={contentRef} className="lg:col-span-7 space-y-8">
-
-            {/* Chapter label */}
-            <p
-              className="contact-reveal tracking-widest uppercase"
-              style={{
-                fontFamily: "var(--font-sans)",
-                fontSize: "0.62rem",
-                color: "var(--color-ash)",
-                letterSpacing: "0.26em",
-              }}
-            >
-              ✦ Chapter IV ✦
-            </p>
-
-            {/* Headline */}
-            <div className="contact-reveal">
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.8rem, 6vw, 4.8rem)",
-                  color: "var(--color-ink)",
-                  letterSpacing: "-0.025em",
-                  lineHeight: 1,
-                  marginBottom: "1rem",
-                }}
-              >
-                Let&apos;s make
-                <br />
-                <em style={{ fontStyle: "italic", color: "var(--color-pumpkin-glow)" }}>
-                  something still.
-                </em>
-              </h2>
-              <p
-                style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.92rem",
-                  color: "var(--color-charcoal)",
-                  lineHeight: 1.8,
-                  maxWidth: "440px",
-                }}
-              >
-                I take on a small number of focused projects each year. If
-                you&apos;re working on something that demands care, I&apos;d
-                like to hear about it.
-              </p>
-            </div>
 
             {/* Availability — styled as a wax-sealed note */}
             <div
@@ -232,64 +166,7 @@ export function Contact() {
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Right — Ghost illustration floating */}
-          <div
-            className="lg:col-span-5 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <div
-              ref={ghostRef}
-              className="illus-float-slow relative"
-              style={{ width: "200px" }}
-            >
-              {/* Moon glow */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: "-30px",
-                  background:
-                    "radial-gradient(circle at 50% 50%, rgba(212,184,96,0.12) 0%, transparent 65%)",
-                  zIndex: 0,
-                }}
-              />
-              <Image
-                src="/ghost%201.png"
-                alt="A friendly ghost"
-                width={200}
-                height={200}
-                unoptimized
-                style={{
-                  display: "block",
-                  position: "relative",
-                  zIndex: 1,
-                  filter: "drop-shadow(0 0 20px rgba(212,184,96,0.25))",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom rune ornament */}
-        <div
-          className="text-center mt-16"
-          style={{
-            borderTop: "1px solid var(--color-rule)",
-            paddingTop: "2rem",
-          }}
-        >
-          <p
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "1.2rem",
-              color: "var(--color-rule)",
-              letterSpacing: "0.3em",
-            }}
-            aria-hidden="true"
-          >
-            ✦ · · · ✦
-          </p>
+      </div>
         </div>
       </div>
 

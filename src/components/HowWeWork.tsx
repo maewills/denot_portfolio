@@ -48,77 +48,104 @@ export function HowWeWork() {
       id="how-we-work"
       className="section"
       style={{ 
-        backgroundColor: "var(--color-paper)",
-        borderTop: "1px solid var(--color-rule)",
-        borderBottom: "1px solid var(--color-rule)",
+        backgroundColor: "#EBDAA9",
+        backgroundImage: "url('/denot background var flipped.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed"
       }}
     >
       <div className="container container-tight content-left">
         <div ref={contentRef}>
           {/* Section label */}
           <div className="section-label mb-12">
-            How We Work
+            ABOUT
           </div>
+
+          {/* Main statement */}
+          <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ color: "var(--color-ink)", fontWeight: 300, paddingBottom: "4rem" }}>
+            A London based one-person studio
+          </p>
 
           {/* Main content */}
           <div className="space-y-8">
             <div className="space-y-6">
-              <p className="text-body text-lg lg:text-xl leading-relaxed">
-                We don't rush decisions.
-              </p>
-              <p className="text-body text-lg lg:text-xl leading-relaxed">
-                We do move projects forward.
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                Led by Megan Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.
+              </p><br></br>
+              
+              <p className="text-body text-lg lg:text-xl leading-relaxed italic">
+                Megan designs digital experiences; choreographing systems people can gracefully move through.
               </p>
             </div>
 
-            <p className="text-body text-lg lg:text-xl leading-relaxed">
-              Denot balances thoughtful product design with structured delivery.
-            </p>
-
-            <p className="text-body text-lg lg:text-xl leading-relaxed">
-              That means:
-            </p>
-
-            <div ref={listRef} className="space-y-4 ml-8 mt-8">
-              <div className="flex items-start gap-4">
-                <span 
-                  className="w-2 h-2 rounded-full flex-shrink-0 mt-2"
-                  style={{ backgroundColor: "var(--color-pumpkin)" }}
-                />
-                <p className="text-body text-lg">Clear project scoping</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <span 
-                  className="w-2 h-2 rounded-full flex-shrink-0 mt-2"
-                  style={{ backgroundColor: "var(--color-pumpkin)" }}
-                />
-                <p className="text-body text-lg">Defined build phases</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <span 
-                  className="w-2 h-2 rounded-full flex-shrink-0 mt-2"
-                  style={{ backgroundColor: "var(--color-pumpkin)" }}
-                />
-                <p className="text-body text-lg">Transparent timelines</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <span 
-                  className="w-2 h-2 rounded-full flex-shrink-0 mt-2"
-                  style={{ backgroundColor: "var(--color-pumpkin)" }}
-                />
-                <p className="text-body text-lg">Focused iteration</p>
-              </div>
+            <div className="space-y-4">
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
+                With a steady pull toward the vintage and the uncanny.
+              </p>
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
+                A taste for the surreal.
+              </p>
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
+                A fondness for mystery.
+              </p>
             </div>
 
-            <div className="mt-12 vintage-card p-8 lg:p-12">
-              <div className="space-y-4">
-                <p className="text-display text-2xl lg:text-3xl" style={{ color: "var(--color-pumpkin)" }}>
-                  Crafted with care.
-                </p>
-                <p className="text-display text-2xl lg:text-3xl" style={{ color: "var(--color-pumpkin)" }}>
-                  Delivered with clarity.
-                </p>
+            <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
+              {/* Line above */}
+              <div style={{
+                height: '1px',
+                background: 'linear-gradient(90deg, transparent, var(--color-pumpkin), transparent)',
+                marginBottom: '2rem'
+              }} />
+              
+              <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: "var(--color-pumpkin)" }}>
+                That sensibility shows up in the builds as tone, pacing, and detail.
+              </p>
+              
+              {/* Line below */}
+              <div style={{
+                height: '1px',
+                background: 'linear-gradient(90deg, transparent, var(--color-pumpkin), transparent)',
+                marginTop: '2rem'
+              }} />
+            </div>
+
+            <div className="space-y-6">
+              <p className="text-body text-lg lg:text-xl leading-relaxed">
+                A maker at heart, she embraces AI is part of the process.
+              </p><br></br>
+              
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                She can vibe code a prototype in hours, but cares most about what happens after the demo, like adoption, quality, and maintenance.
+              </p><br></br>
               </div>
+
+
+            
+
+            <p className="text-body text-lg lg:text-xl leading-relaxed">
+              After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '1rem',
+                fontSize: '0.8rem',
+                color: '#d2691e',
+                fontFamily: 'system-ui, -apple-system, sans-serif',
+                letterSpacing: '0.1em'
+              }}>
+                <span>✦</span>
+                <span>·</span>
+                <span>·</span>
+                <span>·</span>
+                <span>✦</span>
+              </div>
+    
             </div>
           </div>
         </div>

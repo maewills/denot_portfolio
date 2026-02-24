@@ -233,12 +233,6 @@ export function Footer() {
             <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, var(--color-rule), transparent)" }} />
           </div>
 
-          <p
-            className="text-xs"
-            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
-          >
-            Built with Next.js · Portland, OR
-          </p>
         </div>
 
         {/* Bottom GSAP credit */}
@@ -247,7 +241,7 @@ export function Footer() {
             className="text-xs"
             style={{ color: "var(--color-rule)", fontFamily: "var(--font-sans)", letterSpacing: "0.1em" }}
           >
-            Animated with GSAP · Three.js · Lenis
+            Built with Next.js · React · GSAP · Tailwind · TypeScript
           </p>
         </div>
       </div>

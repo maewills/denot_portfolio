@@ -49,21 +49,24 @@ export function ProfessionalBook() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const pageFlip = (bookRef.current as any).pageFlip();
       
-      const handlePageChange = (e: any) => {
-        console.log('Page changed to:', e.data);
-        setCurrentPage(e.data);
-      };
-      
-      // Try different event names
-      pageFlip.on('flip', handlePageChange);
-      pageFlip.on('changePage', handlePageChange);
-      pageFlip.on('update', handlePageChange);
-      
-      return () => {
-        pageFlip.off('flip', handlePageChange);
-        pageFlip.off('changePage', handlePageChange);
-        pageFlip.off('update', handlePageChange);
-      };
+      // Check if pageFlip exists before attaching events
+      if (pageFlip) {
+        const handlePageChange = (e: any) => {
+          console.log('Page changed to:', e.data);
+          setCurrentPage(e.data);
+        };
+        
+        // Try different event names
+        pageFlip.on('flip', handlePageChange);
+        pageFlip.on('changePage', handlePageChange);
+        pageFlip.on('update', handlePageChange);
+        
+        return () => {
+          pageFlip.off('flip', handlePageChange);
+          pageFlip.off('changePage', handlePageChange);
+          pageFlip.off('update', handlePageChange);
+        };
+      }
     }
   }, []);
 

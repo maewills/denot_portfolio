@@ -52,31 +52,42 @@ export function HorizontalScroll() {
   }, []);
 
   return (
-    <section 
-      ref={containerRef}
-      className="relative min-h-screen overflow-hidden"
-      style={{ 
-        backgroundColor: "var(--color-paper)",
-        borderTop: "1px solid var(--color-rule)",
-        borderBottom: "1px solid var(--color-rule)",
-      }}
-    >
-      {/* Header */}
-      <div className="absolute top-8 left-8 z-20 max-w-md">
-        <p className="text-caption mb-4 tracking-widest uppercase text-ash">
-          ✦ Journey ✦
-        </p>
-        <h2 className="text-display text-4xl lg:text-5xl font-bold" style={{ 
-          color: "var(--color-ink)", 
-          lineHeight: 1.1 
-        }}>
-          A path through colors and concepts.
-        </h2>
-        <p className="text-body mt-4 text-charcoal">
-          Scroll horizontally to explore our creative spectrum.
-        </p>
-      </div>
+    <>
+      {/* Journey Header Section */}
+      <section 
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        style={{ 
+          backgroundColor: "var(--color-paper)",
+          borderTop: "1px solid var(--color-rule)",
+          borderBottom: "1px solid var(--color-rule)",
+        }}
+      >
+        <div className="text-center z-10 max-w-4xl mx-auto px-8">
+          <p className="text-caption mb-8 tracking-widest uppercase text-ash">
+            ✦ Journey ✦
+          </p>
+          <h2 className="text-display text-6xl lg:text-8xl font-black mb-8" style={{ 
+            color: "var(--color-ink)", 
+            lineHeight: 1.1,
+            letterSpacing: '-0.02em'
+          }}>
+            A path through colors and concepts.
+          </h2>
+          <p className="text-body text-xl lg:text-2xl text-charcoal max-w-2xl mx-auto">
+            Scroll horizontally to explore our creative spectrum.
+          </p>
+        </div>
+      </section>
 
+      {/* Horizontal Scroll Section */}
+      <section 
+        ref={containerRef}
+        className="relative min-h-screen overflow-hidden"
+        style={{ 
+          backgroundColor: "var(--color-paper)",
+          borderBottom: "1px solid var(--color-rule)",
+        }}
+      >
       {/* Horizontal Slides Container */}
       <div 
         ref={slidesContainerRef}
@@ -95,33 +106,138 @@ export function HorizontalScroll() {
             }}
           >
             {/* Content */}
-            <div className="text-center z-10">
-              <div className="space-y-8">
-                {/* Slide Number */}
-                <div className="text-caption tracking-widest uppercase" style={{
-                  color: slide.color === "var(--color-paper)" ? "var(--color-ink)" : "rgba(255,255,255,0.7)"
-                }}>
-                  Slide {index + 1}
+            {index === 1 ? (
+              /* Special typographic slide for Creation */
+              <div className="absolute inset-0 flex items-start justify-start pt-20 pl-4 z-10">
+                <div className="text-left" style={{ maxWidth: '98%' }}>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(8rem, 20vw, 16rem)',
+                      color: 'white',
+                      letterSpacing: '-0.04em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 80px rgba(255,255,255,0.1)',
+                      lineHeight: '0.65',
+                      marginBottom: '0.5rem',
+                      transform: 'perspective(500px) rotateY(-2deg)',
+                      fontWeight: '900'
+                    }}
+                  >
+                    BUILDING
+                  </h1>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(10rem, 22vw, 18rem)',
+                      color: 'white',
+                      letterSpacing: '-0.05em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 120px rgba(255,255,255,0.15)',
+                      lineHeight: '0.55',
+                      marginBottom: '0.25rem',
+                      transform: 'perspective(500px) rotateY(2deg)',
+                      fontWeight: '900',
+                      background: 'linear-gradient(45deg, #ffffff 0%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0.8) 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text'
+                    }}
+                  >
+                    WORLDS
+                  </h1>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(6rem, 16vw, 12rem)',
+                      color: 'rgba(255,255,255,0.95)',
+                      letterSpacing: '-0.03em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 6px 30px rgba(0,0,0,0.3)',
+                      lineHeight: '0.7',
+                      transform: 'perspective(500px) rotateY(-1deg)',
+                      fontWeight: '800',
+                      marginTop: '1rem'
+                    }}
+                  >
+                    TO LOSE
+                  </h1>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(7rem, 18vw, 14rem)',
+                      color: 'rgba(255,255,255,0.85)',
+                      letterSpacing: '-0.04em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
+                      lineHeight: '0.65',
+                      transform: 'perspective(500px) rotateY(1deg)',
+                      fontWeight: '800'
+                    }}
+                  >
+                    YOUR
+                  </h1>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(7rem, 18vw, 14rem)',
+                      color: 'rgba(255,255,255,0.85)',
+                      letterSpacing: '-0.04em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
+                      lineHeight: '0.65',
+                      transform: 'perspective(500px) rotateY(1deg)',
+                      fontWeight: '800'
+                    }}
+                  >
+                    SELF
+                  </h1>
+                  <h1 
+                    className="text-display font-black leading-none"
+                    style={{
+                      fontSize: 'clamp(7rem, 18vw, 14rem)',
+                      color: 'rgba(255,255,255,0.85)',
+                      letterSpacing: '-0.04em',
+                      textTransform: 'uppercase',
+                      textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
+                      lineHeight: '0.65',
+                      transform: 'perspective(500px) rotateY(1deg)',
+                      fontWeight: '800'
+                    }}
+                  >
+                    IN
+                  </h1>
                 </div>
-                
-                {/* Title */}
-                <h1 className="text-display text-6xl lg:text-8xl font-black" style={{
-                  color: slide.color === "var(--color-paper)" ? "var(--color-ink)" : "white",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  textShadow: slide.color !== "var(--color-paper)" ? "0 4px 20px rgba(0,0,0,0.3)" : "none"
-                }}>
-                  {slide.title}
-                </h1>
-                
-                {/* Content */}
-                <p className="text-body text-xl lg:text-2xl max-w-md mx-auto" style={{
-                  color: slide.color === "var(--color-paper)" ? "var(--color-charcoal)" : "rgba(255,255,255,0.9)"
-                }}>
-                  {slide.content}
-                </p>
               </div>
-            </div>
+            ) : (
+              <div className="text-center z-10">
+                <div className="space-y-8">
+                  {/* Slide Number */}
+                  <div className="text-caption tracking-widest uppercase" style={{
+                    color: slide.color === "var(--color-paper)" ? "var(--color-ink)" : "rgba(255,255,255,0.7)"
+                  }}>
+                    Slide {index + 1}
+                  </div>
+                  
+                  {/* Title */}
+                  <h1 className="text-display text-6xl lg:text-8xl font-black" style={{
+                    color: slide.color === "var(--color-paper)" ? "var(--color-ink)" : "white",
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    textShadow: slide.color !== "var(--color-paper)" ? "0 4px 20px rgba(0,0,0,0.3)" : "none"
+                  }}>
+                    {slide.title}
+                  </h1>
+                  
+                  {/* Content */}
+                  <p className="text-body text-xl lg:text-2xl max-w-md mx-auto" style={{
+                    color: slide.color === "var(--color-paper)" ? "var(--color-charcoal)" : "rgba(255,255,255,0.9)"
+                  }}>
+                    {slide.content}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Decorative Elements */}
             {index % 2 === 0 && (
@@ -157,5 +273,6 @@ export function HorizontalScroll() {
         ))}
       </div>
     </section>
+    </>
   );
 }
