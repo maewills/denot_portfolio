@@ -64,7 +64,7 @@ export function AboutMegan() {
           <div className="space-y-8">
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               Denot is led by Megan — a product thinker and maker working across strategy, design, and development.
-            </p>
+            </p><br></br>
 
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               Her work spans brand creation, product ecosystems, and digital experience design — shaping not just what gets built, but the story and structure around it.

@@ -718,12 +718,13 @@ export function MagicalModal({ isOpen, onClose, title, children, animationType =
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center">
       {/* Magical overlay */}
       <div 
         ref={overlayRef}
         className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-midnight/30 to-purple-900/20 backdrop-blur-sm"
         style={{
+          zIndex: 1,
           background: 'radial-gradient(circle at center, rgba(61, 29, 92, 0.3) 0%, rgba(21, 12, 42, 0.6) 100%)'
         }}
       />
@@ -738,7 +739,7 @@ export function MagicalModal({ isOpen, onClose, title, children, animationType =
       {/* Modal content */}
       <div 
         ref={modalRef}
-        className="relative z-40 w-full max-w-2xl mx-4"
+        className="relative z-[10001] w-full max-w-2xl mx-4"
         style={{
           background: 'linear-gradient(135deg, rgba(242, 228, 196, 0.95) 0%, rgba(232, 212, 160, 0.95) 100%)',
           border: '2px solid var(--color-rule)',

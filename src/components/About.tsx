@@ -186,7 +186,6 @@ export function About() {
                 ))}
               </ol>
             </div>
-          </div>
         </div>
       </div>
 

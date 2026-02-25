@@ -11,7 +11,7 @@ interface ElegantModalProps {
   title: string
   children: React.ReactNode
   animationType?: ElegantAnimationType
-  buttonRef?: React.RefObject<HTMLButtonElement>
+  buttonRef?: React.RefObject<HTMLButtonElement | null>
 }
 
 export function ElegantModal({ isOpen, onClose, title, children, animationType = 'bloom', buttonRef }: ElegantModalProps) {
@@ -646,12 +646,14 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-[999999] flex items-center justify-center">
       {/* Elegant overlay */}
       <div 
         ref={overlayRef}
         className="absolute inset-0"
         style={{
+          zIndex: 1,
+          pointerEvents: 'auto',
           background: 'radial-gradient(circle at center, rgba(26, 15, 2, 0.4) 0%, rgba(21, 12, 42, 0.8) 100%)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)'
@@ -670,7 +672,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
       {/* Modal with elegant border */}
       <div 
         ref={modalRef}
-        className="relative z-40 w-full max-w-2xl mx-4 md:mx-8"
+        className="relative z-[10001] w-full max-w-2xl mx-auto px-4"
         style={{
           background: 'linear-gradient(135deg, rgba(242, 228, 196, 0.95) 0%, rgba(232, 212, 160, 0.95) 100%)',
           borderRadius: '0px',
@@ -703,7 +705,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
         </svg>
         
         {/* Header */}
-        <div className="relative p-4 md:p-8 border-b border-rule/20">
+        <div className="relative p-3 md:p-8 border-b border-rule/20">
           <div className="flex items-center justify-between">
             <div></div>
             <button
@@ -795,7 +797,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
             background: 'rgba(139, 69, 19, 0.3)',
           }} />
           
-          <div style={{ position: 'relative', zIndex: 1, padding: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
+          <div style={{ position: 'relative', zIndex: 1, padding: isMobile ? '1.5rem' : 'clamp(1.5rem, 4vw, 2.5rem)' }}>
             {/* Main content layout */}
             <div style={{ 
               display: 'flex', 

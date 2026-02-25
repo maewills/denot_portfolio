@@ -838,18 +838,6 @@ body::before {
   animation: moonGlow 4s ease-in-out infinite;
 }
 
-.moon-fade {
-  animation: moonFade 4s ease-in-out forwards;
-}
-
-@keyframes moonFade {
-  0%, 37.5% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 
 .illus-bat {
   animation: batFly 5s ease-in-out infinite;
@@ -863,7 +851,6 @@ body::before {
   .illus-float,
   .illus-float-slow,
   .illus-moon-glow,
-  .moon-fade,
   .illus-bat,
   .illus-flicker {
     animation: none;
@@ -875,6 +862,37 @@ body::before {
 .modal-overlay {
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+}
+
+/* Modal stacking context fixes */
+.modal-root-container {
+  isolation: isolate;
+}
+
+.modal-overlay-top {
+  z-index: 99999999 !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+
+.modal-panel-top {
+  z-index: 99999999 !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+
+/* Hero content layering - ensure it stays below modals */
+.hero-section {
+  z-index: 1 !important;
+}
+
+.hero-section > * {
+  z-index: inherit !important;
 }
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */

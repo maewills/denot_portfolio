@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Project } from "@/types";
 import { Ghost } from "./illustrations/Ghost";
@@ -61,42 +62,61 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
   }, [project, onClose]);
 
   return (
-    <AnimatePresence>
-      {project && (
-        <>
-          {/* Overlay */}
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.3 }}
-            className="fixed inset-0 z-50 modal-overlay"
-            style={{ backgroundColor: "rgba(26, 23, 20, 0.7)" }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
+    <>
+      {project &&
+        createPortal(
+          <AnimatePresence>
+            <>
+              {/* Overlay */}
+              <motion.div
+                key="overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reducedMotion ? 0.01 : 0.3 }}
+                className="fixed inset-0 modal-overlay modal-overlay-top"
+                style={{ 
+                  backgroundColor: "rgba(26, 23, 20, 0.7)",
+                  zIndex: 99999999,
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  pointerEvents: 'auto'
+                }}
+                onClick={onClose}
+                aria-hidden="true"
+              />
 
-          {/* Panel */}
-          <motion.div
-            key="panel"
-            initial={
-              reducedMotion ? { opacity: 0 } : { x: "100%", opacity: 0.8 }
-            }
-            animate={{ x: 0, opacity: 1 }}
-            exit={
-              reducedMotion ? { opacity: 0 } : { x: "100%", opacity: 0.8 }
-            }
-            transition={{
-              duration: reducedMotion ? 0.01 : 0.55,
-              ease: "easeOut",
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-            className="fixed top-0 right-0 bottom-0 z-50 w-full md:w-[680px] lg:w-[760px] overflow-y-auto"
-            style={{ backgroundColor: "var(--color-paper)" }}
-          >
+              {/* Panel */}
+              <motion.div
+                key="panel"
+                initial={
+                  reducedMotion ? { opacity: 0 } : { x: "100%", opacity: 0.8 }
+                }
+                animate={{ x: 0, opacity: 1 }}
+                exit={
+                  reducedMotion ? { opacity: 0 } : { x: "100%", opacity: 0.8 }
+                }
+                transition={{
+                  duration: reducedMotion ? 0.01 : 0.55,
+                  ease: "easeOut",
+                }}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="modal-title"
+                className="fixed top-0 right-0 bottom-0 w-full md:w-[680px] lg:w-[760px] overflow-y-auto modal-panel-top"
+                style={{ 
+                  backgroundColor: "var(--color-paper)",
+                  zIndex: 99999999,
+                  position: 'fixed',
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  pointerEvents: 'auto'
+                }}
+              >
             {/* Inner content */}
             <div className="px-8 lg:px-14 py-12 lg:py-16">
               {/* Close button */}
@@ -354,8 +374,10 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               </div>
             </div>
           </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            </>
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 }

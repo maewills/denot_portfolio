@@ -698,7 +698,7 @@ export function ProfessionalBook() {
         style={{
           position: 'absolute',
           top: 'calc(50% - 40px)',
-          left: isMobile ? '-40px' : '15%',
+          left: isMobile ? '20px' : '15%',
           transform: 'translateY(-50%)',
           display: 'flex',
           flexDirection: 'column',

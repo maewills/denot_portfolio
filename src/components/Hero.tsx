@@ -137,7 +137,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden hero-section"
       style={{ backgroundColor: "var(--color-paper)" }}
     >
       {/* ── Static background image with color overlay treatment ─────────────────── */}
@@ -151,7 +151,6 @@ export function Hero() {
           backgroundSize: "cover",
           backgroundPosition: "center 60%",
           filter: "contrast(1.05) saturate(1.1)",
-          transform: "translateZ(0)",
         }}
         aria-hidden="true"
       />
@@ -168,7 +167,6 @@ export function Hero() {
           backgroundPosition: "center 50%",
           filter: "blur(3px) contrast(1.1) saturate(1.3)",
           opacity: 0.2,
-          transform: "translateZ(0) scale(1.03)",
         }}
         aria-hidden="true"
       />
@@ -192,7 +190,7 @@ export function Hero() {
       {/* ── Dark cinematic overlay (fades out on load) ─────────────────── */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 pointer-events-none z-10"
+        className="absolute inset-0 pointer-events-none z-1"
         style={{
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
@@ -205,7 +203,7 @@ export function Hero() {
 
       {/* ── Left accent rule ───────────────────────────────────────────── */}
       <div
-        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block z-20"
+        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block z-2"
         style={{
           background:
             "linear-gradient(180deg, transparent, var(--color-rule) 30%, var(--color-rule) 70%, transparent)",
@@ -213,7 +211,7 @@ export function Hero() {
       />
 
       {/* ── Content ────────────────────────────────────────────────────── */}
-      <div className="relative z-30 container w-full pl-8 lg:pl-16">
+      <div className="relative z-3 container w-full pl-8 lg:pl-16">
 
         {/* Pre-heading */}
         <div
@@ -238,7 +236,7 @@ export function Hero() {
         </div>
 
         {/* ── Headline ──────────────────────────────── */}
-        <div className="lg:max-w-[80%]" style={{ perspective: "600px" }}>
+        <div className="lg:max-w-[80%]">
           <h1
             ref={headlineRef}
             className="text-display"
@@ -317,7 +315,7 @@ export function Hero() {
       {/* ── Scroll indicator ───────────────────────────────────────────── */}
       <div
         ref={scrollRef}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-30"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-3"
         aria-hidden="true"
       >
         <p

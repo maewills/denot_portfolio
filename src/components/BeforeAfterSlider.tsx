@@ -379,7 +379,7 @@ export function BeforeAfterSlider() {
                   textTransform: 'uppercase'
                 }}>
                   <span style={{ fontSize: '0.7rem' }}>◆</span>
-                  <span>EXPERIENCE</span>
+                  <span>EXPERIENCE DESIGN</span>
                   <span style={{ fontSize: '0.7rem' }}>◆</span>
                 </div>
                 
