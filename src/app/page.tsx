@@ -37,16 +37,22 @@ export default function Home() {
         <Intro />
         
         {/* Professional Book Demo Section */}
-        <section id="work" className="section min-h-screen flex items-center justify-center relative overflow-hidden" style={{ 
+        <section id="work" className="section min-h-screen relative overflow-hidden" style={{ 
           backgroundColor: "#EDDBA9",
-          paddingBottom: "1rem",
-          paddingTop: isMobile ? "2rem" : "var(--section-padding-y)"
+          paddingBottom: "0rem",
+          paddingTop: isMobile ? "1rem" : "2rem",
+          display: "contents"
         }}>
           {/* No gradient overlay - seamless blend with Hero fade */}
 
           {/* Main content */}
-          <div className="container relative z-10 w-full">
-            <div className="space-y-4 md:space-y-12">
+          <div className="container relative z-10 w-full" style={{ 
+            maxWidth: "100%",
+            backgroundColor: "#EDDBA9",
+            paddingBottom: "0rem",
+            paddingTop: isMobile ? "0.25rem" : "2rem"
+          }}>
+            <div className={isMobile ? "space-y-2" : "space-y-4 md:space-y-12"}>
               {/* Section label */}
               <div className="section-label">
                 ✦ Selected Work ✦
@@ -54,11 +60,11 @@ export default function Home() {
 
               {/* Main statement */}
               <div>
-                <div className="max-w-[100%] lg:max-w-[85%] pb-4 md:pb-16">
+                <div className="max-w-[100%] lg:max-w-[85%] pb-1 md:pb-2">
                   <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
                     color: "var(--color-ink)",
                     fontWeight: 300,
-                    paddingBottom: isMobile ? "1rem" : "4rem"
+                    paddingBottom: isMobile ? "0rem" : "0.5rem"
                   }}>
                     Where story meets structure.
                   </p>
