@@ -324,7 +324,7 @@ export function Hero() {
           className="text-xs tracking-widest uppercase"
           style={{ color: "var(--color-mist)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
         >
-          Scroll
+          Scroll…
         </p>
         <div
           className="w-px"

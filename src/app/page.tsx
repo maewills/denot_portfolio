@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
 import { ProfessionalBook } from "@/components/ProfessionalBook";
@@ -9,6 +12,18 @@ import { Footer } from "@/components/Footer";
 import { FallingLeaves } from "@/components/FallingLeaves";
 
 export default function Home() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   return (
     <>
       {/* Global leaf layer — position:fixed, drifts across ALL sections continuously */}
@@ -24,13 +39,14 @@ export default function Home() {
         {/* Professional Book Demo Section */}
         <section id="work" className="section min-h-screen flex items-center justify-center relative overflow-hidden" style={{ 
           backgroundColor: "#EDDBA9",
-          paddingBottom: "1rem"
+          paddingBottom: "1rem",
+          paddingTop: isMobile ? "2rem" : "var(--section-padding-y)"
         }}>
           {/* No gradient overlay - seamless blend with Hero fade */}
 
           {/* Main content */}
           <div className="container relative z-10 w-full">
-            <div className="space-y-12">
+            <div className="space-y-4 md:space-y-12">
               {/* Section label */}
               <div className="section-label">
                 ✦ Selected Work ✦
@@ -38,11 +54,11 @@ export default function Home() {
 
               {/* Main statement */}
               <div>
-                <div className="max-w-[100%] lg:max-w-[85%] pb-16">
+                <div className="max-w-[100%] lg:max-w-[85%] pb-4 md:pb-16">
                   <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
                     color: "var(--color-ink)",
                     fontWeight: 300,
-                    paddingBottom: "4rem"
+                    paddingBottom: isMobile ? "1rem" : "4rem"
                   }}>
                     Where story meets structure.
                   </p>

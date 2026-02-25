@@ -21,6 +21,17 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
   const titleRef = useRef<HTMLHeadingElement>(null)
   const particlesRef = useRef<HTMLDivElement>(null)
   const borderRef = useRef<SVGSVGElement>(null)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return
@@ -141,33 +152,12 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
           left: ${startX}px;
           top: ${startY}px;
           pointer-events: none;
-          opacity: 0;
+          opacity: 0.2;
           box-shadow: 0 0 ${size * 2}px rgba(212, 184, 96, 0.4);
         `
         particlesRef.current!.appendChild(particle)
         
-        // Dramatic fade-in with scale burst
-        gsap.fromTo(particle,
-          {
-            opacity: 0,
-            scale: 0
-          },
-          {
-            opacity: 0.2, // Reduced from 0.8 to 0.2
-            scale: 1.5,
-            duration: 0.8,
-            ease: "back.out(1.7)",
-            delay: Math.random() * 1.5
-          }
-        )
-        
-        // Scale back to normal
-        gsap.to(particle, {
-          scale: 1,
-          duration: 0.4,
-          ease: "power2.out",
-          delay: 1.5 + Math.random() * 1.5
-        })
+        // No entrance animation - particles start immediately visible
         
         // Aggressive floating motion
         gsap.to(particle, {
@@ -414,16 +404,10 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
         case 'ripple':
           timeline
             .set(modalRef.current, {
-              scale: 0.8,
-              opacity: 0.05,
-              transformOrigin: "center center"
-            }, startTime)
-            .to(modalRef.current, {
               scale: 1,
               opacity: 1,
-              duration: 1.5,
-              ease: "power2.out"
-            }, startTime + 0.2)
+              transformOrigin: "center center"
+            }, startTime)
           break
           
         case 'orbital':
@@ -494,17 +478,18 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
 
     // Setup base timeline
     timeline
-      .set(overlayRef.current, { opacity: 0 })
-      .set(contentRef.current, { opacity: 0 })
-      .set(titleRef.current, { opacity: 0, y: 20 })
+      .set(overlayRef.current, { opacity: animationType === 'ripple' ? 1 : 0 })
+      .set(contentRef.current, { opacity: animationType === 'ripple' ? 1 : 0 })
+      .set(titleRef.current, { opacity: animationType === 'ripple' ? 1 : 0, y: animationType === 'ripple' ? 0 : 20 })
       .set(borderRef.current, { 
-        scale: 0.8, 
-        opacity: 0,
+        scale: animationType === 'ripple' ? 1 : 0.8, 
+        opacity: animationType === 'ripple' ? 1 : 0,
         strokeDasharray: 1000,
-        strokeDashoffset: 1000
+        strokeDashoffset: animationType === 'ripple' ? 0 : 1000
       })
       
-      .to(overlayRef.current, {
+      // Only animate overlay for non-ripple animations
+      .to(overlayRef.current, animationType === 'ripple' ? {} : {
         opacity: 1,
         duration: 0.4,
         ease: "power2.out"
@@ -512,28 +497,31 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
       
       .call(createElegantParticles)
       
-      .to(borderRef.current, {
+      // Only animate border for non-ripple animations
+      .to(borderRef.current, animationType === 'ripple' ? {} : {
         scale: 1,
         opacity: 1,
         strokeDashoffset: 0,
         duration: 1.5,
         ease: "power2.out"
-      }, "-=0.2")
+      }, animationType === 'ripple' ? "+=0" : "-=0.2")
       
       .call(createElegantEntrance)
       
-      .to(contentRef.current, {
+      // Only animate content for non-ripple animations
+      .to(contentRef.current, animationType === 'ripple' ? {} : {
         opacity: 1,
-        duration: 0.8,
+        duration: 0.05,
         ease: "power2.out"
-      }, "-=0.4")
+      }, animationType === 'ripple' ? "+=0" : "-=0.05")
       
-      .to(titleRef.current, {
+      // Only animate title for non-ripple animations
+      .to(titleRef.current, animationType === 'ripple' ? {} : {
         opacity: 1,
         y: 0,
-        duration: 0.6,
+        duration: 0.05,
         ease: "back.out(1.2)"
-      }, "-=0.3")
+      }, animationType === 'ripple' ? "+=0" : "-=0.05")
 
     return () => {
       timeline.kill()
@@ -682,14 +670,16 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
       {/* Modal with elegant border */}
       <div 
         ref={modalRef}
-        className="relative z-40 w-full max-w-2xl mx-4"
+        className="relative z-40 w-full max-w-2xl mx-4 md:mx-8"
         style={{
           background: 'linear-gradient(135deg, rgba(242, 228, 196, 0.95) 0%, rgba(232, 212, 160, 0.95) 100%)',
           borderRadius: '0px',
           boxShadow: '0 20px 60px rgba(26, 15, 2, 0.3), 0 0 120px rgba(212, 184, 96, 0.1)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          overflow: 'hidden'
+          overflow: 'hidden',
+          maxHeight: '90vh',
+          overflowY: 'auto'
         }}
       >
         {/* Animated border */}
@@ -713,21 +703,13 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
         </svg>
         
         {/* Header */}
-        <div className="relative p-8 border-b border-rule/20">
+        <div className="relative p-4 md:p-8 border-b border-rule/20">
           <div className="flex items-center justify-between">
-            <h2 
-              ref={titleRef}
-              className="text-display text-3xl text-ink"
-              style={{
-                textShadow: '0 2px 4px rgba(26, 15, 2, 0.1)'
-              }}
-            >
-              ✨ {title} ✨
-            </h2>
-            
+            <div></div>
             <button
               onClick={handleClose}
-              className="w-10 h-10 flex items-center justify-center text-ink hover:text-pumpkin transition-all duration-300 rounded-full hover:bg-paper/20"
+              className="w-12 h-12 md:w-10 md:h-10 flex items-center justify-center text-ink hover:text-pumpkin transition-all duration-300 rounded-full hover:bg-paper/20 touch-manipulation"
+              aria-label="Close modal"
               style={{
                 fontSize: '1.5rem',
                 lineHeight: 1
@@ -741,9 +723,10 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
         {/* Content - Single Book Page Style */}
         <div 
           ref={contentRef}
+          className="modal-ripple-body"
           style={{
             background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
-            minHeight: '500px',
+            minHeight: isMobile ? '400px' : '500px',
             fontFamily: 'var(--font-serif)',
             position: 'relative',
             borderRadius: '0px',
@@ -813,70 +796,36 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
           }} />
           
           <div style={{ position: 'relative', zIndex: 1, padding: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
-            {/* Page header with numbering */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '2rem',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '0.6rem',
-                color: '#d2691e',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
-                letterSpacing: '0.24em',
-                textTransform: 'uppercase',
-              }}>
-                <span style={{ fontSize: '0.7rem' }}>◆</span>
-                <span>CHAPTER 01</span>
-                <span style={{ fontSize: '0.7rem' }}>◆</span>
-              </div>
-              
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '0.6rem',
-                color: '#d2691e',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
-                letterSpacing: '0.24em',
-                textTransform: 'uppercase',
-              }}>
-                <span style={{ fontSize: '0.7rem' }}>◆</span>
-                <span>01 OF 05</span>
-                <span style={{ fontSize: '0.7rem' }}>◆</span>
-              </div>
-            </div>
-
             {/* Main content layout */}
-            <div style={{ display: 'flex', gap: '3rem', alignItems: 'flex-start' }}>
+            <div style={{ 
+              display: 'flex', 
+              gap: isMobile ? '1.5rem' : '3rem', 
+              alignItems: 'flex-start',
+              flexDirection: isMobile ? 'column' : 'row'
+            }}>
               {/* Left section - Icon and title */}
-              <div style={{ flex: '0 0 auto', textAlign: 'center' }}>
+              <div style={{ 
+                flex: '0 0 auto', 
+                textAlign: 'center',
+                width: isMobile ? '100%' : 'auto'
+              }}>
                 {/* Animation Icon */}
                 <div style={{
                   position: 'relative',
                   display: 'inline-block',
-                  marginBottom: '2rem',
+                  marginBottom: isMobile ? '1rem' : '2rem',
                 }}>
                   <div style={{
-                    fontSize: '5rem',
+                    fontSize: isMobile ? '3rem' : '5rem',
                     filter: 'drop-shadow(0 8px 16px rgba(26,15,2,0.15))',
-                    animation: 'moonGlow 3s ease-in-out infinite'
+                    animation: animationType === 'ripple' ? 'none' : 'moonGlow 3s ease-in-out infinite'
                   }}>
-                    {title === 'Bloom' && '🌸'}
-                    {title === 'Ripple' && '💧'}
-                    {title === 'Orbital' && '🪐'}
-                    {title === 'Crystal' && '💎'}
-                    {title === 'Aurora' && '🌌'}
                   </div>
                 </div>
 
                 {/* Animation title */}
                 <h3 style={{
-                  fontSize: '1.8rem',
+                  fontSize: isMobile ? '1.4rem' : '1.8rem',
                   color: '#2c1810',
                   letterSpacing: '-0.02em',
                   lineHeight: 1,
@@ -889,7 +838,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
                 
                 {/* Type and role */}
                 <p style={{
-                  fontSize: '0.6rem',
+                  fontSize: isMobile ? '0.5rem' : '0.6rem',
                   color: '#6b4423',
                   fontFamily: 'var(--font-sans)',
                   letterSpacing: '0.1em',
@@ -902,7 +851,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
               <div style={{ flex: '1', display: 'flex', flexDirection: 'column' }}>
                 <p style={{ 
                   marginBottom: '0.75rem', 
-                  fontSize: '0.55rem', 
+                  fontSize: isMobile ? '0.5rem' : '0.55rem', 
                   color: 'var(--color-ash)', 
                   letterSpacing: '0.2em', 
                   textTransform: 'uppercase',
@@ -913,13 +862,13 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
 
                 <h4 style={{
                   fontStyle: 'italic',
-                  fontSize: '1.3rem',
+                  fontSize: isMobile ? '1.1rem' : '1.3rem',
                   color: 'var(--color-ink)',
                   lineHeight: 1.3,
                   marginBottom: '1rem',
                   fontFamily: 'var(--font-display)',
                 }}>
-                  &ldquo;The Art of {title} Animation&rdquo;
+                  Coming soon
                 </h4>
 
                 <div style={{ 

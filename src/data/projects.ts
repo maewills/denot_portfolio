@@ -2,54 +2,51 @@ import { Project } from "@/types";
 
 export const projects: Project[] = [
   {
-    id: "stillwater",
-    name: "Stillwater",
-    tagline: "A journaling app that doesn't demand your attention.",
+    id: "starboard",
+    name: "Starboard",
+    tagline: "Vision board app",
     description:
-      "Calm mood tracking and journaling for iOS. No streaks, no nudges — just a quiet daily practice.",
-    year: "2024",
-    role: "Design + iOS Development",
-    stack: ["Swift", "SwiftUI", "CoreData", "CloudKit"],
+      "A vision-board product with image library, vision board montage video, affirmation, and scheduled reminders.",
+    year: "2026",
+    role: "Design + Development",
+    stack: ["React", "TypeScript", "Next.js", "PostgreSQL"],
     problem:
-      "Most journaling apps punish you for missing a day. Stillwater needed to feel more like a meditation cushion than a to-do list.",
+      "Most manifestation apps are missing features or are not transferable between devices. I wanted an app I could customize and use on both desktop and mobile.",
     approach:
-      "Removed all streak mechanics. Designed a single daily entry with minimal prompts. Applied a 3-tap maximum rule for any action in the app.",
+      "Defined a security-first PRD and approach (SOC II-ready patterns), plus a testing strategy to prevent 'vibe-coded' production bugs.",
     outcomes: [
-      "4.9★ App Store rating across 1,200+ reviews",
-      "40% week-4 retention — 2× the category average",
-      "Featured in App Store: 'Apps We Love'",
+      "Defined a security-first PRD and approach (SOC II-ready patterns), plus a testing strategy to prevent 'vibe-coded' production bugs.",
+      "A clear, safe path to ship and iterate with confidence.",
     ],
     fieldNotes: [
-      "Removing features is faster than adding them. The first cut was 60% of the original spec.",
-      "Users report the absence of streaks as the app's most meaningful feature.",
-      "SwiftUI's animation APIs made the tactile entry transitions feel handmade without a single line of UIKit.",
+      "Security-first approach required careful planning from day one.",
+      "Testing strategy prevented production issues and maintained code quality.",
+      "Cross-platform compatibility was essential for user experience.",
     ],
-    illustration: "ghost",
+    illustration: "witch",
   },
   {
-    id: "meridian",
-    name: "Meridian",
-    tagline: "Waypoints for the wandering mind.",
+    id: "wagscouts",
+    name: "WagScouts",
+    tagline: "Dog development club",
     description:
-      "A minimal navigation tool for walkers and cyclists that keeps the map out of the way.",
-    year: "2024",
-    role: "Product + Full Stack",
-    stack: ["React Native", "TypeScript", "MapKit", "Supabase"],
+      "Dog development club concept & app. A new-category membership club combining flexible care, structured progression, and recurring community rituals.",
+    year: "2026",
+    role: "Product + Design",
+    stack: ["React", "TypeScript", "Node.js", "PostgreSQL"],
     problem:
-      "Navigation apps are designed for cars. Pedestrians needed something that whispers directions rather than shouting them.",
+      "Traditional dog care locks you into expensive monthly plans with rigid schedules—and leaves both you and your dog missing out on real connection. Dog owners want flexibility, community, and enrichment. Dogs and owners need socialization, structure, and play.",
     approach:
-      "Haptic-first navigation with a heads-down map mode. Designed the UI to be usable with one glance and one thumb.",
+      "Defined the badge progression system, the membership model, and the MVP scope that proves the engagement loop.",
     outcomes: [
-      "35,000 active users in 6 months post-launch",
-      "App Store 'Best of' shortlist, Navigation category",
-      "Average session: 38 min — significantly above category norm",
+      "A product concept designed to turn 'dog care' into identity, belonging, and repeat attendance.",
     ],
     fieldNotes: [
-      "Haptic feedback reduced screen-on time by 60% in user testing.",
-      "The hardest design decision: making the map disappear. Users thanked us for it.",
-      "Supabase real-time subscriptions made collaborative route-sharing surprisingly simple.",
+      "Badge progression system creates clear goals and achievements for dogs.",
+      "Membership model provides flexibility while ensuring recurring revenue.",
+      "Community rituals build strong connections between owners and dogs.",
     ],
-    illustration: "moon",
+    illustration: "doggo",
   },
   {
     id: "vessel",

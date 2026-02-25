@@ -61,6 +61,122 @@
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
+/* ─── Mobile Optimizations ───────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .container {
+    padding-left: clamp(1rem, 4vw, 2rem);
+    padding-right: clamp(1rem, 4vw, 2rem);
+  }
+  
+  .modal-ripple-content {
+    margin: 0 1rem;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  
+  .modal-ripple-body {
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+  
+  .modal-ripple-content-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .modal-ripple-icon-section {
+    width: 100%;
+  }
+  
+  .modal-ripple-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .modal-ripple-animation-title {
+    font-size: 1.4rem;
+  }
+  
+  .modal-ripple-subtitle {
+    font-size: 0.5rem;
+  }
+  
+  .modal-ripple-case-study-title {
+    font-size: 1.1rem;
+  }
+  
+  .modal-ripple-section-content {
+    font-size: 0.75rem;
+  }
+  
+  .modal-ripple-tech-tag {
+    font-size: 0.45rem;
+    padding: 0.15rem 0.4rem;
+  }
+  
+  /* Professional Book Mobile Optimizations */
+  .antique-book {
+    transform: scale(0.8);
+    transform-origin: center center;
+  }
+  
+  .page-content {
+    padding: 1rem !important;
+  }
+  
+  .page-content.cover {
+    padding: 0.75rem !important;
+  }
+  
+  .page-content.left-content {
+    padding: 0.5rem !important;
+  }
+  
+  .left-page {
+    overflow: hidden;
+  }
+  
+  .right-page {
+    overflow: hidden;
+  }
+  
+  .section {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
+/* ─── Touch & Interaction Utilities ─────────────────────────────────────────── */
+
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+/* ─── Focus Visible Utilities ───────────────────────────────────────────────── */
+
+.focus-visible\:ring-2:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 2px;
+}
+
+/* ─── Color Utilities ───────────────────────────────────────────────────────── */
+
+.text-ash {
+  color: var(--color-ash);
+}
+
+.text-pumpkin {
+  color: var(--color-pumpkin);
+}
+
+.bg-ink {
+  background-color: var(--color-ink);
+}
+
+.text-paper {
+  color: var(--color-paper);
+}
+
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
 
 *,
@@ -181,6 +297,14 @@ body::before {
 .section {
   padding-top: var(--section-padding-y);
   padding-bottom: var(--section-padding-y);
+}
+
+/* Mobile section override */
+@media (max-width: 768px) {
+  .section {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
 }
 
 .section-compact {
@@ -352,15 +476,40 @@ body::before {
   width: 100%;
 }
 
-/* Button sizes */
+/* ─── Button sizes */
 .btn-small {
   padding: var(--space-sm) var(--space-lg);
   font-size: 0.75rem;
+  min-height: 44px;
+  min-width: 44px;
 }
 
 .btn-large {
   padding: var(--space-lg) var(--space-2xl);
   font-size: 1rem;
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Mobile touch targets */
+@media (max-width: 768px) {
+  .btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: var(--space-md) var(--space-lg);
+  }
+  
+  .btn-small {
+    min-height: 44px;
+    min-width: 44px;
+    padding: var(--space-sm) var(--space-md);
+  }
+  
+  .btn-large {
+    min-height: 48px;
+    min-width: 48px;
+    padding: var(--space-lg) var(--space-xl);
+  }
 }
 
 /* Button with icon indicator */

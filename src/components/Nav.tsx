@@ -82,8 +82,8 @@ export function Nav() {
           {/* Logo */}
           <a
             ref={logoRef}
-            href="#"
-            className="text-display text-xl font-medium"
+            href="/"
+            className="text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
             style={{
               letterSpacing: "0.04em",
               color: "var(--color-ink)",
@@ -98,10 +98,8 @@ export function Nav() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-small font-medium hover-underline transition-colors duration-200"
+                className="text-small font-medium hover-underline transition-colors duration-200 hover:text-pumpkin"
                 style={{ color: "var(--color-charcoal)" }}
-                onMouseEnter={(e) => ((e.target as HTMLElement).style.color = "var(--color-pumpkin)")}
-                onMouseLeave={(e) => ((e.target as HTMLElement).style.color = "var(--color-charcoal)")}
               >
                 {link.label}
               </a>
@@ -125,7 +123,7 @@ export function Nav() {
 
             {/* Hamburger */}
             <button
-              className="md:hidden flex flex-col gap-1.5 p-1"
+              className="md:hidden flex flex-col gap-1.5 p-1 touch-manipulation"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
@@ -170,7 +168,7 @@ export function Nav() {
                   key={link.href}
                   href={link.href}
                   onClick={handleLinkClick}
-                  className="text-body text-lg font-medium hover-underline"
+                  className="text-body text-lg font-medium hover-underline hover:text-pumpkin transition-colors duration-200"
                   style={{ color: "var(--color-charcoal)" }}
                 >
                   {link.label}

@@ -13,6 +13,7 @@ import { CaseStudyModal } from "./CaseStudyModal";
 import { ElegantModal } from "./ElegantModal";
 import type { ElegantAnimationType } from "./ElegantModal";
 import Image from "next/image";
+import { ReactElement } from "react";
 
 /* ── Illustration map ──────────────────────────────────────────────────────── */
 const ILLUS: Record<Project["illustration"], [string, string]> = {
@@ -20,6 +21,8 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
   moon:    ["/moon.png",        "/moon.png"],
   cat:     ["/cat%201.png",     "/cat%202.png"],
   pumpkin: ["/pumpkin%201.png", "/pumpkin%202.png"],
+  witch:   ["/witch%203.png",   "/witch%203.png"],
+  doggo:   ["/doggo%203.png",   "/doggo%203.png"],
 };
 
 
@@ -31,6 +34,29 @@ export function ProfessionalBook() {
   const [isElegantModalOpen, setIsElegantModalOpen] = useState(false);
   const [selectedAnimation, setSelectedAnimation] = useState<ElegantAnimationType>('ripple');
   const modalButtonRef = useRef<HTMLButtonElement>(null);
+  
+  // Separate modal states for each case study
+  const [pageModals, setPageModals] = useState<{[key: number]: {isOpen: boolean, title: string, content: ReactElement}}>({
+    1: { isOpen: false, title: "Starboard", content: <></> }, // Starboard - Case Study 1
+    3: { isOpen: false, title: "WagScouts", content: <></> }, // WagScouts - Case Study 2  
+    5: { isOpen: false, title: "Dead Good Club", content: <></> }, // Vessel - Case Study 3
+    7: { isOpen: false, title: "Jungr.Dryas", content: <></> }, // Ritual - Case Study 4
+  });
+
+  // Functions to handle page-specific modals
+  const openPageModal = (pageIndex: number) => {
+    setPageModals(prev => ({
+      ...prev,
+      [pageIndex]: { ...prev[pageIndex], isOpen: true }
+    }));
+  };
+
+  const closePageModal = (pageIndex: number) => {
+    setPageModals(prev => ({
+      ...prev,
+      [pageIndex]: { ...prev[pageIndex], isOpen: false }
+    }));
+  };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
 
@@ -86,15 +112,24 @@ export function ProfessionalBook() {
 
   return (
     <div style={{ 
-      minHeight: '100vh', 
+      minHeight: isMobile ? '50vh' : '100vh', 
       background: '#ECDBA9', 
       display: 'flex', 
       justifyContent: 'center', 
       alignItems: 'center',
-      padding: 'clamp(60px, 18vw, 80px)',
+      padding: isMobile ? '2rem 1rem' : 'clamp(60px, 18vw, 80px)',
       fontFamily: 'var(--font-serif)'
     }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px', width: '100%', maxWidth: '100%', position: 'relative' }}
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        alignItems: 'center', 
+        gap: isMobile ? '20px' : '30px', 
+        width: '100%', 
+        maxWidth: '100%', 
+        position: 'relative',
+        padding: isMobile ? '0 1rem' : '0'
+      }}
         onMouseDown={() => {
           if (currentPage === 0) {
             setCurrentPage(1);
@@ -102,8 +137,8 @@ export function ProfessionalBook() {
         }}>
         <HTMLFlipBook 
           ref={bookRef} 
-        width={isMobile ? 140 : 370} 
-        height={isMobile ? 200 : 500}
+        width={isMobile ? 120 : 370} 
+        height={isMobile ? 180 : 500}
         maxShadowOpacity={0.1}
         drawShadow={true}
         showCover={true}
@@ -111,10 +146,10 @@ export function ProfessionalBook() {
         className="antique-book"
         style={{}}
         startPage={0}
-        minWidth={isMobile ? 120 : 280}
-        minHeight={isMobile ? 180 : 350}
-        maxWidth={isMobile ? 160 : 800}
-        maxHeight={isMobile ? 240 : 600}
+        minWidth={isMobile ? 100 : 280}
+        minHeight={isMobile ? 150 : 350}
+        maxWidth={isMobile ? 140 : 800}
+        maxHeight={isMobile ? 220 : 600}
         flippingTime={600}
         useMouseEvents={true}
         swipeDistance={30}
@@ -141,7 +176,7 @@ export function ProfessionalBook() {
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-            padding: '30px',
+            padding: isMobile ? '15px' : '30px',
             textAlign: 'center',
             borderRadius: '3px',
             border: '2px solid #5a3825',
@@ -243,7 +278,7 @@ export function ProfessionalBook() {
             
             <div style={{ position: 'relative', zIndex: 1 }}>
               <h1 style={{ 
-                fontSize: isMobile ? '1.54rem' : '2.2rem', 
+                fontSize: isMobile ? '1.2rem' : '2.2rem', 
                 marginBottom: '15px', 
                 fontFamily: 'var(--font-display)',
                 textShadow: '3px 3px 6px rgba(0,0,0,0.7)',
@@ -253,7 +288,7 @@ export function ProfessionalBook() {
                 Portfolio
               </h1>
               <p style={{ 
-                fontSize: '1rem', 
+                fontSize: isMobile ? '0.7rem' : '1rem', 
                 opacity: 0.9, 
                 fontFamily: 'var(--font-sans)',
                 fontStyle: 'italic',
@@ -280,7 +315,7 @@ export function ProfessionalBook() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: 'clamp(1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem)',
+                padding: isMobile ? '0.5rem' : 'clamp(1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem)',
                 background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
                 borderRadius: '3px 0 0 3px',
                 boxShadow: 'inset -12px 0 30px rgba(26,15,2,0.07), 0 4px 8px rgba(0,0,0,0.2)',
@@ -300,64 +335,64 @@ export function ProfessionalBook() {
                 {/* Corner decorations - more prominent */}
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  left: '12px',
-                  right: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   height: '1px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  left: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  right: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
                 {/* Bottom corner decorations */}
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  left: '12px',
-                  right: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   height: '1px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  left: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  right: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
-                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%', display: isMobile ? 'flex' : 'block', flexDirection: 'column', height: isMobile ? '100%' : 'auto' }}>
+                <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: isMobile ? '100%' : 'auto', gap: isMobile ? '2px' : 'auto' }}>
                   {/* Page number with diamonds - exact styling */}
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: isMobile ? '4px' : '8px',
-                    marginBottom: isMobile ? '8px' : '30px',
-                    fontSize: isMobile ? '0.5rem' : '0.6rem',
+                    gap: isMobile ? '2px' : '8px',
+                    marginBottom: isMobile ? '4px' : '30px',
+                    fontSize: isMobile ? '0.4rem' : '0.6rem',
                     color: '#d2691e',
                     fontFamily: 'system-ui, -apple-system, sans-serif',
                     letterSpacing: '0.24em',
@@ -378,8 +413,8 @@ export function ProfessionalBook() {
                     <Image
                       src={src}
                       alt={project.name}
-                      width={isMobile ? 120 : 160}
-                      height={isMobile ? 120 : 160}
+                      width={isMobile ? 60 : 160}
+                      height={isMobile ? 60 : 160}
                       unoptimized
                       style={{
                         objectFit: 'contain',
@@ -390,7 +425,7 @@ export function ProfessionalBook() {
 
                   {/* Project title - exact font and spacing */}
                   <h3 style={{
-                    fontSize: isMobile ? '1rem' : '1.5rem',
+                    fontSize: isMobile ? '0.7rem' : '1.5rem',
                     color: '#2c1810',
                     letterSpacing: '-0.02em',
                     lineHeight: 1,
@@ -403,7 +438,7 @@ export function ProfessionalBook() {
                   
                   {/* Year and role - exact styling */}
                   <p style={{
-                    fontSize: isMobile ? '0.5rem' : '0.6rem',
+                    fontSize: isMobile ? '0.4rem' : '0.6rem',
                     color: '#6b4423',
                     fontFamily: 'var(--font-sans)',
                     letterSpacing: '0.1em',
@@ -444,52 +479,52 @@ export function ProfessionalBook() {
                 {/* Corner decorations - more prominent */}
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  left: '12px',
-                  right: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   height: '1px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  left: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  top: '12px',
-                  right: '12px',
+                  top: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
                 {/* Bottom corner decorations */}
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  left: '12px',
-                  right: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   height: '1px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  left: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  left: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 <div style={{
                   position: 'absolute',
-                  bottom: '12px',
-                  right: '12px',
+                  bottom: isMobile ? '6px' : '12px',
+                  right: isMobile ? '6px' : '12px',
                   width: '1px',
-                  height: '15px',
+                  height: isMobile ? '8px' : '15px',
                   background: 'rgba(139, 69, 19, 0.3)',
                 }} />
                 
@@ -577,7 +612,7 @@ export function ProfessionalBook() {
                     <div style={{ marginBottom: '0.75rem', display: isMobile ? 'none' : 'block', paddingTop: '1rem', paddingBottom: '1rem' }}>
                       <button
                         ref={modalButtonRef}
-                        onClick={() => setIsElegantModalOpen(true)}
+                        onClick={() => openPageModal(currentPage)}
                         className="btn btn-arrow"
                         style={{
                           width: 'auto',
@@ -598,7 +633,7 @@ export function ProfessionalBook() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
                     {isMobile ? (
                       <button
-                        onClick={() => setIsElegantModalOpen(true)}
+                        onClick={() => openPageModal(currentPage)}
                         className="btn btn-arrow"
                         style={{
                           width: 'auto',
@@ -679,13 +714,13 @@ export function ProfessionalBook() {
           padding: 0,
         }}
         onMouseDown={(e) => {
-          console.log('Button clicked!');
           e.stopPropagation();
           if (currentPage === 0) {
             goToNextPage();
             setCurrentPage(1);
           }
         }}
+        aria-label="Open portfolio book"
       >
         <Image
           src="/pointer.png"
@@ -716,79 +751,38 @@ export function ProfessionalBook() {
 
       <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
       
-      {/* Elegant Modal */}
-      <ElegantModal
-        isOpen={isElegantModalOpen}
-        onClose={() => setIsElegantModalOpen(false)}
-        title="Ripple Animation"
-        animationType={selectedAnimation}
-        buttonRef={modalButtonRef}
-      >
-        <div className="modal-ripple-body">
-          <div className="modal-ripple-page-header">
-            <div className="modal-ripple-chapter">
-              <span className="modal-ripple-diamond">◆</span>
-              <span>CHAPTER 01</span>
-              <span className="modal-ripple-diamond">◆</span>
-            </div>
-            
-            <div className="modal-ripple-page-number">
-              <span className="modal-ripple-diamond">◆</span>
-              <span>01 OF 05</span>
-              <span className="modal-ripple-diamond">◆</span>
-            </div>
-          </div>
-
-          <div className="modal-ripple-content-layout">
-            <div className="modal-ripple-icon-section">
-              <div className="modal-ripple-icon">💧</div>
-              
-              <h3 className="modal-ripple-animation-title">Ripple</h3>
-              
-              <p className="modal-ripple-subtitle">
-                Elegant Animation · Modal Design
-              </p>
-            </div>
-
-            <div className="modal-ripple-details-section">
-              <p className="modal-ripple-case-study-label">
-                — Case Study
-              </p>
-
-              <h4 className="modal-ripple-case-study-title">
-                &ldquo;The Art of Ripple Animation&rdquo;
-              </h4>
-
-              <div className="modal-ripple-divider"></div>
-
-              <div style={{ marginBottom: '1.5rem' }}>
-                <p className="modal-ripple-section-label">
-                  The Technique
-                </p>
-                <p className="modal-ripple-section-content">
-                  Clean, minimal animation with subtle particle effects that create a peaceful, water-like expansion from the button origin, embodying simplicity and elegance.
+      {/* Page-specific modals */}
+      {Object.entries(pageModals).map(([pageIndex, modal]) => (
+        <ElegantModal
+          key={pageIndex}
+          isOpen={modal.isOpen}
+          onClose={() => closePageModal(parseInt(pageIndex))}
+          title={modal.title}
+          animationType={selectedAnimation}
+          buttonRef={modalButtonRef}
+        >
+          <div className="modal-ripple-body">
+            <div className="modal-ripple-content-layout">
+              <div className="modal-ripple-icon-section">
+                <h3 className="modal-ripple-animation-title">
+                  {modal.title === "Starboard" && "Ripple"}
+                  {modal.title === "WagScouts" && "Bounce"}
+                  {modal.title === "Dead Good Club" && "Glow"}
+                  {modal.title === "Jungr.Dryas" && "Fade"}
+                </h3>
+                
+                <p className="modal-ripple-subtitle">
+                  {modal.title === "Starboard" && "Elegant Animation · Modal Design"}
+                  {modal.title === "WagScouts" && "Playful Animation · Modal Design"}
+                  {modal.title === "Dead Good Club" && "Future Animation · Modal Design"}
+                  {modal.title === "Jungr.Dryas" && "Smooth Animation · Modal Design"}
                 </p>
               </div>
 
-              <div style={{ marginBottom: '1.5rem' }}>
-                <p className="modal-ripple-section-label">
-                  Key Features
+              <div className="modal-ripple-details-section">
+                <p className="modal-ripple-case-study-label">
+                  — Case Study
                 </p>
-                <ul className="modal-ripple-features-list">
-                  <li className="modal-ripple-feature-item">
-                    <span className="modal-ripple-feature-bullet">✦</span>
-                    80 transparent floating particles
-                  </li>
-                  <li className="modal-ripple-feature-item">
-                    <span className="modal-ripple-feature-bullet">✦</span>
-                    5% opacity modal entrance
-                  </li>
-                  <li className="modal-ripple-feature-item">
-                    <span className="modal-ripple-feature-bullet">✦</span>
-                    Clean, minimal aesthetic
-                  </li>
-                </ul>
-              </div>
 
               <div className="modal-ripple-tech-tags">
                 <span className="modal-ripple-tech-tag">GSAP</span>
@@ -800,6 +794,7 @@ export function ProfessionalBook() {
           </div>
         </div>
       </ElegantModal>
+      ))}
 
       {/* Global Styles */}
       <style dangerouslySetInnerHTML={{
@@ -933,33 +928,23 @@ export function ProfessionalBook() {
         }}>
           <button
             onClick={goToPrevPage}
+            className="touch-manipulation focus-visible:ring-2 focus-visible:ring-pumpkin hover:bg-ink hover:text-paper transition-all duration-300"
+            aria-label="Previous page"
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,
-              borderRadius: '0px',
-              width: isMobile ? '40px' : '50px',
-              height: isMobile ? '40px' : '50px',
+              borderRadius: '50%',
+              width: isMobile ? '44px' : '50px',
+              height: isMobile ? '44px' : '50px',
+              color: '#8B4513',
+              fontSize: isMobile ? '1rem' : '1.2rem',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
-              color: '#8B4513',
-              fontSize: isMobile ? '1rem' : '1.2rem',
-              fontWeight: '300',
-              fontFamily: 'var(--font-serif)',
-              boxShadow: 'none',
-              transition: 'all 0.2s ease',
-              letterSpacing: '0.05em',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.background = '#8B4513';
-              e.currentTarget.style.color = '#f4e4d4';
-              e.currentTarget.style.transform = 'translateX(-2px)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#8B4513';
-              e.currentTarget.style.transform = 'translateX(0)';
+              minWidth: isMobile ? '44px' : '50px',
+              minHeight: isMobile ? '44px' : '50px',
             }}
           >
             ←
@@ -980,12 +965,14 @@ export function ProfessionalBook() {
           
           <button
             onClick={goToNextPage}
+            className="touch-manipulation focus-visible:ring-2 focus-visible:ring-pumpkin hover:bg-ink hover:text-paper transition-all duration-300"
+            aria-label="Next page"
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,
-              borderRadius: '0px',
-              width: isMobile ? '40px' : '50px',
-              height: isMobile ? '40px' : '50px',
+              borderRadius: '50%',
+              width: isMobile ? '44px' : '50px',
+              height: isMobile ? '44px' : '50px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -997,16 +984,8 @@ export function ProfessionalBook() {
               boxShadow: 'none',
               transition: 'all 0.2s ease',
               letterSpacing: '0.05em',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.background = '#8B4513';
-              e.currentTarget.style.color = '#f4e4d4';
-              e.currentTarget.style.transform = 'translateX(2px)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#8B4513';
-              e.currentTarget.style.transform = 'translateX(0)';
+              minWidth: isMobile ? '44px' : '50px',
+              minHeight: isMobile ? '44px' : '50px',
             }}
           >
             →

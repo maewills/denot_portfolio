@@ -52,7 +52,6 @@ export function Footer() {
     <footer
       className="pt-12"
       style={{
-        borderTop:     "1px solid var(--color-rule)",
         background:    "linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-dark) 100%)",
         position:      "relative",
         overflow:      "hidden",
@@ -195,17 +194,7 @@ export function Footer() {
           paddingBottom: 140,   /* clears the pile area below */
         }}
       >
-        {/* Ornament rule */}
-        <div className="ornament-line mb-8" />
-
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-          <p
-            className="text-xs"
-            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
-          >
-            © {year} Elias Vann. Made with intention.
-          </p>
-
+        <div className="flex flex-col items-center gap-5">
           {/* Sigil */}
           <div
             className="flex items-center gap-4"
@@ -224,7 +213,7 @@ export function Footer() {
                 color:         "var(--color-mist)",
               }}
             >
-              EV
+              MW
             </span>
             <span
               className="w-1.5 h-1.5 rounded-full"
@@ -233,9 +222,16 @@ export function Footer() {
             <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, var(--color-rule), transparent)" }} />
           </div>
 
+          <p
+            className="text-xs"
+            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
+          >
+            © 2026 Megan Williams. Made with intention.
+          </p>
+
         </div>
 
-        {/* Bottom GSAP credit */}
+        {/* Bottom tech stack credit */}
         <div className="mt-6 flex justify-center">
           <p
             className="text-xs"

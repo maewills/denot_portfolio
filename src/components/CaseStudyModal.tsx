@@ -30,6 +30,10 @@ function ProjectIllustration({
       return <Cat {...props} />;
     case "pumpkin":
       return <Pumpkin {...props} />;
+    case "witch":
+      return <Ghost {...props} />; // Using Ghost as fallback for witch
+    case "doggo":
+      return <Ghost {...props} />; // Using Ghost as fallback for doggo
   }
 }
 
