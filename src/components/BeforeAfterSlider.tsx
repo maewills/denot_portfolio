@@ -26,91 +26,72 @@ export function BeforeAfterSlider() {
     
     if (!beforeAfterWrap || !afterImgWrap || !dragger) return;
 
-    // Register Draggable plugin if available
-    if (gsap.Draggable) {
-      const draggable = gsap.Draggable.create(dragger, {
-        type: "x",
-        bounds: beforeAfterWrap,
-        onDrag: function () {
-          const x = beforeAfterWrap.offsetWidth / 2 - gsap.getProperty(this.target, "x");
-          afterImgWrap.style.clipPath = `inset(0px ${x}px 0px 0px)`;
-        },
-      });
+    // Always use custom drag implementation for better control
+    let isDragging = false;
+    let startX = 0;
 
-      // Set initial position to match 40% from left, 10% from top
-      const rect = beforeAfterWrap.getBoundingClientRect();
-      const initialX = (rect.width * 0.85) - (rect.width / 2); // 85% from left minus center offset
-      const initialY = 0; // Keep at vertical center (top: 50%)
-      gsap.set(dragger, { x: initialX, y: initialY });
+    // Set initial position to show 70% orange coverage
+    const rect = beforeAfterWrap.getBoundingClientRect();
+    const initialX = (rect.width * 0.70) - 150; // 70% from left minus half pointer width (150px)
+    gsap.set(dragger, { x: initialX });
+    afterImgWrap.style.clipPath = `inset(0px ${rect.width * 0.30}px 0px 0px)`;
+
+    // Initial animation
+    gsap.fromTo(dragger, 
+      { x: 0 },
+      { 
+        x: initialX,
+        duration: 1.5,
+        ease: "power3.out",
+        delay: 0.5
+      }
+    );
+
+    const handleStart = (e: MouseEvent | TouchEvent) => {
+      console.log("Drag start");
+      isDragging = true;
+      startX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      e.preventDefault();
+    };
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      if (!isDragging) return;
+      console.log("Drag move");
       
-      // Initial animation
-      gsap.fromTo(dragger, 
-        { x: 0 },
-        { 
-          x: initialX,
-          duration: 1.5,
-          ease: "power3.out",
-          delay: 0.5
-        }
-      );
-
-      return () => {
-        draggable[0]?.kill();
-      };
-    } else {
-      // Fallback implementation if Draggable plugin is not available
-      let isDragging = false;
-      let startX = 0;
-
-      // Set initial position to 85%
+      const currentX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const rect = beforeAfterWrap.getBoundingClientRect();
-      const initialX = (rect.width * 0.85) - (rect.width / 2); // 85% from left minus center offset
-      gsap.set(dragger, { x: initialX });
-      afterImgWrap.style.clipPath = `inset(0px ${rect.width * 0.15}px 0px 0px)`;
+      const clampedX = Math.max(0, Math.min(rect.width, currentX - rect.left));
+      
+      gsap.set(dragger, { x: clampedX - 150 });
+      
+      const clipPathValue = rect.width - clampedX;
+      afterImgWrap.style.clipPath = `inset(0px ${clipPathValue}px 0px 0px)`;
+      e.preventDefault();
+    };
 
-      // Initial animation
-      gsap.fromTo(dragger, 
-        { x: 0 },
-        { 
-          x: initialX,
-          duration: 1.5,
-          ease: "power3.out",
-          delay: 0.5
-        }
-      );
+    const handleEnd = () => {
+      console.log("Drag end");
+      isDragging = false;
+    };
 
-      const handleMouseDown = (e: MouseEvent) => {
-        isDragging = true;
-        startX = e.clientX;
-      };
+    // Mouse events
+    dragger.addEventListener('mousedown', handleStart);
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleEnd);
+    
+    // Touch events
+    dragger.addEventListener('touchstart', handleStart);
+    window.addEventListener('touchmove', handleMove);
+    window.addEventListener('touchend', handleEnd);
 
-      const handleMouseMove = (e: MouseEvent) => {
-        if (!isDragging) return;
-        
-        const rect = beforeAfterWrap.getBoundingClientRect();
-        const currentX = e.clientX - rect.left;
-        const clampedX = Math.max(0, Math.min(rect.width, currentX));
-        
-        gsap.set(dragger, { x: clampedX - rect.width / 2 });
-        
-        const x = rect.width / 2 - (clampedX - rect.width / 2);
-        afterImgWrap.style.clipPath = `inset(0px ${x}px 0px 0px)`;
-      };
-
-      const handleMouseUp = () => {
-        isDragging = false;
-      };
-
-      dragger.addEventListener('mousedown', handleMouseDown);
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-
-      return () => {
-        dragger.removeEventListener('mousedown', handleMouseDown);
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
-      };
-    }
+    return () => {
+      dragger.removeEventListener('mousedown', handleStart);
+      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('mouseup', handleEnd);
+      dragger.removeEventListener('touchstart', handleStart);
+      window.removeEventListener('touchmove', handleMove);
+      window.removeEventListener('touchend', handleEnd);
+    };
   }, []);
 
   return (
@@ -167,7 +148,7 @@ export function BeforeAfterSlider() {
                 width: '120px',
                 height: '120px',
                 objectFit: 'contain',
-                cursor: 'grab'
+                pointerEvents: 'none'
               }}
             />
           </div>
@@ -300,10 +281,10 @@ export function BeforeAfterSlider() {
           {/* Cat image - positioned between purple and orange layers */}
           <div style={{
             position: 'absolute',
-            right: isMobile ? '-150px' : '-200px',
-            bottom: isMobile ? '0' : '-200px',
-            width: isMobile ? '600px' : '1200px',
-            height: isMobile ? '600px' : '1200px',
+            right: isMobile ? '-180px' : '-300px',
+            bottom: isMobile ? '-100px' : '-300px',
+            width: isMobile ? '720px' : '1440px',
+            height: isMobile ? '720px' : '1440px',
             zIndex: 2
           }}>
             <img 
@@ -392,7 +373,7 @@ export function BeforeAfterSlider() {
                   gap: '8px',
                   marginBottom: '30px',
                   fontSize: '0.6rem',
-                  color: 'var(--color-paper)',
+                  color: 'rgba(21,12,42,0.88)',
                   fontFamily: 'system-ui, -apple-system, sans-serif',
                   letterSpacing: '0.24em',
                   textTransform: 'uppercase'
