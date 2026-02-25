@@ -8,6 +8,7 @@ export function BeforeAfterSlider() {
   const beforeAfterWrapRef = useRef<HTMLDivElement>(null);
   const afterImgWrapRef = useRef<HTMLDivElement>(null);
   const draggerRef = useRef<HTMLDivElement>(null);
+  const draggableAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -23,8 +24,9 @@ export function BeforeAfterSlider() {
     const beforeAfterWrap = beforeAfterWrapRef.current;
     const afterImgWrap = afterImgWrapRef.current;
     const dragger = draggerRef.current;
+    const draggableArea = draggableAreaRef.current;
     
-    if (!beforeAfterWrap || !afterImgWrap || !dragger) return;
+    if (!beforeAfterWrap || !afterImgWrap || !dragger || !draggableArea) return;
 
     // Always use custom drag implementation for better control
     let isDragging = false;
@@ -75,20 +77,20 @@ export function BeforeAfterSlider() {
     };
 
     // Mouse events
-    dragger.addEventListener('mousedown', handleStart);
+    draggableArea.addEventListener('mousedown', handleStart);
     window.addEventListener('mousemove', handleMove);
     window.addEventListener('mouseup', handleEnd);
     
     // Touch events
-    dragger.addEventListener('touchstart', handleStart);
+    draggableArea.addEventListener('touchstart', handleStart);
     window.addEventListener('touchmove', handleMove);
     window.addEventListener('touchend', handleEnd);
 
     return () => {
-      dragger.removeEventListener('mousedown', handleStart);
+      draggableArea.removeEventListener('mousedown', handleStart);
       window.removeEventListener('mousemove', handleMove);
       window.removeEventListener('mouseup', handleEnd);
-      dragger.removeEventListener('touchstart', handleStart);
+      draggableArea.removeEventListener('touchstart', handleStart);
       window.removeEventListener('touchmove', handleMove);
       window.removeEventListener('touchend', handleEnd);
     };
@@ -96,6 +98,7 @@ export function BeforeAfterSlider() {
 
   return (
     <section 
+      id="experience-design"
       className="relative min-h-screen"
       style={{ 
         backgroundColor: "var(--color-paper)",
@@ -122,7 +125,22 @@ export function BeforeAfterSlider() {
             position: 'relative'
           }}
         >
-          {/* Dragger */}
+          {/* Full-width draggable area */}
+          <div 
+            ref={draggableAreaRef}
+            className="draggable-area"
+            style={{
+              position: 'absolute',
+              top: '0%',
+              bottom: '0%',
+              left: '0%',
+              right: '0%',
+              zIndex: 3,
+              cursor: 'grab'
+            }}
+          />
+
+          {/* Dragger - visual pointer only */}
           <div 
             ref={draggerRef}
             className="dragger"
@@ -138,7 +156,7 @@ export function BeforeAfterSlider() {
               position: 'absolute',
               top: '10%',
               transform: 'translateY(-50%)',
-              cursor: 'grab'
+              pointerEvents: 'none', // Disable pointer events on visual dragger
             }}
           >
             <img 
@@ -173,7 +191,7 @@ export function BeforeAfterSlider() {
               <h1 
                 className="text-display font-black leading-none"
                 style={{
-                  fontSize: 'clamp(6rem, 16vw, 12rem)',
+                  fontSize: isMobile ? 'clamp(4.5rem, 12vw, 9rem)' : 'clamp(6rem, 16vw, 12rem)',
                   color: 'var(--color-paper)',
                   letterSpacing: '-0.04em',
                   textTransform: 'uppercase',
@@ -191,7 +209,7 @@ export function BeforeAfterSlider() {
               <h1 
                 className="text-display font-black leading-none"
                 style={{
-                  fontSize: 'clamp(7rem, 18vw, 14rem)',
+                  fontSize: isMobile ? 'clamp(5rem, 13vw, 10rem)' : 'clamp(7rem, 18vw, 14rem)',
                   color: 'var(--color-paper)',
                   letterSpacing: '-0.05em',
                   textTransform: 'uppercase',

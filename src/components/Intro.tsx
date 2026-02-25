@@ -33,6 +33,7 @@ export function Intro() {
   return (
     <section
       ref={sectionRef}
+      id="intro"
       className="section min-h-screen flex items-center justify-center relative overflow-hidden"
       style={{ 
         background: "linear-gradient(180deg, #E9D5A6 0%, #EDDCA9 100%)",

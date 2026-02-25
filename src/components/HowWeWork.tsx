@@ -1,12 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import { useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 export function HowWeWork() {
+  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -45,7 +57,7 @@ export function HowWeWork() {
   return (
     <section
       ref={sectionRef}
-      id="how-we-work"
+      id="about"
       className="section"
       style={{ 
         backgroundColor: "#EBDAA9",
@@ -53,7 +65,9 @@ export function HowWeWork() {
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed"
+        backgroundAttachment: "fixed",
+        paddingTop: isMobile ? "4rem" : "var(--section-padding-y)",
+        paddingBottom: isMobile ? "4rem" : "var(--section-padding-y)"
       }}
     >
       <div className="container container-tight content-left">
@@ -128,25 +142,6 @@ export function HowWeWork() {
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.
             </p>
-            <div className="mt-8 flex justify-center">
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '1rem',
-                fontSize: '0.8rem',
-                color: '#d2691e',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
-                letterSpacing: '0.1em'
-              }}>
-                <span>✦</span>
-                <span>·</span>
-                <span>·</span>
-                <span>·</span>
-                <span>✦</span>
-              </div>
-    
-            </div>
           </div>
         </div>
       </div>

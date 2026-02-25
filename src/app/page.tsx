@@ -9,6 +9,7 @@ import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { FallingLeaves } from "@/components/FallingLeaves";
 
 export default function Home() {
@@ -79,12 +80,13 @@ export default function Home() {
         {/* HOW WE WORK Section */}
         <HowWeWork />
         
-        {/* BEFORE/AFTER SLIDER Section */}
+        {/* EXPERIENCE DESIGN Section */}
         <BeforeAfterSlider />
         
         <Contact />
       </main>
       <Footer />
+      <UnderLeafSection />
     </>
   );
 }

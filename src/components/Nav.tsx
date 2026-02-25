@@ -5,11 +5,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 
 const NAV_LINKS = [
-  { href: "#work",    label: "Work" },
-  { href: "#what-we-do", label: "What We Do" },
-  { href: "#philosophy", label: "Philosophy" },
-  { href: "#how-we-work", label: "How We Work" },
-  { href: "#about",   label: "About" },
+  { href: "#intro", label: "Intro" },
+  { href: "#work", label: "Selected Works" },
+  { href: "#how-we-work", label: "Experience Design" },
+  { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -162,7 +161,7 @@ export function Nav() {
             className="fixed top-16 left-0 right-0 z-40 border-b"
             style={{ backgroundColor: "var(--color-paper)", borderColor: "var(--color-rule)" }}
           >
-            <div className="container py-6 flex flex-col gap-5">
+            <div className="container py-6 pb-8 flex flex-col gap-5">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
@@ -174,13 +173,7 @@ export function Nav() {
                   {link.label}
                 </a>
               ))}
-              <div
-                className="flex items-center gap-2 text-caption font-medium pt-2 border-t"
-                style={{ color: "var(--color-ash)", borderColor: "var(--color-rule)" }}
-              >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--color-pumpkin)" }} />
-                <span>Available for projects</span>
-              </div>
+              <div className="border-t" style={{ borderColor: "var(--color-rule)" }}></div>
             </div>
           </motion.div>
         )}

@@ -194,52 +194,7 @@ export function Footer() {
           paddingBottom: 140,   /* clears the pile area below */
         }}
       >
-        <div className="flex flex-col items-center gap-5">
-          {/* Sigil */}
-          <div
-            className="flex items-center gap-4"
-            style={{ color: "var(--color-mist)" }}
-          >
-            <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, transparent, var(--color-rule))" }} />
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.6 }}
-            />
-            <span
-              className="font-display italic text-base"
-              style={{
-                fontFamily:    "var(--font-display)",
-                letterSpacing: "0.06em",
-                color:         "var(--color-mist)",
-              }}
-            >
-              MW
-            </span>
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.6 }}
-            />
-            <div className="w-12 h-px" style={{ background: "linear-gradient(90deg, var(--color-rule), transparent)" }} />
-          </div>
-
-          <p
-            className="text-xs"
-            style={{ color: "var(--color-mist)", fontFamily: "var(--font-sans)" }}
-          >
-            © 2026 Megan Williams. Made with intention.
-          </p>
-
-        </div>
-
-        {/* Bottom tech stack credit */}
-        <div className="mt-6 flex justify-center">
-          <p
-            className="text-xs"
-            style={{ color: "var(--color-rule)", fontFamily: "var(--font-sans)", letterSpacing: "0.1em" }}
-          >
-            Built with Next.js · React · GSAP · Tailwind · TypeScript
-          </p>
-        </div>
+        {/* Footer content moved to UnderLeafSection */}
       </div>
     </footer>
   );
