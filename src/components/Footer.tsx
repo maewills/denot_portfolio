@@ -53,7 +53,7 @@ export function Footer() {
 
   const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
   /* How far the pile reaches upward into the section above */
-  const pileH = isMobile ? 130 : 190;
+  const pileH = isMobile ? 100 : 160;
 
   return (
     <footer
@@ -136,7 +136,7 @@ export function Footer() {
               left:      pile.left,
               width:     pile.w,
               height:    "auto",
-              opacity:   pile.op,
+              opacity:   pile.op * 0.65,
               transform: pile.flip ? "scaleX(-1)" : undefined,
               filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
               zIndex:    2 + (i % 2),
