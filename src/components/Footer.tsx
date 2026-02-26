@@ -53,7 +53,7 @@ export function Footer() {
 
   const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
   /* How far the pile reaches upward into the section above */
-  const pileH = isMobile ? 130 : 190;
+  const pileH = isMobile ? 100 : 160;
 
   return (
     <footer

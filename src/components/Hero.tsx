@@ -65,29 +65,10 @@ export function Hero() {
     if (isTouch) {
       clearTimeout(safetyTimer);
 
-      const overlay = overlayRef.current;
-
-      // Cancel the CSS keyframe animation — it uses ease-out which burns through
-      // most of the opacity in the first 0.5s, making the purple disappear instantly.
-      // We drive the fade ourselves with a plain linear transition instead.
-      if (overlay) {
-        overlay.style.animation = "none";
-        overlay.style.webkitAnimation = "none";
-        overlay.style.opacity = "1";
-      }
-
-      // Hold the purple overlay for 0.8s, then fade it out linearly over 3s.
-      const overlayFadeTimer = setTimeout(() => {
-        if (overlay) {
-          overlay.style.transition = "opacity 3s linear";
-          // Force a synchronous reflow so the browser commits the transition
-          // declaration before we change opacity. Without this, mobile browsers
-          // may see both changes in the same frame and skip the transition.
-          void overlay.offsetHeight;
-          overlay.style.opacity = "0";
-          overlay.style.pointerEvents = "none";
-        }
-      }, 800);
+      // The overlay fade is handled entirely by the CSS animation on
+      // .hero-overlay (pointer: coarse media query in globals.css).
+      // Using CSS avoids React re-render races (e.g. isMobile state in
+      // page.tsx re-rendering Hero and resetting the inline opacity).
 
       const els = [
         preheadRef.current,
@@ -122,7 +103,6 @@ export function Hero() {
       );
 
       return () => {
-        clearTimeout(overlayFadeTimer);
         timers.forEach(clearTimeout);
       };
     }
@@ -306,15 +286,16 @@ export function Hero() {
       <HauntedScene />
 
       {/* ── Dark cinematic overlay (fades out on load) ─────────────────── */}
-      {/* CSS animation is the guaranteed fallback; GSAP overrides it on desktop */}
+      {/* On mobile: CSS .hero-overlay animation handles the fade (immune to
+          React re-renders). On desktop: GSAP tweens opacity directly.
+          No inline opacity here — React must not override JS/CSS values.  */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none hero-overlay"
         style={{
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          opacity: 1,
         }}
         aria-hidden="true"
       />

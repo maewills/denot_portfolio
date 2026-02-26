@@ -77,6 +77,14 @@
   .modal-ripple-overlay {
     background: rgba(21, 12, 42, 0.85);
   }
+
+  /* Hero purple overlay: hold for 0.8 s then fade to transparent over 3 s.
+     Pure CSS — immune to React re-renders (e.g. isMobile state in page.tsx)
+     and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
+     keeps the element at opacity:0 after the animation finishes.            */
+  .hero-overlay {
+    animation: heroOverlayFade 3s linear 0.8s forwards;
+  }
 }
 
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
