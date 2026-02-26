@@ -16,7 +16,7 @@ export function MoonMinimal() {
       try {
         // Method 1: Direct CSS transition (most reliable)
         const element = moonRef.current;
-        element.style.transition = 'opacity 0.4s ease-out, visibility 0.4s ease-out';
+        element.style.transition = 'opacity 1s ease-out';
         element.style.opacity = '0';
 
         // Method 2: Complete removal after transition
@@ -26,7 +26,7 @@ export function MoonMinimal() {
             element.style.display = 'none';
             setIsVisible(false);
           }
-        }, 500);
+        }, 1100);
 
       } catch (error) {
         // Method 3: Emergency fallback
@@ -40,8 +40,8 @@ export function MoonMinimal() {
       }
     };
 
-    // Start fade immediately (no delay for email links)
-    fadeTimeoutRef.current = setTimeout(fadeOut, 600);
+    // Fade the moon as the overlay clears (~2.5s in), then 1s transition
+    fadeTimeoutRef.current = setTimeout(fadeOut, 2500);
 
     return () => {
       if (fadeTimeoutRef.current) {
