@@ -51,16 +51,54 @@ export function Hero() {
     // Safety net: if GSAP doesn't finish within 8s, reveal everything
     const safetyTimer = setTimeout(showAllContent, 8000);
 
-    if (prefersReduced || isTouch) {
-      // On touch devices use CSS animations only — skip heavy GSAP/SplitText
+    if (prefersReduced) {
+      // Reduced-motion users: show everything immediately, no animation
       clearTimeout(safetyTimer);
-      // The CSS heroOverlayFade animation handles the overlay on mobile
-      // Just ensure content is visible
       const els = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
       els.forEach((el) => {
         if (el) { el.style.opacity = "1"; el.style.transform = "none"; el.style.clipPath = "none"; }
       });
       return () => clearTimeout(safetyTimer);
+    }
+
+    if (isTouch) {
+      // Touch/mobile: CSS overlay fade handles the curtain (heroOverlayFade).
+      // Stagger each content element's reveal so they glide in as the overlay clears.
+      clearTimeout(safetyTimer);
+
+      const els = [
+        preheadRef.current,
+        headlineRef.current,
+        bodyRef.current,
+        ctasRef.current,
+        scrollRef.current,
+      ] as const;
+
+      // Millisecond delays timed to start appearing as the overlay clears (~2.8s in)
+      const revealDelays = [2800, 3200, 3700, 4100, 4600];
+
+      // Set initial hidden state — remove the JSX clip-path so it doesn't snap
+      els.forEach((el) => {
+        if (!el) return;
+        el.style.opacity = "0";
+        el.style.transform = "translateY(16px)";
+        el.style.clipPath = "none";
+        (el.style as CSSStyleDeclaration & { webkitClipPath: string }).webkitClipPath = "none";
+        el.style.transition = "opacity 1s ease-out, transform 1s ease-out";
+      });
+
+      // Staggered reveal — each element fades & rises into position
+      const timers = revealDelays.map((delay, i) =>
+        setTimeout(() => {
+          const el = els[i];
+          if (el) {
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+          }
+        }, delay)
+      );
+
+      return () => timers.forEach(clearTimeout);
     }
 
     // ── Wait for fonts before running SplitText (prevents Samsung failures) ──
@@ -246,8 +284,8 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 3.5s ease-in-out 0.3s forwards",
-          WebkitAnimation: "heroOverlayFade 3.5s ease-in-out 0.3s forwards",
+          animation: "heroOverlayFade 5.5s ease-out 0.4s forwards",
+          WebkitAnimation: "heroOverlayFade 5.5s ease-out 0.4s forwards",
         }}
         aria-hidden="true"
       />

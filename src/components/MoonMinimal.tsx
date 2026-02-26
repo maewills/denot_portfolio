@@ -40,8 +40,8 @@ export function MoonMinimal() {
       }
     };
 
-    // Fade the moon as the overlay clears (~2.5s in), then 1s transition
-    fadeTimeoutRef.current = setTimeout(fadeOut, 2500);
+    // Fade the moon as the overlay clears (~4s in on mobile, 3.5s on desktop), then 1s transition
+    fadeTimeoutRef.current = setTimeout(fadeOut, 4000);
 
     return () => {
       if (fadeTimeoutRef.current) {
