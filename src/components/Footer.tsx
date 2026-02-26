@@ -21,23 +21,22 @@ import { useState, useEffect } from "react";
 
 /* Desktop — 8 piles, each ~40-45 % of container width */
 const DESKTOP_PILES = [
-  { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 0.90, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "14%",  w: "40%", flip: true,  op: 0.87, bottom: 4 },
-  { src: "/pile of leaves 1.png", left: "30%",  w: "34%", flip: false, op: 0.83, bottom: 9 },
-  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.80, bottom: 13 },
-  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 0.83, bottom: 9 },
-  { src: "/pile of leaves 2.png", left: "74%",  w: "38%", flip: true,  op: 0.87, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "90%",  w: "44%", flip: false, op: 0.90, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 0.88, bottom: 2 },
+  { src: "/pile of leaves 3.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 13 },
+  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 9 },
+  { src: "/pile of leaves 2.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/pile of leaves 3.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
-/* Mobile — 5 piles, each ~75-90 % of container width so they stay tall */
+/* Mobile — 4 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
-  { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 0.90, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "22%",  w: "80%", flip: true,  op: 0.86, bottom: 4 },
-  { src: "/pile of leaves 1.png", left: "48%",  w: "72%", flip: false, op: 0.82, bottom: 8 },
-  { src: "/pile of leaves 3.png", left: "70%",  w: "76%", flip: true,  op: 0.85, bottom: 3 },
-  { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 0.88, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 8 },
+  { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
 /* Scattered leaves — desktop only, they become invisible slivers on mobile */
@@ -62,6 +61,8 @@ export function Footer() {
 
   const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
   const pileH = isMobile ? 100 : 160;
+  // Move pile up 40px on desktop by adjusting the top offset
+  const pileTopOffset = isMobile ? -(pileH / 2) : -(pileH / 2) - 40;
 
   return (
     <footer
@@ -81,7 +82,7 @@ export function Footer() {
         aria-hidden="true"
         style={{
           position:      "absolute",
-          top:           -(pileH / 2),   /* straddle boundary: top half in slider, bottom half below */
+          top:           pileTopOffset,   /* straddle boundary: top half in slider, bottom half below - moved up 40px on desktop */
           left:          0,
           right:         0,
           height:        pileH,
@@ -144,7 +145,7 @@ export function Footer() {
               left:      pile.left,
               width:     pile.w,
               height:    "auto",
-              opacity:   pile.op * 0.65,
+              opacity:   pile.op * 0.85,
               transform: pile.flip ? "scaleX(-1)" : undefined,
               filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
               zIndex:    2 + (i % 2),

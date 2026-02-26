@@ -51,6 +51,7 @@ function startFall(
   containerH: number,
   delay       = 0,
   settled:    { value: boolean },
+  isDesktop?: boolean,
 ) {
   gsap.killTweensOf(el);
 
@@ -66,13 +67,16 @@ function startFall(
 
   gsap.to(el, { opacity: 0.88, duration: 0.9, delay, ease: "power1.out" });
 
+  // Move pile up 40px on desktop (larger screens)
+  const finalY = containerH + (isDesktop ? 120 : 160);
+
   gsap.to(el, {
-    y:          containerH + 160,
+    y:          finalY,
     duration:   actualFallDur,
     delay,
     ease:       "none",
     onComplete: () => {
-      if (!settled.value) startFall(el, containerH, 0, settled);
+      if (!settled.value) startFall(el, containerH, 0, settled, isDesktop);
     },
   });
 
@@ -161,7 +165,8 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      startFall(img, containerH, (i / count) * 5, settled);
+      const isDesktop = window.innerWidth >= 768;
+      startFall(img, containerH, (i / count) * 5, settled, isDesktop);
       records.push({ el: img, size, slot: pileSlots[i] });
     }
 
@@ -173,7 +178,9 @@ export function FallingLeaves({
       records.forEach(({ el, size }) => {
         // Calculate remaining fall distance and time for consistent speed
         const currentY = gsap.getProperty(el, "y") as number;
-        const remainingFallDistance = (containerH + 160) - currentY;
+        const isDesktop = window.innerWidth >= 768;
+        const finalY = containerH + (isDesktop ? 120 : 160);
+        const remainingFallDistance = finalY - currentY;
         const settleBaseDur = 12 + Math.random() * 4.0;
         const remainingFallTime = (remainingFallDistance / (containerH + 160)) * settleBaseDur;
 
@@ -181,8 +188,10 @@ export function FallingLeaves({
         gsap.killTweensOf(el, { y: true });
         
         // Continue the vertical fall with same slow speed
+        // Move pile up 40px on desktop (larger screens)
+        
         gsap.to(el, {
-          y: containerH + 160,
+          y: finalY,
           duration: remainingFallTime,
           ease: "none",
           overwrite: "auto",
