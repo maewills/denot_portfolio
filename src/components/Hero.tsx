@@ -72,7 +72,7 @@ export function Hero() {
       // We drive the fade ourselves with a plain linear transition instead.
       if (overlay) {
         overlay.style.animation = "none";
-        overlay.style.WebkitAnimation = "none";
+        overlay.style.webkitAnimation = "none";
         overlay.style.opacity = "1";
       }
 
