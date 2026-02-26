@@ -1,3 +1,5 @@
+"use client";
+
 /* ── Footer ─────────────────────────────────────────────────────────────────
    U-shaped leaf pile design using PNG assets:
      • Hand-drawn ground line behind all leaves
@@ -35,27 +37,42 @@ const PILE_ARRANGEMENT = [
 
 /* Individual scattered leaves for added detail */
 const SCATTERED_LEAVES = [
-  { src: "/leaf 2.png",  left: "-5%", bottom: 135, rot: -45, size: 42 },
-  { src: "/leaf 7.png",  left: "12%", bottom: 115, rot:  78,  size: 40 },
-  { src: "/leaf 4.png",  left: "28%", bottom: 85, rot: -23, size: 44 },
-  { src: "/leaf 9.png",  left: "45%", bottom: 65, rot:  134, size: 38 },
+  { src: "/leaf 1.png", left: "-8%", bottom: 150, rot:  35, size: 45 },
+  { src: "/leaf 2.png", left: "-5%", bottom: 135, rot: -45, size: 42 },
+  { src: "/leaf 7.png", left: "12%", bottom: 115, rot:  78,  size: 40 },
+  { src: "/leaf 4.png", left: "28%", bottom: 85, rot: -23, size: 44 },
+  { src: "/leaf 9.png", left: "45%", bottom: 65, rot:  134, size: 38 },
   { src: "/leaf 14.png", left: "62%", bottom: 80, rot: -89, size: 41 },
-  { src: "/leaf 6.png",  left: "78%", bottom: 120, rot:  45, size: 43 },
+  { src: "/leaf 6.png", left: "78%", bottom: 120, rot:  45, size: 43 },
   { src: "/leaf 11.png", left: "92%", bottom: 140, rot: -67, size: 39 },
-  { src: "/leaf 3.png",  left: "105%", bottom: 125, rot:  112, size: 42 },
+  { src: "/leaf 3.png", left: "105%", bottom: 125, rot:  112, size: 42 },
 ] as const;
 
+import { useState, useEffect } from "react";
+
 export function Footer() {
+  const [isMobile, setIsMobile] = useState(false);
   const year = new Date().getFullYear();
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   return (
     <footer
-      className="pt-12"
+      className=""
       style={{
-        background:    "linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-dark) 100%)",
-        position:      "relative",
-        overflow:      "hidden",
-        paddingBottom: 0,   /* pile is flush at page bottom */
+        backgroundColor: "rgb(215, 192, 144)",
+        paddingTop: "0rem",
+        paddingBottom: "4rem",
+        position: "relative",
+        zIndex: 20,
       }}
     >
 
@@ -64,28 +81,15 @@ export function Footer() {
         aria-hidden="true"
         style={{
           position:      "absolute",
-          bottom:        0,
+          bottom: isMobile ? "40px" : "20px",  /* 20px higher on mobile (40px vs 20px) */
           left:          0,
           right:         0,
           pointerEvents: "none",
-          zIndex:        1,
+          zIndex:        15,  /* Higher z-index to ensure visibility */
+          height:        "80px",  /* Reduced height for less bottom padding */
         }}
       >
-        {/* ── Warm paper wash overlay for faded effect ───────────────────────── */}
-        <div
-          style={{
-            position:      "absolute",
-            bottom:        0,
-            left:          "-10%",
-            right:         "-10%",
-            height:        "200px",
-            background:
-              "linear-gradient(180deg, rgba(242,228,196,0.25) 0%, rgba(232,212,160,0.35) 45%, rgba(232,210,155,0.30) 85%, rgba(242,228,196,0.20) 100%)",
-            pointerEvents: "none",
-            zIndex:        4,  // above leaves but below footer text
-          }}
-        />
-        {/* ── Darker tint background behind hand-drawn line ──────────────────────── */}
+                {/* ── Darker tint background behind hand-drawn line ──────────────────────── */}
         <div
           style={{
             position:      "absolute",
@@ -189,9 +193,11 @@ export function Footer() {
       <div
         className="max-w-6xl mx-auto px-6 lg:px-16"
         style={{
-          position:      "relative",
-          zIndex:        3,  // above all pile elements
-          paddingBottom: 140,   /* clears the pile area below */
+          position: "relative",
+          paddingBottom: "0rem",
+          backgroundColor: "rgb(215, 192, 144)",
+          paddingTop: "0rem",
+          zIndex: 20,
         }}
       >
         {/* Footer content moved to UnderLeafSection */}

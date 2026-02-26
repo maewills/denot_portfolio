@@ -43,10 +43,10 @@ export function UnderLeafSection() {
       className="section"
       style={{ 
         backgroundColor: "#D7C090",
-        paddingTop: isMobile ? "4rem" : "6rem",
+        paddingTop: isMobile ? "0rem" : "0rem",
         paddingBottom: isMobile ? "4rem" : "6rem",
         position: "relative",
-        zIndex: 10
+        zIndex: 20
       }}
     >
       <div className="container mx-auto px-6 lg:px-16">

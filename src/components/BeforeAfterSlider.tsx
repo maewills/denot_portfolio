@@ -104,6 +104,7 @@ export function BeforeAfterSlider() {
         backgroundColor: "var(--color-paper)",
         borderTop: "1px solid var(--color-rule)",
         borderBottom: "1px solid var(--color-rule)",
+        paddingBottom: isMobile ? "0px" : "40px",  /* 40px extra bottom padding on desktop */
       }}
     >
       {/* Slider Content - full width without container padding */}
@@ -380,9 +381,10 @@ export function BeforeAfterSlider() {
               position: 'absolute',
               top: '50%',
               left: '2rem',
-              transform: 'translateY(-50%)'
+              transform: 'translateY(-50%)',
+              maxWidth: '40%'  /* Increased from 33.33% for more width */
             }}>
-              <div className="space-y-8">
+              <div className="space-y-8" style={{ maxWidth: '100%' }}>
                 {/* Page number */}
                 <div style={{
                   display: 'flex',
@@ -401,21 +403,52 @@ export function BeforeAfterSlider() {
                   <span style={{ fontSize: '0.7rem' }}>◆</span>
                 </div>
                 
-                <div className="text-caption tracking-widest uppercase" style={{
-                  color: 'black'
+                {isMobile ? (
+                  /* Mobile: inline layout */
+                  <>
+                    <div className="text-caption tracking-widest uppercase" style={{
+                      color: 'black',
+                      textShadow: '0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 0, 0, 0.4)'  /* Dark shadow glow */
+                    }}>
+                      DENOT
+                    </div>
+                    <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
+                      color: '#2c1810',
+                      letterSpacing: "0.05em",
+                      textTransform: "uppercase",
+                      lineHeight: 1.1,
+                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
+                      fontSize: isMobile ? '3.5rem' : undefined  /* Even bigger on mobile */
+                    }}>
+                      Builds
+                    </h1>
+                  </>
+                ) : (
+                  /* Desktop: block layout with DENOT above BUILDS */
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className="text-caption tracking-widest uppercase" style={{
+                      color: 'black',
+                      marginBottom: '0.5rem'  /* Space above BUILDS */
+                    }}>
+                      DENOT
+                    </div>
+                    <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
+                      color: '#2c1810',
+                      letterSpacing: "0.05em",
+                      textTransform: "uppercase",
+                      lineHeight: 1.1,
+                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
+                      fontSize: isMobile ? '3.5rem' : undefined  /* Even bigger on mobile */
+                    }}>
+                      Builds
+                    </h1>
+                  </div>
+                )}
+                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                  color: 'black',
+                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                  DENOT
-                </div>
-                <h1 className="text-display text-6xl lg:text-8xl font-black" style={{
-                  color: '#2c1810',
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  lineHeight: 1.1,
-                  textShadow: '3px 3px 6px rgba(0,0,0,0.7)'
-                }}>
-                  Builds
-                </h1>
-                <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: 'black' }}>
                 Digital spaces you can enter, explore, and remember.
               </p>
                 
@@ -428,13 +461,25 @@ export function BeforeAfterSlider() {
               }} />
               
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
-                <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: 'black' }}>
+                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                  color: 'black',
+                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                }}>
                   If you're building something with a point of view.
                 </p>
-                <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: 'black' }}>
+                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                  color: 'black',
+                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                }}>
                   If you want it to feel hand crafted.
                 </p>
-                <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: 'black' }}>
+                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                  color: 'black',
+                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                }}>
                   If you want the story and the system to agree.
                 </p>
               </div>
@@ -447,7 +492,12 @@ export function BeforeAfterSlider() {
               }} />
             </div>
                 
-                <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: 'black' }}>
+                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                  color: 'black',
+                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)',  /* Dark shadow glow */
+                  marginBottom: isMobile ? '0' : '80px'
+                }}>
                   Denot is where that kind of work gets built.
                 </p>
               </div>
