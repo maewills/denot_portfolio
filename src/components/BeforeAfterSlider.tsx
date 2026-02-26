@@ -209,7 +209,9 @@ export function BeforeAfterSlider() {
             style={{
               position: 'absolute',
               top: '0%',
-              bottom: '0%',
+              /* On desktop, stop the drag zone 200px from the bottom so the leaf pile
+                 can sit on top of the slider without fighting the grab cursor. */
+              bottom: isMobile ? '0%' : '200px',
               left: '0%',
               right: '0%',
               zIndex: 10,
@@ -586,55 +588,89 @@ export function BeforeAfterSlider() {
       </div>
       </div>
 
-      {/* ── Mobile leaf pile — desktop pile is rendered at page level (DesktopLeafPile)
-           so it lives in the root stacking context and can overlay this section. ── */}
-      {isMobile && (
-        <div
-          aria-hidden="true"
-          style={{
-            position:      "absolute",
-            bottom:        0,
-            left:          0,
-            right:         0,
-            height:        100,
-            pointerEvents: "none",
-            zIndex:        50,
-            overflow:      "visible",
-            transform:     "translateY(40px)",
-          }}
-        >
-          {/* Hand-drawn ground line */}
-          <svg
-            viewBox="0 0 1000 24"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            style={{ position: "absolute", bottom: 10, left: 0, width: "100%", height: 24, pointerEvents: "none", zIndex: 0 }}
-          >
-            <path d="M-5,14 C35,10 75,17 115,13 C155,10 195,16 235,12 C275,9 315,16 355,13 C395,10 435,16 475,12 C515,9 555,16 595,13 C635,10 675,15 715,12 C755,9 795,16 835,13 C875,10 915,15 955,12 C975,11 990,14 1005,13" stroke="rgba(205,133,63,0.6)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M-5,13 C35,9 75,16 115,12 C155,9 195,15 235,11 C275,8 315,15 355,12 C395,9 435,15 475,11 C515,8 555,15 595,12 C635,9 675,14 715,11 C755,8 795,15 835,12 C875,9 915,14 955,11 C975,10 990,13 1005,12" stroke="rgba(222,184,135,0.7)" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+      {/* ── Leaf pile ────────────────────────────────────────────────────────────
+           Lives inside the section at z:50 so it always paints above the slider
+           layers (isolation div z:auto → step 6; draggableArea/dragger z:10/11
+           inside it; pile z:50 → step 7, definitely on top).
 
-          {MOBILE_PILES.map((pile, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={`pile-${i}`}
-              src={pile.src}
-              alt=""
-              style={{
-                position:  "absolute",
-                bottom:    pile.bottom,
-                left:      pile.left,
-                width:     pile.w,
-                height:    "auto",
-                opacity:   pile.op * 0.65,
-                transform: pile.flip ? "scaleX(-1)" : undefined,
-                filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
-                zIndex:    2 + (i % 2),
-              }}
-            />
-          ))}
-        </div>
-      )}
+           translateY pushes the container partially below the section boundary
+           so the pile straddles it: the top half overlays the slider images and
+           the bottom half overflows into the footer area (section has no
+           overflow:hidden, and section z:1 > footer z:auto in root context so
+           the overflow is always visible above the footer).
+
+           On desktop the draggable area stops 200px from the section bottom, so
+           the pile sits in pointer-events-free space and the grab cursor never
+           appears over the leaves.
+           ───────────────────────────────────────────────────────────────────── */}
+      <div
+        aria-hidden="true"
+        style={{
+          position:      "absolute",
+          bottom:        0,
+          left:          0,
+          right:         0,
+          height:        isMobile ? 100 : 160,
+          pointerEvents: "none",
+          zIndex:        50,
+          overflow:      "visible",
+          transform:     isMobile ? "translateY(40px)" : "translateY(60px)",
+        }}
+      >
+        {/* Hand-drawn ground line */}
+        <svg
+          viewBox="0 0 1000 24"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          style={{ position: "absolute", bottom: 10, left: 0, width: "100%", height: 24, pointerEvents: "none", zIndex: 0 }}
+        >
+          <path d="M-5,14 C35,10 75,17 115,13 C155,10 195,16 235,12 C275,9 315,16 355,13 C395,10 435,16 475,12 C515,9 555,16 595,13 C635,10 675,15 715,12 C755,9 795,16 835,13 C875,10 915,15 955,12 C975,11 990,14 1005,13" stroke="rgba(205,133,63,0.6)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M-5,13 C35,9 75,16 115,12 C155,9 195,15 235,11 C275,8 315,15 355,12 C395,9 435,15 475,11 C515,8 555,15 595,12 C635,9 675,14 715,11 C755,8 795,15 835,12 C875,9 915,14 955,11 C975,10 990,13 1005,12" stroke="rgba(222,184,135,0.7)" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+        {/* Pile images */}
+        {(isMobile ? MOBILE_PILES : DESKTOP_PILES).map((pile, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={`pile-${i}`}
+            src={pile.src}
+            alt=""
+            style={{
+              position:  "absolute",
+              bottom:    pile.bottom,
+              left:      pile.left,
+              width:     pile.w,
+              height:    "auto",
+              opacity:   pile.op * 0.65,
+              transform: pile.flip ? "scaleX(-1)" : undefined,
+              filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
+              zIndex:    2 + (i % 2),
+            }}
+          />
+        ))}
+
+        {/* Scattered individual leaves — desktop only */}
+        {!isMobile && SCATTERED_LEAVES.map((leaf, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={`leaf-${i}`}
+            src={leaf.src}
+            alt=""
+            style={{
+              position:  "absolute",
+              left:      leaf.left,
+              bottom:    leaf.bottom,
+              width:     leaf.size,
+              height:    leaf.size,
+              objectFit: "contain",
+              transform: `rotate(${leaf.rot}deg)`,
+              filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
+              opacity:   0.88 * 0.65,
+              zIndex:    3,
+            }}
+          />
+        ))}
+      </div>
     </section>
   );
 }
