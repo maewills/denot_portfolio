@@ -51,20 +51,21 @@ export function Footer() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  const piles      = isMobile ? MOBILE_PILES : DESKTOP_PILES;
-  const pileHeight = isMobile ? "130px"      : "185px";
+  const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
+  /* How far the pile reaches upward into the section above */
+  const pileH = isMobile ? 160 : 220;
 
   return (
     <footer
       style={{
-        backgroundColor: "rgb(215, 192, 144)",
+        /* Zero-height transparent anchor — the pile container uses a
+           negative top to climb up over the before/after section above.
+           No paper background, no spacing — pile goes flush to the edge. */
+        height:          0,
+        backgroundColor: "transparent",
         position:        "relative",
         zIndex:          20,
         overflow:        "visible",
-        /* Height is just enough for the pile — all actual page content
-           lives in UnderLeafSection directly below */
-        paddingTop:      "0",
-        paddingBottom:   pileHeight,
       }}
     >
       {/* ── Leaf pile container ──────────────────────────────────────────── */}
@@ -72,10 +73,10 @@ export function Footer() {
         aria-hidden="true"
         style={{
           position:      "absolute",
-          bottom:        0,
+          top:           -pileH,   /* reach upward into the section above */
           left:          0,
           right:         0,
-          height:        pileHeight,
+          height:        pileH,
           pointerEvents: "none",
           zIndex:        25,
           overflow:      "visible",
