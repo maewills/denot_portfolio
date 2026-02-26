@@ -7,7 +7,6 @@ import { ProfessionalBook } from "@/components/ProfessionalBook";
 import { Intro } from "@/components/Intro";
 import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
-import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { FallingLeaves } from "@/components/FallingLeaves";
@@ -89,8 +88,6 @@ export default function Home() {
         
         {/* EXPERIENCE DESIGN Section */}
         <BeforeAfterSlider />
-        
-        <Contact />
       </main>
       <Footer />
       <UnderLeafSection />

@@ -63,9 +63,27 @@ export function Hero() {
     }
 
     if (isTouch) {
-      // Touch/mobile: CSS overlay fade handles the curtain (heroOverlayFade).
-      // Stagger each content element's reveal so they glide in as the overlay clears.
       clearTimeout(safetyTimer);
+
+      const overlay = overlayRef.current;
+
+      // Cancel the CSS keyframe animation — it uses ease-out which burns through
+      // most of the opacity in the first 0.5s, making the purple disappear instantly.
+      // We drive the fade ourselves with a plain linear transition instead.
+      if (overlay) {
+        overlay.style.animation = "none";
+        overlay.style.webkitAnimation = "none";
+        overlay.style.opacity = "1";
+      }
+
+      // Hold the purple overlay for 0.8s, then fade it out linearly over 3s.
+      const overlayFadeTimer = setTimeout(() => {
+        if (overlay) {
+          overlay.style.transition = "opacity 3s linear";
+          overlay.style.opacity = "0";
+          overlay.style.pointerEvents = "none";
+        }
+      }, 800);
 
       const els = [
         preheadRef.current,
@@ -76,10 +94,10 @@ export function Hero() {
         scrollRef.current,
       ] as const;
 
-      // Millisecond delays timed to start appearing as the overlay clears (~4s in)
-      const revealDelays = [3800, 4300, 4800, 5300, 5800, 6300];
+      // Content reveals staggered to start mid-fade and finish just after overlay clears.
+      // Overlay: 0.8s hold + 3s fade = fully clear at 3800ms.
+      const revealDelays = [2800, 3100, 3400, 3700, 4000, 4300];
 
-      // Set initial hidden state — remove the JSX clip-path so it doesn't snap
       els.forEach((el) => {
         if (!el) return;
         el.style.opacity = "0";
@@ -89,7 +107,6 @@ export function Hero() {
         el.style.transition = "opacity 1s ease-out, transform 1s ease-out";
       });
 
-      // Staggered reveal — each element fades & rises into position
       const timers = revealDelays.map((delay, i) =>
         setTimeout(() => {
           const el = els[i];
@@ -100,7 +117,10 @@ export function Hero() {
         }, delay)
       );
 
-      return () => timers.forEach(clearTimeout);
+      return () => {
+        clearTimeout(overlayFadeTimer);
+        timers.forEach(clearTimeout);
+      };
     }
 
     // ── Wait for fonts before running SplitText (prevents Samsung failures) ──
@@ -290,8 +310,7 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 8s ease-out 0.4s forwards",
-          WebkitAnimation: "heroOverlayFade 8s ease-out 0.4s forwards",
+          opacity: 1,
         }}
         aria-hidden="true"
       />
