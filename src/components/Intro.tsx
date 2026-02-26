@@ -8,8 +8,13 @@ export function Intro() {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
+    // On touch/mobile: skip GSAP ScrollTrigger animation — just show content
+    // ScrollTrigger can fail to fire on Samsung without Lenis driving updates
+    if (isTouch) return;
+
     const ctx = gsap.context(() => {
-      // Simple fade-in animation
       const elements = contentRef.current?.querySelectorAll(".intro-element");
       if (elements) {
         gsap.from(elements, {

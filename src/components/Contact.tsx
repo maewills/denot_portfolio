@@ -11,7 +11,8 @@ export function Contact() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (prefersReduced || isTouch) return; // Skip GSAP scroll animations on touch devices
 
     const ctx = gsap.context(() => {
       const children = contentRef.current?.querySelectorAll(".contact-reveal");

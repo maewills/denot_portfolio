@@ -73,6 +73,7 @@ export function Footer() {
         paddingBottom: "4rem",
         position: "relative",
         zIndex: 20,
+        overflow: "hidden", // Prevent leaf pile images (left >100%) from causing horizontal scroll
       }}
     >
 

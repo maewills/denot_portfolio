@@ -36,23 +36,35 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
   useEffect(() => {
     if (!isOpen) return
 
+    const isTouch = window.matchMedia("(pointer: coarse)").matches
+
+    // On mobile: skip complex GSAP entrance, just fade in cleanly
+    if (isTouch) {
+      if (overlayRef.current) overlayRef.current.style.opacity = '1'
+      if (contentRef.current) contentRef.current.style.opacity = '1'
+      if (titleRef.current) { titleRef.current.style.opacity = '1'; titleRef.current.style.transform = 'none' }
+      if (modalRef.current) { modalRef.current.style.opacity = '1'; modalRef.current.style.transform = 'none' }
+      if (borderRef.current) { (borderRef.current.style as CSSStyleDeclaration & { opacity: string }).opacity = '1' }
+      return
+    }
+
     const timeline = gsap.timeline()
-    
+
     // Get button position for animation origin
     const getButtonPosition = () => {
       if (!buttonRef?.current) return { x: 0, y: 0 }
-      
+
       const button = buttonRef.current
       const rect = button.getBoundingClientRect()
       const centerX = rect.left + rect.width / 2
       const centerY = rect.top + rect.height / 2
-      
+
       return {
         x: centerX - window.innerWidth / 2,
         y: centerY - window.innerHeight / 2
       }
     }
-    
+
     const buttonPos = getButtonPosition()
 
     // Elegant particle systems
@@ -680,8 +692,9 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           overflow: 'hidden',
-          maxHeight: '90vh',
-          overflowY: 'auto'
+          maxHeight: isMobile ? '85vh' : '90vh',
+          overflowY: 'auto',
+          margin: isMobile ? '1rem' : undefined,
         }}
       >
         {/* Animated border */}
@@ -728,7 +741,7 @@ export function ElegantModal({ isOpen, onClose, title, children, animationType =
           className="modal-ripple-body"
           style={{
             background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
-            minHeight: isMobile ? '400px' : '500px',
+            minHeight: isMobile ? 'auto' : '500px',
             fontFamily: 'var(--font-serif)',
             position: 'relative',
             borderRadius: '0px',

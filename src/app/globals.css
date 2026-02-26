@@ -209,6 +209,7 @@ html {
   scroll-behavior: auto; /* Lenis handles this */
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden; /* Samsung Android needs this on html AND body to prevent horizontal gutter */
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,6 +21,9 @@ export function HowWeWork() {
   }, []);
 
   useEffect(() => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch) return; // Skip GSAP scroll animations on touch devices
+
     const ctx = gsap.context(() => {
       gsap.from(contentRef.current, {
         opacity: 0,
@@ -59,13 +62,13 @@ export function HowWeWork() {
       ref={sectionRef}
       id="about"
       className="section"
-      style={{ 
+      style={{
         backgroundColor: "#EBDAA9",
         backgroundImage: "url('/denot background var flipped.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
+        backgroundAttachment: isMobile ? "scroll" : "fixed", // fixed is broken on mobile Android
         paddingTop: isMobile ? "4rem" : "var(--section-padding-y)",
         paddingBottom: isMobile ? "4rem" : "var(--section-padding-y)"
       }}
