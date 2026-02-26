@@ -73,7 +73,8 @@ export function Footer() {
         paddingBottom: "4rem",
         position: "relative",
         zIndex: 20,
-        overflow: "hidden", // Prevent leaf pile images (left >100%) from causing horizontal scroll
+        overflowX: "hidden",  // Prevent horizontal scroll from pile images (left >100%)
+        overflowY: "visible", // Allow the pile to bleed upward over the section above
       }}
     >
 
@@ -82,12 +83,12 @@ export function Footer() {
         aria-hidden="true"
         style={{
           position:      "absolute",
-          bottom: isMobile ? "40px" : "20px",  /* 20px higher on mobile (40px vs 20px) */
+          bottom:        0,
           left:          0,
           right:         0,
           pointerEvents: "none",
-          zIndex:        15,  /* Higher z-index to ensure visibility */
-          height:        "80px",  /* Reduced height for less bottom padding */
+          zIndex:        25,  /* Above FallingLeaves (12) and footer text (20) */
+          height:        isMobile ? "140px" : "180px",  /* Taller so pile bleeds upward */
         }}
       >
                 {/* ── Darker tint background behind hand-drawn line ──────────────────────── */}
