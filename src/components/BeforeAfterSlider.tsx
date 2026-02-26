@@ -183,7 +183,8 @@ export function BeforeAfterSlider() {
     >
       {/* Slider Content - full width without container padding */}
       <div style={{ position: 'relative', width: '100%',
-                  overflow: 'visible', height: isMobile ? '65vh' : '70vh' }}>
+                  overflow: 'visible', height: isMobile ? '65vh' : '70vh',
+                  isolation: 'isolate' }}>
           <div className="before-after-outer" style={{
             display: 'flex',
             justifyContent: 'center',
@@ -600,6 +601,7 @@ export function BeforeAfterSlider() {
           pointerEvents: "none",
           zIndex:        50,
           overflow:      "visible",
+          transform:     isMobile ? "translateY(40px)" : undefined,
         }}
       >
         {/* Hand-drawn ground line */}

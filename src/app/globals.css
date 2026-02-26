@@ -83,7 +83,7 @@
      and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
      keeps the element at opacity:0 after the animation finishes.            */
   .hero-overlay {
-    animation: heroOverlayFade 3s ease-in-out 1.8s forwards;
+    animation: heroOverlayFade 4.5s ease-in-out 1.2s forwards;
   }
 }
 
@@ -927,9 +927,9 @@ body::before {
 /* purple overlay fades even if JS animations fail or are slow to start.      */
 @keyframes heroOverlayFade {
   0%   { opacity: 1; }
+  30%  { opacity: 0.75; } /* slow hold at full purple */
+  65%  { opacity: 0.25; } /* blend zone — warm gradient edges visible */
   100% { opacity: 0; }
-  /* easing is set on the animation property (ease-out) — no intermediate
-     stops needed; ease-out alone gives a smooth decelerated fade */
 }
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */
