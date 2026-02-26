@@ -54,25 +54,11 @@ export function UnderLeafSection() {
     >
       <div className="container mx-auto px-6 lg:px-16">
         <div ref={contentRef}>
-          {/* Main content - redesigned layout */}
-          <div className="max-w-4xl mx-auto">
-            {/* Single row layout with consistent spacing */}
-            <div className="flex flex-col lg:flex-row items-start justify-between gap-12 lg:gap-16">
-              
-              {/* Left side - empty now */}
-              <div className="flex-1">
-                {/* Content removed - moved to center above MW */}
-              </div>
-              
-              {/* Right side - Credits */}
-              <div className="flex-1 lg:text-right">
-                {/* Content removed - now under MW sigil */}
-              </div>
-            </div>
-            
+          {/* Main content */}
+          <div className="max-w-4xl mx-auto text-center">
             {/* Contact info above MW */}
-            <div className="text-center mt-12 mb-16">
-              <div className="flex flex-col items-center justify-center gap-2 text-sm sm:flex-row sm:gap-3" style={{ color: "var(--color-ash)" }}>
+            <div className="mt-12 mb-16">
+              <div className="flex flex-col items-center justify-center gap-2 text-sm sm:flex-row sm:gap-3 w-full" style={{ color: "var(--color-ash)" }}>
                 <a
                   href="mailto:hello@denot.app"
                   className="transition-colors duration-300 hover:scale-105 transform"
