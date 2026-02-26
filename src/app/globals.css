@@ -61,6 +61,24 @@
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
+/* ─── Samsung / Touch Device Overrides ──────────────────────────────────── */
+
+/* On touch devices, ensure mix-blend-mode doesn't cause black overlays.     */
+/* Samsung Galaxy displays have known issues with blend modes on WebGL.       */
+@media (pointer: coarse) {
+  /* Prevent body pseudo-elements from interfering with mobile paint */
+  body::after,
+  body::before {
+    /* These grain/halftone overlays can cause repaint issues on Android */
+    will-change: auto;
+  }
+
+  /* Ensure backdrop-filter has a fallback on Samsung (older Android WebKit) */
+  .modal-ripple-overlay {
+    background: rgba(21, 12, 42, 0.85);
+  }
+}
+
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
 
 @media (max-width: 768px) {
@@ -887,12 +905,20 @@ body::before {
 }
 
 /* Hero content layering - ensure it stays below modals */
+/* NOTE: Do NOT force z-index: inherit on hero children — that breaks overlay
+   layering on Samsung Android by collapsing all stacking to z-index: 1.
+   Each child manages its own z-index via inline styles or utility classes. */
 .hero-section {
-  z-index: 1 !important;
+  z-index: 1;
+  isolation: isolate; /* Creates a proper stacking context without forcing child z-indices */
 }
 
-.hero-section > * {
-  z-index: inherit !important;
+/* ─── Hero overlay fade — CSS fallback for Samsung/Android ──────────────── */
+/* GSAP overrides this on desktop; on mobile/Samsung this guarantees the      */
+/* purple overlay fades even if JS animations fail or are slow to start.      */
+@keyframes heroOverlayFade {
+  0%   { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
 }
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -10,20 +10,49 @@ import * as THREE from "three";
 
 export function HauntedScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Samsung/touch devices need normal blend mode to avoid black overlay artifacts
+  const [blendMode, setBlendMode] = useState<"screen" | "normal">("screen");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    // ── WebGL availability check (Samsung / low-end Android may lack it) ──
+    const isWebGLAvailable = (() => {
+      try {
+        const testCanvas = document.createElement("canvas");
+        return !!(
+          window.WebGLRenderingContext &&
+          (testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl"))
+        );
+      } catch {
+        return false;
+      }
+    })();
+
+    if (!isWebGLAvailable) return; // Silently skip — CSS backgrounds handle the look
+
+    const isMobile = window.innerWidth < 768;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
+    // Samsung Galaxy displays can show a black overlay with mix-blend-mode: screen on WebGL
+    // Switch to normal blend mode on touch devices to avoid this
+    if (isTouch) setBlendMode("normal");
+
     // ── Renderer ─────────────────────────────────────────────────────────
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: false,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: false,
+        powerPreference: "default", // "high-performance" can fail on Samsung Adreno GPUs
+      });
+    } catch {
+      return; // WebGL context creation failed — skip gracefully
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
 
@@ -40,7 +69,7 @@ export function HauntedScene() {
     const scene = new THREE.Scene();
 
     // ── Stars ─────────────────────────────────────────────────────────────
-    const starCount = 600;
+    const starCount = isMobile ? 200 : 600; // Fewer particles on mobile
     const starPositions = new Float32Array(starCount * 3);
     const starSizes = new Float32Array(starCount);
     for (let i = 0; i < starCount; i++) {
@@ -64,7 +93,7 @@ export function HauntedScene() {
     scene.add(stars);
 
     // ── Fog particles (ash/mist) ──────────────────────────────────────────
-    const fogCount = 200;
+    const fogCount = isMobile ? 50 : 200; // Reduced on mobile for performance
     const fogPositions = new Float32Array(fogCount * 3);
     for (let i = 0; i < fogCount; i++) {
       fogPositions[i * 3 + 0] = (Math.random() - 0.5) * 20;
@@ -87,7 +116,8 @@ export function HauntedScene() {
     const orbData: { mesh: THREE.Mesh; speed: number; offset: number }[] = [];
     const orbGeometry = new THREE.SphereGeometry(0.06, 8, 8);
 
-    for (let i = 0; i < 12; i++) {
+    const orbCount = isMobile ? 5 : 12; // Fewer orbs on mobile
+    for (let i = 0; i < orbCount; i++) {
       const mat = new THREE.MeshBasicMaterial({
         color: i % 3 === 0 ? 0xc4520a : i % 3 === 1 ? 0xd4b860 : 0x8b4aaf,
         transparent: true,
@@ -182,7 +212,11 @@ export function HauntedScene() {
       ref={canvasRef}
       aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: 0.55, mixBlendMode: "screen", zIndex: 3 }}
+      style={{
+        opacity: blendMode === "normal" ? 0.35 : 0.55, // Slightly less opacity on touch (no screen blend boost)
+        mixBlendMode: blendMode,
+        zIndex: 3,
+      }}
     />
   );
 }
