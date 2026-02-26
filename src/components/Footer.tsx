@@ -73,8 +73,7 @@ export function Footer() {
         paddingBottom: "4rem",
         position: "relative",
         zIndex: 20,
-        overflowX: "hidden",  // Prevent horizontal scroll from pile images (left >100%)
-        overflowY: "visible", // Allow the pile to bleed upward over the section above
+        overflow: "visible",  // Allow pile to bleed upward; body { overflow-x: hidden } handles horizontal clipping globally
       }}
     >
 
