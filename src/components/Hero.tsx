@@ -135,7 +135,7 @@ export function Hero() {
           });
 
           // Atmospheric overlay fades (slow, lingering purple)
-          tl.to(overlayRef.current, { opacity: 0, duration: 5.5, ease: "power2.inOut" }, 0);
+          tl.to(overlayRef.current, { opacity: 0, duration: 6.5, ease: "power1.inOut" }, 0);
 
           // Pre-heading wipes left-to-right
           tl.to(
@@ -294,7 +294,7 @@ export function Hero() {
         className="absolute inset-0 pointer-events-none hero-overlay"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
+            "radial-gradient(ellipse at 50% 40%, rgba(21,12,42,0.92) 0%, rgba(21,12,42,0.88) 38%, rgba(45,20,6,0.6) 65%, rgba(0,0,0,0) 100%)",
           zIndex: 10,
         }}
         aria-hidden="true"
