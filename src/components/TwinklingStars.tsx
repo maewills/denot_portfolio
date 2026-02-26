@@ -14,8 +14,20 @@ interface Star {
 
 export function TwinklingStars() {
   const [stars, setStars] = useState<Star[]>([]);
+  const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    // Check if mobile
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     // Generate random stars
@@ -39,15 +51,22 @@ export function TwinklingStars() {
       const ctx = gsap.context(() => {
         // Only animate if container exists
         if (containerRef.current) {
-          // Set initial opacity to lower value for better mobile fade
-          gsap.set(containerRef.current, { opacity: 0.6 });
+          // Set initial opacity to ensure fade works on mobile
+          gsap.set(containerRef.current, { opacity: 0.8 });
           
-          // Fade out after 0.5 seconds (faster timing)
+          // Fade out with mobile-optimized timing
           gsap.to(containerRef.current, {
             opacity: 0,
-            duration: 0.8, // Faster duration
-            delay: 0.5, // Faster delay
-            ease: "ease-in-out",
+            duration: 0.8,
+            delay: 0.5,
+            ease: "power2.out",
+            force3D: true, // Force GPU acceleration on mobile
+            onComplete: () => {
+              // Don't remove background - just ensure it's fully transparent
+              if (containerRef.current) {
+                gsap.set(containerRef.current, { opacity: 0, visibility: 'hidden' });
+              }
+            }
           });
 
           // Animate individual stars immediately
