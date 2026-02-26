@@ -117,7 +117,7 @@ export function ProfessionalBook() {
       display: 'flex', 
       justifyContent: 'center', 
       alignItems: 'center',
-      padding: isMobile ? '2rem 1rem' : 'clamp(60px, 18vw, 80px)',
+      padding: isMobile ? '1rem 1rem 0rem 1rem' : 'clamp(60px, 18vw, 80px)',
       fontFamily: 'var(--font-serif)'
     }}>
       <div style={{ 

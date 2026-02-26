@@ -11,6 +11,7 @@ import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { FallingLeaves } from "@/components/FallingLeaves";
+import { TwinklingStars } from "@/components/TwinklingStars";
 
 export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
@@ -27,6 +28,9 @@ export default function Home() {
 
   return (
     <>
+      {/* Twinkling stars on initial load */}
+      <TwinklingStars />
+      
       {/* Global leaf layer — position:fixed, drifts across ALL sections continuously */}
       <FallingLeaves isFixed count={40} minSize={24} maxSize={82} zIndex={8} />
 
@@ -38,11 +42,11 @@ export default function Home() {
         <Intro />
         
         {/* Professional Book Demo Section */}
-        <section id="work" className="section min-h-screen relative overflow-hidden" style={{ 
+        <section id="work" className="min-h-screen relative overflow-hidden" style={{ 
           backgroundColor: "#EDDBA9",
-          paddingBottom: "0rem",
+          paddingBottom: "0rem !important",
           paddingTop: isMobile ? "1rem" : "2rem",
-          display: "contents"
+          minHeight: "60vh"
         }}>
           {/* No gradient overlay - seamless blend with Hero fade */}
 

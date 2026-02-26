@@ -7,9 +7,8 @@ import { gsap } from "@/lib/gsap";
 const NAV_LINKS = [
   { href: "#intro", label: "Intro" },
   { href: "#work", label: "Selected Works" },
-  { href: "#how-we-work", label: "Experience Design" },
   { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
+  { href: "#experience-design", label: "Experience Design" },
 ];
 
 export function Nav() {

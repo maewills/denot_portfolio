@@ -90,14 +90,14 @@ export function Closing() {
           {/* Call to action */}
           <div ref={ctasRef} className="flex flex-wrap gap-8 justify-center lg:justify-start">
             <a
-              href="#contact"
+              href="mailto:hello@denot.app"
               className="btn btn-primary btn-large"
             >
               <span
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
               />
-              Start a Project
+              Say hello!
             </a>
             <a
               href="#work"

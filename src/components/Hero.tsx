@@ -302,10 +302,10 @@ export function Hero() {
                 View Work
               </a>
               <a
-                href="#contact"
+                href="mailto:hello@denot.app"
                 className="btn btn-secondary btn-large btn-arrow"
               >
-                Start a Project
+                Say hello!
               </a>
             </div>
           </div>

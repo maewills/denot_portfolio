@@ -114,6 +114,8 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   top: 0,
                   right: 0,
                   bottom: 0,
+                  paddingLeft: '1rem',
+                  paddingRight: '1rem',
                   pointerEvents: 'auto'
                 }}
               >
