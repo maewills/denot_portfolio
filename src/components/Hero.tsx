@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { HauntedScene } from "./HauntedScene";
@@ -26,111 +26,161 @@ export function Hero() {
     if (typeof window === "undefined") return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
-    const ctx = gsap.context(() => {
-      if (prefersReduced) {
-        // Skip to final state instantly
-        gsap.set(
-          [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current],
-          { opacity: 1, y: 0, x: 0, scale: 1 }
-        );
-        return;
+    // ── Guaranteed fallback: force-show all content ──────────────────────
+    // This runs if GSAP fails, is too slow, or WebGL crashes on Samsung
+    const showAllContent = () => {
+      const overlay = overlayRef.current;
+      const elements = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
+      if (overlay) {
+        overlay.style.transition = "opacity 0.8s ease-out";
+        overlay.style.opacity = "0";
+        overlay.style.pointerEvents = "none";
       }
-
-      // ── Initial hidden states ────────────────────────────────────────────
-      gsap.set(overlayRef.current, { opacity: 1 });
-      gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
-      gsap.set(bodyRef.current, { opacity: 0, y: 28 });
-      gsap.set(ctasRef.current, { opacity: 0, y: 24 });
-      gsap.set(scrollRef.current, { opacity: 0 });
-
-      // ── SplitText headline ───────────────────────────────────────────────
-      const split = new SplitText(headlineRef.current, {
-        type: "chars,lines",
-        charsClass: "split-char",
-        linesClass: "overflow-hidden",
+      elements.forEach((el) => {
+        if (el) {
+          el.style.opacity = "1";
+          el.style.transform = "none";
+          el.style.clipPath = "none";
+          (el.style as CSSStyleDeclaration & { webkitClipPath: string }).webkitClipPath = "none";
+        }
       });
+    };
 
-      gsap.set(split.chars, { opacity: 0, y: "120%", rotateX: -80 });
+    // Safety net: if GSAP doesn't finish within 6s, reveal everything
+    const safetyTimer = setTimeout(showAllContent, 6000);
 
-      // ── Master timeline ──────────────────────────────────────────────────
-      const tl = gsap.timeline({
-        defaults: { ease: "power4.out" },
+    if (prefersReduced || isTouch) {
+      // On touch devices use CSS animations only — skip heavy GSAP/SplitText
+      clearTimeout(safetyTimer);
+      // The CSS heroOverlayFade animation handles the overlay on mobile
+      // Just ensure content is visible
+      const els = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
+      els.forEach((el) => {
+        if (el) { el.style.opacity = "1"; el.style.transform = "none"; el.style.clipPath = "none"; }
       });
+      return () => clearTimeout(safetyTimer);
+    }
 
-      // Atmospheric overlay fades - more graceful transition
-      tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
+    // ── Wait for fonts before running SplitText (prevents Samsung failures) ──
+    const runAnimations = () => {
+      const ctx = gsap.context(() => {
+        try {
+          // ── Initial hidden states ──────────────────────────────────────
+          gsap.set(overlayRef.current, { opacity: 1 });
+          gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
+          gsap.set(bodyRef.current, { opacity: 0, y: 28 });
+          gsap.set(ctasRef.current, { opacity: 0, y: 24 });
+          gsap.set(scrollRef.current, { opacity: 0 });
 
-      // Pre-heading wipes left-to-right
-      tl.to(
-        preheadRef.current,
-        { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "power3.out" },
-        0.6
-      );
+          // ── SplitText headline ─────────────────────────────────────────
+          const split = new SplitText(headlineRef.current, {
+            type: "chars,lines",
+            charsClass: "split-char",
+            linesClass: "overflow-hidden",
+          });
 
-      // Headline chars cascade up from below
-      tl.to(
-        split.chars,
-        {
-          opacity: 1,
-          y: "0%",
-          rotateX: 0,
-          duration: 1.0,
-          stagger: {
-            amount: 0.7,
-            ease: "power2.out",
-          },
-          ease: "power3.out",
-        },
-        0.85
-      );
+          gsap.set(split.chars, { opacity: 0, y: "120%", rotateX: -80 });
 
-      // Body paragraph rises
-      tl.to(bodyRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.5);
+          // ── Master timeline ────────────────────────────────────────────
+          const tl = gsap.timeline({
+            defaults: { ease: "power4.out" },
+            onComplete: () => clearTimeout(safetyTimer),
+          });
 
-      // CTAs
-      tl.to(ctasRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
+          // Atmospheric overlay fades
+          tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
 
-      // Scroll indicator
-      tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
+          // Pre-heading wipes left-to-right
+          tl.to(
+            preheadRef.current,
+            { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "power3.out" },
+            0.6
+          );
 
-      // ── Fixed position with fade effect instead of parallax ─────────────────────
-      if (bgImageRef.current) {
-        // Keep the background fixed and fade it out as you scroll
-        gsap.to(bgImageRef.current, {
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "bottom 80%", // Fade out over most of the section
-            scrub: 1.5,
-          },
-        });
-      }
+          // Headline chars cascade up from below
+          tl.to(
+            split.chars,
+            {
+              opacity: 1,
+              y: "0%",
+              rotateX: 0,
+              duration: 1.0,
+              stagger: { amount: 0.7, ease: "power2.out" },
+              ease: "power3.out",
+            },
+            0.85
+          );
 
-      // ── Secondary layer also fades out ─────────────────────────────────────
-      if (bgImageRef2.current) {
-        gsap.to(bgImageRef2.current, {
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 20%", // Start fading slightly later
-            end: "bottom 60%",
-            scrub: 2,
-          },
-        });
-      }
+          // Body paragraph rises
+          tl.to(bodyRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.5);
 
-      // Cleanup
-      return () => {
-        split.revert();
-        ScrollTrigger.getAll().forEach((st) => st.kill());
-      };
-    }, sectionRef);
+          // CTAs
+          tl.to(ctasRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
 
-    return () => ctx.revert();
+          // Scroll indicator
+          tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
+
+          // ── Background fade on scroll ────────────────────────────────────
+          if (bgImageRef.current) {
+            gsap.to(bgImageRef.current, {
+              opacity: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top top",
+                end: "bottom 80%",
+                scrub: 1.5,
+              },
+            });
+          }
+
+          if (bgImageRef2.current) {
+            gsap.to(bgImageRef2.current, {
+              opacity: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 20%",
+                end: "bottom 60%",
+                scrub: 2,
+              },
+            });
+          }
+
+          // Cleanup
+          return () => {
+            split.revert();
+            ScrollTrigger.getAll().forEach((st) => st.kill());
+          };
+        } catch (err) {
+          // GSAP or SplitText failed (e.g. Samsung font/WebGL issue) — reveal everything
+          console.warn("[Hero] GSAP animation failed, showing content immediately:", err);
+          clearTimeout(safetyTimer);
+          showAllContent();
+        }
+      }, sectionRef);
+
+      return () => ctx.revert();
+    };
+
+    // Use document.fonts.ready so SplitText always has loaded fonts
+    let cleanup: (() => void) | undefined;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        cleanup = runAnimations();
+      }).catch(() => {
+        cleanup = runAnimations(); // Run even if fonts API fails
+      });
+    } else {
+      cleanup = runAnimations();
+    }
+
+    return () => {
+      clearTimeout(safetyTimer);
+      cleanup?.();
+    };
   }, []);
 
   return (
@@ -188,12 +238,16 @@ export function Hero() {
       <HauntedScene />
 
       {/* ── Dark cinematic overlay (fades out on load) ─────────────────── */}
+      {/* CSS animation is the guaranteed fallback; GSAP overrides it on desktop */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 pointer-events-none z-1"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
+          zIndex: 10,
+          animation: "heroOverlayFade 3.5s ease-out 0.3s forwards",
+          WebkitAnimation: "heroOverlayFade 3.5s ease-out 0.3s forwards",
         }}
         aria-hidden="true"
       />
@@ -211,7 +265,7 @@ export function Hero() {
       />
 
       {/* ── Content ────────────────────────────────────────────────────── */}
-      <div className="relative z-3 container w-full pl-8 lg:pl-16">
+      <div className="relative container w-full pl-8 lg:pl-16" style={{ zIndex: 20 }}>
 
         {/* Pre-heading */}
         <div
@@ -315,7 +369,8 @@ export function Hero() {
       {/* ── Scroll indicator ───────────────────────────────────────────── */}
       <div
         ref={scrollRef}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-3"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        style={{ zIndex: 20 }}
         aria-hidden="true"
       >
         <p
