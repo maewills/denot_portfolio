@@ -39,8 +39,8 @@ export function TwinklingStars() {
       const ctx = gsap.context(() => {
         // Only animate if container exists
         if (containerRef.current) {
-          // Set initial opacity to visible immediately (like the moon)
-          gsap.set(containerRef.current, { opacity: 0.8 });
+          // Set initial opacity to lower value for better mobile fade
+          gsap.set(containerRef.current, { opacity: 0.6 });
           
           // Fade out after 0.5 seconds (faster timing)
           gsap.to(containerRef.current, {
@@ -74,7 +74,7 @@ export function TwinklingStars() {
       ref={containerRef}
       className="fixed inset-0 pointer-events-none z-50"
       style={{
-        background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.1) 0%, rgba(21, 12, 42, 0.05) 100%)",
+        background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.05) 0%, rgba(21, 12, 42, 0.02) 100%)",
       }}
     >
       {stars.map((star) => (
