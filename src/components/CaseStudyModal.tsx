@@ -120,7 +120,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                 }}
               >
             {/* Inner content */}
-            <div className="px-8 lg:px-14 py-12 lg:py-16">
+            <div className="px-5 md:px-8 lg:px-14 py-8 md:py-12 lg:py-16">
               {/* Close button */}
               <div className="flex justify-between items-start mb-14">
                 <div>
