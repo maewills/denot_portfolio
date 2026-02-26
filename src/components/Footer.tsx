@@ -64,7 +64,7 @@ export function Footer() {
         height:          0,
         backgroundColor: "transparent",
         position:        "relative",
-        zIndex:          20,
+        zIndex:          200,
         overflow:        "visible",
       }}
     >
