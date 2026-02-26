@@ -31,87 +31,116 @@ export function BeforeAfterSlider() {
     
     if (!beforeAfterWrap || !afterImgWrap || !dragger || !draggableArea) return;
 
-    // Always use custom drag implementation for better control
     let startX = 0;
+    let startY = 0;
+    // null = not yet decided, 'h' = horizontal drag, 'v' = vertical scroll
+    let gesture: 'h' | 'v' | null = null;
 
     // Set initial position to show 70% orange coverage
     const rect = beforeAfterWrap.getBoundingClientRect();
-    const initialX = (rect.width * 0.70) - 150; // 70% from left minus half pointer width (150px)
+    const initialX = (rect.width * 0.70) - 150;
     gsap.set(dragger, { x: initialX });
     afterImgWrap.style.clipPath = `inset(0px ${rect.width * 0.30}px 0px 0px)`;
 
     // Initial animation
-    gsap.fromTo(dragger, 
+    gsap.fromTo(dragger,
       { x: 0 },
-      { 
-        x: initialX,
-        duration: 1.5,
-        ease: "power3.out",
-        delay: 0.5
-      }
+      { x: initialX, duration: 1.5, ease: "power3.out", delay: 0.5 }
     );
 
-    const handleStart = (e: MouseEvent | TouchEvent) => {
+    const applyPosition = (clientX: number) => {
+      const r = beforeAfterWrap.getBoundingClientRect();
+      const clampedX = Math.max(0, Math.min(r.width, clientX - r.left));
+      gsap.set(dragger, { x: clampedX - 150 });
+      afterImgWrap.style.clipPath = `inset(0px ${r.width - clampedX}px 0px 0px)`;
+    };
+
+    // ── Mouse (desktop) ───────────────────────────────────────────────────
+    const handleMouseDown = (e: MouseEvent) => {
       isDraggingRef.current = true;
       setIsDragging(true);
-      startX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      startX = e.clientX;
       e.preventDefault();
-      
-      // Track slider interaction start
-      analytics.sliderInteraction('drag_start', { 
-        startX,
-        isMobile: 'touches' in e 
-      });
+      analytics.sliderInteraction('drag_start', { startX, isMobile: false });
     };
-
-    const handleMove = (e: MouseEvent | TouchEvent) => {
+    const handleMouseMove = (e: MouseEvent) => {
       if (!isDraggingRef.current) return;
-      
-      const currentX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-      const rect = beforeAfterWrap.getBoundingClientRect();
-      const clampedX = Math.max(0, Math.min(rect.width, currentX - rect.left));
-      
-      gsap.set(dragger, { x: clampedX - 150 });
-      
-      const clipPathValue = rect.width - clampedX;
-      afterImgWrap.style.clipPath = `inset(0px ${clipPathValue}px 0px 0px)`;
-      e.preventDefault();
+      applyPosition(e.clientX);
     };
-
-    const handleEnd = () => {
+    const handleMouseUp = () => {
       isDraggingRef.current = false;
       setIsDragging(false);
     };
 
+    // ── Touch (mobile) ────────────────────────────────────────────────────
+    // Strategy: allow pan-y (vertical scroll) by default.
+    // On touchstart we record the start position but do NOT preventDefault,
+    // letting the browser keep its scroll intent.
+    // On first touchmove we decide direction:
+    //   Δx > Δy  → horizontal drag  → we preventDefault and drive the slider.
+    //   Δy ≥ Δx  → vertical scroll  → we bail out and let the browser scroll.
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      gesture = null; // reset for each new touch
+      // Do NOT preventDefault here — that would kill vertical scroll
+      analytics.sliderInteraction('drag_start', { startX, isMobile: true });
+    };
+    const handleTouchMove = (e: TouchEvent) => {
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      const dy = Math.abs(e.touches[0].clientY - startY);
+
+      if (gesture === null) {
+        if (dx < 6 && dy < 6) return; // too small to decide yet
+        gesture = dx > dy ? 'h' : 'v';
+        if (gesture === 'h') {
+          isDraggingRef.current = true;
+          setIsDragging(true);
+        }
+      }
+      if (gesture === 'v') return; // let the browser scroll
+
+      // Confirmed horizontal drag
+      e.preventDefault(); // block scroll for this gesture
+      applyPosition(e.touches[0].clientX);
+    };
+    const handleTouchEnd = () => {
+      isDraggingRef.current = false;
+      setIsDragging(false);
+      gesture = null;
+    };
+
     // Mouse events
-    draggableArea.addEventListener('mousedown', handleStart);
-    window.addEventListener('mousemove', handleMove);
-    window.addEventListener('mouseup', handleEnd);
-    
-    // Touch events
-    draggableArea.addEventListener('touchstart', handleStart);
-    window.addEventListener('touchmove', handleMove);
-    window.addEventListener('touchend', handleEnd);
+    draggableArea.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+
+    // Touch events — touchstart passive:true (no preventDefault there),
+    // touchmove passive:false so we CAN preventDefault for horizontal drags
+    draggableArea.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd);
 
     return () => {
-      draggableArea.removeEventListener('mousedown', handleStart);
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('mouseup', handleEnd);
-      draggableArea.removeEventListener('touchstart', handleStart);
-      window.removeEventListener('touchmove', handleMove);
-      window.removeEventListener('touchend', handleEnd);
+      draggableArea.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      draggableArea.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, []);
 
   return (
     <section
       id="experience-design"
-      className="relative min-h-screen"
+      className="relative"
       style={{
         backgroundColor: "var(--color-paper)",
         borderTop: "1px solid var(--color-rule)",
         borderBottom: "1px solid var(--color-rule)",
-        paddingBottom: isMobile ? "0px" : "40px",  /* 40px extra bottom padding on desktop */
+        paddingBottom: isMobile ? "0px" : "40px",
+        minHeight: isMobile ? "70vh" : "100vh",
         position: "relative",
         zIndex: 1,  /* Creates a self-contained stacking context so all child
                        z-indices (draggableArea:10, dragger:11) stay local to
@@ -122,12 +151,12 @@ export function BeforeAfterSlider() {
     >
       {/* Slider Content - full width without container padding */}
       <div style={{ position: 'relative', width: '100%',
-                  overflow: 'visible', height: '70vh' }}>
+                  overflow: 'visible', height: isMobile ? '65vh' : '70vh' }}>
           <div className="before-after-outer" style={{
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            height: '100vh'
+            height: isMobile ? '70vh' : '100vh'
           }}>
         <div 
           ref={beforeAfterWrapRef}
@@ -153,7 +182,7 @@ export function BeforeAfterSlider() {
               zIndex: 10,
               cursor: isDragging ? 'grabbing' : 'grab',
               userSelect: 'none',
-              touchAction: 'none'
+              touchAction: 'pan-y' // allow vertical scroll; JS handles horizontal drag
             }}
           />
 
@@ -396,9 +425,10 @@ export function BeforeAfterSlider() {
             <div className="text-left z-10 relative" style={{
               position: 'absolute',
               top: '50%',
-              left: '2rem',
+              left: isMobile ? '1rem' : '2rem',
               transform: 'translateY(-50%)',
-              maxWidth: '40%'  /* Increased from 33.33% for more width */
+              maxWidth: isMobile ? '62%' : '40%',
+              overflowY: 'hidden',
             }}>
               <div className="space-y-8" style={{ maxWidth: '100%' }}>
                 {/* Page number */}
@@ -434,7 +464,7 @@ export function BeforeAfterSlider() {
                       textTransform: "uppercase",
                       lineHeight: 1.1,
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
-                      fontSize: isMobile ? '3.5rem' : undefined  /* Even bigger on mobile */
+                      fontSize: isMobile ? '2rem' : undefined
                     }}>
                       Builds
                     </h1>
@@ -454,7 +484,7 @@ export function BeforeAfterSlider() {
                       textTransform: "uppercase",
                       lineHeight: 1.1,
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
-                      fontSize: isMobile ? '3.5rem' : undefined  /* Even bigger on mobile */
+                      fontSize: isMobile ? '2rem' : undefined
                     }}>
                       Builds
                     </h1>
@@ -462,7 +492,7 @@ export function BeforeAfterSlider() {
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
                 Digital spaces you can enter, explore, and remember.
@@ -479,21 +509,21 @@ export function BeforeAfterSlider() {
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
                   If you're building something with a point of view.
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
                   If you want it to feel hand crafted.
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
                   If you want the story and the system to agree.
@@ -510,7 +540,7 @@ export function BeforeAfterSlider() {
                 
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1.75rem' : undefined,  /* Even bigger on mobile */
+                  fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)',  /* Dark shadow glow */
                   marginBottom: isMobile ? '0' : '80px'
                 }}>
