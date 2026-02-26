@@ -6,12 +6,12 @@ export function MoonMinimal() {
   const moonRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Simple fade out after 1 second (0.5s sooner)
+    // Simple fade out after 0.5 seconds (faster)
     const fadeTimeout = setTimeout(() => {
       if (moonRef.current) {
         moonRef.current.style.opacity = '0';
       }
-    }, 1000);
+    }, 500);
 
     return () => clearTimeout(fadeTimeout);
   }, []);
@@ -27,7 +27,7 @@ export function MoonMinimal() {
         opacity: 0.85,
         zIndex: 10,
         filter: 'drop-shadow(0 0 30px rgba(255, 255, 255, 1))',
-        transition: 'opacity 1.3s ease-in-out',
+        transition: 'opacity 0.8s ease-in-out',
       }}
     >
       <img

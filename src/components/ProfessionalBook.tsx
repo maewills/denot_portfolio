@@ -14,6 +14,7 @@ import { ElegantModal } from "./ElegantModal";
 import type { ElegantAnimationType } from "./ElegantModal";
 import Image from "next/image";
 import { ReactElement } from "react";
+import { analytics } from "@/lib/analytics";
 
 /* ── Illustration map ──────────────────────────────────────────────────────── */
 const ILLUS: Record<Project["illustration"], [string, string]> = {
@@ -47,10 +48,19 @@ export function ProfessionalBook() {
 
   // Functions to handle page-specific modals
   const openPageModal = (pageIndex: number) => {
+    const projectIndex = Math.floor(pageIndex / 2);
+    const project = projects[projectIndex];
+    
     setPageModals(prev => ({
       ...prev,
       [pageIndex]: { ...prev[pageIndex], isOpen: true }
     }));
+    
+    // Track modal interaction
+    analytics.modalView('Case Study', { 
+      project: project.name,
+      projectIndex: projectIndex 
+    });
   };
 
   const closePageModal = (pageIndex: number) => {

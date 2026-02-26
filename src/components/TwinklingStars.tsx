@@ -42,11 +42,11 @@ export function TwinklingStars() {
           // Set initial opacity to visible immediately (like the moon)
           gsap.set(containerRef.current, { opacity: 0.8 });
           
-          // Fade out after 1 second (same timing as moon)
+          // Fade out after 0.5 seconds (faster timing)
           gsap.to(containerRef.current, {
             opacity: 0,
-            duration: 1.3, // Same duration as moon transition
-            delay: 1, // Same delay as moon
+            duration: 0.8, // Faster duration
+            delay: 0.5, // Faster delay
             ease: "ease-in-out",
           });
 

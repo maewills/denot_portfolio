@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
+import { analytics } from "@/lib/analytics";
 
 export function BeforeAfterSlider() {
   const [isMobile, setIsMobile] = useState(false);
@@ -55,6 +56,12 @@ export function BeforeAfterSlider() {
       setIsDragging(true);
       startX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       e.preventDefault();
+      
+      // Track slider interaction start
+      analytics.sliderInteraction('drag_start', { 
+        startX,
+        isMobile: 'touches' in e 
+      });
     };
 
     const handleMove = (e: MouseEvent | TouchEvent) => {

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import { CookieConsent } from "@/components/CookieConsent";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
 
 export const metadata: Metadata = {
   title: "Denot — Making. Marking. Meaning.",
@@ -18,20 +20,39 @@ export const metadata: Metadata = {
     "engineering",
   ],
   authors: [{ name: "Denot" }],
+  creator: "Denot",
+  publisher: "Denot",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   openGraph: {
     title: "Denot — Making. Marking. Meaning.",
     description: "We design and build carefully considered apps, websites, and digital worlds.",
     type: "website",
     siteName: "Denot",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "Denot — Making. Marking. Meaning.",
     description: "We design and build carefully considered apps, websites, and digital worlds.",
+    creator: "@denot",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: "your-google-verification-code",
   },
 };
 
@@ -63,6 +84,8 @@ export default function RootLayout({
       </head>
       <body>
         <SmoothScroll>{children}</SmoothScroll>
+        <PostHogProvider />
+        <CookieConsent />
       </body>
     </html>
   );
