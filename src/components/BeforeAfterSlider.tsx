@@ -345,10 +345,10 @@ export function BeforeAfterSlider() {
           {/* Cat image - positioned between purple and orange layers */}
           <div style={{
             position: 'absolute',
-            right: isMobile ? '-180px' : '-300px',
-            bottom: isMobile ? '-100px' : '-300px',
-            width: isMobile ? '720px' : '1440px',
-            height: isMobile ? '720px' : '1440px',
+            right: isMobile ? '-80px' : '-300px',
+            bottom: isMobile ? '-40px' : '-300px',
+            width: isMobile ? '380px' : '1440px',
+            height: isMobile ? '380px' : '1440px',
             zIndex: 2
           }}>
             <img 
