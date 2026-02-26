@@ -83,7 +83,7 @@
      and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
      keeps the element at opacity:0 after the animation finishes.            */
   .hero-overlay {
-    animation: heroOverlayFade 3s linear 0.8s forwards;
+    animation: heroOverlayFade 3s linear 1.8s forwards;
   }
 }
 
