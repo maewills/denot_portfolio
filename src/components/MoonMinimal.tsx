@@ -16,7 +16,7 @@ export function MoonMinimal() {
       try {
         // Method 1: Direct CSS transition (most reliable)
         const element = moonRef.current;
-        element.style.transition = 'opacity 1s ease-out';
+        element.style.transition = 'opacity 2s cubic-bezier(0.4, 0, 0.6, 1)';
         element.style.opacity = '0';
 
         // Method 2: Complete removal after transition
@@ -26,7 +26,7 @@ export function MoonMinimal() {
             element.style.display = 'none';
             setIsVisible(false);
           }
-        }, 1100);
+        }, 2100);
 
       } catch (error) {
         // Method 3: Emergency fallback
@@ -41,7 +41,7 @@ export function MoonMinimal() {
     };
 
     // Fade the moon early — visible just long enough to register, then gone
-    fadeTimeoutRef.current = setTimeout(fadeOut, 2000);
+    fadeTimeoutRef.current = setTimeout(fadeOut, 1500);
 
     return () => {
       if (fadeTimeoutRef.current) {
