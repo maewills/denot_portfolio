@@ -136,7 +136,7 @@ export function Footer() {
               left:      pile.left,
               width:     pile.w,
               height:    "auto",
-              opacity:   pile.op * 0.65,
+              opacity:   pile.op,
               transform: pile.flip ? "scaleX(-1)" : undefined,
               filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
               zIndex:    2 + (i % 2),
