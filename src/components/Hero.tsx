@@ -48,8 +48,8 @@ export function Hero() {
       });
     };
 
-    // Safety net: if GSAP doesn't finish within 6s, reveal everything
-    const safetyTimer = setTimeout(showAllContent, 6000);
+    // Safety net: if GSAP doesn't finish within 8s, reveal everything
+    const safetyTimer = setTimeout(showAllContent, 8000);
 
     if (prefersReduced || isTouch) {
       // On touch devices use CSS animations only — skip heavy GSAP/SplitText
@@ -246,8 +246,8 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 3.5s ease-out 0.3s forwards",
-          WebkitAnimation: "heroOverlayFade 3.5s ease-out 0.3s forwards",
+          animation: "heroOverlayFade 6s ease-in-out 0.5s forwards",
+          WebkitAnimation: "heroOverlayFade 6s ease-in-out 0.5s forwards",
         }}
         aria-hidden="true"
       />
