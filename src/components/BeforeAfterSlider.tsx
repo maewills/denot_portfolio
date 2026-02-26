@@ -5,10 +5,12 @@ import { gsap } from "@/lib/gsap";
 
 export function BeforeAfterSlider() {
   const [isMobile, setIsMobile] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const beforeAfterWrapRef = useRef<HTMLDivElement>(null);
   const afterImgWrapRef = useRef<HTMLDivElement>(null);
   const draggerRef = useRef<HTMLDivElement>(null);
   const draggableAreaRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -29,7 +31,6 @@ export function BeforeAfterSlider() {
     if (!beforeAfterWrap || !afterImgWrap || !dragger || !draggableArea) return;
 
     // Always use custom drag implementation for better control
-    let isDragging = false;
     let startX = 0;
 
     // Set initial position to show 70% orange coverage
@@ -50,15 +51,14 @@ export function BeforeAfterSlider() {
     );
 
     const handleStart = (e: MouseEvent | TouchEvent) => {
-      console.log("Drag start");
-      isDragging = true;
+      isDraggingRef.current = true;
+      setIsDragging(true);
       startX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       e.preventDefault();
     };
 
     const handleMove = (e: MouseEvent | TouchEvent) => {
-      if (!isDragging) return;
-      console.log("Drag move");
+      if (!isDraggingRef.current) return;
       
       const currentX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const rect = beforeAfterWrap.getBoundingClientRect();
@@ -72,8 +72,8 @@ export function BeforeAfterSlider() {
     };
 
     const handleEnd = () => {
-      console.log("Drag end");
-      isDragging = false;
+      isDraggingRef.current = false;
+      setIsDragging(false);
     };
 
     // Mouse events
@@ -137,7 +137,9 @@ export function BeforeAfterSlider() {
               left: '0%',
               right: '0%',
               zIndex: 3,
-              cursor: 'grab'
+              cursor: isDragging ? 'grabbing' : 'grab',
+              userSelect: 'none',
+              touchAction: 'none'
             }}
           />
 
