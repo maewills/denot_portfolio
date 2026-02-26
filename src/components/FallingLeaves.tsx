@@ -157,7 +157,7 @@ export function FallingLeaves({
         top: -120px;
         left: ${-5 + Math.random() * 110}%;
         opacity: 0;
-        mix-blend-mode: multiply;
+        mix-blend-mode: normal;
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
