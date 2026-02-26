@@ -51,7 +51,6 @@ function startFall(
   containerH: number,
   delay       = 0,
   settled:    { value: boolean },
-  isFixed:    boolean = false,
 ) {
   gsap.killTweensOf(el);
 
@@ -59,10 +58,7 @@ function startFall(
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const fallDur = 12 + Math.random() * 4.0;     // 12-16 s base duration
-  const actualFallDur = isFixed 
-    ? fallDur * (document.documentElement.scrollHeight / window.innerHeight) // Scale duration by distance ratio
-    : fallDur;
+  const actualFallDur = 12 + Math.random() * 4.0;     // 12-16 s — same on all devices
   const swayAmt = 35 + Math.random() * 75;
   const swayDur = 2.5 + Math.random() * 2.0;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
@@ -76,7 +72,7 @@ function startFall(
     delay,
     ease:       "none",
     onComplete: () => {
-      if (!settled.value) startFall(el, containerH, 0, settled, isFixed);
+      if (!settled.value) startFall(el, containerH, 0, settled);
     },
   });
 
@@ -124,8 +120,10 @@ export function FallingLeaves({
     if (prefersReduced) return;
 
     const container  = containerRef.current;
+    // Fixed overlay lives in viewport coordinate space — leaves only need to
+    // traverse the viewport height, not the full document scroll height.
     const containerH = isFixed
-      ? document.documentElement.scrollHeight // Full document height
+      ? window.innerHeight
       : (container.clientHeight || window.innerHeight);
     const containerW = container.clientWidth || window.innerWidth;
 
@@ -163,7 +161,7 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      startFall(img, containerH, (i / count) * 5, settled, isFixed);
+      startFall(img, containerH, (i / count) * 5, settled);
       records.push({ el: img, size, slot: pileSlots[i] });
     }
 
@@ -172,25 +170,12 @@ export function FallingLeaves({
       if (settled.value) return;
       settled.value = true;
 
-      // Calculate actual fall duration for consistent speed
-      const baseFallDur = 20 + Math.random() * 2.0;     // 20-22 s base duration
-      const actualFallDur = isFixed 
-        ? baseFallDur * (document.documentElement.scrollHeight / window.innerHeight) // Scale duration by distance ratio
-        : baseFallDur;
-
       records.forEach(({ el, size }) => {
-        // Get current animation state
-        const currentX = gsap.getProperty(el, "x") as number;
-        const currentY = gsap.getProperty(el, "y") as number;
-        const currentRot = gsap.getProperty(el, "rotation") as number;
-        
         // Calculate remaining fall distance and time for consistent speed
+        const currentY = gsap.getProperty(el, "y") as number;
         const remainingFallDistance = (containerH + 160) - currentY;
-        const baseFallDur = 12 + Math.random() * 4.0;     // 12-16 s base duration
-        const actualFallDur = isFixed 
-          ? baseFallDur * (document.documentElement.scrollHeight / window.innerHeight)
-          : baseFallDur;
-        const remainingFallTime = (remainingFallDistance / (containerH + 160)) * actualFallDur;
+        const settleBaseDur = 12 + Math.random() * 4.0;
+        const remainingFallTime = (remainingFallDistance / (containerH + 160)) * settleBaseDur;
 
         // Only kill the vertical fall animation, preserve sway and rotation
         gsap.killTweensOf(el, { y: true });
@@ -216,8 +201,9 @@ export function FallingLeaves({
       });
     };
 
-    /* Auto-settle after 8 s regardless of scroll */
-    const autoSettle = setTimeout(triggerSettle, 8000);
+    /* Auto-settle after 45 s — long enough that leaves are fully visible
+       on mobile even after the 10 s purple overlay fade completes.        */
+    const autoSettle = setTimeout(triggerSettle, 45000);
 
     return () => {
       clearTimeout(autoSettle);

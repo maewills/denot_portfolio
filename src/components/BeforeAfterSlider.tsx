@@ -104,14 +104,20 @@ export function BeforeAfterSlider() {
   }, []);
 
   return (
-    <section 
+    <section
       id="experience-design"
       className="relative min-h-screen"
-      style={{ 
+      style={{
         backgroundColor: "var(--color-paper)",
         borderTop: "1px solid var(--color-rule)",
         borderBottom: "1px solid var(--color-rule)",
         paddingBottom: isMobile ? "0px" : "40px",  /* 40px extra bottom padding on desktop */
+        position: "relative",
+        zIndex: 1,  /* Creates a self-contained stacking context so all child
+                       z-indices (draggableArea:10, dragger:11) stay local to
+                       this section. Global z-index 1 keeps the section below
+                       the footer (z-index 20) and falling leaves (z-index 12),
+                       so the leaf pile and footer are never hidden by the slider. */
       }}
     >
       {/* Slider Content - full width without container padding */}
@@ -133,8 +139,9 @@ export function BeforeAfterSlider() {
             position: 'relative'
           }}
         >
-          {/* Full-width draggable area */}
-          <div 
+          {/* Full-width draggable area — sits above everything so the whole
+              slider (including the orange side) is interactive */}
+          <div
             ref={draggableAreaRef}
             className="draggable-area"
             style={{
@@ -143,7 +150,7 @@ export function BeforeAfterSlider() {
               bottom: '0%',
               left: '0%',
               right: '0%',
-              zIndex: 3,
+              zIndex: 10,
               cursor: isDragging ? 'grabbing' : 'grab',
               userSelect: 'none',
               touchAction: 'none'
@@ -151,11 +158,11 @@ export function BeforeAfterSlider() {
           />
 
           {/* Dragger - visual pointer only */}
-          <div 
+          <div
             ref={draggerRef}
             className="dragger"
             style={{
-              zIndex: 4,
+              zIndex: 11,
               width: '300px',
               height: '300px',
               backgroundColor: 'transparent',
