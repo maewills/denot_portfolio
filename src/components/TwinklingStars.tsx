@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
 
 interface Star {
   id: number;
@@ -14,86 +13,85 @@ interface Star {
 
 export function TwinklingStars() {
   const [stars, setStars] = useState<Star[]>([]);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const hasAnimated = useRef(false);
-
-  useEffect(() => {
-    // Check if mobile
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const cleanupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     // Generate random stars
     const generatedStars: Star[] = [];
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 60; i++) { // Reduced star count for mobile performance
       generatedStars.push({
         id: i,
         x: Math.random() * 100,
         y: Math.random() * 100,
-        size: (Math.random() * 3 + 1) * 0.6, // 1px to 4px reduced by 40% = 0.6px to 2.4px
-        delay: Math.random() * 2, // 0 to 2 seconds delay
-        duration: Math.random() * 1.5 + 0.5, // 0.5 to 2 seconds duration
+        size: (Math.random() * 2 + 1) * 0.5, // Smaller stars for mobile
+        delay: Math.random() * 1.5, // Shorter delays
+        duration: Math.random() * 1 + 0.5, // Shorter durations
       });
     }
     setStars(generatedStars);
 
-    // Animate stars on mount only once
-    if (!hasAnimated.current) {
-      hasAnimated.current = true;
-      
-      const ctx = gsap.context(() => {
-        // Only animate if container exists
+    // Bulletproof fade out function
+    const fadeOut = () => {
+      if (!containerRef.current) return;
+
+      try {
+        // Method 1: Direct CSS transition (most reliable)
+        const element = containerRef.current;
+        element.style.transition = 'opacity 0.5s ease-out, visibility 0.5s ease-out';
+        element.style.opacity = '0';
+        element.style.visibility = 'hidden';
+
+        // Method 2: Complete removal after transition
+        cleanupTimeoutRef.current = setTimeout(() => {
+          if (element && element.parentNode) {
+            element.style.display = 'none';
+            element.style.pointerEvents = 'none';
+            setIsVisible(false);
+          }
+        }, 600);
+
+      } catch (error) {
+        // Method 3: Emergency fallback
+        console.warn('Fade animation failed, using emergency fallback');
         if (containerRef.current) {
-          // Set initial opacity to ensure fade works on mobile
-          gsap.set(containerRef.current, { opacity: 0.8 });
-          
-          // Fade out with mobile-optimized timing
-          gsap.to(containerRef.current, {
-            opacity: 0,
-            duration: 0.8,
-            delay: 0.5,
-            ease: "power2.out",
-            force3D: true, // Force GPU acceleration on mobile
-            onComplete: () => {
-              // Don't remove background - just ensure it's fully transparent
-              if (containerRef.current) {
-                gsap.set(containerRef.current, { opacity: 0, visibility: 'hidden' });
-              }
-            }
-          });
-
-          // Animate individual stars immediately
-          const starElements = containerRef.current.querySelectorAll('.star');
-          gsap.from(starElements, {
-            opacity: 0,
-            scale: 0,
-            duration: 0.5,
-            stagger: {
-              each: 0.02,
-              from: "random"
-            },
-            ease: "back.out(1.7)",
-          });
+          containerRef.current.style.display = 'none';
+          containerRef.current.style.opacity = '0';
+          containerRef.current.style.visibility = 'hidden';
+          setIsVisible(false);
         }
-      }, containerRef);
+      }
+    };
 
-      return () => ctx.revert();
-    }
+    // Start fade immediately on mount (no delay for email links)
+    fadeTimeoutRef.current = setTimeout(fadeOut, 800); // Slightly longer to ensure stars appear first
+
+    return () => {
+      if (fadeTimeoutRef.current) {
+        clearTimeout(fadeTimeoutRef.current);
+      }
+      if (cleanupTimeoutRef.current) {
+        clearTimeout(cleanupTimeoutRef.current);
+      }
+    };
   }, []);
+
+  // Don't render if not visible
+  if (!isVisible) {
+    return null;
+  }
 
   return (
     <div
       ref={containerRef}
       className="fixed inset-0 pointer-events-none z-50"
       style={{
-        background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.05) 0%, rgba(21, 12, 42, 0.02) 100%)",
+        background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.03) 0%, rgba(21, 12, 42, 0.01) 100%)",
+        willChange: 'opacity', // Optimize for animation
+        WebkitBackfaceVisibility: 'hidden', // Prevent flicker on mobile
+        backfaceVisibility: 'hidden',
       }}
     >
       {stars.map((star) => (
@@ -106,8 +104,9 @@ export function TwinklingStars() {
             width: `${star.size}px`,
             height: `${star.size}px`,
             backgroundColor: "white",
-            boxShadow: `0 0 ${star.size * 4}px rgba(255, 255, 255, 1), 0 0 ${star.size * 8}px rgba(255, 255, 255, 0.5)`,
+            boxShadow: `0 0 ${star.size * 3}px rgba(255, 255, 255, 0.8), 0 0 ${star.size * 6}px rgba(255, 255, 255, 0.3)`,
             animation: `twinkle ${star.duration}s ${star.delay}s infinite ease-in-out`,
+            willChange: 'transform, opacity', // Optimize star animations
           }}
         />
       ))}
@@ -115,12 +114,12 @@ export function TwinklingStars() {
       <style jsx>{`
         @keyframes twinkle {
           0%, 100% {
-            opacity: 0.6;
+            opacity: 0.4;
             transform: scale(1);
           }
           50% {
-            opacity: 1;
-            transform: scale(1.3);
+            opacity: 0.8;
+            transform: scale(1.2);
           }
         }
       `}</style>

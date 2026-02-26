@@ -1,20 +1,62 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function MoonMinimal() {
   const moonRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+  const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const cleanupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Simple fade out after 0.5 seconds (faster)
-    const fadeTimeout = setTimeout(() => {
-      if (moonRef.current) {
-        moonRef.current.style.opacity = '0';
-      }
-    }, 500);
+    // Bulletproof fade out function
+    const fadeOut = () => {
+      if (!moonRef.current) return;
 
-    return () => clearTimeout(fadeTimeout);
+      try {
+        // Method 1: Direct CSS transition (most reliable)
+        const element = moonRef.current;
+        element.style.transition = 'opacity 0.4s ease-out, visibility 0.4s ease-out';
+        element.style.opacity = '0';
+
+        // Method 2: Complete removal after transition
+        cleanupTimeoutRef.current = setTimeout(() => {
+          if (element && element.parentNode) {
+            element.style.visibility = 'hidden';
+            element.style.display = 'none';
+            setIsVisible(false);
+          }
+        }, 500);
+
+      } catch (error) {
+        // Method 3: Emergency fallback
+        console.warn('Moon fade animation failed, using emergency fallback');
+        if (moonRef.current) {
+          moonRef.current.style.display = 'none';
+          moonRef.current.style.opacity = '0';
+          moonRef.current.style.visibility = 'hidden';
+          setIsVisible(false);
+        }
+      }
+    };
+
+    // Start fade immediately (no delay for email links)
+    fadeTimeoutRef.current = setTimeout(fadeOut, 600);
+
+    return () => {
+      if (fadeTimeoutRef.current) {
+        clearTimeout(fadeTimeoutRef.current);
+      }
+      if (cleanupTimeoutRef.current) {
+        clearTimeout(cleanupTimeoutRef.current);
+      }
+    };
   }, []);
+
+  // Don't render if not visible
+  if (!isVisible) {
+    return null;
+  }
 
   return (
     <div
@@ -27,7 +69,9 @@ export function MoonMinimal() {
         opacity: 0.85,
         zIndex: 10,
         filter: 'drop-shadow(0 0 30px rgba(255, 255, 255, 1))',
-        transition: 'opacity 0.8s ease-in-out',
+        WebkitBackfaceVisibility: 'hidden', // Prevent flicker on mobile
+        backfaceVisibility: 'hidden',
+        willChange: 'opacity', // Optimize for animation
       }}
     >
       <img
