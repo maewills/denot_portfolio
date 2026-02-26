@@ -21,6 +21,9 @@ export function HowWeWork() {
   }, []);
 
   useEffect(() => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch) return; // Skip GSAP scroll animations on touch devices
+
     const ctx = gsap.context(() => {
       gsap.from(contentRef.current, {
         opacity: 0,
