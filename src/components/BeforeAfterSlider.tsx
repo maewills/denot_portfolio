@@ -586,78 +586,55 @@ export function BeforeAfterSlider() {
       </div>
       </div>
 
-      {/* ── Leaf pile — rendered inside this section's stacking context (z:50)
-           so it always paints above all slider layers.  position:absolute +
-           bottom:0 anchors the pile to the section's bottom edge, which is
-           the same visual position that the footer-based approach targeted. ── */}
-      <div
-        aria-hidden="true"
-        style={{
-          position:      "absolute",
-          bottom:        0,
-          left:          0,
-          right:         0,
-          height:        isMobile ? 100 : 160,
-          pointerEvents: "none",
-          zIndex:        50,
-          overflow:      "visible",
-          transform:     isMobile ? "translateY(40px)" : undefined,
-        }}
-      >
-        {/* Hand-drawn ground line */}
-        <svg
-          viewBox="0 0 1000 24"
-          preserveAspectRatio="none"
+      {/* ── Mobile leaf pile — desktop pile is rendered at page level (DesktopLeafPile)
+           so it lives in the root stacking context and can overlay this section. ── */}
+      {isMobile && (
+        <div
           aria-hidden="true"
-          style={{ position: "absolute", bottom: 10, left: 0, width: "100%", height: 24, pointerEvents: "none", zIndex: 0 }}
+          style={{
+            position:      "absolute",
+            bottom:        0,
+            left:          0,
+            right:         0,
+            height:        100,
+            pointerEvents: "none",
+            zIndex:        50,
+            overflow:      "visible",
+            transform:     "translateY(40px)",
+          }}
         >
-          <path d="M-5,14 C35,10 75,17 115,13 C155,10 195,16 235,12 C275,9 315,16 355,13 C395,10 435,16 475,12 C515,9 555,16 595,13 C635,10 675,15 715,12 C755,9 795,16 835,13 C875,10 915,15 955,12 C975,11 990,14 1005,13" stroke="rgba(205,133,63,0.6)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M-5,13 C35,9 75,16 115,12 C155,9 195,15 235,11 C275,8 315,15 355,12 C395,9 435,15 475,11 C515,8 555,15 595,12 C635,9 675,14 715,11 C755,8 795,15 835,12 C875,9 915,14 955,11 C975,10 990,13 1005,12" stroke="rgba(222,184,135,0.7)" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+          {/* Hand-drawn ground line */}
+          <svg
+            viewBox="0 0 1000 24"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{ position: "absolute", bottom: 10, left: 0, width: "100%", height: 24, pointerEvents: "none", zIndex: 0 }}
+          >
+            <path d="M-5,14 C35,10 75,17 115,13 C155,10 195,16 235,12 C275,9 315,16 355,13 C395,10 435,16 475,12 C515,9 555,16 595,13 C635,10 675,15 715,12 C755,9 795,16 835,13 C875,10 915,15 955,12 C975,11 990,14 1005,13" stroke="rgba(205,133,63,0.6)" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M-5,13 C35,9 75,16 115,12 C155,9 195,15 235,11 C275,8 315,15 355,12 C395,9 435,15 475,11 C515,8 555,15 595,12 C635,9 675,14 715,11 C755,8 795,15 835,12 C875,9 915,14 955,11 C975,10 990,13 1005,12" stroke="rgba(222,184,135,0.7)" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
 
-        {/* Pile images */}
-        {(isMobile ? MOBILE_PILES : DESKTOP_PILES).map((pile, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={`pile-${i}`}
-            src={pile.src}
-            alt=""
-            style={{
-              position:  "absolute",
-              bottom:    pile.bottom,
-              left:      pile.left,
-              width:     pile.w,
-              height:    "auto",
-              opacity:   pile.op * 0.65,
-              transform: pile.flip ? "scaleX(-1)" : undefined,
-              filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
-              zIndex:    2 + (i % 2),
-            }}
-          />
-        ))}
-
-        {/* Scattered leaves — desktop only */}
-        {!isMobile && SCATTERED_LEAVES.map((leaf, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={`leaf-${i}`}
-            src={leaf.src}
-            alt=""
-            style={{
-              position:  "absolute",
-              left:      leaf.left,
-              bottom:    leaf.bottom,
-              width:     leaf.size,
-              height:    leaf.size,
-              objectFit: "contain",
-              transform: `rotate(${leaf.rot}deg)`,
-              filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
-              opacity:   0.88 * 0.65,
-              zIndex:    3,
-            }}
-          />
-        ))}
-      </div>
+          {MOBILE_PILES.map((pile, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`pile-${i}`}
+              src={pile.src}
+              alt=""
+              style={{
+                position:  "absolute",
+                bottom:    pile.bottom,
+                left:      pile.left,
+                width:     pile.w,
+                height:    "auto",
+                opacity:   pile.op * 0.65,
+                transform: pile.flip ? "scaleX(-1)" : undefined,
+                filter:    "blur(0.3px) contrast(1.05) saturate(1.1)",
+                zIndex:    2 + (i % 2),
+              }}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

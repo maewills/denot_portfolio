@@ -7,6 +7,7 @@ import { ProfessionalBook } from "@/components/ProfessionalBook";
 import { Intro } from "@/components/Intro";
 import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
+import { DesktopLeafPile } from "@/components/DesktopLeafPile";
 import { Footer } from "@/components/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { FallingLeaves } from "@/components/FallingLeaves";
@@ -86,8 +87,13 @@ export default function Home() {
         {/* HOW WE WORK Section */}
         <HowWeWork />
         
-        {/* EXPERIENCE DESIGN Section */}
-        <BeforeAfterSlider />
+        {/* EXPERIENCE DESIGN Section — wrapper gives DesktopLeafPile an
+            anchor point in the root stacking context so it can overlay the
+            section (z:1) without being trapped inside its stacking context. */}
+        <div style={{ position: "relative" }}>
+          <BeforeAfterSlider />
+          {!isMobile && <DesktopLeafPile />}
+        </div>
       </main>
       <Footer />
       <UnderLeafSection />
