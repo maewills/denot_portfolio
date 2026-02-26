@@ -919,7 +919,9 @@ body::before {
 /* purple overlay fades even if JS animations fail or are slow to start.      */
 @keyframes heroOverlayFade {
   0%   { opacity: 1; }
-  100% { opacity: 0; pointer-events: none; }
+  25%  { opacity: 0.9; }   /* hold the purple atmosphere a beat */
+  60%  { opacity: 0.45; }  /* gentle mid-fade */
+  100% { opacity: 0; }
 }
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */

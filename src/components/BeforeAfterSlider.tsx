@@ -133,8 +133,9 @@ export function BeforeAfterSlider() {
             position: 'relative'
           }}
         >
-          {/* Full-width draggable area */}
-          <div 
+          {/* Full-width draggable area — sits above everything so the whole
+              slider (including the orange side) is interactive */}
+          <div
             ref={draggableAreaRef}
             className="draggable-area"
             style={{
@@ -143,7 +144,7 @@ export function BeforeAfterSlider() {
               bottom: '0%',
               left: '0%',
               right: '0%',
-              zIndex: 3,
+              zIndex: 10,
               cursor: isDragging ? 'grabbing' : 'grab',
               userSelect: 'none',
               touchAction: 'none'
@@ -151,11 +152,11 @@ export function BeforeAfterSlider() {
           />
 
           {/* Dragger - visual pointer only */}
-          <div 
+          <div
             ref={draggerRef}
             className="dragger"
             style={{
-              zIndex: 4,
+              zIndex: 11,
               width: '300px',
               height: '300px',
               backgroundColor: 'transparent',

@@ -34,7 +34,7 @@ export function Hero() {
       const overlay = overlayRef.current;
       const elements = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
       if (overlay) {
-        overlay.style.transition = "opacity 0.8s ease-out";
+        overlay.style.transition = "opacity 3s ease-out";
         overlay.style.opacity = "0";
         overlay.style.pointerEvents = "none";
       }
@@ -90,7 +90,7 @@ export function Hero() {
           });
 
           // Atmospheric overlay fades
-          tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
+          tl.to(overlayRef.current, { opacity: 0, duration: 6, ease: "power2.out" }, 0);
 
           // Pre-heading wipes left-to-right
           tl.to(
@@ -246,8 +246,8 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 6s ease-in-out 0.5s forwards",
-          WebkitAnimation: "heroOverlayFade 6s ease-in-out 0.5s forwards",
+          animation: "heroOverlayFade 10s linear 0.3s forwards",
+          WebkitAnimation: "heroOverlayFade 10s linear 0.3s forwards",
         }}
         aria-hidden="true"
       />
