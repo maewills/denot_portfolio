@@ -87,7 +87,7 @@ export function CookieConsent() {
         maxWidth: '500px',
         margin: '0 auto',
         zIndex: 1000,
-        background: 'linear-gradient(135deg, #f0ddb0 0%, #e8ceaa 40%, #d8bc80 100%)',
+        background: '#ECDBA9',
         borderRadius: '8px',
         border: '2px solid rgba(139, 69, 19, 0.3)',
         boxShadow: '0 8px 32px rgba(26,15,2,0.2), inset 0 0 20px rgba(26,15,2,0.05)',
