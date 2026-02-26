@@ -16,6 +16,7 @@ export function Hero() {
   const bgImageRef = useRef<HTMLDivElement>(null);
   const bgImageRef2 = useRef<HTMLDivElement>(null); // Additional parallax layer
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const subheadRef = useRef<HTMLHeadingElement>(null);
   const preheadRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
@@ -32,7 +33,7 @@ export function Hero() {
     // This runs if GSAP fails, is too slow, or WebGL crashes on Samsung
     const showAllContent = () => {
       const overlay = overlayRef.current;
-      const elements = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
+      const elements = [headlineRef.current, subheadRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
       if (overlay) {
         overlay.style.transition = "opacity 1.5s ease-out";
         overlay.style.opacity = "0";
@@ -54,7 +55,7 @@ export function Hero() {
     if (prefersReduced) {
       // Reduced-motion users: show everything immediately, no animation
       clearTimeout(safetyTimer);
-      const els = [headlineRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
+      const els = [headlineRef.current, subheadRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
       els.forEach((el) => {
         if (el) { el.style.opacity = "1"; el.style.transform = "none"; el.style.clipPath = "none"; }
       });
@@ -69,13 +70,14 @@ export function Hero() {
       const els = [
         preheadRef.current,
         headlineRef.current,
+        subheadRef.current,
         bodyRef.current,
         ctasRef.current,
         scrollRef.current,
       ] as const;
 
-      // Millisecond delays timed to start appearing as the overlay clears (~2.8s in)
-      const revealDelays = [2800, 3200, 3700, 4100, 4600];
+      // Millisecond delays timed to start appearing as the overlay clears (~4s in)
+      const revealDelays = [3800, 4300, 4800, 5300, 5800, 6300];
 
       // Set initial hidden state — remove the JSX clip-path so it doesn't snap
       els.forEach((el) => {
@@ -108,6 +110,7 @@ export function Hero() {
           // ── Initial hidden states ──────────────────────────────────────
           gsap.set(overlayRef.current, { opacity: 1 });
           gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
+          gsap.set(subheadRef.current, { opacity: 0, y: 24 });
           gsap.set(bodyRef.current, { opacity: 0, y: 28 });
           gsap.set(ctasRef.current, { opacity: 0, y: 24 });
           gsap.set(scrollRef.current, { opacity: 0 });
@@ -127,8 +130,8 @@ export function Hero() {
             onComplete: () => clearTimeout(safetyTimer),
           });
 
-          // Atmospheric overlay fades
-          tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
+          // Atmospheric overlay fades (slow, lingering purple)
+          tl.to(overlayRef.current, { opacity: 0, duration: 5.5, ease: "power2.inOut" }, 0);
 
           // Pre-heading wipes left-to-right
           tl.to(
@@ -151,14 +154,17 @@ export function Hero() {
             0.85
           );
 
+          // Sub-headline rises
+          tl.to(subheadRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.6);
+
           // Body paragraph rises
-          tl.to(bodyRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.5);
+          tl.to(bodyRef.current, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.0);
 
           // CTAs
-          tl.to(ctasRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
+          tl.to(ctasRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.3);
 
           // Scroll indicator
-          tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.2);
+          tl.to(scrollRef.current, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 2.8);
 
           // ── Background fade on scroll ────────────────────────────────────
           if (bgImageRef.current) {
@@ -284,8 +290,8 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 5.5s ease-out 0.4s forwards",
-          WebkitAnimation: "heroOverlayFade 5.5s ease-out 0.4s forwards",
+          animation: "heroOverlayFade 8s ease-out 0.4s forwards",
+          WebkitAnimation: "heroOverlayFade 8s ease-out 0.4s forwards",
         }}
         aria-hidden="true"
       />
@@ -347,6 +353,7 @@ export function Hero() {
         {/* ── Sub-headline ──────────────────────────────────── */}
         <div className="mt-8 mb-16">
           <h2
+            ref={subheadRef}
             className="text-display"
             style={{
               fontSize: "clamp(2rem, 4vw, 3.2rem)",
