@@ -81,7 +81,7 @@ export function Footer() {
         aria-hidden="true"
         style={{
           position:      "absolute",
-          top:           -pileH,   /* reach upward into the section above */
+          top:           -(pileH / 2),   /* straddle boundary: top half in slider, bottom half below */
           left:          0,
           right:         0,
           height:        pileH,
