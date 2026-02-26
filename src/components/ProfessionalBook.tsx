@@ -23,6 +23,8 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
   pumpkin: ["/pumpkin%201.png", "/pumpkin%202.png"],
   witch:   ["/witch%203.png",   "/witch%203.png"],
   doggo:   ["/doggo%203.png",   "/doggo%203.png"],
+  skelington: ["/skellington1.png", "/skellington1.png"],
+  alien: ["/alien1.png", "/alien1.png"],
 };
 
 

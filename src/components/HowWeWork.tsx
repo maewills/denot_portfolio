@@ -128,7 +128,7 @@ export function HowWeWork() {
 
             <div className="space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed">
-                A maker at heart, she embraces AI is part of the process.
+                A maker at heart, she embraces AI as part of the process.
               </p><br></br>
               
               <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">

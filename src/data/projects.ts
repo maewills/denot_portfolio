@@ -49,53 +49,50 @@ export const projects: Project[] = [
     illustration: "doggo",
   },
   {
-    id: "vessel",
-    name: "Vessel",
-    tagline: "Read it when you're ready.",
+    id: "deadgoodclub",
+    name: "Dead Good Club",
+    tagline: "Fighting brain rot",
     description:
       "A content curation and read-later app with an editor built for slow, intentional reading.",
     year: "2023",
     role: "Product + Frontend",
     stack: ["Next.js", "TypeScript", "Postgres", "Radix UI"],
     problem:
-      "Read-later apps are graveyards. Articles arrive with urgency and age badly. Vessel needed to feel like a library, not a backlog.",
+      "Neurodivergent communities face constant digital overload and 'brain rot,' but lack structured, creative spaces that teach them how to navigate AI and digital tools mindfully, while also building real connection.",
     approach:
       "Introduced a Depth tagging system: Quick, Considered, Long-form. Built a distraction-free reader with zero pagination.",
     outcomes: [
-      "12,000 paid subscribers at $6/month within year one",
-      "Average read completion rate: 74% vs. ~20% industry baseline",
-      "Acquired by a productivity platform in 2024",
+      "A hybrid funding structure combining membership fees, workshop tickets, grant opportunities, and sponsor partnerships, reducing reliance on any single income stream.",
+      "Provided more sustainable operational structure including volunteer coordination, content production cadence, and partner engagement strategy to keep the community active and funded long-term.",
     ],
     fieldNotes: [
       "The Depth tagging system came from one user interview sentence: 'I just need to know how long it'll take.'",
       "Removing the 'popular' sort reduced anxiety and increased article saves by 28%.",
       "Postgres full-text search covered 99% of search needs — no Algolia overhead.",
     ],
-    illustration: "cat",
+    illustration: "skelington",
   },
   {
-    id: "ritual",
-    name: "Ritual",
-    tagline: "Habits without the hustle.",
+    id: "jungrdryas",
+    name: "Jungr.Dryas",
+    tagline: "Art showcase and printshop",
     description:
-      "A daily habit tracker built around consistency over streaks, with a quiet philosophical depth.",
+      "The site makes getting to know the artist immediate, turning a simple storefront into an immersive narrative space where each print feels like a portal into the character's universe. The site centers on a fictional character whose perspective and world shape the visual tone, product curation, and browsing experience.",
     year: "2023",
     role: "Solo Developer",
     stack: ["SwiftUI", "Swift", "HealthKit", "iCloud"],
     problem:
-      "Habit apps are obsessed with streaks. Miss a day and they punish you. Ritual needed to feel like a compass, not a scoreboard.",
+      "The site makes getting to know the artist immediate, turning a simple storefront into an immersive narrative space where each print feels like a portal into the character's universe. The site centers on a fictional character whose perspective and world shape the visual tone, product curation, and browsing experience.",
     approach:
-      "Replaced streaks with Continuity — a rolling 30-day view. Added friction to adding new habits: you must remove one to add one.",
+      "Designed structure, product detail flow, checkout path, and a calm, gallery-like browsing experience.",
     outcomes: [
-      "60% D30 retention — top 5% in the Productivity category",
-      "Zero negative reviews about streak loss in 18 months",
-      "Featured in 3 productivity newsletters with no PR spend",
+      "A simple storefront that makes buying feel easy and intentional.",
     ],
     fieldNotes: [
       "Adding friction to habit creation (remove one to add one) reduced churn by 22%.",
       "HealthKit integration turned passive health data into a gentle daily mirror.",
       "The most requested feature — a streak counter — is the one we will never build.",
     ],
-    illustration: "pumpkin",
+    illustration: "alien",
   },
 ];

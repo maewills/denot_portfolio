@@ -10,5 +10,5 @@ export interface Project {
   approach: string;
   outcomes: string[];
   fieldNotes: string[];
-  illustration: "ghost" | "moon" | "cat" | "pumpkin" | "witch" | "doggo";
+  illustration: "ghost" | "moon" | "cat" | "pumpkin" | "witch" | "doggo" | "skelington" | "alien";
 }
