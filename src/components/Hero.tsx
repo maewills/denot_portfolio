@@ -90,7 +90,7 @@ export function Hero() {
           });
 
           // Atmospheric overlay fades
-          tl.to(overlayRef.current, { opacity: 0, duration: 3, ease: "power2.out" }, 0);
+          tl.to(overlayRef.current, { opacity: 0, duration: 3.5, ease: "power2.inOut" }, 0);
 
           // Pre-heading wipes left-to-right
           tl.to(
@@ -246,8 +246,8 @@ export function Hero() {
           background:
             "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
           zIndex: 10,
-          animation: "heroOverlayFade 3s ease-out 0.3s forwards",
-          WebkitAnimation: "heroOverlayFade 3s ease-out 0.3s forwards",
+          animation: "heroOverlayFade 3.5s ease-in-out 0.3s forwards",
+          WebkitAnimation: "heroOverlayFade 3.5s ease-in-out 0.3s forwards",
         }}
         aria-hidden="true"
       />
