@@ -80,6 +80,10 @@ export function Hero() {
       const overlayFadeTimer = setTimeout(() => {
         if (overlay) {
           overlay.style.transition = "opacity 3s linear";
+          // Force a synchronous reflow so the browser commits the transition
+          // declaration before we change opacity. Without this, mobile browsers
+          // may see both changes in the same frame and skip the transition.
+          void overlay.offsetHeight;
           overlay.style.opacity = "0";
           overlay.style.pointerEvents = "none";
         }
