@@ -52,14 +52,14 @@ export function UnderLeafSection() {
         }}>
           {[
             { label: "hello@denot.app", href: "mailto:hello@denot.app" },
-            { label: "GitHub",          href: "https://github.com/eliasvann", external: true },
-            { label: "LinkedIn",        href: "https://linkedin.com/in/eliasvann", external: true },
-            { label: "Read.cv",         href: "https://read.cv/eliasvann", external: true },
+            { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
+            { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
+            { label: "Read.cv",         href: "https://glossy-time-21a.notion.site/Megan-Williams-2506f6ccb2c1800e9ce7dc774f87a33b?source=copy_link", external: true, nofollow: true },
           ].map((link, i, arr) => (
             <React.Fragment key={link.label}>
               <a
                 href={link.href}
-                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...(link.external ? { target: "_blank", rel: `noopener noreferrer${link.nofollow ? " nofollow" : ""}` } : {})}
                 style={{
                   color: "var(--color-ink)",
                   textDecoration: "none",
