@@ -5,9 +5,14 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 
 export const metadata: Metadata = {
-  title: "Denot — Making. Marking. Meaning.",
+  title: "Denot; AppCraft for the Strange",
   description:
-    "We design and build carefully considered apps, websites, and digital worlds — where craft, atmosphere, and engineering meet.",
+    "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
+  icons: {
+    icon: "/bat 1.png",
+    shortcut: "/bat 1.png",
+    apple: "/bat 1.png",
+  },
   keywords: [
     "digital design",
     "app development",
