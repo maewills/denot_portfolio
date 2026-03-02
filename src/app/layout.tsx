@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: "Denot; AppCraft for the Strange",
   description:
     "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+    apple: '/favicon.ico',
+  },
   keywords: [
     "digital design",
     "app development",
@@ -73,6 +78,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
