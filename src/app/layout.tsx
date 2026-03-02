@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   description:
     "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
   icons: {
-    icon: "/bat 1.png",
-    shortcut: "/bat 1.png",
-    apple: "/bat 1.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
   keywords: [
     "digital design",
