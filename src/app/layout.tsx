@@ -8,11 +8,6 @@ export const metadata: Metadata = {
   title: "Denot; AppCraft for the Strange",
   description:
     "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
-  icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
-  },
   keywords: [
     "digital design",
     "app development",
