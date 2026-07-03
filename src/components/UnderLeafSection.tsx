@@ -55,7 +55,8 @@ export function UnderLeafSection() {
             { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
             { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
             { label: "Read.cv",         href: "https://glossy-time-21a.notion.site/Megan-Williams-2506f6ccb2c1800e9ce7dc774f87a33b?source=copy_link", external: true, nofollow: true },
-            { label: "Play the CV ✦",   href: "/merge" },
+            // Merge Mae game link — pending sign-off before going live:
+            // { label: "Play the CV ✦",   href: "/merge" },
           ].map((link, i, arr) => (
             <React.Fragment key={link.label}>
               <a

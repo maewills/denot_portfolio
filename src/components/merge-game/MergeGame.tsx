@@ -6,6 +6,7 @@ import {
   CHAINS,
   ChainId,
   chainById,
+  PLAYABLE_CHAINS,
   PROFILE,
   TOTAL_DISCOVERIES,
 } from "./data";
@@ -92,6 +93,11 @@ function findCluster(
   return out;
 }
 
+// A chain Master is the top tier of a playable chain — three of them
+// (one per chain) combine into the legendary merge.
+const isMaster = (it: Item) =>
+  it.chain !== "legend" && it.tier === chainById(it.chain).tiers.length - 1;
+
 function withUnlock(g: GameState, chain: ChainId, tier: number): GameState {
   if (tier < 1) return g;
   const k = key(chain, tier);
@@ -109,6 +115,29 @@ function resolveDrop(g: GameState, from: number, to: number | null): GameState {
     board[to] = moving;
     board[from] = null;
     return { ...g, board };
+  }
+
+  // Legendary merge: a Master dropped on a different chain's Master, with
+  // the third Master anywhere on the board.
+  if (isMaster(moving) && isMaster(target) && moving.chain !== target.chain) {
+    const thirdChain = PLAYABLE_CHAINS.map((c) => c.id).find(
+      (id) => id !== moving.chain && id !== target.chain
+    )!;
+    const thirdIdx = board.findIndex(
+      (it) => it !== null && it.chain === thirdChain && isMaster(it)
+    );
+    if (thirdIdx >= 0) {
+      board[from] = null;
+      board[thirdIdx] = null;
+      board[to] = makeItem("legend", 1);
+      const next: GameState = {
+        ...g,
+        board,
+        stars: g.stars + 100,
+        merges: g.merges + 1,
+      };
+      return withUnlock(next, "legend", 1);
+    }
   }
 
   const maxTier = chainById(moving.chain).tiers.length - 1;
@@ -143,7 +172,7 @@ function resolveDrop(g: GameState, from: number, to: number | null): GameState {
 // The portal favours whichever strands are still incomplete, and can gift
 // mid-tier pieces so the longer chains don't become a grind.
 function spawnItem(g: GameState): GameState {
-  const open = CHAINS.filter(
+  const open = PLAYABLE_CHAINS.filter(
     (c) => !g.unlocked.includes(key(c.id, c.tiers.length - 1))
   );
   if (open.length === 0) return g;
@@ -171,11 +200,9 @@ function seededGame(): GameState {
     [spots[i], spots[j]] = [spots[j], spots[i]];
   }
   const starters: [ChainId, number][] = [
-    ["career", 0], ["career", 0], ["career", 0],
-    ["firstact", 0], ["firstact", 0],
-    ["craft", 0], ["craft", 0],
-    ["toolkit", 0], ["toolkit", 0],
-    ["lore", 0], ["lore", 0],
+    ["events", 0], ["events", 0], ["events", 0], ["events", 0],
+    ["email", 0], ["email", 0], ["email", 0], ["email", 0],
+    ["precision", 0], ["precision", 0], ["precision", 0], ["precision", 0],
   ];
   starters.forEach(([chain, tier], i) => {
     board[spots[i]] = makeItem(chain, tier);
@@ -244,7 +271,29 @@ export function MergeGame() {
               !gameRef.current.unlocked.includes(key(it.chain, it.tier)),
           });
       } else {
-        setGame((g) => resolveDrop(g, d.from, cellAt(e.clientX, e.clientY)));
+        const to = cellAt(e.clientX, e.clientY);
+        const g = gameRef.current;
+        const moving = d ? g.board[d.from] : null;
+        const target = to !== null ? g.board[to] : null;
+        if (
+          moving &&
+          target &&
+          isMaster(moving) &&
+          isMaster(target) &&
+          moving.chain !== target.chain &&
+          !g.board.some(
+            (it) =>
+              it !== null &&
+              isMaster(it) &&
+              it.chain !== moving.chain &&
+              it.chain !== target.chain
+          )
+        ) {
+          setNotice(
+            "The legendary merge needs all three Masters on the board."
+          );
+        }
+        setGame((cur) => resolveDrop(cur, d.from, to));
       }
     };
     window.addEventListener("pointermove", move);
@@ -272,10 +321,18 @@ export function MergeGame() {
       return;
     }
     setNotice(null);
-    setGame((cur) => spawnItem(cur));
+    // The portal deals in threes.
+    setGame((cur) => {
+      let next = cur;
+      for (let i = 0; i < 3; i++) next = spawnItem(next);
+      return next;
+    });
   };
 
   const allDone = game.unlocked.length >= TOTAL_DISCOVERIES;
+  const portalDone = PLAYABLE_CHAINS.every((c) =>
+    game.unlocked.includes(key(c.id, c.tiers.length - 1))
+  );
 
   const dismissDiscovery = () => {
     // Fire the finale once the last discovery card has been read.
@@ -291,6 +348,19 @@ export function MergeGame() {
     if (!ghost || hover === null || hover === ghost.from) return null;
     const target = game.board[hover];
     if (!target) return "move";
+    if (
+      isMaster(ghost.item) &&
+      isMaster(target) &&
+      ghost.item.chain !== target.chain &&
+      game.board.some(
+        (it) =>
+          it !== null &&
+          isMaster(it) &&
+          it.chain !== ghost.item.chain &&
+          it.chain !== target.chain
+      )
+    )
+      return "merge";
     const max = chainById(ghost.item.chain).tiers.length - 1;
     if (
       target.chain === ghost.item.chain &&
@@ -345,8 +415,9 @@ export function MergeGame() {
           </h1>
           <p className="mt-2 text-sm italic" style={{ color: "var(--color-ash)" }}>
             A playable CV of {PROFILE.name} — drag matching relics together.
-            Three make a merge; five make two. Every merge reveals a true
-            STAR story from the chronicle.
+            Three make a merge; five make two. Every merge reveals a real
+            STAR story — and the three Masters combine into something
+            legendary.
           </p>
 
           {/* Progress */}
@@ -423,10 +494,10 @@ export function MergeGame() {
             <div className="mt-4 flex flex-col items-center gap-2">
               <button
                 onClick={summon}
-                disabled={allDone}
+                disabled={portalDone}
                 className="rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-transform active:scale-95 disabled:opacity-50"
                 style={{
-                  background: allDone
+                  background: portalDone
                     ? "var(--color-ash)"
                     : "linear-gradient(135deg, var(--color-pumpkin), var(--color-pumpkin-glow))",
                   color: "#fff8e6",
@@ -434,11 +505,13 @@ export function MergeGame() {
                   letterSpacing: "0.08em",
                 }}
               >
-                {allDone ? "The portal rests" : "✦ Summon from the Portal ✦"}
+                {portalDone ? "The portal rests" : "✦ Summon from the Portal ✦"}
               </button>
               <p className="text-xs italic" style={{ color: "var(--color-ash)" }}>
                 {notice ??
-                  "The portal conjures new relics — merge them to restore the chronicle."}
+                  (portalDone && !allDone
+                    ? "Drag one Master onto another — with all three on the board — for the legendary merge."
+                    : "The portal conjures new relics — merge them to reveal the stories.")}
               </p>
             </div>
           </div>
@@ -491,7 +564,9 @@ export function MergeGame() {
                             <span className={open ? "" : "italic"}>
                               {open
                                 ? `${tier.name} — ${tier.heading}`
-                                : "An unmerged memory…"}
+                                : chain.id === "legend"
+                                  ? "Unite the three Masters…"
+                                  : "An unmerged memory…"}
                             </span>
                           </button>
                         </li>
@@ -584,7 +659,13 @@ export function MergeGame() {
               The Chronicle is Complete
             </h2>
             <p className="mt-2 text-sm font-semibold">
-              {PROFILE.name} · {PROFILE.title} · {PROFILE.location}
+              {PROFILE.name} · {PROFILE.location}
+            </p>
+            <p
+              className="mt-1 text-sm font-bold"
+              style={{ color: "var(--color-pumpkin)" }}
+            >
+              Seeking: {PROFILE.seeking}
             </p>
             <p
               className="mt-3 text-sm"

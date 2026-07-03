@@ -1,10 +1,10 @@
 // Merge Mae — a playable CV.
-// Each merge chain maps to a strand of Megan Williams' CV, and every tier
-// discovered reveals a real entry told as a STAR story (Situation, Task,
-// Action, Result). Sources: the Read.cv linked in the footer and the
-// "Employed" folder archive.
+// Three merge chains, each built from concrete work examples (not job
+// titles). Every merge reveals a STAR story; the three chain Masters
+// combine in one legendary merge: Marketing Operations Specialist,
+// Canva World Tour.
 
-export type ChainId = "career" | "firstact" | "craft" | "toolkit" | "lore";
+export type ChainId = "events" | "email" | "precision" | "legend";
 
 export interface StarStory {
   situation: string;
@@ -32,292 +32,255 @@ export interface ChainDef {
 
 export const CHAINS: ChainDef[] = [
   {
-    id: "career",
-    title: "The Career Saga",
+    id: "events",
+    title: "The Events Chain",
     color: "#c4520a",
     tiers: [
       {
-        name: "Mystic Egg",
-        glyph: "🥚",
-        flavor: "Every saga hatches from somewhere. Merge three to begin.",
+        name: "Ticket Stub",
+        glyph: "🎟️",
+        flavor: "Admit one. Merge three to raise the curtain.",
       },
       {
-        name: "Hatchling",
-        glyph: "🐣",
-        flavor: "First flight, first fires.",
-        heading: "Marketing & Events Director",
-        sub: "sjDANCEco · San Jose, California · 2006 – 2010",
-        star: {
-          situation:
-            "A non-profit dance company with an annual cultural festival, thin funding, and no real digital presence.",
-          task: "Grow participation and sponsorship, and drag the marketing into the digital age.",
-          action:
-            "Managed the festival end to end — from grants to logistics — secured sponsors, launched the website, blog, and social channels, and built a data-driven email and registration system.",
-          result:
-            "$30K in sponsorship secured and event participation up 15% year over year.",
-        },
-      },
-      {
-        name: "Dragonet",
-        glyph: "🐲",
-        flavor: "Small dragon, serious wingspan.",
-        heading: "CRM & Email Marketing Manager",
-        sub: "Children's Musical Theater · San Jose, California · 2007 – 2011",
-        star: {
-          situation:
-            "A beloved theatre running on donations, with a clunky giving flow and a huge but under-used mailing list.",
-          task: "Modernise how the organisation engaged donors and audiences.",
-          action:
-            "Led an enterprise-level CRM implementation and website redesign, optimised the payment process, and used analytics to segment and personalise a 50,000+ subscriber newsletter programme.",
-          result:
-            "Donations up 24%, with open and click rates above industry standard.",
-        },
-      },
-      {
-        name: "Sky Dragon",
-        glyph: "🐉",
-        flavor: "Ten years riding the thermals of digital product.",
-        heading: "Product Manager",
-        sub: "Digital Strategy Consulting · London · 2011 – 2021",
-        star: {
-          situation:
-            "Enterprise clients — Mastercard, Unilever, Coca-Cola — needing complex e-learning that worked identically for tens of thousands of people worldwide.",
-          task: "Deliver consistent, accessible digital products across devices, platforms, and cultures.",
-          action:
-            "Designed intuitive e-learning interfaces, established design systems and WCAG-compliant component libraries, and led research and usability testing with cross-functional teams.",
-          result:
-            "40,000+ users across 30+ countries, completion rates consistently at 85%+, and 95% user satisfaction.",
-        },
-      },
-      {
-        name: "Elder Dragon",
-        glyph: "👑",
-        flavor: "The apex of the saga — so far.",
-        heading: "Learning Experience Designer & Strategy Lead",
-        sub: "Quadmark · London · 2021 – 2026",
-        star: {
-          situation:
-            "Google's retail training platform and curriculums needed a rethink, and clients like Waymo, Chromebook, and Made by Google wanted large-scale training platforms built from scratch.",
-          task: "Lead design from discovery to delivery, and prove the impact in numbers.",
-          action:
-            "Ran a user-centred, data-driven redesign; shaped product vision including onboarding, a rewards programme, and global content strategy; advised on AI enablement, CRM and API architecture.",
-          result:
-            "A 70+ NPS score on the redesigned platform — and measurable business impact across every client programme.",
-        },
-      },
-    ],
-  },
-  {
-    id: "firstact",
-    title: "The First Act",
-    color: "#3d1d5c",
-    tiers: [
-      {
-        name: "Ballet Slipper",
-        glyph: "🩰",
-        flavor: "Before the pixels, there was the stage. Merge three slippers.",
-      },
-      {
-        name: "Corps Dancer",
+        name: "Festival Founder",
         glyph: "💃",
-        flavor: "Professional. On pointe.",
-        heading: "Professional Dancer",
-        sub: "California",
+        flavor: "Ten thousand people showed up.",
+        heading: "Annual Dance Festival — sjDANCEco",
+        sub: "San Jose · 2006 – 2010",
         star: {
           situation:
-            "Fresh out of one of the top performing arts programmes in the US, in a field where almost nobody makes it professionally.",
-          task: "Earn a place on professional stages.",
+            "A non-profit dance company with an annual festival to fill and thin funding to do it with.",
+          task: "Own the festival end to end and make it grow, year after year.",
           action:
-            "Trained relentlessly in performance, choreography, anatomy, and somatic technique — and auditioned, and auditioned.",
+            "Ran ticketing, registration, email campaigns, grants, digital promotion, and end-to-end logistics.",
           result:
-            "Danced professionally for Peninsula Ballet Theatre, Firebird Dance Theatre, Presidio Dance Theatre, and Young Artists Ballet Theatre.",
+            "10,000+ viewers, 60+ dance groups, $30K+ in annual sponsorship, and 15% year-over-year growth.",
         },
       },
       {
-        name: "Dance Teacher",
-        glyph: "🎭",
-        flavor: "Passing the craft along.",
-        heading: "Dance Instructor",
-        sub: "Bay Area studios · 2004 – 2010",
+        name: "Horde Marshal",
+        glyph: "🧟",
+        flavor: "Undead. Extremely well organised.",
+        heading: "World Zombie Day London",
+        sub: "London · 2011 – 2019",
         star: {
           situation:
-            "Studios across the Bay Area with students from age four to adult, each needing a different way in.",
-          task: "Teach ballet, jazz, hip hop, and modern so every learner actually progressed.",
+            "An annual charity walk in a 50+ city global network, run on goodwill and shoestrings.",
+          task: "Keep it shambling — and growing — for nearly a decade.",
           action:
-            "Designed classes around each group's level and motivation — the first lessons in designing learning experiences, just with bodies instead of screens.",
+            "Owned ticketing, email marketing, and WhatsApp for Business comms across the full arc: campaign planning, day-of operations, post-event follow-up.",
           result:
-            "Six years teaching across six studios, from Dance Connection to Western Ballet.",
+            "Coverage by BBC World News, The Guardian, BuzzFeed, Time Out, and Huffington Post.",
         },
       },
       {
-        name: "Movement Master",
-        glyph: "🔥",
-        flavor: "Whole-body conditioning, whole-career range.",
-        heading: "Certified Personal Trainer",
-        sub: "Focus Fitness UK · 2018",
+        name: "Global Producer",
+        glyph: "🌐",
+        flavor: "Thirty countries, one calendar.",
+        heading: "Enterprise Training Events & Webinars — DSC",
+        sub: "London · 2011 – 2021",
         star: {
           situation:
-            "A decade into digital work, the movement expertise was still there — unused.",
-          task: "Turn a dancer's knowledge of the body into a formal coaching qualification.",
+            "Enterprise clients — Mastercard, Unilever, Coca-Cola, PwC — needing training events that worked identically everywhere.",
+          task: "Deliver webinars, instructor-led sessions, and eLearning at global enterprise scale.",
           action:
-            "Completed Level 3 Personal Trainer and Level 2 Gym Instructor certifications, building programmes around posture, alignment, and whole-body conditioning.",
+            "Produced blended training programmes end to end, from webinar delivery to instructor-led events to eLearning.",
           result:
-            "Proof the range runs from barre to product board.",
+            "40,000+ users across 30+ countries, 85%+ completion, 95% satisfaction.",
+        },
+      },
+      {
+        name: "Event Ops Master",
+        glyph: "🏟️",
+        flavor: "The chain complete: operations at Google scale.",
+        heading: "Google Retail Training — Full Platform Redesign",
+        sub: "Quadmark for Google · 2021 – 2026",
+        star: {
+          situation:
+            "Google's retail training platform, certification, and advocacy programmes needed a full rethink.",
+          task: "Redesign the platform and prove the impact in numbers.",
+          action:
+            "Led the full platform redesign and rebuilt the certification and ambassador programmes around the people using them.",
+          result:
+            "22% engagement lift — adopted across additional global markets and languages — 70 NPS, ambassador membership +35%, content completion +40%.",
         },
       },
     ],
   },
   {
-    id: "craft",
-    title: "The Design Craft",
+    id: "email",
+    title: "The Email Chain",
     color: "#7a4aaf",
     tiers: [
       {
-        name: "Spark",
-        glyph: "✨",
-        flavor: "A stray idea, not yet a shape. Merge three sparks.",
+        name: "Sealed Letter",
+        glyph: "✉️",
+        flavor: "Unopened potential. Merge three to hit send.",
       },
       {
-        name: "Sketch",
-        glyph: "✏️",
-        flavor: "Where the thinking gets drawn.",
-        heading: "User-Centred Design",
-        sub: "Prototyping & learning experience design",
+        name: "List Builder",
+        glyph: "📮",
+        flavor: "Fifty thousand inboxes, earned.",
+        heading: "CMT Newsletter Programme",
+        sub: "Children's Musical Theater · 2007 – 2011",
         star: {
           situation:
-            "A certification programme whose one-size-fits-all assessments were losing learners partway through.",
-          task: "Reimagine the learning experience around the individual learner.",
+            "A 50,000+ subscriber list on Constant Contact, powering a theatre that ran on donations.",
+          task: "Lift engagement and turn the list into revenue.",
           action:
-            "Iterated mobile-first prototypes and user flows in Claude and Figma, ran usability testing, refined the information architecture, and introduced personalised assessments.",
-          result: "Completion rates boosted by 17%.",
-        },
-      },
-      {
-        name: "Blueprint",
-        glyph: "📐",
-        flavor: "Measured twice, tested more.",
-        heading: "Research & Journey Mapping",
-        sub: "Decisions with evidence behind them",
-        star: {
-          situation:
-            "An ambassador programme that people joined but drifted away from, with advocacy content going unread.",
-          task: "Understand who the users really were and design engagement they'd come back for.",
-          action:
-            "Conducted comprehensive user research, built personas and journey maps, and designed seamless engagement flows from them.",
+            "Ran A/B testing, led a CRM migration and redesign, and integrated Eventbrite and Tessitura.",
           result:
-            "Ambassador membership up 35% and a 40% increase in completion of advocacy content.",
+            "Migration lifted opens and click-throughs 15%; the CRM redesign drove donations up 24% — with rates above industry standard throughout.",
         },
       },
       {
-        name: "Enchanted Prototype",
-        glyph: "🔮",
-        flavor: "The craft, fully charged.",
-        heading: "Strategy, Metrics & Inclusion",
-        sub: "Design that scales and welcomes everyone",
+        name: "Automation Weaver",
+        glyph: "🔗",
+        flavor: "The emails send themselves now.",
+        heading: "Outbound Comms & Lead Gen — DSC",
+        sub: "London · 2011 – 2021",
         star: {
           situation:
-            "A platform where users showed up once and quietly never returned.",
-          task: "Optimise the entire journey — awareness, onboarding, retention.",
+            "A company blog, subscriber newsletter, and website all fed by manual, error-prone data shuffling.",
+          task: "Own outbound comms and automate the pipeline behind them.",
           action:
-            "Instrumented every touchpoint with UX metrics and data visualisation, layered in gamification and personalisation, and held it all to inclusive, WCAG-accessible standards.",
-          result: "Weekly-to-monthly active user ratio more than doubled, from 8% to 17%.",
+            "Ran the stack on Mailchimp and HubSpot, and built API integrations between the LMS, CRM, and Mailchimp to automate data imports and lead-gen workflows.",
+          result:
+            "A decade of outbound comms delivered on rails instead of by hand.",
+        },
+      },
+      {
+        name: "Signal Architect",
+        glyph: "📲",
+        flavor: "From zero to notification.",
+        heading: "Email + Push System from Zero — Chromebook",
+        sub: "OneSignal · Quadmark for Google · 2021 – 2026",
+        star: {
+          situation:
+            "Chromebook's programme had no email or push notification system at all.",
+          task: "Build the entire comms system from zero.",
+          action:
+            "Created the style guide, email templates, testing protocols, and approval workflows; segmented audiences (Chromebook Crew RSAs vs Ambassadors); architected the points and rewards system.",
+          result:
+            "A complete email and push infrastructure, built from nothing and running in production.",
+        },
+      },
+      {
+        name: "Email Lifecycle Architect",
+        glyph: "📡",
+        flavor: "The chain complete: the full lifecycle, automated.",
+        heading: "5-Phase Lifecycle Comms — Waymo",
+        sub: "Exceed & Cornerstone LMS · Quadmark for Google · 2021 – 2026",
+        star: {
+          situation:
+            "Waymo's LMS comms across Exceed and Cornerstone had no coherent strategy — learners enrolled and drifted.",
+          task: "Design the complete communications lifecycle.",
+          action:
+            "Built a 5-phase sequence — Awareness → Onboarding → Habits → Completion → Repeat — with trigger-based automation on enrolment, due dates, and milestones; HTML templates, dynamic variable personalisation, and UTM tracking.",
+          result: "Weekly-to-monthly active users more than doubled: 8% → 17%.",
         },
       },
     ],
   },
   {
-    id: "toolkit",
-    title: "The Toolkit",
+    id: "precision",
+    title: "The Precision Chain",
     color: "#4a5420",
     tiers: [
       {
-        name: "Cog",
-        glyph: "🔩",
-        flavor: "One small part of a bigger machine. Merge three cogs.",
+        name: "Jeweler's Loupe",
+        glyph: "🔍",
+        flavor: "Look closer. Merge three to see clearly.",
       },
       {
-        name: "Toolbox",
-        glyph: "🧰",
-        flavor: "The design bench.",
-        heading: "Design & Planning Tools",
-        sub: "Where the work takes shape",
-        bullets: [
-          "Figma, Affinity, and Recraft for design and visual craft.",
-          "Claude, Perplexity, and Higgsfield for AI-first content production and QA.",
-          "Notion and Google Workspace for planning and remote collaboration.",
-        ],
+        name: "Taxonomy Keeper",
+        glyph: "🏷️",
+        flavor: "A place for everything.",
+        heading: "Naming Conventions & Taxonomy",
+        sub: "Quadmark for Google · 2021 – 2026",
+        star: {
+          situation:
+            "Cross-functional stakeholders at Google touching shared systems — each with their own idea of what to call things.",
+          task: "Make production self-serve without letting data hygiene or compliance break.",
+          action:
+            "Built repeatable production standards: naming conventions, module structures, templates, and approval flows.",
+          result:
+            "Stakeholders self-serve safely — no broken data hygiene, no compliance slips. A named core competency on the MarTech CV.",
+        },
       },
       {
-        name: "Arcane Engine",
+        name: "GDPR Native",
+        glyph: "🛡️",
+        flavor: "Consent built in, not bolted on.",
+        heading: "Multi-Region Compliance — Mastercard Gold Standard",
+        sub: "DSC · 40,000+ users · 30+ countries",
+        star: {
+          situation:
+            "A flagship enterprise programme spanning 30+ countries, each with its own privacy expectations.",
+          task: "Deliver at scale with zero compliance failures.",
+          action:
+            "Designed consent capture in from the start — cookie and preference handling as architecture, not retrofit.",
+          result: "100% compliance delivery across 40,000+ users.",
+        },
+      },
+      {
+        name: "QA Sentinel",
+        glyph: "✅",
+        flavor: "Nothing ships broken.",
+        heading: "Systematic QA & Testing Cycles",
+        sub: "Made by Google & enterprise programmes",
+        star: {
+          situation:
+            "Launches and sends kept surfacing last-minute issues right before go-live.",
+          task: "Make reliability systematic instead of heroic.",
+          action:
+            "Instituted structured QA cycles — template QA, link validation, segmentation checks — plus a UTM and link-tracking framework for Made by Google and WCAG-aware accessibility checks.",
+          result:
+            "Measurably improved reliability and far fewer pre-launch fire drills.",
+        },
+      },
+      {
+        name: "Zero-Error Production Engine",
         glyph: "⚙️",
-        flavor: "It builds. It ships. It hums.",
-        heading: "Development & Platforms",
-        sub: "From prototype to production",
-        bullets: [
-          "Claude Code, Windsurf/Devin, and Antigravity for AI-assisted building.",
-          "HTML, CSS, Supabase, and GitHub — with deploys on Vercel and AWS.",
-          "Learning and content management systems, including Wordpress.",
-        ],
-      },
-      {
-        name: "Observatory",
-        glyph: "🔭",
-        flavor: "Watching what users actually do.",
-        heading: "Analytics & Insight",
-        sub: "Measure, learn, repeat",
-        bullets: [
-          "GA4, PostHog, Pendo, and Hotjar for behavioural analytics.",
-          "User testing programmes that close the feedback loop.",
-          "UX metrics and data visualisation driving product decisions.",
-        ],
+        flavor: "The chain complete: three programmes, zero degradation.",
+        heading: "AI-Integrated Production Workflow",
+        sub: "Quadmark for Google · 2021 – 2026",
+        star: {
+          situation:
+            "Three enterprise Google programmes running simultaneously — a load that normally breaks quality or people.",
+          task: "Keep all three at full quality without scaling headcount.",
+          action:
+            "Built an AI-integrated production workflow: prompt frameworks with pedagogical and brand guardrails, Perplexity and Claude for learner research, and AI video to replace the SME filming bottleneck.",
+          result:
+            "All three programmes delivered simultaneously with zero quality degradation.",
+        },
       },
     ],
   },
   {
-    id: "lore",
-    title: "The Lore",
-    color: "#8b1515",
+    id: "legend",
+    title: "The Legendary Merge",
+    color: "#9a6b08",
     tiers: [
       {
-        name: "Scroll",
-        glyph: "📜",
-        flavor: "Knowledge, rolled tight. Merge three scrolls.",
+        // Never spawned or merged into normally — the legendary is created
+        // by combining the three chain Masters.
+        name: "Spark of Destiny",
+        glyph: "✨",
+        flavor: "Bring the three Masters together on the board.",
       },
       {
-        name: "Tome",
-        glyph: "📖",
-        flavor: "The first volume.",
-        heading: "Bachelor of Fine Arts, Dance",
-        sub: "Cornish College of the Arts · Seattle, Washington · 2001 – 2004",
+        name: "Marketing Operations Specialist",
+        glyph: "🌟",
+        flavor: "Three Masters. One legendary merge.",
+        heading: "Canva World Tour",
+        sub: "London · 6 months · the role this whole board was building toward",
         bullets: [
-          "One of the top visual and performing arts colleges in the US.",
-          "Equal emphasis on physical mastery and creative expression — performance, choreography, and teaching.",
-          "Where the deep passions for film, TV, and music took root.",
-        ],
-      },
-      {
-        name: "Grimoire",
-        glyph: "📚",
-        flavor: "Heavier reading, stronger magic.",
-        heading: "Postgraduate Study",
-        sub: "London",
-        bullets: [
-          "MSc Digital Marketing · London School of Business and Finance · 2012.",
-          "Designing for the Internet · UAL Central Saint Martins, professional development.",
-        ],
-      },
-      {
-        name: "Laurel",
-        glyph: "🎓",
-        flavor: "Sealed, certified, framed.",
-        heading: "Certifications",
-        sub: "The official stamps",
-        bullets: [
-          "Certified SAFe® 5 Product Owner / Product Manager.",
-          "AI for Product Management.",
-          "Product Analytics Certification.",
-          "Google Project Management Certification.",
-          "Optimizely Experiment Collaboration.",
+          "WAU/MAU 8% → 17% · +22% engagement · 100% compliance.",
+          "50K+ subscribers · 10K+ event attendees · 40K users across 30 countries.",
+          "3 systems built from zero.",
+          "EMEA timezone slot currently empty.",
+          "Hard-to-convert Canva user = conversion empathy from the inside.",
         ],
       },
     ],
@@ -329,10 +292,11 @@ export const PROFILE = {
   aka: "Mae Wills",
   title: "Strategic Learning and Experience Designer",
   location: "London",
+  seeking: "Marketing Operations Specialist — Canva World Tour · London",
   quote:
     "“Answers are easy. It's asking the right questions which is hard.” — Doctor Who, The Face of Evil (1977)",
   summary:
-    "A Learning Experience & Product Designer who has spent 10+ years making digital learning fun and friendly — turning complicated tech into something that feels as natural as your favourite app.",
+    "Events, email, and zero-error production ops — proven at Google scale, from festivals of 10,000 to lifecycle systems built from zero.",
   links: {
     linkedin: "https://www.linkedin.com/in/maewills/",
     cv: "https://glossy-time-21a.notion.site/Megan-Williams-2506f6ccb2c1800e9ce7dc774f87a33b",
@@ -342,6 +306,11 @@ export const PROFILE = {
 
 export const chainById = (id: ChainId): ChainDef =>
   CHAINS.find((c) => c.id === id)!;
+
+// Chains whose relics spawn and merge normally (the legendary is special).
+export const PLAYABLE_CHAINS = CHAINS.filter((c) => c.id !== "legend");
+
+export const LEGEND_KEY = "legend:1";
 
 // Total number of discoverable CV entries (every tier above the base item).
 export const TOTAL_DISCOVERIES = CHAINS.reduce(
