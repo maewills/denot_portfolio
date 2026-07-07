@@ -6,8 +6,9 @@ import {
   CHAINS,
   ChainId,
   chainById,
-  PLAYABLE_CHAINS,
+  GAME_TITLE,
   PROFILE,
+  REGIONS,
   TOTAL_DISCOVERIES,
 } from "./data";
 
@@ -28,10 +29,10 @@ type Board = (Item | null)[];
 
 interface GameState {
   board: Board;
-  unlocked: string[]; // "chain:tier" keys of revealed CV entries
-  stars: number;
+  unlocked: string[]; // "chain:tier" keys of revealed cards
+  clarity: number;
   merges: number;
-  queue: string[]; // pending discovery cards
+  queue: string[]; // pending modals: "chain:tier" or "region:N"
 }
 
 let nextId = 1;
@@ -43,16 +44,15 @@ const makeItem = (chain: ChainId, tier: number): Item => ({
 
 const key = (chain: ChainId, tier: number) => `${chain}:${tier}`;
 
-// Deterministic PRNG so the starting board is identical on server and client.
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/* ─── Regions & fog ──────────────────────────────────────────────────────── */
+
+// The map heals bottom-up: the bottom row is region 0 (Foundations).
+const regionOfCell = (idx: number) => ROWS - 1 - Math.floor(idx / COLS);
+
+const regionsOpen = (discoveries: number) =>
+  REGIONS.filter((r) => discoveries >= r.threshold).length;
+
+const isFogged = (idx: number, open: number) => regionOfCell(idx) >= open;
 
 /* ─── Pure game logic ────────────────────────────────────────────────────── */
 
@@ -93,21 +93,45 @@ function findCluster(
   return out;
 }
 
-// A chain Master is the top tier of a playable chain — three of them
-// (one per chain) combine into the legendary merge.
-const isMaster = (it: Item) =>
-  it.chain !== "legend" && it.tier === chainById(it.chain).tiers.length - 1;
-
+// Record a discovery; if it heals new regions, queue their banners and
+// seed a few eggs into the newly revealed row.
 function withUnlock(g: GameState, chain: ChainId, tier: number): GameState {
   if (tier < 1) return g;
   const k = key(chain, tier);
   if (g.unlocked.includes(k)) return g;
-  return { ...g, unlocked: [...g.unlocked, k], queue: [...g.queue, k] };
+
+  const unlocked = [...g.unlocked, k];
+  let queue = [...g.queue, k];
+  const before = regionsOpen(g.unlocked.length);
+  const after = regionsOpen(unlocked.length);
+  let board = g.board;
+
+  if (after > before) {
+    board = board.slice();
+    for (let r = before; r < after; r++) {
+      queue = [...queue, `region:${r}`];
+      // Seed three eggs into the healed row.
+      const row = ROWS - 1 - r;
+      const cells = Array.from({ length: COLS }, (_, c) => row * COLS + c);
+      let seeded = 0;
+      for (const idx of cells) {
+        if (seeded >= 3) break;
+        if (!board[idx]) {
+          const c = CHAINS[Math.floor(Math.random() * CHAINS.length)];
+          board[idx] = makeItem(c.id, 0);
+          seeded++;
+        }
+      }
+    }
+  }
+
+  return { ...g, board, unlocked, queue };
 }
 
 function resolveDrop(g: GameState, from: number, to: number | null): GameState {
   const moving = g.board[from];
   if (!moving || to === null || to === from) return g;
+  if (isFogged(to, regionsOpen(g.unlocked.length))) return g;
   const board = g.board.slice();
   const target = board[to];
 
@@ -115,29 +139,6 @@ function resolveDrop(g: GameState, from: number, to: number | null): GameState {
     board[to] = moving;
     board[from] = null;
     return { ...g, board };
-  }
-
-  // Legendary merge: a Master dropped on a different chain's Master, with
-  // the third Master anywhere on the board.
-  if (isMaster(moving) && isMaster(target) && moving.chain !== target.chain) {
-    const thirdChain = PLAYABLE_CHAINS.map((c) => c.id).find(
-      (id) => id !== moving.chain && id !== target.chain
-    )!;
-    const thirdIdx = board.findIndex(
-      (it) => it !== null && it.chain === thirdChain && isMaster(it)
-    );
-    if (thirdIdx >= 0) {
-      board[from] = null;
-      board[thirdIdx] = null;
-      board[to] = makeItem("legend", 1);
-      const next: GameState = {
-        ...g,
-        board,
-        stars: g.stars + 100,
-        merges: g.merges + 1,
-      };
-      return withUnlock(next, "legend", 1);
-    }
   }
 
   const maxTier = chainById(moving.chain).tiers.length - 1;
@@ -153,12 +154,12 @@ function resolveDrop(g: GameState, from: number, to: number | null): GameState {
       board[from] = null;
       for (const idx of cluster.slice(0, grand ? 4 : 2)) board[idx] = null;
       board[to] = makeItem(moving.chain, moving.tier + 1);
-      let stars = g.stars + (moving.tier + 1) * 10;
+      let clarity = g.clarity + (moving.tier + 1) * 10;
       if (grand) {
         board[from] = makeItem(moving.chain, moving.tier + 1);
-        stars += (moving.tier + 1) * 10;
+        clarity += (moving.tier + 1) * 10;
       }
-      const next: GameState = { ...g, board, stars, merges: g.merges + 1 };
+      const next: GameState = { ...g, board, clarity, merges: g.merges + 1 };
       return withUnlock(next, moving.chain, moving.tier + 1);
     }
   }
@@ -169,45 +170,63 @@ function resolveDrop(g: GameState, from: number, to: number | null): GameState {
   return { ...g, board };
 }
 
-// The portal favours whichever strands are still incomplete, and can gift
-// mid-tier pieces so the longer chains don't become a grind.
+// The nest favours whichever dragon lines are still incomplete.
 function spawnItem(g: GameState): GameState {
-  const open = PLAYABLE_CHAINS.filter(
+  const open = CHAINS.filter(
     (c) => !g.unlocked.includes(key(c.id, c.tiers.length - 1))
   );
   if (open.length === 0) return g;
+  const openRegions = regionsOpen(g.unlocked.length);
   const empties = g.board
-    .map((it, i) => (it ? -1 : i))
+    .map((it, i) => (it || isFogged(i, openRegions) ? -1 : i))
     .filter((i) => i >= 0);
   if (empties.length === 0) return g;
 
-  const chain = open[Math.floor(Math.random() * open.length)];
-  const r = Math.random();
-  const tier = Math.min(r < 0.55 ? 0 : r < 0.85 ? 1 : 2, chain.tiers.length - 2);
+  // A helpful nest: first complete an on-board pair into a trio, then top
+  // up singletons, then fall back to a random low-tier egg. This keeps a
+  // small board from wedging into unmergeable pairs.
+  const counts = new Map<string, number>();
+  for (const it of g.board) {
+    if (it) counts.set(key(it.chain, it.tier), (counts.get(key(it.chain, it.tier)) ?? 0) + 1);
+  }
+  let pick: { chain: ChainId; tier: number } | null = null;
+  for (const want of [2, 1]) {
+    for (const c of open) {
+      const maxSpawn = Math.min(2, c.tiers.length - 2);
+      for (let t = 0; t <= maxSpawn; t++) {
+        if ((counts.get(key(c.id, t)) ?? 0) % 3 === want) {
+          pick = { chain: c.id, tier: t };
+          break;
+        }
+      }
+      if (pick) break;
+    }
+    if (pick) break;
+  }
+  if (!pick) {
+    const c = open[Math.floor(Math.random() * open.length)];
+    const r = Math.random();
+    pick = {
+      chain: c.id,
+      tier: Math.min(r < 0.6 ? 0 : 1, c.tiers.length - 2),
+    };
+  }
   const cell = empties[Math.floor(Math.random() * empties.length)];
   const board = g.board.slice();
-  board[cell] = makeItem(chain.id, tier);
-  // Spawned relics stay sealed — only a merge reveals a STAR story.
-  return { ...g, board };
+  board[cell] = makeItem(pick.chain, pick.tier);
+  return withUnlock({ ...g, board }, pick.chain, pick.tier);
 }
 
+// Deterministic starting board: five eggs on the Foundations row.
 function seededGame(): GameState {
-  const rng = mulberry32(20260702);
   const board: Board = Array(CELLS).fill(null);
-  const spots = Array.from({ length: CELLS }, (_, i) => i);
-  for (let i = spots.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [spots[i], spots[j]] = [spots[j], spots[i]];
-  }
-  const starters: [ChainId, number][] = [
-    ["events", 0], ["events", 0], ["events", 0], ["events", 0],
-    ["email", 0], ["email", 0], ["email", 0], ["email", 0],
-    ["precision", 0], ["precision", 0], ["precision", 0], ["precision", 0],
-  ];
-  starters.forEach(([chain, tier], i) => {
-    board[spots[i]] = makeItem(chain, tier);
-  });
-  return { board, unlocked: [], stars: 0, merges: 0, queue: [] };
+  const bottom = (ROWS - 1) * COLS;
+  board[bottom + 1] = makeItem("systems", 0);
+  board[bottom + 2] = makeItem("systems", 0);
+  board[bottom + 3] = makeItem("systems", 0);
+  board[bottom + 4] = makeItem("leadership", 0);
+  board[bottom + 5] = makeItem("leadership", 0);
+  return { board, unlocked: [], clarity: 0, merges: 0, queue: [] };
 }
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
@@ -221,11 +240,9 @@ export function MergeGame() {
     y: number;
   } | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const [info, setInfo] = useState<{
-    chain: ChainId;
-    tier: number;
-    locked?: boolean;
-  } | null>(null);
+  const [info, setInfo] = useState<{ chain: ChainId; tier: number } | null>(
+    null
+  );
   const [celebrated, setCelebrated] = useState(false);
   const [showFinale, setShowFinale] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -236,6 +253,8 @@ export function MergeGame() {
   useEffect(() => {
     gameRef.current = game;
   }, [game]);
+
+  const openRegions = regionsOpen(game.unlocked.length);
 
   const cellAt = (x: number, y: number): number | null => {
     const el = boardElRef.current;
@@ -262,38 +281,9 @@ export function MergeGame() {
       const tapped = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8;
       if (tapped) {
         const it = gameRef.current.board[d.from];
-        if (it)
-          setInfo({
-            chain: it.chain,
-            tier: it.tier,
-            locked:
-              it.tier > 0 &&
-              !gameRef.current.unlocked.includes(key(it.chain, it.tier)),
-          });
+        if (it) setInfo({ chain: it.chain, tier: it.tier });
       } else {
-        const to = cellAt(e.clientX, e.clientY);
-        const g = gameRef.current;
-        const moving = d ? g.board[d.from] : null;
-        const target = to !== null ? g.board[to] : null;
-        if (
-          moving &&
-          target &&
-          isMaster(moving) &&
-          isMaster(target) &&
-          moving.chain !== target.chain &&
-          !g.board.some(
-            (it) =>
-              it !== null &&
-              isMaster(it) &&
-              it.chain !== moving.chain &&
-              it.chain !== target.chain
-          )
-        ) {
-          setNotice(
-            "The legendary merge needs all three Masters on the board."
-          );
-        }
-        setGame((cur) => resolveDrop(cur, d.from, to));
+        setGame((g) => resolveDrop(g, d.from, cellAt(e.clientX, e.clientY)));
       }
     };
     window.addEventListener("pointermove", move);
@@ -316,12 +306,13 @@ export function MergeGame() {
 
   const summon = () => {
     const g = gameRef.current;
-    if (g.board.every(Boolean)) {
-      setNotice("The board is full — merge something to make room.");
+    const open = regionsOpen(g.unlocked.length);
+    if (!g.board.some((it, i) => !it && !isFogged(i, open))) {
+      setNotice("The healed land is full — merge something to make room.");
       return;
     }
     setNotice(null);
-    // The portal deals in threes.
+    // The nest deals in threes.
     setGame((cur) => {
       let next = cur;
       for (let i = 0; i < 3; i++) next = spawnItem(next);
@@ -330,12 +321,12 @@ export function MergeGame() {
   };
 
   const allDone = game.unlocked.length >= TOTAL_DISCOVERIES;
-  const portalDone = PLAYABLE_CHAINS.every((c) =>
+  const nestDone = CHAINS.every((c) =>
     game.unlocked.includes(key(c.id, c.tiers.length - 1))
   );
 
-  const dismissDiscovery = () => {
-    // Fire the finale once the last discovery card has been read.
+  const dismissModal = () => {
+    // The finale fires once the last card has been read.
     if (!celebrated && allDone && game.queue.length <= 1) {
       setCelebrated(true);
       setShowFinale(true);
@@ -346,21 +337,9 @@ export function MergeGame() {
   // Would dropping the ghost on the hovered cell complete a merge?
   const mergeHint = (() => {
     if (!ghost || hover === null || hover === ghost.from) return null;
+    if (isFogged(hover, openRegions)) return null;
     const target = game.board[hover];
     if (!target) return "move";
-    if (
-      isMaster(ghost.item) &&
-      isMaster(target) &&
-      ghost.item.chain !== target.chain &&
-      game.board.some(
-        (it) =>
-          it !== null &&
-          isMaster(it) &&
-          it.chain !== ghost.item.chain &&
-          it.chain !== target.chain
-      )
-    )
-      return "merge";
     const max = chainById(ghost.item.chain).tiers.length - 1;
     if (
       target.chain === ghost.item.chain &&
@@ -373,7 +352,7 @@ export function MergeGame() {
     return "swap";
   })();
 
-  const discovery = game.queue[0] ?? null;
+  const pending = game.queue[0] ?? null;
 
   return (
     <div
@@ -411,19 +390,18 @@ export function MergeGame() {
               letterSpacing: "-0.02em",
             }}
           >
-            Merge Mae
+            {GAME_TITLE}
           </h1>
           <p className="mt-2 text-sm italic" style={{ color: "var(--color-ash)" }}>
-            A playable CV of {PROFILE.name} — drag matching relics together.
-            Three make a merge; five make two. Every merge reveals a real
-            STAR story — and the three Masters combine into something
-            legendary.
+            Merge your way through Megan Williams&apos; career story. Three
+            matching pieces make a merge; five make two — and every discovery
+            heals more of the map.
           </p>
 
           {/* Progress */}
           <div className="mx-auto mt-4 flex max-w-md items-center gap-3 text-xs">
             <span style={{ color: "var(--color-pumpkin)" }}>
-              ★ {game.stars}
+              ✦ {game.clarity}
             </span>
             <div
               className="h-2 flex-1 overflow-hidden rounded-full"
@@ -439,13 +417,13 @@ export function MergeGame() {
               />
             </div>
             <span style={{ color: "var(--color-ash)" }}>
-              {game.unlocked.length} / {TOTAL_DISCOVERIES} memories
+              {game.unlocked.length} / {TOTAL_DISCOVERIES} discoveries
             </span>
           </div>
         </header>
 
         <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center">
-          {/* Board + portal */}
+          {/* Board + nest */}
           <div className="w-full max-w-[560px]">
             <div
               ref={boardElRef}
@@ -460,8 +438,11 @@ export function MergeGame() {
               }}
             >
               {game.board.map((item, idx) => {
+                const fog = isFogged(idx, openRegions);
+                const region = REGIONS[regionOfCell(idx)];
                 const isSource = ghost?.from === idx;
-                const isHover = hover === idx && ghost && idx !== ghost.from;
+                const isHover =
+                  hover === idx && ghost && idx !== ghost.from && !fog;
                 const ring =
                   isHover && mergeHint === "merge"
                     ? "0 0 0 3px var(--color-pumpkin-glow) inset"
@@ -471,33 +452,65 @@ export function MergeGame() {
                 return (
                   <div
                     key={idx}
-                    onPointerDown={item ? startDrag(idx) : undefined}
+                    data-fog={fog || undefined}
+                    onPointerDown={item && !fog ? startDrag(idx) : undefined}
                     className="relative flex aspect-square items-center justify-center"
                     style={{
                       borderRadius: "8px",
                       margin: "2px",
-                      background: isHover
-                        ? "rgba(240,120,32,0.12)"
-                        : "rgba(242,228,196,0.55)",
-                      boxShadow: ring,
-                      cursor: item ? "grab" : "default",
+                      background: fog
+                        ? "rgba(21,12,42,0.32)"
+                        : isHover
+                          ? "rgba(240,120,32,0.12)"
+                          : "rgba(242,228,196,0.55)",
+                      boxShadow: fog
+                        ? "inset 0 0 12px rgba(21,12,42,0.4)"
+                        : ring,
+                      cursor: item && !fog ? "grab" : "default",
                       opacity: isSource ? 0.35 : 1,
                     }}
                   >
-                    {item && <ItemToken item={item} keyed />}
+                    {fog ? (
+                      <span
+                        aria-hidden="true"
+                        style={{ opacity: 0.28, fontSize: "0.95rem" }}
+                      >
+                        {region.glyph}
+                      </span>
+                    ) : (
+                      item && <ItemToken item={item} keyed />
+                    )}
                   </div>
                 );
               })}
             </div>
 
-            {/* Portal */}
+            {/* Region strip */}
+            <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px]">
+              {REGIONS.map((r, i) => {
+                const healed = i < openRegions;
+                return (
+                  <span
+                    key={r.name}
+                    style={{
+                      color: healed ? "var(--color-ink)" : "var(--color-mist)",
+                      fontStyle: healed ? "normal" : "italic",
+                    }}
+                  >
+                    {healed ? r.glyph : "🌫"} {r.name}
+                  </span>
+                );
+              })}
+            </div>
+
+            {/* Nest */}
             <div className="mt-4 flex flex-col items-center gap-2">
               <button
                 onClick={summon}
-                disabled={portalDone}
+                disabled={nestDone}
                 className="rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-transform active:scale-95 disabled:opacity-50"
                 style={{
-                  background: portalDone
+                  background: nestDone
                     ? "var(--color-ash)"
                     : "linear-gradient(135deg, var(--color-pumpkin), var(--color-pumpkin-glow))",
                   color: "#fff8e6",
@@ -505,13 +518,11 @@ export function MergeGame() {
                   letterSpacing: "0.08em",
                 }}
               >
-                {portalDone ? "The portal rests" : "✦ Summon from the Portal ✦"}
+                {nestDone ? "The nest rests" : "✦ Summon Eggs ✦"}
               </button>
               <p className="text-xs italic" style={{ color: "var(--color-ash)" }}>
                 {notice ??
-                  (portalDone && !allDone
-                    ? "Drag one Master onto another — with all three on the board — for the legendary merge."
-                    : "The portal conjures new relics — merge them to reveal the stories.")}
+                  "The nest offers new eggs — merge the dragon lines to heal the map."}
               </p>
             </div>
           </div>
@@ -539,10 +550,19 @@ export function MergeGame() {
                   }}
                 >
                   <p
-                    className="mb-2 text-sm font-semibold"
+                    className="mb-0.5 text-sm font-semibold"
                     style={{ color: chain.color }}
                   >
                     {chain.tiers[0].glyph} {chain.title}
+                  </p>
+                  <p
+                    className="mb-2 text-[10px] uppercase"
+                    style={{
+                      color: "var(--color-mist)",
+                      letterSpacing: "0.14em",
+                    }}
+                  >
+                    {chain.family}
                   </p>
                   <ul className="flex flex-col gap-1">
                     {chain.tiers.slice(1).map((tier, i) => {
@@ -563,10 +583,8 @@ export function MergeGame() {
                             <span>{open ? tier.glyph : "🔒"}</span>
                             <span className={open ? "" : "italic"}>
                               {open
-                                ? `${tier.name} — ${tier.heading}`
-                                : chain.id === "legend"
-                                  ? "Unite the three Masters…"
-                                  : "An unmerged memory…"}
+                                ? `${tier.object} — ${tier.heading}`
+                                : "An unmerged memory…"}
                             </span>
                           </button>
                         </li>
@@ -586,7 +604,7 @@ export function MergeGame() {
                   color: "var(--color-paper)",
                 }}
               >
-                👑 View the completed chronicle
+                🌟 Career Map Complete — view
               </button>
             )}
           </aside>
@@ -596,8 +614,8 @@ export function MergeGame() {
           className="mt-10 text-center text-xs italic"
           style={{ color: "var(--color-ash)" }}
         >
-          Every entry is real — sourced from the actual CV. No dragons were
-          harmed in the making of this career.
+          Every card is real — drawn from the actual career. No dragons were
+          harmed in the hatching of this CV.
         </p>
       </div>
 
@@ -617,19 +635,25 @@ export function MergeGame() {
         </div>
       )}
 
-      {/* Discovery card */}
-      {discovery && (
-        <CardOverlay onClose={dismissDiscovery}>
-          <TierCard entryKey={discovery} isNew onClose={dismissDiscovery} />
+      {/* Pending discovery / region banner */}
+      {pending && (
+        <CardOverlay onClose={dismissModal}>
+          {pending.startsWith("region:") ? (
+            <RegionCard
+              index={Number(pending.split(":")[1])}
+              onClose={dismissModal}
+            />
+          ) : (
+            <TierCard entryKey={pending} isNew onClose={dismissModal} />
+          )}
         </CardOverlay>
       )}
 
       {/* Info card */}
-      {!discovery && info && (
+      {!pending && info && (
         <CardOverlay onClose={() => setInfo(null)}>
           <TierCard
             entryKey={key(info.chain, info.tier)}
-            locked={info.locked}
             onClose={() => setInfo(null)}
           />
         </CardOverlay>
@@ -641,13 +665,12 @@ export function MergeGame() {
           <div
             className="mm-card w-full max-w-lg rounded-xl p-8 text-center"
             style={{
-              background:
-                "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
+              background: "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
               border: "3px double var(--color-ink)",
               boxShadow: "0 20px 60px rgba(21,12,42,0.5)",
             }}
           >
-            <div className="text-5xl">👑🐉</div>
+            <div className="text-5xl">🌟🐉</div>
             <h2
               className="mt-3"
               style={{
@@ -656,16 +679,10 @@ export function MergeGame() {
                 lineHeight: 1.1,
               }}
             >
-              The Chronicle is Complete
+              Career Map Complete
             </h2>
             <p className="mt-2 text-sm font-semibold">
               {PROFILE.name} · {PROFILE.location}
-            </p>
-            <p
-              className="mt-1 text-sm font-bold"
-              style={{ color: "var(--color-pumpkin)" }}
-            >
-              Seeking: {PROFILE.seeking}
             </p>
             <p
               className="mt-3 text-sm"
@@ -680,7 +697,7 @@ export function MergeGame() {
               {PROFILE.quote}
             </p>
             <p className="mt-2 text-xs" style={{ color: "var(--color-ash)" }}>
-              Completed in {game.merges} merges · ★ {game.stars}
+              Healed in {game.merges} merges · ✦ {game.clarity} clarity
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <a
@@ -688,12 +705,18 @@ export function MergeGame() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full px-5 py-2 text-sm font-semibold"
-                style={{
-                  background: "var(--color-pumpkin)",
-                  color: "#fff8e6",
-                }}
+                style={{ background: "var(--color-pumpkin)", color: "#fff8e6" }}
               >
-                Hire this dragon → LinkedIn
+                LinkedIn
+              </a>
+              <a
+                href={PROFILE.links.starboard}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full px-5 py-2 text-sm font-semibold"
+                style={{ background: "var(--color-purple)", color: "#fff8e6" }}
+              >
+                Starboard Manifest
               </a>
               <a
                 href={PROFILE.links.cv}
@@ -705,7 +728,7 @@ export function MergeGame() {
                   color: "var(--color-ink)",
                 }}
               >
-                Read the full CV
+                Full CV
               </a>
             </div>
             <button
@@ -784,27 +807,74 @@ function CardOverlay({
   );
 }
 
+function RegionCard({
+  index,
+  onClose,
+}: {
+  index: number;
+  onClose: () => void;
+}) {
+  const region = REGIONS[index];
+  return (
+    <div
+      className="mm-card w-full max-w-md overflow-hidden rounded-xl text-center"
+      style={{
+        background: "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
+        border: "3px double var(--color-ink)",
+        boxShadow: "0 20px 60px rgba(21,12,42,0.5)",
+      }}
+    >
+      <div
+        className="px-6 py-3"
+        style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+      >
+        <p className="text-xs uppercase" style={{ letterSpacing: "0.22em" }}>
+          ✦ Region healed ✦
+        </p>
+      </div>
+      <div className="px-6 py-6">
+        <div className="text-5xl">{region.glyph}</div>
+        <h3
+          className="mt-2"
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "1.9rem",
+            lineHeight: 1.1,
+          }}
+        >
+          {region.name}
+        </h3>
+        <p
+          className="mx-auto mt-3 max-w-sm text-sm"
+          style={{ color: "var(--color-charcoal)", lineHeight: 1.7 }}
+        >
+          {region.intro}
+        </p>
+        <button
+          onClick={onClose}
+          className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
+          style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function TierCard({
   entryKey,
   isNew = false,
-  locked = false,
   onClose,
 }: {
   entryKey: string;
   isNew?: boolean;
-  locked?: boolean;
   onClose: () => void;
 }) {
   const [chainId, tierStr] = entryKey.split(":");
   const chain = chainById(chainId as ChainId);
   const tier = chain.tiers[Number(tierStr)];
   if (!tier) return null;
-  const STAR_ROWS: [string, keyof import("./data").StarStory][] = [
-    ["Situation", "situation"],
-    ["Task", "task"],
-    ["Action", "action"],
-    ["Result", "result"],
-  ];
 
   return (
     <div
@@ -820,7 +890,7 @@ function TierCard({
         style={{ background: chain.color, color: "#fff8e6" }}
       >
         <p className="text-xs uppercase" style={{ letterSpacing: "0.22em" }}>
-          {isNew ? "✦ New discovery ✦" : chain.title}
+          {isNew ? "✦ New discovery ✦" : `${chain.title} · ${chain.family}`}
         </p>
       </div>
       <div className="px-6 py-6 text-center">
@@ -839,66 +909,40 @@ function TierCard({
           {tier.flavor}
         </p>
 
-        {locked ? (
+        {tier.unlock && (
           <>
             <div
               className="mx-auto my-4 h-px w-24"
               style={{ background: "var(--color-rule)" }}
             />
-            <p className="text-sm italic" style={{ color: "var(--color-ash)" }}>
-              This memory is still sealed. Merge three matching relics to
-              reveal its story.
+            <p
+              className="text-[10px] font-bold uppercase"
+              style={{ color: chain.color, letterSpacing: "0.16em" }}
+            >
+              {tier.object} · {tier.cardType} · {tier.region}
             </p>
+            <p className="mt-2 text-sm font-bold">{tier.heading}</p>
+            <p
+              className="mx-auto mt-2 max-w-sm text-sm italic"
+              style={{ color: "var(--color-charcoal)", lineHeight: 1.7 }}
+            >
+              “{tier.unlock}”
+            </p>
+            {tier.bullets && (
+              <ul className="mx-auto mt-3 flex max-w-sm flex-col gap-1.5 text-left">
+                {tier.bullets.map((b) => (
+                  <li
+                    key={b}
+                    className="text-xs"
+                    style={{ color: "var(--color-charcoal)", lineHeight: 1.6 }}
+                  >
+                    <span style={{ color: chain.color }}>❧ </span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
-        ) : (
-          tier.heading && (
-            <>
-              <div
-                className="mx-auto my-4 h-px w-24"
-                style={{ background: "var(--color-rule)" }}
-              />
-              <p className="text-sm font-bold">{tier.heading}</p>
-              {tier.sub && (
-                <p
-                  className="mt-0.5 text-xs"
-                  style={{ color: "var(--color-ash)" }}
-                >
-                  {tier.sub}
-                </p>
-              )}
-              {tier.star && (
-                <div className="mx-auto mt-3 flex max-w-sm flex-col gap-2 text-left">
-                  {STAR_ROWS.map(([label, field]) => (
-                    <div key={label} className="text-xs" style={{ lineHeight: 1.6 }}>
-                      <span
-                        className="font-bold uppercase"
-                        style={{ color: chain.color, letterSpacing: "0.08em" }}
-                      >
-                        {label} ·{" "}
-                      </span>
-                      <span style={{ color: "var(--color-charcoal)" }}>
-                        {tier.star![field]}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {tier.bullets && (
-                <ul className="mx-auto mt-3 flex max-w-sm flex-col gap-1.5 text-left">
-                  {tier.bullets.map((b) => (
-                    <li
-                      key={b}
-                      className="text-xs"
-                      style={{ color: "var(--color-charcoal)", lineHeight: 1.6 }}
-                    >
-                      <span style={{ color: chain.color }}>❧ </span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )
         )}
 
         <button

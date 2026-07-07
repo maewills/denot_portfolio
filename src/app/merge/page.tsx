@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { MergeGame } from "@/components/merge-game/MergeGame";
 
 export const metadata: Metadata = {
-  title: "Merge Mae — A Playable CV",
+  title: "Merge Me:gan — A Playable CV",
   description:
-    "A Merge Dragons–style mini game where every merge reveals a real chapter of Megan Williams' CV. Drag, match three, restore the chronicle.",
+    "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
   openGraph: {
-    title: "Merge Mae — A Playable CV",
+    title: "Merge Me:gan — A Playable CV",
     description:
-      "Merge relics, hatch dragons, and unlock a real CV one discovery at a time.",
+      "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
     type: "website",
   },
 };
