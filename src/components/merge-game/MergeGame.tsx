@@ -19,6 +19,11 @@ const ROWS = 6;
 const CELLS = COLS * ROWS;
 const ROMAN = ["", "I", "II", "III", "IV"];
 
+// Deterministic meadow flora, scattered behind items.
+const DECOR: (string | null)[] = Array.from({ length: CELLS }, (_, i) =>
+  i % 9 === 2 ? "🌼" : i % 7 === 4 ? "🌿" : i % 11 === 6 ? "🍂" : null
+);
+
 interface Item {
   id: number;
   chain: ChainId;
@@ -367,8 +372,10 @@ export function MergeGame() {
       <style>{`
         @keyframes mm-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
         @keyframes mm-rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes mm-drift { 0% { transform: translateX(-7px); } 50% { transform: translateX(9px); } 100% { transform: translateX(-7px); } }
         .mm-item { animation: mm-pop 0.32s var(--ease-out-expo, ease-out); }
         .mm-card { animation: mm-rise 0.3s ease-out; }
+        .mm-puff { position: absolute; background: #f1e7cf; border-radius: 9999px; animation: mm-drift 9s ease-in-out infinite; box-shadow: inset 0 4px 8px rgba(255,252,240,0.9), 0 4px 10px rgba(26,15,2,0.12); }
       `}</style>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
@@ -427,28 +434,29 @@ export function MergeGame() {
           <div className="w-full max-w-[560px]">
             <div
               ref={boardElRef}
-              className="grid w-full select-none rounded-xl p-2"
+              className="relative grid w-full select-none rounded-xl p-2"
               style={{
                 gridTemplateColumns: `repeat(${COLS}, 1fr)`,
                 touchAction: "none",
-                background: "rgba(26,15,2,0.06)",
+                background: "linear-gradient(180deg, #86a058 0%, #74904e 100%)",
                 border: "3px double var(--color-ink)",
                 boxShadow:
-                  "inset 0 0 24px rgba(26,15,2,0.12), 0 8px 30px rgba(26,15,2,0.15)",
+                  "inset 0 0 24px rgba(26,15,2,0.18), 0 8px 30px rgba(26,15,2,0.15)",
               }}
             >
               {game.board.map((item, idx) => {
                 const fog = isFogged(idx, openRegions);
-                const region = REGIONS[regionOfCell(idx)];
                 const isSource = ghost?.from === idx;
                 const isHover =
                   hover === idx && ghost && idx !== ghost.from && !fog;
+                const row = Math.floor(idx / COLS);
+                const col = idx % COLS;
                 const ring =
                   isHover && mergeHint === "merge"
                     ? "0 0 0 3px var(--color-pumpkin-glow) inset"
                     : isHover
                       ? "0 0 0 2px rgba(26,15,2,0.35) inset"
-                      : "inset 0 1px 3px rgba(26,15,2,0.15)";
+                      : "inset 0 1px 3px rgba(26,15,2,0.12)";
                 return (
                   <div
                     key={idx}
@@ -458,31 +466,113 @@ export function MergeGame() {
                     style={{
                       borderRadius: "8px",
                       margin: "2px",
-                      background: fog
-                        ? "rgba(21,12,42,0.32)"
-                        : isHover
-                          ? "rgba(240,120,32,0.12)"
-                          : "rgba(242,228,196,0.55)",
-                      boxShadow: fog
-                        ? "inset 0 0 12px rgba(21,12,42,0.4)"
-                        : ring,
+                      background: isHover
+                        ? "#d3e0ac"
+                        : (row + col) % 2
+                          ? "#aec583"
+                          : "#bcd194",
+                      boxShadow: ring,
                       cursor: item && !fog ? "grab" : "default",
                       opacity: isSource ? 0.35 : 1,
                     }}
                   >
-                    {fog ? (
+                    {DECOR[idx] && (
                       <span
                         aria-hidden="true"
-                        style={{ opacity: 0.28, fontSize: "0.95rem" }}
+                        className="absolute"
+                        style={{
+                          fontSize: "0.7rem",
+                          opacity: 0.55,
+                          bottom: "6%",
+                          right: "8%",
+                        }}
                       >
-                        {region.glyph}
+                        {DECOR[idx]}
                       </span>
-                    ) : (
-                      item && <ItemToken item={item} keyed />
                     )}
+                    {!fog && item && <ItemToken item={item} keyed />}
                   </div>
                 );
               })}
+
+              {/* The fog: one solid cloud sheet that recedes as land heals. */}
+              {openRegions < REGIONS.length && (
+                <div
+                  className="pointer-events-none absolute left-0 right-0 top-0"
+                  style={{
+                    height: `calc((100% - 16px) * ${(
+                      (ROWS - openRegions) / ROWS
+                    ).toFixed(4)} + 10px)`,
+                    transition: "height 0.9s ease-in-out",
+                    zIndex: 5,
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background:
+                        "linear-gradient(180deg, #f7f0dc 0%, #f1e7cf 100%)",
+                      borderRadius: "9px 9px 6px 6px",
+                      boxShadow: "0 8px 20px rgba(26,15,2,0.18)",
+                    }}
+                  />
+                  {/* Scalloped cloud edge */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: -12,
+                      height: 26,
+                      background:
+                        "radial-gradient(circle at 17px 1px, #f1e7cf 13px, rgba(241,231,207,0) 14px)",
+                      backgroundSize: "34px 26px",
+                      backgroundRepeat: "repeat-x",
+                    }}
+                  />
+                  {/* Drifting puffs */}
+                  <div
+                    className="mm-puff"
+                    style={{ left: "6%", bottom: -20, width: 92, height: 46 }}
+                  />
+                  <div
+                    className="mm-puff"
+                    style={{
+                      left: "40%",
+                      bottom: -26,
+                      width: 128,
+                      height: 56,
+                      animationDelay: "-3s",
+                    }}
+                  />
+                  <div
+                    className="mm-puff"
+                    style={{
+                      left: "72%",
+                      bottom: -18,
+                      width: 84,
+                      height: 42,
+                      animationDelay: "-6s",
+                    }}
+                  />
+                  <p
+                    style={{
+                      position: "absolute",
+                      bottom: "16%",
+                      left: 0,
+                      right: 0,
+                      textAlign: "center",
+                      fontSize: "11px",
+                      fontStyle: "italic",
+                      color: "var(--color-ash)",
+                    }}
+                  >
+                    🌫 {REGIONS[openRegions].name} lies beneath the fog — heals
+                    at {REGIONS[openRegions].threshold} discoveries
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Region strip */}
