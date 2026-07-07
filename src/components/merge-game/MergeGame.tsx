@@ -144,6 +144,19 @@ export function MergeGame() {
       if (tapped) {
         const it = gameRef.current.board[d.from];
         if (it) setInfo({ chain: it.chain, tier: it.tier });
+      } else if (
+        (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)
+          ?.closest?.("[data-nest]")
+      ) {
+        // Dropping a piece on the nest releases it — the escape hatch for
+        // a board wedged full of unmatchable pieces.
+        const cur = gameRef.current;
+        if (cur.board[d.from]) {
+          const board = cur.board.slice();
+          board[d.from] = null;
+          setGame({ ...cur, board });
+          setNotice("Released — the nest takes it back.");
+        }
       } else {
         const to = cellAt(e.clientX, e.clientY);
         const cur = gameRef.current;
@@ -168,6 +181,16 @@ export function MergeGame() {
         if (next !== cur) {
           setGame(next);
           fireMotionFx(cur, next, to);
+        }
+      };
+      (
+        window as unknown as { __mmDiscard?: (i: number) => void }
+      ).__mmDiscard = (idx: number) => {
+        const cur = gameRef.current;
+        if (cur.board[idx]) {
+          const board = cur.board.slice();
+          board[idx] = null;
+          setGame({ ...cur, board });
         }
       };
     }
@@ -751,6 +774,7 @@ export function MergeGame() {
               <button
                 onClick={summon}
                 disabled={nestDone}
+                data-nest
                 className="rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-transform active:scale-95 disabled:opacity-50"
                 style={{
                   background: nestDone
@@ -765,7 +789,7 @@ export function MergeGame() {
               </button>
               <p className="text-xs italic" style={{ color: "var(--color-ash)" }}>
                 {notice ??
-                  "The nest offers new eggs — merge the dragon lines to heal the map."}
+                  "The nest offers new eggs — merge the dragon lines to heal the map. Drag a piece onto the nest to release it."}
               </p>
             </div>
           </div>
