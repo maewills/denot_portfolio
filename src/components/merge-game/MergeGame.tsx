@@ -261,14 +261,11 @@ export function MergeGame() {
 
   const openRegions = regionsOpen(game.unlocked.length);
 
+  // Hit-test through the 3D-transformed board plane.
   const cellAt = (x: number, y: number): number | null => {
-    const el = boardElRef.current;
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return null;
-    const col = Math.floor(((x - r.left) / r.width) * COLS);
-    const row = Math.floor(((y - r.top) / r.height) * ROWS);
-    return Math.min(row, ROWS - 1) * COLS + Math.min(col, COLS - 1);
+    const el = document.elementFromPoint(x, y) as HTMLElement | null;
+    const cell = el?.closest?.("[data-idx]") as HTMLElement | null;
+    return cell ? Number(cell.dataset.idx) : null;
   };
 
   useEffect(() => {
@@ -432,20 +429,72 @@ export function MergeGame() {
         <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center">
           {/* Board + nest */}
           <div className="w-full max-w-[560px]">
+            {/* Sky backdrop the island floats on */}
+            <div
+              className="relative w-full overflow-hidden rounded-2xl"
+              style={{
+                background:
+                  "linear-gradient(180deg, #a8cdea 0%, #8db9dd 55%, #7fa8cf 100%)",
+                border: "3px double var(--color-ink)",
+                boxShadow:
+                  "inset 0 0 30px rgba(21,12,42,0.15), 0 8px 30px rgba(26,15,2,0.2)",
+                paddingTop: "6%",
+                paddingBottom: "13%",
+              }}
+            >
+              {/* soft background clouds */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  left: "-4%",
+                  top: "12%",
+                  width: "34%",
+                  height: "16%",
+                  background: "rgba(255,255,255,0.5)",
+                  borderRadius: "9999px",
+                  filter: "blur(10px)",
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  right: "-6%",
+                  bottom: "10%",
+                  width: "40%",
+                  height: "18%",
+                  background: "rgba(255,255,255,0.42)",
+                  borderRadius: "9999px",
+                  filter: "blur(12px)",
+                }}
+              />
+
+              {/* Tilted island plane */}
+              <div
+                className="mx-auto w-[86%]"
+                style={{
+                  transform:
+                    "perspective(1100px) rotateX(34deg) rotateZ(-9deg)",
+                  transformStyle: "preserve-3d",
+                }}
+              >
             <div
               ref={boardElRef}
               className="relative grid w-full select-none rounded-xl p-2"
               style={{
                 gridTemplateColumns: `repeat(${COLS}, 1fr)`,
                 touchAction: "none",
-                background: "linear-gradient(180deg, #86a058 0%, #74904e 100%)",
-                border: "3px double var(--color-ink)",
-                boxShadow:
-                  "inset 0 0 24px rgba(26,15,2,0.18), 0 8px 30px rgba(26,15,2,0.15)",
+                transformStyle: "preserve-3d",
+                background: "linear-gradient(180deg, #6fae44 0%, #63a03c 100%)",
+                borderRadius: "14px",
+                boxShadow: "0 0 0 6px #5c9438, 0 24px 40px rgba(21,12,42,0.35)",
               }}
             >
               {game.board.map((item, idx) => {
                 const fog = isFogged(idx, openRegions);
+                // The next row to heal shows as Merge Dragons-style dead land.
+                const dead = fog && regionOfCell(idx) === openRegions;
                 const isSource = ghost?.from === idx;
                 const isHover =
                   hover === idx && ghost && idx !== ghost.from && !fog;
@@ -453,55 +502,85 @@ export function MergeGame() {
                 const col = idx % COLS;
                 const ring =
                   isHover && mergeHint === "merge"
-                    ? "0 0 0 3px var(--color-pumpkin-glow) inset"
+                    ? "0 0 0 3px #fff8e6 inset, 0 0 12px rgba(240,120,32,0.8)"
                     : isHover
-                      ? "0 0 0 2px rgba(26,15,2,0.35) inset"
-                      : "inset 0 1px 3px rgba(26,15,2,0.12)";
+                      ? "0 0 0 2px rgba(255,248,230,0.8) inset"
+                      : "inset 0 0 0 1px rgba(26,15,2,0.06)";
+                const meadow = (row + col) % 2 ? "#74c247" : "#7ecb51";
+                const deadland = (row + col) % 2 ? "#7c4b9e" : "#8654aa";
                 return (
                   <div
                     key={idx}
+                    data-idx={idx}
                     data-fog={fog || undefined}
                     onPointerDown={item && !fog ? startDrag(idx) : undefined}
                     className="relative flex aspect-square items-center justify-center"
                     style={{
-                      borderRadius: "8px",
-                      margin: "2px",
-                      background: isHover
-                        ? "#d3e0ac"
-                        : (row + col) % 2
-                          ? "#aec583"
-                          : "#bcd194",
+                      borderRadius: "6px",
+                      margin: "1px",
+                      transformStyle: "preserve-3d",
+                      background: isHover ? "#a4dd7e" : dead ? deadland : meadow,
                       boxShadow: ring,
                       cursor: item && !fog ? "grab" : "default",
                       opacity: isSource ? 0.35 : 1,
                     }}
                   >
-                    {DECOR[idx] && (
+                    {!fog && DECOR[idx] && (
                       <span
                         aria-hidden="true"
                         className="absolute"
                         style={{
                           fontSize: "0.7rem",
-                          opacity: 0.55,
-                          bottom: "6%",
-                          right: "8%",
+                          opacity: 0.7,
+                          bottom: "4%",
+                          right: "6%",
                         }}
                       >
                         {DECOR[idx]}
                       </span>
                     )}
-                    {!fog && item && <ItemToken item={item} keyed />}
+                    {!fog && item && (
+                      <>
+                        {/* ground shadow, lying on the plane */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute"
+                          style={{
+                            bottom: "6%",
+                            width: "56%",
+                            height: "16%",
+                            background: "rgba(21,12,42,0.28)",
+                            borderRadius: "50%",
+                            filter: "blur(1.5px)",
+                            pointerEvents: "none",
+                          }}
+                        />
+                        {/* billboard the piece so it stands on the tile */}
+                        <div
+                          className="flex h-full w-full items-center justify-center"
+                          style={{
+                            transform:
+                              "translateY(-6%) rotateZ(9deg) rotateX(-34deg)",
+                            transformOrigin: "50% 88%",
+                            pointerEvents: "none",
+                          }}
+                        >
+                          <ItemToken item={item} keyed />
+                        </div>
+                      </>
+                    )}
                   </div>
                 );
               })}
 
-              {/* The fog: one solid cloud sheet that recedes as land heals. */}
-              {openRegions < REGIONS.length && (
+              {/* The fog: one solid cloud sheet that recedes as land heals.
+                  It covers everything above the dead-land row. */}
+              {openRegions < REGIONS.length - 1 && (
                 <div
                   className="pointer-events-none absolute left-0 right-0 top-0"
                   style={{
                     height: `calc((100% - 16px) * ${(
-                      (ROWS - openRegions) / ROWS
+                      (ROWS - openRegions - 1) / ROWS
                     ).toFixed(4)} + 10px)`,
                     transition: "height 0.9s ease-in-out",
                     zIndex: 5,
@@ -556,23 +635,42 @@ export function MergeGame() {
                       animationDelay: "-6s",
                     }}
                   />
-                  <p
-                    style={{
-                      position: "absolute",
-                      bottom: "16%",
-                      left: 0,
-                      right: 0,
-                      textAlign: "center",
-                      fontSize: "11px",
-                      fontStyle: "italic",
-                      color: "var(--color-ash)",
-                    }}
-                  >
-                    🌫 {REGIONS[openRegions].name} lies beneath the fog — heals
-                    at {REGIONS[openRegions].threshold} discoveries
-                  </p>
                 </div>
               )}
+            </div>
+
+              {/* Rocky cliff under the island's front edge */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  left: "1%",
+                  right: "1%",
+                  top: "100%",
+                  height: "46px",
+                  transform: "rotateX(-72deg)",
+                  transformOrigin: "50% 0%",
+                  background:
+                    "linear-gradient(180deg, #8a6238 0%, #6e4c2a 55%, #59391d 100%)",
+                  borderRadius: "0 0 22px 22px",
+                }}
+              >
+                {/* rock bumps */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    bottom: -10,
+                    height: 22,
+                    background:
+                      "radial-gradient(circle at 15px 1px, #59391d 11px, rgba(89,57,29,0) 12px)",
+                    backgroundSize: "30px 22px",
+                    backgroundRepeat: "repeat-x",
+                  }}
+                />
+              </div>
+              </div>
             </div>
 
             {/* Region strip */}
@@ -592,6 +690,15 @@ export function MergeGame() {
                 );
               })}
             </div>
+            {openRegions < REGIONS.length && (
+              <p
+                className="mt-1 text-center text-[11px] italic"
+                style={{ color: "var(--color-ash)" }}
+              >
+                🌫 {REGIONS[openRegions].name} lies beneath the fog — heals at{" "}
+                {REGIONS[openRegions].threshold} discoveries
+              </p>
+            )}
 
             {/* Nest */}
             <div className="mt-4 flex flex-col items-center gap-2">
