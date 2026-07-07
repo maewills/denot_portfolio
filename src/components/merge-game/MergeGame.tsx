@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bat } from "@/components/illustrations/Bat";
 import {
   CHAINS,
   ChainId,
@@ -251,6 +252,11 @@ export function MergeGame() {
   const [celebrated, setCelebrated] = useState(false);
   const [showFinale, setShowFinale] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // Transient motion effects: merge bloom + fog-clearing light sweep.
+  const [fx, setFx] = useState<{ cell: number; color: string; id: number } | null>(null);
+  const [sweep, setSweep] = useState<{ row: number; id: number } | null>(null);
+  const [resting, setResting] = useState(false);
+  const fxSeq = useRef(0);
 
   const boardElRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ from: number; sx: number; sy: number } | null>(null);
@@ -260,6 +266,36 @@ export function MergeGame() {
   }, [game]);
 
   const openRegions = regionsOpen(game.unlocked.length);
+
+  // Merge bloom on the resolved cell; warm light sweep when land heals.
+  const fireMotionFx = useCallback(
+    (cur: GameState, next: GameState, to: number | null) => {
+      if (to !== null && next.merges > cur.merges) {
+        const made = next.board[to];
+        if (made) {
+          fxSeq.current += 1;
+          const id = fxSeq.current;
+          setFx({ cell: to, color: chainById(made.chain).color, id });
+          window.setTimeout(
+            () => setFx((f) => (f && f.id === id ? null : f)),
+            700
+          );
+        }
+      }
+      const before = regionsOpen(cur.unlocked.length);
+      const after = regionsOpen(next.unlocked.length);
+      if (after > before) {
+        fxSeq.current += 1;
+        const id = fxSeq.current;
+        setSweep({ row: ROWS - after, id });
+        window.setTimeout(
+          () => setSweep((s) => (s && s.id === id ? null : s)),
+          1400
+        );
+      }
+    },
+    []
+  );
 
   // Hit-test through the 3D-transformed board plane.
   const cellAt = (x: number, y: number): number | null => {
@@ -285,7 +321,13 @@ export function MergeGame() {
         const it = gameRef.current.board[d.from];
         if (it) setInfo({ chain: it.chain, tier: it.tier });
       } else {
-        setGame((g) => resolveDrop(g, d.from, cellAt(e.clientX, e.clientY)));
+        const to = cellAt(e.clientX, e.clientY);
+        const cur = gameRef.current;
+        const next = resolveDrop(cur, d.from, to);
+        if (next !== cur) {
+          setGame(next);
+          fireMotionFx(cur, next, to);
+        }
       }
     };
     window.addEventListener("pointermove", move);
@@ -296,7 +338,7 @@ export function MergeGame() {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  }, []);
+  }, [fireMotionFx]);
 
   const startDrag = (idx: number) => (e: React.PointerEvent) => {
     const item = game.board[idx];
@@ -315,11 +357,38 @@ export function MergeGame() {
     }
     setNotice(null);
     // The nest deals in threes.
-    setGame((cur) => {
-      let next = cur;
-      for (let i = 0; i < 3; i++) next = spawnItem(next);
-      return next;
-    });
+    const cur = gameRef.current;
+    let next = cur;
+    for (let i = 0; i < 3; i++) next = spawnItem(next);
+    if (next !== cur) {
+      setGame(next);
+      fireMotionFx(cur, next, null);
+    }
+  };
+
+  // The helper familiar: hatches after the first discovery, then fetches
+  // a single egg on request (with a short rest between flights).
+  const hatched = game.unlocked.length > 0;
+  const familiarFetch = () => {
+    const cur = gameRef.current;
+    if (cur.unlocked.length === 0) {
+      setNotice("The familiar egg stirs — make your first merge to hatch it.");
+      return;
+    }
+    if (resting) {
+      setNotice("Your familiar is resting after its last flight.");
+      return;
+    }
+    const next = spawnItem(cur);
+    if (next === cur) {
+      setNotice("The healed land is full — merge something to make room.");
+      return;
+    }
+    setGame(next);
+    fireMotionFx(cur, next, null);
+    setNotice("Your familiar fetched an egg. ✦");
+    setResting(true);
+    window.setTimeout(() => setResting(false), 8000);
   };
 
   const allDone = game.unlocked.length >= TOTAL_DISCOVERIES;
@@ -370,9 +439,17 @@ export function MergeGame() {
         @keyframes mm-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
         @keyframes mm-rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes mm-drift { 0% { transform: translateX(-7px); } 50% { transform: translateX(9px); } 100% { transform: translateX(-7px); } }
+        @keyframes mm-burst { 0% { transform: scale(0.25); opacity: 0.95; } 75% { opacity: 0.45; } 100% { transform: scale(1.9); opacity: 0; } }
+        @keyframes mm-sweep { from { transform: translateX(-120%); } to { transform: translateX(340%); } }
+        @keyframes mm-twinkle { 0%, 90%, 100% { opacity: 0; } 93% { opacity: 0.95; } 96% { opacity: 0.25; } 98% { opacity: 0.7; } }
+        @keyframes mm-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+        @keyframes mm-hatch { 0% { transform: scale(0) rotate(-24deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes mm-hintpulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
         .mm-item { animation: mm-pop 0.32s var(--ease-out-expo, ease-out); }
         .mm-card { animation: mm-rise 0.3s ease-out; }
         .mm-puff { position: absolute; background: #f1e7cf; border-radius: 9999px; animation: mm-drift 9s ease-in-out infinite; box-shadow: inset 0 4px 8px rgba(255,252,240,0.9), 0 4px 10px rgba(26,15,2,0.12); }
+        .mm-twinkle { position: absolute; opacity: 0; animation: mm-twinkle 5.5s linear infinite; pointer-events: none; }
+        .mm-hint { animation: mm-hintpulse 0.9s ease-in-out infinite; }
       `}</style>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
@@ -514,7 +591,9 @@ export function MergeGame() {
                     data-idx={idx}
                     data-fog={fog || undefined}
                     onPointerDown={item && !fog ? startDrag(idx) : undefined}
-                    className="relative flex aspect-square items-center justify-center"
+                    className={`relative flex aspect-square items-center justify-center${
+                      isHover && mergeHint === "merge" ? " mm-hint" : ""
+                    }`}
                     style={{
                       borderRadius: "6px",
                       margin: "1px",
@@ -555,23 +634,86 @@ export function MergeGame() {
                             pointerEvents: "none",
                           }}
                         />
-                        {/* billboard the piece so it stands on the tile */}
+                        {/* billboard the piece so it stands on the tile;
+                            it keeps pointer events so grabbing the piece
+                            resolves to its own tile */}
                         <div
                           className="flex h-full w-full items-center justify-center"
                           style={{
                             transform:
                               "translateY(-6%) rotateZ(9deg) rotateX(-34deg)",
                             transformOrigin: "50% 88%",
-                            pointerEvents: "none",
                           }}
                         >
                           <ItemToken item={item} keyed />
                         </div>
                       </>
                     )}
+                    {/* Merge bloom */}
+                    {fx && fx.cell === idx && (
+                      <div
+                        key={fx.id}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                        style={{ zIndex: 4 }}
+                      >
+                        <div
+                          style={{
+                            position: "absolute",
+                            inset: "10%",
+                            borderRadius: "50%",
+                            border: `2px solid ${fx.color}`,
+                            boxShadow: "0 0 14px rgba(255,248,230,0.8)",
+                            animation: "mm-burst 0.6s ease-out forwards",
+                          }}
+                        />
+                        <span
+                          style={{
+                            position: "absolute",
+                            color: "#fff8e6",
+                            fontSize: "1.05rem",
+                            textShadow: `0 0 6px ${fx.color}`,
+                            animation: "mm-burst 0.7s ease-out forwards",
+                          }}
+                        >
+                          ✦
+                        </span>
+                      </div>
+                    )}
                   </div>
                 );
               })}
+
+              {/* Fog-clearing light sweep across freshly healed land */}
+              {sweep && (
+                <div
+                  key={sweep.id}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute overflow-hidden"
+                  style={{
+                    left: 8,
+                    right: 8,
+                    top: `calc(8px + (100% - 16px) * ${(
+                      sweep.row / ROWS
+                    ).toFixed(4)})`,
+                    height: `calc((100% - 16px) / ${ROWS})`,
+                    borderRadius: 6,
+                    zIndex: 6,
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      bottom: 0,
+                      width: "40%",
+                      background:
+                        "linear-gradient(90deg, rgba(255,236,170,0) 0%, rgba(255,240,190,0.8) 50%, rgba(255,236,170,0) 100%)",
+                      animation: "mm-sweep 1.2s ease-out forwards",
+                    }}
+                  />
+                </div>
+              )}
 
               {/* The fog: one solid cloud sheet that recedes as land heals.
                   It covers everything above the dead-land row. */}
@@ -671,6 +813,52 @@ export function MergeGame() {
                 />
               </div>
               </div>
+
+              {/* The helper familiar, perched over the sky */}
+              <button
+                type="button"
+                onClick={familiarFetch}
+                className="absolute"
+                title={
+                  hatched
+                    ? "Your familiar can fetch an egg"
+                    : "A familiar egg — make your first merge to hatch it"
+                }
+                style={{
+                  left: "3.5%",
+                  bottom: "4%",
+                  width: "76px",
+                  zIndex: 12,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  opacity: resting ? 0.5 : 1,
+                  transition: "opacity 0.4s",
+                  color: "#2c1d0a",
+                }}
+              >
+                {hatched ? (
+                  <Bat
+                    style={{
+                      width: "100%",
+                      animation:
+                        "mm-hatch 0.6s ease-out, mm-bob 3.6s 0.6s ease-in-out infinite",
+                    }}
+                  />
+                ) : (
+                  <span
+                    className="inline-block"
+                    style={{
+                      fontSize: "2rem",
+                      animation: "mm-bob 4.5s ease-in-out infinite",
+                      filter: "drop-shadow(0 4px 4px rgba(21,12,42,0.3))",
+                    }}
+                  >
+                    🥚
+                  </span>
+                )}
+              </button>
             </div>
 
             {/* Region strip */}
@@ -823,9 +1011,10 @@ export function MergeGame() {
           style={{
             left: ghost.x,
             top: ghost.y,
-            transform: "translate(-50%, -60%) scale(1.15)",
+            transform: "translate(-50%, -60%) scale(1.15) rotate(3deg)",
             width: "56px",
             height: "56px",
+            filter: "drop-shadow(0 12px 8px rgba(21,12,42,0.35))",
           }}
         >
           <ItemToken item={ghost.item} />
@@ -963,6 +1152,29 @@ function ItemToken({ item, keyed = false }: { item: Item; keyed?: boolean }) {
       <span style={{ filter: "drop-shadow(0 1px 1px rgba(26,15,2,0.3))" }}>
         {tier.glyph}
       </span>
+      {/* Identity pieces get an occasional soft twinkle */}
+      {item.tier === chain.tiers.length - 1 && (
+        <>
+          <span
+            className="mm-twinkle"
+            style={{ top: "-6%", right: "0%", color: "#fff8e6", fontSize: 10 }}
+          >
+            ✦
+          </span>
+          <span
+            className="mm-twinkle"
+            style={{
+              bottom: "6%",
+              left: "-4%",
+              color: "#fff8e6",
+              fontSize: 8,
+              animationDelay: "2.4s",
+            }}
+          >
+            ✦
+          </span>
+        </>
+      )}
       {item.tier > 0 && (
         <span
           className="absolute -bottom-1 -right-1 flex items-center justify-center rounded-full"
