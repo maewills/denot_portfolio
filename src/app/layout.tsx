@@ -5,9 +5,13 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://denot.app"),
   title: "Denot; AppCraft for the Strange",
   description:
     "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
@@ -23,9 +27,17 @@ export const metadata: Metadata = {
     "craft",
     "atmosphere",
     "engineering",
+    "Megan Williams",
+    "Mae Wills",
+    "Megan Williams designer London",
+    "Starboard Manifest",
+    "Denot",
   ],
-  authors: [{ name: "Denot" }],
-  creator: "Denot",
+  authors: [
+    { name: "Megan Williams", url: "https://www.linkedin.com/in/maewills/" },
+    { name: "Denot" },
+  ],
+  creator: "Megan Williams",
   publisher: "Denot",
   formatDetection: {
     email: false,
@@ -56,9 +68,57 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
+};
+
+// Structured data: ties denot.app to Megan Williams and Starboard Manifest
+// for search engines without changing any visible copy.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://denot.app/#website",
+      url: "https://denot.app/",
+      name: "Denot",
+      description:
+        "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
+      publisher: { "@id": "https://denot.app/#organization" },
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://denot.app/#organization",
+      name: "Denot",
+      url: "https://denot.app/",
+      founder: { "@id": "https://denot.app/#megan-williams" },
+      sameAs: ["https://github.com/guttermoon"],
+    },
+    {
+      "@type": "Person",
+      "@id": "https://denot.app/#megan-williams",
+      name: "Megan Williams",
+      alternateName: ["Mae Wills", "Megan Aileen Williams"],
+      jobTitle: "Strategic Learning and Experience Designer",
+      worksFor: { "@id": "https://denot.app/#organization" },
+      url: "https://denot.app/",
+      address: { "@type": "PostalAddress", addressLocality: "London" },
+      sameAs: [
+        "https://www.linkedin.com/in/maewills/",
+        "https://the-dots.com/users/megan-aileen-williams-151848",
+        "https://github.com/guttermoon",
+        "https://www.starboardmanifest.com",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.starboardmanifest.com/#app",
+      name: "Starboard Manifest",
+      url: "https://www.starboardmanifest.com",
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "iOS, Android, Web",
+      author: { "@id": "https://denot.app/#megan-williams" },
+      publisher: { "@id": "https://denot.app/#organization" },
+    },
+  ],
 };
 
 export const viewport = {
@@ -91,6 +151,10 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <SmoothScroll>{children}</SmoothScroll>
         <PostHogProvider />
         <CookieConsent />

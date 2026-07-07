@@ -5,6 +5,18 @@ export const metadata: Metadata = {
   title: "Merge Me:gan — A Playable CV",
   description:
     "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
+  alternates: {
+    canonical: "/merge",
+  },
+  keywords: [
+    "Megan Williams",
+    "Mae Wills",
+    "playable CV",
+    "interactive resume",
+    "merge game",
+    "Starboard Manifest",
+    "Denot",
+  ],
   openGraph: {
     title: "Merge Me:gan — A Playable CV",
     description:
