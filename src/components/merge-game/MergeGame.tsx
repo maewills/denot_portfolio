@@ -998,7 +998,7 @@ export function MergeGame() {
                   color: "var(--color-ink)",
                 }}
               >
-                Full CV
+                Portfolio
               </a>
             </div>
             <button

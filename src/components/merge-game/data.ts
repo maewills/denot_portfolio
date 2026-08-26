@@ -417,7 +417,7 @@ export const PROFILE = {
   links: {
     linkedin: "https://www.linkedin.com/in/maewills/",
     starboard: "https://www.starboardmanifest.com",
-    cv: "https://glossy-time-21a.notion.site/Megan-Williams-2506f6ccb2c1800e9ce7dc774f87a33b",
+    cv: "/portfolio",
     portfolio: "/",
   },
 };

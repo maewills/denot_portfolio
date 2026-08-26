@@ -54,14 +54,14 @@ export function UnderLeafSection() {
             { label: "hello@denot.app", href: "mailto:hello@denot.app" },
             { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
             { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
-            { label: "Read.cv",         href: "https://glossy-time-21a.notion.site/Megan-Williams-2506f6ccb2c1800e9ce7dc774f87a33b?source=copy_link", external: true, nofollow: true },
+            { label: "Portfolio",       href: "/portfolio", external: true },
             // Merge Mae game link — pending sign-off before going live:
             // { label: "Play the CV ✦",   href: "/merge" },
           ].map((link, i, arr) => (
             <React.Fragment key={link.label}>
               <a
                 href={link.href}
-                {...(link.external ? { target: "_blank", rel: `noopener noreferrer${link.nofollow ? " nofollow" : ""}` } : {})}
+                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 style={{
                   color: "var(--color-ink)",
                   textDecoration: "none",
