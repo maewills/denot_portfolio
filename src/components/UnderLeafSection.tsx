@@ -32,7 +32,7 @@ export function UnderLeafSection() {
     <section
       ref={sectionRef}
       style={{
-        backgroundColor: "#D7C090",
+        backgroundColor: "#4A3B32",
         paddingTop: "3rem",
         paddingBottom: "5rem",
         position: "relative",
@@ -63,7 +63,7 @@ export function UnderLeafSection() {
                 href={link.href}
                 {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 style={{
-                  color: "var(--color-ink)",
+                  color: "#F2E4C4",
                   textDecoration: "none",
                   fontSize: "0.875rem",
                   letterSpacing: "0.02em",
@@ -75,7 +75,7 @@ export function UnderLeafSection() {
                 {link.label}
               </a>
               {i < arr.length - 1 && (
-                <span style={{ color: "var(--color-rule)", fontSize: "0.75rem", userSelect: "none" }}>·</span>
+                <span style={{ color: "rgba(242,228,196,0.4)", fontSize: "0.75rem", userSelect: "none" }}>·</span>
               )}
             </React.Fragment>
           ))}
@@ -84,20 +84,20 @@ export function UnderLeafSection() {
         {/* MW sigil */}
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, transparent, var(--color-pumpkin))" }} />
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "var(--color-ink)", opacity: 0.5, display: "inline-block" }} />
-          <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", letterSpacing: "0.12em", color: "var(--color-ink)", fontSize: "1rem" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
+          <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", letterSpacing: "0.12em", color: "#F2E4C4", fontSize: "1rem" }}>
             MW
           </span>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "var(--color-ink)", opacity: 0.5, display: "inline-block" }} />
+          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--color-pumpkin), transparent)" }} />
         </div>
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
-          <p style={{ color: "var(--color-ash)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
             Built with Next.js · React · GSAP · Tailwind · TypeScript
           </p>
-          <p style={{ color: "var(--color-ash)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
             © 2026 Megan Williams. Made with intention.
           </p>
         </div>
