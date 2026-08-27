@@ -395,22 +395,22 @@ export function Hero() {
             {/* CTAs */}
             <div ref={ctasRef} className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
               <a
-                href="#work"
+                href="/portfolio"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-primary btn-large"
               >
                 <span
                   className="w-2 h-2 rounded-full flex-shrink-0"
                   style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
                 />
-                View Work
+                Portfolio
               </a>
               <a
-                href="/portfolio"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:hello@denot.app"
                 className="btn btn-secondary btn-large btn-arrow"
               >
-                Portfolio
+                Say hello!
               </a>
             </div>
           </div>

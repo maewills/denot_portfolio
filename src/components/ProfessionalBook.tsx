@@ -225,7 +225,7 @@ export function ProfessionalBook() {
                 textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
                 whiteSpace: 'nowrap',
               }}>
-                PORTFOLIO
+                AT A GLANCE
               </div>
             </div>
 
@@ -297,7 +297,7 @@ export function ProfessionalBook() {
                 letterSpacing: '1px',
                 transform: 'perspective(100px) translateZ(3px)'
               }}>
-                Portfolio
+                At a glance
               </h1>
               <p style={{ 
                 fontSize: isMobile ? '0.7rem' : '1rem', 
