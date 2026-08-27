@@ -405,10 +405,12 @@ export function Hero() {
                 View Work
               </a>
               <a
-                href="mailto:hello@denot.app"
+                href="/portfolio"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-secondary btn-large btn-arrow"
               >
-                Say hello!
+                Portfolio
               </a>
             </div>
           </div>
