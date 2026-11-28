@@ -1,0 +1,220 @@
+import { describe, expect, it } from "vitest";
+
+import { splitCaption } from "./alt-text";
+import { collectHeadings } from "./headings";
+import { authorOf, contentQuery, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
+import { noteSlug, offsetIn, slugify, zonedTime } from "./properties";
+import type { NotionRow, RichRun } from "./types";
+
+const text = (s: string): RichRun[] => (s ? [{ type: "text", plain_text: s, text: { content: s } }] : []);
+
+/** A row of a REPO THEM database, as a query returns it. */
+function row(props: {
+  id?: string;
+  kind?: string | null;
+  title?: string;
+  published?: boolean;
+  slug?: string;
+  date?: { start: string; time_zone?: string | null } | null;
+  description?: string;
+  tags?: { name: string; color?: string }[];
+  category?: string;
+  featured?: boolean;
+  author?: string;
+  cover?: NotionRow["cover"];
+  image?: { type: string; name?: string; file?: { url: string }; external?: { url: string } }[];
+  font?: string;
+  text?: string;
+  in_trash?: boolean;
+}): NotionRow {
+  const p: NonNullable<NotionRow["properties"]> = {
+    Title: { type: "title", title: text(props.title ?? "A note") },
+    Published: { type: "checkbox", checkbox: props.published ?? true },
+    Slug: { type: "rich_text", rich_text: text(props.slug ?? "") },
+    "Published Date": { type: "date", date: props.date === undefined ? { start: "2026-11-01" } : props.date },
+    Description: { type: "rich_text", rich_text: text(props.description ?? "") },
+    Tags: { type: "multi_select", multi_select: props.tags ?? [] },
+    Category: { type: "select", select: props.category ? { name: props.category, color: "blue" } : null },
+    Featured: { type: "checkbox", checkbox: props.featured ?? false },
+    Author: { type: "rich_text", rich_text: text(props.author ?? "") },
+    Image: { type: "files", files: props.image ?? [] },
+    Font: { type: "select", select: props.font ? { name: props.font } : null },
+    Text: { type: "rich_text", rich_text: text(props.text ?? "") },
+  };
+  if (props.kind !== null) p.Kind = { type: "select", select: { name: props.kind ?? "Post" } };
+  return {
+    object: "page",
+    id: props.id ?? "11111111-2222-3333-4444-555555555555",
+    created_time: "2026-10-01T09:00:00.000Z",
+    last_edited_time: "2026-11-27T10:00:00.000Z",
+    in_trash: props.in_trash ?? false,
+    cover: props.cover ?? null,
+    properties: p,
+  };
+}
+
+describe("readPost", () => {
+  it("reads a ticked Post as a note", () => {
+    const note = readPost(
+      row({
+        title: "Haunting the grid",
+        description: "A moonlit sketch.",
+        tags: [{ name: "Design", color: "purple" }, { name: "Odd", color: "chartreuse" }],
+        category: "Guides",
+        featured: true,
+        author: "Megan Williams",
+        font: "Serif",
+      }),
+    );
+    expect(note).toMatchObject({
+      title: "Haunting the grid",
+      slug: "haunting-the-grid",
+      description: "A moonlit sketch.",
+      date: "2026-11-01",
+      category: { name: "Guides" },
+      tags: [{ name: "Design", color: "purple" }, { name: "Odd", color: "default" }],
+      featured: true,
+      author: "Megan Williams",
+      font: "serif",
+      fullWidth: false,
+    });
+  });
+
+  it("uses Slug when it is set, its slashes joined as hyphens", () => {
+    expect(readPost(row({ slug: "CI/CD basics" }))?.slug).toBe("ci-cd-basics");
+  });
+
+  it("is null for an unticked, trashed, untitled row, or a row of another Kind", () => {
+    expect(readPost(row({ published: false }))).toBeNull();
+    expect(readPost(row({ in_trash: true }))).toBeNull();
+    expect(readPost(row({ title: "" }))).toBeNull();
+    expect(readPost(row({ kind: "Page" }))).toBeNull();
+    expect(readPost(row({ kind: "Site Copy" }))).toBeNull();
+  });
+
+  it("takes every ticked row as a note in a database without a Kind", () => {
+    expect(readPost(row({ kind: null }))?.title).toBe("A note");
+  });
+
+  it("keeps a date still to come: whether it is live is decided when it is shown", () => {
+    expect(readPost(row({ date: { start: "2099-01-01" } }))?.date).toBe("2099-01-01");
+  });
+
+  it("takes the page's own cover before the Image property, never Notion's file address", () => {
+    const withBoth = readPost(
+      row({
+        cover: { type: "file", file: { url: "https://s3.example/cover.png?sig" } },
+        image: [{ type: "file", name: "x.png", file: { url: "https://s3.example/x.png?sig" } }],
+      }),
+    );
+    expect(withBoth?.cover).toMatchObject({ owner: "page", field: "cover" });
+    expect(JSON.stringify(withBoth)).not.toContain("s3.example");
+    const imageOnly = readPost(row({ image: [{ type: "external", external: { url: "https://example.com/a.jpg" } }] }));
+    expect(imageOnly?.cover).toMatchObject({ field: "prop", prop: "Image", index: 0, external: "https://example.com/a.jpg" });
+  });
+});
+
+describe("readContent", () => {
+  it("sorts the rows into notes, people and Field Notes' own words", () => {
+    const content = readContent([
+      row({ id: "a", title: "Note" }),
+      row({ id: "b", kind: "Person", title: "Megan Williams", description: "Designer", text: "Makes things." }),
+      row({ id: "c", kind: "Site Copy", title: "field-notes.intro", text: "From Notion." }),
+      row({ id: "d", kind: "Site Copy", title: "field-notes.intro", text: "A second row loses." }),
+      row({ id: "e", kind: "Site Copy", title: "field-notes.empty", text: "Nothing yet.", published: false }),
+      row({ id: "f", kind: "Page", title: "About" }),
+    ]);
+    expect(content.notes.map((n) => n.title)).toEqual(["Note"]);
+    expect(content.people).toEqual([{ name: "Megan Williams", role: "Designer", bio: "Makes things." }]);
+    expect(content.copy).toEqual({ "field-notes.intro": "From Notion." });
+  });
+
+  it("matches a note's author to a Person whatever the case and spacing", () => {
+    const people: Person[] = [{ name: "Megan  Williams", role: "", bio: "" }];
+    expect(authorOf({ author: "megan williams" }, people)?.name).toBe("Megan  Williams");
+    expect(authorOf({ author: "Someone else" }, people)).toBeUndefined();
+    expect(authorOf({}, people)).toBeUndefined();
+  });
+
+  it("reads a Person only when ticked", () => {
+    expect(readPerson(row({ kind: "Person", title: "Ghost", published: false }))).toBeNull();
+  });
+});
+
+describe("the query", () => {
+  it("asks a REPO THEM database for posts, people and field-notes copy only", () => {
+    const schema = schemaOf({ Title: { type: "title" }, Kind: { type: "select" } });
+    expect(schema).toEqual({ hasKind: true, titleProperty: "Title" });
+    const body = contentQuery(schema)("cursor-2");
+    expect(body.start_cursor).toBe("cursor-2");
+    expect(JSON.stringify(body.filter)).toContain('"starts_with":"field-notes."');
+    expect(JSON.stringify(body.filter)).toContain('"equals":"Post"');
+  });
+
+  it("asks a notes-only database for every ticked row", () => {
+    const schema = schemaOf({ Name: { type: "title" } });
+    expect(schema).toEqual({ hasKind: false, titleProperty: "Name" });
+    expect(contentQuery(schema)().filter).toEqual({ property: "Published", checkbox: { equals: true } });
+  });
+});
+
+describe("dates and slugs", () => {
+  it("keeps a date alone, and gives a zoned time its offset that day", () => {
+    expect(zonedTime("2026-11-28")).toBe("2026-11-28");
+    expect(zonedTime("2026-11-28T16:00:00.000+01:00")).toBe("2026-11-28T16:00:00.000+01:00");
+    expect(zonedTime("2026-07-01T16:00:00.000", "Europe/London")).toBe("2026-07-01T16:00:00.000+01:00");
+    expect(zonedTime("2026-12-01T16:00:00.000", "Europe/London")).toBe("2026-12-01T16:00:00.000+00:00");
+    expect(zonedTime("2026-12-01T16:00:00.000")).toBe("2026-12-01T16:00:00.000Z");
+    expect(offsetIn("Not/AZone", "2026-12-01T16:00")).toBe("Z");
+  });
+
+  it("makes addresses from words", () => {
+    expect(slugify("Haunting the Grid: Part 2!")).toBe("haunting-the-grid-part-2");
+    expect(slugify("Café & crème")).toBe("cafe-and-creme");
+    expect(noteSlug("", "ニュース")).toBe("ニュース");
+  });
+});
+
+describe("alt text and headings", () => {
+  it("reads an image's alt text from its caption's Alt: line, and shows the rest", () => {
+    const { caption, alt } = splitCaption(text("Alt: A pencil grid\nThe first sketch."));
+    expect(alt).toBe("A pencil grid");
+    expect(caption.map((r) => r.plain_text).join("")).toBe("The first sketch.");
+    expect(splitCaption(text("Just a caption"))).toMatchObject({ alt: null });
+    expect(splitCaption(text("Alt:")).alt).toBe("");
+  });
+
+  it("outlines headings under the note's title, never skipping a level, with unique anchors", () => {
+    const h = (type: string, s: string) => ({ id: `${type}-${s}`, type, [type]: { rich_text: text(s) } });
+    const headings = collectHeadings([h("heading_2", "Start"), h("heading_3", "Deep"), h("heading_1", "Start")]);
+    expect(headings.map((x) => [x.tag, x.anchor])).toEqual([
+      ["h2", "start"],
+      ["h3", "deep"],
+      ["h2", "start-2"],
+    ]);
+  });
+});
+
+describe("a picture's version", () => {
+  const signed = (path: string, sig: string) => `https://prod-files-secure.s3.us-west-2.amazonaws.com/ws/${path}?X-Amz-Signature=${sig}`;
+  const cover = (path: string, sig: string, edited: string) => {
+    const r = row({ cover: { type: "file", file: { url: signed(path, sig) } }, image: [{ type: "file", name: "a.png", file: { url: signed(`img-${path}`, sig) } }] });
+    return readPost({ ...r, last_edited_time: edited })!;
+  };
+
+  it("holds through an edit to the note's words and Notion's hourly new signature", () => {
+    const a = cover("file-1/cover.png", "aaa", "2026-11-27T10:00:00.000Z");
+    const b = cover("file-1/cover.png", "bbb", "2026-11-28T09:00:00.000Z");
+    expect(a.cover!.v).toMatch(/^[0-9a-f]{16}$/);
+    expect(b.cover!.v).toBe(a.cover!.v);
+  });
+
+  it("changes with a new upload, which Notion gives a new path", () => {
+    expect(cover("file-2/cover.png", "aaa", "x").cover!.v).not.toBe(cover("file-1/cover.png", "aaa", "x").cover!.v);
+  });
+
+  it("falls back to the last edit only where there is no address to read", () => {
+    const r = row({ cover: { type: "file", file: {} as { url: string } } });
+    expect(readPost({ ...r, last_edited_time: "2026-11-27T10:00:00.000Z" })!.cover!.v).toBe("2026-11-27T10:00:00.000Z");
+  });
+});

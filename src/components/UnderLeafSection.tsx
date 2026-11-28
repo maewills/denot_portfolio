@@ -57,6 +57,7 @@ export function UnderLeafSection() {
             { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
             { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
             { label: "Portfolio",       href: "/portfolio", external: true },
+            { label: "Field Notes",     href: "/field-notes" },
             // Merge Mae game link — pending sign-off before going live:
             // { label: "Play the CV ✦",   href: "/merge" },
           ].map((link, i, arr) => (

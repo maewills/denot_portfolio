@@ -1,0 +1,184 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+
+/** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
+ *  e2e/support/fake-notion-data.mts, which runs as an ES module of its own). */
+const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
+
+/**
+ * Field Notes against a production build reading the stand-in Notion
+ * (e2e/support/fake-notion.mts): three live notes, a draft, a scheduled
+ * note, an author, and Field Notes' own words in Site Copy.
+ */
+
+/** Answer the cookie question, so the banner is out of the way. */
+async function dismissCookies(page: Page) {
+  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+}
+
+test.describe("Field Notes", () => {
+  test("the index shows the live notes, featured first, with Notion's intro", async ({ page }) => {
+    await page.goto("/field-notes");
+    await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
+    await expect(page.getByText(FAKE_INTRO)).toBeVisible();
+    const titles = await page.locator(".fn-card-title").allTextContents();
+    expect(titles).toEqual(["Haunting the grid", "Notes on the merge game", "Small spells in CSS"]);
+    // a draft, a note dated 2099 and a page that is not a note never show
+    await expect(page.getByText("Unfinished thoughts")).toHaveCount(0);
+    await expect(page.getByText("From the future")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Process\s*2/ })).toHaveAttribute("href", "/field-notes/tag/process");
+    await expect(page).toHaveTitle("Field Notes — Denot");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes");
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute("href", /\/field-notes\/rss\.xml$/);
+  });
+
+  test("a card opens its note, drawn from Notion's blocks", async ({ page }) => {
+    await page.goto("/field-notes");
+    await dismissCookies(page);
+    await page.getByRole("link", { name: /Haunting the grid/ }).click();
+    await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Why a grid at all" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Contents" }).getByRole("link")).toHaveText(["Why a grid at all", "The checklist", "In pictures"]);
+    await expect(page.getByRole("img", { name: "A pencil grid on parchment under a crescent moon" })).toBeVisible();
+    await expect(page.getByText("31 October 2026")).toBeVisible();
+    await expect(page.locator(".fn-author")).toContainText("Product Experience & Web Designer");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes/haunting-the-grid");
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(ld.join("")).toContain('"@type":"BlogPosting"');
+  });
+
+  test("a toggle opens, and a video loads nothing until played", async ({ page }) => {
+    const youtube: string[] = [];
+    page.on("request", (r) => {
+      if (/youtube/.test(new URL(r.url()).hostname)) youtube.push(r.url());
+    });
+    await page.route(/youtube-nocookie\.com/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
+    await page.goto("/field-notes/haunting-the-grid");
+    await dismissCookies(page);
+    await page.getByText("The maths, if you want it").click();
+    await expect(page.locator("details.n-toggle math").first()).toBeVisible();
+    expect(youtube).toEqual([]);
+    await page.getByRole("button", { name: /Play video/ }).click();
+    await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/dQw4w9WgXcQ']")).toBeVisible();
+  });
+
+  test("pictures come from the site, resized, never from Notion's file host", async ({ page, request }) => {
+    const hosts = new Set<string>();
+    page.on("request", (r) => hosts.add(new URL(r.url()).host));
+    await page.goto("/field-notes/haunting-the-grid");
+    const cover = page.locator(".fn-cover img");
+    await expect(cover).toHaveJSProperty("complete", true);
+    expect(await cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    expect([...hosts].some((h) => h.includes("3199"))).toBe(false);
+
+    const src = (await cover.getAttribute("src"))!;
+    const res = await request.get(src);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("image/webp");
+    expect(res.headers()["cache-control"]).toContain("immutable");
+    // the same address with its signature changed is refused
+    const forged = src.replace(/\.([\w-]+)\//, ".AAAAAAAAAAAAAAAAAAAAAA/");
+    expect((await request.get(forged)).status()).toBe(404);
+  });
+
+  test("each page fetches the one picture it opens on first, and no more than one", async ({ page }) => {
+    for (const [path, lead] of [
+      ["/field-notes", ".fn-card-feature .fn-card-cover img"],
+      ["/field-notes/haunting-the-grid", ".fn-cover img"],
+      ["/field-notes/tag/process", ".fn-card-cover img"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator('img[fetchpriority="high"]'), path).toHaveCount(1);
+      await expect(page.locator(lead).first(), path).toHaveAttribute("fetchpriority", "high");
+      await expect(page.locator(lead).first(), path).toHaveAttribute("loading", "eager");
+      const lazy = await page.locator('img:not([fetchpriority="high"])').evaluateAll((imgs) => imgs.filter((i) => i.getAttribute("src")?.startsWith("/media/")).map((i) => i.getAttribute("loading")));
+      expect(lazy.every((l) => l === "lazy"), path).toBe(true);
+    }
+    // a note without a cover opens on no picture at all
+    await page.goto("/field-notes/small-spells");
+    await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(0);
+  });
+
+    test("a tag page lists the notes under it", async ({ page }) => {
+    await page.goto("/field-notes/tag/process");
+    await expect(page.getByRole("heading", { level: 1, name: "Process" })).toBeVisible();
+    expect(await page.locator(".fn-card-title").allTextContents()).toEqual(["Notes on the merge game", "Haunting the grid"]);
+    expect((await page.goto("/field-notes/tag/nothing"))?.status()).toBe(404);
+  });
+
+  test("a scheduled note, a draft, and a page that is not a note are not found", async ({ page }) => {
+    for (const slug of ["from-the-future", "unfinished-thoughts", "about"]) {
+      expect((await page.goto(`/field-notes/${slug}`))?.status(), slug).toBe(404);
+    }
+  });
+
+  test("the feed and the sitemap list the notes", async ({ request }) => {
+    const rss = await request.get("/field-notes/rss.xml");
+    expect(rss.headers()["content-type"]).toContain("application/rss+xml");
+    const xml = await rss.text();
+    expect(xml.match(/<item>/g)).toHaveLength(3);
+    expect(xml).toContain("<link>https://denot.app/field-notes/haunting-the-grid</link>");
+    expect(xml).not.toContain("From the future");
+
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const path of ["/", "/merge", "/privacy", "/terms", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/design"]) {
+      expect(sitemap, path).toContain(`<loc>https://denot.app${path}</loc>`);
+    }
+    expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /api/");
+  });
+
+  test("the revalidation route refuses a stranger and accepts the secret", async ({ request }) => {
+    expect((await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "wrong" } })).status()).toBe(401);
+    const ok = await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "e2e-revalidation-secret" } });
+    expect(ok.status()).toBe(200);
+    expect((await request.get("/field-notes")).status()).toBe(200);
+  });
+});
+
+test.describe("getting there", () => {
+  test("the home page's nav and footer link to Field Notes", async ({ page }) => {
+    await page.goto("/");
+    await dismissCookies(page);
+    const nav = page.locator("nav").first();
+    await expect(nav.getByRole("link", { name: "Intro" })).toHaveAttribute("href", "#intro");
+    await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("href", "/field-notes");
+    await expect(page.locator('[data-track-location="footer"]').getByRole("link", { name: "Field Notes" })).toHaveAttribute("href", "/field-notes");
+    await nav.getByRole("link", { name: "Field Notes" }).click();
+    await expect(page).toHaveURL(/\/field-notes$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
+  });
+
+  test("from a note, the nav leads back to the home page's sections", async ({ page }) => {
+    await page.goto("/field-notes/small-spells");
+    await dismissCookies(page);
+    const nav = page.locator("nav").first();
+    await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Selected Works" })).toHaveAttribute("href", "/#work");
+    await nav.getByRole("link", { name: "Selected Works" }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(page.locator("#work")).toBeInViewport();
+  });
+
+  test("the phone menu has Field Notes too", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto("/field-notes");
+    await dismissCookies(page);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("link", { name: "Field Notes" }).last()).toBeVisible();
+    await context.close();
+  });
+});
+
+test("opening a note counts field_note_opened, after Accept All", async ({ page }) => {
+  const rec = await AnalyticsRecorder.attach(page);
+  await page.goto("/field-notes/haunting-the-grid");
+  await acceptAll(page);
+  // the event is sent when the note's page is shown with consent: reload to show it again
+  await page.reload();
+  await expect.poll(() => rec.posthogEvent("field_note_opened")?.properties).toMatchObject({ slug: "haunting-the-grid", tags: "Design,Process" });
+  await expect.poll(() => rec.gaEvent("field_note_opened")?.params.get("ep.slug")).toBe("haunting-the-grid");
+});
