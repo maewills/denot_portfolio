@@ -88,7 +88,7 @@ export function Closing() {
           </div>
 
           {/* Call to action */}
-          <div ref={ctasRef} className="flex flex-wrap gap-8 justify-center lg:justify-start">
+          <div ref={ctasRef} data-track-location="closing" className="flex flex-wrap gap-8 justify-center lg:justify-start">
             <a
               href="mailto:hello@denot.app"
               className="btn btn-primary btn-large"

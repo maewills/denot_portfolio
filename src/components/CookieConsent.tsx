@@ -1,84 +1,80 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
-import posthog from "posthog-js";
+import {
+  OPEN_CONSENT_EVENT,
+  readConsent,
+  setAnalyticsConsent,
+  type ConsentState,
+} from "@/lib/analytics";
 
+/**
+ * Cookie banner. Shows once for undecided visitors; "Cookie settings" links
+ * reopen it so the choice can be changed or withdrawn at any time.
+ */
 export function CookieConsent() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasConsented, setHasConsented] = useState(false);
+  // null = hidden; otherwise the consent state when the banner was opened.
+  const [openedWith, setOpenedWith] = useState<ConsentState | null>(null);
+  const [isReopen, setIsReopen] = useState(false);
   const consentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Check if user has already consented
-    const consent = localStorage.getItem('cookie-consent');
-    if (!consent) {
-      setIsVisible(true);
-      // Animate in after a short delay
-      setTimeout(() => {
-        if (consentRef.current) {
-          gsap.fromTo(consentRef.current,
-            { y: 100, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }
-          );
-        }
-      }, 1000);
-    } else {
-      setHasConsented(true);
-    }
+    // Undecided visitors get the banner after a short pause.
+    const timer =
+      readConsent() === "unset"
+        ? window.setTimeout(() => setOpenedWith((current) => current ?? "unset"), 1000)
+        : undefined;
+
+    const reopen = () => {
+      window.clearTimeout(timer);
+      setIsReopen(true);
+      setOpenedWith(readConsent());
+    };
+    window.addEventListener(OPEN_CONSENT_EVENT, reopen);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
+    };
   }, []);
 
-  const acceptAll = () => {
-    localStorage.setItem('cookie-consent', 'all');
-    localStorage.setItem('analytics-consent', 'true');
-    setHasConsented(true);
-    
-    // Initialize PostHog with consent
-    if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-      posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
-        api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com',
-        person_profiles: 'identified_only',
-        loaded: (posthog) => {
-          console.log('PostHog initialized with user consent - EU Region');
-        },
-      });
+  // Layout effect so the hidden start state is applied before first paint.
+  useLayoutEffect(() => {
+    if (openedWith === null || !consentRef.current) return;
+    const tween = gsap.fromTo(
+      consentRef.current,
+      { y: 100, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [openedWith]);
+
+  const choose = (granted: boolean) => {
+    setAnalyticsConsent(granted);
+    if (!consentRef.current) {
+      setOpenedWith(null);
+      return;
     }
-    
-    // Animate out
-    if (consentRef.current) {
-      gsap.to(consentRef.current, {
-        y: 100,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power3.in",
-        onComplete: () => setIsVisible(false)
-      });
-    }
+    gsap.to(consentRef.current, {
+      y: 100,
+      opacity: 0,
+      duration: 0.6,
+      ease: "power3.in",
+      onComplete: () => setOpenedWith(null),
+    });
   };
 
-  const acceptEssential = () => {
-    localStorage.setItem('cookie-consent', 'essential');
-    localStorage.setItem('analytics-consent', 'false');
-    setHasConsented(true);
-    
-    // Animate out
-    if (consentRef.current) {
-      gsap.to(consentRef.current, {
-        y: 100,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power3.in",
-        onComplete: () => setIsVisible(false)
-      });
-    }
-  };
-
-  if (!isVisible || hasConsented) return null;
+  if (openedWith === null) return null;
 
   return (
-    <div 
+    <div
       ref={consentRef}
+      role="region"
+      aria-label="Cookie preferences"
+      data-testid="cookie-consent"
       style={{
         position: 'fixed',
         bottom: '20px',
@@ -93,6 +89,7 @@ export function CookieConsent() {
         boxShadow: '0 8px 32px rgba(26,15,2,0.2), inset 0 0 20px rgba(26,15,2,0.05)',
         padding: '24px',
         fontFamily: 'var(--font-serif)',
+        opacity: 0,
       }}
     >
       {/* Paper texture overlay */}
@@ -179,6 +176,12 @@ export function CookieConsent() {
           fontFamily: 'var(--font-sans)',
         }}>
           We use cookies to enhance your experience and analyze site traffic.{" "}
+          {isReopen && (
+            <>
+              Analytics are currently{" "}
+              <strong>{openedWith === "granted" ? "on" : "off"}</strong>.{" "}
+            </>
+          )}
           <Link 
             href="/privacy"
             style={{
@@ -191,28 +194,26 @@ export function CookieConsent() {
           </Link>
         </p>
 
-        {/* Buttons */}
+        {/* Buttons — side by side when there's room, stacked on narrow screens */}
         <div style={{
           display: 'flex',
+          flexWrap: 'wrap',
           gap: '12px',
-          flexDirection: typeof window !== 'undefined' && window.innerWidth >= 480 ? 'row' : 'column',
         }}>
           <button
-            onClick={acceptAll}
+            type="button"
+            onClick={() => choose(true)}
             className="btn btn-primary"
-            style={{
-              width: '100%',
-            }}
+            style={{ flex: '1 1 180px' }}
           >
             Accept All
           </button>
-          
+
           <button
-            onClick={acceptEssential}
+            type="button"
+            onClick={() => choose(false)}
             className="btn btn-secondary"
-            style={{
-              width: '100%',
-            }}
+            style={{ flex: '1 1 180px' }}
           >
             Essential Only
           </button>

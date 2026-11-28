@@ -393,7 +393,7 @@ export function Hero() {
             </p>
 
             {/* CTAs */}
-            <div ref={ctasRef} className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+            <div ref={ctasRef} data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
               <a
                 href="/portfolio"
                 target="_blank"

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
-import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://denot.app"),
@@ -156,7 +156,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <SmoothScroll>{children}</SmoothScroll>
-        <PostHogProvider />
+        <AnalyticsProvider />
         <CookieConsent />
       </body>
     </html>

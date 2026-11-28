@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import Link from "next/link";
+import { gsap } from "@/lib/gsap";
+import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 
 export function UnderLeafSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -42,7 +44,7 @@ export function UnderLeafSection() {
       <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2.5rem" }}>
 
         {/* Contact links row */}
-        <div style={{
+        <div data-track-location="footer" style={{
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
@@ -99,6 +101,13 @@ export function UnderLeafSection() {
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
             © 2026 Megan Williams. Made with intention.
+          </p>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
+            <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/terms" style={{ color: "inherit" }}>Terms</Link>
+            <span aria-hidden="true">·</span>
+            <CookieSettingsButton style={{ textDecoration: "none" }} />
           </p>
         </div>
 
