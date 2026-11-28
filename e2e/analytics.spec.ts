@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
 import { GA4_MEASUREMENT_ID, POSTHOG_KEY } from "../src/lib/analytics/config";
+import { isPostHogStorageKey } from "../src/lib/analytics/posthog-storage";
 
 const LIVE = process.env.E2E_LIVE === "1";
 
@@ -142,6 +143,19 @@ async function analyticsCookies(page: Page) {
     .filter((name) => name.startsWith("_ga") || (name.startsWith("ph_") && name.endsWith("_posthog")));
 }
 
+/** PostHog's localStorage and sessionStorage keys, e.g. "local:ph_<key>_posthog". */
+async function postHogStorage(page: Page) {
+  const keys = await page.evaluate(() =>
+    (["localStorage", "sessionStorage"] as const).flatMap((area) =>
+      Object.keys(window[area]).map((key) => `${area === "localStorage" ? "local" : "session"}:${key}`)
+    )
+  );
+  return keys.filter((entry) => isPostHogStorageKey(entry.slice(entry.indexOf(":") + 1)));
+}
+
+const gaDisabled = (page: Page) =>
+  page.evaluate((id) => (window as unknown as Record<string, unknown>)[`ga-disable-${id}`], GA4_MEASUREMENT_ID);
+
 test("sends nothing and sets no cookies before a choice is made", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
@@ -150,6 +164,7 @@ test("sends nothing and sets no cookies before a choice is made", async ({ page 
 
   expect(rec.requests.map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
+  expect(await postHogStorage(page)).toEqual([]);
 });
 
 test("Accept All starts PostHog (first-party proxy) and GA4", async ({ page }) => {
@@ -229,14 +244,16 @@ test("Essential Only sends nothing, now or on later visits", async ({ page }) =>
 
   expect(rec.requests.map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
+  expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("Cookie settings withdraws consent and removes cookies", async ({ page }) => {
+test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
   await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
   await expect.poll(() => analyticsCookies(page)).not.toEqual([]);
+  expect(await postHogStorage(page)).not.toEqual([]);
 
   // Scrolling down to the footer fires GA4's 90% scroll event, which GA sends
   // in a batch a few seconds later. Let it go out while consent is still given
@@ -250,7 +267,8 @@ test("Cookie settings withdraws consent and removes cookies", async ({ page }) =
   await essentialOnly(page);
 
   await expect.poll(() => analyticsCookies(page)).toEqual([]);
-  expect(await page.evaluate((id) => (window as unknown as Record<string, unknown>)[`ga-disable-${id}`], GA4_MEASUREMENT_ID)).toBe(true);
+  expect(await postHogStorage(page)).toEqual([]);
+  expect(await gaDisabled(page)).toBe(true);
 
   await page.waitForTimeout(3_000); // let anything already queued flush
   const before = rec.requests.length;
@@ -261,6 +279,52 @@ test("Cookie settings withdraws consent and removes cookies", async ({ page }) =
   expect(rec.requests.slice(before).map(String)).toEqual([]);
   expect(rec.posthogEvent("contact_clicked")).toBeUndefined();
   expect(rec.gaEvent("contact_clicked")).toBeUndefined();
+  // Session replay and the session id used to write the cookie back by now.
+  expect(await analyticsCookies(page)).toEqual([]);
+  expect(await postHogStorage(page)).toEqual([]);
+
+  // Later visit: still withdrawn, nothing loaded, nothing stored.
+  const beforeReload = rec.requests.length;
+  await page.reload();
+  await page.waitForTimeout(3_000);
+  await expect(banner(page)).toBeHidden();
+  expect(rec.requests.slice(beforeReload).map(String)).toEqual([]);
+  expect(await analyticsCookies(page)).toEqual([]);
+  expect(await postHogStorage(page)).toEqual([]);
+});
+
+test("withdrawing consent in one tab stops analytics in other open tabs", async ({ page, context }) => {
+  const rec = await AnalyticsRecorder.attach(page);
+  await page.goto("/");
+  await acceptAll(page);
+  await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
+
+  const other = await context.newPage();
+  const otherRec = await AnalyticsRecorder.attach(other);
+  await other.goto("/privacy");
+  await expect.poll(() => otherRec.posthogEvent("$pageview")).toBeTruthy();
+  await expect.poll(() => otherRec.gaEvent("page_view")).toBeTruthy();
+  // Session replay is running in the other tab too.
+  await expect.poll(() => otherRec.requests.some((u) => u.pathname.includes("posthog-recorder"))).toBe(true);
+
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await essentialOnly(page);
+  await expect.poll(() => analyticsCookies(page)).toEqual([]);
+
+  await expect.poll(() => gaDisabled(other)).toBe(true);
+  await other.waitForTimeout(3_000); // let anything already queued flush
+  const before = otherRec.requests.length;
+  // Keep the other tab busy: replay and gtag would react to this.
+  await other.mouse.move(200, 300);
+  await other.mouse.wheel(0, 1_500);
+  await stopLinkNavigation(other);
+  await other.locator("h1").first().click();
+  await other.waitForTimeout(5_000);
+
+  expect(otherRec.requests.slice(before).map(String)).toEqual([]);
+  expect(await analyticsCookies(other)).toEqual([]);
+  expect(await postHogStorage(other)).toEqual([]);
+  expect(await postHogStorage(page)).toEqual([]);
 });
 
 test("accepting again on a later visit counts that page view", async ({ page }) => {
