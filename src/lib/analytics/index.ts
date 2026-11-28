@@ -1,0 +1,180 @@
+/**
+ * Consent-gated analytics for denot.app — PostHog (EU) + Google Analytics 4.
+ *
+ * Nothing is loaded, stored or sent until the visitor clicks "Accept All".
+ * "Essential Only" (now or later, via "Cookie settings") stops both tools and
+ * removes their cookies.
+ *
+ * Usage:  track(EVENTS.caseStudyOpened, { project: "Starboard" })
+ * Debug:  add ?analytics_debug to any URL — PostHog logs to the console and
+ *         GA4 events show up in Admin → DebugView.
+ */
+
+import posthog from "posthog-js";
+import {
+  GA4_MEASUREMENT_ID,
+  POSTHOG_API_HOST,
+  POSTHOG_KEY,
+  POSTHOG_UI_HOST,
+  isTrackedHostname,
+} from "./config";
+import { readConsent, writeConsent } from "./consent";
+import { deleteCookies, disableGA, loadGA, sendGAEvent } from "./ga";
+
+export { openConsentSettings, readConsent, OPEN_CONSENT_EVENT } from "./consent";
+export type { ConsentState } from "./consent";
+
+/** Custom events. Page views, clicks, scroll and outbound links are automatic. */
+export const EVENTS = {
+  /** A mailto: link was clicked — the site's main conversion. */
+  contactClicked: "contact_clicked",
+  /** A link to /portfolio (redirects to the Notion portfolio) was clicked. */
+  portfolioOpened: "portfolio_opened",
+  caseStudyOpened: "case_study_opened",
+  sliderDragged: "before_after_slider_dragged",
+} as const;
+
+export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
+export type EventProperties = Record<string, string | number | boolean | null | undefined>;
+
+const POSTHOG_OPT_OUT_KEY = `__ph_opt_in_out_${POSTHOG_KEY}`;
+
+function isDebug(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).has("analytics_debug");
+  } catch {
+    return false;
+  }
+}
+
+/** True only in a browser, on a production hostname, with consent given. */
+export function canTrack(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    isTrackedHostname(window.location.hostname) &&
+    readConsent() === "granted"
+  );
+}
+
+/** Start both providers. Safe to call repeatedly; no-op without consent. */
+export function startAnalytics(): void {
+  if (!canTrack()) return;
+  const debug = isDebug();
+
+  if (posthog.__loaded) {
+    // Consent was withdrawn and given again without a page reload.
+    if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+  } else {
+    // A past "Essential Only" leaves PostHog's own opt-out flag behind; clear
+    // it so the fresh init (and its first page view) isn't silently dropped.
+    removeStorage((key) => key === POSTHOG_OPT_OUT_KEY);
+    deleteCookies((name) => name === POSTHOG_OPT_OUT_KEY);
+
+    posthog.init(POSTHOG_KEY, {
+      api_host: POSTHOG_API_HOST,
+      ui_host: POSTHOG_UI_HOST,
+      // 2026-01-30 defaults: SPA page views on history changes (+ page leave),
+      // rage-click ignore list, scripts injected into <head>.
+      defaults: "2026-01-30",
+      person_profiles: "identified_only",
+      loaded: (ph) => {
+        if (debug) ph.debug(true);
+      },
+    });
+  }
+
+  loadGA(GA4_MEASUREMENT_ID, { debug });
+}
+
+/** Stop both providers and remove their identifiers from this browser. */
+export function stopAnalytics(): void {
+  if (posthog.__loaded) {
+    // Order matters: reset() also clears PostHog's consent flag, so it must
+    // run before opting out or it silently re-enables capturing.
+    posthog.reset();
+    posthog.opt_out_capturing();
+  }
+  const isPostHogPersistence = (key: string) => key.startsWith("ph_") && key.endsWith("_posthog");
+  deleteCookies(isPostHogPersistence);
+  removeStorage(isPostHogPersistence);
+  disableGA(GA4_MEASUREMENT_ID);
+}
+
+/** Record the visitor's choice and apply it immediately. */
+export function setAnalyticsConsent(granted: boolean): void {
+  writeConsent(granted);
+  if (granted) startAnalytics();
+  else stopAnalytics();
+}
+
+/** Send a custom event to PostHog and GA4 (only with consent). */
+export function track(event: EventName, properties: EventProperties = {}): void {
+  if (!canTrack()) return;
+  if (posthog.__loaded) posthog.capture(event, properties);
+  sendGAEvent(event, toGAParams(properties));
+}
+
+/**
+ * GA4 parameter rules: snake_case names ≤ 40 chars, string values ≤ 100 chars,
+ * at most 25 parameters, no nested values.
+ */
+export function toGAParams(properties: EventProperties): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  for (const [rawKey, value] of Object.entries(properties)) {
+    if (Object.keys(params).length >= 25) break;
+    if (value === null || value === undefined) continue;
+    const key = rawKey
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .replace(/[^A-Za-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toLowerCase()
+      .slice(0, 40);
+    if (!key) continue;
+    if (typeof value === "number") {
+      if (Number.isFinite(value)) params[key] = value;
+    } else {
+      params[key] = String(value).slice(0, 100);
+    }
+  }
+  return params;
+}
+
+/**
+ * Document-level click listener (capture phase) for the conversion links, so
+ * every "Say hello" / "Portfolio" link on the site is covered without wiring
+ * each component. Mark a region with data-track-location="hero" to say where
+ * the click came from; otherwise the page path is used.
+ */
+export function handleLinkClick(event: MouseEvent): void {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const link = target.closest("a[href]");
+  if (!link) return;
+
+  const href = link.getAttribute("href") ?? "";
+  const location =
+    link.closest("[data-track-location]")?.getAttribute("data-track-location") ??
+    window.location.pathname;
+  const text = (link.textContent ?? "").replace(/\s+/g, " ").trim();
+  // Never send an email address to GA (its terms forbid PII in event data).
+  const label = text.includes("@") ? "email address" : text;
+
+  if (href.startsWith("mailto:")) {
+    track(EVENTS.contactClicked, { method: "email", location, label });
+  } else if (href === "/portfolio" || href.startsWith("/portfolio?") || href.startsWith("/portfolio#")) {
+    track(EVENTS.portfolioOpened, { location, label });
+  }
+}
+
+function removeStorage(predicate: (key: string) => boolean): void {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && predicate(key)) keys.push(key);
+    }
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Storage blocked — nothing was stored there.
+  }
+}

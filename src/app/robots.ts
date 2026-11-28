@@ -5,6 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      // First-party analytics proxy (PostHog) — nothing to index.
+      disallow: "/ingest/",
     },
     sitemap: "https://denot.app/sitemap.xml",
   };

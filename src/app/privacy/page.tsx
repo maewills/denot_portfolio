@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Denot",
@@ -51,7 +52,7 @@ export default function PrivacyPolicy() {
           fontFamily: 'var(--font-sans)',
         }}>
           <p style={{ marginBottom: '1.5rem' }}>
-            <strong>Last updated:</strong> {new Date().toLocaleDateString()}
+            <strong>Last updated:</strong> 28 November 2026
           </p>
 
           <h2 style={{
@@ -76,7 +77,7 @@ export default function PrivacyPolicy() {
               <strong>Cookies:</strong> We use cookies and similar technologies to enhance your experience, analyze site traffic, and personalize content.
             </li>
             <li style={{ marginBottom: '0.5rem' }}>
-              <strong>Analytics:</strong> We may use analytics services to understand how our website is being used, with your consent.
+              <strong>Analytics:</strong> With your consent, we use PostHog and Google Analytics to understand how our website is used — for example which pages are visited, how far people scroll, and which links are clicked.
             </li>
           </ul>
 
@@ -121,8 +122,27 @@ export default function PrivacyPolicy() {
           </p>
           
           <p style={{ marginBottom: '1.5rem' }}>
-            <strong>Analytics Cookies:</strong> Help us understand how visitors interact with our website. 
-            These are optional and require your consent.
+            <strong>Analytics Cookies:</strong> Help us understand how visitors interact with our website.
+            These are optional, are only set if you click &ldquo;Accept All&rdquo;, and are never used for advertising.
+          </p>
+
+          <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
+            <li style={{ marginBottom: '0.5rem' }}>
+              <strong>PostHog</strong> (PostHog Inc., data hosted in the EU) &mdash; cookie <code>ph_&lt;id&gt;_posthog</code>,
+              kept for up to 1 year. Records page views, clicks, scrolling and approximate location, plus session
+              replays (a reconstruction of how the page was used, with anything typed into forms masked).
+            </li>
+            <li style={{ marginBottom: '0.5rem' }}>
+              <strong>Google Analytics 4</strong> (Google Ireland Ltd.) &mdash; cookies <code>_ga</code> and <code>_ga_&lt;id&gt;</code>,
+              kept for up to 2 years. Records page views, clicks, scrolling and approximate location. Advertising and ad
+              personalisation are always switched off.
+            </li>
+          </ul>
+
+          <p style={{ marginBottom: '1.5rem' }}>
+            You can change your choice at any time:{" "}
+            <CookieSettingsButton style={{ color: 'var(--color-ink)', fontWeight: 500 }} />.
+            Choosing &ldquo;Essential Only&rdquo; stops both services immediately and removes their cookies from your browser.
           </p>
 
           <h2 style={{

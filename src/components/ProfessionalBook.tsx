@@ -14,7 +14,7 @@ import { ElegantModal } from "./ElegantModal";
 import type { ElegantAnimationType } from "./ElegantModal";
 import Image from "next/image";
 import { ReactElement } from "react";
-import { analytics } from "@/lib/analytics";
+import { EVENTS, track } from "@/lib/analytics";
 
 /* ── Illustration map ──────────────────────────────────────────────────────── */
 const ILLUS: Record<Project["illustration"], [string, string]> = {
@@ -57,9 +57,9 @@ export function ProfessionalBook() {
     }));
     
     // Track modal interaction
-    analytics.modalView('Case Study', { 
-      project: project.name,
-      projectIndex: projectIndex 
+    track(EVENTS.caseStudyOpened, {
+      project: project?.name,
+      project_index: projectIndex,
     });
   };
 

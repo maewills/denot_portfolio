@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { analytics } from "@/lib/analytics";
+import { EVENTS, track } from "@/lib/analytics";
 
 export function BeforeAfterSlider() {
   const [isMobile, setIsMobile] = useState(false);
@@ -61,7 +61,7 @@ export function BeforeAfterSlider() {
       setIsDragging(true);
       startX = e.clientX;
       e.preventDefault();
-      analytics.sliderInteraction('drag_start', { startX, isMobile: false });
+      track(EVENTS.sliderDragged, { input: 'mouse' });
     };
     const handleMouseMove = (e: MouseEvent) => {
       if (!isDraggingRef.current) return;
@@ -84,7 +84,7 @@ export function BeforeAfterSlider() {
       startY = e.touches[0].clientY;
       gesture = null; // reset for each new touch
       // Do NOT preventDefault here — that would kill vertical scroll
-      analytics.sliderInteraction('drag_start', { startX, isMobile: true });
+      track(EVENTS.sliderDragged, { input: 'touch' });
     };
     const handleTouchMove = (e: TouchEvent) => {
       const dx = Math.abs(e.touches[0].clientX - startX);
