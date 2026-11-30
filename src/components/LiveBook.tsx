@@ -13,7 +13,7 @@ function calculatePageTurn(
   progress: number
 ) {
   const pageWidth = bookWidth / 2;
-  const result: any = {};
+  const result: Record<string, number> = {};
 
   // Simulate cursor position based on progress
   const cursorX = side === "right" 
@@ -22,8 +22,6 @@ function calculatePageTurn(
   const cursorY = bookHeight / 2;
 
   // Calculate fold position
-  const startX = side === "right" ? bookWidth : 0;
-  const startY = cursorY;
   const l = side === "right" ? bookWidth - cursorX : cursorX;
 
   if (l > cursorY) {

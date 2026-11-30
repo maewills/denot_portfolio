@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 export function Intro() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -104,16 +104,16 @@ export function Intro() {
               {/* Right column - new content block */}
               <div className="content-block intro-element -mt-20" style={{ marginTop: "0", transform: "rotate(-1.5deg)", backgroundColor: "#F2E5C6" }}>
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
-At Denot the job isn't simply to "build the thing."
+At Denot the job isn&apos;t simply to &quot;build the thing.&quot;
                 </p>
                 <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                  It's finding the shape of it.
+                  It&apos;s finding the shape of it.
                 </p>
                 <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
                   The tone that sits in the soul.
                 </p>
                 <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                  The story that's both familiar and new.
+                  The story that&apos;s both familiar and new.
                 </p>
               </div>
             </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";

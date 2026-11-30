@@ -28,7 +28,7 @@ export function MoonMinimal() {
           }
         }, 2100);
 
-      } catch (error) {
+      } catch {
         // Method 3: Emergency fallback
         console.warn('Moon fade animation failed, using emergency fallback');
         if (moonRef.current) {

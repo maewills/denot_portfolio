@@ -27,7 +27,7 @@ const prev = (i: number) => (i - 1 + n) % n;
 /* ── Left page (illustration) ─────────────────────────────────────────────── */
 function LeftPage({ project }: { project: Project }) {
   const [hover, setHover] = useState(false);
-  const [src, alt] = ILLUS[project.illustration];
+  const [src] = ILLUS[project.illustration];
   return (
     <div
       className="absolute inset-0 flex flex-col items-center justify-center select-none"
@@ -289,7 +289,6 @@ export function Projects() {
           // Calculate polygon points for realistic page folding
           const topX = W - (foldProgress * W * 0.95);
           const botX = W - (foldProgress * W * 0.85);
-          const midX = W - (foldProgress * W * 0.1);
           const curlTop = Math.sin(foldProgress * Math.PI) * 8;
           const curlBot = Math.sin(foldProgress * Math.PI) * 12;
           
@@ -341,7 +340,6 @@ export function Projects() {
           // Mirror polygon for back face
           const topX = progress * W * 0.95;
           const botX = progress * W * 0.85;
-          const midX = progress * W * 0.1;
           const curlTop = Math.sin((1 - progress) * Math.PI) * 6;
           const curlBot = Math.sin((1 - progress) * Math.PI) * 10;
           
@@ -449,11 +447,9 @@ export function Projects() {
           
           // Livebook-style unfold calculation
           const unfoldProgress = Math.sin((1 - progress) * Math.PI * 0.8);
-          const curlAmount = unfoldProgress * 0.3;
           
           const topX = unfoldProgress * W * 0.95;
           const botX = unfoldProgress * W * 0.85;
-          const midX = unfoldProgress * W * 0.1;
           const curlTop = Math.sin((1 - progress) * Math.PI) * 8;
           const curlBot = Math.sin((1 - progress) * Math.PI) * 12;
           
@@ -712,7 +708,6 @@ export function Projects() {
                   onClick={() => {
                     if (i === currentIdx || flipping) return;
                     /* Multi-jump: just turn repeatedly until we reach i */
-                    const dir = i > currentIdx ? "next" : "prev";
                     /* Simple single-turn to the target (jump) */
                     if (!flipping) {
                       setCurrentIdx(i);
