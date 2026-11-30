@@ -3,7 +3,7 @@ import { useId } from "react";
 /**
  * The drawn parts of the site's old-library-book look that CSS alone can't
  * carry: the ink filters stamps are pressed through, and the bookplate seal.
- * Everything else (the swash, sprigs, leaves, corners, pencil) is a mask or a
+ * Everything else (the swash, the leaf block, its bullet, corners, pencil) is a mask or a
  * background in globals.css, under "Ex Libris ornaments".
  */
 
@@ -29,6 +29,7 @@ export function OrnamentDefs() {
 }
 
 const PETALS = [0, 72, 144, 216, 288];
+const QUARTERS = [0, 90, 180, 270];
 
 function Bloom({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
@@ -99,7 +100,7 @@ export function Bookplate({ top, bottom, className = "bookplate" }: { top: strin
 }
 
 /** A round postmark: words round the ring, and a date in the middle or, with
- *  no date, a small sunburst. It marks the top corner of Field Notes and the
+ *  no date, the leaf block. It marks the top corner of Field Notes and the
  *  pages that share its frame. Decorative, so hidden from screen readers. */
 export function Postmark({ top, bottom, date, className = "postmark" }: { top: string; bottom: string; date?: string; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -129,9 +130,14 @@ export function Postmark({ top, bottom, date, className = "postmark" }: { top: s
         ) : null}
       </g>
       {date ? null : (
-        <g transform="translate(43.8 43.8) scale(1.35)">
-          <circle cx="12" cy="12" r="4.1" fill="currentColor" />
-          <path d="M18.40 12.00L23.00 12.00M17.54 15.20L21.53 17.50M15.20 17.54L17.50 21.53M12.00 18.40L12.00 23.00M8.80 17.54L6.50 21.53M6.46 15.20L2.47 17.50M5.60 12.00L1.00 12.00M6.46 8.80L2.47 6.50M8.80 6.46L6.50 2.47M12.00 5.60L12.00 1.00M15.20 6.46L17.50 2.47M17.54 8.80L21.53 6.50" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <g transform="translate(40.8 40.8) scale(0.8)" fill="currentColor">
+          {QUARTERS.map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 24 24)`}>
+              <path d="M26.5 21.5C27 13 32 6.5 42.5 5.5C41.5 16 35 21 26.5 21.5Z" />
+              <path d="M24 17.2C27.4 13 27.2 8 24 3.2C20.8 8 20.6 13 24 17.2Z" />
+            </g>
+          ))}
+          <circle cx="24" cy="24" r="3.4" />
         </g>
       )}
     </svg>

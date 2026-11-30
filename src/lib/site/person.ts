@@ -193,14 +193,6 @@ export const PROFILES: readonly Profile[] = [
     handle: "@maewills",
     note: "Design, AI and the open web",
   },
-  {
-    id: "thedots",
-    href: "https://the-dots.com/users/megan-aileen-williams-151848",
-    mark: "TD",
-    label: "The Dots",
-    handle: "megan-aileen-williams",
-    note: "Creative profile",
-  },
   { id: "github", href: "https://github.com/maewills", mark: "GH", label: "GitHub", handle: "maewills", note: "Code" },
 ];
 

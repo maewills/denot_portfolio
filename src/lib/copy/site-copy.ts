@@ -458,8 +458,6 @@ const WRITTEN = {
   "portfolio.ui.client": "Client",
   "portfolio.ui.did": "What I did",
   "portfolio.ui.outcomes": "What came of it",
-  "portfolio.ui.site.heading": "Interactions on this site",
-  "portfolio.ui.site.intro": "This site is a piece of work too. Three parts of it worth a moment:",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
   "art.ui.label": "Art",

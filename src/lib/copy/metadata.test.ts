@@ -273,7 +273,6 @@ describe("the structured data", () => {
             "https://www.linkedin.com/in/maewills/",
             "https://www.threads.com/@maewills",
             "https://bsky.app/profile/maewills.bsky.social",
-            "https://the-dots.com/users/megan-aileen-williams-151848",
             "https://github.com/maewills",
             "https://www.starboardmanifest.com",
           ],

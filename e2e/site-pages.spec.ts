@@ -53,7 +53,7 @@ test.describe("pages about Megan", () => {
       const link = page.locator(`main a[href="${href}"]`).first();
       await expect(link).toHaveAttribute("rel", /\bme\b/);
     }
-    await expect(page.locator('head link[rel="me"]')).toHaveCount(5);
+    await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
   });
 
   test("the work page shows the case studies and tells the client work in full, with no figures", async ({ page, request }) => {
@@ -68,6 +68,13 @@ test.describe("pages about Megan", () => {
       expect(await card.innerText(), slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
       expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
     }
+    // a real picture where there is one, with its words and whose it is; a drawing otherwise
+    const waymo = page.locator("#waymo-learning-journeys");
+    await expect(waymo.locator("img")).toHaveAttribute("alt", /Waymo self-driving car/);
+    await expect(waymo.locator("figcaption")).toContainText("Image: Waymo");
+    await waymo.locator("img").scrollIntoViewIfNeeded();
+    await expect.poll(() => waymo.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator("#google-retail-training img")).toHaveAttribute("alt", "");
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
   });
 
@@ -167,7 +174,7 @@ test.describe("the link-in-bio page on a phone", () => {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator(".bio-social a")).toHaveCount(5);
+    await expect(page.locator(".bio-social a")).toHaveCount(4);
     // No site nav or leaf pile here: this page is opened inside social apps.
     await expect(page.locator("nav.fixed")).toHaveCount(0);
   });

@@ -22,6 +22,9 @@ export interface ProjectSite {
 
 export interface Project {
   id: string;
+  /** Kept in the file but off the site: no book page, no case study, no
+   *  sitemap entry, no Site Copy slots. */
+  hidden?: boolean;
   name: string;
   tagline: string;
   /** One sentence: who it is for and what changes. Set large in the book. */
