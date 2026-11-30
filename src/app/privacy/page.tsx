@@ -46,9 +46,9 @@ export default async function PrivacyPolicy() {
           fontSize: 'clamp(2.5rem, 6vw, 4rem)',
           color: 'var(--color-ink)',
           fontFamily: 'var(--font-display)',
-          letterSpacing: '-0.02em',
+          letterSpacing: '-0.03em',
           marginBottom: '2rem',
-          lineHeight: 1.1,
+          lineHeight: 1,
         }}>
           {t("privacy.title")}
         </h1>
@@ -220,10 +220,9 @@ export default async function PrivacyPolicy() {
             <strong>{t("legal.website.label")}</strong> <a href="https://denot.app" style={{ color: 'var(--color-ink)' }}>{t("legal.website")}</a>
           </p>
 
+          <span className="orn-flourish" aria-hidden="true" style={{ marginTop: '3rem', marginInline: 0 }} />
           <div style={{
-            marginTop: '3rem',
-            paddingTop: '2rem',
-            borderTop: '1px solid var(--color-rule)',
+            marginTop: '1.5rem',
             fontSize: '0.9rem',
             color: 'var(--color-ash)',
             fontFamily: 'var(--font-sans)',

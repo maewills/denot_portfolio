@@ -125,7 +125,7 @@ export function WhatWeDo() {
                 <h2 
                   className="font-mono text-2xl lg:text-3xl uppercase"
                   style={{ 
-                    fontFamily: "Inconsolata, monospace",
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
                     color: "var(--color-ink)",
                     textTransform: "uppercase"
                   }}

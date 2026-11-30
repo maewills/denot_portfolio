@@ -84,6 +84,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
                   color: "#F2E4C4",
                   textDecoration: "none",
                   fontSize: "0.875rem",
+                  fontWeight: 500,
                   letterSpacing: "0.02em",
                   transition: "opacity 0.2s",
                 }}
@@ -99,26 +100,20 @@ export function UnderLeafSection({ words }: { words: Words }) {
           ))}
         </div>
 
-        {/* MW sigil */}
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, transparent, var(--color-pumpkin))" }} />
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
-          <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", letterSpacing: "0.12em", color: "#F2E4C4", fontSize: "1rem" }}>
-            {t("footer.sigil")}
-          </span>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
-          <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--color-pumpkin), transparent)" }} />
-        </div>
+        {/* MW, signed in pencil */}
+        <span className="hand" aria-hidden="true" style={{ color: "#F2E4C4", fontSize: "2.6rem", transform: "rotate(-4deg)" }}>
+          {t("footer.sigil")}
+        </span>
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.stack")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.copyright")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
+          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
             <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
             <span aria-hidden="true">·</span>
             <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>

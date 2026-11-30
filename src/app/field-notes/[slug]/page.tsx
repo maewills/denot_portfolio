@@ -108,7 +108,7 @@ export default async function FieldNotePage(props: Props) {
             {`← ${t("field-notes.back")}`}
           </Link>
           <p className="section-label" data-fn-reveal="">
-            {`✦ ${note.category?.name ?? t("field-notes.note.category")} ✦`}
+            {note.category?.name ?? t("field-notes.note.category")}
           </p>
           <h1 className="text-display fn-article-title" data-fn-reveal="">
             {note.title}

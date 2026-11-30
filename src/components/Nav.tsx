@@ -74,7 +74,7 @@ export function Nav({ words }: { words: Words }) {
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
         style={{
           backgroundColor: scrolled ? "var(--color-paper)" : "transparent",
-          borderBottom: scrolled ? "1px solid var(--color-rule)" : "1px solid transparent",
+          boxShadow: scrolled ? "0 8px 16px -14px rgba(26, 15, 2, 0.5)" : "none",
         }}
       >
         <div className="container h-16 flex items-center justify-between">
@@ -99,8 +99,8 @@ export function Nav({ words }: { words: Words }) {
                 key={link.href}
                 href={navHref(pathname, link.href)}
                 aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                className="text-small font-medium hover-underline transition-colors duration-200 hover:text-pumpkin"
-                style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
+                className="text-small font-medium hover-underline"
+                style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
               >
                 {t(link.slot)}
               </a>
@@ -112,13 +112,10 @@ export function Nav({ words }: { words: Words }) {
             {/* Available badge */}
             <div
               ref={badgeRef}
-              className="hidden md:flex items-center gap-2 text-caption font-medium"
-              style={{ color: "var(--color-ash)" }}
+              className="hidden md:flex items-center gap-2 text-display"
+              style={{ color: "var(--color-charcoal)", fontStyle: "italic", fontWeight: 500, fontSize: "1rem", letterSpacing: "0" }}
             >
-              <span
-                className="w-2 h-2 rounded-full flex-shrink-0 illus-flicker"
-                style={{ backgroundColor: "var(--color-pumpkin)" }}
-              />
+              <span className="orn-fleuron" aria-hidden="true" />
               <span>{t("nav.badge")}</span>
             </div>
 
@@ -160,8 +157,8 @@ export function Nav({ words }: { words: Words }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-16 left-0 right-0 z-40 border-b"
-            style={{ backgroundColor: "var(--color-paper)", borderColor: "var(--color-rule)" }}
+            className="fixed top-16 left-0 right-0 z-40"
+            style={{ backgroundColor: "var(--color-paper)", boxShadow: "0 10px 18px -14px rgba(26, 15, 2, 0.5)" }}
           >
             <div className="container py-6 pb-8 flex flex-col gap-5">
               {NAV_LINKS.map((link) => (
@@ -170,13 +167,13 @@ export function Nav({ words }: { words: Words }) {
                   href={navHref(pathname, link.href)}
                   aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
                   onClick={handleLinkClick}
-                  className="text-body text-lg font-medium hover-underline hover:text-pumpkin transition-colors duration-200"
-                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
+                  className="text-body text-lg font-medium hover-underline self-start"
+                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
                 >
                   {t(link.slot)}
                 </a>
               ))}
-              <div className="border-t" style={{ borderColor: "var(--color-rule)" }}></div>
+              <span className="orn-flourish" aria-hidden="true" style={{ width: "min(100%, 14rem)" }} />
             </div>
           </motion.div>
         )}

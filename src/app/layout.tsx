@@ -3,6 +3,7 @@ import "./globals.css";
 import "./site-pages.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
+import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata, structuredData } from "@/lib/copy/metadata";
@@ -51,7 +52,7 @@ export default async function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Ysabeau+Office:ital,wght@0,300..700;1,300..700&family=Reenie+Beanie&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -60,6 +61,7 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy)).replace(/</g, "\\u003c") }}
         />
+        <OrnamentDefs />
         <SmoothScroll>
           {children}
           {modal}

@@ -170,6 +170,20 @@ const WRITTEN = {
   "footer.legal.privacy": "Privacy",
   "footer.legal.terms": "Terms",
 
+  // The library card that closes the About section (LibraryCard.tsx): its links are footer.links.*
+  "about.card.title": "Write to",
+  "about.card.label": "Denot · London branch",
+
+  // The old-library-book marks (components/ornaments, globals.css "Ex Libris ornaments"):
+  // the bookplate seal, the ownership stamp, and the name pencilled inside the cover
+  "ex.bookplate.top": "From the library of",
+  "ex.bookplate.bottom": "Denot · London",
+  "ex.stamp.1": "Denot Studio",
+  "ex.stamp.2": "Lending Section",
+  "ex.stamp.3": "London",
+  "ex.flyleaf.name": "M. Williams",
+  "ex.flyleaf.note": "London · £1.50",
+
   // The cookie banner (CookieConsent.tsx) and the Cookie settings button
   "cookie.region.label": "Cookie preferences",
   "cookie.title": "Privacy & Cookies",
@@ -181,6 +195,7 @@ const WRITTEN = {
   "cookie.accept": "Accept All",
   "cookie.essential": "Essential Only",
   "cookie.settings": "Cookie settings",
+  "cookie.pocket.label": "Denot · London branch",
 
   // Shared by /privacy and /terms
   "legal.back": "Back to Home",
@@ -321,7 +336,7 @@ const WRITTEN = {
   "field-notes.tags.label": "Tags",
   "field-notes.tags.count.one": "{count} note",
   "field-notes.tags.count.other": "{count} notes",
-  "field-notes.card.more": "Read the note →",
+  "field-notes.card.more": "Read the note",
   "field-notes.back": "Field Notes",
   "field-notes.note.category": "Field Note",
   "field-notes.note.minutes": "{minutes} min read",

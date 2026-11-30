@@ -6,7 +6,7 @@
  */
 
 /** The home page: every section, the nav, the footer and its cookie button. */
-export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "cookie.settings", "profile.social."] as const
+export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "ex.", "cookie.settings", "profile.social."] as const
 
 /** A case study, as a panel over the book or on its own page: its own words and every project's. */
 export const STUDY_SLOTS = ["study.", "book.project."] as const
