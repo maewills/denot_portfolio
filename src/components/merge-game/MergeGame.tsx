@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bat } from "@/components/illustrations/Bat";
+import { fillNodes } from "@/lib/copy/nodes";
+import { type SlotKey, type Words } from "@/lib/copy/words";
+import { mergeText } from "./copy";
 import {
   CHAINS,
   ChainId,
   chainById,
-  GAME_TITLE,
   PROFILE,
   REGIONS,
   TOTAL_DISCOVERIES,
 } from "./data";
+import { MergeTextProvider } from "./text";
 import {
   CELLS,
   COLS,
@@ -58,7 +61,9 @@ const EDGE_MIST = [
   { left: "82%", top: "78%", width: "24%", height: "14%" },
 ];
 
-export function MergeGame() {
+export function MergeGame({ words }: { words: Words }) {
+  const text = useMemo(() => mergeText(words), [words]);
+  const t = text.t;
   const [game, setGame] = useState<GameState>(seededGame);
   const [ghost, setGhost] = useState<{
     from: number;
@@ -72,7 +77,8 @@ export function MergeGame() {
   );
   const [celebrated, setCelebrated] = useState(false);
   const [showFinale, setShowFinale] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  // the notice shown under the nest, by its slot
+  const [notice, setNotice] = useState<SlotKey | null>(null);
   // Transient motion effects: merge bloom + fog-clearing light sweep.
   const [fx, setFx] = useState<{
     cell: number;
@@ -155,7 +161,7 @@ export function MergeGame() {
           const board = cur.board.slice();
           board[d.from] = null;
           setGame({ ...cur, board });
-          setNotice("Released — the nest takes it back.");
+          setNotice("merge.notice.released");
         }
       } else {
         const to = cellAt(e.clientX, e.clientY);
@@ -213,7 +219,7 @@ export function MergeGame() {
     const g = gameRef.current;
     const open = regionsOpen(g.unlocked.length);
     if (!g.board.some((it, i) => !it && !isFogged(i, open))) {
-      setNotice("The healed land is full — merge something to make room.");
+      setNotice("merge.notice.full");
       return;
     }
     setNotice(null);
@@ -233,21 +239,21 @@ export function MergeGame() {
   const familiarFetch = () => {
     const cur = gameRef.current;
     if (cur.unlocked.length === 0) {
-      setNotice("The familiar egg stirs — make your first merge to hatch it.");
+      setNotice("merge.notice.stirs");
       return;
     }
     if (resting) {
-      setNotice("Your familiar is resting after its last flight.");
+      setNotice("merge.notice.resting");
       return;
     }
     const next = spawnItem(cur);
     if (next === cur) {
-      setNotice("The healed land is full — merge something to make room.");
+      setNotice("merge.notice.full");
       return;
     }
     setGame(next);
     fireMotionFx(cur, next, null);
-    setNotice("Your familiar fetched an egg. ✦");
+    setNotice("merge.notice.fetched");
     setResting(true);
     window.setTimeout(() => setResting(false), 8000);
   };
@@ -287,6 +293,7 @@ export function MergeGame() {
   const pending = game.queue[0] ?? null;
 
   return (
+    <MergeTextProvider text={text}>
     <div
       className="min-h-screen w-full"
       style={{
@@ -320,7 +327,7 @@ export function MergeGame() {
             className="text-xs tracking-widest uppercase opacity-60 hover:opacity-100"
             style={{ letterSpacing: "0.22em" }}
           >
-            ← denot.app
+            {`← ${t("merge.back")}`}
           </Link>
           <h1
             className="mt-2"
@@ -331,12 +338,10 @@ export function MergeGame() {
               letterSpacing: "-0.02em",
             }}
           >
-            {GAME_TITLE}
+            {text.title}
           </h1>
           <p className="mt-2 text-sm italic" style={{ color: "var(--color-ash)" }}>
-            Merge your way through Megan Williams&apos; career story. Three
-            matching pieces make a merge; five make two — and every discovery
-            heals more of the map.
+            {t("merge.intro")}
           </p>
 
           {/* Progress */}
@@ -358,7 +363,7 @@ export function MergeGame() {
               />
             </div>
             <span style={{ color: "var(--color-ash)" }}>
-              {game.unlocked.length} / {TOTAL_DISCOVERIES} discoveries
+              {game.unlocked.length} / {TOTAL_DISCOVERIES}{` ${t("merge.progress.discoveries")}`}
             </span>
           </div>
         </header>
@@ -702,8 +707,8 @@ export function MergeGame() {
                 className="absolute"
                 title={
                   hatched
-                    ? "Your familiar can fetch an egg"
-                    : "A familiar egg — make your first merge to hatch it"
+                    ? t("merge.familiar.ready")
+                    : t("merge.familiar.egg")
                 }
                 style={{
                   left: "3.5%",
@@ -744,11 +749,11 @@ export function MergeGame() {
 
             {/* Region strip */}
             <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px]">
-              {REGIONS.map((r, i) => {
+              {text.regions.map((r, i) => {
                 const healed = i < openRegions;
                 return (
                   <span
-                    key={r.name}
+                    key={i}
                     style={{
                       color: healed ? "var(--color-ink)" : "var(--color-mist)",
                       fontStyle: healed ? "normal" : "italic",
@@ -764,8 +769,7 @@ export function MergeGame() {
                 className="mt-1 text-center text-[11px] italic"
                 style={{ color: "var(--color-ash)" }}
               >
-                🌫 {REGIONS[openRegions].name} waits in the dead land — heals
-                at {REGIONS[openRegions].threshold} discoveries
+                🌫 {fillNodes(t("merge.region.waiting"), { region: text.regions[openRegions].name, threshold: text.regions[openRegions].threshold })}
               </p>
             )}
 
@@ -785,11 +789,10 @@ export function MergeGame() {
                   letterSpacing: "0.08em",
                 }}
               >
-                {nestDone ? "The nest rests" : "✦ Summon Eggs ✦"}
+                {nestDone ? t("merge.nest.done") : `✦ ${t("merge.nest.summon")} ✦`}
               </button>
               <p className="text-xs italic" style={{ color: "var(--color-ash)" }}>
-                {notice ??
-                  "The nest offers new eggs — merge the dragon lines to heal the map. Drag a piece onto the nest to release it."}
+                {notice ? t(notice) : t("merge.nest.hint")}
               </p>
             </div>
           </div>
@@ -803,10 +806,10 @@ export function MergeGame() {
                 fontSize: "1.6rem",
               }}
             >
-              The Chronicle
+              {t("merge.chronicle.title")}
             </h2>
             <div className="flex flex-col gap-3">
-              {CHAINS.map((chain) => (
+              {text.chains.map((chain) => (
                 <div
                   key={chain.id}
                   className="rounded-lg p-3"
@@ -833,14 +836,14 @@ export function MergeGame() {
                   </p>
                   <ul className="flex flex-col gap-1">
                     {chain.tiers.slice(1).map((tier, i) => {
-                      const t = i + 1;
-                      const open = game.unlocked.includes(key(chain.id, t));
+                      const tierNo = i + 1;
+                      const open = game.unlocked.includes(key(chain.id, tierNo));
                       return (
-                        <li key={t}>
+                        <li key={tierNo}>
                           <button
                             disabled={!open}
                             onClick={() =>
-                              setInfo({ chain: chain.id, tier: t })
+                              setInfo({ chain: chain.id, tier: tierNo })
                             }
                             className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs disabled:cursor-default"
                             style={{
@@ -853,7 +856,7 @@ export function MergeGame() {
                             <span className={open ? "" : "italic"}>
                               {open
                                 ? `${tier.object} — ${tier.heading}`
-                                : "An unmerged memory…"}
+                                : t("merge.chronicle.locked")}
                             </span>
                           </button>
                         </li>
@@ -873,7 +876,7 @@ export function MergeGame() {
                   color: "var(--color-paper)",
                 }}
               >
-                🌟 Career Map Complete — view
+                {`🌟 ${t("merge.complete.view")}`}
               </button>
             )}
           </aside>
@@ -883,8 +886,7 @@ export function MergeGame() {
           className="mt-10 text-center text-xs italic"
           style={{ color: "var(--color-ash)" }}
         >
-          Every card is real — drawn from the actual career. No dragons were
-          harmed in the hatching of this CV.
+          {t("merge.footnote")}
         </p>
       </div>
 
@@ -949,25 +951,25 @@ export function MergeGame() {
                 lineHeight: 1.1,
               }}
             >
-              Career Map Complete
+              {t("merge.finale.title")}
             </h2>
             <p className="mt-2 text-sm font-semibold">
-              {PROFILE.name} · {PROFILE.location}
+              {text.profile.name} · {text.profile.location}
             </p>
             <p
               className="mt-3 text-sm"
               style={{ color: "var(--color-charcoal)", lineHeight: 1.7 }}
             >
-              {PROFILE.summary}
+              {text.profile.summary}
             </p>
             <p
               className="mt-3 text-xs italic"
               style={{ color: "var(--color-ash)" }}
             >
-              {PROFILE.quote}
+              {text.profile.quote}
             </p>
             <p className="mt-2 text-xs" style={{ color: "var(--color-ash)" }}>
-              Healed in {game.merges} merges · ✦ {game.clarity} clarity
+              {fillNodes(t("merge.finale.healed"), { merges: game.merges, clarity: game.clarity })}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <a
@@ -977,7 +979,7 @@ export function MergeGame() {
                 className="rounded-full px-5 py-2 text-sm font-semibold"
                 style={{ background: "var(--color-pumpkin)", color: "#fff8e6" }}
               >
-                LinkedIn
+                {t("merge.finale.linkedin")}
               </a>
               <a
                 href={PROFILE.links.starboard}
@@ -986,7 +988,7 @@ export function MergeGame() {
                 className="rounded-full px-5 py-2 text-sm font-semibold"
                 style={{ background: "var(--color-purple)", color: "#fff8e6" }}
               >
-                Starboard Manifest
+                {t("merge.finale.starboard")}
               </a>
               <a
                 href={PROFILE.links.cv}
@@ -998,18 +1000,19 @@ export function MergeGame() {
                   color: "var(--color-ink)",
                 }}
               >
-                Portfolio
+                {t("merge.finale.portfolio")}
               </a>
             </div>
             <button
               onClick={() => setShowFinale(false)}
               className="mt-4 text-xs underline opacity-70 hover:opacity-100"
             >
-              Keep merging
+              {t("merge.finale.keepMerging")}
             </button>
           </div>
         </CardOverlay>
       )}
     </div>
+    </MergeTextProvider>
   );
 }

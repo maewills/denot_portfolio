@@ -2,17 +2,22 @@
  * What the Field Notes pages tell search engines and share cards, in one
  * place so every page says it the same way.
  */
+import type { SiteContent } from "@/lib/content/store"
+import { makeT, resolveCopy, type T } from "@/lib/copy/slots"
 import { SITE_URL } from "@/lib/notion/config"
 import type { FieldNote } from "@/lib/notion/posts"
 import { mediaUrl } from "./media"
 import { FIELD_NOTES_PATH, isoDate, noteDate, noteUrl } from "./select"
 
-export const FIELD_NOTES_TITLE = "Field Notes"
-
 /** The site's own people and organisation, as layout.tsx's JSON-LD names them. */
 export const AUTHOR_ID = `${SITE_URL}/#megan-williams`
 export const PUBLISHER_ID = `${SITE_URL}/#organization`
-export const DEFAULT_AUTHOR = "Megan Williams"
+
+/** The slots Field Notes' pages read: its own words, its titles, the site's name and share picture. */
+export const FIELD_NOTES_SLOTS = ["field-notes.", "meta.field-notes.", "meta.site."] as const
+
+/** Field Notes' words, from Notion where it has them. */
+export const fieldNotesT = (content: Pick<SiteContent, "copy">): T => makeT(resolveCopy(content.copy, FIELD_NOTES_SLOTS))
 
 /** A note's cover as an absolute address, at a share card's width. */
 export function coverImage(note: FieldNote): string | undefined {
@@ -20,12 +25,12 @@ export function coverImage(note: FieldNote): string | undefined {
 }
 
 /** The Blog and its notes, for the index. */
-export function blogJsonLd(notes: FieldNote[], description: string) {
+export function blogJsonLd(notes: FieldNote[], description: string, t: T) {
   return {
     "@context": "https://schema.org",
     "@type": "Blog",
     "@id": `${SITE_URL}${FIELD_NOTES_PATH}#blog`,
-    name: FIELD_NOTES_TITLE,
+    name: t("field-notes.name"),
     description,
     url: `${SITE_URL}${FIELD_NOTES_PATH}`,
     inLanguage: "en",
@@ -42,10 +47,10 @@ export function blogJsonLd(notes: FieldNote[], description: string) {
 }
 
 /** One note, for its page: the post and the trail back to Field Notes. */
-export function noteJsonLd(note: FieldNote, { authorName, wordCount }: { authorName: string; wordCount: number }) {
+export function noteJsonLd(note: FieldNote, { authorName, wordCount, t }: { authorName: string; wordCount: number; t: T }) {
   const url = `${SITE_URL}${noteUrl(note)}`
   const image = coverImage(note)
-  const isSiteAuthor = authorName === DEFAULT_AUTHOR
+  const isSiteAuthor = authorName === t("field-notes.note.author")
   return [
     {
       "@context": "https://schema.org",
@@ -69,8 +74,8 @@ export function noteJsonLd(note: FieldNote, { authorName, wordCount }: { authorN
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Denot", item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: FIELD_NOTES_TITLE, item: `${SITE_URL}${FIELD_NOTES_PATH}` },
+        { "@type": "ListItem", position: 1, name: t("meta.site.name"), item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: t("field-notes.name"), item: `${SITE_URL}${FIELD_NOTES_PATH}` },
         { "@type": "ListItem", position: 3, name: note.title, item: url },
       ],
     },

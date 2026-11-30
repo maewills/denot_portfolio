@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { gsap } from 'gsap'
+import { makeT, type Words } from '@/lib/copy/words'
 
 export type ElegantAnimationType = 'bloom' | 'ripple' | 'orbital' | 'crystal' | 'aurora'
 
@@ -9,12 +10,14 @@ interface ElegantModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
-  children: React.ReactNode
+  children?: React.ReactNode
+  words: Words
   animationType?: ElegantAnimationType
   buttonRef?: React.RefObject<HTMLButtonElement | null>
 }
 
-export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', buttonRef }: ElegantModalProps) {
+export function ElegantModal({ isOpen, onClose, title, words, animationType = 'bloom', buttonRef }: ElegantModalProps) {
+  const t = makeT(words)
   const modalRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -724,7 +727,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
             <button
               onClick={handleClose}
               className="w-12 h-12 md:w-10 md:h-10 flex items-center justify-center text-ink hover:text-pumpkin transition-all duration-300 rounded-full hover:bg-paper/20 touch-manipulation"
-              aria-label="Close modal"
+              aria-label={t("book.modal.close.label")}
               style={{
                 fontSize: '1.5rem',
                 lineHeight: 1
@@ -858,7 +861,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                   fontFamily: 'var(--font-sans)',
                   letterSpacing: '0.1em',
                 }}>
-                  Elegant Animation · Modal Design
+                  {t("book.modal.subtitle")}
                 </p>
               </div>
 
@@ -872,7 +875,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                   textTransform: 'uppercase',
                   fontFamily: 'var(--font-sans)',
                 }}>
-                  — Case Study
+                  {t("book.caseStudy.label")}
                 </p>
 
                 <h4 style={{
@@ -883,7 +886,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                   marginBottom: '1rem',
                   fontFamily: 'var(--font-display)',
                 }}>
-                  Coming soon
+                  {t("book.modal.comingSoon")}
                 </h4>
 
                 <div style={{ 
@@ -902,7 +905,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     textTransform: 'uppercase',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    The Technique
+                    {t("book.modal.technique")}
                   </p>
                   <p style={{ 
                     fontSize: '0.8rem', 
@@ -910,11 +913,6 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     lineHeight: 1.6,
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    {title === 'Bloom' && 'A natural, organic animation that mimics the unfolding of flower petals, creating a gentle and graceful entrance effect that brings life to digital interfaces.'}
-                    {title === 'Ripple' && 'Clean, minimal animation with subtle particle effects that create a peaceful, water-like expansion from the button origin, embodying simplicity and elegance.'}
-                    {title === 'Orbital' && 'Dynamic cosmic animation with rotating particles and spinning motion, creating a sense of celestial movement and energy that captivates the viewer.'}
-                    {title === 'Crystal' && 'Elegant crystallization effect with geometric particles that form and sparkle, suggesting precious materialization and refined beauty.'}
-                    {title === 'Aurora' && 'Ethereal wave-like animation with flowing bands of color and light, creating an atmospheric, mystical presence that enchants and inspires.'}
                   </p>
                 </div>
 
@@ -927,104 +925,9 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     textTransform: 'uppercase',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    Key Features
+                    {t("book.modal.features")}
                   </p>
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                    {title === 'Bloom' && [
-                      '24 flower petals bloom in circular pattern',
-                      'Organic growth from button position',
-                      'Gentle floating motion after formation'
-                    ].map((feature, i) => (
-                      <li key={i} style={{ 
-                        display: 'flex', 
-                        alignItems: 'flex-start', 
-                        gap: '0.5rem',
-                        fontSize: '0.7rem', 
-                        color: 'var(--color-charcoal)', 
-                        lineHeight: 1.5,
-                        marginBottom: '0.5rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
-                        {feature}
-                      </li>
-                    ))}
-                    {title === 'Ripple' && [
-                      '80 transparent floating particles',
-                      '5% opacity modal entrance',
-                      'Clean, minimal aesthetic'
-                    ].map((feature, i) => (
-                      <li key={i} style={{ 
-                        display: 'flex', 
-                        alignItems: 'flex-start', 
-                        gap: '0.5rem',
-                        fontSize: '0.7rem', 
-                        color: 'var(--color-charcoal)', 
-                        lineHeight: 1.5,
-                        marginBottom: '0.5rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
-                        {feature}
-                      </li>
-                    ))}
-                    {title === 'Orbital' && [
-                      '12 continuously rotating particles',
-                      '360-degree modal rotation',
-                      'Cosmic energy theme'
-                    ].map((feature, i) => (
-                      <li key={i} style={{ 
-                        display: 'flex', 
-                        alignItems: 'flex-start', 
-                        gap: '0.5rem',
-                        fontSize: '0.7rem', 
-                        color: 'var(--color-charcoal)', 
-                        lineHeight: 1.5,
-                        marginBottom: '0.5rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
-                        {feature}
-                      </li>
-                    ))}
-                    {title === 'Crystal' && [
-                      '16 geometric crystal particles',
-                      'Blur-to-clear materialization',
-                      'Sparkling and rotation effects'
-                    ].map((feature, i) => (
-                      <li key={i} style={{ 
-                        display: 'flex', 
-                        alignItems: 'flex-start', 
-                        gap: '0.5rem',
-                        fontSize: '0.7rem', 
-                        color: 'var(--color-charcoal)', 
-                        lineHeight: 1.5,
-                        marginBottom: '0.5rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
-                        {feature}
-                      </li>
-                    ))}
-                    {title === 'Aurora' && [
-                      '8 flowing wave bands',
-                      'Gradient color transitions',
-                      'Atmospheric lighting effects'
-                    ].map((feature, i) => (
-                      <li key={i} style={{ 
-                        display: 'flex', 
-                        alignItems: 'flex-start', 
-                        gap: '0.5rem',
-                        fontSize: '0.7rem', 
-                        color: 'var(--color-charcoal)', 
-                        lineHeight: 1.5,
-                        marginBottom: '0.5rem',
-                        fontFamily: 'var(--font-sans)',
-                      }}>
-                        <span style={{ color: 'var(--color-pumpkin)', flexShrink: 0, marginTop: '0.1em' }}>✦</span>
-                        {feature}
-                      </li>
-                    ))}
                   </ul>
                 </div>
 
@@ -1036,7 +939,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     padding: '0.2rem 0.5rem',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    GSAP
+                    {t("book.modal.tag.1")}
                   </span>
                   <span style={{ 
                     fontSize: '0.5rem', 
@@ -1045,7 +948,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     padding: '0.2rem 0.5rem',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    React
+                    {t("book.modal.tag.2")}
                   </span>
                   <span style={{ 
                     fontSize: '0.5rem', 
@@ -1054,7 +957,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     padding: '0.2rem 0.5rem',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    Animation
+                    {t("book.modal.tag.3")}
                   </span>
                   <span style={{ 
                     fontSize: '0.5rem', 
@@ -1063,7 +966,7 @@ export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', 
                     padding: '0.2rem 0.5rem',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    Modal Design
+                    {t("book.modal.tag.4")}
                   </span>
                 </div>
               </div>

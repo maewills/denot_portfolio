@@ -131,6 +131,31 @@ export async function startFakeNotion({ port = 0, pageSize }: { port?: number; p
       return block ? send(json(200, block)) : send(notFound());
     }
 
+    // a new row, as `npm run notion:seed-copy` makes them: typed as the schema says
+    if (url.pathname === "/v1/pages" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)) || "{}") as { parent?: { data_source_id?: string }; properties?: Record<string, Record<string, unknown>> };
+      if (bare(body.parent?.data_source_id ?? "") !== bare(FAKE_DATA_SOURCE_ID)) return send(notFound());
+      const schema = db().schema as Record<string, { type: string }>;
+      const runs = (value: unknown) => ((value ?? []) as { text?: { content?: string } }[]).map((r) => ({ type: "text", text: { content: r.text?.content ?? "" }, plain_text: r.text?.content ?? "" }));
+      const properties: Record<string, unknown> = {};
+      for (const [name, { type }] of Object.entries(schema)) {
+        const given = body.properties?.[name];
+        if (given && !(type in given)) return send(json(400, { object: "error", status: 400, code: "validation_error", message: `${name} is expected to be ${type}.` }));
+        properties[name] =
+          type === "title" || type === "rich_text" ? { type, [type]: runs(given?.[type]) }
+          : type === "checkbox" ? { type, checkbox: Boolean(given?.checkbox) }
+          : type === "select" ? { type, select: (given?.select as object | undefined) ?? null }
+          : type === "multi_select" ? { type, multi_select: (given?.multi_select as object[] | undefined) ?? [] }
+          : type === "files" ? { type, files: [] }
+          : { type, [type]: given?.[type] ?? null };
+      }
+      const now = new Date().toISOString();
+      const page: FakePage = { object: "page", id: crypto.randomUUID(), created_time: now, last_edited_time: now, in_trash: false, archived: false, icon: null, cover: null, properties };
+      db().pages.push(page);
+      db().children[bare(page.id)] = [];
+      return send(json(200, page));
+    }
+
     if ((match = m(/^\/v1\/pages\/([^/]+)$/)) && req.method === "GET") {
       const page = db().pages.find((p) => bare(p.id) === bare(match![1]));
       return page ? send(json(200, page)) : send(notFound());

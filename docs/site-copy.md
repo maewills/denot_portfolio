@@ -1,0 +1,269 @@
+# Site copy: every word on denot.app, edited in Notion
+
+Every word on the site is a row in the **🎃 Denot content** database. That
+covers the home page, the nav, the footer and the cookie banner. It also
+covers the privacy and terms pages, the merge game (its cards and map
+included) and Field Notes' own labels. Page titles, descriptions, keywords,
+share text and share pictures, and what search engines are told about Denot,
+are rows too.
+
+Each row is a **Site Copy** row. Its **Title** is the slot's name, for example
+`hero.subtitle`. Its **Text** is the words. Change the Text and the site says
+the new words within a minute, or within seconds with a
+[webhook](field-notes.md#updates-in-seconds-webhooks). There is no deploy.
+
+The system is [REPO THEM](https://github.com/guttermoon/repo-them-cms)'s Site
+Copy, with one rule softened so the site can never go blank (see
+[The rules](#the-rules)).
+
+- [Change some words](#change-some-words)
+- [The rules](#the-rules)
+- [Find a slot](#find-a-slot)
+- [Blanks in curly brackets](#blanks-in-curly-brackets)
+- [Share pictures](#share-pictures)
+- [What stays in the code](#what-stays-in-the-code)
+- [Words to edit with care](#words-to-edit-with-care)
+- [Seeding the database](#seeding-the-database)
+- [Adding a slot (for developers)](#adding-a-slot-for-developers)
+- [Where the code is](#where-the-code-is)
+
+## Change some words
+
+1. Open **🎃 Denot content** and filter **Kind** to **Site Copy**. A saved view
+   with that filter is worth making.
+2. Find the row by its Title. Searching for words you can see on the site
+   works too, because the Text is searchable.
+3. Edit the **Text**. Line breaks you type become line breaks on the site.
+4. Leave **Published** ticked.
+
+The database was seeded with all 501 slots, each ticked and holding exactly
+the words the site showed before, so nothing changed on the day it was
+connected.
+
+## The rules
+
+| The row | What the site shows |
+|---|---|
+| Ticked, with words | Those words |
+| Unticked | The words in the code, which are what the site said before Notion |
+| No row at all | The words in the code |
+| Ticked, Text left empty | Nothing, for a slot that can go without leaving a gap (see below). Any other slot shows the words in the code |
+| Two rows with the same Title | The first ticked one. `npm run notion:seed-copy` lists duplicates |
+
+These slots can be emptied to remove a line:
+
+- `intro.builds.1` to `intro.builds.5`: the "Denot builds:" list.
+- `intro.card.2` to `intro.card.4`: the lines on the intro card after the first.
+- `privacy.use.1` to `4` and `privacy.rights.1` to `5`: list items on the
+  privacy page.
+- `terms.responsibilities.1` to `5`: list items on the terms page.
+
+Headings, buttons, links, labels read by screen readers and metadata always
+keep words. Emptying one of those shows the code's words instead of breaking
+the page.
+
+To try new words without losing the old ones, duplicate the row, untick the
+original, and edit the copy.
+
+## Find a slot
+
+Titles are `area.name`, so rows sort into groups:
+
+| Starts with | Where it shows |
+|---|---|
+| `meta.site.` | The whole site's title, description, keywords, author and share card |
+| `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.merge.`, `meta.field-notes.` | One page's title, description and share picture |
+| `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest |
+| `nav.` | The top bar, its links and the phone menu's button labels |
+| `hero.` | The first screen |
+| `intro.` | The intro section and its card |
+| `work.` | The Selected Work heading |
+| `book.` | The flip book: its cover, page labels and the case-study window |
+| `book.project.<project>.` | Each project in the book: `name`, `tagline`, `year`, `role`, `problem`, `outcome.1`, `outcome.2`…, `stack.1` to `stack.3` |
+| `about.` | The About section, paragraph by paragraph |
+| `xd.` | The Experience Design slider: `xd.before.1` to `6` are the six big words behind it |
+| `footer.` | The footer's links, sigil, stack line, copyright and legal links |
+| `cookie.` | The cookie banner, and the "Cookie settings" link |
+| `legal.` | Words the privacy and terms pages share: "Back to Home", "Last updated:", "Email:" |
+| `privacy.`, `terms.` | The two pages, heading by heading and paragraph by paragraph |
+| `merge.` | The merge game: its buttons, notices and finale |
+| `merge.chain.<chain>.` | A dragon line: `title`, `family`, then `tier.1` to `tier.5`, each with `name`, `flavor`, and on later tiers `object`, `region`, `heading`, `unlock` and `bullet.1`… Tiers count from 1, as the game does |
+| `merge.region.1.` to `merge.region.6.` | The map's regions, bottom row first: `name`, `intro` |
+| `merge.profile.` | The finale's name, location, summary and quote |
+| `merge.cardType.` | The card labels: Capability, Milestone, Proof, Identity |
+| `field-notes.` | Field Notes' own words: the intro, the empty state, labels, and `field-notes.blocks.*`, the words the note renderer adds (Copy, Contents, Play video…) |
+
+## Blanks in curly brackets
+
+Some slots have blanks the site fills in, such as `{count}` and `{title}`.
+Keep the blank, spelled exactly, wherever you want the value to go. Move it,
+or reword around it, freely.
+
+| Slot | Blanks |
+|---|---|
+| `meta.field-notes.note.title` | `{title}`: the note's title |
+| `meta.field-notes.tag.title`, `meta.field-notes.tag.description`, `field-notes.tag.shelf` | `{tag}` |
+| `field-notes.tag.count.one`, `.other` | `{count}`, `{tag}` |
+| `field-notes.tags.count.one`, `.other` | `{count}` |
+| `field-notes.note.minutes` | `{minutes}` |
+| `field-notes.blocks.video`, `.playNote`, `.watchOn` | `{provider}`: YouTube or Vimeo |
+| `merge.region.waiting` | `{region}`, `{threshold}` |
+| `merge.finale.healed` | `{merges}`, `{clarity}` |
+| `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
+| `privacy.cookies.ga` | `{cookie}`, `{cookie2}` |
+| `privacy.cookies.choice` | `{button}`: the "Cookie settings" button, whose words are `cookie.settings` |
+
+`.one` and `.other` are the singular and plural forms: "1 note", "3 notes".
+
+## Share pictures
+
+A share picture is what a link to denot.app shows in a message, on LinkedIn
+or on X. To set one, put a picture in the **Image** property of these rows:
+
+| Row | Used for |
+|---|---|
+| `meta.site.image` | Every page without its own |
+| `meta.home.image` | The home page |
+| `meta.privacy.image`, `meta.terms.image` | Those pages |
+| `meta.merge.image` | The merge game |
+| `meta.field-notes.image` | Field Notes and its tag pages. A note shares its own cover |
+
+- **Size.** Use 1200 × 630 pixels, as a JPG or PNG, under 5 MB. It is sent as
+  it is, not resized, because some apps won't show WebP.
+- **Alt text.** The row's **Text** describes the picture for people who can't
+  see it.
+
+With no picture in any of these rows, a link shares title and description
+only, as the site did before.
+
+Share previews are cached by each app. LinkedIn's
+[Post Inspector](https://www.linkedin.com/post-inspector/) and
+Facebook's Sharing Debugger fetch a fresh one.
+
+## What stays in the code
+
+The words are Notion's. The shape of the page stays in code, so an edit can
+never break the layout:
+
+- where links go;
+- which words are bold, and the `<code>` around cookie names;
+- the ornaments around words, such as ✦, ◆, ← and →;
+- capital letters the design applies (some labels are set in capitals
+  whatever you type);
+- the dates and order of things.
+
+Each piece of words is its own slot. On the privacy page, for example, the bold
+"Log Data:" (`privacy.collect.logData.label`) and the sentence after it
+(`privacy.collect.logData`) are two rows.
+
+## Words to edit with care
+
+A few places were designed around their words. Change them, then look at the
+page on a phone and on a wide screen:
+
+- **`hero.title`** is animated letter by letter. A much longer word may wrap.
+- **`xd.before.1` to `6`** are sized to fill the slider exactly.
+- **The book (`book.`, `book.project.`)** has fixed-size pages. Very long
+  problems or outcomes can run past the page.
+- **Link words feed analytics.** The "Say hello!" and "Portfolio" links are
+  counted in PostHog and GA4 under their words (`hero.cta.hello`,
+  `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
+  the reports from that day.
+- **`meta.site.keywords`, `meta.merge.keywords` and
+  `jsonld.person.alternateNames`** are lists: separate items with commas.
+- **`terms.updated` and `privacy.updated`** are the dates the pages say they
+  were last updated. Change them when you change the page.
+
+## Seeding the database
+
+`npm run notion:seed-copy` adds a row for every slot that has none, with the
+code's words, ticked. It never changes or deletes a row that exists: those are
+your words. It also reports:
+
+- rows whose words differ from the code's (edited in Notion);
+- unticked rows;
+- share pictures that are set;
+- rows whose Title names no slot (a typo, or a slot the site no longer has);
+- slots with more than one row.
+
+```bash
+NOTION_SEED_TOKEN=ntn_… NOTION_DATABASE_ID=… npm run notion:seed-copy -- --dry-run
+```
+
+```bash
+NOTION_SEED_TOKEN=ntn_… NOTION_DATABASE_ID=… npm run notion:seed-copy
+```
+
+Adding rows needs an integration with **Insert content**. The site's own
+integration (`NOTION_TOKEN`) only needs **Read content**, so keep a separate
+token for seeding and leave the site's read-only. Without `NOTION_SEED_TOKEN`
+the script uses `NOTION_TOKEN`.
+
+Run it after a code change adds slots. Until then a new slot shows its words
+from the code, so nothing is missing in the meantime.
+
+## Adding a slot (for developers)
+
+1. Add the key and today's words to `WRITTEN` in
+   [`src/lib/copy/site-copy.ts`](../src/lib/copy/site-copy.ts).
+   - The book's projects come from `src/data/projects.ts`
+     (`src/lib/copy/projects.ts`).
+   - The merge game's cards and map come from
+     `src/components/merge-game/data.ts` (`src/components/merge-game/copy.ts`).
+   - For a slot that may be emptied, add it to `HIDEABLE` too.
+2. Draw it with `t("the.key")`.
+   - A client component receives its words as a `words` prop, which the
+     server page resolves with `resolveCopy(copy, prefixes)`. The prefixes
+     for each part of the site are in `src/lib/copy/surfaces.ts`.
+   - `makeT(words)` gives `t`. It throws in development when a component asks
+     for a slot it wasn't handed.
+3. Run `npm test`. These tests hold the rule:
+   - `src/lib/copy/every-word.test.ts` reads every file a page loads. It fails
+     on words written straight into JSX, on reader-facing attributes (`alt`,
+     `aria-label`, `title`…), and on metadata strings. It also fails on a slot
+     key that isn't in the registry, and on a registry entry nothing uses.
+4. Deploy, then run `npm run notion:seed-copy` to add the row.
+
+Keys are typed, so a misspelt `t("hero.titel")` does not compile.
+
+Strings written next to a slot, such as `✦ {t("work.label")} ✦`, are written
+as one template string, `` {`✦ ${t("work.label")} ✦`} ``. That keeps them one
+text node, as they were before the words moved to Notion, so the browser lays
+them out to the pixel as before.
+
+## Where the code is
+
+| Path | What it does |
+|---|---|
+| `src/lib/copy/site-copy.ts` | Every slot and its words from the code: the fallback, and what seeding writes |
+| `src/lib/copy/slots.ts` | The rules: `copyText`, `resolveCopy` (server) |
+| `src/lib/copy/words.ts` | `makeT`, `fillIn`: reading final words in a component (no registry, so the browser never downloads it) |
+| `src/lib/copy/nodes.tsx` | `fillNodes`: blanks filled with elements (`{button}`, `{cookie}`) |
+| `src/lib/copy/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
+| `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
+| `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
+| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy, pictures |
+| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`) |
+| `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
+
+Tests:
+
+- `src/lib/copy/*.test.ts*` cover the rules, the registry, the every-word scan,
+  metadata, the legal pages and seeding (against the stand-in Notion).
+- `e2e/site-copy.spec.ts` runs a production build against the stand-in, which
+  holds a row for every slot plus a few edits. It checks that edited words
+  show, that unticked rows are ignored, that blank rows hide list items, and
+  that share pictures reach `og:image` and are served.
+
+When the words moved to Notion, the site was compared to the version before
+on `/`, `/privacy`, `/terms` and `/merge`. Two builds were checked: one with
+Notion off, and one reading every slot from the stand-in.
+
+| What was compared | How | Result |
+|---|---|---|
+| Screenshots | 375, 768, 1024 and 1440 px | Identical |
+| Visible text | Every page | Identical |
+| Attributes (`alt`, `aria-label`…) | Every page | Identical |
+| Text nodes | Every page | Identical |
+| `<head>` | Every page | Identical except one fix: `/privacy` and `/terms` now name themselves as canonical instead of the home page |
+| States reached by clicking | Case-study window, reopened cookie banner, phone menu, merge game in play | Identical |

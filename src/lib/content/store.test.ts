@@ -29,7 +29,7 @@ async function load() {
   return import("./store");
 }
 
-describe("getFieldNotes", () => {
+describe("getSiteContent", () => {
   beforeEach(() => {
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
     vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
@@ -41,44 +41,45 @@ describe("getFieldNotes", () => {
     vi.clearAllMocks();
   });
 
-  it("is empty, with its own words, and asks Notion nothing when Notion is not connected", async () => {
+  it("is empty, so every slot shows the code's words, and asks Notion nothing when Notion is not connected", async () => {
     vi.stubEnv("NOTION_TOKEN", "");
-    const { getFieldNotes, DEFAULT_COPY } = await load();
-    expect(await getFieldNotes()).toEqual({ notes: [], people: [], copy: DEFAULT_COPY });
+    const { getSiteContent } = await load();
+    expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {} });
     expect(client.queryContent).not.toHaveBeenCalled();
   });
 
-  it("reads the notes, and Notion's words where it has them", async () => {
-    const { getFieldNotes, DEFAULT_COPY } = await load();
-    const data = await getFieldNotes();
+  it("reads the notes, and Notion's words for the slots it has", async () => {
+    const { getSiteContent, getSiteCopy } = await load();
+    const data = await getSiteContent();
     expect(data.notes.map((n) => n.title)).toEqual(["A note"]);
-    expect(data.copy).toEqual({ intro: "From Notion.", empty: DEFAULT_COPY.empty });
+    expect(data.copy).toEqual({ "field-notes.intro": "From Notion." });
+    expect(await getSiteCopy()).toEqual({ "field-notes.intro": "From Notion." });
   });
 
-  it("uses a notes-only database's description as the intro", async () => {
+  it("uses a notes-only database's description as Field Notes' intro", async () => {
     client.describeDatabase.mockResolvedValue({ schema: { hasKind: false, titleProperty: "Name" }, description: "Notes, from the shed." });
     client.queryContent.mockResolvedValue([]);
-    const { getFieldNotes } = await load();
-    expect((await getFieldNotes()).copy.intro).toBe("Notes, from the shed.");
+    const { getSiteContent } = await load();
+    expect((await getSiteContent()).copy["field-notes.intro"]).toBe("Notes, from the shed.");
   });
 
   it("serves the last good notes when Notion fails, and passes Next's own signals through", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { getFieldNotes } = await load();
+    const { getSiteContent } = await load();
     // React's cache() only dedupes inside a render; here each call reads afresh
-    expect((await getFieldNotes()).notes).toHaveLength(1);
+    expect((await getSiteContent()).notes).toHaveLength(1);
     client.queryContent.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
-    expect((await getFieldNotes()).notes).toHaveLength(1);
+    expect((await getSiteContent()).notes).toHaveLength(1);
     expect(error).toHaveBeenCalled();
     const signal = Object.assign(new Error("bail"), { digest: "DYNAMIC_SERVER_USAGE" });
     client.queryContent.mockRejectedValueOnce(signal);
-    await expect(getFieldNotes()).rejects.toBe(signal);
+    await expect(getSiteContent()).rejects.toBe(signal);
   });
 
   it("is empty, not broken, when Notion fails before it ever answered", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     client.queryContent.mockRejectedValue(new Error("down"));
-    const { getFieldNotes } = await load();
-    expect((await getFieldNotes()).notes).toEqual([]);
+    const { getSiteContent } = await load();
+    expect((await getSiteContent()).notes).toEqual([]);
   });
 });

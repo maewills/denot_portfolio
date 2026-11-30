@@ -1,15 +1,21 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
+
+/** The words shown while the book's code loads, from its slot. */
+const LoadingWords = createContext("");
+function BookLoading() {
+  return <div>{useContext(LoadingWords)}</div>;
+}
 
 const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
   ssr: false,
-  loading: () => <div>Loading book...</div>
+  loading: () => <BookLoading />
 });
-import { projects } from "@/data/projects";
+import { projectsWithWords } from "@/lib/copy/projects";
+import { makeT, type Words } from "@/lib/copy/words";
 import { Project } from "@/types";
-import { CaseStudyModal } from "./CaseStudyModal";
 import { ElegantModal } from "./ElegantModal";
 import type { ElegantAnimationType } from "./ElegantModal";
 import Image from "next/image";
@@ -33,8 +39,9 @@ const ILLUS: Record<Project["illustration"], [string, string]> = {
 
 
 /* ── Book Component matching the demo style ─────────────────────────────────────────────────── */
-export function ProfessionalBook() {
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+export function ProfessionalBook({ words }: { words: Words }) {
+  const t = makeT(words);
+  const projects = projectsWithWords(t);
   const [isMobile, setIsMobile] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedAnimation] = useState<ElegantAnimationType>('ripple');
@@ -42,10 +49,10 @@ export function ProfessionalBook() {
   
   // Separate modal states for each case study
   const [pageModals, setPageModals] = useState<{[key: number]: {isOpen: boolean, title: string, content: ReactElement}}>({
-    1: { isOpen: false, title: "Starboard", content: <></> }, // Starboard - Case Study 1
-    3: { isOpen: false, title: "WagScouts", content: <></> }, // WagScouts - Case Study 2  
-    5: { isOpen: false, title: "Dead Good Club", content: <></> }, // Vessel - Case Study 3
-    7: { isOpen: false, title: "Jungr.Dryas", content: <></> }, // Ritual - Case Study 4
+    1: { isOpen: false, title: projects[0].name, content: <></> }, // Starboard - Case Study 1
+    3: { isOpen: false, title: projects[1].name, content: <></> }, // WagScouts - Case Study 2
+    5: { isOpen: false, title: projects[2].name, content: <></> }, // Dead Good Club - Case Study 3
+    7: { isOpen: false, title: projects[3].name, content: <></> }, // Jungr.Dryas - Case Study 4
   });
 
   // Functions to handle page-specific modals
@@ -149,6 +156,7 @@ export function ProfessionalBook() {
             setCurrentPage(1);
           }
         }}>
+        <LoadingWords.Provider value={t("book.loading")}>
         <HTMLFlipBook 
           ref={bookRef} 
         width={isMobile ? 120 : 370} 
@@ -227,7 +235,7 @@ export function ProfessionalBook() {
                 textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
                 whiteSpace: 'nowrap',
               }}>
-                AT A GLANCE
+                {t("book.spine")}
               </div>
             </div>
 
@@ -299,7 +307,7 @@ export function ProfessionalBook() {
                 letterSpacing: '1px',
                 transform: 'perspective(100px) translateZ(3px)'
               }}>
-                At a glance
+                {t("book.cover.title")}
               </h1>
               <p style={{ 
                 fontSize: isMobile ? '0.7rem' : '1rem', 
@@ -309,7 +317,7 @@ export function ProfessionalBook() {
                 textShadow: '2px 2px 4px rgba(0,0,0,0.6)',
                 transform: 'perspective(100px) translateZ(2px)'
               }}>
-                A Collection of Works
+                {t("book.cover.subtitle")}
               </p>
             </div>
           </div>
@@ -414,7 +422,7 @@ export function ProfessionalBook() {
                     marginTop: isMobile ? 'auto' : '0',
                   }}>
                     <span style={{ fontSize: isMobile ? '0.6rem' : '0.7rem' }}>◆</span>
-                    <span>{String(index + 1).padStart(2, '0')} OF {String(projects.length).padStart(2, '0')}</span>
+                    <span>{String(index + 1).padStart(2, '0')}{` ${t("book.page.of")} `}{String(projects.length).padStart(2, '0')}</span>
                     <span style={{ fontSize: isMobile ? '0.6rem' : '0.7rem' }}>◆</span>
                   </div>
 
@@ -551,7 +559,7 @@ export function ProfessionalBook() {
                     textTransform: 'uppercase',
                     fontFamily: 'var(--font-sans)',
                   }}>
-                    — Case Study
+                    {t("book.caseStudy.label")}
                   </p>
 
                   <h4 style={{
@@ -581,7 +589,7 @@ export function ProfessionalBook() {
                       textTransform: 'uppercase',
                       fontFamily: 'var(--font-sans)',
                     }}>
-                      The Problem
+                      {t("book.problem.label")}
                     </p>
                     <p style={{ 
                       fontSize: isMobile ? '0.6rem' : '0.7rem', 
@@ -602,7 +610,7 @@ export function ProfessionalBook() {
                       textTransform: 'uppercase',
                       fontFamily: 'var(--font-sans)',
                     }}>
-                      Outcomes
+                      {t("book.outcomes.label")}
                     </p>
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                       {project.outcomes.slice(0, 2).map((outcome, i) => (
@@ -639,7 +647,7 @@ export function ProfessionalBook() {
                           border: '2px solid var(--color-ink)',
                         }}
                       >
-                        Read more
+                        {t("book.readMore")}
                       </button>
                     </div>
                   </div>
@@ -660,7 +668,7 @@ export function ProfessionalBook() {
                           border: '2px solid var(--color-ink)',
                         }}
                       >
-                        Read more
+                        {t("book.readMore")}
                       </button>
                     ) : (
                       project.stack.slice(0, 3).map((tech) => (
@@ -684,6 +692,7 @@ export function ProfessionalBook() {
           return [leftPage, rightPage];
         }).flat()}
       </HTMLFlipBook>
+        </LoadingWords.Provider>
 
       {/* Left Side Clickable Area */}
       <div
@@ -734,11 +743,11 @@ export function ProfessionalBook() {
             setCurrentPage(1);
           }
         }}
-        aria-label="Open portfolio book"
+        aria-label={t("book.open.label")}
       >
         <Image
           src="/pointer.png"
-          alt="Pointer finger"
+          alt={t("book.pointer.alt")}
           width={isMobile ? 80 : 120}
           height={isMobile ? 80 : 120}
           unoptimized
@@ -759,11 +768,10 @@ export function ProfessionalBook() {
           textShadow: '1px 1px 2px rgba(0,0,0,0.2)',
           pointerEvents: 'none',
         }}>
-          OPEN
+          {t("book.open")}
         </div>
       </button>
 
-      <CaseStudyModal project={activeProject} onClose={() => setActiveProject(null)} />
       
       {/* Page-specific modals */}
       {Object.entries(pageModals).map(([pageIndex, modal]) => (
@@ -774,40 +782,8 @@ export function ProfessionalBook() {
           title={modal.title}
           animationType={selectedAnimation}
           buttonRef={modalButtonRef}
-        >
-          <div className="modal-ripple-body">
-            <div className="modal-ripple-content-layout">
-              <div className="modal-ripple-icon-section">
-                <h3 className="modal-ripple-animation-title">
-                  {modal.title === "Starboard" && "Ripple"}
-                  {modal.title === "WagScouts" && "Bounce"}
-                  {modal.title === "Dead Good Club" && "Glow"}
-                  {modal.title === "Jungr.Dryas" && "Fade"}
-                </h3>
-                
-                <p className="modal-ripple-subtitle">
-                  {modal.title === "Starboard" && "Elegant Animation · Modal Design"}
-                  {modal.title === "WagScouts" && "Playful Animation · Modal Design"}
-                  {modal.title === "Dead Good Club" && "Future Animation · Modal Design"}
-                  {modal.title === "Jungr.Dryas" && "Smooth Animation · Modal Design"}
-                </p>
-              </div>
-
-              <div className="modal-ripple-details-section">
-                <p className="modal-ripple-case-study-label">
-                  — Case Study
-                </p>
-
-              <div className="modal-ripple-tech-tags">
-                <span className="modal-ripple-tech-tag">GSAP</span>
-                <span className="modal-ripple-tech-tag">React</span>
-                <span className="modal-ripple-tech-tag">Animation</span>
-                <span className="modal-ripple-tech-tag">Modal Design</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ElegantModal>
+          words={words}
+        />
       ))}
 
       {/* Global Styles */}
@@ -943,7 +919,7 @@ export function ProfessionalBook() {
           <button
             onClick={goToPrevPage}
             className="touch-manipulation focus-visible:ring-2 focus-visible:ring-pumpkin hover:bg-ink hover:text-paper transition-all duration-300"
-            aria-label="Previous page"
+            aria-label={t("book.nav.prev")}
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,
@@ -973,14 +949,14 @@ export function ProfessionalBook() {
               textTransform: 'uppercase',
               opacity: 0.7,
             }}>
-              Navigate
+              {t("book.nav.label")}
             </div>
           )}
           
           <button
             onClick={goToNextPage}
             className="touch-manipulation focus-visible:ring-2 focus-visible:ring-pumpkin hover:bg-ink hover:text-paper transition-all duration-300"
-            aria-label="Next page"
+            aria-label={t("book.nav.next")}
             style={{
               background: 'transparent',
               border: `2px solid #8B4513`,

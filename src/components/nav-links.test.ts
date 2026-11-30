@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+
 import { isCurrent, NAV_LINKS, navHref } from "./nav-links";
 
 describe("the nav's links", () => {
   it("keep the home page's links exactly as they were, with Field Notes added last", () => {
-    expect(NAV_LINKS.map((l) => [l.href, l.label])).toEqual([
+    expect(NAV_LINKS.map((l) => [l.href, DEFAULT_COPY[l.slot]])).toEqual([
       ["#intro", "Intro"],
       ["#work", "Selected Works"],
       ["#about", "About"],

@@ -4,13 +4,15 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";
+import { makeT, type Words } from "@/lib/copy/words";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Hero — Vintage Halloween storybook entrance                               */
 /*  GSAP SplitText timeline · Three.js atmospheric canvas · ink typography   */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
-export function Hero() {
+export function Hero({ words }: { words: Words }) {
+  const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const bgImageRef = useRef<HTMLDivElement>(null);
   const bgImageRef2 = useRef<HTMLDivElement>(null); // Additional parallax layer
@@ -300,7 +302,7 @@ export function Hero() {
       />
 
       {/* ── Moon — glowing PNG, behind hero text ─────────────────────────────── */}
-      <MoonMinimal />
+      <MoonMinimal alt={t("hero.moon.alt")} />
 
       {/* ── Left accent rule ───────────────────────────────────────────── */}
       <div
@@ -328,7 +330,7 @@ export function Hero() {
             className="text-caption font-medium tracking-widest uppercase whitespace-nowrap"
             style={{ color: "var(--color-ash)", letterSpacing: "0.26em" }}
           >
-            MAKE A MARK
+            {t("hero.prehead")}
           </p>
           <span
             className="w-2 h-2 rounded-full flex-shrink-0"
@@ -349,7 +351,7 @@ export function Hero() {
               color: "var(--color-ink)",
             }}
           >
-            Denot
+            {t("hero.title")}
           </h1>
         </div>
 
@@ -366,7 +368,7 @@ export function Hero() {
               color: "var(--color-charcoal)",
             }}
           >
-            AppCraft for the strange.
+            {t("hero.subtitle")}
           </h2>
         </div>
 
@@ -388,7 +390,7 @@ export function Hero() {
               className="text-body text-lg lg:text-xl mb-12"
               style={{ lineHeight: "1.75" }}
             >
-              A maker-minded studio for custom apps, story-led sites, and digital worlds.
+              {t("hero.body")}
             </p>
 
             {/* CTAs */}
@@ -403,13 +405,13 @@ export function Hero() {
                   className="w-2 h-2 rounded-full flex-shrink-0"
                   style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
                 />
-                Portfolio
+                {t("hero.cta.portfolio")}
               </a>
               <a
                 href="mailto:hello@denot.app"
                 className="btn btn-secondary btn-large btn-arrow"
               >
-                Say hello!
+                {t("hero.cta.hello")}
               </a>
             </div>
           </div>
@@ -427,7 +429,7 @@ export function Hero() {
           className="text-xs tracking-widest uppercase"
           style={{ color: "var(--color-mist)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
         >
-          Scroll…
+          {t("hero.scroll")}
         </p>
         <div
           className="w-px"

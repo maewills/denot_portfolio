@@ -5,6 +5,9 @@ import { Nav } from "@/components/Nav";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { Bat } from "@/components/illustrations/Bat";
 import { Moon } from "@/components/illustrations/Moon";
+import { getSiteContent } from "@/lib/content/store";
+import { resolveCopy } from "@/lib/copy/slots";
+import { FRAME_SLOTS } from "@/lib/copy/surfaces";
 import { Reveal } from "./Reveal";
 
 /**
@@ -13,10 +16,11 @@ import { Reveal } from "./Reveal";
  * page of denot.app rather than a blog bolted on. The ornaments are the
  * site's inline drawings (no images to download), quiet in the margin.
  */
-export function FieldNotesFrame({ children }: { children: React.ReactNode }) {
+export async function FieldNotesFrame({ children }: { children: React.ReactNode }) {
+  const words = resolveCopy((await getSiteContent()).copy, FRAME_SLOTS);
   return (
     <>
-      <Nav />
+      <Nav words={words} />
       <main className="fn-page" data-track-location="field_notes">
         <div className="fn-ornaments" aria-hidden="true">
           <Moon className="fn-ornament fn-ornament-moon illus-moon-glow" />
@@ -25,7 +29,7 @@ export function FieldNotesFrame({ children }: { children: React.ReactNode }) {
         <Reveal>{children}</Reveal>
       </main>
       <Footer />
-      <UnderLeafSection />
+      <UnderLeafSection words={words} />
     </>
   );
 }
