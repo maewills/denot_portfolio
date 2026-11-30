@@ -521,7 +521,7 @@ describe("conversion link tracking", () => {
   });
 
   it("ignores other links", () => {
-    document.body.innerHTML = `<a href="https://github.com/guttermoon">GitHub</a><a href="/privacy">Privacy</a>`;
+    document.body.innerHTML = `<a href="https://github.com/maewills">GitHub</a><a href="/privacy">Privacy</a>`;
     document.querySelectorAll("a").forEach(click);
     expect(ph.capture).not.toHaveBeenCalled();
   });

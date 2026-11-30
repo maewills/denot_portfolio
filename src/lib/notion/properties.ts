@@ -1,6 +1,6 @@
 /**
  * Reading a Notion row's properties into plain values.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/rows.ts):
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/rows.ts):
  * the helpers only, without the many-kinds-in-one-database reader.
  *
  * Nothing here talks to Notion or to Next, so tests load it as it is.
@@ -141,7 +141,7 @@ export function offsetIn(zone: string, wall: string): string {
  * the host and the path, and the row's or block's last edit only where there
  * is no address to read. An edit to a note's words then leaves its pictures'
  * addresses, and every cache of them, as they were.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/rows.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/rows.ts).
  */
 export function fileVersion(url: string | undefined, fallback: string): string {
   if (!url) return fallback

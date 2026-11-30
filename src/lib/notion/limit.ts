@@ -6,7 +6,7 @@
  * 429 after the delay Notion asks for.
  *
  * Imports nothing, so tests load it.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/limit.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/limit.ts).
  */
 export function limiter(max: number) {
   let active = 0

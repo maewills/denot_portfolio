@@ -2,7 +2,7 @@
  * Notion's text colours as the site's classes (`n-c-red`, `n-bg-red`, written
  * out in globals.css's Field Notes section in the site's own inks). One list
  * for a note's blocks and its tags, so a colour looks the same wherever it is
- * used. Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion-colors.ts).
+ * used. Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion-colors.ts).
  *
  * Tailwind v4 keeps only classes it finds written in the code, and a class
  * made from Notion's data is never written, so these are plain CSS rather

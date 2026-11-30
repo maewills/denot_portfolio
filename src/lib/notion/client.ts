@@ -2,7 +2,7 @@
  * The one way the site talks to Notion. Every request goes through the
  * limiter below (three at a time across the server instance), and the
  * official client retries a 429 after the delay Notion asks for.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/client.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
  *
  * No Next imports, so tests load it with a fake client.
  */

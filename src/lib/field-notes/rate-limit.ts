@@ -2,7 +2,7 @@
  * A per-instance limiter for the routes that make the server work on a
  * stranger's request (/media fetches a file; the webhook routes clear the
  * cache): so many requests a minute from one caller to one route.
- * Cut down from REPO THEM (github.com/guttermoon/repo-them-cms, lib/rate-limit.ts),
+ * Cut down from REPO THEM (github.com/maewills/repo-them-cms, lib/rate-limit.ts),
  * memory only: enough to stop one client sitting in a loop, not a
  * distributed flood, which Vercel's own firewall is for.
  */

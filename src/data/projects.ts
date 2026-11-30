@@ -177,7 +177,7 @@ export const projects: Project[] = [
     ],
     next: "More looks, and more shop and email platforms.",
     shotCaption: "the live demo",
-    site: { url: "https://github.com/guttermoon/repo-them-cms", label: "the repo on GitHub" },
+    site: { url: "https://github.com/maewills/repo-them-cms", label: "the repo on GitHub" },
     shots: {
       desktop: { src: "/work/repothem-desktop.jpg", alt: "REPO THEM: the live demo, headed \"a notion-powered cms\"", width: 1440, height: 900 },
       phone: { src: "/work/repothem-phone.jpg", alt: "REPO THEM: the live demo on a phone", width: 780, height: 1688 },

@@ -3,7 +3,7 @@
  * Site Copy slot's words and the share pictures) in one query, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
- * (github.com/guttermoon/repo-them-cms, lib/content/store.ts and blocks.ts).
+ * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
  *
  * Every page, feed and route asks this module rather than Notion.
  */

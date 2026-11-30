@@ -205,7 +205,7 @@ export const PROFILES: readonly Profile[] = [
     handle: "megan-aileen-williams",
     note: "Creative profile",
   },
-  { id: "github", href: "https://github.com/guttermoon", mark: "GH", label: "GitHub", handle: "guttermoon", note: "Code" },
+  { id: "github", href: "https://github.com/maewills", mark: "GH", label: "GitHub", handle: "maewills", note: "Code" },
 ];
 
 /** Everything that is officially hers, for structured data. */

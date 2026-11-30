@@ -237,7 +237,7 @@ describe("the structured data", () => {
           email: "hello@denot.app",
           founder: { "@id": "https://denot.app/#megan-williams" },
           address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
-          sameAs: ["https://github.com/guttermoon"],
+          sameAs: ["https://github.com/maewills"],
         },
         {
           "@type": "Person",
@@ -275,7 +275,7 @@ describe("the structured data", () => {
             "https://www.threads.com/@maewills",
             "https://bsky.app/profile/maewills.bsky.social",
             "https://the-dots.com/users/megan-aileen-williams-151848",
-            "https://github.com/guttermoon",
+            "https://github.com/maewills",
             "https://www.starboardmanifest.com",
           ],
         },

@@ -1,6 +1,6 @@
 /**
  * The environment the Notion layer and the revalidation routes read.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/config.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/config.ts).
  *
  * Nothing here runs at import or throws: the site works with no credentials
  * at all (Field Notes is then simply empty), so a missing token is reported

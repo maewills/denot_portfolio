@@ -4,7 +4,7 @@
 **Published**. Within a minute it is on the site, drawn in the site's own paper
 and inks. There is no admin to log in to and no deploy to run.
 
-The Notion side is [REPO THEM](https://github.com/guttermoon/repo-them-cms)'s.
+The Notion side is [REPO THEM](https://github.com/maewills/repo-them-cms)'s.
 It uses the same database shape, property names and conventions, so the
 **🎃 Denot content** database (a copy of the REPO THEM template) works as it is.
 

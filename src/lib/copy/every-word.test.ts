@@ -14,7 +14,7 @@
  * - The words made from data files (the book's projects, the merge game)
  *   rebuild those files exactly, so moving them into slots changed nothing.
  *
- * Ported from REPO THEM's every-word scan (github.com/guttermoon/repo-them-cms).
+ * Ported from REPO THEM's every-word scan (github.com/maewills/repo-them-cms).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";

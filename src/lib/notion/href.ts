@@ -1,7 +1,7 @@
 /**
  * Where a link in Notion's text goes on this site, so a reader is never sent
  * into somebody's private Notion workspace or to an address that could run
- * a script. Ported from REPO THEM (github.com/guttermoon/repo-them-cms,
+ * a script. Ported from REPO THEM (github.com/maewills/repo-them-cms,
  * lib/notion/href.ts and lib/inline-links.ts).
  *
  * A link to another Notion page becomes that page's address here when it is a

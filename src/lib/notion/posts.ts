@@ -1,7 +1,7 @@
 /**
  * The Notion database's rows as Field Notes' content.
  *
- * The database is REPO THEM's (github.com/guttermoon/repo-them-cms,
+ * The database is REPO THEM's (github.com/maewills/repo-them-cms,
  * docs/notion.md): one table where each row's Kind says what it is. Field
  * Notes reads three kinds:
  *
