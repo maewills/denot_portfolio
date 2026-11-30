@@ -1,3 +1,4 @@
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
@@ -50,7 +51,7 @@ export function LibraryCard({ words }: { words: Words }) {
         <div className="slip-row" aria-hidden="true">
           <span />
           <span>
-            <span className="hand slip-signature">{t("footer.sigil")}</span>
+            <Handwritten text={t("footer.sigil")} className="hand slip-signature" />
           </span>
         </div>
       </div>

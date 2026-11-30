@@ -89,7 +89,7 @@ test.describe("Selected Work on a wide screen", () => {
     await openBook(page);
     const visit = folio(page).getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" }).filter({ visible: true });
     await expect(visit).toHaveCount(1);
-    await expect(visit).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit).toHaveText("Visit starboardmanifest.com");
     await expect(visit).toHaveAttribute("href", "https://www.starboardmanifest.com/");
     await expect(visit).toHaveAttribute("target", "_blank");
     await expect(visit).toHaveAttribute("rel", "noopener noreferrer");

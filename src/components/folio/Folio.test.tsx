@@ -86,7 +86,7 @@ describe("Folio", () => {
     for (const link of links) {
       expect(link.getAttribute("href")).toBe("https://www.starboardmanifest.com/");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(link.textContent).toBe("Visit starboardmanifest.com ↗");
+      expect(link.textContent).toBe("Visit starboardmanifest.com");
       expect(link.getAttribute("aria-label")).toBe("Visit starboardmanifest.com (opens in a new tab)");
     }
   });

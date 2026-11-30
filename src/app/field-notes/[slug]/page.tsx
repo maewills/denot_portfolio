@@ -8,6 +8,7 @@ import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { getSiteContent } from "@/lib/content/store";
 import { pagePicture } from "@/lib/copy/metadata";
 import { fillIn } from "@/lib/copy/words";
@@ -155,7 +156,7 @@ export default async function FieldNotePage(props: Props) {
 
           <div className="fn-signoff" aria-hidden="true">
             <span className="fn-signoff-line" />
-            <span className="fn-signoff-mark">{t("field-notes.note.sigil")}</span>
+            <Handwritten text={t("field-notes.note.sigil")} className="fn-signoff-mark" />
             <span className="fn-signoff-line" />
           </div>
 

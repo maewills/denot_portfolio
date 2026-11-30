@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PROFILES } from "@/lib/site/person";
 
@@ -92,12 +93,10 @@ export function UnderLeafSection({ words }: { words: Words }) {
           ))}
         </div>
 
-        {/* The endpaper: a swash, then MW signed in chalk between two sprigs */}
-        <span className="orn-flourish footer-swash" aria-hidden="true" />
+        {/* The endpaper: MW signed in chalk, as if just written, and a swash beneath */}
         <div className="footer-sign" aria-hidden="true">
-          <span className="footer-sprig" />
-          <span className="hand footer-mw">{t("footer.sigil")}</span>
-          <span className="footer-sprig footer-sprig-right" />
+          <Handwritten text={t("footer.sigil")} className="hand footer-mw" />
+          <span className="orn-flourish footer-swash" />
         </div>
 
         {/* Tech stack + copyright */}

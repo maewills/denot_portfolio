@@ -99,7 +99,7 @@ export function Bookplate({ top, bottom, className = "bookplate" }: { top: strin
 }
 
 /** A round postmark: words round the ring, and a date in the middle or, with
- *  no date, a small sprig. It marks the top corner of Field Notes and the
+ *  no date, a small sunburst. It marks the top corner of Field Notes and the
  *  pages that share its frame. Decorative, so hidden from screen readers. */
 export function Postmark({ top, bottom, date, className = "postmark" }: { top: string; bottom: string; date?: string; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -129,9 +129,9 @@ export function Postmark({ top, bottom, date, className = "postmark" }: { top: s
         ) : null}
       </g>
       {date ? null : (
-        <g transform="translate(44 44) scale(1.35)" fill="currentColor">
-          <path d="M5 21.5C8 16.5 11 12.5 13 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M13 9Q18 7.2 19.5 1.5Q14 3.8 13 9ZM9.5 14.5Q6.6 10.8 1.5 11.5Q4.9 15.2 9.5 14.5ZM11 12Q15.7 9.8 21 12.8Q15.8 14.9 11 12Z" />
+        <g transform="translate(43.8 43.8) scale(1.35)">
+          <circle cx="12" cy="12" r="4.1" fill="currentColor" />
+          <path d="M18.40 12.00L23.00 12.00M17.54 15.20L21.53 17.50M15.20 17.54L17.50 21.53M12.00 18.40L12.00 23.00M8.80 17.54L6.50 21.53M6.46 15.20L2.47 17.50M5.60 12.00L1.00 12.00M6.46 8.80L2.47 6.50M8.80 6.46L6.50 2.47M12.00 5.60L12.00 1.00M15.20 6.46L17.50 2.47M17.54 8.80L21.53 6.50" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </g>
       )}
     </svg>

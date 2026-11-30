@@ -339,7 +339,7 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: var(--space-md) var(--space-xl);
+  padding: 0.95rem 1.9rem;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 500;
@@ -471,7 +471,7 @@ body::before {
 }
 
 .btn-large {
-  padding: var(--space-lg) var(--space-2xl);
+  padding: 1.05rem 2.25rem;
   font-size: 1rem;
   min-height: 48px;
   min-width: 48px;
@@ -494,7 +494,7 @@ body::before {
   .btn-large {
     min-height: 48px;
     min-width: 48px;
-    padding: var(--space-lg) var(--space-xl);
+    padding: 1rem 1.75rem;
   }
 }
 
@@ -1015,7 +1015,7 @@ h2.text-display,
 
 :root {
   --orn-flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 44'%3E%3Cdefs%3E%3Cg id='h'%3E%3Cpath d='M6 22l15 -3.6l9 3.6l-9 3.6z'/%3E%3Cg fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 22H94'/%3E%3Cpath d='M46 22q7 -7 14 0q-7 7 -14 0'/%3E%3Cpath d='M94 22C110 22 120 7 135 7C145 7 150 15 150 22C150 29 145 37 135 37C120 37 110 22 94 22Z'/%3E%3Cpath d='M110 22C120 14 131 13 139 16C145 18 148 21 150 22C148 23 145 26 139 28C131 31 120 30 110 22Z'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23h'/%3E%3Cuse href='%23h' transform='translate%28300 0%29 scale%28-1 1%29'/%3E%3Ccircle cx='150' cy='22' r='2.2'/%3E%3C/svg%3E");
-  --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 21.5C8 16.5 11 12.5 13 8.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M13 9Q18 7.2 19.5 1.5Q14 3.8 13 9ZM9.5 14.5Q6.6 10.8 1.5 11.5Q4.9 15.2 9.5 14.5ZM11 12Q15.7 9.8 21 12.8Q15.8 14.9 11 12Z'/%3E%3C/svg%3E");
+  --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.1'/%3E%3Cpath d='M18.40 12.00L23.00 12.00M17.54 15.20L21.53 17.50M15.20 17.54L17.50 21.53M12.00 18.40L12.00 23.00M8.80 17.54L6.50 21.53M6.46 15.20L2.47 17.50M5.60 12.00L1.00 12.00M6.46 8.80L2.47 6.50M8.80 6.46L6.50 2.47M12.00 5.60L12.00 1.00M15.20 6.46L17.50 2.47M17.54 8.80L21.53 6.50' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
   --orn-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -7 22 14'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill-opacity='.45' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/svg%3E");
   --orn-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 150'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M40 148C38 110 30 82 44 52C50 38 52 28 50 20'/%3E%3Cpath d='M36 106C22 96 16 86 14 72'/%3E%3Cpath d='M43 70C56 62 62 52 64 42'/%3E%3C/g%3E%3Cuse href='%23l' transform='translate%2839 128%29 rotate%28-150%29'/%3E%3Cuse href='%23l' transform='translate%2838 116%29 rotate%28-28%29'/%3E%3Cuse href='%23l' transform='translate%2836 92%29 rotate%28-20%29'/%3E%3Cuse href='%23l' transform='translate%2838 82%29 rotate%28-160%29'/%3E%3Cuse href='%23l' transform='translate%2846 48%29 rotate%28-170%29'/%3E%3Cuse href='%23l' transform='translate%2824 92%29 rotate%28-120%29 scale%28.7%29'/%3E%3Cuse href='%23l' transform='translate%2854 62%29 rotate%28-40%29 scale%28.7%29'/%3E%3Cuse href='%23b' transform='translate%2850 13%29 scale%281.25%29'/%3E%3Cuse href='%23b' transform='translate%2813 65%29'/%3E%3Cuse href='%23b' transform='translate%2865 35%29'/%3E%3C/svg%3E");
   --orn-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M4 68C4 32 32 4 68 4' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M10 40c-8 -3 -8 -11 -2 -12c5 -1 6 6 1 6' fill='none' stroke='black' stroke-linecap='round'/%3E%3Cuse href='%23l' transform='translate%286 54%29 rotate%28-20%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2822 22%29 rotate%2820%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2840 10%29 rotate%2855%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2856 5%29 rotate%28-60%29 scale%28.6%29'/%3E%3Cuse href='%23b' transform='translate%2817 17%29 scale%281.1%29'/%3E%3C/svg%3E");
@@ -1117,6 +1117,29 @@ a:hover > .pencil-arrow::after,
   color: var(--color-ash);
 }
 
+/* Handwriting that writes itself (components/ornaments/Handwritten.tsx).
+   Waiting: each letter is covered, and any pencil line under the words is
+   undrawn. Written: the letters are uncovered left to right in turn, then the
+   line is drawn. "plain" (not yet mounted, scripting off, motion reduced)
+   changes nothing, so the words are simply there. */
+.handwritten .hw-letter {
+  display: inline-block;
+}
+.handwritten[data-write="waiting"] {
+  --hw-line: 0%;
+}
+.handwritten[data-write="waiting"] .hw-letter {
+  clip-path: inset(-30% 100% -30% -15%);
+}
+.handwritten[data-write="written"] {
+  --hw-line: 100%;
+  transition: background-size 0.5s ease-out calc(var(--hw-wait, 0ms) + var(--hw-total, 0ms));
+}
+.handwritten[data-write="written"] .hw-letter {
+  clip-path: inset(-30% -15% -30% -15%);
+  transition: clip-path 0.15s linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
+}
+
 /* The name and price pencilled inside the cover */
 .flyleaf {
   position: absolute;
@@ -1202,6 +1225,11 @@ a:hover > .pencil-arrow::after,
 .hero-late {
   opacity: 0;
   animation: fadeIn 1.2s ease-out 3.2s forwards;
+}
+/* The flyleaf is uncovered just before its handwriting starts to be written */
+.flyleaf-late {
+  opacity: 0;
+  animation: fadeIn 0.2s linear 3s forwards;
 }
 .about-stamp {
   position: absolute;
@@ -1303,7 +1331,7 @@ a:hover > .pencil-arrow::after,
   padding-bottom: 0.2em;
   font-size: 2.1rem;
   transform: rotate(-4deg);
-  background: var(--orn-pencil-line) left bottom / 100% 0.22em no-repeat;
+  background: var(--orn-pencil-line) left bottom / var(--hw-line, 100%) 0.22em no-repeat;
 }
 .pocket-front {
   position: relative;
@@ -1353,33 +1381,23 @@ a:hover > .pencil-arrow::after,
   font-size: 0.7rem;
   background: rgba(242, 228, 196, 0.45);
 }
+.footer-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+}
 .footer-swash {
   width: min(70%, 16rem);
   color: rgba(242, 228, 196, 0.6);
-}
-.footer-sign {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 0.6rem;
-}
-.footer-sprig {
-  width: 2.2rem;
-  height: 4.1rem;
-  background: rgba(242, 228, 196, 0.55);
-  transform: rotate(-22deg);
-  -webkit-mask: var(--orn-sprig) center / contain no-repeat;
-  mask: var(--orn-sprig) center / contain no-repeat;
-}
-.footer-sprig-right {
-  transform: scaleX(-1) rotate(-22deg);
 }
 .footer-mw {
   padding: 0 0.9rem 0.6rem;
   font-size: 2.9rem;
   color: #f2e4c4;
   transform: rotate(-4deg);
-  background: var(--orn-pencil-line-light) left bottom / 100% 0.6rem no-repeat;
+  background: var(--orn-pencil-line-light) left bottom / var(--hw-line, 100%) 0.6rem no-repeat;
 }
 
 /* Experience Design: a veil behind the words. A denser wash of the orange
@@ -1906,7 +1924,7 @@ a:hover > .pencil-arrow::after,
   line-height: 1;
   color: var(--color-ash);
   transform: rotate(-4deg);
-  background: var(--orn-pencil-line) left bottom / 100% 0.7rem no-repeat;
+  background: var(--orn-pencil-line) left bottom / var(--hw-line, 100%) 0.7rem no-repeat;
 }
 .fn-author {
   display: flex;

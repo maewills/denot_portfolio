@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";
+import { Handwritten, writingTimes } from "@/components/ornaments/Handwritten";
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { makeT, type Words } from "@/lib/copy/words";
 
@@ -11,6 +12,9 @@ import { makeT, type Words } from "@/lib/copy/words";
 /*  Hero — Vintage Halloween storybook entrance                               */
 /*  GSAP SplitText timeline · Three.js atmospheric canvas · ink typography   */
 /* ─────────────────────────────────────────────────────────────────────────── */
+
+/** When the pencilled name starts to be written, after the intro has cleared (ms). */
+const FLYLEAF_AT = 3200;
 
 export function Hero({ words }: { words: Words }) {
   const t = makeT(words);
@@ -307,9 +311,10 @@ export function Hero({ words }: { words: Words }) {
 
       {/* ── Content ────────────────────────────────────────────────────── */}
       {/* Pencilled inside the cover by a previous owner */}
-      <div className="flyleaf hero-late" aria-hidden="true">
-        <span className="hand">{t("ex.flyleaf.name")}</span>
-        <span className="hand">{t("ex.flyleaf.note")}</span>
+      <div className="flyleaf flyleaf-late" aria-hidden="true">
+        {/* written in once the intro has cleared: the name, then the note under it */}
+        <Handwritten text={t("ex.flyleaf.name")} className="hand" delay={FLYLEAF_AT} />
+        <Handwritten text={t("ex.flyleaf.note")} className="hand" delay={FLYLEAF_AT + writingTimes(t("ex.flyleaf.name")).total + 250} />
       </div>
 
       <div className="relative container w-full pl-8 lg:pl-16" style={{ zIndex: 20 }}>
