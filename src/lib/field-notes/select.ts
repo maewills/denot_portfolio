@@ -1,6 +1,6 @@
 /**
  * Which notes show, in what order, and how they are filed.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/content/select.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/select.ts).
  *
  * Pure functions over plain data, so tests load them as they are.
  */

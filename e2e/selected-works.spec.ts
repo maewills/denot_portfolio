@@ -101,7 +101,7 @@ test.describe("Selected Work on a wide screen", () => {
     // REPO THEM's is the repository.
     await folio(page).getByRole("button", { name: WORKS[3], exact: true }).click();
     await expectWork(page, 3);
-    await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/guttermoon/repo-them-cms");
+    await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
     // WagScouts has no site and no screenshots yet.
     await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();

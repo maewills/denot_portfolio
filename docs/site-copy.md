@@ -12,7 +12,7 @@ Each row is a **Site Copy** row. Its **Title** is the slot's name, for example
 the new words within a minute, or within seconds with a
 [webhook](field-notes.md#updates-in-seconds-webhooks). There is no deploy.
 
-The system is [REPO THEM](https://github.com/guttermoon/repo-them-cms)'s Site
+The system is [REPO THEM](https://github.com/maewills/repo-them-cms)'s Site
 Copy, with one rule softened so the site can never go blank (see
 [The rules](#the-rules)).
 

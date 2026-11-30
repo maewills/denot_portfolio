@@ -271,7 +271,7 @@ export function structuredData(copy: SiteCopy) {
         email: PERSON.email,
         founder: { "@id": PERSON_ID },
         address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
-        sameAs: ["https://github.com/guttermoon"],
+        sameAs: ["https://github.com/maewills"],
       },
       personJsonLd(copy),
       {

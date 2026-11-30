@@ -1,7 +1,7 @@
 /**
  * Site Copy slots: every word on denot.app is a row in the Notion database
  * (Kind = Site Copy, Title = the slot's key, Text = its words), the system
- * REPO THEM uses (github.com/guttermoon/repo-them-cms, lib/slots.ts), with a
+ * REPO THEM uses (github.com/maewills/repo-them-cms, lib/slots.ts), with a
  * softer rule for a missing row:
  *
  * - a **ticked** row with words: those words;

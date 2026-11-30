@@ -1,6 +1,6 @@
 /**
  * What a block needs to know about the rest of the site to draw itself.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, components/notion/context.ts),
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/context.ts),
  * with the renderer's words read from Site Copy slots (blockLabels).
  */
 import type { NBlock } from "@/lib/notion/blocks"

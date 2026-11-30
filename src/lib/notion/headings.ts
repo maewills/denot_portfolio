@@ -2,7 +2,7 @@
  * A Notion page's headings, as the page draws them and as its Markdown
  * lists them in its table of contents (src/components/field-notes/NotionBlocks.tsx),
  * so the two agree.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/headings.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/headings.ts).
  */
 import type { NBlock } from "./blocks"
 import { slugify } from "./properties"

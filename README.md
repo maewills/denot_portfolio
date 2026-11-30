@@ -48,7 +48,7 @@ and the steps only Megan can take.
 ## Field Notes (the blog, written in Notion)
 
 [denot.app/field-notes](https://denot.app/field-notes) is written in Notion, using
-[REPO THEM](https://github.com/guttermoon/repo-them-cms)'s Notion system. To add a note:
+[REPO THEM](https://github.com/maewills/repo-them-cms)'s Notion system. To add a note:
 
 1. In the **🎃 Denot content** database, add a row with **Kind = Post**.
 2. Write it.

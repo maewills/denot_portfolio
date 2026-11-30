@@ -1,6 +1,6 @@
 /**
  * Notion's rich text, every annotation, colour, link and mention kept.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, components/notion/rich-text.tsx).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/rich-text.tsx).
  */
 import type React from "react"
 
