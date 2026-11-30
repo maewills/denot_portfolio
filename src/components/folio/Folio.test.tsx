@@ -86,21 +86,21 @@ describe("Folio", () => {
     for (const link of links) {
       expect(link.getAttribute("href")).toBe("https://www.starboardmanifest.com/");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(link.textContent).toBe("Visit starboardmanifest.com ↗");
+      expect(link.textContent).toBe("Visit starboardmanifest.com");
       expect(link.getAttribute("aria-label")).toBe("Visit starboardmanifest.com (opens in a new tab)");
     }
   });
 
   it("says a screenshot is coming for a work that has none, and offers no link out", async () => {
-    const wagscouts = projects.findIndex((p) => p.id === "wagscouts");
-    await click(button(projects[wagscouts].name));
-    expect(at()).toBe(wagscouts);
+    const unshot = projects.findIndex((p) => p.id === "sea-buddies");
+    await click(button(projects[unshot].name));
+    expect(at()).toBe(unshot);
     expect(host.querySelectorAll('a[target="_blank"]').length).toBe(0);
     const frames = [...host.querySelectorAll("[data-soon]")];
     expect(frames.length).toBeGreaterThan(0);
     for (const frame of frames) expect(frame.textContent).toBe("Coming soon");
-    expect(host.textContent).toContain("Fig. V: WagScouts");
-    expect(host.textContent).not.toContain("the badge book");
+    expect(host.textContent).toContain("Fig. III: Sea-Buddies");
+    expect(host.textContent).not.toContain("the aquarium");
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {

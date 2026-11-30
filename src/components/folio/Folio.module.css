@@ -414,27 +414,39 @@ button.catch:hover {
   gap: calc(var(--u) * 3);
 }
 
+/* The way out to the live work: the site's secondary button, the words
+   underlined in pencil with an arrow after them */
 .visit {
   display: inline-flex;
   flex: none;
   align-items: center;
+  gap: 0.55em;
   min-height: 44px;
-  padding: 0 1.2em;
-  font: 500 max(11px, calc(var(--u) * 1.75)) / 1 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  padding: 0 0.15em;
+  font: italic 500 max(13px, calc(var(--u) * 2.2)) / 1 var(--font-display);
+  letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  color: var(--color-paper);
-  background: var(--color-ink);
+  color: var(--color-charcoal);
+  background: var(--orn-pencil-line) left 0.15em bottom calc(50% - 0.95em) / calc(100% - 2.6em) 0.42em no-repeat;
   cursor: pointer;
-  transition: background 0.25s;
-  -webkit-mask: var(--orn-notch);
-  mask: var(--orn-notch);
+}
+
+.visit::after {
+  content: "";
+  flex: none;
+  width: 1.9em;
+  height: 0.9em;
+  background: var(--orn-pencil-arrow) center / contain no-repeat;
+  transition: transform 0.3s var(--ease-smooth);
 }
 
 a.visit:hover {
-  background: var(--color-pumpkin);
+  color: var(--color-ink);
+}
+
+a.visit:hover::after {
+  transform: translateX(0.25em);
 }
 
 .visit:focus-visible {

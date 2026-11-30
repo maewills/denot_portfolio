@@ -6,7 +6,7 @@ import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/a
  * case studies it opens (src/components/case-study, src/app/work).
  */
 
-const WORKS = ["Starboard Manifest", "Dead Good Club", "Mobile Free Mondays", "REPO THEM", "WagScouts", "Jungr.Dryas"];
+const WORKS = ["Starboard Manifest", "Dead Good Club", "Sea-Buddies", "How to Puzzle Out AI Writing", "Mobile Free Mondays", "REPO THEM"];
 
 const folio = (page: Page) => page.getByRole("region", { name: "Selected work" });
 const book = (page: Page) => folio(page).locator("> div").first();
@@ -78,7 +78,7 @@ test.describe("Selected Work on a wide screen", () => {
     expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
-    await expect(shown(page, "Plate I of VI")).toBeVisible();
+    await expect(shown(page, "Page I of VI")).toBeVisible();
     await expect(shown(page, "The Problem")).toBeVisible();
     await expect(folio(page).locator('[data-device="desktop"]').first()).toBeVisible();
     await expect(folio(page).locator('[data-device="phone"]').first()).toBeVisible();
@@ -89,7 +89,7 @@ test.describe("Selected Work on a wide screen", () => {
     await openBook(page);
     const visit = folio(page).getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" }).filter({ visible: true });
     await expect(visit).toHaveCount(1);
-    await expect(visit).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit).toHaveText("Visit starboardmanifest.com");
     await expect(visit).toHaveAttribute("href", "https://www.starboardmanifest.com/");
     await expect(visit).toHaveAttribute("target", "_blank");
     await expect(visit).toHaveAttribute("rel", "noopener noreferrer");
@@ -99,16 +99,16 @@ test.describe("Selected Work on a wide screen", () => {
     expect(link!.x + link!.width).toBeLessThan(720);
 
     // REPO THEM's is the repository.
-    await folio(page).getByRole("button", { name: WORKS[3], exact: true }).click();
-    await expectWork(page, 3);
+    await folio(page).getByRole("button", { name: WORKS[5], exact: true }).click();
+    await expectWork(page, 5);
     await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
-    // WagScouts has no site and no screenshots yet.
-    await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();
-    await expectWork(page, 4);
+    // Sea-Buddies has no site and no screenshots yet.
+    await folio(page).getByRole("button", { name: WORKS[2], exact: true }).click();
+    await expectWork(page, 2);
     await expect(folio(page).getByRole("link", { name: /^Visit / }).filter({ visible: true })).toHaveCount(0);
     await expect(folio(page).locator('[data-soon][data-device="desktop"]').filter({ visible: true })).toHaveText("Coming soon");
-    await expect(shown(page, "Fig. V: WagScouts")).toBeVisible();
+    await expect(shown(page, "Fig. III: Sea-Buddies")).toBeVisible();
   });
 
   test("a case study links to the product at its top, on its screenshots and at its end", async ({ page }) => {
@@ -122,7 +122,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(visit.first()).toHaveText("Visit starboardmanifest.com ↗");
     await expect(visit.first()).toBeInViewport();
 
-    await page.goto("/work/wagscouts");
+    await page.goto("/work/sea-buddies");
     await expect(page.getByRole("link", { name: /^Visit / })).toHaveCount(0);
     await expect(page.locator('[data-soon][data-device="desktop"]')).toHaveText("Coming soon");
   });
@@ -163,7 +163,7 @@ test.describe("Selected Work on a wide screen", () => {
 
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
-    await folio(page).getByRole("button", { name: "Next work: Mobile Free Mondays" }).click();
+    await folio(page).getByRole("button", { name: "Next work: Sea-Buddies" }).click();
     await expectWork(page, 2);
 
     // A numeral jumps there, riffling through the pages in between.
@@ -275,9 +275,9 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(folio(page)).toBeAttached();
 
     // The next study replaces this one, and the book behind follows along.
-    await panel(page).getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
-    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Mobile Free Mondays" })).toBeVisible();
+    await panel(page).getByRole("link", { name: /Next study: Sea-Buddies/ }).click();
+    await expect(page).toHaveURL(/\/work\/sea-buddies$/);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Sea-Buddies" })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -324,9 +324,9 @@ test.describe("Selected Work on a wide screen", () => {
     }
 
     if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
-    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
+    await page.getByRole("link", { name: /Next study: Sea-Buddies/ }).click();
+    await expect(page).toHaveURL(/\/work\/sea-buddies$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Sea-Buddies" })).toBeVisible();
 
     await page.getByRole("link", { name: "All work", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
@@ -336,8 +336,13 @@ test.describe("Selected Work on a wide screen", () => {
   test("a study that does not exist is a 404, and the studies are in the sitemap", async ({ page, request }) => {
     expect((await page.goto("/work/not-a-project"))!.status()).toBe(404);
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const id of ["starboard", "deadgoodclub", "mobilefreemondays", "repothem", "wagscouts", "jungrdryas"]) {
+    for (const id of ["starboard", "deadgoodclub", "sea-buddies", "how-to-puzzle-out-ai-writing", "mobilefreemondays", "repothem"]) {
       expect(sitemap).toContain(`<loc>https://denot.app/work/${id}</loc>`);
+    }
+    // hidden for now: no page, and not in the sitemap
+    for (const id of ["wagscouts", "jungrdryas"]) {
+      expect(sitemap).not.toContain(`/work/${id}<`);
+      expect((await request.get(`/work/${id}`)).status(), id).toBe(404);
     }
   });
 

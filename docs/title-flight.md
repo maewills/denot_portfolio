@@ -1,0 +1,40 @@
+# The title's flight
+
+On the home page's first scroll, the big title in the hero shrinks and travels
+up into the nav, where it becomes the logo. Scrolling back plays it in reverse.
+
+## How it works
+
+Neither the real `<h1>` nor the real nav logo moves, so headings, links and
+screen readers are untouched. A third, decorative copy does the flying.
+
+| Part | File | Job |
+| --- | --- | --- |
+| The sums | `src/lib/motion/title-flight.ts` | `flightProgress` turns scroll into 0–1 over 55% of a screen (`FLIGHT_SPAN`); `flightAt` gives the copy's place, scale, letter-spacing, weight and optical size between the heading and the logo |
+| The copy | `src/components/TitleFlight.tsx` | Mounted by `Hero.tsx`. Measures `[data-hero-title]` and `[data-nav-logo]` on every scrolled frame, moves the copy from wherever the page has carried the heading (never higher than the nav) to the logo, and sets `data-title` on `<html>` |
+| The hand-offs | `src/app/globals.css`, "The first scroll" | Which of the three is showing |
+
+`data-title` on `<html>`:
+
+| Value | Heading | Flying copy | Nav logo |
+| --- | --- | --- | --- |
+| `resting` (top of the page) | shown | hidden | hidden, and `inert` |
+| `flying` | invisible, still read out | shown | hidden, and `inert` |
+| `landed` | scrolled away | hidden | shown |
+| not set | shown | none | shown |
+
+The attribute is not set on other pages, with "reduce motion" on, or with
+scripting off, so the logo is in the nav by default. The flight also waits for
+the intro to finish revealing the title.
+
+The words come from the existing `hero.title` slot; `nav.logo` should say the
+same word, since one becomes the other.
+
+## Changing it
+
+- Longer or shorter flight: `FLIGHT_SPAN`.
+- The line above the title fades as the title rises through it
+  (`.hero-prehead`, by `--title-p`).
+
+Tests: `src/lib/motion/title-flight.test.ts`, `src/components/TitleFlight.test.tsx`,
+`e2e/title-flight.spec.ts`.

@@ -83,7 +83,7 @@ export function Intro({ words }: { words: Words }) {
                   {(["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5"] as const).map((k) =>
                     t(k) ? (
                       <li key={k} className="flex items-start gap-3">
-                        <span className="orn-leaf" aria-hidden="true" style={{ marginTop: "0.72em" }} />
+                        <span className="orn-bullet" aria-hidden="true" style={{ marginTop: "0.5em" }} />
                         <span>{t(k)}</span>
                       </li>
                     ) : null,

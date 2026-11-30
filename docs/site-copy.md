@@ -120,7 +120,7 @@ or reword around it, freely.
 | `field-notes.tags.count.one`, `.other` | `{count}` |
 | `field-notes.note.minutes` | `{minutes}` |
 | `field-notes.blocks.video`, `.playNote`, `.watchOn` | `{provider}`: YouTube or Vimeo |
-| `book.plate`, `study.kicker` | `{n}`, `{count}`: "Plate II of VI". They arrive as roman numerals |
+| `book.plate`, `study.kicker` | `{n}`, `{count}`: "Page II of VI". They arrive as roman numerals |
 | `book.position` | `{name}`, `{n}`, `{count}`: what a screen reader hears as a page turns |
 | `book.figure` | `{n}`, `{name}`, `{caption}`: the caption is the project's `shotCaption` |
 | `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |
@@ -309,3 +309,14 @@ Notion off, and one reading every slot from the stand-in.
 | Text nodes | Every page | Identical |
 | `<head>` | Every page | Identical except one fix: `/privacy` and `/terms` now name themselves as canonical instead of the home page |
 | States reached by clicking | Case-study window, reopened cookie banner, phone menu, merge game in play | Identical |
+
+## Pictures of client work
+
+A Work-page entry (`ENTRIES` in `src/lib/site/portfolio.ts`) shows a site
+drawing until it has a real picture. To give it one, put the file under
+`public/work/` and add a `picture` to the entry: `src`, `width`, `height`,
+`shape` (`wide`, `tablet` or `phone`), `alt`, and a `credit` when the picture is
+not Megan's own. The alt text and the credit are Site Copy:
+`portfolio.entry.<slug>.picture.alt` and `portfolio.entry.<slug>.picture.credit`.
+Crop anything personal (a learner's name, a debug line) out of a screenshot
+before it goes in.

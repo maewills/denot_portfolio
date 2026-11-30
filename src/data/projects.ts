@@ -9,16 +9,21 @@ import { Project } from "@/types";
  *   quoted lines are theirs. `decisions`, `next` and the framing are editorial:
  *   check them, and check each `stack`, which the sites do not state (REPO
  *   THEM's is from its README).
- * - PLACEHOLDER COPY, replace before launch: for WagScouts and Jungr.Dryas,
- *   `hook`, `decisions`, `proof`, `next` and `shotCaption` are invented
- *   stand-ins. They have no screenshots, so their frames say "Coming soon".
+ * - Sea-Buddies and How to Puzzle Out AI Writing are Dead Good Club members'
+ *   gifts with no public page, so they have no `site` and no screenshots yet
+ *   (their frames say "Coming soon"). Their facts are from the club's site and
+ *   Megan's own summary; `year`, `stack`, `hook`, `problem`, `decisions`,
+ *   `fieldNotes` and `next` are editorial: check them.
+ * - HIDDEN for now (`hidden: true`): WagScouts and Jungr.Dryas. Their `hook`,
+ *   `decisions`, `proof`, `next` and `shotCaption` are invented stand-ins:
+ *   replace them before unhiding.
  *
  * Every word here is the fallback for a Site Copy slot (`book.project.<id>.*`,
  * src/lib/copy/projects.ts): a ticked row in Notion replaces it.
  * Screenshots live in public/work (see ProjectShot in src/types). A project
- * with a `site` links out to it; WagScouts and Jungr.Dryas have none yet.
+ * with a `site` links out to it.
  */
-export const projects: Project[] = [
+const everyProject: Project[] = [
   {
     id: "starboard",
     name: "Starboard Manifest",
@@ -100,6 +105,65 @@ export const projects: Project[] = [
       phone: { src: "/work/deadgoodclub-phone.jpg", alt: "The Dead Good Club: the front page on a phone", width: 780, height: 1688 },
     },
     illustration: "skelington",
+  },
+  {
+    id: "sea-buddies",
+    name: "Sea-Buddies",
+    tagline: "An aquarium to decorate and play in",
+    hook: "A tiny aquarium you are given, then left alone to play with.",
+    description:
+      "Sea-Buddies is an interactive aquarium that people can decorate and play in. It is the free gift the Dead Good Club gives every new member, advertised the way mail-order novelties once were: just add water.",
+    year: "2025",
+    role: "Design and build",
+    stack: ["Next.js", "React", "TypeScript"],
+    problem:
+      "The gift for joining a newsletter is usually a PDF nobody opens. The Dead Good Club is about attention, so its gift had to be worth some: something to do, not something to read.",
+    approach:
+      "I designed the world, the interactions and the build as one small place: a tank to decorate, and the creatures that live in it to keep company.",
+    decisions: [
+      "A toy, not a tutorial: there is nothing to finish and nothing to win.",
+      "Sold like a novelty: the coupon and the promise to just add water set the tone before the tank opens.",
+      "A gift for members: it arrives after joining, as a thank-you.",
+    ],
+    proof: { figure: "1", caption: "tank, yours to decorate, free to every new member of the Dead Good Club" },
+    outcomes: ["It was designed as a tiny world to enter, rather than a page to read."],
+    fieldNotes: [
+      "World design: what lives in the tank, and how it behaves.",
+      "Interaction design: decorating and play.",
+      "Build: one small place, made to be returned to.",
+    ],
+    next: "More to put in the tank.",
+    shotCaption: "the aquarium",
+    illustration: "alien",
+  },
+  {
+    id: "how-to-puzzle-out-ai-writing",
+    name: "How to Puzzle Out AI Writing",
+    tagline: "Three crosswords about the tells",
+    hook: "Learn to spot machine-written prose by solving it, one clue at a time.",
+    description:
+      "How to Puzzle Out AI Writing is a set of three interactive crosswords that teach people to recognise common signs of AI-generated writing. It is the Dead Good Club's second bonus, free to members.",
+    year: "2025",
+    role: "Design and build",
+    stack: ["Next.js", "React", "TypeScript"],
+    problem:
+      "Lists of the signs of AI writing are easy to skim and easy to turn into accusations. People remember what they work out for themselves, and a puzzle is a kinder teacher than a checklist.",
+    approach: "I wrote and built three interactive crosswords, each on one kind of tell: the words, the shapes, and the chat-back.",
+    decisions: [
+      "Three small puzzles, not one big one: each kind of tell gets a grid of its own.",
+      "A puzzle, not a detector: it teaches noticing, and never claims to prove who wrote something.",
+      "Free to members: it is a gift, not a course.",
+    ],
+    proof: { figure: "3", caption: "crosswords: the words, the shapes and the chat-back" },
+    outcomes: ["The aim is to build media literacy without turning the experience into a gotcha."],
+    fieldNotes: [
+      "The words: vocabulary that turns up too often.",
+      "The shapes: the patterns sentences and paragraphs fall into.",
+      "The chat-back: the phrases of a chatbot answering.",
+    ],
+    next: "New clues as the tells change.",
+    shotCaption: "a crossword in play",
+    illustration: "cat",
   },
   {
     id: "mobilefreemondays",
@@ -186,6 +250,7 @@ export const projects: Project[] = [
   },
   {
     id: "wagscouts",
+    hidden: true,
     name: "WagScouts",
     tagline: "Dog development club",
     hook: "Dog care, rebuilt as a club you and your dog belong to.",
@@ -218,6 +283,7 @@ export const projects: Project[] = [
   },
   {
     id: "jungrdryas",
+    hidden: true,
     name: "Jungr.Dryas",
     tagline: "Art showcase and printshop",
     hook: "A print shop told through the eyes of a fictional character.",
@@ -249,6 +315,10 @@ export const projects: Project[] = [
     illustration: "alien",
   },
 ];
+
+/** The projects on the site: the book's pages, the case studies, the Work
+ *  page. A project marked `hidden` is kept above but appears nowhere. */
+export const projects: Project[] = everyProject.filter((project) => !project.hidden);
 
 export function findProject(id: string): Project | undefined {
   return projects.find((project) => project.id === id);

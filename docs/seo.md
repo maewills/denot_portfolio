@@ -142,8 +142,8 @@ and remove them from `AI_CRAWLERS`.
 
 In order of how much each one matters.
 
-1. **Make every profile say the same thing.** On LinkedIn, Threads, Bluesky,
-   The Dots and GitHub: the name "Megan Aileen Williams", the same photo, and
+1. **Make every profile say the same thing.** On LinkedIn, Threads, Bluesky
+   and GitHub: the name "Megan Aileen Williams", the same photo, and
    this bio (or a shortened form of it):
 
    > Product, UX and web designer in London. Founder of Denot, Starboard and

@@ -63,7 +63,8 @@ function Stagebox({ project, eager, t }: { project: Project; eager: boolean; t: 
  */
 function Visit({ project, interactive, t }: Pick<PageProps, "project" | "interactive" | "t">) {
   if (!project.site) return null;
-  const words = `${fillIn(t("book.visit"), { site: project.site.label })} ↗`;
+  // the arrow is drawn in pencil (Folio.module.css, .visit::after)
+  const words = fillIn(t("book.visit"), { site: project.site.label });
   return interactive ? (
     <a
       className={styles.visit}

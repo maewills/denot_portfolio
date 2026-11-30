@@ -8,7 +8,7 @@ import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
-import { entriesWithWords, onThisSiteWithWords, themesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
@@ -57,11 +57,27 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
 /** Work with no case study yet, as a plate: told in full, here. */
 function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
   return (
-    <article className="pg-folio pg-entry" id={entry.slug} data-fn-reveal="">
-      <figure className="pg-folio-figure pg-folio-drawing">
-        <Image src={entry.image} alt="" width={220} height={220} sizes="176px" />
-        <figcaption>{plate}</figcaption>
-      </figure>
+    <article className={entry.picture ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
+      {entry.picture ? (
+        <figure className="pg-folio-figure pg-folio-picture" data-shape={entry.picture.shape}>
+          <Image
+            src={entry.picture.src}
+            alt={entry.picture.alt}
+            width={entry.picture.width}
+            height={entry.picture.height}
+            sizes={entry.picture.shape === "phone" ? "(min-width: 900px) 14rem, 60vw" : "(min-width: 900px) 34rem, 92vw"}
+          />
+          <figcaption>
+            {plate}
+            {entry.picture.credit ? <span className="pg-folio-credit">{entry.picture.credit}</span> : null}
+          </figcaption>
+        </figure>
+      ) : (
+        <figure className="pg-folio-figure pg-folio-drawing">
+          <Image src={entry.image} alt="" width={220} height={220} sizes="176px" />
+          <figcaption>{plate}</figcaption>
+        </figure>
+      )}
       <div className="pg-folio-text">
         <p className="pg-card-kind">{entry.kind}</p>
         <h3 className="pg-card-name">{entry.name}</h3>
@@ -188,24 +204,6 @@ export default async function WorkPage() {
         </section>
       ))}
 
-      <section className="container pg-section pg-about" aria-labelledby="on-this-site">
-        <div className="pg-theme-head" data-fn-reveal="">
-          <h2 id="on-this-site" className="pg-h2">
-            {t("portfolio.ui.site.heading")}
-          </h2>
-          <p className="pg-body">{t("portfolio.ui.site.intro")}</p>
-        </div>
-        <ul className="pg-list" data-fn-reveal="">
-          {onThisSiteWithWords(t).map((item) => (
-            <li key={item.href}>
-              <Link href={item.href}>
-                <span className="pg-list-name">{item.name}</span>
-                <span className="pg-list-note">{item.note}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
       <JsonLd data={workIndexJsonLd(copy)} />
     </PageFrame>
   );

@@ -17,7 +17,7 @@ import { DRAWINGS, DRAWINGS_CREDIT, SECTIONS, type ArtSection, type Picture } fr
 import { CV, type CvWords } from "@/lib/site/cv"
 import { BIO_LINKS, type BioLink } from "@/lib/site/links"
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person"
-import { CV_WORK, ENTRIES, ON_THIS_SITE, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
+import { CV_WORK, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -96,13 +96,13 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     out[k("role")] = entry.role
     if (entry.client) out[k("client")] = entry.client
     out[k("summary")] = entry.summary
+    if (entry.picture) {
+      out[k("picture.alt")] = entry.picture.alt
+      if (entry.picture.credit) out[k("picture.credit")] = entry.picture.credit
+    }
     list(path("portfolio", "entry", entry.slug, "did"), entry.did)
     list(path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes)
   }
-  ON_THIS_SITE.forEach((item, i) => {
-    out[`portfolio.site.${i + 1}.name`] = item.name
-    out[`portfolio.site.${i + 1}.note`] = item.note
-  })
 
   // The Art page (src/lib/site/art.ts)
   out["art.credit"] = DRAWINGS_CREDIT
@@ -206,14 +206,13 @@ export function entriesWithWords(t: Read): WorkEntry[] {
       role: t(k("role")),
       ...(entry.client ? { client: t(k("client")) } : {}),
       summary: t(k("summary")),
+      ...(entry.picture
+        ? { picture: { ...entry.picture, alt: t(k("picture.alt")), ...(entry.picture.credit ? { credit: t(k("picture.credit")) } : {}) } }
+        : {}),
       did: each(t, path("portfolio", "entry", entry.slug, "did"), entry.did),
       outcomes: each(t, path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
     }
   })
-}
-
-export function onThisSiteWithWords(t: Read) {
-  return ON_THIS_SITE.map((item, i) => ({ ...item, name: t(`portfolio.site.${i + 1}.name`), note: t(`portfolio.site.${i + 1}.note`) }))
 }
 
 /** The Art page's drawings and sections, with their words from `t`. */

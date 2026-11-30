@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 // @vitest-environment node
 /**
  * The pages about Megan: that they say one consistent thing, and keep the
@@ -193,6 +195,19 @@ describe("client work is low key", () => {
   it("covers the Google, Waymo and Chromebook work", () => {
     expect(client.map((entry) => entry.slug)).toEqual(["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]);
     for (const entry of client) expect(entry.client).toMatch(/via Quadmark$/);
+  });
+
+  it("shows a real picture where there is one, and a drawing where there is not", () => {
+    for (const entry of ENTRIES) {
+      expect(existsSync(join(process.cwd(), "public", entry.image)), entry.slug).toBe(true);
+      if (!entry.picture) continue;
+      expect(existsSync(join(process.cwd(), "public", entry.picture.src)), entry.picture.src).toBe(true);
+      expect(entry.picture.width).toBeGreaterThan(0);
+      expect(entry.picture.height).toBeGreaterThan(0);
+      expect(entry.picture.alt.length).toBeGreaterThan(12);
+      expect(entry.picture.alt).not.toMatch(FIGURE);
+    }
+    expect(ENTRIES.find((entry) => entry.slug === "waymo-learning-journeys")?.picture?.credit).toBe("Image: Waymo");
   });
 
   it("carries no figures", () => {

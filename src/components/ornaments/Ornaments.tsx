@@ -3,7 +3,7 @@ import { useId } from "react";
 /**
  * The drawn parts of the site's old-library-book look that CSS alone can't
  * carry: the ink filters stamps are pressed through, and the bookplate seal.
- * Everything else (the swash, sprigs, leaves, corners, pencil) is a mask or a
+ * Everything else (the swash, the leaf block, its bullet, corners, pencil) is a mask or a
  * background in globals.css, under "Ex Libris ornaments".
  */
 
@@ -29,6 +29,7 @@ export function OrnamentDefs() {
 }
 
 const PETALS = [0, 72, 144, 216, 288];
+const QUARTERS = [0, 90, 180, 270];
 
 function Bloom({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
@@ -99,7 +100,7 @@ export function Bookplate({ top, bottom, className = "bookplate" }: { top: strin
 }
 
 /** A round postmark: words round the ring, and a date in the middle or, with
- *  no date, a small sprig. It marks the top corner of Field Notes and the
+ *  no date, the leaf block. It marks the top corner of Field Notes and the
  *  pages that share its frame. Decorative, so hidden from screen readers. */
 export function Postmark({ top, bottom, date, className = "postmark" }: { top: string; bottom: string; date?: string; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -129,9 +130,14 @@ export function Postmark({ top, bottom, date, className = "postmark" }: { top: s
         ) : null}
       </g>
       {date ? null : (
-        <g transform="translate(44 44) scale(1.35)" fill="currentColor">
-          <path d="M5 21.5C8 16.5 11 12.5 13 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M13 9Q18 7.2 19.5 1.5Q14 3.8 13 9ZM9.5 14.5Q6.6 10.8 1.5 11.5Q4.9 15.2 9.5 14.5ZM11 12Q15.7 9.8 21 12.8Q15.8 14.9 11 12Z" />
+        <g transform="translate(40.8 40.8) scale(0.8)" fill="currentColor">
+          {QUARTERS.map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 24 24)`}>
+              <path d="M26.5 21.5C27 13 32 6.5 42.5 5.5C41.5 16 35 21 26.5 21.5Z" />
+              <path d="M24 17.2C27.4 13 27.2 8 24 3.2C20.8 8 20.6 13 24 17.2Z" />
+            </g>
+          ))}
+          <circle cx="24" cy="24" r="3.4" />
         </g>
       )}
     </svg>

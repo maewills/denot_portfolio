@@ -81,16 +81,16 @@ test("the book and a case study say what Notion says", async ({ page }) => {
   await expect(book.getByRole("link", { name: "Read the Starboard Manifest case study" })).toHaveText(words("book.read"));
 
   // a case study, with the two rows an editor changed
-  await page.goto("/work/jungrdryas");
-  await expect(page).toHaveTitle("Jungr.Dryas: case study - Denot");
+  await page.goto("/work/repothem");
+  await expect(page).toHaveTitle("REPO THEM: case study - Denot");
   const body = page.locator("body");
   await expect(page.getByRole("heading", { level: 2, name: "Where it goes from here" })).toBeVisible();
   await expect(body).toContainText("A next step written in Notion.");
-  await expect(body).not.toContainText(words("book.project.jungrdryas.next"));
+  await expect(body).not.toContainText(words("book.project.repothem.next"));
   await expect(body).not.toContainText(words("study.next"));
   // and the code's words where Notion agrees
   await expect(page.getByRole("heading", { level: 2, name: words("study.did") })).toBeVisible();
-  await expect(body).toContainText(words("book.project.jungrdryas.proof.caption"));
+  await expect(body).toContainText(words("book.project.repothem.proof.caption"));
 });
 
 test("the merge game's words come from slots, its cards and map included", async ({ page }) => {

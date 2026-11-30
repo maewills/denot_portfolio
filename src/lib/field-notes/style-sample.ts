@@ -83,7 +83,7 @@ const BODY: Spec[] = [
   b("table_of_contents", { color: "default" }),
 
   h(1, "Headings"),
-  p(t("Four levels of heading. The largest carries a small sprig above it.")),
+  p(t("Four levels of heading. The largest carries a small leaf block above it.")),
   h(2, "A second-level heading"),
   p(t("Body copy under a second-level heading, long enough to wrap onto a second line so the leading and the measure can be judged properly.")),
   h(3, "A third-level heading"),
@@ -98,9 +98,9 @@ const BODY: Spec[] = [
   b("paragraph", { rich_text: [t("Or given a background, as this one is.")], color: "yellow_background" }),
 
   h(1, "Lists"),
-  li("A bulleted item, marked with a leaf", [li("A nested item, with a paler leaf", [li("And one nested again")])]),
+  li("A bulleted item, marked with four petals", [li("A nested item, with a paler mark", [li("And one nested again")])]),
   li("A second bulleted item"),
-  li("A third, long enough to wrap onto a second line so the hanging indent under the leaf can be checked"),
+  li("A third, long enough to wrap onto a second line so the hanging indent under the mark can be checked"),
   ni("A numbered item", [ni("A nested numbered item"), ni("And another")]),
   ni("A second numbered item"),
   ni("A third numbered item"),
@@ -108,7 +108,7 @@ const BODY: Spec[] = [
   b("to_do", { rich_text: [t("A task still to do")], checked: false, color: "default" }),
 
   h(1, "Quotes, callouts and toggles"),
-  b("quote", { rich_text: [t("A quotation, set in italic beside a sprig. Make the mark, then make it mean something.")], color: "default" }),
+  b("quote", { rich_text: [t("A quotation, set in italic beside a leaf block. Make the mark, then make it mean something.")], color: "default" }),
   b("callout", { rich_text: [t("A callout with an icon of its own and a yellow background.")], icon: { type: "emoji", emoji: "🕯️" }, color: "yellow_background" }),
   b("callout", { rich_text: [t("A callout with no icon, which takes the site's star.")], icon: null, color: "default" }),
   b("callout", { rich_text: [t("A callout on a blue background.")], icon: { type: "emoji", emoji: "📎" }, color: "blue_background" }),
