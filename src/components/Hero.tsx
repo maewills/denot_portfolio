@@ -6,6 +6,7 @@ import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";
 import { Handwritten, writingTimes } from "@/components/ornaments/Handwritten";
 import { Bookplate } from "@/components/ornaments/Ornaments";
+import { TitleFlight } from "@/components/TitleFlight";
 import { makeT, type Words } from "@/lib/copy/words";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -322,7 +323,7 @@ export function Hero({ words }: { words: Words }) {
         {/* Pre-heading */}
         <div
           ref={preheadRef}
-          className="flex items-center gap-4 mb-12"
+          className="flex items-center gap-4 mb-12 hero-prehead"
           style={{ clipPath: "inset(0 100% 0 0)" }}
         >
           <span className="orn-fleuron" aria-hidden="true" />
@@ -339,6 +340,7 @@ export function Hero({ words }: { words: Words }) {
         <div className="lg:max-w-[80%]">
           <h1
             ref={headlineRef}
+            data-hero-title
             className="text-display"
             style={{
               fontSize: "clamp(5rem, 12vw, 11rem)",
@@ -405,6 +407,9 @@ export function Hero({ words }: { words: Words }) {
           </div>
         </div>
       </div>
+
+      {/* On the first scroll the title travels up into the nav and becomes the logo */}
+      <TitleFlight text={t("hero.title")} />
 
       {/* ── Scroll indicator ───────────────────────────────────────────── */}
       <div

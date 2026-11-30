@@ -82,6 +82,7 @@ export function Nav({ words }: { words: Words }) {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
             ref={logoRef}
+            data-nav-logo
             href="/"
             className="text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
             style={{

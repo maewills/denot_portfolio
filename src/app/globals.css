@@ -1233,6 +1233,40 @@ a:hover > .pencil-arrow::after,
   z-index: 20;
   pointer-events: none;
 }
+/* The first scroll: the hero title travels up into the nav and becomes the
+   logo. components/TitleFlight.tsx moves the copy and sets data-title on
+   <html>; with no attribute (other pages, reduced motion, no scripting) the
+   logo is simply there. */
+.title-flight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: none;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-ink);
+  transform-origin: 0 0;
+  font-optical-sizing: none;
+  pointer-events: none;
+  will-change: transform;
+}
+[data-title="flying"] .title-flight {
+  display: block;
+}
+[data-title="flying"] [data-hero-title] {
+  opacity: 0 !important;
+}
+[data-title="resting"] [data-nav-logo],
+[data-title="flying"] [data-nav-logo] {
+  visibility: hidden;
+}
+/* the line above the title is in its way, so it clears first */
+[data-title="flying"] .hero-prehead,
+[data-title="landed"] .hero-prehead {
+  opacity: calc(1 - var(--title-p, 0) * 3) !important;
+}
+
 .hero-late {
   opacity: 0;
   animation: fadeIn 1.2s ease-out 3.2s forwards;

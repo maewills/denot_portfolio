@@ -78,7 +78,7 @@ test.describe("Selected Work on a wide screen", () => {
     expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
-    await expect(shown(page, "Plate I of VI")).toBeVisible();
+    await expect(shown(page, "Page I of VI")).toBeVisible();
     await expect(shown(page, "The Problem")).toBeVisible();
     await expect(folio(page).locator('[data-device="desktop"]').first()).toBeVisible();
     await expect(folio(page).locator('[data-device="phone"]').first()).toBeVisible();

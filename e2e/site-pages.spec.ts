@@ -79,7 +79,7 @@ test.describe("pages about Megan", () => {
     // four chapters, and a plate for each case study and each piece of client work
     expect(targets.length).toBeGreaterThan(10);
     for (const id of targets) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
-    await expect(contents.getByRole("link", { name: /Starboard Manifest/ })).toContainText("Plate I");
+    await expect(contents.getByRole("link", { name: /Starboard Manifest/ })).toContainText("Page I");
     // a case study's plate shows the product itself, on a desktop and a phone
     await expect(page.locator("#starboard [data-device]")).toHaveCount(2);
   });

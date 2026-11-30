@@ -120,7 +120,7 @@ or reword around it, freely.
 | `field-notes.tags.count.one`, `.other` | `{count}` |
 | `field-notes.note.minutes` | `{minutes}` |
 | `field-notes.blocks.video`, `.playNote`, `.watchOn` | `{provider}`: YouTube or Vimeo |
-| `book.plate`, `study.kicker` | `{n}`, `{count}`: "Plate II of VI". They arrive as roman numerals |
+| `book.plate`, `study.kicker` | `{n}`, `{count}`: "Page II of VI". They arrive as roman numerals |
 | `book.position` | `{name}`, `{n}`, `{count}`: what a screen reader hears as a page turns |
 | `book.figure` | `{n}`, `{name}`, `{caption}`: the caption is the project's `shotCaption` |
 | `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |

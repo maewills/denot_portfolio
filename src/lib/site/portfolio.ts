@@ -23,6 +23,9 @@ export interface WorkTheme {
 }
 
 export interface WorkEntry {
+  /** Its lasting id: in the page's address and in its Site Copy slots, so it
+   *  stays put when the work is renamed ("learn-chromebook" is now Compute
+   *  with Google). */
   slug: string;
   theme: string;
   /** A drawing from the site, standing in until there are real pictures. */
@@ -112,13 +115,18 @@ export const ENTRIES: WorkEntry[] = [
     theme: "learning-journeys",
     image: "/mummy.png",
     clientWork: true,
-    name: "Learn Chromebook V2",
-    tagline: "Onboarding and offboarding, across every channel",
-    kind: "Onboarding journeys",
+    name: "Compute with Google",
+    tagline: "The learner's journey, progress and comms",
+    kind: "Learning platform",
     role: "Digital Experience Designer and Enablement Lead",
     client: "Google, via Quadmark",
-    summary: "I designed onboarding and offboarding journeys across notifications, email, community, and help desk support.",
-    did: ["Onboarding and offboarding journeys", "Notifications, email, community and help desk support", "Style guide and workflows"],
+    summary:
+      "A learning platform for retail and support staff, known as Learn Chromebook until it was renamed. I designed the user journey, the way progress is tracked and shown, and the comms strategy that carries people through it.",
+    did: [
+      "The user journey, from onboarding to offboarding",
+      "Progress: how people track what they have learned and earned",
+      "Comms strategy across notifications, email, community and help desk support, with a style guide and workflows",
+    ],
     outcomes: ["The style guide and workflows enabled other people to produce the next messages and experiences consistently."],
   },
   {
@@ -192,7 +200,7 @@ export const ON_THIS_SITE = [
 export const CV_WORK: { ref: string; name: string; summary: string }[] = [
   { ref: "google-retail-training", name: "Google Retail Training", summary: "I rebuilt the engagement architecture and certification pathways for Google Retail Training." },
   { ref: "waymo-learning-journeys", name: "Waymo learning journeys", summary: "I designed trigger-based learning journeys that replaced manual training processes with clearer, more responsive dialogue." },
-  { ref: "learn-chromebook", name: "Learn Chromebook V2", summary: "I designed onboarding and offboarding journeys across notifications, email, community, and help desk support." },
+  { ref: "learn-chromebook", name: "Compute with Google", summary: "I designed the user journey, progress and comms strategy for a learning platform for retail and support staff, formerly Learn Chromebook." },
   { ref: "starboard", name: "Starboard Daily Vision Board App", summary: "A vision-board and ritual app for iOS, Android, and web. I designed, built, and shipped the product solo in six months." },
   { ref: "deadgoodclub", name: "The Dead Good Club", summary: "A project exploring AI ethics, media literacy, and attention health. I created the brand, website, Brevo chatbot, Ghost Mode, and live tools including Sea-Buddies and interactive AI-writing crosswords." },
   { ref: "how-to-puzzle-out-ai-writing", name: "How to Puzzle Out AI Writing", summary: "A set of three interactive crosswords that teach people to recognise common signs of AI-generated writing." },
