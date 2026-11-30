@@ -65,19 +65,23 @@ and set **Published Date** in the future. It goes live on its own that day, or
 at that minute if you include a time. Nothing in Notion needs to change when it
 does.
 
-Field Notes reads only three kinds of row from the database, and only ticked
+The site reads only three kinds of row from the database, and only ticked
 ones:
 
 - **Post**: a note.
 - **Person**: an author (see Author below).
-- **Site Copy** rows whose title starts `field-notes.`: the pages' own words:
+- **Site Copy**: every word on the site, Field Notes' own included
+  ([docs/site-copy.md](site-copy.md)). For example:
   - `field-notes.intro` is the line under the Field Notes heading;
-  - `field-notes.empty` is what shows when there are no notes.
+  - `field-notes.empty` is what shows when there are no notes;
+  - `field-notes.card.more` is "Read the note →";
+  - `field-notes.blocks.*` are the words the renderer adds, such as "Copy",
+    "Contents" and "Play video".
 
-  Edit their **Text** to reword them. Untick one, and the site's own wording
+  Edit a row's **Text** to reword it. Untick one, and the site's own wording
   is used instead.
 
-Nothing else in the database is fetched: no pages, products or other copy.
+Nothing else in the database is fetched: no pages, products or plans.
 
 There is a guide in the database itself, **How to write a Field Note**, which
 shows every block type. It stays unticked, so it never reaches the site.
@@ -260,7 +264,11 @@ Its content is in [`e2e/support/fake-notion-data.mts`](../e2e/support/fake-notio
 - three live notes, one using every block type;
 - a draft and a note scheduled for 2099, which must never show;
 - an author;
-- Field Notes' intro.
+- Field Notes' intro;
+- with `FAKE_NOTION_SITE_COPY` pointing at a JSON file of slots (the
+  end-to-end tests write one), a Site Copy row for every slot, a few edits and
+  two share pictures. `FAKE_NOTION_COPY_EDITS=0` leaves out the edits and
+  pictures.
 
 ## Where the code is
 
@@ -270,7 +278,8 @@ names the REPO THEM file it came from.
 | Path | What it does |
 |---|---|
 | `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes, the block tree, the env settings |
-| `src/lib/field-notes/store.ts` | The one place pages ask for notes: cached a minute, last good answer behind it |
+| `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
+| `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |
 | `src/lib/field-notes/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
 | `src/app/media/[...parts]/route.ts` | Serves pictures and files from Notion |

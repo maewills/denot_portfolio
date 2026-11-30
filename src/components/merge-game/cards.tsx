@@ -1,7 +1,8 @@
 // Merge Me:gan — presentational pieces: board tokens, modal overlays,
 // discovery cards, and region banners. Pure rendering, no game state.
 
-import { ChainId, chainById, REGIONS } from "./data";
+import type { ChainId } from "./data";
+import { useMergeText } from "./text";
 import type { Item } from "./engine";
 
 const ROMAN = ["", "I", "II", "III", "IV"];
@@ -13,6 +14,7 @@ export function ItemToken({
   item: Item;
   keyed?: boolean;
 }) {
+  const { chainById } = useMergeText();
   const chain = chainById(item.chain);
   const tier = chain.tiers[item.tier];
   return (
@@ -103,7 +105,8 @@ export function RegionCard({
   index: number;
   onClose: () => void;
 }) {
-  const region = REGIONS[index];
+  const { regions, t } = useMergeText();
+  const region = regions[index];
   return (
     <div
       className="mm-card w-full max-w-md overflow-hidden rounded-xl text-center"
@@ -118,7 +121,7 @@ export function RegionCard({
         style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
       >
         <p className="text-xs uppercase" style={{ letterSpacing: "0.22em" }}>
-          ✦ Region healed ✦
+          {`✦ ${t("merge.card.regionHealed")} ✦`}
         </p>
       </div>
       <div className="px-6 py-6">
@@ -144,7 +147,7 @@ export function RegionCard({
           className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
           style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
         >
-          Continue
+          {t("merge.card.continue")}
         </button>
       </div>
     </div>
@@ -160,6 +163,7 @@ export function TierCard({
   isNew?: boolean;
   onClose: () => void;
 }) {
+  const { chainById, t, cardType } = useMergeText();
   const [chainId, tierStr] = entryKey.split(":");
   const chain = chainById(chainId as ChainId);
   const tier = chain.tiers[Number(tierStr)];
@@ -179,7 +183,7 @@ export function TierCard({
         style={{ background: chain.color, color: "#fff8e6" }}
       >
         <p className="text-xs uppercase" style={{ letterSpacing: "0.22em" }}>
-          {isNew ? "✦ New discovery ✦" : `${chain.title} · ${chain.family}`}
+          {isNew ? `✦ ${t("merge.card.newDiscovery")} ✦` : `${chain.title} · ${chain.family}`}
         </p>
       </div>
       <div className="px-6 py-6 text-center">
@@ -208,7 +212,7 @@ export function TierCard({
               className="text-[10px] font-bold uppercase"
               style={{ color: chain.color, letterSpacing: "0.16em" }}
             >
-              {tier.object} · {tier.cardType} · {tier.region}
+              {tier.object} · {cardType(tier.cardType)} · {tier.region}
             </p>
             <p className="mt-2 text-sm font-bold">{tier.heading}</p>
             <p
@@ -219,9 +223,9 @@ export function TierCard({
             </p>
             {tier.bullets && (
               <ul className="mx-auto mt-3 flex max-w-sm flex-col gap-1.5 text-left">
-                {tier.bullets.map((b) => (
+                {tier.bullets.map((b, i) => (
                   <li
-                    key={b}
+                    key={i}
                     className="text-xs"
                     style={{ color: "var(--color-charcoal)", lineHeight: 1.6 }}
                   >
@@ -239,7 +243,7 @@ export function TierCard({
           className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
           style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
         >
-          {isNew ? "Add to the Chronicle" : "Close"}
+          {isNew ? t("merge.card.add") : t("merge.card.close")}
         </button>
       </div>
     </div>

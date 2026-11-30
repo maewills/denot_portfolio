@@ -1,13 +1,14 @@
 /**
  * What a block needs to know about the rest of the site to draw itself.
  * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, components/notion/context.ts),
- * with the renderer's own words fixed here rather than read from Site Copy.
+ * with the renderer's words read from Site Copy slots (blockLabels).
  */
 import type { NBlock } from "@/lib/notion/blocks"
 import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings"
 
-/** The words the renderer adds around what a note's author wrote. `{provider}`
- *  stands for YouTube or Vimeo. */
+/** The words the renderer adds around what a note's author wrote, as the code
+ *  words them; pages pass Notion's (`field-notes.blocks.*`, blockLabels).
+ *  `{provider}` stands for YouTube or Vimeo. */
 export const BLOCK_LABELS = {
   contents: "Contents",
   table: "Table (scrolls sideways on a small screen)",
@@ -29,6 +30,13 @@ export const BLOCK_LABELS = {
 }
 
 export type BlockLabels = typeof BLOCK_LABELS
+
+/** The labels as Notion words them (`field-notes.blocks.*`), for a page to pass to makeContext. */
+export function blockLabels(t: (key: `field-notes.blocks.${keyof BlockLabels}`) => string): BlockLabels {
+  const out = { ...BLOCK_LABELS }
+  for (const key of Object.keys(out) as (keyof BlockLabels)[]) out[key] = t(`field-notes.blocks.${key}`)
+  return out
+}
 
 export type RenderContext = {
   /** The site address of a Notion page, when it is a live note here. */

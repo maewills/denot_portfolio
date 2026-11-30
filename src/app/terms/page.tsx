@@ -1,12 +1,19 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getSiteContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/copy/metadata";
+import { makeT, resolveCopy } from "@/lib/copy/slots";
 
-export const metadata: Metadata = {
-  title: "Terms of Service - Denot",
-  description: "Terms of service for Denot website and services.",
-};
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
-export default function TermsOfService() {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getSiteContent(), "terms", "/terms");
+}
+
+export default async function TermsOfService() {
+  const { copy } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["legal.", "terms."]));
   return (
     <div style={{
       minHeight: '100vh',
@@ -30,7 +37,7 @@ export default function TermsOfService() {
             fontFamily: 'var(--font-sans)',
           }}
         >
-          ← Back to Home
+          {`← ${t("legal.back")}`}
         </Link>
 
         <h1 style={{
@@ -41,7 +48,7 @@ export default function TermsOfService() {
           marginBottom: '2rem',
           lineHeight: 1.1,
         }}>
-          Terms of Service
+          {t("terms.title")}
         </h1>
 
         <div style={{
@@ -51,12 +58,11 @@ export default function TermsOfService() {
           fontFamily: 'var(--font-sans)',
         }}>
           <p style={{ marginBottom: '1.5rem' }}>
-            <strong>Last updated:</strong> {new Date().toLocaleDateString()}
+            <strong>{t("legal.updated.label")}</strong> {t("terms.updated")}
           </p>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            Welcome to Denot. These Terms of Service govern your use of our website and services. 
-            By accessing or using our services, you agree to be bound by these terms.
+            {t("terms.welcome")}
           </p>
 
           <h2 style={{
@@ -66,12 +72,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Services
+            {t("terms.services.title")}
           </h2>
           
           <p style={{ marginBottom: '1.5rem' }}>
-            Denot provides digital design, development, and consulting services. We reserve the right 
-            to modify, suspend, or discontinue any service at any time without notice.
+            {t("terms.services.body")}
           </p>
 
           <h2 style={{
@@ -81,19 +86,19 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            User Responsibilities
+            {t("terms.responsibilities.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            As a user of our services, you agree to:
+            {t("terms.responsibilities.intro")}
           </p>
 
           <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            <li style={{ marginBottom: '0.5rem' }}>Use our services for lawful purposes only</li>
-            <li style={{ marginBottom: '0.5rem' }}>Not attempt to gain unauthorized access to our systems</li>
-            <li style={{ marginBottom: '0.5rem' }}>Not interfere with or disrupt our services</li>
-            <li style={{ marginBottom: '0.5rem' }}>Respect intellectual property rights</li>
-            <li style={{ marginBottom: '0.5rem' }}>Provide accurate information when required</li>
+            {t("terms.responsibilities.1") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.1")}</li> : null}
+            {t("terms.responsibilities.2") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.2")}</li> : null}
+            {t("terms.responsibilities.3") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.3")}</li> : null}
+            {t("terms.responsibilities.4") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.4")}</li> : null}
+            {t("terms.responsibilities.5") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.5")}</li> : null}
           </ul>
 
           <h2 style={{
@@ -103,13 +108,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Intellectual Property
+            {t("terms.ip.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            All content, designs, and materials on our website are owned by Denot or our licensors 
-            and are protected by intellectual property laws. You may not use, reproduce, or distribute 
-            our content without prior written permission.
+            {t("terms.ip.body")}
           </p>
 
           <h2 style={{
@@ -119,13 +122,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Client Work
+            {t("terms.clientWork.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            For client projects, we maintain ownership of all intellectual property rights until 
-            full payment is received. Upon completion and payment, rights are transferred as specified 
-            in individual project agreements.
+            {t("terms.clientWork.body")}
           </p>
 
           <h2 style={{
@@ -135,12 +136,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Limitation of Liability
+            {t("terms.liability.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            To the fullest extent permitted by law, Denot shall not be liable for any indirect, 
-            incidental, special, or consequential damages arising from your use of our services.
+            {t("terms.liability.body")}
           </p>
 
           <h2 style={{
@@ -150,12 +150,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Privacy
+            {t("terms.privacy.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            Your privacy is important to us. Please review our Privacy Policy to understand how we 
-            collect, use, and protect your information.
+            {t("terms.privacy.body")}
           </p>
 
           <h2 style={{
@@ -165,12 +164,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Termination
+            {t("terms.termination.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            We may terminate or suspend your access to our services at any time, with or without 
-            cause, without prior notice.
+            {t("terms.termination.body")}
           </p>
 
           <h2 style={{
@@ -180,13 +178,11 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Changes to Terms
+            {t("terms.changes.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            We reserve the right to modify these terms at any time. Changes will be effective 
-            immediately upon posting. Your continued use of our services constitutes acceptance 
-            of any modified terms.
+            {t("terms.changes.body")}
           </p>
 
           <h2 style={{
@@ -196,16 +192,16 @@ export default function TermsOfService() {
             marginTop: '2.5rem',
             marginBottom: '1rem',
           }}>
-            Contact Information
+            {t("terms.contact.title")}
           </h2>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            If you have any questions about these Terms of Service, please contact us at:
+            {t("terms.contact.intro")}
           </p>
 
           <p style={{ marginBottom: '1.5rem' }}>
-            <strong>Email:</strong> legal@denot.app<br />
-            <strong>Website:</strong> <a href="https://denot.app" style={{ color: 'var(--color-ink)' }}>denot.app</a>
+            <strong>{t("legal.email.label")}</strong>{` ${t("terms.contact.email")}`}<br />
+            <strong>{t("legal.website.label")}</strong> <a href="https://denot.app" style={{ color: 'var(--color-ink)' }}>{t("legal.website")}</a>
           </p>
 
           <div style={{
@@ -217,7 +213,7 @@ export default function TermsOfService() {
             fontFamily: 'var(--font-sans)',
           }}>
             <p>
-              These terms of service are subject to change without notice. Please check back periodically for updates.
+              {t("terms.footnote")}
             </p>
           </div>
         </div>

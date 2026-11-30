@@ -6,10 +6,28 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics and Field Notes (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes and site copy (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
+npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run build
 ```
+
+## Every word is edited in Notion
+
+Every word on the site is a **Site Copy** row in the **🎃 Denot content**
+Notion database. That includes page titles, share text and share pictures,
+the privacy and terms pages and the merge game. Change a row's **Text** and
+the site follows within a minute, with no deploy.
+
+An unticked row, or no row, shows the words in the code, so the site never
+goes blank. **[docs/site-copy.md](docs/site-copy.md)** covers:
+
+- finding a slot;
+- what is safe to empty;
+- the `{blanks}`;
+- share pictures;
+- seeding the database;
+- adding a slot.
 
 ## Field Notes (the blog, written in Notion)
 
@@ -26,7 +44,7 @@ It is on the site within a minute, or within seconds with a webhook. A future
 the rest are drawn in the site's own style.
 
 The site needs two Vercel settings, `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
-Without them, Field Notes is simply empty.
+Without them, Field Notes is simply empty and every word comes from the code.
 **[docs/field-notes.md](docs/field-notes.md)** covers:
 
 - setting it up;

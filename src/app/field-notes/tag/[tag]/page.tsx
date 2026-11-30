@@ -5,9 +5,11 @@ import { notFound } from "next/navigation";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
-import { FIELD_NOTES_TITLE } from "@/lib/field-notes/meta";
+import { fillIn } from "@/lib/copy/words";
+import { getSiteContent } from "@/lib/content/store";
+import { pagePicture } from "@/lib/copy/metadata";
+import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
-import { getFieldNotes } from "@/lib/field-notes/store";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -24,50 +26,53 @@ const tagOf = async ({ params }: Props) => {
 };
 
 export async function generateStaticParams() {
-  const { notes } = await getFieldNotes();
-  return tags(liveNotes(notes)).map((t) => ({ tag: t.slug }));
+  const { notes } = await getSiteContent();
+  return tags(liveNotes(notes)).map((tag) => ({ tag: tag.slug }));
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { notes } = await getFieldNotes();
-  const found = taggedWith(liveNotes(notes), await tagOf(props));
-  if (!found) return { title: `${FIELD_NOTES_TITLE} — Denot`, robots: { index: false } };
-  const title = `${found.tag.name} — ${FIELD_NOTES_TITLE} — Denot`;
-  const description = `Field notes tagged ${found.tag.name}.`;
+  const content = await getSiteContent();
+  const t = fieldNotesT(content);
+  const found = taggedWith(liveNotes(content.notes), await tagOf(props));
+  if (!found) return { title: t("meta.field-notes.title"), robots: { index: false } };
+  const title = fillIn(t("meta.field-notes.tag.title"), { tag: found.tag.name });
+  const description = fillIn(t("meta.field-notes.tag.description"), { tag: found.tag.name });
+  const picture = pagePicture(content, "meta.field-notes.image");
   return {
     title,
     description,
     alternates: { canonical: tagUrl(found.tag.slug) },
-    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: "Denot", locale: "en_US" },
+    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: t("meta.site.name"), locale: "en_US", ...(picture ? { images: [picture] } : {}) },
   };
 }
 
 export default async function FieldNotesTagPage(props: Props) {
-  const { notes, copy } = await getFieldNotes();
-  const live = liveNotes(notes);
+  const content = await getSiteContent();
+  const t = fieldNotesT(content);
+  const live = liveNotes(content.notes);
   const found = taggedWith(live, await tagOf(props));
   if (!found) notFound();
   return (
     <FieldNotesFrame>
       <header className="container fn-header">
         <Link href="/field-notes" className="fn-back" data-fn-reveal="">
-          ← Field Notes
+          {`← ${t("field-notes.back")}`}
         </Link>
         <p className="section-label" data-fn-reveal="">
-          ✦ Tagged ✦
+          {`✦ ${t("field-notes.tag.label")} ✦`}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
           {found.tag.name}
         </h1>
         <p className="fn-intro" data-fn-reveal="">
-          {found.notes.length} {found.notes.length === 1 ? "note" : "notes"} filed under {found.tag.name}.
+          {fillIn(t(found.notes.length === 1 ? "field-notes.tag.count.one" : "field-notes.tag.count.other"), { count: found.notes.length, tag: found.tag.name })}
         </p>
         <div className="fn-header-foot" data-fn-reveal="">
-          <TagRow tags={tags(live)} current={found.tag.slug} />
+          <TagRow tags={tags(live)} current={found.tag.slug} t={t} />
         </div>
       </header>
-      <section className="container fn-shelf-wrap" aria-label={`Notes tagged ${found.tag.name}`}>
-        <NoteShelf notes={found.notes} empty={copy.empty} featureFirst={false} />
+      <section className="container fn-shelf-wrap" aria-label={fillIn(t("field-notes.tag.shelf"), { tag: found.tag.name })}>
+        <NoteShelf notes={found.notes} empty={t("field-notes.empty")} featureFirst={false} t={t} />
       </section>
     </FieldNotesFrame>
   );

@@ -7,12 +7,20 @@
  *   Notes draws; one with code; one with an outside cover;
  * - a draft (unticked) and a scheduled note (dated 2099), which must never show;
  * - a Person row, the featured note's author;
- * - Site Copy rows: Field Notes' intro, and a home-page slot it must ignore;
+ * - Site Copy rows: one, ticked, for every slot on the site, with the
+ *   code's words (as the real database holds them, `npm run notion:seed-copy`),
+ *   read from the file FAKE_NOTION_SITE_COPY names (playwright.config.ts
+ *   writes it from src/lib/copy/site-copy.ts); then a few edits an editor
+ *   would make (COPY_EDITS), two share pictures, and a row for a slot the
+ *   site doesn't have, which it ignores. FAKE_NOTION_COPY_EDITS=0 leaves the
+ *   edits and pictures out, as the database is the day it is seeded, so the
+ *   site says and shows exactly what its code does;
  * - a Kind = Page row, which is not a note.
  *
  * Plain Node (type stripping), so only erasable TypeScript here.
  */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 export const FAKE_DATABASE_ID = "5d1f0c0e-6a4b-4c2e-9f3a-1b2c3d4e5f60";
@@ -20,6 +28,36 @@ export const FAKE_DATA_SOURCE_ID = "6e2a1d1f-7b5c-4d3f-8a4b-2c3d4e5f6a71";
 
 /** The intro Notion gives Field Notes in this database. */
 export const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
+
+/**
+ * What an editor changed in the stand-in's Site Copy, to show each rule
+ * (src/lib/copy/slots.ts). e2e/site-copy.spec.ts checks each one.
+ */
+export const COPY_EDITS: Record<string, { text: string; published?: boolean }> = {
+  // a ticked row's words replace the code's
+  "about.pullquote": { text: "Every word on this page is a row in Notion." },
+  // a ticked row left blank hides a list item…
+  "privacy.use.4": { text: "" },
+  // …but never a heading: it keeps the code's words
+  "privacy.use.title": { text: "" },
+  // an unticked row is never read: the code's words show
+  "terms.title": { text: "Words nobody published", published: false },
+};
+
+/** The share pictures the stand-in's Site Copy rows hold, by slot. */
+export const SHARE_PICTURES: Record<string, string> = {
+  "meta.site.image": "share-site.jpg",
+  "meta.merge.image": "share-merge.jpg",
+};
+
+/** Every slot's words, as the real database holds them once seeded. */
+function siteCopy(): Record<string, string> {
+  const file = process.env.FAKE_NOTION_SITE_COPY;
+  if (!file) return {};
+  return JSON.parse(readFileSync(file, "utf8")) as Record<string, string>;
+}
+
+const editsOn = () => process.env.FAKE_NOTION_COPY_EDITS !== "0";
 
 export type FakeBlock = Record<string, unknown> & { id: string; type: string; has_children: boolean };
 export type FakePage = { id: string; properties: Record<string, unknown> } & Record<string, unknown>;
@@ -231,8 +269,29 @@ function rows(base: string): Row[] {
       created: "2026-09-01T09:00:00.000Z",
     },
     { id: fakeId("copy:intro"), kind: "Site Copy", title: "field-notes.intro", published: true, text: FAKE_INTRO, created: "2026-09-01T09:00:00.000Z" },
-    { id: fakeId("copy:home"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not for Field Notes", created: "2026-09-01T09:00:00.000Z" },
+    { id: fakeId("copy:unknown"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not a slot the site has", created: "2026-09-01T09:00:00.000Z" },
+    ...copyRows(base),
   ];
+}
+
+/** A Site Copy row for every slot, with its words, its edit and its picture. */
+function copyRows(base: string): Row[] {
+  const out: Row[] = [];
+  for (const [key, words] of Object.entries(siteCopy())) {
+    if (key === "field-notes.intro") continue;
+    const edit = editsOn() ? COPY_EDITS[key] : undefined;
+    const picture = editsOn() ? SHARE_PICTURES[key] : undefined;
+    out.push({
+      id: fakeId(`copy:${key}`),
+      kind: "Site Copy",
+      title: key,
+      published: edit?.published ?? true,
+      text: edit ? edit.text : words,
+      ...(picture ? { image: [{ name: picture, ...hosted(base, picture) }] } : {}),
+      created: "2026-09-02T09:00:00.000Z",
+    });
+  }
+  return out;
 }
 
 /** REPO THEM's schema, as far as Field Notes reads it. */
@@ -355,6 +414,16 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
       <rect width="100%" height="100%" fill="#e8d4a0"/>
       ${Array.from({ length: 6 }, (_, i) => `<rect x="${180 + i * 210}" y="${h / 2 - 90 + (i % 2) * 60}" width="160" height="160" rx="20" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515", "#d4b860", "#7a4aaf"][i]}"/>`).join("")}
     </svg>`,
+  },
+  "share-site.jpg": {
+    w: 1200,
+    h: 630,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#150c2a"/><circle cx="${w * 0.7}" cy="${h * 0.42}" r="${h * 0.22}" fill="#d4b860"/><circle cx="${w * 0.74}" cy="${h * 0.38}" r="${h * 0.2}" fill="#150c2a"/></svg>`,
+  },
+  "share-merge.jpg": {
+    w: 1200,
+    h: 630,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${150 + i * 240}" y="${h / 2 - 80}" width="160" height="160" rx="24" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515"][i]}"/>`).join("")}</svg>`,
   },
   "megan.jpg": {
     w: 400,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function MoonMinimal() {
+export function MoonMinimal({ alt }: { alt: string }) {
   const moonRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(true);
   const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -76,7 +76,7 @@ export function MoonMinimal() {
     >
       <img
         src="/moon.png"
-        alt="Moon"
+        alt={alt}
         width={200}
         height={200}
         style={{

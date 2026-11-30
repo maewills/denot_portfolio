@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 
 import { liveNotes, noteDate, noteUrl, tags, tagUrl } from "@/lib/field-notes/select";
-import { getFieldNotes } from "@/lib/field-notes/store";
+import { getSiteContent } from "@/lib/content/store";
 
 /** Field Notes changes from Notion, so the sitemap is drawn again within the minute. */
 export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://denot.app";
-  const notes = liveNotes((await getFieldNotes()).notes);
+  const notes = liveNotes((await getSiteContent()).notes);
   return [
     {
       url: `${base}/`,

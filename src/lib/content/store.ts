@@ -1,7 +1,8 @@
 /**
- * Everything Field Notes reads from Notion, cached so Notion is asked at most
- * once a minute per deployment whatever the traffic, with a last-good answer
- * behind it. Pattern ported from REPO THEM
+ * Everything the site reads from Notion (the notes, their authors, every
+ * Site Copy slot's words and the share pictures) in one query, cached so
+ * Notion is asked at most once a minute per deployment whatever the traffic,
+ * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/guttermoon/repo-them-cms, lib/content/store.ts and blocks.ts).
  *
  * Every page, feed and route asks this module rather than Notion.
@@ -9,16 +10,18 @@
 import { cache } from "react"
 import { unstable_cache } from "next/cache"
 
+import type { SiteCopy } from "@/lib/copy/slots"
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { COPY_KEYS, readContent, type FieldNote, type Person } from "@/lib/notion/posts"
+import { readContent, type FieldNote, type Person } from "@/lib/notion/posts"
+import type { MediaRef } from "@/lib/notion/types"
 
 export type { FieldNote, NBlock, Person }
 
-/** The cache tag the notes' rows carry; the webhook routes clear it. */
-export const FIELD_NOTES_TAG = "field-notes"
+/** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
+export const SITE_TAG = "notion"
 
 /** The tag every note's body carries, to clear them all at once. */
 export const BODIES_TAG = "field-notes-bodies"
@@ -26,51 +29,29 @@ export const BODIES_TAG = "field-notes-bodies"
 /** The tag one note's body carries, so a webhook about it clears it alone. */
 export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, "")}`
 
-export type FieldNotesData = {
+export type SiteContent = {
   /** every ticked note, scheduled ones included: `liveNotes` picks what shows */
   notes: FieldNote[]
   /** the authors notes can name */
   people: Person[]
-  /** the Field Notes pages' words: Notion's, else DEFAULT_COPY */
-  copy: FieldNotesCopy
+  /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts) */
+  copy: SiteCopy
+  /** Site Copy rows' pictures by slot: the share pictures */
+  pictures: Record<string, MediaRef>
 }
 
-/** The words the Field Notes pages print that are not a note's own. */
-export type FieldNotesCopy = { intro: string; empty: string }
-
-/**
- * The words used when Notion has none: no Site Copy row for the slot is
- * ticked, or no Notion is connected. Field Notes is new to the site, so these
- * are its only words written into the code.
- */
-export const DEFAULT_COPY: FieldNotesCopy = {
-  intro: "Notes from the workbench: process, experiments and the odd strange thing found along the way.",
-  empty: "The first notes are still being written. Check back soon.",
-}
-
-export const EMPTY: FieldNotesData = { notes: [], people: [], copy: DEFAULT_COPY }
+/** No Notion: no notes, and every slot shows the words in the code. */
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {} }
 
 let warnedUnconfigured = false
 
-async function fetchFieldNotes(): Promise<FieldNotesData> {
+async function fetchSiteContent(): Promise<SiteContent> {
   const { schema, description } = await describeDatabase()
   const content = readContent(await queryContent(schema))
-  return {
-    notes: content.notes,
-    people: content.people,
-    copy: {
-      // a Site Copy row, else (a notes-only database) the database's own description
-      intro: content.copy[COPY_KEYS.intro] ?? (schema.hasKind ? "" : description),
-      empty: content.copy[COPY_KEYS.empty] ?? "",
-    },
-  }
+  // a notes-only database has no Site Copy: its own description is Field Notes' intro
+  if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
+  return content
 }
-
-/** Notion's words, with the defaults where it has none. */
-const withDefaults = (data: FieldNotesData): FieldNotesData => ({
-  ...data,
-  copy: { intro: data.copy.intro || DEFAULT_COPY.intro, empty: data.copy.empty || DEFAULT_COPY.empty },
-})
 
 /**
  * The rows, fetched at most once a minute for the whole deployment. Errors
@@ -78,36 +59,40 @@ const withDefaults = (data: FieldNotesData): FieldNotesData => ({
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getFieldNotesCached = unstable_cache(fetchFieldNotes, ["field-notes-v1"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v1"], {
   revalidate: 60,
-  tags: [FIELD_NOTES_TAG],
+  tags: [SITE_TAG],
 })
 
 /** The last answer Notion gave this server instance. */
-let lastGood: FieldNotesData | null = null
+let lastGood: SiteContent | null = null
 
 /**
- * The notes, with a fallback behind them: Notion → this instance's last good
- * answer → none. Shared by everything that renders in one request.
+ * The site's content, with a fallback behind it: Notion → this instance's last
+ * good answer → none (every slot then shows the code's words). Shared by
+ * everything that renders in one request.
  */
-export const getFieldNotes = cache(async (): Promise<FieldNotesData> => {
+export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
     if (process.env.NODE_ENV === "production" && !warnedUnconfigured) {
       warnedUnconfigured = true
-      console.warn("[field-notes] NOTION_TOKEN or NOTION_DATABASE_ID is not set; Field Notes is empty (docs/field-notes.md)")
+      console.warn("[notion] NOTION_TOKEN or NOTION_DATABASE_ID is not set; the site shows its own words and Field Notes is empty (docs/site-copy.md)")
     }
     return EMPTY
   }
   try {
-    const live = withDefaults(await getFieldNotesCached())
+    const live = await getSiteContentCached()
     lastGood = live
     return live
   } catch (error) {
     rethrowNextSignal(error)
-    console.error("[field-notes] Notion could not be read; showing the last good notes:", error instanceof Error ? error.message : error)
+    console.error("[notion] Notion could not be read; showing the last good content:", error instanceof Error ? error.message : error)
     return lastGood ?? EMPTY
   }
 })
+
+/** Site Copy as Notion has it, for a page to resolve its slots (src/lib/copy/slots.ts). */
+export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent()).copy
 
 /**
  * A note's body, cached by its last edit. The key carries the row's

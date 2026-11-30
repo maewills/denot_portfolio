@@ -3,6 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
+import { makeT, type Words } from "@/lib/copy/words";
 import {
   OPEN_CONSENT_EVENT,
   readConsent,
@@ -14,7 +15,8 @@ import {
  * Cookie banner. Shows once for undecided visitors; "Cookie settings" links
  * reopen it so the choice can be changed or withdrawn at any time.
  */
-export function CookieConsent() {
+export function CookieConsent({ words }: { words: Words }) {
+  const t = makeT(words);
   // null = hidden; otherwise the consent state when the banner was opened.
   const [openedWith, setOpenedWith] = useState<ConsentState | null>(null);
   const [isReopen, setIsReopen] = useState(false);
@@ -73,7 +75,7 @@ export function CookieConsent() {
     <div
       ref={consentRef}
       role="region"
-      aria-label="Cookie preferences"
+      aria-label={t("cookie.region.label")}
       data-testid="cookie-consent"
       style={{
         position: 'fixed',
@@ -163,7 +165,7 @@ export function CookieConsent() {
             letterSpacing: '-0.02em',
             fontWeight: 'normal',
           }}>
-            Privacy & Cookies
+            {t("cookie.title")}
           </h3>
         </div>
 
@@ -175,11 +177,11 @@ export function CookieConsent() {
           color: '#6b4423',
           fontFamily: 'var(--font-sans)',
         }}>
-          We use cookies to enhance your experience and analyze site traffic.{" "}
+          {t("cookie.body")}{" "}
           {isReopen && (
             <>
-              Analytics are currently{" "}
-              <strong>{openedWith === "granted" ? "on" : "off"}</strong>.{" "}
+              {t("cookie.status")}{" "}
+              <strong>{openedWith === "granted" ? t("cookie.status.on") : t("cookie.status.off")}</strong>.{" "}
             </>
           )}
           <Link 
@@ -190,7 +192,7 @@ export function CookieConsent() {
               fontWeight: '500',
             }}
           >
-            Learn more
+            {t("cookie.learnMore")}
           </Link>
         </p>
 
@@ -206,7 +208,7 @@ export function CookieConsent() {
             className="btn btn-primary"
             style={{ flex: '1 1 180px' }}
           >
-            Accept All
+            {t("cookie.accept")}
           </button>
 
           <button
@@ -215,7 +217,7 @@ export function CookieConsent() {
             className="btn btn-secondary"
             style={{ flex: '1 1 180px' }}
           >
-            Essential Only
+            {t("cookie.essential")}
           </button>
         </div>
       </div>

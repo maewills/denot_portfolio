@@ -1,30 +1,17 @@
 import type { Metadata } from "next";
 import { MergeGame } from "@/components/merge-game/MergeGame";
+import { getSiteContent } from "@/lib/content/store";
+import { mergeMetadata } from "@/lib/copy/metadata";
+import { resolveCopy } from "@/lib/copy/slots";
+import { MERGE_SLOTS } from "@/lib/copy/surfaces";
 
-export const metadata: Metadata = {
-  title: "Merge Me:gan — A Playable CV",
-  description:
-    "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
-  alternates: {
-    canonical: "/merge",
-  },
-  keywords: [
-    "Megan Williams",
-    "Mae Wills",
-    "playable CV",
-    "interactive resume",
-    "merge game",
-    "Starboard Manifest",
-    "Denot",
-  ],
-  openGraph: {
-    title: "Merge Me:gan — A Playable CV",
-    description:
-      "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
-    type: "website",
-  },
-};
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
-export default function MergePage() {
-  return <MergeGame />;
+export async function generateMetadata(): Promise<Metadata> {
+  return mergeMetadata(await getSiteContent());
+}
+
+export default async function MergePage() {
+  return <MergeGame words={resolveCopy((await getSiteContent()).copy, MERGE_SLOTS)} />;
 }
