@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { mergeMetadata, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData } from "./metadata";
+import { mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData, workMetadata } from "./metadata";
 
 const NONE = { copy: {}, pictures: {} };
 
@@ -125,6 +125,60 @@ describe("a page's metadata", () => {
     const images = (pictures: Record<string, MediaRef>) => (mergeMetadata({ copy: {}, pictures }).openGraph as { images?: { url: string }[] }).images?.map((i) => i.url.split("/").pop());
     expect(images({ "meta.site.image": site })).toEqual(["site.png"]);
     expect(images({ "meta.site.image": site, "meta.merge.image": own })).toEqual(["merge.png"]);
+  });
+
+  it("shares the merge game's own picture on X too, so X never keeps the site's", () => {
+    const site = picture("site", "site.png");
+    const own = picture("merge", "merge.png");
+    // the site's picture alone: the X card is the layout's, which already carries it
+    expect(mergeMetadata({ copy: {}, pictures: { "meta.site.image": site } })).not.toHaveProperty("twitter");
+    const meta = mergeMetadata({ copy: {}, pictures: { "meta.site.image": site, "meta.merge.image": own } });
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "Merge Me:gan — A Playable CV",
+      description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
+      creator: "@denot",
+      images: [{ url: expect.stringMatching(/\/merge\.png$/), alt: "Merge Me:gan — A Playable CV" }],
+    });
+  });
+
+});
+
+describe("a case study's metadata", () => {
+  const project = { id: "repothem" };
+
+  it("is written around the project's name and hook, on the page and its share card", () => {
+    const meta = workMetadata(NONE, project, "/work/repothem");
+    expect(meta.title).toBe("REPO THEM: case study - Denot");
+    expect(meta.description).toBe("A website you write in Notion, with no admin to log in to and no build to run.");
+    expect(meta.alternates).toEqual({ canonical: "/work/repothem" });
+    expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot" });
+    expect(meta.twitter).toMatchObject({ title: meta.title, description: meta.description, card: "summary_large_image" });
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
+  });
+
+  it("follows Notion's words for the project and for the title around it", () => {
+    const meta = workMetadata({ copy: { "book.project.repothem.name": "Repo Them, renamed", "meta.work.title": "{name} | Work" }, pictures: {} }, project, "/work/repothem");
+    expect(meta.title).toBe("Repo Them, renamed | Work");
+  });
+
+  it("keeps the site's share picture, on Open Graph and on X", () => {
+    const meta = workMetadata({ copy: {}, pictures: { "meta.site.image": picture("s", "site.jpg") } }, project, "/work/repothem");
+    const urls = (card: unknown) => (card as { images: { url: string }[] }).images.map((i) => i.url.split("/").pop());
+    expect(urls(meta.openGraph)).toEqual(["site.jpg"]);
+    expect(urls(meta.twitter)).toEqual(["site.jpg"]);
+  });
+});
+
+describe("ownXCard", () => {
+  it("is nothing without the page's own picture, even when the site has one", () => {
+    expect(ownXCard({ copy: {}, pictures: { "meta.site.image": picture("s") } }, "meta.field-notes.image", { title: "Field Notes" })).toEqual({});
+  });
+
+  it("carries the page's own picture, title and words", () => {
+    const card = ownXCard({ copy: {}, pictures: { "meta.field-notes.image": picture("f", "notes.png") } }, "meta.field-notes.image", { title: "Field Notes", description: "Notes." });
+    expect(card.twitter).toMatchObject({ card: "summary_large_image", title: "Field Notes", description: "Notes.", images: [{ url: expect.stringMatching(/notes\.png$/) }] });
   });
 });
 

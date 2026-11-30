@@ -99,18 +99,49 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
   }
 }
 
-/** A case study's metadata (/work/<id>): the title and description are
- *  written around the project's own name and hook. */
-export function workMetadata(content: Pick<SiteContent, "copy">, project: { id: string }, path: string): Metadata {
+/**
+ * A case study's metadata (/work/<id>): the title and description are written
+ * around the project's own name and hook, on the page and on its share card.
+ * A page's share card replaces the site's whole, so it carries the site's
+ * picture itself, on Open Graph and on X alike.
+ */
+export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key)
   const values = { name: t(`book.project.${project.id}.name`), hook: t(`book.project.${project.id}.hook`) }
   const title = fillIn(t("meta.work.title"), values)
   const description = fillIn(t("meta.work.description"), values)
+  const share = siteShare(content.copy)
+  const picture = images(sharePicture(content, "meta.site.image"))
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...siteShare(content.copy).openGraph, title, description, type: "article" },
+    openGraph: { ...share.openGraph, title, description, type: "article", ...picture },
+    twitter: { ...share.twitter, title, description, ...picture },
+  }
+}
+
+/**
+ * A page's own share picture on X as well. A page that sets only Open Graph
+ * keeps the X card it inherits from the layout, which carries the site's
+ * picture, so X would show the site's picture while everything else shows the
+ * page's. With no picture of its own the page adds nothing, and inherits as before.
+ */
+export function ownXCard(
+  content: Pick<SiteContent, "copy" | "pictures">,
+  key: SlotKey,
+  text: { title: string; description?: string },
+): Pick<Metadata, "twitter"> {
+  const own = sharePicture(content, key)
+  if (!own) return {}
+  return {
+    twitter: {
+      card: "summary_large_image",
+      title: text.title,
+      ...(text.description ? { description: text.description } : {}),
+      creator: copyText(content.copy, "meta.site.twitter"),
+      images: [own],
+    },
   }
 }
 
@@ -129,6 +160,7 @@ export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): 
       type: "website",
       ...images(pagePicture(content, "meta.merge.image")),
     },
+    ...ownXCard(content, "meta.merge.image", { title: t("meta.merge.share.title"), description: t("meta.merge.share.description") }),
   }
 }
 
