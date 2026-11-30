@@ -32,7 +32,9 @@ export default async function CvPage() {
   const t = makeT(resolveCopy(copy, ["cv.", "profile.", "meta.site.author"]));
   const cv = cvWithWords(t);
   const person = personWithWords(t);
-  const linkedin = profilesWithWords(t)[0];
+  const profiles = profilesWithWords(t);
+  const linkedin = profiles[0];
+  const github = profiles.find((profile) => profile.id === "github");
   return (
     <PageFrame location="cv">
       <article className="pg-cv">
@@ -53,6 +55,11 @@ export default async function CvPage() {
             <a href={linkedin.href} rel="me noopener" data-social={linkedin.id}>
               {bare(linkedin.href)}
             </a>
+            {github ? (
+              <a href={github.href} rel="me noopener" data-social={github.id}>
+                {bare(github.href)}
+              </a>
+            ) : null}
           </p>
           <p className="pg-actions pg-print-hide" data-fn-reveal="">
             <Link href={WORK_PATH} className="btn btn-primary">
@@ -174,7 +181,7 @@ export default async function CvPage() {
           </h2>
           <p className="pg-body">{cv.closing.body}</p>
           <p className="pg-actions">
-            <a href={`mailto:${PERSON.email}`} className="btn btn-primary btn-arrow">
+            <a href={`mailto:${PERSON.email}`} className="btn btn-primary">
               {fillIn(t("cv.ui.email"), { email: PERSON.email })}
             </a>
           </p>

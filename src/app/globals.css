@@ -514,6 +514,17 @@ body::before {
   transform: translateX(0.3rem);
 }
 
+/* The pencil arrow belongs to the pencilled, secondary button. A bookplate
+   button is print: it carries its words alone, a touch heavier so the light
+   letters hold on the dark plate. */
+.btn-primary.btn-arrow::after {
+  content: none;
+}
+.btn-primary {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
 /* ─── Typography System ───────────────────────────────────────────────────── */
 
 .text-display {
