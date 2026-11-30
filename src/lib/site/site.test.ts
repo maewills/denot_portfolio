@@ -55,7 +55,7 @@ describe("who the site says Megan is", () => {
 
   it("names her in full, with her other names beside it", () => {
     expect(person.name).toBe("Megan Aileen Williams");
-    expect(person.alternateName).toEqual(["Megan Williams", "Mae Wills"]);
+    expect(person.alternateName).toEqual(["Megan Williams"]);
     expect(person.givenName).toBe("Megan");
     expect(person.additionalName).toBe("Aileen");
     expect(person.familyName).toBe("Williams");

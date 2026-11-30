@@ -148,8 +148,8 @@ export function HowWeWork({ words }: { words: Words }) {
             </p>
 
             <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
-              <Link href="/about" className="pg-more-link">{`${t("about.more")} →`}</Link>
-              <Link href="/cv" className="pg-more-link">{`${t("about.cv")} →`}</Link>
+              <Link href="/about" className="pg-more-link pencil-arrow">{t("about.more")}</Link>
+              <Link href="/cv" className="pg-more-link pencil-arrow">{t("about.cv")}</Link>
             </p>
             <p className="text-body" style={{ fontSize: "0.9rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1rem" }} data-track-location="home_about">
               <span>{fillIn(t("about.follow"), { handle: PERSON.handle })}</span>

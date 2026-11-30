@@ -232,6 +232,8 @@ const ALLOWED: RegExp[] = [
   /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
   // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
   /^src\/components\/field-notes\/context\.ts:\d+ /,
+  // the unlisted style sample stands in for a note, and a note's words are written in Notion, not in Site Copy
+  /^src\/lib\/field-notes\/style-sample\.ts:\d+ /,
 ];
 
 describe("the words on the site", () => {

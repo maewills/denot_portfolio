@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
-import { PrintButton } from "@/components/PrintButton";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { findProject, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
@@ -39,7 +38,7 @@ export default async function CvPage() {
       <article className="pg-cv">
         <header className="container pg-header">
           <p className="section-label pg-print-hide" data-fn-reveal="">
-            {`✦ ${t("cv.ui.label")} ✦`}
+            {t("cv.ui.label")}
           </p>
           <h1 className="text-display fn-title" data-fn-reveal="">
             {t("meta.site.author")}
@@ -56,7 +55,6 @@ export default async function CvPage() {
             </a>
           </p>
           <p className="pg-actions pg-print-hide" data-fn-reveal="">
-            <PrintButton>{t("cv.ui.print")}</PrintButton>
             <Link href={WORK_PATH} className="btn btn-primary">
               {t("cv.ui.work")}
             </Link>
@@ -106,6 +104,8 @@ export default async function CvPage() {
             ))}
           </ul>
         </section>
+
+        <span className="orn-flourish pg-print-hide" aria-hidden="true" />
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-experience">
           <h2 id="cv-experience" className="pg-cv-label" data-fn-reveal="">
@@ -165,6 +165,8 @@ export default async function CvPage() {
             ))}
           </ul>
         </section>
+
+        <span className="orn-flourish pg-print-hide" aria-hidden="true" />
 
         <section className="container pg-section pg-cv-closing pg-print-hide" aria-labelledby="cv-closing" data-fn-reveal="">
           <h2 id="cv-closing" className="pg-h2">

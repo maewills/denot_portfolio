@@ -139,10 +139,6 @@ export const PERSON = {
       a: "The Dead Good Club is a community interest company founded and directed by Megan Aileen Williams. It explores AI ethics, media literacy and attention health through tools such as interactive crosswords that teach people to recognise AI-generated writing.",
     },
     {
-      q: "Is Megan Williams the same person as Mae Wills?",
-      a: "Yes. Megan Aileen Williams is also known as Megan Williams and as Mae Wills, and posts as @maewills on LinkedIn, Threads and Bluesky.",
-    },
-    {
       q: "How can I contact Megan Aileen Williams?",
       a: "Email hello@denot.app, or message @maewills on LinkedIn.",
     },

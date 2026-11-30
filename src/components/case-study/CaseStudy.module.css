@@ -40,7 +40,7 @@
   gap: 16px;
   padding: 10px clamp(16px, 5vw, 48px);
   background: var(--color-paper);
-  border-bottom: 1px solid var(--color-rule);
+  box-shadow: 0 8px 16px -14px rgba(26, 15, 2, 0.5);
 }
 
 .back {
@@ -114,21 +114,33 @@
   text-wrap: balance;
 }
 
-.ledger {
-  margin: 4px 0 0;
+/* The facts: a slip in its pocket. The slip's look is the site's (.slip,
+   .slip-row); only what is particular to this card is set here. */
+.card {
+  max-width: 34rem;
+  margin: 10px 0 6px;
 }
 
-.ledger div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 12px;
-  align-items: baseline;
-  padding: 9px 0;
-  border-top: 1px solid var(--color-rule);
+.ledger {
+  margin: 0 1rem;
+}
+
+.ledger dt {
+  justify-content: flex-start;
+  padding-left: 0.9rem;
+  font: 600 11px / 1.3 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+
+.ledger dd {
+  margin: 0;
+  padding-block: 0.6rem;
 }
 
 .ledger div:last-child {
-  border-bottom: 1px solid var(--color-rule);
+  padding-bottom: 0.9rem;
 }
 
 .ledger dd,
@@ -190,7 +202,6 @@
   align-items: center;
   gap: 18px;
   padding: 14px 0;
-  border-block: 1px solid var(--color-rule);
 }
 
 .proof b {
@@ -202,32 +213,46 @@
 
 .quote {
   margin: 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--color-pumpkin);
+  position: relative;
+  padding-left: 52px;
   font: italic 400 25px / 1.25 var(--font-display);
   color: var(--color-ink);
 }
 
-/* The way out to the live work: the loudest thing on the page. */
+/* A sprig in the margin, where a bar was */
+.quote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -6px;
+  width: 38px;
+  height: 72px;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-sprig) center / contain no-repeat;
+  mask: var(--orn-sprig) center / contain no-repeat;
+}
+
+/* The way out to the live work: the site's primary button, a notched
+   bookplate, and the loudest thing on the page. */
 .visit {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   min-height: 52px;
-  padding: 0 24px;
+  padding: 0 28px;
   font: 500 14px / 1 var(--font-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--color-paper);
-  background: var(--color-pumpkin);
-  border: 1px solid var(--color-pumpkin);
-  transition: background 0.25s, border-color 0.25s;
+  background: var(--color-ink);
+  transition: background 0.25s;
+  -webkit-mask: var(--orn-notch);
+  mask: var(--orn-notch);
 }
 
 .visit:hover {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
+  background: var(--color-pumpkin);
 }
 
 .visit:focus-visible {
@@ -256,26 +281,37 @@ a.shots:hover {
   min-height: 52px;
 }
 
+/* Onward links: the site's secondary button, underlined in pencil with an arrow */
 .next {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
+  gap: 10px;
   min-height: 48px;
   margin-top: 10px;
-  padding: 0 20px;
-  font: 500 13px / 1 var(--font-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  padding: 0 3px;
+  font: italic 500 19px / 1 var(--font-display);
+  letter-spacing: -0.01em;
   text-decoration: none;
-  color: var(--color-paper);
-  background: var(--color-ink);
-  border: 1px solid var(--color-ink);
-  transition: background 0.25s, border-color 0.25s;
+  color: var(--color-charcoal);
+  background: var(--orn-pencil-line) left 3px bottom 9px / calc(100% - 51px) 0.42em no-repeat;
+}
+
+.next::after {
+  content: "";
+  flex: none;
+  width: 35px;
+  height: 16px;
+  background: var(--orn-pencil-arrow) center / contain no-repeat;
+  transition: transform 0.3s var(--ease-smooth);
 }
 
 .next:hover {
-  background: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
+  color: var(--color-ink);
+}
+
+.next:hover::after {
+  transform: translateX(5px);
 }
 
 .back:focus-visible,

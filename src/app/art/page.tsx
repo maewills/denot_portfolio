@@ -27,7 +27,7 @@ export default async function ArtPage() {
     <PageFrame location="art">
       <header className="container pg-header">
         <p className="section-label" data-fn-reveal="">
-          {`✦ ${t("art.ui.label")} ✦`}
+          {t("art.ui.label")}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
           {t("art.ui.title")}

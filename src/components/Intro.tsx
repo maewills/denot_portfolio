@@ -92,7 +92,7 @@ export function Intro({ words }: { words: Words }) {
               </div>
 
               {/* Right column - new content block */}
-              <div className="content-block intro-element -mt-20" style={{ marginTop: "0", transform: "rotate(-1.5deg)", backgroundColor: "#F2E5C6" }}>
+              <div className="content-block intro-element" style={{ marginTop: "0" }}>
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.card.1")}
                 </p>

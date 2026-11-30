@@ -54,7 +54,7 @@ export default async function FieldNotesTagPage(props: Props) {
   const found = taggedWith(live, await tagOf(props));
   if (!found) notFound();
   return (
-    <FieldNotesFrame>
+    <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">
         <Link href="/field-notes" className="fn-back" data-fn-reveal="">
           {`← ${t("field-notes.back")}`}

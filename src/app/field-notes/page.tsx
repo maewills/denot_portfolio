@@ -43,7 +43,7 @@ export default async function FieldNotesPage() {
   const live = liveNotes(notes);
   const shelf = featuredFirst(live);
   return (
-    <FieldNotesFrame>
+    <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">
         <p className="section-label" data-fn-reveal="">
           {t("field-notes.name")}

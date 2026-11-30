@@ -3,8 +3,7 @@ import type React from "react";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
-import { Bat } from "@/components/illustrations/Bat";
-import { Moon } from "@/components/illustrations/Moon";
+import { Postmark } from "@/components/ornaments/Ornaments";
 import { Reveal } from "@/components/field-notes/Reveal";
 import { getSiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
@@ -22,8 +21,7 @@ export async function PageFrame({ location, children }: { location: string; chil
       <Nav words={words} />
       <main className="fn-page" data-track-location={location}>
         <div className="fn-ornaments" aria-hidden="true">
-          <Moon className="fn-ornament fn-ornament-moon illus-moon-glow" />
-          <Bat className="fn-ornament fn-ornament-bat illus-bat" />
+          <Postmark top={words["ex.stamp.1"] ?? ""} bottom={words["ex.stamp.3"] ?? ""} />
         </div>
         <Reveal>{children}</Reveal>
       </main>

@@ -8,8 +8,7 @@ import { useId } from "react";
  */
 
 /** Rubber-stamp ink, mounted once per page (layout.tsx). `orn-ink` wanders at
- *  the edges and runs dry in patches; `orn-ink-solid` is the same pad freshly
- *  inked, for a solid button whose words must stay readable. */
+ *  the edges and runs dry in patches. */
 export function OrnamentDefs() {
   return (
     <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute" }}>
@@ -23,13 +22,6 @@ export function OrnamentDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="2" result="blot" />
           <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.75" result="pressure" />
           <feComposite in="dry" in2="pressure" operator="in" />
-        </filter>
-        <filter id="orn-ink-solid" x="-8%" y="-15%" width="116%" height="130%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="pressed" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="9" result="grain" />
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 3.05" result="holes" />
-          <feComposite in="pressed" in2="holes" operator="in" />
         </filter>
       </defs>
     </svg>
@@ -102,6 +94,46 @@ export function Bookplate({ top, bottom, className = "bookplate" }: { top: strin
         <circle cx="132" cy="60" r="1.1" />
         <path d="M146 76l1.2 3.4l3.4 1.2l-3.4 1.2l-1.2 3.4l-1.2 -3.4l-3.4 -1.2l3.4 -1.2zM55 76l0.9 2.6l2.6 0.9l-2.6 0.9l-0.9 2.6l-0.9 -2.6l-2.6 -0.9l2.6 -0.9z" />
       </g>
+    </svg>
+  );
+}
+
+/** A round postmark: words round the ring, and a date in the middle or, with
+ *  no date, a small sprig. It marks the top corner of Field Notes and the
+ *  pages that share its frame. Decorative, so hidden from screen readers. */
+export function Postmark({ top, bottom, date, className = "postmark" }: { top: string; bottom: string; date?: string; className?: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <svg className={className} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <defs>
+        <path id={`${id}t`} d="M18 62A42 42 0 0 1 102 62" />
+        <path id={`${id}b`} d="M14 60A46 46 0 0 0 106 60" />
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <g fill="currentColor" textAnchor="middle">
+        <text>
+          <textPath href={`#${id}t`} startOffset="50%">
+            {top}
+          </textPath>
+        </text>
+        <text>
+          <textPath href={`#${id}b`} startOffset="50%">
+            {bottom}
+          </textPath>
+        </text>
+        {date ? (
+          <text x="60" y="65" className="postmark-date">
+            {date}
+          </text>
+        ) : null}
+      </g>
+      {date ? null : (
+        <g transform="translate(44 44) scale(1.35)" fill="currentColor">
+          <path d="M5 21.5C8 16.5 11 12.5 13 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M13 9Q18 7.2 19.5 1.5Q14 3.8 13 9ZM9.5 14.5Q6.6 10.8 1.5 11.5Q4.9 15.2 9.5 14.5ZM11 12Q15.7 9.8 21 12.8Q15.8 14.9 11 12Z" />
+        </g>
+      )}
     </svg>
   );
 }

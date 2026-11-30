@@ -19,7 +19,7 @@ const WRITTEN = {
   "meta.site.name": "Denot",
   "meta.site.title": "Denot — AppCraft for the Strange, by Megan Aileen Williams",
   "meta.site.description": "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
-  "meta.site.keywords": "Megan Aileen Williams, Megan Williams, Mae Wills, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design",
+  "meta.site.keywords": "Megan Aileen Williams, Megan Williams, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design",
   "meta.site.author": "Megan Aileen Williams",
   "meta.site.share.title": "Denot — Making. Marking. Meaning.",
   "meta.site.share.description": "We design and build carefully considered apps, websites, and digital worlds.",
@@ -30,7 +30,7 @@ const WRITTEN = {
 
   // What search engines are told about Denot, Megan and Starboard (layout.tsx)
   "jsonld.website.description": "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
-  "jsonld.person.alternateNames": "Megan Williams, Mae Wills",
+  "jsonld.person.alternateNames": "Megan Williams",
   "jsonld.organization.legalName": "Denot LTD",
   "jsonld.organization.description": "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites and digital worlds.",
   "jsonld.person.locality": "London",
@@ -165,7 +165,7 @@ const WRITTEN = {
   "footer.links.fieldNotes": "Field Notes",
   "footer.links.links": "Links",
   "footer.sigil": "MW",
-  "footer.stack": "Built with Next.js · React · GSAP · Tailwind · TypeScript",
+  "footer.stack": "Built with Next.js · React · Three.js · GSAP · Tailwind · TypeScript · Notion",
   "footer.copyright": "© 2026 Megan Aileen Williams. Made with intention.",
   "footer.legal.privacy": "Privacy",
   "footer.legal.terms": "Terms",
@@ -322,7 +322,7 @@ const WRITTEN = {
   // /merge's title, description, keywords and share text
   "meta.merge.title": "Merge Me:gan — A Playable CV",
   "meta.merge.description": "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
-  "meta.merge.keywords": "Megan Williams, Mae Wills, playable CV, interactive resume, merge game, Starboard Manifest, Denot",
+  "meta.merge.keywords": "Megan Williams, playable CV, interactive resume, merge game, Starboard Manifest, Denot",
   "meta.merge.share.title": "Merge Me:gan — A Playable CV",
   "meta.merge.share.description": "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
   "meta.merge.image": "Merge Me:gan — A Playable CV",
@@ -433,7 +433,6 @@ const WRITTEN = {
   // The CV (src/app/cv); its entries are cv.* (pages.ts)
   "cv.ui.label": "Curriculum Vitae",
   "cv.ui.location": "London",
-  "cv.ui.print": "Print or save as PDF",
   "cv.ui.work": "See the work",
   "cv.ui.heading.profile": "Profile",
   "cv.ui.heading.what": "What I do",

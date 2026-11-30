@@ -16,7 +16,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | Page | What it is for |
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
-| [`/cv`](https://denot.app/cv) | The CV: scannable, and printable to a two-page PDF with the button at the top. |
+| [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
@@ -68,8 +68,8 @@ so edit the rows (or untick them):
 | `meta.site.author` | Megan Aileen Williams |
 | `meta.site.title` | Denot — AppCraft for the Strange, by Megan Aileen Williams |
 | `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds. |
-| `meta.site.keywords` | Megan Aileen Williams, Megan Williams, Mae Wills, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
-| `jsonld.person.alternateNames` | Megan Williams, Mae Wills |
+| `meta.site.keywords` | Megan Aileen Williams, Megan Williams, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
+| `jsonld.person.alternateNames` | Megan Williams |
 | `nav.links.work` | Work |
 | `about.body.1` | Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product. |
 | `footer.copyright` | © 2026 Megan Aileen Williams. Made with intention. |

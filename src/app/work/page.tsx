@@ -114,7 +114,7 @@ export default async function WorkPage() {
     <PageFrame location="work">
       <header className="container pg-header">
         <p className="section-label" data-fn-reveal="">
-          {`✦ ${t("portfolio.ui.label")} ✦`}
+          {t("portfolio.ui.label")}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
           {t("portfolio.ui.title")}

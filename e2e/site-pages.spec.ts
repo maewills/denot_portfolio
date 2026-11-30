@@ -48,7 +48,7 @@ test.describe("pages about Megan", () => {
   test("the about page answers the plain questions and links her profiles as hers", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByText("Who is Megan Aileen Williams?")).toBeVisible();
-    await expect(page.getByText("Is Megan Williams the same person as Mae Wills?")).toBeVisible();
+    await expect(page.getByText("Mae Wills")).toHaveCount(0);
     for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills", "https://bsky.app/profile/maewills.bsky.social"]) {
       const link = page.locator(`main a[href="${href}"]`).first();
       await expect(link).toHaveAttribute("rel", /\bme\b/);

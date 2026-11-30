@@ -33,7 +33,6 @@ describe("the site's metadata", () => {
       keywords: [
         "Megan Aileen Williams",
         "Megan Williams",
-        "Mae Wills",
         "product designer London",
         "UX designer",
         "web designer",
@@ -122,7 +121,7 @@ describe("a page's metadata", () => {
       title: "Merge Me:gan — A Playable CV",
       description: "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
       alternates: { canonical: "/merge" },
-      keywords: ["Megan Williams", "Mae Wills", "playable CV", "interactive resume", "merge game", "Starboard Manifest", "Denot"],
+      keywords: ["Megan Williams", "playable CV", "interactive resume", "merge game", "Starboard Manifest", "Denot"],
       openGraph: {
         title: "Merge Me:gan — A Playable CV",
         description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
@@ -207,7 +206,7 @@ describe("share pictures", () => {
 
   it("fall back to the drawn card, named in Notion's words", () => {
     expect(drawnPicture({})).toEqual(DRAWN);
-    expect(drawnPicture({ "meta.site.author": "Mae Wills", "profile.role.1": "Maker" }).alt).toBe("Mae Wills: Maker, Builder, Designer, Artist");
+    expect(drawnPicture({ "meta.site.author": "A. N. Other", "profile.role.1": "Maker" }).alt).toBe("A. N. Other: Maker, Builder, Designer, Artist");
   });
 });
 
@@ -246,7 +245,7 @@ describe("the structured data", () => {
           givenName: "Megan",
           additionalName: "Aileen",
           familyName: "Williams",
-          alternateName: ["Megan Williams", "Mae Wills"],
+          alternateName: ["Megan Williams"],
           description:
             "Megan Aileen Williams is a London-based product, UX and web designer, founder, builder and artist. She founded the studio Denot, the vision board app Starboard Manifest and The Dead Good Club.",
           jobTitle: "Product, UX and Web Designer",
@@ -294,7 +293,7 @@ describe("the structured data", () => {
   });
 
   it("takes Notion's words", () => {
-    const graph = structuredData({ "profile.jobTitle": "Designer, from Notion", "meta.site.author": "Mae Wills" })["@graph"];
-    expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion", name: "Mae Wills" });
+    const graph = structuredData({ "profile.jobTitle": "Designer, from Notion", "meta.site.author": "A. N. Other" })["@graph"];
+    expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion", name: "A. N. Other" });
   });
 });

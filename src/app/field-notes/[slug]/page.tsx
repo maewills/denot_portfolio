@@ -101,7 +101,7 @@ export default async function FieldNotePage(props: Props) {
   const date = noteDate(note);
 
   return (
-    <FieldNotesFrame>
+    <FieldNotesFrame name={t("field-notes.name")} date={isoDate(date).slice(0, 10).split("-").reverse().map((part, i) => (i === 2 ? part.slice(2) : part)).join("·")}>
       <article className="fn-article-page">
         <header className={note.fullWidth ? "container fn-article fn-article-wide" : "container fn-article"}>
           <Link href="/field-notes" className="fn-back" data-fn-reveal="">

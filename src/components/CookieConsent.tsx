@@ -80,7 +80,7 @@ export function CookieConsent({ words }: { words: Words }) {
       className="pocket cookie-pocket"
     >
       {/* A slip in a pocket, like the footer's: the heading is the slip's
-          header row and the two choices are two stamps of the same size. */}
+          header row and the two choices are the site's two buttons, equal in reach. */}
       <div className="slip">
         <h3 className="slip-head" style={{ margin: 0 }}>{t("cookie.title")}</h3>
         <p className="cookie-body">
@@ -96,10 +96,10 @@ export function CookieConsent({ words }: { words: Words }) {
           </Link>
         </p>
         <div className="cookie-actions">
-          <button type="button" onClick={() => choose(true)} className="btn-stamp btn-stamp-solid">
+          <button type="button" onClick={() => choose(true)} className="btn btn-primary">
             {t("cookie.accept")}
           </button>
-          <button type="button" onClick={() => choose(false)} className="btn-stamp btn-stamp-box">
+          <button type="button" onClick={() => choose(false)} className="btn btn-secondary">
             {t("cookie.essential")}
           </button>
         </div>

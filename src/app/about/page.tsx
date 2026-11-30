@@ -47,7 +47,7 @@ export default async function AboutPage() {
     <PageFrame location="about">
       <header className="container pg-header">
         <p className="section-label" data-fn-reveal="">
-          {`✦ ${t("profile.ui.label")} ✦`}
+          {t("profile.ui.label")}
         </p>
         <div className={PERSON.image ? "pg-hero pg-hero-portrait" : "pg-hero"}>
           <div>
@@ -139,8 +139,8 @@ export default async function AboutPage() {
                   {paragraph}
                 </p>
               ))}
-              <Link href={facet.href} className="pg-more-link">
-                {`${facet.more} →`}
+              <Link href={facet.href} className="pg-more-link pencil-arrow">
+                {facet.more}
               </Link>
             </article>
           ))}
@@ -162,7 +162,7 @@ export default async function AboutPage() {
           ))}
           <li>
             <Link href={WORK_PATH}>
-              <span className="pg-list-name">{`${t("profile.ui.work.all")} →`}</span>
+              <span className="pg-list-name pencil-arrow">{t("profile.ui.work.all")}</span>
               <span className="pg-list-note">{t("profile.ui.work.allNote")}</span>
             </Link>
           </li>

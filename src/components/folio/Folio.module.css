@@ -324,14 +324,14 @@
   white-space: nowrap;
   color: var(--color-paper);
   background: var(--color-ink);
-  border: 1px solid var(--color-ink);
   cursor: pointer;
-  transition: background 0.25s, border-color 0.25s;
+  transition: background 0.25s;
+  -webkit-mask: var(--orn-notch);
+  mask: var(--orn-notch);
 }
 
 .read:hover {
   background: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
 }
 
 .catch {
@@ -425,15 +425,16 @@ button.catch:hover {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  color: var(--color-pumpkin);
-  border: 1px solid var(--color-pumpkin);
+  color: var(--color-paper);
+  background: var(--color-ink);
   cursor: pointer;
-  transition: background 0.25s, color 0.25s;
+  transition: background 0.25s;
+  -webkit-mask: var(--orn-notch);
+  mask: var(--orn-notch);
 }
 
 a.visit:hover {
   background: var(--color-pumpkin);
-  color: var(--color-paper);
 }
 
 .visit:focus-visible {
@@ -655,38 +656,13 @@ a.visit:hover {
   display: none;
 }
 
-.hand {
-  flex: none;
-  width: 78px;
-  height: auto;
-  pointer-events: none;
-  animation: nudge 1.8s ease-in-out infinite;
-  transition: opacity 0.5s;
-}
-
-.handGone {
-  opacity: 0;
-  animation: none;
-}
-
 @container (max-width: 899px) {
-  .hand,
   .hintSpread {
     display: none;
   }
 
   .hintLeaf {
     display: block;
-  }
-}
-
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(7px);
   }
 }
 
@@ -700,8 +676,3 @@ a.visit:hover {
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hand {
-    animation: none;
-  }
-}
