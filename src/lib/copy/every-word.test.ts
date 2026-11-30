@@ -98,7 +98,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
+const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { HauntedScene } from "./HauntedScene";
 import { MoonMinimal } from "./MoonMinimal";
+import { Bookplate } from "@/components/ornaments/Ornaments";
 import { makeT, type Words } from "@/lib/copy/words";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -304,38 +305,29 @@ export function Hero({ words }: { words: Words }) {
       {/* ── Moon — glowing PNG, behind hero text ─────────────────────────────── */}
       <MoonMinimal alt={t("hero.moon.alt")} />
 
-      {/* ── Left accent rule ───────────────────────────────────────────── */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-px hidden lg:block z-2"
-        style={{
-          background:
-            "linear-gradient(180deg, transparent, var(--color-rule) 30%, var(--color-rule) 70%, transparent)",
-        }}
-      />
-
       {/* ── Content ────────────────────────────────────────────────────── */}
+      {/* Pencilled inside the cover by a previous owner */}
+      <div className="flyleaf hero-late" aria-hidden="true">
+        <span className="hand">{t("ex.flyleaf.name")}</span>
+        <span className="hand">{t("ex.flyleaf.note")}</span>
+      </div>
+
       <div className="relative container w-full pl-8 lg:pl-16" style={{ zIndex: 20 }}>
 
         {/* Pre-heading */}
         <div
           ref={preheadRef}
-          className="flex items-center gap-5 mb-12"
+          className="flex items-center gap-4 mb-12"
           style={{ clipPath: "inset(0 100% 0 0)" }}
         >
-          <div
-            className="w-12 h-px"
-            style={{ backgroundColor: "var(--color-rule)" }}
-          />
+          <span className="orn-fleuron" aria-hidden="true" />
           <p
             className="text-caption font-medium tracking-widest uppercase whitespace-nowrap"
             style={{ color: "var(--color-ash)", letterSpacing: "0.26em" }}
           >
             {t("hero.prehead")}
           </p>
-          <span
-            className="w-2 h-2 rounded-full flex-shrink-0"
-            style={{ backgroundColor: "var(--color-pumpkin)" }}
-          />
+          <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
         </div>
 
         {/* ── Headline ──────────────────────────────── */}
@@ -374,16 +366,6 @@ export function Hero({ words }: { words: Words }) {
 
         {/* ── Body text ──────────────────────────────────────── */}
         <div className="mt-14 flex items-start gap-12">
-          {/* Vertical accent */}
-          <div
-            className="hidden lg:block shrink-0 mt-2"
-            style={{
-              width: "2px",
-              height: "120px",
-              background: "linear-gradient(180deg, var(--color-pumpkin) 0%, transparent 100%)",
-            }}
-          />
-
           <div className="container-content">
             <p
               ref={bodyRef}
@@ -401,10 +383,6 @@ export function Hero({ words }: { words: Words }) {
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-large"
               >
-                <span
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: "rgba(242,228,196,0.55)" }}
-                />
                 {t("hero.cta.portfolio")}
               </a>
               <a
@@ -413,6 +391,11 @@ export function Hero({ words }: { words: Words }) {
               >
                 {t("hero.cta.hello")}
               </a>
+            </div>
+
+            {/* The bookplate: the one stamp on this screen */}
+            <div className="hero-bookplate hero-late">
+              <Bookplate top={t("ex.bookplate.top")} bottom={t("ex.bookplate.bottom")} />
             </div>
           </div>
         </div>
@@ -431,17 +414,15 @@ export function Hero({ words }: { words: Words }) {
         >
           {t("hero.scroll")}
         </p>
-        <div
-          className="w-px"
+        <span
           style={{
-            height: "52px",
-            background: "linear-gradient(180deg, var(--color-rule) 0%, transparent 100%)",
+            display: "block",
+            width: "2.2rem",
+            height: "1rem",
+            marginTop: "0.9rem",
+            transform: "rotate(90deg)",
+            background: "var(--orn-pencil-arrow) center / contain no-repeat",
           }}
-        />
-        {/* Animated pumpkin dot */}
-        <div
-          className="w-2 h-2 rounded-full illus-float"
-          style={{ backgroundColor: "var(--color-pumpkin)", opacity: 0.7, animationDuration: "2.5s" }}
         />
       </div>
     </section>

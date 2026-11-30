@@ -58,7 +58,7 @@ export function HomePage({ words }: { words: Words }) {
           }}
         >
           <div className="container relative z-10 w-full" style={{ maxWidth: "100%", paddingBottom: isMobile ? "1rem" : "2rem" }}>
-            <div className="section-label">{`✦ ${t("work.label")} ✦`}</div>
+            <div className="section-label">{t("work.label")}</div>
             <h2
               className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight"
               style={{ color: "var(--color-ink)", fontWeight: 300, marginTop: isMobile ? "0.5rem" : "1.5rem" }}

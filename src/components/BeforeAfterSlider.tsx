@@ -139,8 +139,6 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
       className="relative"
       style={{
         backgroundColor: "var(--color-paper)",
-        borderTop: "1px solid var(--color-rule)",
-        borderBottom: "1px solid var(--color-rule)",
         paddingBottom: isMobile ? "0px" : "40px",
         minHeight: isMobile ? "70vh" : "100vh",
         position: "relative",
@@ -387,45 +385,11 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               display: 'flex',
               background: 'rgba(255, 146, 69, 0.7)',
               backgroundImage: 'linear-gradient(135deg, rgba(255, 146, 69, 0.7) 0%, rgba(255, 146, 69, 0.7) 40%, rgba(255, 146, 69, 0.7) 100%)',
-              border: '1px solid rgba(139, 69, 19, 0.2)',
               boxShadow: 'inset 0 0 30px rgba(26, 15, 2, 0.07), 0 4px 8px rgba(0, 0, 0, 0.2)'
             }}
           >
-            {/* Paper texture overlay */}
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(26, 15, 2, 0.04) 30px)',
-              pointerEvents: 'none'
-            }} />
-            
-            {/* Book corner ornaments */}
-            <div style={{
-              position: 'absolute',
-              top: '10px',
-              left: '10px',
-              width: '14px',
-              height: '14px',
-              pointerEvents: 'none',
-              borderColor: 'rgba(26, 15, 2, 0.18)',
-              borderStyle: 'solid',
-              borderWidth: '0',
-              borderTopWidth: '1.5px',
-              borderLeftWidth: '1.5px'
-            }} />
-            <div style={{
-              position: 'absolute',
-              top: '10px',
-              right: '10px',
-              width: '14px',
-              height: '14px',
-              pointerEvents: 'none',
-              borderColor: 'rgba(26, 15, 2, 0.18)',
-              borderStyle: 'solid',
-              borderWidth: '0',
-              borderTopWidth: '1.5px',
-              borderRightWidth: '1.5px'
-            }} />
+            {/* Botanical corner */}
+            <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgba(26, 15, 2, 0.55)" }} />
 
             <div className="text-left z-10 relative" style={{
               position: 'absolute',
@@ -450,9 +414,8 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   letterSpacing: '0.24em',
                   textTransform: 'uppercase'
                 }}>
-                  <span style={{ fontSize: '0.7rem' }}>◆</span>
+                  <span className="orn-fleuron" aria-hidden="true" style={{ fontSize: '0.8rem', background: 'rgba(21,12,42,0.88)' }} />
                   <span>{t("xd.label")}</span>
-                  <span style={{ fontSize: '0.7rem' }}>◆</span>
                 </div>
                 
                 {isMobile ? (
@@ -506,11 +469,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
               {/* Line above */}
-              <div style={{
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, black, transparent)',
-                marginBottom: '2rem'
-              }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgba(26, 15, 2, 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
               
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
@@ -537,11 +496,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               </div>
               
               {/* Line below */}
-              <div style={{
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, black, transparent)',
-                marginTop: '2rem'
-              }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgba(26, 15, 2, 0.8)', marginInline: 0, marginTop: '2rem', width: 'min(100%, 16rem)' }} />
             </div>
                 
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 

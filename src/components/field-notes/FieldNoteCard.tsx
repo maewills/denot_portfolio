@@ -46,10 +46,12 @@ export function FieldNoteCard({
         ) : null}
         <span className="fn-card-body">
           <span className="fn-card-meta">
-            ◆ <time dateTime={isoDate(date)}>{formatDate(date)}</time> ◆
+            <time dateTime={isoDate(date)}>{formatDate(date)}</time>
           </span>
           {note.category ? <span className="fn-card-category">{note.category.name}</span> : null}
-          <Heading className="fn-card-title">{note.title}</Heading>
+          <Heading className="fn-card-title">
+            <span className="pencil-underline">{note.title}</span>
+          </Heading>
           <span className="fn-card-rule" aria-hidden="true" />
           {note.description ? <span className="fn-card-desc">{note.description}</span> : null}
           {note.tags.length ? (
@@ -62,7 +64,8 @@ export function FieldNoteCard({
             </span>
           ) : null}
           <span className="fn-card-more" aria-hidden="true">
-            {t("field-notes.card.more")}
+            {/* The arrow is drawn in pencil (.fn-card-more::after), so one typed into the words is dropped */}
+            {t("field-notes.card.more").replace(/\s*[→↗›»]\s*$/u, "")}
           </span>
         </span>
         <span className="book-corner book-corner-tl" aria-hidden="true" />

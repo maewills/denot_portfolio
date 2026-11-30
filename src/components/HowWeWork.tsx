@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { makeT, type Words } from "@/lib/copy/words";
+import { LibraryCard } from "@/components/LibraryCard";
 
 export function HowWeWork({ words }: { words: Words }) {
   const t = makeT(words);
@@ -76,7 +77,16 @@ export function HowWeWork({ words }: { words: Words }) {
       }}
     >
       <div className="container container-tight content-left">
-        <div ref={contentRef}>
+        <div ref={contentRef} style={{ position: "relative" }}>
+          {/* The ownership stamp: the one stamp on this screen */}
+          <p className="stamp stamp-box stamp-purple stamp-owner about-stamp" aria-hidden="true">
+            {t("ex.stamp.1")}
+            <br />
+            {t("ex.stamp.2")}
+            <br />
+            {t("ex.stamp.3")}
+          </p>
+
           {/* Section label */}
           <div className="section-label mb-12">
             {t("about.label")}
@@ -112,23 +122,10 @@ export function HowWeWork({ words }: { words: Words }) {
             </div>
 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
-              {/* Line above */}
-              <div style={{
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, var(--color-pumpkin), transparent)',
-                marginBottom: '2rem'
-              }} />
-              
-              <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: "var(--color-pumpkin)" }}>
+              <p className="pull-quote" style={{ margin: 0 }}>
                 {t("about.pullquote")}
               </p>
               
-              {/* Line below */}
-              <div style={{
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, var(--color-pumpkin), transparent)',
-                marginTop: '2rem'
-              }} />
             </div>
 
             <div className="space-y-6">
@@ -147,6 +144,11 @@ export function HowWeWork({ words }: { words: Words }) {
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               {t("about.body.8")}
             </p>
+
+            {/* The library card: where to write to */}
+            <div style={{ paddingTop: "3rem" }}>
+              <LibraryCard words={words} />
+            </div>
           </div>
         </div>
       </div>

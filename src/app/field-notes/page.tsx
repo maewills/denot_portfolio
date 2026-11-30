@@ -46,7 +46,7 @@ export default async function FieldNotesPage() {
     <FieldNotesFrame>
       <header className="container fn-header">
         <p className="section-label" data-fn-reveal="">
-          {`✦ ${t("field-notes.name")} ✦`}
+          {t("field-notes.name")}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
           {t("field-notes.name")}

@@ -87,16 +87,10 @@ export function UnderLeafSection({ words }: { words: Words }) {
           ))}
         </div>
 
-        {/* MW sigil */}
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, transparent, var(--color-pumpkin))" }} />
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
-          <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", letterSpacing: "0.12em", color: "#F2E4C4", fontSize: "1rem" }}>
-            {t("footer.sigil")}
-          </span>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
-          <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--color-pumpkin), transparent)" }} />
-        </div>
+        {/* MW, signed in pencil */}
+        <span className="hand" aria-hidden="true" style={{ color: "#F2E4C4", fontSize: "2.6rem", transform: "rotate(-4deg)" }}>
+          {t("footer.sigil")}
+        </span>
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>

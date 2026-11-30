@@ -82,10 +82,11 @@ Titles are `area.name`, so rows sort into groups:
 | `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
 | `study.` | A case study's own words: its headings, the labels beside Kind, Year, Role and Built with, and its buttons |
 | `meta.work.` | The title and description of every `/work/<project>` page |
-| `about.` | The About section, paragraph by paragraph |
+| `about.` | The About section, paragraph by paragraph, and the library card that closes it (its title and the pocket's label) |
 | `xd.` | The Experience Design slider: `xd.before.1` to `6` are the six big words behind it |
-| `footer.` | The footer's links, sigil, stack line, copyright and legal links |
-| `cookie.` | The cookie banner, and the "Cookie settings" link |
+| `footer.` | The footer's links (also listed on the About section's library card), pencilled sigil, stack line, copyright and legal links |
+| `ex.` | The old-library-book marks: the bookplate seal's two lines, the three lines of the Lending Section stamp, and the name and note pencilled inside the cover |
+| `cookie.` | The cookie banner, its pocket's label, and the "Cookie settings" link |
 | `legal.` | Words the privacy and terms pages share: "Back to Home", "Last updated:", "Email:" |
 | `privacy.`, `terms.` | The two pages, heading by heading and paragraph by paragraph |
 | `merge.` | The merge game: its buttons, notices and finale |

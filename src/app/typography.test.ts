@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * The site's type, read from the source itself: Fraunces for display and
- * Ysabeau Office for body and UI, with the three rules that set them.
+ * The site's type, read from the source itself: Fraunces for display,
+ * Ysabeau Office for body and UI, and a handwriting face for the few words a
+ * previous reader pencilled in. Three rules set the first two.
  *   1. Large Fraunces headings are tracked in (-0.03em) and set solid (1.0).
  *   2. Ysabeau Office paragraphs are tightened slightly (-0.01em).
  *   3. Small UI text is Medium (500) or SemiBold (600), never lighter.
@@ -41,8 +42,8 @@ describe("the fonts the site loads", () => {
   const href = /href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/.exec(layout)?.[1] ?? "";
   const families = [...href.matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " "));
 
-  it("asks Google Fonts for Fraunces and Ysabeau Office, and nothing else", () => {
-    expect(families).toEqual(["Fraunces", "Ysabeau Office"]);
+  it("asks Google Fonts for Fraunces, Ysabeau Office and the pencil's handwriting face, and nothing else", () => {
+    expect(families).toEqual(["Fraunces", "Ysabeau Office", "Reenie Beanie"]);
     expect(href).toContain("display=swap");
   });
 
@@ -55,6 +56,7 @@ describe("the fonts the site loads", () => {
     expect(css).toMatch(/--font-display:\s*"Fraunces"/);
     expect(css).toMatch(/--font-sans:\s*"Ysabeau Office"/);
     expect(css).toMatch(/--font-serif:\s*var\(--font-display\)/);
+    expect(css).toMatch(/--font-hand:\s*"Reenie Beanie"/);
   });
 
   it("leaves no earlier or hard-coded face behind in the source", () => {
@@ -62,6 +64,15 @@ describe("the fonts the site loads", () => {
       /Cormorant|DM Sans|Georgia|Inconsolata/.test(read(file)),
     );
     expect(stale).toEqual([]);
+  });
+});
+
+describe("the handwriting face", () => {
+  it("is used only for pencilled words: the name inside the cover and the signatures", () => {
+    const users = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-hand\)[^{}]*\}/g)].map((m) => m[1].trim().split("\n").pop());
+    expect(users).toEqual([".hand", ".fn-signoff-mark"]);
+    const inline = sources("src").filter((file) => file.endsWith(".tsx") && read(file).includes("--font-hand"));
+    expect(inline).toEqual([]);
   });
 });
 
