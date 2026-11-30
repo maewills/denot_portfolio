@@ -208,6 +208,54 @@
   color: var(--color-ink);
 }
 
+/* The way out to the live work: the loudest thing on the page. */
+.visit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 24px;
+  font: 500 14px / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-paper);
+  background: var(--color-pumpkin);
+  border: 1px solid var(--color-pumpkin);
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.visit:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.visit:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+a.shots {
+  display: block;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+a.shots:hover {
+  transform: translateY(-3px);
+}
+
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ends .next {
+  margin-top: 0;
+  min-height: 52px;
+}
+
 .next {
   display: inline-flex;
   align-items: center;

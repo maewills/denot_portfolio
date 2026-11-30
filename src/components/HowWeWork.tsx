@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { makeT, type Words } from "@/lib/copy/words";
+import Link from "next/link";
+import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { PERSON, PROFILES } from "@/lib/site/person";
 import { LibraryCard } from "@/components/LibraryCard";
 
 export function HowWeWork({ words }: { words: Words }) {
@@ -143,6 +145,19 @@ export function HowWeWork({ words }: { words: Words }) {
 
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               {t("about.body.8")}
+            </p>
+
+            <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
+              <Link href="/about" className="pg-more-link">{`${t("about.more")} →`}</Link>
+              <Link href="/cv" className="pg-more-link">{`${t("about.cv")} →`}</Link>
+            </p>
+            <p className="text-body" style={{ fontSize: "0.9rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1rem" }} data-track-location="home_about">
+              <span>{fillIn(t("about.follow"), { handle: PERSON.handle })}</span>
+              {PROFILES.filter((profile) => profile.primary).map((profile) => (
+                <a key={profile.id} href={profile.href} rel="me noopener" target="_blank" data-social={profile.id} style={{ color: "#8a3a05", textDecoration: "underline", textUnderlineOffset: "0.2em" }}>
+                  {t(`profile.social.${profile.id}.label`)}
+                </a>
+              ))}
             </p>
 
             {/* The library card: where to write to */}

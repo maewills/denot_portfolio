@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic"
 /**
  * `/media/<token>/<name>`: a picture or file from Notion, served from this
  * site. With `?w=<width>`, a picture at that width (src/lib/field-notes/media-sizes.ts).
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, app/media/[...parts]/route.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/media/[...parts]/route.ts).
  *
  * The token is signed by src/lib/field-notes/media.ts when a page is rendered, so
  * this serves only files the site printed. It asks Notion for the file's

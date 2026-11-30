@@ -1,5 +1,5 @@
 /**
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/alt-text.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/alt-text.ts).
  *
  * Alt text, which Notion's API does not give: Notion's editor has an alt text
  * setting for a picture, but the API returns only the file and its caption.

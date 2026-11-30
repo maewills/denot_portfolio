@@ -406,7 +406,44 @@ button.catch:hover {
   -webkit-user-drag: none;
 }
 
+/* Under the shots: the link to the live work, then the figure's caption. */
+.under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3);
+}
+
+.visit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.2em;
+  font: 500 max(11px, calc(var(--u) * 1.75)) / 1 var(--font-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-pumpkin);
+  border: 1px solid var(--color-pumpkin);
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+a.visit:hover {
+  background: var(--color-pumpkin);
+  color: var(--color-paper);
+}
+
+.visit:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+
 .cap {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font: italic 400 max(13px, calc(var(--u) * 2.3)) / 1.2 var(--font-display);
   color: var(--color-ash);
@@ -480,105 +517,27 @@ button.catch:hover {
   object-position: 50% 0;
 }
 
-/* The stand-in drawn until a project has real screenshots. */
-.ui {
-  display: grid;
+/* A frame with no screenshot yet says so. */
+.soon {
+  display: flex;
   flex: 1;
-  gap: calc(var(--u) * 1.2);
+  align-items: center;
+  justify-content: center;
   min-height: 0;
-  padding: calc(var(--u) * 1.6);
+  margin: 0;
+  padding: calc(var(--u) * 2);
+  font: italic 400 calc(var(--u) * 5) / 1.1 var(--font-display);
+  text-align: center;
+  color: var(--color-ash);
 }
 
-.ui b {
-  display: block;
-  min-width: 0;
-  min-height: 0;
-  border-radius: calc(var(--u) * 0.5);
-  background: var(--color-paper-aged);
+/* In the book the phone overlaps the browser's right side: keep its words clear of it. */
+.stagebox .shot:not(.phoneShot) .soon {
+  padding-right: 32%;
 }
 
-.ui b:nth-child(3n + 1) {
-  background: rgba(196, 82, 10, 0.5);
-}
-
-.ui b:nth-child(4n + 2) {
-  background: rgba(74, 84, 32, 0.45);
-}
-
-.ui b:nth-child(5n) {
-  background: rgba(61, 29, 92, 0.4);
-}
-
-.board {
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 1fr;
-  grid-auto-flow: dense;
-}
-
-.board b:nth-child(1) {
-  grid-row: span 2;
-  grid-column: span 2;
-}
-
-.board b:nth-child(6) {
-  grid-row: span 2;
-}
-
-.badges {
-  grid-template-columns: repeat(5, 1fr);
-  align-content: center;
-  justify-items: center;
-}
-
-.badges b {
-  width: 76%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.reader {
-  grid-template-columns: 1fr;
-  align-content: center;
-  padding-inline: 18%;
-}
-
-.reader b {
-  height: calc(var(--u) * 1.1);
-  border-radius: calc(var(--u) * 0.6);
-  background: var(--color-rule);
-}
-
-.reader b:first-child {
-  width: 70%;
-  height: calc(var(--u) * 3);
-  background: var(--color-charcoal);
-}
-
-.reader b:nth-child(2) {
-  width: 30%;
-  background: rgba(196, 82, 10, 0.6);
-}
-
-.reader b:last-child {
-  width: 55%;
-}
-
-.shop {
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: 1fr 1fr;
-}
-
-.phoneShot .board,
-.phoneShot .shop {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.phoneShot .badges {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.phoneShot .reader {
-  padding-inline: 12%;
+.phoneShot .soon {
+  font-size: calc(var(--u) * 2.6);
 }
 
 /* ── One page at a time (phones) ──────────────────────────────────────── */
@@ -598,6 +557,11 @@ button.catch:hover {
 }
 
 .single .read {
+  font-size: calc(var(--u) * 2.9);
+}
+
+.single .visit {
+  margin-top: calc(var(--u) * 2.4);
   font-size: calc(var(--u) * 2.9);
 }
 

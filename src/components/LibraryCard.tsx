@@ -1,15 +1,27 @@
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
+import { PERSON, PROFILES } from "@/lib/site/person";
 
-/** The slip's rows: a link and the date it was stamped. The dates are marks,
- *  not words (numbers only), in brown or black ink so the pocket's bookplate
- *  stays the one purple stamp in view. */
-const LINKS: { slot: SlotKey; href: string; external?: boolean; date: string; ink: string }[] = [
-  { slot: "footer.links.email", href: "mailto:hello@denot.app", date: "26·06·24", ink: "stamp-faded stamp-flat" },
-  { slot: "footer.links.github", href: "https://github.com/guttermoon", external: true, date: "06·07·25", ink: "stamp-black stamp-tilt" },
-  { slot: "footer.links.linkedin", href: "https://www.linkedin.com/in/maewills/", external: true, date: "14·01·26", ink: "" },
-  { slot: "footer.links.portfolio", href: "/portfolio", external: true, date: "12·11·26", ink: "stamp-black stamp-faded stamp-flat" },
-  { slot: "footer.links.fieldNotes", href: "/field-notes", date: "30·11·26", ink: "stamp-tilt" },
+/** The date stamped beside each row, and its ink. The dates are marks, not
+ *  words (numbers only), in brown or black so the pocket's bookplate stays the
+ *  one purple stamp in view. Rows past the last take the stamps round again. */
+const STAMPS = [
+  { date: "26·06·24", ink: "stamp-faded stamp-flat" },
+  { date: "06·07·25", ink: "stamp-black stamp-tilt" },
+  { date: "14·01·26", ink: "" },
+  { date: "12·11·26", ink: "stamp-black stamp-faded stamp-flat" },
+  { date: "30·11·26", ink: "stamp-tilt" },
+];
+
+/** The slip's rows: her email, then the profiles the footer links to
+ *  (src/lib/site/person.ts). */
+const LINKS: { slot: SlotKey; href: string; social?: string }[] = [
+  { slot: "footer.links.email", href: `mailto:${PERSON.email}` },
+  ...PROFILES.filter((profile) => profile.primary || profile.id === "github").map((profile) => ({
+    slot: `profile.social.${profile.id}.label` as SlotKey,
+    href: profile.href,
+    social: profile.id,
+  })),
 ];
 
 /**
@@ -23,13 +35,13 @@ export function LibraryCard({ words }: { words: Words }) {
     <div className="pocket">
       <div className="slip" data-track-location="library-card">
         <p className="slip-head">{t("about.card.title")}</p>
-        {LINKS.map((link) => (
+        {LINKS.map((link, i) => (
           <div key={link.slot} className="slip-row">
             <span aria-hidden="true">
-              <span className={`stamp stamp-date ${link.ink}`}>{link.date}</span>
+              <span className={`stamp stamp-date ${STAMPS[i % STAMPS.length].ink}`}>{STAMPS[i % STAMPS.length].date}</span>
             </span>
             <span>
-              <a href={link.href} className="slip-link" {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              <a href={link.href} className="slip-link" {...(link.social ? { target: "_blank", rel: "me noopener", "data-social": link.social } : {})}>
                 <span>{t(link.slot)}</span>
               </a>
             </span>

@@ -1,6 +1,6 @@
 /**
  * The shapes of Notion's API that Field Notes reads, as far as it cares.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/notion/rows.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/rows.ts).
  *
  * Imports nothing, so client components and tests load it as it is.
  */

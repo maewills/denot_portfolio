@@ -1,6 +1,6 @@
 /**
  * Addresses on this site for the pictures and files in Notion.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/content/media.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/media.ts).
  *
  * Notion's own file addresses expire after an hour and live on a third
  * party's host, and this site's rule is that a reader's browser contacts

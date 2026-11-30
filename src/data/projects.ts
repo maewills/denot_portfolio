@@ -11,11 +11,12 @@ import { Project } from "@/types";
  *   THEM's is from its README).
  * - PLACEHOLDER COPY, replace before launch: for WagScouts and Jungr.Dryas,
  *   `hook`, `decisions`, `proof`, `next` and `shotCaption` are invented
- *   stand-ins, and they have no screenshots, so a drawn stand-in fills the frame.
+ *   stand-ins. They have no screenshots, so their frames say "Coming soon".
  *
  * Every word here is the fallback for a Site Copy slot (`book.project.<id>.*`,
  * src/lib/copy/projects.ts): a ticked row in Notion replaces it.
- * Screenshots live in public/work (see ProjectShot in src/types).
+ * Screenshots live in public/work (see ProjectShot in src/types). A project
+ * with a `site` links out to it; WagScouts and Jungr.Dryas have none yet.
  */
 export const projects: Project[] = [
   {
@@ -52,7 +53,7 @@ export const projects: Project[] = [
     ],
     next: "More montage templates, and shareable boards that keep the privacy defaults intact.",
     shotCaption: "the home screen on web and phone",
-    shotStyle: "board",
+    site: { url: "https://www.starboardmanifest.com/", label: "starboardmanifest.com" },
     shots: {
       desktop: { src: "/work/starboard-desktop.jpg", alt: "Starboard Manifest: the home page, headed \"Your vision board, replayed daily\"", width: 1440, height: 900 },
       phone: { src: "/work/starboard-phone.jpg", alt: "Starboard Manifest: the home page on a phone", width: 780, height: 1688 },
@@ -93,7 +94,7 @@ export const projects: Project[] = [
     ],
     next: "Therapy with a Zombie interviews with technologists and creatives, and the Dead Good Awards for young makers of practical effects, costume, film and sound.",
     shotCaption: "the front page",
-    shotStyle: "reader",
+    site: { url: "https://deadgoodclub.com/", label: "deadgoodclub.com" },
     shots: {
       desktop: { src: "/work/deadgoodclub-desktop.jpg", alt: "The Dead Good Club: the front page, headed \"Reclaim your brain. Stop the Rot\"", width: 1440, height: 900 },
       phone: { src: "/work/deadgoodclub-phone.jpg", alt: "The Dead Good Club: the front page on a phone", width: 780, height: 1688 },
@@ -133,7 +134,7 @@ export const projects: Project[] = [
     ],
     next: "Ready-made packs for schools and workplaces, and a public count of Mondays pledged.",
     shotCaption: "the home page",
-    shotStyle: "reader",
+    site: { url: "https://www.mobilefreemondays.com/", label: "mobilefreemondays.com" },
     shots: {
       desktop: { src: "/work/mobilefreemondays-desktop.jpg", alt: "Mobile Free Mondays: the home page, headed \"One day a week without your phone\"", width: 1440, height: 900 },
       phone: { src: "/work/mobilefreemondays-phone.jpg", alt: "Mobile Free Mondays: the home page on a phone", width: 780, height: 1688 },
@@ -176,7 +177,7 @@ export const projects: Project[] = [
     ],
     next: "More looks, and more shop and email platforms.",
     shotCaption: "the live demo",
-    shotStyle: "shop",
+    site: { url: "https://github.com/maewills/repo-them-cms", label: "the repo on GitHub" },
     shots: {
       desktop: { src: "/work/repothem-desktop.jpg", alt: "REPO THEM: the live demo, headed \"a notion-powered cms\"", width: 1440, height: 900 },
       phone: { src: "/work/repothem-phone.jpg", alt: "REPO THEM: the live demo on a phone", width: 780, height: 1688 },
@@ -213,7 +214,6 @@ export const projects: Project[] = [
     ],
     next: "A pilot with one pack of twenty dogs.",
     shotCaption: "the badge book",
-    shotStyle: "badges",
     illustration: "doggo",
   },
   {
@@ -246,7 +246,6 @@ export const projects: Project[] = [
     ],
     next: "Limited print drops, each released with a new chapter of the story.",
     shotCaption: "the print gallery",
-    shotStyle: "shop",
     illustration: "alien",
   },
 ];

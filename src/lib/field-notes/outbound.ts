@@ -26,7 +26,7 @@
  *   `Response` as fetch would answer it.
  *
  * Node only (dns, https, net); tested in outbound.test.ts.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/outbound.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/outbound.ts).
  */
 import { lookup } from "node:dns/promises"
 import type { IncomingMessage } from "node:http"

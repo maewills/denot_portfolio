@@ -13,6 +13,8 @@ import type { Metadata } from "next"
 import type { SiteContent } from "@/lib/content/store"
 import { mediaUrl } from "@/lib/field-notes/media"
 import { SITE_URL } from "@/lib/notion/config"
+import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID } from "@/lib/site/person"
+import { personWithWords } from "./pages"
 import { copyText, fillIn, type SiteCopy, type SlotKey } from "./slots"
 
 export type SharePicture = { url: string; alt: string }
@@ -35,7 +37,20 @@ export function pagePicture(content: Pick<SiteContent, "copy" | "pictures">, key
   return sharePicture(content, key) ?? sharePicture(content, "meta.site.image")
 }
 
-const images = (picture: SharePicture | undefined) => (picture ? { images: [picture] } : {})
+/**
+ * The card drawn from her name and roles (src/app/opengraph-image.tsx): what a
+ * page shares when Notion has no picture for it, so no link to the site ever
+ * shares bare.
+ */
+export function drawnPicture(copy: SiteCopy): SharePicture {
+  const t = (key: SlotKey) => copyText(copy, key)
+  const roles = resolveRoles(copy).join(", ")
+  return { url: `${SITE_URL}/opengraph-image`, alt: fillIn(t("meta.share.alt"), { name: t("meta.site.author"), roles }) }
+}
+
+const resolveRoles = (copy: SiteCopy): string[] => personWithWords((key) => copyText(copy, key)).roles
+
+const images = (picture: SharePicture) => ({ images: [picture] })
 
 /** The share card every page starts from (layout.tsx), as it was written there. */
 function siteShare(copy: SiteCopy) {
@@ -52,7 +67,6 @@ function siteShare(copy: SiteCopy) {
       card: "summary_large_image" as const,
       title: t("meta.site.share.title"),
       description: t("meta.site.share.description"),
-      creator: t("meta.site.twitter"),
     },
   }
 }
@@ -61,7 +75,7 @@ function siteShare(copy: SiteCopy) {
 export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key)
   const share = siteShare(content.copy)
-  const picture = sharePicture(content, "meta.site.image")
+  const picture = sharePicture(content, "meta.site.image") ?? drawnPicture(content.copy)
   return {
     metadataBase: new URL(SITE_URL),
     title: t("meta.site.title"),
@@ -69,7 +83,13 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
     alternates: { canonical: "/" },
     icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
     keywords: listOf(t("meta.site.keywords")),
-    authors: [{ name: t("meta.site.author"), url: "https://www.linkedin.com/in/maewills/" }, { name: t("meta.site.name") }],
+    authors: [{ name: t("meta.site.author"), url: `${SITE_URL}${ABOUT_PATH}` }, { name: t("meta.site.name") }],
+    // Set these on Vercel to prove the site is yours to Google Search Console
+    // and Bing Webmaster Tools (docs/seo.md). Unset, no tag is written.
+    verification: {
+      ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+      ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+    },
     creator: t("meta.site.author"),
     publisher: t("meta.site.name"),
     formatDetection: { email: false, address: false, telephone: false },
@@ -111,7 +131,7 @@ export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, pr
   const title = fillIn(t("meta.work.title"), values)
   const description = fillIn(t("meta.work.description"), values)
   const share = siteShare(content.copy)
-  const picture = images(sharePicture(content, "meta.site.image"))
+  const picture = images(sharePicture(content, "meta.site.image") ?? drawnPicture(content.copy))
   return {
     title,
     description,
@@ -139,7 +159,6 @@ export function ownXCard(
       card: "summary_large_image",
       title: text.title,
       ...(text.description ? { description: text.description } : {}),
-      creator: copyText(content.copy, "meta.site.twitter"),
       images: [own],
     },
   }
@@ -158,9 +177,70 @@ export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): 
       title: t("meta.merge.share.title"),
       description: t("meta.merge.share.description"),
       type: "website",
-      ...images(pagePicture(content, "meta.merge.image")),
+      ...images(pagePicture(content, "meta.merge.image") ?? drawnPicture(content.copy)),
     },
     ...ownXCard(content, "meta.merge.image", { title: t("meta.merge.share.title"), description: t("meta.merge.share.description") }),
+  }
+}
+
+/**
+ * A page about Megan (/about, /cv, /work, /art, /links): its own title and
+ * description, its canonical address, and a share card with its own picture
+ * (`meta.<page>.image`), else the site's, else the drawn one.
+ */
+export function sitePageMetadata(
+  content: Pick<SiteContent, "copy" | "pictures">,
+  page: "about" | "cv" | "portfolio" | "art" | "links",
+  path: string,
+  type: "website" | "profile" = "website",
+): Metadata {
+  const t = (key: SlotKey) => copyText(content.copy, key)
+  const title = t(`meta.${page}.title` as SlotKey)
+  // The About page is described by her one-sentence bio, the same words everywhere.
+  const description = page === "about" ? t("profile.description") : t(`meta.${page}.description` as SlotKey)
+  const share = siteShare(content.copy)
+  const picture = images(pagePicture(content, `meta.${page}.image` as SlotKey) ?? drawnPicture(content.copy))
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      ...share.openGraph,
+      title,
+      description,
+      type,
+      url: path,
+      ...(type === "profile" ? { firstName: PERSON.givenName, lastName: PERSON.familyName } : {}),
+      ...picture,
+    },
+    twitter: { ...share.twitter, title, description, ...picture },
+  }
+}
+
+/** Megan, as every page's structured data describes her. `extra` lets the CV add employers and education. */
+export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}) {
+  const t = (key: SlotKey) => copyText(copy, key)
+  const person = personWithWords(t)
+  return {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: t("meta.site.author"),
+    givenName: PERSON.givenName,
+    additionalName: PERSON.additionalName,
+    familyName: PERSON.familyName,
+    alternateName: listOf(t("jsonld.person.alternateNames")),
+    description: person.description,
+    jobTitle: person.jobTitle,
+    url: `${SITE_URL}${ABOUT_PATH}`,
+    mainEntityOfPage: `${SITE_URL}${ABOUT_PATH}`,
+    ...(PERSON.image ? { image: `${SITE_URL}${PERSON.image}` } : {}),
+    email: PERSON.email,
+    worksFor: { "@id": ORGANIZATION_ID },
+    homeLocation: { "@type": "City", name: t("jsonld.person.locality") },
+    address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
+    knowsAbout: listOf(person.knowsAbout),
+    sameAs: [...SAME_AS],
+    ...extra,
   }
 }
 
@@ -172,45 +252,37 @@ export function structuredData(copy: SiteCopy) {
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "https://denot.app/#website",
-        url: "https://denot.app/",
+        "@id": WEBSITE_ID,
+        url: `${SITE_URL}/`,
         name: t("meta.site.name"),
+        alternateName: t("meta.site.author"),
         description: t("jsonld.website.description"),
-        publisher: { "@id": "https://denot.app/#organization" },
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
+        about: { "@id": PERSON_ID },
       },
       {
         "@type": "Organization",
-        "@id": "https://denot.app/#organization",
+        "@id": ORGANIZATION_ID,
         name: t("meta.site.name"),
-        url: "https://denot.app/",
-        founder: { "@id": "https://denot.app/#megan-williams" },
-        sameAs: ["https://github.com/guttermoon"],
+        legalName: t("jsonld.organization.legalName"),
+        description: t("jsonld.organization.description"),
+        url: `${SITE_URL}/`,
+        email: PERSON.email,
+        founder: { "@id": PERSON_ID },
+        address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
+        sameAs: ["https://github.com/maewills"],
       },
-      {
-        "@type": "Person",
-        "@id": "https://denot.app/#megan-williams",
-        name: t("meta.site.author"),
-        alternateName: listOf(t("jsonld.person.alternateNames")),
-        jobTitle: t("jsonld.person.jobTitle"),
-        worksFor: { "@id": "https://denot.app/#organization" },
-        url: "https://denot.app/",
-        address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality") },
-        sameAs: [
-          "https://www.linkedin.com/in/maewills/",
-          "https://the-dots.com/users/megan-aileen-williams-151848",
-          "https://github.com/guttermoon",
-          "https://www.starboardmanifest.com",
-        ],
-      },
+      personJsonLd(copy),
       {
         "@type": "SoftwareApplication",
-        "@id": "https://www.starboardmanifest.com/#app",
+        "@id": STARBOARD_ID,
         name: t("jsonld.app.name"),
         url: "https://www.starboardmanifest.com",
         applicationCategory: "LifestyleApplication",
         operatingSystem: t("jsonld.app.os"),
-        author: { "@id": "https://denot.app/#megan-williams" },
-        publisher: { "@id": "https://denot.app/#organization" },
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": ORGANIZATION_ID },
       },
     ],
   }

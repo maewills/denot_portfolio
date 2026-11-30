@@ -6,13 +6,16 @@
  */
 
 /** The home page: every section, the nav, the footer and its cookie button. */
-export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "ex.", "cookie.settings"] as const
+export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "ex.", "cookie.settings", "profile.social."] as const
 
 /** A case study, as a panel over the book or on its own page: its own words and every project's. */
 export const STUDY_SLOTS = ["study.", "book.project."] as const
 
 /** The nav and footer around Field Notes. */
-export const FRAME_SLOTS = ["nav.", "footer.", "cookie.settings"] as const
+export const FRAME_SLOTS = ["nav.", "footer.", "cookie.settings", "profile.social."] as const
+
+/** "Follow @maewills": its heading and her profiles' words. */
+export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const
 
 /** The cookie banner, on every page. */
 export const COOKIE_SLOTS = ["cookie."] as const

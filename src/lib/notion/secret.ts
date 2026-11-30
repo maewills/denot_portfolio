@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto"
  * Comparing secrets and signatures in constant time, so a caller cannot
  * narrow one down a byte at a time by measuring how long a comparison took.
  * Node's crypto only, so tests load it.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/secret.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/secret.ts).
  */
 export function secretMatches(given: string, expected: string): boolean {
   const a = Buffer.from(given)

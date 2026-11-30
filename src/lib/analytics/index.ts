@@ -30,7 +30,7 @@ export type { ConsentState } from "./consent";
 export const EVENTS = {
   /** A mailto: link was clicked — the site's main conversion. */
   contactClicked: "contact_clicked",
-  /** A link to /portfolio (redirects to the Notion portfolio) was clicked. */
+  /** A link to /portfolio (redirects to /work) was clicked. */
   portfolioOpened: "portfolio_opened",
   /** A case study was shown, as a panel over the book or on its own page. */
   caseStudyOpened: "case_study_opened",
@@ -39,6 +39,10 @@ export const EVENTS = {
   sliderDragged: "before_after_slider_dragged",
   /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */
   fieldNoteOpened: "field_note_opened",
+  /** A link to one of Megan's profiles (marked data-social="linkedin") was clicked. */
+  socialClicked: "social_clicked",
+  /** A button on the link-in-bio page (/links) was clicked. */
+  linkInBioClicked: "link_in_bio_clicked",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -184,6 +188,18 @@ export function handleLinkClick(event: MouseEvent): void {
   const text = (link.textContent ?? "").replace(/\s+/g, " ").trim();
   // Never send an email address to GA (its terms forbid PII in event data).
   const label = text.includes("@") ? "email address" : text;
+
+  const bioPosition = link.getAttribute("data-bio-position");
+  if (bioPosition) {
+    track(EVENTS.linkInBioClicked, {
+      label: link.getAttribute("data-bio-label") ?? label,
+      position: Number(bioPosition),
+    });
+  }
+  const network = link.getAttribute("data-social");
+  if (network) {
+    track(EVENTS.socialClicked, { network, location });
+  }
 
   if (href.startsWith("mailto:")) {
     track(EVENTS.contactClicked, { method: "email", location, label });

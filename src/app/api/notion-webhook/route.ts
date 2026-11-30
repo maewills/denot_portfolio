@@ -8,7 +8,7 @@ import { notionSignature, secretMatches } from "@/lib/notion/secret";
 /**
  * Notion's integration webhooks: Field Notes follows within seconds of a note
  * being changed in Notion (docs/field-notes.md, "Updates in seconds").
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, app/api/notion-webhook).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/api/notion-webhook).
  *
  * Setting it up (Notion → the integration → Webhooks): point a subscription
  * at https://denot.app/api/notion-webhook. Notion then POSTs a one-time

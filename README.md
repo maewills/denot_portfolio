@@ -6,7 +6,7 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy and Selected Work (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work and the pages about Megan (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run build
@@ -29,10 +29,26 @@ goes blank. **[docs/site-copy.md](docs/site-copy.md)** covers:
 - seeding the database;
 - adding a slot.
 
+## The pages about Megan
+
+The site says who made it: [About](https://denot.app/about),
+[CV](https://denot.app/cv), [Work](https://denot.app/work),
+[Art](https://denot.app/art) and a link-in-bio page at
+[/links](https://denot.app/links). They are written so that Google and AI
+assistants can recognise **Megan Aileen Williams** as a founder, builder,
+designer and artist.
+
+Their words are Site Copy rows like every other (`profile.`, `cv.`,
+`portfolio.`, `art.`, `links.`), with the fallback in `src/lib/site/`.
+
+**[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
+rules the site keeps (one public email address, no figures for client work)
+and the steps only Megan can take.
+
 ## Field Notes (the blog, written in Notion)
 
 [denot.app/field-notes](https://denot.app/field-notes) is written in Notion, using
-[REPO THEM](https://github.com/guttermoon/repo-them-cms)'s Notion system. To add a note:
+[REPO THEM](https://github.com/maewills/repo-them-cms)'s Notion system. To add a note:
 
 1. In the **🎃 Denot content** database, add a row with **Kind = Post**.
 2. Write it.
@@ -71,7 +87,9 @@ directly, so every study can be shared and found by search.
   described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
 - **Screenshots.** Put images in `public/work/` and name them under `shots`.
-  A project without them shows a drawn stand-in in the same frame.
+  A project without them shows "Coming soon" in the same frames.
+- **Links out.** A project with a `site` gets a "Visit …" link under its
+  screenshots in the book, and at the top and end of its case study.
 - **Placeholder copy.** The top of `projects.ts` says which projects were
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
@@ -109,11 +127,13 @@ Everything lives in `src/lib/analytics/`:
 | Event | When | Properties |
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
-| `portfolio_opened` | Any link to `/portfolio` | `location`, `label` |
+| `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
 | `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`) | `network` (`linkedin` / `threads` / `bluesky` / `thedots` / `github`), `location` |
+| `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).
 

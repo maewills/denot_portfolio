@@ -1,0 +1,34 @@
+import { getSiteContent } from "@/lib/content/store";
+import { profilesWithWords } from "@/lib/copy/pages";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
+import { PERSON } from "@/lib/site/person";
+
+/**
+ * "Follow @maewills": the three places Megan posts, as buttons. The links are
+ * marked rel="me" (they are hers, and say so to search engines), and
+ * data-social names the network for the social_clicked event
+ * (src/lib/analytics). Its words are Site Copy slots like any other.
+ */
+export async function FollowBlock() {
+  const t = makeT(resolveCopy((await getSiteContent()).copy, FOLLOW_SLOTS));
+  const heading = fillIn(t("follow.heading"), { handle: PERSON.handle });
+  return (
+    <aside className="pg-follow" aria-label={heading} data-fn-reveal="">
+      <p className="pg-follow-heading">{heading}</p>
+      <ul>
+        {profilesWithWords(t)
+          .filter((profile) => profile.primary)
+          .map((profile) => (
+            <li key={profile.id}>
+              <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
+                <span className="pg-follow-name">{profile.label}</span>
+                <span className="pg-follow-handle">{profile.handle}</span>
+                <span className="pg-follow-note">{profile.note}</span>
+              </a>
+            </li>
+          ))}
+      </ul>
+    </aside>
+  );
+}

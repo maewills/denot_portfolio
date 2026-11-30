@@ -3,7 +3,7 @@
  * shaped exactly as Notion's 2025-09-03 API answers: a database with one data
  * source, a query that filters and pages, block children in pages, and files
  * with expiring addresses. Pattern ported from REPO THEM
- * (github.com/guttermoon/repo-them-cms, lib/demo/fake-notion.ts).
+ * (github.com/maewills/repo-them-cms, lib/demo/fake-notion.ts).
  *
  * For the end-to-end tests (playwright.config.ts starts it) and for working
  * on Field Notes without a Notion account:

@@ -2,7 +2,7 @@
  * A Notion code block: the language at the top, a copy button, and the code,
  * highlighted on the server (src/lib/field-notes/highlight.ts) so the colours
  * arrive as inline styles and no script or stylesheet reaches the reader.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, components/notion/code.tsx).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/code.tsx).
  */
 import type React from "react"
 

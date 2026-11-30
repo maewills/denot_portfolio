@@ -478,6 +478,30 @@ describe("conversion link tracking", () => {
     ]);
   });
 
+  it("tracks a click through to one of Megan's profiles, by network", () => {
+    document.body.innerHTML = `
+      <div data-track-location="about">
+        <a href="https://www.threads.com/@maewills" data-social="threads" rel="me">Threads</a>
+      </div>`;
+    click(document.querySelector("a")!);
+    expect(ph.capture).toHaveBeenCalledWith("social_clicked", { network: "threads", location: "about" });
+    expect(dataLayer().at(-1)).toEqual(["event", "social_clicked", { network: "threads", location: "about" }]);
+  });
+
+  it("tracks the link-in-bio page's buttons by label and position", () => {
+    document.body.innerHTML = `
+      <main data-track-location="links">
+        <a href="/work" data-bio-position="1" data-bio-label="See my work"><span>See my work</span><span>Nine projects</span></a>
+        <a href="mailto:hello@denot.app" data-bio-position="7" data-bio-label="Say hello"><span>Say hello</span></a>
+      </main>`;
+    click(document.querySelector("span")!);
+    expect(ph.capture).toHaveBeenCalledWith("link_in_bio_clicked", { label: "See my work", position: 1 });
+    // The hello button is both a link-in-bio click and a contact.
+    click(document.querySelectorAll("a")[1]);
+    expect(ph.capture).toHaveBeenCalledWith("link_in_bio_clicked", { label: "Say hello", position: 7 });
+    expect(ph.capture).toHaveBeenCalledWith("contact_clicked", { method: "email", location: "links", label: "Say hello" });
+  });
+
   it("never sends an email address as the label", () => {
     document.body.innerHTML = `<div data-track-location="footer"><a href="mailto:hello@denot.app">hello@denot.app</a></div>`;
     click(document.querySelector("a")!);
@@ -497,7 +521,7 @@ describe("conversion link tracking", () => {
   });
 
   it("ignores other links", () => {
-    document.body.innerHTML = `<a href="https://github.com/guttermoon">GitHub</a><a href="/privacy">Privacy</a>`;
+    document.body.innerHTML = `<a href="https://github.com/maewills">GitHub</a><a href="/privacy">Privacy</a>`;
     document.querySelectorAll("a").forEach(click);
     expect(ph.capture).not.toHaveBeenCalled();
   });

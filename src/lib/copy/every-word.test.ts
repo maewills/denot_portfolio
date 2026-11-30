@@ -14,7 +14,7 @@
  * - The words made from data files (the book's projects, the merge game)
  *   rebuild those files exactly, so moving them into slots changed nothing.
  *
- * Ported from REPO THEM's every-word scan (github.com/guttermoon/repo-them-cms).
+ * Ported from REPO THEM's every-word scan (github.com/maewills/repo-them-cms).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -26,6 +26,7 @@ import { projects } from "@/data/projects";
 import { mergeCopyDefaults, mergeText } from "@/components/merge-game/copy";
 import { CHAINS, GAME_TITLE, PROFILE, REGIONS } from "@/components/merge-game/data";
 import { BLOCK_LABELS } from "@/components/field-notes/context";
+import { pagesCopyDefaults } from "./pages";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";
@@ -98,7 +99,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
+const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 
@@ -149,7 +150,7 @@ describe("the slot keys in the code", () => {
   });
 
   it("use every word the registry holds", () => {
-    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults())]);
+    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
     const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
@@ -227,6 +228,8 @@ const ALLOWED: RegExp[] = [
   // the data files' own words are each slot's fallback (projectCopyDefaults, mergeCopyDefaults)
   /^src\/data\/projects\.ts:/,
   /^src\/components\/merge-game\/data\.ts:/,
+  // and so are the words of the pages about Megan (pagesCopyDefaults; site.test.ts checks they rebuild exactly)
+  /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
   // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
   /^src\/components\/field-notes\/context\.ts:\d+ /,
 ];
@@ -279,7 +282,7 @@ describe("the words made from data files", () => {
     expect(starboard?.outcomes).toEqual(original?.outcomes.slice(1));
     expect(starboard?.illustration).toBe(original?.illustration);
     expect(starboard?.approach).toBe(original?.approach);
-    expect(starboard?.shotStyle).toBe(original?.shotStyle);
+    expect(starboard?.shots?.desktop?.src).toBe(original?.shots?.desktop?.src);
     expect(starboard?.proof).toEqual(original?.proof);
   });
 

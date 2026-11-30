@@ -14,7 +14,7 @@
  * number is rounded up to the next of these.
  *
  * Imports nothing, so a client component and tests load it as it is.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/media-sizes.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/media-sizes.ts).
  */
 export const MEDIA_WIDTHS = [64, 128, 256, 384, 640, 960, 1280, 1920] as const
 

@@ -6,7 +6,7 @@
  * sitting in Notion.
  *
  * Call it first in any catch on a render path. No imports, so tests load it.
- * Ported from REPO THEM (github.com/guttermoon/repo-them-cms, lib/next-signal.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/next-signal.ts).
  */
 export function rethrowNextSignal(error: unknown): void {
   const digest = (error as { digest?: unknown } | null)?.digest
