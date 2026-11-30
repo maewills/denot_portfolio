@@ -1199,48 +1199,150 @@
 }
 
 /* Art */
+/* ─── The Art page: an album ──────────────────────────────────────────────
+   A centred title, then chapters. Every picture sits in a mount: a cream
+   card with a ruled window, as a print is tipped in to an album page. */
+.pg-art-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  padding-top: clamp(7rem, 16vw, 10rem);
+  padding-bottom: clamp(1rem, 4vw, 2.5rem);
+  text-align: center;
+}
+.pg-art-title .fn-title {
+  margin: 0;
+  font-size: clamp(4.5rem, 15vw, 9rem);
+}
+.pg-art-title .orn-flourish {
+  width: min(100%, 22rem);
+}
+.pg-art-title .fn-intro {
+  max-width: 34rem;
+  margin: 0;
+}
+.pg-art-title .fn-intro a {
+  color: inherit;
+  text-decoration: none;
+  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  padding-bottom: 0.16em;
+}
+.pg-art .pg-chapter-head .pg-facet-no,
+.pg-art-words .pg-facet-no {
+  font-size: 0.8rem;
+}
+.pg-mount {
+  padding: clamp(0.6rem, 1.6vw, 1rem);
+  background: #fbf3dc;
+  box-shadow:
+    0 0 0 1px rgba(26, 15, 2, 0.12),
+    0 16px 28px -16px rgba(26, 15, 2, 0.45);
+}
+.pg-mount > img,
+.pg-mount > .pg-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(160deg, #f4e8cb 0%, #ecd9a8 100%);
+  outline: 1px solid rgba(26, 15, 2, 0.28);
+  outline-offset: 3px;
+}
 .pg-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  --gap: clamp(1.25rem, 3vw, 2.5rem);
+  --per-row: 2;
+  --unit: calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row));
+  counter-reset: plate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.75rem, 4vw, 3rem) var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.pg-gallery li {
+  flex: 0 0 var(--unit);
+  min-width: 0;
+  counter-increment: plate;
+}
+/* a landscape takes a row of its own on a phone */
+.pg-gallery li[data-wide] {
+  flex-basis: 100%;
+}
 @media (min-width: 900px) {
   .pg-gallery {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2rem;
+    --per-row: 4;
+  }
+  /* and half as much again as a portrait on a wide screen, so two close the album */
+  .pg-gallery li[data-wide] {
+    flex-basis: calc(var(--unit) * 1.5 + var(--gap) * 0.5);
   }
 }
-.pg-gallery img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
-  padding: 0.75rem;
-  background: linear-gradient(160deg, #f4e8cb 0%, #ecd9a8 100%);
+.pg-gallery .pg-mount {
   transition: transform 0.4s var(--ease-smooth);
 }
-.pg-gallery li:hover img {
-  transform: translateY(-3px) scale(1.02);
+.pg-gallery li:hover .pg-mount {
+  transform: translateY(-4px);
+}
+.pg-gallery .pg-mount > img {
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  padding: 0.5rem;
+}
+.pg-gallery li[data-wide] .pg-mount > img {
+  aspect-ratio: 3 / 2;
+}
+.pg-art .pg-gallery figcaption,
+.pg-art .pg-media figcaption {
+  margin-top: 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+}
+.pg-gallery figcaption::before {
+  content: counter(plate, upper-roman);
+  display: block;
+  margin-bottom: 0.3rem;
+  font: 600 0.68rem/1 var(--font-sans);
+  letter-spacing: 0.24em;
+  color: #8a3a05;
+}
+.pg-art .pg-credit {
+  margin-top: clamp(2rem, 5vw, 3rem);
+  text-align: center;
+  font-style: italic;
 }
 .pg-art-row {
   display: grid;
-  gap: 2rem 4rem;
+  gap: 2rem 4.5rem;
   align-items: center;
+}
+.pg-art-row > .orn-flourish {
+  grid-column: 1 / -1;
 }
 @media (min-width: 900px) {
   .pg-art-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .pg-art-row:nth-of-type(even) > :first-child {
+  .pg-art-row:nth-of-type(even) > .pg-art-words {
     order: 2;
   }
 }
-.pg-plate {
-  background: #f2e5c6;
-  box-shadow: 0 12px 30px rgba(26, 15, 2, 0.1);
+.pg-art-words .pg-h2 {
+  margin-top: 0;
+}
+/* each chapter opens on a raised capital */
+.pg-art-words .pg-h2 + .pg-body::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  line-height: 0.8;
+  color: var(--color-pumpkin);
 }
 .pg-plate svg {
   display: block;
