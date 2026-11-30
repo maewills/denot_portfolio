@@ -170,6 +170,13 @@ describe("startAnalytics", () => {
     });
   });
 
+  it("keeps PostHog from writing its cookie back while opted out", () => {
+    writeConsent(true);
+    startAnalytics();
+    const [, config] = ph.init.mock.calls[0];
+    expect(config).toMatchObject({ opt_out_persistence_by_default: true });
+  });
+
   it("loads GA4 with Consent Mode v2 (analytics granted, ads always denied)", () => {
     writeConsent(true);
     startAnalytics();

@@ -79,6 +79,10 @@ export function startAnalytics(): void {
       // rage-click ignore list, scripts injected into <head>.
       defaults: "2026-01-30",
       person_profiles: "identified_only",
+      // While opted out, PostHog writes nothing to cookies or localStorage.
+      // Without this, session replay keeps re-creating ph_*_posthog after
+      // "Essential Only" has deleted it.
+      opt_out_persistence_by_default: true,
       loaded: (ph) => {
         if (debug) ph.debug(true);
       },

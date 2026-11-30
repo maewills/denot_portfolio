@@ -57,7 +57,7 @@ Everything lives in `src/lib/analytics/`:
 
 - **Production only.** Data is sent only from `denot.app` / `www.denot.app`, so local dev and Vercel preview deployments never skew the numbers. If the site gets a new domain, add it to `TRACKED_HOSTNAMES`.
 - **Ad-blocker resistant.** PostHog traffic goes through `/ingest/*` on our own domain (rewrites in `next.config.ts`, handled at Vercel's edge) instead of `*.posthog.com`.
-- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, disables GA4 and deletes `ph_*_posthog`, `_ga` and `_ga_*` cookies straight away.
+- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, disables GA4 and deletes `ph_*_posthog`, `_ga` and `_ga_*` cookies straight away. While opted out, PostHog's persistence is off (`opt_out_persistence_by_default`), so session replay can't write its cookie back.
 - **SPA page views.** PostHog records route changes itself (`defaults: "2026-01-30"`). GA4 relies on enhanced measurement's *page changes based on browser history events*, which is on for this property. Keep it on.
 
 ### Custom events (same name in both tools)
