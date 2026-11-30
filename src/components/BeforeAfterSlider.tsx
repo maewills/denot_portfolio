@@ -445,7 +445,8 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   marginBottom: '30px',
                   fontSize: '0.6rem',
                   color: 'rgba(21,12,42,0.88)',
-                  fontFamily: 'system-ui, -apple-system, sans-serif',
+                  fontFamily: 'var(--font-sans)',
+                  fontWeight: 600,
                   letterSpacing: '0.24em',
                   textTransform: 'uppercase'
                 }}>
@@ -465,9 +466,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                     </div>
                     <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
-                      letterSpacing: "0.05em",
+                      letterSpacing: "-0.03em",
                       textTransform: "uppercase",
-                      lineHeight: 1.1,
+                      lineHeight: 1,
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
@@ -485,9 +486,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                     </div>
                     <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
-                      letterSpacing: "0.05em",
+                      letterSpacing: "-0.03em",
                       textTransform: "uppercase",
-                      lineHeight: 1.1,
+                      lineHeight: 1,
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>

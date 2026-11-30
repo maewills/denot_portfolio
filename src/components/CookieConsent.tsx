@@ -173,6 +173,7 @@ export function CookieConsent({ words }: { words: Words }) {
         <p style={{
           margin: '0 0 20px 0',
           fontSize: '0.9rem',
+          fontWeight: 500,
           lineHeight: 1.5,
           color: '#6b4423',
           fontFamily: 'var(--font-sans)',

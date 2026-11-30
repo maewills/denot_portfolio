@@ -345,8 +345,8 @@ export function Hero({ words }: { words: Words }) {
             className="text-display"
             style={{
               fontSize: "clamp(5rem, 12vw, 11rem)",
-              letterSpacing: "-0.04em",
-              lineHeight: "0.85",
+              letterSpacing: "-0.03em",
+              lineHeight: 1,
               fontWeight: 400,
               color: "var(--color-ink)",
             }}
@@ -362,8 +362,8 @@ export function Hero({ words }: { words: Words }) {
             className="text-display"
             style={{
               fontSize: "clamp(2rem, 4vw, 3.2rem)",
-              letterSpacing: "-0.02em",
-              lineHeight: "1.2",
+              letterSpacing: "-0.03em",
+              lineHeight: 1,
               fontWeight: 400,
               color: "var(--color-charcoal)",
             }}
@@ -426,7 +426,7 @@ export function Hero({ words }: { words: Words }) {
         aria-hidden="true"
       >
         <p
-          className="text-xs tracking-widest uppercase"
+          className="text-xs font-medium tracking-widest uppercase"
           style={{ color: "var(--color-mist)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
         >
           {t("hero.scroll")}

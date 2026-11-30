@@ -90,7 +90,7 @@ export function ConceptSection() {
             marginBottom: '30px',
             fontSize: '0.6rem',
             color: '#d2691e',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
+            fontFamily: 'var(--font-sans)',
             letterSpacing: '0.24em',
             textTransform: 'uppercase'
           }}>
@@ -131,7 +131,7 @@ export function ConceptSection() {
             marginTop: '2rem',
             fontSize: '0.8rem',
             color: '#d2691e',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
+            fontFamily: 'var(--font-sans)',
             letterSpacing: '0.1em'
           }}>
             <span>✦</span>

@@ -163,6 +163,7 @@
   overflow: hidden;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   background:
     radial-gradient(circle at 82% 12%, rgba(150, 96, 30, 0.1), transparent 9%),
     radial-gradient(circle at 14% 78%, rgba(150, 96, 30, 0.08), transparent 12%),
@@ -244,7 +245,7 @@
   font-weight: 400;
   font-size: calc(var(--u) * 10);
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   color: var(--color-ink);
 }
@@ -292,9 +293,9 @@
 }
 
 .proof b {
-  font: 400 calc(var(--u) * 8) / 0.86 var(--font-display);
+  font: 400 calc(var(--u) * 8) / 1 var(--font-display);
   font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--color-pumpkin);
 }
 

@@ -44,9 +44,9 @@ export default async function TermsOfService() {
           fontSize: 'clamp(2.5rem, 6vw, 4rem)',
           color: 'var(--color-ink)',
           fontFamily: 'var(--font-display)',
-          letterSpacing: '-0.02em',
+          letterSpacing: '-0.03em',
           marginBottom: '2rem',
-          lineHeight: 1.1,
+          lineHeight: 1,
         }}>
           {t("terms.title")}
         </h1>
