@@ -5,8 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // First-party analytics proxy (PostHog) — nothing to index.
-      disallow: "/ingest/",
+      // First-party analytics proxy (PostHog) and the Notion webhooks —
+      // nothing to index.
+      disallow: ["/ingest/", "/api/"],
     },
     sitemap: "https://denot.app/sitemap.xml",
   };

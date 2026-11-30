@@ -6,9 +6,36 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end analytics tests (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics and Field Notes (Playwright, builds the site)
+npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run build
 ```
+
+## Field Notes (the blog, written in Notion)
+
+[denot.app/field-notes](https://denot.app/field-notes) is written in Notion, using
+[REPO THEM](https://github.com/guttermoon/repo-them-cms)'s Notion system. To add a note:
+
+1. In the **🎃 Denot content** database, add a row with **Kind = Post**.
+2. Write it.
+3. Tick **Published**.
+
+It is on the site within a minute, or within seconds with a webhook. A future
+**Published Date** schedules it. The intro line under the heading is the
+`field-notes.intro` Site Copy row. Pictures, code, maths, video, tables and
+the rest are drawn in the site's own style.
+
+The site needs two Vercel settings, `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
+Without them, Field Notes is simply empty.
+**[docs/field-notes.md](docs/field-notes.md)** covers:
+
+- setting it up;
+- every property;
+- alt text;
+- webhooks;
+- troubleshooting.
+
+[`.env.example`](.env.example) lists every setting.
 
 ## Analytics
 
@@ -44,6 +71,7 @@ Everything lives in `src/lib/analytics/`:
 | `portfolio_opened` | Any link to `/portfolio` | `location`, `label` |
 | `case_study_opened` | A case study page opened in the book | `project`, `project_index` |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
+| `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).
 

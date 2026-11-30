@@ -1,15 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
-
-const NAV_LINKS = [
-  { href: "#intro", label: "Intro" },
-  { href: "#work", label: "Selected Works" },
-  { href: "#about", label: "About" },
-  { href: "#experience-design", label: "Experience Design" },
-];
+import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 
 export function Nav() {
   const [scrolled, setScrolled]   = useState(false);
@@ -18,6 +13,10 @@ export function Nav() {
   const logoRef   = useRef<HTMLAnchorElement>(null);
   const linksRef  = useRef<HTMLDivElement>(null);
   const badgeRef  = useRef<HTMLDivElement>(null);
+  const pathname  = usePathname();
+  // The home page's intro plays for two seconds before the nav comes in;
+  // anywhere else there is no intro to wait for.
+  const entranceDelay = pathname === "/" ? 2.0 : 0.1;
 
   // Scroll detection
   useEffect(() => {
@@ -38,7 +37,7 @@ export function Nav() {
         opacity: 0,
         y: -12,
         duration: 0.7,
-        delay: 2.0,
+        delay: entranceDelay,
         ease: "power3.out",
       });
 
@@ -48,7 +47,7 @@ export function Nav() {
           y: -10,
           stagger: 0.08,
           duration: 0.6,
-          delay: 2.1,
+          delay: entranceDelay + 0.1,
           ease: "power3.out",
         });
       }
@@ -56,13 +55,13 @@ export function Nav() {
       gsap.from(badgeRef.current, {
         opacity: 0,
         duration: 0.7,
-        delay: 2.5,
+        delay: entranceDelay + 0.5,
         ease: "power2.inOut",
       });
     }, navRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [entranceDelay]);
 
   const handleLinkClick = () => setMenuOpen(false);
 
@@ -95,9 +94,10 @@ export function Nav() {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={navHref(pathname, link.href)}
+                aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
                 className="text-small font-medium hover-underline transition-colors duration-200 hover:text-pumpkin"
-                style={{ color: "var(--color-charcoal)" }}
+                style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
               >
                 {link.label}
               </a>
@@ -164,10 +164,11 @@ export function Nav() {
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={navHref(pathname, link.href)}
+                  aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
                   onClick={handleLinkClick}
                   className="text-body text-lg font-medium hover-underline hover:text-pumpkin transition-colors duration-200"
-                  style={{ color: "var(--color-charcoal)" }}
+                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
                 >
                   {link.label}
                 </a>

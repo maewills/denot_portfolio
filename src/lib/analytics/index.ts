@@ -34,6 +34,8 @@ export const EVENTS = {
   portfolioOpened: "portfolio_opened",
   caseStudyOpened: "case_study_opened",
   sliderDragged: "before_after_slider_dragged",
+  /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */
+  fieldNoteOpened: "field_note_opened",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
