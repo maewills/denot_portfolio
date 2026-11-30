@@ -1,9 +1,12 @@
 import { expect, type Page, type Request } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
+import { GA4_MEASUREMENT_ID } from "../../src/lib/analytics/config";
+import { isPostHogStorageKey } from "../../src/lib/analytics/posthog-storage";
 
 /**
  * Shared by the end-to-end specs: records and decodes every analytics request
- * a page makes, and answers the cookie question.
+ * a page makes, answers the cookie question, and reports what analytics left
+ * in the browser (cookies, PostHog storage, GA4's disable flag).
  */
 export const LIVE = process.env.E2E_LIVE === "1";
 
@@ -144,3 +147,17 @@ export async function analyticsCookies(page: Page) {
     .map((c) => c.name)
     .filter((name) => name.startsWith("_ga") || (name.startsWith("ph_") && name.endsWith("_posthog")));
 }
+
+/** PostHog's localStorage and sessionStorage keys, e.g. "local:ph_<key>_posthog". */
+export async function postHogStorage(page: Page) {
+  const keys = await page.evaluate(() =>
+    (["localStorage", "sessionStorage"] as const).flatMap((area) =>
+      Object.keys(window[area]).map((key) => `${area === "localStorage" ? "local" : "session"}:${key}`)
+    )
+  );
+  return keys.filter((entry) => isPostHogStorageKey(entry.slice(entry.indexOf(":") + 1)));
+}
+
+/** GA4's own kill switch (window["ga-disable-<id>"]), set when consent is withdrawn. */
+export const gaDisabled = (page: Page) =>
+  page.evaluate((id) => (window as unknown as Record<string, unknown>)[`ga-disable-${id}`], GA4_MEASUREMENT_ID);

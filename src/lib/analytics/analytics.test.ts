@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// posthog-js stand-in: records calls and mimics __loaded / opt-out state.
+// posthog-js stand-in: records calls and mimics __loaded / consent state.
+// (posthog-consent.test.ts runs the same flows against the real SDK.)
 const ph = vi.hoisted(() => ({
   __loaded: false,
-  optedOut: false,
+  config: {} as { opt_out_capturing_by_default?: boolean },
   init: vi.fn(),
   capture: vi.fn(),
   opt_in_capturing: vi.fn(),
@@ -11,13 +12,16 @@ const ph = vi.hoisted(() => ({
   has_opted_out_capturing: vi.fn(),
   reset: vi.fn(),
   debug: vi.fn(),
+  sessionRecording: { startIfEnabledOrStop: vi.fn() },
 }));
 vi.mock("posthog-js", () => ({ default: ph }));
 
 import {
   EVENTS,
   canTrack,
+  handleConsentStorageChange,
   handleLinkClick,
+  isPostHogStorageKey,
   setAnalyticsConsent,
   startAnalytics,
   stopAnalytics,
@@ -34,6 +38,9 @@ import {
   writeConsent,
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
+
+const PH_OPT_OUT_FLAG = `__ph_opt_in_out_${POSTHOG_KEY}`;
+const PH_PERSISTENCE = `ph_${POSTHOG_KEY}_posthog`;
 
 const dataLayer = () => (window.dataLayer ?? []).map((args) => Array.from(args as ArrayLike<unknown>));
 const gtagScripts = () => document.querySelectorAll(`script#${GTAG_SCRIPT_ID}`);
@@ -52,24 +59,24 @@ function clearCookies() {
 
 beforeEach(() => {
   ph.__loaded = false;
-  ph.optedOut = false;
-  ph.init.mockImplementation((_key: string, config: { loaded?: (p: typeof ph) => void }) => {
+  ph.config = {};
+  ph.init.mockImplementation((_key: string, config: typeof ph.config & { loaded?: (p: typeof ph) => void }) => {
     ph.__loaded = true;
+    ph.config = config;
     config.loaded?.(ph);
   });
-  ph.opt_out_capturing.mockImplementation(() => {
-    ph.optedOut = true;
-  });
-  ph.opt_in_capturing.mockImplementation(() => {
-    ph.optedOut = false;
-  });
-  ph.has_opted_out_capturing.mockImplementation(() => ph.optedOut);
-  // Like the real SDK, reset() also clears the opt-in/out flag.
-  ph.reset.mockImplementation(() => {
-    ph.optedOut = false;
+  // Like the real SDK: the choice is a localStorage flag ("1" / "0"); with no
+  // flag, PostHog falls back to opt_out_capturing_by_default. reset() removes it.
+  ph.opt_in_capturing.mockImplementation(() => localStorage.setItem(PH_OPT_OUT_FLAG, "1"));
+  ph.opt_out_capturing.mockImplementation(() => localStorage.setItem(PH_OPT_OUT_FLAG, "0"));
+  ph.reset.mockImplementation(() => localStorage.removeItem(PH_OPT_OUT_FLAG));
+  ph.has_opted_out_capturing.mockImplementation(() => {
+    const flag = localStorage.getItem(PH_OPT_OUT_FLAG);
+    return flag === null ? Boolean(ph.config.opt_out_capturing_by_default) : flag !== "1";
   });
 
   localStorage.clear();
+  sessionStorage.clear();
   clearCookies();
   delete window.gtag;
   delete window.dataLayer;
@@ -170,6 +177,22 @@ describe("startAnalytics", () => {
     });
   });
 
+  it("starts PostHog opted out with persistence off, then opts it in", () => {
+    writeConsent(true);
+    startAnalytics();
+    // Both flags are load-bearing: without them PostHog keeps (and rewrites)
+    // its cookie after "Essential Only", or can't stay opted out once its
+    // consent flag is removed.
+    expect(ph.init.mock.calls[0][1]).toMatchObject({
+      opt_out_capturing_by_default: true,
+      opt_out_persistence_by_default: true,
+    });
+    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
+    expect(ph.opt_in_capturing).toHaveBeenCalledWith({ captureEventName: false });
+    expect(ph.opt_in_capturing.mock.invocationCallOrder[0]).toBeGreaterThan(ph.init.mock.invocationCallOrder[0]);
+    expect(ph.has_opted_out_capturing()).toBe(false);
+  });
+
   it("loads GA4 with Consent Mode v2 (analytics granted, ads always denied)", () => {
     writeConsent(true);
     startAnalytics();
@@ -194,15 +217,16 @@ describe("startAnalytics", () => {
     startAnalytics();
     startAnalytics();
     expect(ph.init).toHaveBeenCalledOnce();
-    expect(ph.opt_in_capturing).not.toHaveBeenCalled();
+    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
     expect(gtagScripts()).toHaveLength(1);
   });
 
-  it("clears a stale PostHog opt-out flag before initialising", () => {
-    localStorage.setItem(`__ph_opt_in_out_${POSTHOG_KEY}`, "0");
+  it("opts in over a PostHog opt-out flag left by an older version", () => {
+    localStorage.setItem(PH_OPT_OUT_FLAG, "0");
     writeConsent(true);
     startAnalytics();
-    expect(localStorage.getItem(`__ph_opt_in_out_${POSTHOG_KEY}`)).toBeNull();
+    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
+    expect(ph.has_opted_out_capturing()).toBe(false);
   });
 
   it("enables debug output with ?analytics_debug", () => {
@@ -220,15 +244,35 @@ describe("stopAnalytics", () => {
     startAnalytics();
     document.cookie = "_ga=GA1.1.123; path=/";
     document.cookie = "_ga_YJCZX26GJ8=GS1.1.123; path=/";
-    document.cookie = `ph_${POSTHOG_KEY}_posthog=%7B%7D; path=/`;
+    document.cookie = `${PH_PERSISTENCE}=%7B%7D; path=/`;
+    document.cookie = `${PH_PERSISTENCE}=%7B%7D; path=/; domain=.denot.app`;
     document.cookie = "unrelated=keep; path=/";
-    localStorage.setItem(`ph_${POSTHOG_KEY}_posthog`, "{}");
+    const posthogKeys = [
+      PH_PERSISTENCE,
+      "ph_debug",
+      "seenSurvey_01a22326",
+      "inProgressSurvey_01a22326",
+      "abandonedSurvey_01a22326",
+      "lastSeenSurveyDate",
+      "_postHogToolbarParams",
+    ];
+    posthogKeys.forEach((key) => localStorage.setItem(key, "{}"));
+    sessionStorage.setItem(PH_PERSISTENCE, "{}");
+    sessionStorage.setItem(`ph_${POSTHOG_KEY}_window_id`, '"0193"');
+    sessionStorage.setItem(`ph_${POSTHOG_KEY}_primary_window_exists`, "true");
     localStorage.setItem("unrelated", "keep");
+    sessionStorage.setItem("unrelated", "keep");
 
     setAnalyticsConsent(false);
 
+    // Order matters: reset() starts a fresh anonymous identity and clears
+    // PostHog's consent flag; opting out afterwards switches persistence off.
     expect(ph.reset).toHaveBeenCalledOnce();
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
+    expect(ph.reset.mock.invocationCallOrder[0]).toBeLessThan(ph.opt_out_capturing.mock.invocationCallOrder[0]);
+    expect(ph.sessionRecording.startIfEnabledOrStop).toHaveBeenCalledOnce();
+    // The opt-out flag is swept too; PostHog stays opted out by default.
+    expect(localStorage.getItem(PH_OPT_OUT_FLAG)).toBeNull();
     expect(ph.has_opted_out_capturing()).toBe(true);
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
     expect(dataLayer().at(-1)).toEqual([
@@ -237,9 +281,20 @@ describe("stopAnalytics", () => {
       { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" },
     ]);
     expect(cookieNames()).toEqual(["unrelated"]);
-    expect(localStorage.getItem(`ph_${POSTHOG_KEY}_posthog`)).toBeNull();
-    expect(localStorage.getItem("unrelated")).toBe("keep");
+    posthogKeys.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
+    expect(Object.keys(localStorage).sort()).toEqual([ANALYTICS_CONSENT_KEY, COOKIE_CONSENT_KEY, "unrelated"]);
+    expect(Object.keys(sessionStorage)).toEqual(["unrelated"]);
     expect(readConsent()).toBe("denied");
+  });
+
+  it("cleans up even when PostHog never loaded in this page view", () => {
+    localStorage.setItem(PH_OPT_OUT_FLAG, "0");
+    document.cookie = `${PH_PERSISTENCE}=%7B%7D; path=/`;
+    setAnalyticsConsent(false);
+    expect(ph.reset).not.toHaveBeenCalled();
+    expect(ph.opt_out_capturing).not.toHaveBeenCalled();
+    expect(cookieNames()).toEqual([]);
+    expect(Object.keys(localStorage).sort()).toEqual([ANALYTICS_CONSENT_KEY, COOKIE_CONSENT_KEY]);
   });
 
   it("removes GA cookies set on the parent domain", () => {
@@ -254,7 +309,8 @@ describe("stopAnalytics", () => {
     setAnalyticsConsent(true);
 
     expect(ph.init).toHaveBeenCalledOnce();
-    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
+    expect(ph.opt_in_capturing).toHaveBeenCalledTimes(2);
+    expect(ph.has_opted_out_capturing()).toBe(false);
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(false);
     expect(dataLayer().at(-1)).toEqual([
       "consent",
@@ -262,6 +318,74 @@ describe("stopAnalytics", () => {
       { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" },
     ]);
     expect(gtagScripts()).toHaveLength(1);
+  });
+});
+
+describe("isPostHogStorageKey", () => {
+  it("matches every key posthog-js writes", () => {
+    for (const key of [
+      PH_PERSISTENCE,
+      PH_OPT_OUT_FLAG,
+      `ph_${POSTHOG_KEY}_window_id`,
+      `ph_${POSTHOG_KEY}_primary_window_exists`,
+      "ph_debug",
+      "ph_product_tour_shown_abc",
+      "seenSurvey_abc",
+      "inProgressSurvey_abc",
+      "abandonedSurvey_abc",
+      "lastSeenSurveyDate",
+      "_postHogToolbarParams",
+    ]) {
+      expect(isPostHogStorageKey(key), key).toBe(true);
+    }
+  });
+
+  it("leaves everything else alone", () => {
+    for (const key of [ANALYTICS_CONSENT_KEY, COOKIE_CONSENT_KEY, "_ga", "_ga_YJCZX26GJ8", "phone", "graph_ph_", "unrelated"]) {
+      expect(isPostHogStorageKey(key), key).toBe(false);
+    }
+  });
+});
+
+describe("consent changes from other tabs", () => {
+  const storageEvent = (key: string | null, newValue: string | null) =>
+    new StorageEvent("storage", { key, newValue, storageArea: localStorage });
+
+  it("stops both tools when another tab withdraws consent", () => {
+    setAnalyticsConsent(true);
+    localStorage.setItem(ANALYTICS_CONSENT_KEY, "false"); // written by the other tab
+    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "false"));
+
+    expect(ph.reset).toHaveBeenCalledOnce();
+    expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+  });
+
+  it("starts both tools when another tab accepts", () => {
+    localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
+    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
+
+    expect(ph.init).toHaveBeenCalledOnce();
+    expect(ph.has_opted_out_capturing()).toBe(false);
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it("stops both tools when another tab clears all storage", () => {
+    setAnalyticsConsent(true);
+    localStorage.clear();
+    handleConsentStorageChange(storageEvent(null, null));
+
+    expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+  });
+
+  it("ignores unrelated storage changes", () => {
+    setAnalyticsConsent(true);
+    handleConsentStorageChange(storageEvent("something-else", "1"));
+
+    expect(ph.reset).not.toHaveBeenCalled();
+    expect(ph.opt_out_capturing).not.toHaveBeenCalled();
+    expect(ph.init).toHaveBeenCalledOnce();
   });
 });
 
