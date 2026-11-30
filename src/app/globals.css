@@ -1382,6 +1382,13 @@ a:hover > .pencil-arrow::after,
   background: var(--orn-pencil-line-light) left bottom / 100% 0.6rem no-repeat;
 }
 
+/* The Experience Design slider, when the keyboard is on it */
+.draggable-area:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: -8px;
+  border-radius: 0;
+}
+
 /* The cookie pop-up: the same pocket, a different slip */
 .cookie-pocket {
   position: fixed;
