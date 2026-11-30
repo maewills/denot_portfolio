@@ -54,8 +54,9 @@ export function UnderLeafSection({ words }: { words: Words }) {
           flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "center",
-          gap: "0.5rem 1rem",
+          gap: "0.5rem 0.9rem",
           width: "100%",
+          paddingInline: "1rem",
         }}>
           {([
             { slot: "footer.links.email",      href: "mailto:hello@denot.app" },
@@ -80,30 +81,24 @@ export function UnderLeafSection({ words }: { words: Words }) {
                 href={link.href}
                 {...(link.external ? { target: "_blank", rel: link.social ? "me noopener" : "noopener noreferrer" } : {})}
                 {...(link.social ? { "data-social": link.social } : {})}
-                style={{
-                  color: "#F2E4C4",
-                  textDecoration: "none",
-                  fontSize: "0.875rem",
-                  fontWeight: 500,
-                  letterSpacing: "0.02em",
-                  transition: "opacity 0.2s",
-                }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = "0.6")}
-                onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+                className="footer-link"
               >
                 {t(link.slot as SlotKey)}
               </a>
               {i < arr.length - 1 && (
-                <span style={{ color: "rgba(242,228,196,0.4)", fontSize: "0.75rem", userSelect: "none" }}>·</span>
+                <span className="orn-fleuron footer-mark" aria-hidden="true" />
               )}
             </React.Fragment>
           ))}
         </div>
 
-        {/* MW, signed in pencil */}
-        <span className="hand" aria-hidden="true" style={{ color: "#F2E4C4", fontSize: "2.6rem", transform: "rotate(-4deg)" }}>
-          {t("footer.sigil")}
-        </span>
+        {/* The endpaper: a swash, then MW signed in chalk between two sprigs */}
+        <span className="orn-flourish footer-swash" aria-hidden="true" />
+        <div className="footer-sign" aria-hidden="true">
+          <span className="footer-sprig" />
+          <span className="hand footer-mw">{t("footer.sigil")}</span>
+          <span className="footer-sprig footer-sprig-right" />
+        </div>
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
@@ -115,9 +110,9 @@ export function UnderLeafSection({ words }: { words: Words }) {
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
             <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
-            <span aria-hidden="true">·</span>
+            <span className="orn-fleuron footer-mark" aria-hidden="true" />
             <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>
-            <span aria-hidden="true">·</span>
+            <span className="orn-fleuron footer-mark" aria-hidden="true" />
             <CookieSettingsButton style={{ textDecoration: "none" }}>{t("cookie.settings")}</CookieSettingsButton>
           </p>
         </div>

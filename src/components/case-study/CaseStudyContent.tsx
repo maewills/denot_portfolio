@@ -72,24 +72,34 @@ export function CaseStudyContent({
           {visitWords}
         </a>
       )}
-      <dl className={styles.ledger}>
-        <div>
-          <dt>{t("study.kind")}</dt>
-          <dd>{project.tagline}</dd>
+      {/* The facts as a library card: a date-due slip in its pocket (globals.css, "Ex Libris ornaments") */}
+      <div className={`pocket ${styles.card}`}>
+        <dl className={`slip ${styles.ledger}`}>
+          <div className="slip-row">
+            <dt>{t("study.kind")}</dt>
+            <dd>{project.tagline}</dd>
+          </div>
+          <div className="slip-row">
+            <dt>{t("study.year")}</dt>
+            <dd>
+              <span className="stamp stamp-date stamp-tilt">{project.year}</span>
+            </dd>
+          </div>
+          <div className="slip-row">
+            <dt>{t("study.role")}</dt>
+            <dd>{project.role}</dd>
+          </div>
+          <div className="slip-row">
+            <dt>{t("study.stack")}</dt>
+            <dd>{project.stack.join(" · ")}</dd>
+          </div>
+        </dl>
+        <div className="pocket-front" aria-hidden="true">
+          <div className="pocket-label">
+            <p>{project.name}</p>
+          </div>
         </div>
-        <div>
-          <dt>{t("study.year")}</dt>
-          <dd>{project.year}</dd>
-        </div>
-        <div>
-          <dt>{t("study.role")}</dt>
-          <dd>{project.role}</dd>
-        </div>
-        <div>
-          <dt>{t("study.stack")}</dt>
-          <dd>{project.stack.join(" · ")}</dd>
-        </div>
-      </dl>
+      </div>
 
       {visit ? (
         <a className={styles.shots} {...visit}>

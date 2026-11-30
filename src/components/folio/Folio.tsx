@@ -30,7 +30,6 @@ export function Folio({ words }: { words: Words }) {
   const projects = useMemo(() => projectsWithWords(t), [t]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
-  const [turned, setTurned] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
 
   // When a case study is open over the book (or stepped through from inside
@@ -46,7 +45,6 @@ export function Folio({ words }: { words: Words }) {
 
   const onTurned = useCallback(
     (to: number, method: TurnMethod) => {
-      setTurned(true);
       track(EVENTS.workPageTurned, { project: projects[to].name, project_index: to, method });
     },
     [projects]
@@ -178,14 +176,6 @@ export function Folio({ words }: { words: Words }) {
             <p className={`${styles.hint} ${styles.hintSpread}`}>{t("book.hint.spread")}</p>
             <p className={`${styles.hint} ${styles.hintLeaf}`}>{t("book.hint.leaf")}</p>
           </div>
-          <Image
-            className={`${styles.hand} ${turned ? styles.handGone : ""}`}
-            src="/pointer.png"
-            width={1184}
-            height={864}
-            sizes="78px"
-            alt=""
-          />
           <button
             type="button"
             className={styles.arrow}

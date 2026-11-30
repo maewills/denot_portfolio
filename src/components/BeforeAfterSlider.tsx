@@ -30,106 +30,147 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
     const afterImgWrap = afterImgWrapRef.current;
     const dragger = draggerRef.current;
     const draggableArea = draggableAreaRef.current;
-    
+
     if (!beforeAfterWrap || !afterImgWrap || !dragger || !draggableArea) return;
 
-    let startX = 0;
-    let startY = 0;
-    // null = not yet decided, 'h' = horizontal drag, 'v' = vertical scroll
-    let gesture: 'h' | 'v' | null = null;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Set initial position to show 70% orange coverage
-    const rect = beforeAfterWrap.getBoundingClientRect();
-    const initialX = (rect.width * 0.70) - 150;
-    gsap.set(dragger, { x: initialX });
-    afterImgWrap.style.clipPath = `inset(0px ${rect.width * 0.30}px 0px 0px)`;
-
-    // Initial animation
-    gsap.fromTo(dragger,
-      { x: 0 },
-      { x: initialX, duration: 1.5, ease: "power3.out", delay: 0.5 }
-    );
-
-    const applyPosition = (clientX: number) => {
+    // Where the page's edge sits, as a share of the width (0 = all world,
+    // 1 = all page), so it holds through a resize or a turned phone.
+    const edge = { at: 0.7 };
+    // Where it is heading, which is where the next key press counts from
+    let target = edge.at;
+    const clamp = (at: number) => Math.max(0, Math.min(1, at));
+    const draw = () => {
+      const width = beforeAfterWrap.getBoundingClientRect().width;
+      const x = width * edge.at;
+      gsap.set(dragger, { x: x - 150 });
+      afterImgWrap.style.clipPath = `inset(0px ${width - x}px 0px 0px)`;
+      draggableArea.setAttribute("aria-valuenow", String(Math.round(edge.at * 100)));
+    };
+    /** Move the edge: at once while a finger or pointer is on it, or gliding there. */
+    const moveTo = (at: number, glide = false) => {
+      gsap.killTweensOf(edge);
+      gsap.killTweensOf(dragger);
+      target = clamp(at);
+      if (glide && !reduce) gsap.to(edge, { at: target, duration: 0.45, ease: "power3.out", onUpdate: draw });
+      else {
+        edge.at = target;
+        draw();
+      }
+    };
+    const share = (clientX: number) => {
       const r = beforeAfterWrap.getBoundingClientRect();
-      const clampedX = Math.max(0, Math.min(r.width, clientX - r.left));
-      gsap.set(dragger, { x: clampedX - 150 });
-      afterImgWrap.style.clipPath = `inset(0px ${r.width - clampedX}px 0px 0px)`;
+      return (clientX - r.left) / r.width;
     };
 
-    // ── Mouse (desktop) ───────────────────────────────────────────────────
-    const handleMouseDown = (e: MouseEvent) => {
+    // Opening: the page rests at 70% and the hand travels in to its edge
+    draw();
+    if (!reduce) {
+      const rest = beforeAfterWrap.getBoundingClientRect().width * 0.7 - 150;
+      gsap.fromTo(dragger, { x: 0 }, { x: rest, duration: 1.5, ease: "power3.out", delay: 0.5 });
+    }
+
+    // ── One set of pointer events for mouse, touch and pen ───────────────
+    // Mouse: the edge comes to the pointer and follows it.
+    // Touch and pen: the edge moves with the finger from wherever it is put
+    //   down, a little faster than the finger so a thumb can reach both ends,
+    //   and a tap sends it to that spot. `touch-action: pan-y` leaves vertical
+    //   scrolling to the browser, which cancels the pointer when it takes over.
+    const TOUCH_GAIN = 1.25;
+    let pointer: number | null = null;
+    let startX = 0;
+    let startAt = 0;
+    let moved = false;
+
+    const begin = (input: string) => {
       isDraggingRef.current = true;
       setIsDragging(true);
+      track(EVENTS.sliderDragged, { input });
+    };
+    const end = () => {
+      pointer = null;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pointer = e.pointerId;
       startX = e.clientX;
-      e.preventDefault();
-      track(EVENTS.sliderDragged, { input: 'mouse' });
-    };
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      applyPosition(e.clientX);
-    };
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-      setIsDragging(false);
-    };
-
-    // ── Touch (mobile) ────────────────────────────────────────────────────
-    // Strategy: allow pan-y (vertical scroll) by default.
-    // On touchstart we record the start position but do NOT preventDefault,
-    // letting the browser keep its scroll intent.
-    // On first touchmove we decide direction:
-    //   Δx > Δy  → horizontal drag  → we preventDefault and drive the slider.
-    //   Δy ≥ Δx  → vertical scroll  → we bail out and let the browser scroll.
-    const handleTouchStart = (e: TouchEvent) => {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-      gesture = null; // reset for each new touch
-      // Do NOT preventDefault here — that would kill vertical scroll
-      track(EVENTS.sliderDragged, { input: 'touch' });
-    };
-    const handleTouchMove = (e: TouchEvent) => {
-      const dx = Math.abs(e.touches[0].clientX - startX);
-      const dy = Math.abs(e.touches[0].clientY - startY);
-
-      if (gesture === null) {
-        if (dx < 6 && dy < 6) return; // too small to decide yet
-        gesture = dx > dy ? 'h' : 'v';
-        if (gesture === 'h') {
-          isDraggingRef.current = true;
-          setIsDragging(true);
-        }
+      startAt = edge.at;
+      moved = false;
+      if (e.pointerType === "mouse") {
+        e.preventDefault();
+        draggableArea.setPointerCapture(e.pointerId);
+        begin("mouse");
+        moved = true;
+        moveTo(share(e.clientX), true);
       }
-      if (gesture === 'v') return; // let the browser scroll
-
-      // Confirmed horizontal drag
-      e.preventDefault(); // block scroll for this gesture
-      applyPosition(e.touches[0].clientX);
     };
-    const handleTouchEnd = () => {
-      isDraggingRef.current = false;
-      setIsDragging(false);
-      gesture = null;
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerId !== pointer) return;
+      if (e.pointerType === "mouse") {
+        moveTo(share(e.clientX));
+        return;
+      }
+      const travelled = e.clientX - startX;
+      if (!moved) {
+        if (Math.abs(travelled) < 6) return;
+        moved = true;
+        draggableArea.setPointerCapture(e.pointerId);
+        begin(e.pointerType);
+      }
+      moveTo(startAt + (travelled / beforeAfterWrap.getBoundingClientRect().width) * TOUCH_GAIN);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerId !== pointer) return;
+      if (!moved) {
+        // a tap: send the edge there
+        track(EVENTS.sliderDragged, { input: e.pointerType });
+        moveTo(share(e.clientX), true);
+      }
+      end();
+    };
+    const onPointerCancel = (e: PointerEvent) => {
+      if (e.pointerId === pointer) end();
     };
 
-    // Mouse events
-    draggableArea.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    // A trackpad's sideways swipe, or a tilted wheel
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      moveTo(edge.at - e.deltaX / beforeAfterWrap.getBoundingClientRect().width);
+    };
 
-    // Touch events — touchstart passive:true (no preventDefault there),
-    // touchmove passive:false so we CAN preventDefault for horizontal drags
-    draggableArea.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd);
+    // The keyboard: the area is a slider
+    const onKeyDown = (e: KeyboardEvent) => {
+      const step = { ArrowLeft: -0.05, ArrowDown: -0.05, ArrowRight: 0.05, ArrowUp: 0.05, PageDown: -0.2, PageUp: 0.2 }[e.key];
+      if (step !== undefined) moveTo(target + step, true);
+      else if (e.key === "Home") moveTo(0, true);
+      else if (e.key === "End") moveTo(1, true);
+      else return;
+      e.preventDefault();
+    };
+
+    draggableArea.addEventListener("pointerdown", onPointerDown);
+    draggableArea.addEventListener("pointermove", onPointerMove);
+    draggableArea.addEventListener("pointerup", onPointerUp);
+    draggableArea.addEventListener("pointercancel", onPointerCancel);
+    draggableArea.addEventListener("wheel", onWheel, { passive: false });
+    draggableArea.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", draw);
 
     return () => {
-      draggableArea.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      draggableArea.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
+      gsap.killTweensOf(edge);
+      gsap.killTweensOf(dragger);
+      draggableArea.removeEventListener("pointerdown", onPointerDown);
+      draggableArea.removeEventListener("pointermove", onPointerMove);
+      draggableArea.removeEventListener("pointerup", onPointerUp);
+      draggableArea.removeEventListener("pointercancel", onPointerCancel);
+      draggableArea.removeEventListener("wheel", onWheel);
+      draggableArea.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", draw);
     };
   }, []);
 
@@ -174,6 +215,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
           <div
             ref={draggableAreaRef}
             className="draggable-area"
+            role="slider"
+            tabIndex={0}
+            aria-label={t("xd.handle.alt")}
+            aria-orientation="horizontal"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={70}
             style={{
               position: 'absolute',
               top: '0%',
@@ -210,7 +258,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
           >
             <img 
               src="/pointer flipped.png" 
-              alt={t("xd.handle.alt")}
+              alt=""
               style={{
                 width: '120px',
                 height: '120px',
@@ -391,12 +439,19 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             {/* Botanical corner */}
             <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgba(26, 15, 2, 0.55)" }} />
 
-            <div className="text-left z-10 relative" style={{
+            {/* The words, with a veil behind them: a denser wash of the page's own
+                orange that fades out to the right, so the letters behind are
+                faint under the text and at full strength beside it. */}
+            <div className="xd-words" style={{
               position: 'absolute',
               top: '50%',
               left: isMobile ? '1rem' : '2rem',
               transform: 'translateY(-50%)',
               maxWidth: isMobile ? '62%' : '40%',
+              zIndex: 10,
+            }}>
+            <span className="xd-veil" aria-hidden="true" />
+            <div className="text-left relative" style={{
               overflowY: 'hidden',
             }}>
               <div className="space-y-8" style={{ maxWidth: '100%' }}>
@@ -422,8 +477,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   /* Mobile: inline layout */
                   <>
                     <div className="text-caption tracking-widest uppercase" style={{
-                      color: 'black',
-                      textShadow: '0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 0, 0, 0.4)'  /* Dark shadow glow */
+                      color: 'black'
                     }}>
                       {t("xd.kicker")}
                     </div>
@@ -432,7 +486,6 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
-                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       {t("xd.title")}
@@ -452,7 +505,6 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
-                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       {t("xd.title")}
@@ -461,8 +513,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                 {t("xd.lead")}
               </p>
@@ -474,22 +525,19 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.1")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.2")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.3")}
                 </p>
@@ -502,12 +550,12 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
                   fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)',  /* Dark shadow glow */
                   marginBottom: isMobile ? '0' : '80px'
                 }}>
                   {t("xd.closing")}
                 </p>
               </div>
+            </div>
             </div>
           </div>
         </div>

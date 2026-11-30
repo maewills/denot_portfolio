@@ -48,7 +48,7 @@ test.describe("pages about Megan", () => {
   test("the about page answers the plain questions and links her profiles as hers", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByText("Who is Megan Aileen Williams?")).toBeVisible();
-    await expect(page.getByText("Is Megan Williams the same person as Mae Wills?")).toBeVisible();
+    await expect(page.getByText("Mae Wills")).toHaveCount(0);
     for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills", "https://bsky.app/profile/maewills.bsky.social"]) {
       const link = page.locator(`main a[href="${href}"]`).first();
       await expect(link).toHaveAttribute("rel", /\bme\b/);
@@ -69,6 +69,19 @@ test.describe("pages about Megan", () => {
       expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
     }
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
+  });
+
+  test("the work page opens on a contents page whose every entry leads to a chapter or a plate", async ({ page }) => {
+    await page.goto("/work");
+    const contents = page.getByRole("navigation", { name: "Themes" });
+    await expect(contents.getByRole("heading", { name: "Contents" })).toBeVisible();
+    const targets = await contents.locator('a[href^="#"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!.slice(1)));
+    // four chapters, and a plate for each case study and each piece of client work
+    expect(targets.length).toBeGreaterThan(10);
+    for (const id of targets) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+    await expect(contents.getByRole("link", { name: /Starboard Manifest/ })).toContainText("Plate I");
+    // a case study's plate shows the product itself, on a desktop and a phone
+    await expect(page.locator("#starboard [data-device]")).toHaveCount(2);
   });
 
   test("a case study opens from the work page, and reads as a page of its own", async ({ page, request }) => {

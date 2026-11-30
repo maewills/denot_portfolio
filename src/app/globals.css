@@ -369,16 +369,8 @@ body::before {
   color: var(--color-paper);
   border-color: var(--color-ink);
   /* A bookplate: the four corners notched out */
-  -webkit-mask:
-    radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) 0 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) 100% 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) 0 100% / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) 100% 100% / 51% 51% no-repeat;
-  mask:
-    radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) 0 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) 100% 0 / 51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) 0 100% / 51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) 100% 100% / 51% 51% no-repeat;
+  -webkit-mask: var(--orn-notch);
+  mask: var(--orn-notch);
 }
 
 .btn-primary:hover {
@@ -633,13 +625,8 @@ h2.text-display,
   mask: var(--orn-leaf) center / contain no-repeat;
 }
 
-/* Content block with subtle background */
+/* Words set straight on the page, framed by two botanical corners */
 .content-block {
-  background: linear-gradient(
-    135deg,
-    rgba(242, 228, 196, 0.3) 0%,
-    rgba(232, 212, 160, 0.2) 100%
-  );
   padding: calc(var(--space-xl) + 0.5rem);
   margin: var(--space-2xl) 0;
   position: relative;
@@ -1028,12 +1015,20 @@ h2.text-display,
 
 :root {
   --orn-flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 44'%3E%3Cdefs%3E%3Cg id='h'%3E%3Cpath d='M6 22l15 -3.6l9 3.6l-9 3.6z'/%3E%3Cg fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 22H94'/%3E%3Cpath d='M46 22q7 -7 14 0q-7 7 -14 0'/%3E%3Cpath d='M94 22C110 22 120 7 135 7C145 7 150 15 150 22C150 29 145 37 135 37C120 37 110 22 94 22Z'/%3E%3Cpath d='M110 22C120 14 131 13 139 16C145 18 148 21 150 22C148 23 145 26 139 28C131 31 120 30 110 22Z'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23h'/%3E%3Cuse href='%23h' transform='translate%28300 0%29 scale%28-1 1%29'/%3E%3Ccircle cx='150' cy='22' r='2.2'/%3E%3C/svg%3E");
-  --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19C4 14 4 6 9 5C11.6 4.5 12 7 12 8.4C12 7 12.4 4.5 15 5C20 6 20 14 12 19Z'/%3E%3Cpath d='M12 19C13 23 18 23 20 20' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 21.5C8 16.5 11 12.5 13 8.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M13 9Q18 7.2 19.5 1.5Q14 3.8 13 9ZM9.5 14.5Q6.6 10.8 1.5 11.5Q4.9 15.2 9.5 14.5ZM11 12Q15.7 9.8 21 12.8Q15.8 14.9 11 12Z'/%3E%3C/svg%3E");
   --orn-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -7 22 14'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill-opacity='.45' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/svg%3E");
   --orn-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 150'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M40 148C38 110 30 82 44 52C50 38 52 28 50 20'/%3E%3Cpath d='M36 106C22 96 16 86 14 72'/%3E%3Cpath d='M43 70C56 62 62 52 64 42'/%3E%3C/g%3E%3Cuse href='%23l' transform='translate%2839 128%29 rotate%28-150%29'/%3E%3Cuse href='%23l' transform='translate%2838 116%29 rotate%28-28%29'/%3E%3Cuse href='%23l' transform='translate%2836 92%29 rotate%28-20%29'/%3E%3Cuse href='%23l' transform='translate%2838 82%29 rotate%28-160%29'/%3E%3Cuse href='%23l' transform='translate%2846 48%29 rotate%28-170%29'/%3E%3Cuse href='%23l' transform='translate%2824 92%29 rotate%28-120%29 scale%28.7%29'/%3E%3Cuse href='%23l' transform='translate%2854 62%29 rotate%28-40%29 scale%28.7%29'/%3E%3Cuse href='%23b' transform='translate%2850 13%29 scale%281.25%29'/%3E%3Cuse href='%23b' transform='translate%2813 65%29'/%3E%3Cuse href='%23b' transform='translate%2865 35%29'/%3E%3C/svg%3E");
   --orn-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M4 68C4 32 32 4 68 4' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M10 40c-8 -3 -8 -11 -2 -12c5 -1 6 6 1 6' fill='none' stroke='black' stroke-linecap='round'/%3E%3Cuse href='%23l' transform='translate%286 54%29 rotate%28-20%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2822 22%29 rotate%2820%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2840 10%29 rotate%2855%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2856 5%29 rotate%28-60%29 scale%28.6%29'/%3E%3Cuse href='%23b' transform='translate%2817 17%29 scale%281.1%29'/%3E%3C/svg%3E");
   --orn-pencil-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.7'/%3E%3Cpath d='M12 10C62 7 122 11 186 8' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.2' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
   --orn-pencil-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cpath filter='url%28%23g%29' d='M2 12C12 8 26 9 40 10M32 4L41 10L31 15' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.6'/%3E%3C/svg%3E");
+  /* The same pencil in chalk, for the dark footer band */
+  --orn-pencil-line-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%23f2e4c4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.7'/%3E%3Cpath d='M12 10C62 7 122 11 186 8' fill='none' stroke='%23f2e4c4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.2' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  /* The bookplate shape of the primary button: four corners notched out */
+  --orn-notch:
+    radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) 100% 100% / 51% 51% no-repeat;
   --color-stamp: #a8430a;
   --color-slip: #f7edd3;
   --color-slip-line: rgba(26, 15, 2, 0.78);
@@ -1339,6 +1334,79 @@ a:hover > .pencil-arrow::after,
   margin: 0;
 }
 
+/* The footer's dark band, as the book's endpaper: drawn in the paper colour */
+.footer-link {
+  padding-bottom: 0.3em;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #f2e4c4;
+  text-decoration: none;
+  background: var(--orn-pencil-line-light) left bottom / 0% 0.36em no-repeat;
+  transition: background-size 0.35s var(--ease-out-expo);
+}
+.footer-link:hover,
+.footer-link:focus-visible {
+  background-size: 100% 0.36em;
+}
+.footer-mark {
+  font-size: 0.7rem;
+  background: rgba(242, 228, 196, 0.45);
+}
+.footer-swash {
+  width: min(70%, 16rem);
+  color: rgba(242, 228, 196, 0.6);
+}
+.footer-sign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.footer-sprig {
+  width: 2.2rem;
+  height: 4.1rem;
+  background: rgba(242, 228, 196, 0.55);
+  transform: rotate(-22deg);
+  -webkit-mask: var(--orn-sprig) center / contain no-repeat;
+  mask: var(--orn-sprig) center / contain no-repeat;
+}
+.footer-sprig-right {
+  transform: scaleX(-1) rotate(-22deg);
+}
+.footer-mw {
+  padding: 0 0.9rem 0.6rem;
+  font-size: 2.9rem;
+  color: #f2e4c4;
+  transform: rotate(-4deg);
+  background: var(--orn-pencil-line-light) left bottom / 100% 0.6rem no-repeat;
+}
+
+/* Experience Design: a veil behind the words. A denser wash of the orange
+   page's own colour sits behind the text column and fades out to the right
+   and at top and bottom, so the letters of the world behind are faint under
+   the words and at full strength beside them. Tune it here. */
+.xd-veil {
+  position: absolute;
+  inset: -4.5rem -12.5rem -4.5rem -2rem;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(246, 150, 84, 0.86) 0%, rgba(246, 150, 84, 0.86) 62%, rgba(246, 150, 84, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+@media (max-width: 767px) {
+  .xd-veil {
+    inset: -3.5rem -5rem -3.5rem -1rem;
+  }
+}
+
+/* The Experience Design slider, when the keyboard is on it */
+.draggable-area:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: -8px;
+  border-radius: 0;
+}
+
 /* The cookie pop-up: the same pocket, a different slip */
 .cookie-pocket {
   position: fixed;
@@ -1375,48 +1443,13 @@ a:hover > .pencil-arrow::after,
 .cookie-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem 1.1rem;
+  gap: 0.6rem 1.1rem;
   align-items: center;
   padding: 1.1rem 1.2rem 2.2rem;
 }
-.btn-stamp {
+.cookie-actions .btn {
   flex: 1 1 10.5rem;
-  min-height: 44px;
-  padding: 0.9rem 0.9rem 0.8rem;
-  border: 0;
-  cursor: pointer;
-  font: 700 0.8rem/1 var(--font-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: transform 0.2s var(--ease-smooth), filter 0.2s;
-}
-.btn-stamp-solid {
-  color: var(--color-paper);
-  background: var(--color-ink);
-  filter: url(#orn-ink-solid);
-  transform: rotate(-1deg);
-}
-.btn-stamp-solid:hover {
-  transform: rotate(-1deg) scale(0.97);
-  filter: url(#orn-ink-solid) brightness(1.3);
-}
-.btn-stamp-box {
-  color: var(--color-purple);
-  background: none;
-  border: 2px solid currentColor;
-  box-shadow:
-    inset 0 0 0 2px var(--color-slip),
-    inset 0 0 0 3px currentColor;
-  filter: url(#orn-ink);
-  transform: rotate(0.8deg);
-}
-.btn-stamp-box:hover {
-  transform: rotate(0.8deg) scale(0.97);
-}
-.btn-stamp:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+  min-height: 48px;
 }
 .cookie-pocket .pocket-front {
   padding-block: 0.8rem 0.9rem;
@@ -1440,30 +1473,37 @@ a:hover > .pencil-arrow::after,
   overflow-x: clip;
 }
 
-/* Ornaments: the site's own drawings, quiet in the margin */
+/* Ornaments in the margin */
 .fn-ornaments {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
 }
-.fn-ornament {
+/* The postmark in the top corner (components/ornaments/Ornaments.tsx) */
+.postmark {
   position: absolute;
-  display: block;
-}
-.fn-ornament-moon {
-  top: 6.5rem;
+  top: 6rem;
   right: max(2rem, 6vw);
-  width: clamp(4.5rem, 9vw, 8rem);
-  color: var(--color-mist);
-  opacity: 0.5;
+  display: block;
+  width: clamp(5.5rem, 10vw, 8.5rem);
+  height: auto;
+  color: var(--color-stamp);
+  opacity: 0.85;
+  filter: url(#orn-ink);
+  transform: rotate(11deg);
 }
-.fn-ornament-bat {
-  top: 13rem;
-  right: max(9rem, 17vw);
-  width: clamp(2rem, 3.5vw, 3rem);
-  color: var(--color-ash);
-  opacity: 0.35;
+.postmark text {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+.postmark .postmark-date {
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Index and tag page header */
@@ -2585,13 +2625,11 @@ a:hover > .pencil-arrow::after,
     padding-top: 6rem;
     padding-bottom: 9rem;
   }
-  .fn-ornament-moon {
-    top: 5rem;
-    width: 3.5rem;
-    opacity: 0.35;
-  }
-  .fn-ornament-bat {
-    display: none;
+  .postmark {
+    top: 4.6rem;
+    right: 1rem;
+    width: 4.4rem;
+    opacity: 0.7;
   }
   .fn-card-body {
     padding: 1.5rem 1.35rem 1.75rem;

@@ -4,13 +4,13 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { illustrationFor } from "@/data/illustrations";
+import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { entriesWithWords, onThisSiteWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
@@ -24,74 +24,73 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "portfolio", WORK_PATH);
 }
 
-type Labels = { study: string; role: string; client: string; did: string; outcomes: string };
+type Labels = { study: string; role: string; client: string; did: string; outcomes: string; soon: string };
 
-/** A Selected Work case study: its screenshot (or its drawing), and the way in to its page. */
-function StudyCard({ project, labels }: { project: Project; labels: Labels }) {
-  const shot = project.shots?.desktop;
-  const drawing = illustrationFor(project);
+/** Plate and chapter numbers, as a book sets them. */
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
+const roman = (n: number) => ROMAN[n - 1] ?? String(n);
+
+/** A Selected Work case study, as a plate: the product's own screens, and the way in to its page. */
+function StudyPlate({ project, plate, labels }: { project: Project; plate: string; labels: Labels }) {
   return (
-    <article className="pg-card" id={project.id} data-fn-reveal="">
-      <Link href={workUrl(project)} className={shot ? "pg-card-link pg-card-link-shot" : "pg-card-link"}>
-        {shot ? (
-          <div className="pg-card-art pg-card-shot">
-            <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(min-width: 900px) 34rem, 92vw" />
-          </div>
-        ) : drawing ? (
-          <div className="pg-card-art">
-            <Image src={drawing.src} alt="" width={drawing.width} height={drawing.height} sizes="136px" />
-          </div>
-        ) : null}
-        <div className="pg-card-text">
-          <p className="pg-card-kind">{`${project.tagline} · ${project.year}`}</p>
-          <h3 className="pg-card-name">{project.name}</h3>
-          <p className="pg-card-tagline">{project.hook}</p>
-          <p className="pg-body">{project.description}</p>
-          <p className="pg-card-more">{labels.study}</p>
-        </div>
-      </Link>
+    <article className="pg-folio" id={project.id} data-fn-reveal="">
+      <figure className="pg-folio-figure">
+        <Link href={workUrl(project)} className="pg-folio-shots" tabIndex={-1} aria-hidden="true">
+          <ProductShot project={project} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
+          <ProductShot project={project} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
+        </Link>
+        <figcaption>{plate}</figcaption>
+      </figure>
+      <div className="pg-folio-text">
+        <p className="pg-card-kind">{`${project.tagline} · ${project.year}`}</p>
+        <h3 className="pg-card-name">{project.name}</h3>
+        <p className="pg-card-tagline">{project.hook}</p>
+        <p className="pg-body">{project.description}</p>
+        <Link href={workUrl(project)} className="btn btn-secondary btn-arrow">
+          {labels.study}
+        </Link>
+      </div>
     </article>
   );
 }
 
-/** Work with no case study yet: told in full, here. */
-function EntryCard({ entry, labels }: { entry: WorkEntry; labels: Labels }) {
+/** Work with no case study yet, as a plate: told in full, here. */
+function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
   return (
-    <article className="pg-card pg-entry" id={entry.slug} data-fn-reveal="">
-      <div className="pg-card-link">
-        <div className="pg-card-art">
-          <Image src={entry.image} alt="" width={220} height={220} sizes="136px" />
-        </div>
-        <div className="pg-card-text">
-          <p className="pg-card-kind">{entry.kind}</p>
-          <h3 className="pg-card-name">{entry.name}</h3>
-          <p className="pg-card-tagline">{entry.tagline}</p>
-          <p className="pg-body">{entry.summary}</p>
-          <dl className="pg-entry-meta">
+    <article className="pg-folio pg-entry" id={entry.slug} data-fn-reveal="">
+      <figure className="pg-folio-figure pg-folio-drawing">
+        <Image src={entry.image} alt="" width={220} height={220} sizes="176px" />
+        <figcaption>{plate}</figcaption>
+      </figure>
+      <div className="pg-folio-text">
+        <p className="pg-card-kind">{entry.kind}</p>
+        <h3 className="pg-card-name">{entry.name}</h3>
+        <p className="pg-card-tagline">{entry.tagline}</p>
+        <p className="pg-body">{entry.summary}</p>
+        <dl className="pg-entry-meta">
+          <div>
+            <dt>{labels.role}</dt>
+            <dd>{entry.role}</dd>
+          </div>
+          {entry.client ? (
             <div>
-              <dt>{labels.role}</dt>
-              <dd>{entry.role}</dd>
+              <dt>{labels.client}</dt>
+              <dd>{entry.client}</dd>
             </div>
-            {entry.client ? (
-              <div>
-                <dt>{labels.client}</dt>
-                <dd>{entry.client}</dd>
-              </div>
-            ) : null}
-          </dl>
-          <h4 className="pg-entry-label">{labels.did}</h4>
-          <ul className="pg-chips">
-            {entry.did.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <h4 className="pg-entry-label">{labels.outcomes}</h4>
-          <ul className="pg-outcomes">
-            {entry.outcomes.map((outcome) => (
-              <li key={outcome}>{outcome}</li>
-            ))}
-          </ul>
-        </div>
+          ) : null}
+        </dl>
+        <h4 className="pg-entry-label">{labels.did}</h4>
+        <ul className="pg-chips">
+          {entry.did.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <h4 className="pg-entry-label">{labels.outcomes}</h4>
+        <ul className="pg-outcomes">
+          {entry.outcomes.map((outcome) => (
+            <li key={outcome}>{outcome}</li>
+          ))}
+        </ul>
       </div>
     </article>
   );
@@ -99,8 +98,7 @@ function EntryCard({ entry, labels }: { entry: WorkEntry; labels: Labels }) {
 
 export default async function WorkPage() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "meta.site.author"]));
-  const themes = themesWithWords(t);
+  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "meta.site.author"]));
   const entries = entriesWithWords(t);
   const studies = projectsWithWords(t);
   const labels: Labels = {
@@ -109,12 +107,29 @@ export default async function WorkPage() {
     client: t("portfolio.ui.client"),
     did: t("portfolio.ui.did"),
     outcomes: t("portfolio.ui.outcomes"),
+    soon: t("study.shot.soon"),
   };
+
+  // The book: each theme a chapter, and under it its case studies and then its
+  // client work, each a plate numbered through the whole page.
+  let count = 0;
+  const chapters = themesWithWords(t).map((theme, i) => ({
+    theme,
+    label: fillIn(t("portfolio.ui.chapter"), { n: roman(i + 1) }),
+    plates: [
+      ...theme.projects
+        .map((id) => studies.find((study) => study.id === id))
+        .filter((study): study is Project => Boolean(study))
+        .map((project) => ({ id: project.id, name: project.name, kind: project.tagline, project, entry: undefined })),
+      ...entries.filter((entry) => entry.theme === theme.id).map((entry) => ({ id: entry.slug, name: entry.name, kind: entry.kind, project: undefined, entry })),
+    ].map((item) => ({ ...item, plate: fillIn(t("portfolio.ui.plate"), { n: roman(++count) }) })),
+  }));
+
   return (
     <PageFrame location="work">
-      <header className="container pg-header">
+      <header className="container pg-header pg-work-header">
         <p className="section-label" data-fn-reveal="">
-          {`✦ ${t("portfolio.ui.label")} ✦`}
+          {t("portfolio.ui.label")}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
           {t("portfolio.ui.title")}
@@ -122,41 +137,58 @@ export default async function WorkPage() {
         <p className="fn-intro" data-fn-reveal="">
           {fillNodes(t("portfolio.ui.intro"), { name: <Link href={ABOUT_PATH}>{t("meta.site.author")}</Link> })}
         </p>
-        <nav className="pg-jump" aria-label={t("portfolio.ui.themes")} data-fn-reveal="">
-          {themes.map((theme) => (
-            <a key={theme.id} href={`#${theme.id}`}>
-              {theme.title}
-            </a>
-          ))}
-          <Link href={CV_PATH}>{t("portfolio.ui.cv")}</Link>
-        </nav>
       </header>
 
-      {themes.map((theme) => (
-        <section key={theme.id} className="container pg-section" aria-labelledby={theme.id}>
-          <div className="pg-theme-head" data-fn-reveal="">
+      {/* The contents page: every chapter and every plate, each a way to it */}
+      <nav className="container pg-toc" aria-label={t("portfolio.ui.themes")} data-fn-reveal="">
+        <h2 className="pg-toc-title">{t("portfolio.ui.contents")}</h2>
+        {chapters.map(({ theme, label, plates }) => (
+          <div key={theme.id} className="pg-toc-chapter">
+            <a href={`#${theme.id}`} className="pg-toc-ch">
+              <span>{label}</span>
+              {theme.title}
+            </a>
+            <ol className="pg-toc-list">
+              {plates.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`}>
+                    <span className="pg-toc-name">{item.name}</span>
+                    <span className="pg-toc-kind">{item.kind}</span>
+                    <span className="pg-toc-no">{item.plate}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <Link href={CV_PATH} className="pg-more-link pencil-arrow">
+          {t("portfolio.ui.cv")}
+        </Link>
+      </nav>
+
+      {chapters.map(({ theme, label, plates }) => (
+        <section key={theme.id} className="container pg-section pg-chapter" aria-labelledby={theme.id}>
+          <span className="orn-flourish" aria-hidden="true" />
+          <div className="pg-chapter-head" data-fn-reveal="">
+            <p className="pg-chapter-no">{label}</p>
             <h2 id={theme.id} className="pg-h2">
               {theme.title}
             </h2>
             <p className="pg-body">{theme.intro}</p>
           </div>
-          <div className="pg-cards">
-            {theme.projects
-              .map((id) => studies.find((study) => study.id === id))
-              .filter((study): study is Project => Boolean(study))
-              .map((study) => (
-                <StudyCard key={study.id} project={study} labels={labels} />
-              ))}
-            {entries
-              .filter((entry) => entry.theme === theme.id)
-              .map((entry) => (
-                <EntryCard key={entry.slug} entry={entry} labels={labels} />
-              ))}
+          <div className="pg-folios">
+            {plates.map((item) =>
+              item.project ? (
+                <StudyPlate key={item.id} project={item.project} plate={item.plate} labels={labels} />
+              ) : item.entry ? (
+                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} />
+              ) : null,
+            )}
           </div>
         </section>
       ))}
 
-      <section className="container pg-section" aria-labelledby="on-this-site">
+      <section className="container pg-section pg-about" aria-labelledby="on-this-site">
         <div className="pg-theme-head" data-fn-reveal="">
           <h2 id="on-this-site" className="pg-h2">
             {t("portfolio.ui.site.heading")}

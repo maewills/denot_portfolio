@@ -12,7 +12,7 @@ export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about."
 export const STUDY_SLOTS = ["study.", "book.project."] as const
 
 /** The nav and footer around Field Notes. */
-export const FRAME_SLOTS = ["nav.", "footer.", "cookie.settings", "profile.social."] as const
+export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "profile.social."] as const
 
 /** "Follow @maewills": its heading and her profiles' words. */
 export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const
