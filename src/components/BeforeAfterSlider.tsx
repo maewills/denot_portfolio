@@ -515,7 +515,7 @@ export function BeforeAfterSlider() {
                   fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                  If you're building something with a point of view.
+                  If you&apos;re building something with a point of view.
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',

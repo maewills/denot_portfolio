@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 /* ── 14 individual leaf PNGs ─────────────────────────────────────────────── */
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
@@ -175,7 +175,7 @@ export function FallingLeaves({
       if (settled.value) return;
       settled.value = true;
 
-      records.forEach(({ el, size }) => {
+      records.forEach(({ el }) => {
         // Calculate remaining fall distance and time for consistent speed
         const currentY = gsap.getProperty(el, "y") as number;
         const isDesktop = window.innerWidth >= 768;

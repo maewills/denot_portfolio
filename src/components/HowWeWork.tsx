@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 export function HowWeWork() {
   const [isMobile, setIsMobile] = useState(false);

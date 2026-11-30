@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -8,10 +8,24 @@ import * as THREE from "three";
 /*  Layers: starfield · fog particles · floating bats · mouse parallax        */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
+const COARSE_POINTER = "(pointer: coarse)";
+
+function subscribeToPointer(onChange: () => void) {
+  const query = window.matchMedia(COARSE_POINTER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 export function HauntedScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Samsung/touch devices need normal blend mode to avoid black overlay artifacts
-  const [blendMode, setBlendMode] = useState<"screen" | "normal">("screen");
+  // Samsung Galaxy displays can show a black overlay with mix-blend-mode: screen on WebGL,
+  // so touch devices use normal blend mode. The server can't tell, so it draws "screen".
+  const isTouch = useSyncExternalStore(
+    subscribeToPointer,
+    () => window.matchMedia(COARSE_POINTER).matches,
+    () => false,
+  );
+  const blendMode = isTouch ? "normal" : "screen";
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -34,11 +48,6 @@ export function HauntedScene() {
     if (!isWebGLAvailable) return; // Silently skip — CSS backgrounds handle the look
 
     const isMobile = window.innerWidth < 768;
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-
-    // Samsung Galaxy displays can show a black overlay with mix-blend-mode: screen on WebGL
-    // Switch to normal blend mode on touch devices to avoid this
-    if (isTouch) setBlendMode("normal");
 
     // ── Renderer ─────────────────────────────────────────────────────────
     let renderer: THREE.WebGLRenderer;

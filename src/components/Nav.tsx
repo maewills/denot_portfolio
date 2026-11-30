@@ -77,6 +77,7 @@ export function Nav() {
       >
         <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
             ref={logoRef}
             href="/"

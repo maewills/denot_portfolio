@@ -14,7 +14,7 @@ interface ElegantModalProps {
   buttonRef?: React.RefObject<HTMLButtonElement | null>
 }
 
-export function ElegantModal({ isOpen, onClose, title, children, animationType = 'bloom', buttonRef }: ElegantModalProps) {
+export function ElegantModal({ isOpen, onClose, title, animationType = 'bloom', buttonRef }: ElegantModalProps) {
   const modalRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
