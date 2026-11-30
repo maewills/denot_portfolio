@@ -52,6 +52,8 @@ test("a share picture set in Notion is every page's share image, and the media r
 test("a page with its own share picture shares that one", async ({ page }) => {
   await page.goto("/merge");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/share-merge\.jpg$/);
+  // X too: without its own card, X would keep the layout's, with the site's picture
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/share-merge\.jpg$/);
   await expect(page).toHaveTitle(words("meta.merge.title"));
 });
 

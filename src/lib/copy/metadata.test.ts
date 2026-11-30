@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { mergeMetadata, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData } from "./metadata";
+import { mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData } from "./metadata";
 
 const NONE = { copy: {}, pictures: {} };
 
@@ -125,6 +125,33 @@ describe("a page's metadata", () => {
     const images = (pictures: Record<string, MediaRef>) => (mergeMetadata({ copy: {}, pictures }).openGraph as { images?: { url: string }[] }).images?.map((i) => i.url.split("/").pop());
     expect(images({ "meta.site.image": site })).toEqual(["site.png"]);
     expect(images({ "meta.site.image": site, "meta.merge.image": own })).toEqual(["merge.png"]);
+  });
+
+  it("shares the merge game's own picture on X too, so X never keeps the site's", () => {
+    const site = picture("site", "site.png");
+    const own = picture("merge", "merge.png");
+    // the site's picture alone: the X card is the layout's, which already carries it
+    expect(mergeMetadata({ copy: {}, pictures: { "meta.site.image": site } })).not.toHaveProperty("twitter");
+    const meta = mergeMetadata({ copy: {}, pictures: { "meta.site.image": site, "meta.merge.image": own } });
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "Merge Me:gan — A Playable CV",
+      description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
+      creator: "@denot",
+      images: [{ url: expect.stringMatching(/\/merge\.png$/), alt: "Merge Me:gan — A Playable CV" }],
+    });
+  });
+
+});
+
+describe("ownXCard", () => {
+  it("is nothing without the page's own picture, even when the site has one", () => {
+    expect(ownXCard({ copy: {}, pictures: { "meta.site.image": picture("s") } }, "meta.field-notes.image", { title: "Field Notes" })).toEqual({});
+  });
+
+  it("carries the page's own picture, title and words", () => {
+    const card = ownXCard({ copy: {}, pictures: { "meta.field-notes.image": picture("f", "notes.png") } }, "meta.field-notes.image", { title: "Field Notes", description: "Notes." });
+    expect(card.twitter).toMatchObject({ card: "summary_large_image", title: "Field Notes", description: "Notes.", images: [{ url: expect.stringMatching(/notes\.png$/) }] });
   });
 });
 

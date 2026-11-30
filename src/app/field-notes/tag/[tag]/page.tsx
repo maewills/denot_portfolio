@@ -7,7 +7,7 @@ import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { fillIn } from "@/lib/copy/words";
 import { getSiteContent } from "@/lib/content/store";
-import { pagePicture } from "@/lib/copy/metadata";
+import { ownXCard, pagePicture } from "@/lib/copy/metadata";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
 
@@ -43,6 +43,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     description,
     alternates: { canonical: tagUrl(found.tag.slug) },
     openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: t("meta.site.name"), locale: "en_US", ...(picture ? { images: [picture] } : {}) },
+    ...ownXCard(content, "meta.field-notes.image", { title, description }),
   };
 }
 
