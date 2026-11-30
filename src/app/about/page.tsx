@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
 import { PageFrame } from "@/components/PageFrame";
+import { Bookplate } from "@/components/ornaments/Ornaments";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { projects, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
@@ -30,9 +31,12 @@ const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB
   timeZone: "UTC",
 });
 
+/** Chapter numbers, as a book sets them. */
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+
 export default async function AboutPage() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "ex.bookplate.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const facts = [
@@ -45,35 +49,41 @@ export default async function AboutPage() {
   ];
   return (
     <PageFrame location="about">
-      <header className="container pg-header">
-        <p className="section-label" data-fn-reveal="">
-          {t("profile.ui.label")}
-        </p>
-        <div className={PERSON.image ? "pg-hero pg-hero-portrait" : "pg-hero"}>
-          <div>
-            <h1 className="text-display fn-title" data-fn-reveal="">
-              {name}
-            </h1>
-            <p className="pg-roles" data-fn-reveal="">
-              {person.roles.map((role) => (
-                <span key={role}>{role}</span>
-              ))}
-            </p>
-            <p className="fn-intro" data-fn-reveal="">
-              {person.tagline}
-            </p>
-          </div>
+      <div className="pg-about">
+      {/* The title page: the name in spaced capitals, what she is, the seal,
+          and an imprint at the foot, as the first page of a book is set. */}
+      <header className="container pg-title-page">
+        <div className="pg-title-head">
+          <p className="pg-title-label" data-fn-reveal="">
+            {t("profile.ui.label")}
+          </p>
+          <h1 className="text-display fn-title pg-title-name" data-fn-reveal="">
+            {name}
+          </h1>
+          <span className="orn-flourish" aria-hidden="true" data-fn-reveal="" />
+          <p className="pg-title-sub" data-fn-reveal="">
+            {person.jobTitle}
+          </p>
+          <p className="pg-roles" data-fn-reveal="">
+            {person.roles.map((role) => (
+              <span key={role}>{role}</span>
+            ))}
+          </p>
+        </div>
+        <div className="pg-title-seal" data-fn-reveal="">
           {PERSON.image ? (
-            <Image
-              className="pg-portrait"
-              src={PERSON.image}
-              alt={fillIn(t("profile.ui.portrait"), { name })}
-              width={480}
-              height={480}
-              priority
-              data-fn-reveal=""
-            />
-          ) : null}
+            <Image className="pg-portrait" src={PERSON.image} alt={fillIn(t("profile.ui.portrait"), { name })} width={480} height={480} priority />
+          ) : (
+            <Bookplate top={t("ex.bookplate.top")} bottom={t("ex.bookplate.bottom")} />
+          )}
+        </div>
+        <div className="pg-title-foot">
+          <p className="fn-intro" data-fn-reveal="">
+            {person.tagline}
+          </p>
+          <p className="pg-title-imprint" data-fn-reveal="">
+            {t("profile.ui.facts.basedValue")}
+          </p>
         </div>
       </header>
 
@@ -129,8 +139,9 @@ export default async function AboutPage() {
         <div className="pg-facets">
           {person.facets.map((facet, i) => (
             <article key={facet.role} className="pg-facet" data-fn-reveal="">
+              {i > 0 ? <span className="orn-flourish" aria-hidden="true" /> : null}
               <p className="pg-facet-no" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
+                {ROMAN[i]}
               </p>
               <h2 className="pg-facet-role">{facet.role}</h2>
               <h3 className="pg-facet-heading">{facet.heading}</h3>
@@ -207,6 +218,7 @@ export default async function AboutPage() {
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>
       </section>
+      </div>
       <JsonLd data={profilePageJsonLd(copy)} />
     </PageFrame>
   );

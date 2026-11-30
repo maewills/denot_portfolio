@@ -51,6 +51,186 @@
   filter: drop-shadow(0 12px 22px rgba(26, 15, 2, 0.18));
 }
 
+/* ─── About, set as a book ───────────────────────────────────────────────
+   The first screen is a title page: the name in spaced capitals, what she
+   is, the seal in the middle, an imprint at the foot. What follows reads as
+   the book's pages: one centred column, the four roles as chapters, the
+   lists as a table of contents. */
+.pg-title-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1.25rem, 3.5vh, 2.5rem);
+  min-height: calc(100svh - 9rem);
+  max-width: calc(52rem + 2 * var(--content-padding));
+  padding-bottom: clamp(1.5rem, 5vh, 3rem);
+  text-align: center;
+}
+.pg-title-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+.pg-title-label,
+.pg-title-sub,
+.pg-title-imprint {
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+}
+.pg-title-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  color: #8a3a05;
+}
+/* A title page sets its title in spaced capitals, not tightly */
+.pg-title-page .pg-title-name {
+  margin: 0;
+  font-size: clamp(2.1rem, 6.6vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.pg-title-page .orn-flourish {
+  width: min(70%, 18rem);
+  margin-block: 0.2rem;
+}
+.pg-title-sub {
+  font-size: clamp(0.8rem, 1.5vw, 0.98rem);
+  letter-spacing: 0.3em;
+  line-height: 1.6;
+}
+.pg-title-page .pg-roles {
+  justify-content: center;
+  margin: 0;
+}
+.pg-title-seal .bookplate {
+  width: clamp(8.5rem, 17vw, 11.5rem);
+  transform: rotate(-6deg);
+}
+.pg-title-seal .pg-portrait {
+  width: clamp(9rem, 20vw, 13rem);
+  border-radius: 50%;
+}
+.pg-title-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+.pg-title-foot .fn-intro {
+  max-width: 34rem;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+}
+.pg-title-imprint {
+  font-size: 0.74rem;
+  letter-spacing: 0.3em;
+}
+
+/* The pages after it: one reading column */
+.pg-about .pg-section {
+  max-width: calc(42rem + 2 * var(--content-padding));
+}
+.pg-about .pg-h2 {
+  text-align: center;
+}
+.pg-about .pg-bio {
+  display: block;
+}
+.pg-about .pg-lede::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  font-size: 3.5em;
+  font-style: italic;
+  line-height: 0.75;
+  color: var(--color-pumpkin);
+}
+.pg-about .pg-actions {
+  justify-content: center;
+}
+.pg-about .pg-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 2.5rem;
+  margin-top: 3.5rem;
+}
+.pg-about .pg-facets {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.pg-about .pg-facet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+  text-align: center;
+}
+.pg-about .pg-facet .orn-flourish {
+  margin-block: 3rem;
+}
+.pg-about .pg-facet-no {
+  font-size: 0.8rem;
+}
+.pg-about .pg-facet-no::before {
+  display: none;
+}
+.pg-about .pg-facet .pg-body {
+  text-align: left;
+}
+/* The lists as a table of contents: name, dotted leader, note */
+.pg-about .pg-list a {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding: 0.7rem 0;
+  border-bottom: 0;
+}
+.pg-about .pg-list a::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted rgba(26, 15, 2, 0.4);
+  transform: translateY(-0.3em);
+}
+.pg-about .pg-list-note {
+  order: 2;
+  max-width: 55%;
+  text-align: right;
+}
+.pg-about .pg-list a:hover,
+.pg-about .pg-list a:focus-visible {
+  padding-left: 0;
+}
+.pg-about .pg-questions > div {
+  grid-template-columns: 1fr;
+}
+.pg-about .pg-updated {
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .pg-title-page {
+    min-height: calc(100svh - 7rem);
+  }
+  .pg-about .pg-list a {
+    flex-wrap: wrap;
+  }
+  .pg-about .pg-list a::after {
+    display: none;
+  }
+  .pg-about .pg-list-note {
+    max-width: none;
+    text-align: left;
+    flex-basis: 100%;
+  }
+}
+
 /* The four words under the name */
 .pg-roles {
   display: flex;
