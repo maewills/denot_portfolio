@@ -22,6 +22,9 @@ import Image from "next/image";
 import { ReactElement } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 
+/** What react-pageflip hands its flip listeners: `data` is the new page index. */
+type PageFlipEvent = { data: number };
+
 /* ── Illustration map ──────────────────────────────────────────────────────── */
 const ILLUS: Record<Project["illustration"], [string, string]> = {
   ghost:   ["/ghost%201.png",   "/ghost%202.png"],
@@ -41,8 +44,7 @@ export function ProfessionalBook({ words }: { words: Words }) {
   const projects = projectsWithWords(t);
   const [isMobile, setIsMobile] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const [isElegantModalOpen, setIsElegantModalOpen] = useState(false);
-  const [selectedAnimation, setSelectedAnimation] = useState<ElegantAnimationType>('ripple');
+  const [selectedAnimation] = useState<ElegantAnimationType>('ripple');
   const modalButtonRef = useRef<HTMLButtonElement>(null);
   
   // Separate modal states for each case study
@@ -96,7 +98,7 @@ export function ProfessionalBook({ words }: { words: Words }) {
       
       // Check if pageFlip exists before attaching events
       if (pageFlip) {
-        const handlePageChange = (e: any) => {
+        const handlePageChange = (e: PageFlipEvent) => {
           console.log('Page changed to:', e.data);
           setCurrentPage(e.data);
         };
@@ -180,7 +182,7 @@ export function ProfessionalBook({ words }: { words: Words }) {
         autoSize={false}
         clickEventForward={true}
         disableFlipByClick={false}
-        onFlip={(e: any) => {
+        onFlip={(e: PageFlipEvent) => {
           console.log('Flip event:', e);
           setCurrentPage(e.data);
         }}

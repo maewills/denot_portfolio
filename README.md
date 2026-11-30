@@ -69,13 +69,16 @@ Everything lives in `src/lib/analytics/`:
 - `config.ts`: the IDs, PostHog hosts and the list of production hostnames. The IDs are public by design, so they're in code, not in Vercel env vars, and every build gets them.
 - `consent.ts`: stores the visitor's choice in `localStorage` (`analytics-consent`).
 - `ga.ts`: loads gtag.js with Consent Mode v2. Analytics storage is granted on accept; ad storage, ad user data and ad personalisation are always denied.
-- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, and the click tracking for conversion links.
+- `posthog-storage.ts`: `isPostHogStorageKey`, which recognises every cookie and storage key posthog-js writes, so withdrawal can remove them all.
+- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `handleConsentStorageChange` (cross-tab sync).
 
 ### How it behaves
 
 - **Production only.** Data is sent only from `denot.app` / `www.denot.app`, so local dev and Vercel preview deployments never skew the numbers. If the site gets a new domain, add it to `TRACKED_HOSTNAMES`.
 - **Ad-blocker resistant.** PostHog traffic goes through `/ingest/*` on our own domain (rewrites in `next.config.ts`, handled at Vercel's edge) instead of `*.posthog.com`.
-- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, disables GA4 and deletes `ph_*_posthog`, `_ga` and `_ga_*` cookies straight away.
+- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, stops its session replay, disables GA4, and deletes the `ph_<key>_posthog`, `_ga` and `_ga_*` cookies straight away. It also deletes everything PostHog keeps in localStorage and sessionStorage, including its own opt-out flag. Only the visitor's choice (`analytics-consent`, `cookie-consent`) stays. Nothing is set again on later visits.
+- **Every open tab.** A choice made in one tab applies to the site's other open tabs too (`storage` event in `AnalyticsProvider`), so a forgotten tab can't keep tracking or recreate the cookies.
+- **PostHog starts opted out.** It's initialised with `opt_out_capturing_by_default` and `opt_out_persistence_by_default`, then opted in explicitly once the visitor has accepted. While it is opted out, PostHog's persistence is switched off: it deletes its cookie and storage, and every later write does nothing. **Keep both flags.** Without them, session replay keeps running after opt-out and rewrites the `ph_<key>_posthog` cookie (a fresh session id) on the next change to the page, right after it was deleted. Upgrading posthog-js doesn't change this; it behaves the same in current releases.
 - **SPA page views.** PostHog records route changes itself (`defaults: "2026-01-30"`). GA4 relies on enhanced measurement's *page changes based on browser history events*, which is on for this property. Keep it on.
 
 ### Custom events (same name in both tools)
@@ -104,14 +107,17 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
 
 ### Tests
 
-- `npm test` runs the unit tests in `src/lib/analytics/analytics.test.ts`: consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and cookie cleanup, event sanitising and link tracking.
+- `npm test` runs the unit tests:
+  - `src/lib/analytics/analytics.test.ts` (posthog-js mocked): consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and storage cleanup, cross-tab sync, event sanitising and link tracking.
+  - `src/lib/analytics/posthog-consent.test.ts` (the **real** posthog-js in jsdom, network stubbed): Accept → Essential Only → Accept again. It checks what PostHog itself leaves in cookies, localStorage and sessionStorage, including after it tries to write again (session-id updates the way replay makes them).
 - `npm run test:e2e` builds the site with `NEXT_PUBLIC_ANALYTICS_FORCE=true` (so tracking runs on localhost), serves it on port 3100 and checks real browser behaviour:
   - nothing is sent before a choice is made;
   - Accept All goes through the `/ingest` proxy and reaches GA4;
   - consent is remembered on the next visit;
   - clicks are tracked;
   - Essential Only sends nothing;
-  - withdrawing consent removes the cookies;
+  - withdrawing consent removes the cookies and PostHog's storage, and they stay gone (also after a reload);
+  - withdrawing in one tab stops analytics in the site's other open tabs;
   - accepting again works.
 
   By default, outgoing analytics data is intercepted and never delivered. Run `E2E_LIVE=1 npm run test:e2e` to send it to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.

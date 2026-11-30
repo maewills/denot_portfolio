@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 
 interface Star {
   id: number;
@@ -11,28 +11,31 @@ interface Star {
   duration: number;
 }
 
+const STAR_COUNT = 60; // Reduced star count for mobile performance
+
+function generateStars(): Star[] {
+  return Array.from({ length: STAR_COUNT }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: (Math.random() * 2 + 1) * 0.5, // Smaller stars for mobile
+    delay: Math.random() * 1.5, // Shorter delays
+    duration: Math.random() * 1 + 0.5, // Shorter durations
+  }));
+}
+
+const subscribeNever = () => () => {};
+
 export function TwinklingStars() {
-  const [stars, setStars] = useState<Star[]>([]);
+  // The stars are random, so the server draws none and they appear once hydrated.
+  const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [stars] = useState(generateStars);
   const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const cleanupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Generate random stars
-    const generatedStars: Star[] = [];
-    for (let i = 0; i < 60; i++) { // Reduced star count for mobile performance
-      generatedStars.push({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: (Math.random() * 2 + 1) * 0.5, // Smaller stars for mobile
-        delay: Math.random() * 1.5, // Shorter delays
-        duration: Math.random() * 1 + 0.5, // Shorter durations
-      });
-    }
-    setStars(generatedStars);
-
     // Bulletproof fade out function
     const fadeOut = () => {
       if (!containerRef.current) return;
@@ -53,7 +56,7 @@ export function TwinklingStars() {
           }
         }, 600);
 
-      } catch (error) {
+      } catch {
         // Method 3: Emergency fallback
         console.warn('Fade animation failed, using emergency fallback');
         if (containerRef.current) {
@@ -94,7 +97,7 @@ export function TwinklingStars() {
         backfaceVisibility: 'hidden',
       }}
     >
-      {stars.map((star) => (
+      {isClient && stars.map((star) => (
         <div
           key={star.id}
           className="star absolute rounded-full"
