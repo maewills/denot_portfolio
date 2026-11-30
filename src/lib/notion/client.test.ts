@@ -1,0 +1,87 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+
+import { findDataSource, type NotionClient } from "./client";
+
+const status = (n: number) => Object.assign(new Error(`status ${n}`), { status: n });
+
+/** A client that answers only what a test gives it. */
+function fakeClient({
+  databases = {},
+  dataSources = new Set<string>(),
+  children = {},
+}: {
+  databases?: Record<string, { id: string; name?: string }[]>;
+  dataSources?: Set<string>;
+  children?: Record<string, { id: string; type: string }[]>;
+}) {
+  const calls: string[] = [];
+  const client = {
+    databases: {
+      retrieve: async ({ database_id }: { database_id: string }) => {
+        calls.push(`database ${database_id}`);
+        if (!databases[database_id]) throw status(404);
+        return { data_sources: databases[database_id] };
+      },
+    },
+    dataSources: {
+      retrieve: async ({ data_source_id }: { data_source_id: string }) => {
+        calls.push(`data source ${data_source_id}`);
+        if (!dataSources.has(data_source_id)) throw status(404);
+        return {};
+      },
+    },
+    blocks: {
+      children: {
+        list: async ({ block_id }: { block_id: string }) => {
+          calls.push(`children ${block_id}`);
+          if (!children[block_id]) throw status(404);
+          return { results: children[block_id], has_more: false, next_cursor: null };
+        },
+      },
+    },
+  };
+  return { client: client as unknown as NotionClient, calls };
+}
+
+describe("findDataSource", () => {
+  it("reads a database's first data source", async () => {
+    const { client } = fakeClient({ databases: { db: [{ id: "ds1", name: "Denot content" }, { id: "ds2" }] } });
+    expect(await findDataSource(client, "db")).toEqual({ id: "ds1", name: "Denot content", count: 2 });
+  });
+
+  it("takes a data source's own ID as it is", async () => {
+    const { client } = fakeClient({ dataSources: new Set(["ds"]) });
+    expect(await findDataSource(client, "ds")).toEqual({ id: "ds", count: 1, via: "data source" });
+  });
+
+  it("finds the database on a page whose link was pasted", async () => {
+    const { client } = fakeClient({
+      databases: { inner: [{ id: "ds-inner" }] },
+      children: { page: [{ id: "p1", type: "paragraph" }, { id: "inner", type: "child_database" }] },
+    });
+    expect(await findDataSource(client, "page")).toMatchObject({ id: "ds-inner", via: "page" });
+  });
+
+  it("throws Notion's answer about the database when nothing fits", async () => {
+    const { client } = fakeClient({ children: { nothing: [] } });
+    await expect(findDataSource(client, "nothing")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("stops at once on a refusal that is not 'no such thing' (a bad token, a throttle)", async () => {
+    for (const code of [401, 429]) {
+      const calls: string[] = [];
+      const client = {
+        databases: {
+          retrieve: async () => {
+            calls.push("database");
+            throw status(code);
+          },
+        },
+        dataSources: { retrieve: async () => calls.push("data source") },
+      } as unknown as NotionClient;
+      await expect(findDataSource(client, "db")).rejects.toMatchObject({ status: code });
+      expect(calls).toEqual(["database"]);
+    }
+  });
+});

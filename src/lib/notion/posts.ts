@@ -1,0 +1,263 @@
+/**
+ * The Notion database's rows as Field Notes' content.
+ *
+ * The database is REPO THEM's (github.com/guttermoon/repo-them-cms,
+ * docs/notion.md): one table where each row's Kind says what it is. Field
+ * Notes reads three kinds:
+ *
+ * - **Post**: a note. Ticked Published, it is on the site (from its Published
+ *   Date when that is still to come).
+ * - **Person**: an author. A note's Author names a Person row; its picture,
+ *   Description (job title) and Author Bio show under the note.
+ * - **Site Copy**: words the Field Notes pages print, by slot name
+ *   (`field-notes.intro`, `field-notes.empty`; COPY_KEYS), so they are edited
+ *   in Notion like everything else.
+ *
+ * A database with no Kind property holds notes only: every ticked row is one.
+ * docs/field-notes.md says what each property does.
+ *
+ * Nothing here talks to Notion or to Next, so tests load it as it is.
+ */
+import {
+  checkboxOf,
+  dateOf,
+  filesOf,
+  multiSelectOf,
+  noteSlug,
+  numberOf,
+  pageCoverOf,
+  pageIconOf,
+  plainText,
+  rowProperty,
+  rowTitle,
+  selectOf,
+  textOf,
+} from "./properties"
+import type { Icon, MediaRef, NotionRow, Tag } from "./types"
+
+/** The database's properties by name, as REPO THEM names them. The title
+ *  property may be called anything. */
+export const PROPS = {
+  kind: "Kind",
+  slug: "Slug",
+  published: "Published",
+  date: "Published Date",
+  description: "Description",
+  category: "Category",
+  tags: "Tags",
+  featured: "Featured",
+  featureBlock: "Feature Block",
+  image: "Image",
+  coverPosition: "Cover Position",
+  author: "Author",
+  authorBio: "Author Bio",
+  text: "Text",
+  font: "Font",
+  fullWidth: "Full width",
+} as const
+
+/** The Kinds Field Notes reads. */
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy" } as const
+
+/** The Site Copy slots Field Notes prints, with the words used when the
+ *  database has no ticked row for one. */
+export const COPY_KEYS = {
+  intro: "field-notes.intro",
+  empty: "field-notes.empty",
+} as const
+
+/** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
+export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
+
+export type Font = "default" | "serif" | "mono"
+
+/** One note, as plain data: no Notion address that expires is kept. */
+export type FieldNote = {
+  /** the Notion page's ID, dashed */
+  id: string
+  title: string
+  /** its address under /field-notes/ */
+  slug: string
+  /** one or two sentences for the card, search results and share previews */
+  description: string
+  /** Published Date: a date ("2026-11-28") or a moment with its offset */
+  date?: string
+  created: string
+  lastEdited: string
+  category?: Tag
+  tags: Tag[]
+  featured: boolean
+  /** order among the featured, 1 first */
+  featureBlock?: number
+  /** the page's own Notion cover, else the Image property's first file */
+  cover?: MediaRef
+  /** where the cover is cut, 0 (top) to 100 (bottom) */
+  coverAt?: number
+  icon?: Icon
+  /** the Author property: a Person row's name */
+  author?: string
+  /** Notion's page style */
+  font: Font
+  fullWidth: boolean
+}
+
+/** An author, from a Person row. */
+export type Person = {
+  name: string
+  /** their job title: the Description */
+  role: string
+  /** the line under their notes: Author Bio, else Text */
+  bio: string
+  image?: MediaRef
+  imageAt?: number
+}
+
+/** Everything Field Notes reads from the database. */
+export type FieldNotesContent = {
+  notes: FieldNote[]
+  people: Person[]
+  /** Site Copy: slot → words, ticked rows only */
+  copy: Record<string, string>
+}
+
+/** The row's Kind, or undefined in a database without one. */
+const kindOf = (row: NotionRow): string | undefined =>
+  row.properties?.[PROPS.kind] === undefined ? undefined : (selectOf(row, PROPS.kind)?.name ?? "")
+
+const usable = (row: NotionRow) => Boolean(row.id) && !row.in_trash && !row.archived
+
+const coverAtOf = (row: NotionRow): number | undefined => {
+  const name = selectOf(row, PROPS.coverPosition)?.name
+  return name !== undefined && Object.hasOwn(COVER_POSITIONS, name) ? COVER_POSITIONS[name as keyof typeof COVER_POSITIONS] : undefined
+}
+
+const FONTS: Record<string, Font> = { default: "default", serif: "serif", mono: "mono" }
+
+/**
+ * A row as a note, or null when it is not one the site shows: trashed,
+ * unticked, of another Kind, or with no title to show or address to give it.
+ * A Published Date still to come is kept: whether a note is live is decided
+ * at each render (`isLive` in src/lib/field-notes/select.ts), so a scheduled
+ * note goes live on its own, with nothing changed in Notion.
+ */
+export function readPost(row: NotionRow): FieldNote | null {
+  if (!usable(row) || !checkboxOf(row, PROPS.published)) return null
+  const kind = kindOf(row)
+  if (kind !== undefined && kind !== KINDS.post) return null
+  const title = rowTitle(row)
+  if (!title) return null
+  const slug = noteSlug(textOf(row, PROPS.slug), title)
+  if (!slug) return null
+  const cover = pageCoverOf(row) ?? filesOf(row, PROPS.image)[0]
+  const coverAt = coverAtOf(row)
+  const icon = pageIconOf(row)
+  const date = dateOf(row, PROPS.date)
+  const category = selectOf(row, PROPS.category)
+  const featureBlock = numberOf(row, PROPS.featureBlock)
+  const author = textOf(row, PROPS.author)
+  return {
+    id: row.id as string,
+    title,
+    slug,
+    description: textOf(row, PROPS.description),
+    ...(date ? { date } : {}),
+    created: row.created_time ?? "",
+    lastEdited: row.last_edited_time ?? row.created_time ?? "",
+    ...(category ? { category } : {}),
+    tags: multiSelectOf(row, PROPS.tags),
+    featured: checkboxOf(row, PROPS.featured),
+    ...(featureBlock !== undefined ? { featureBlock } : {}),
+    ...(cover ? { cover } : {}),
+    ...(coverAt !== undefined ? { coverAt } : {}),
+    ...(icon ? { icon } : {}),
+    ...(author ? { author } : {}),
+    font: FONTS[(selectOf(row, PROPS.font)?.name ?? "").toLowerCase()] ?? "default",
+    fullWidth: checkboxOf(row, PROPS.fullWidth),
+  }
+}
+
+/** A Person row as an author, or null. */
+export function readPerson(row: NotionRow): Person | null {
+  if (!usable(row) || !checkboxOf(row, PROPS.published) || kindOf(row) !== KINDS.person) return null
+  const name = rowTitle(row)
+  if (!name) return null
+  const image = filesOf(row, PROPS.image)[0] ?? pageCoverOf(row)
+  const imageAt = coverAtOf(row)
+  return {
+    name,
+    role: textOf(row, PROPS.description),
+    bio: textOf(row, PROPS.authorBio) || textOf(row, PROPS.text),
+    ...(image ? { image } : {}),
+    ...(imageAt !== undefined ? { imageAt } : {}),
+  }
+}
+
+/** Every row a query returned, as Field Notes' content. */
+export function readContent(rows: NotionRow[]): FieldNotesContent {
+  const notes: FieldNote[] = []
+  const people: Person[] = []
+  const copy: Record<string, string> = {}
+  for (const row of rows) {
+    const note = readPost(row)
+    if (note) {
+      notes.push(note)
+      continue
+    }
+    const person = readPerson(row)
+    if (person) {
+      people.push(person)
+      continue
+    }
+    if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
+      const key = rowTitle(row)
+      // the first ticked row for a slot wins, as in REPO THEM
+      const words = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
+      if (key && words && !(key in copy)) copy[key] = words
+    }
+  }
+  return { notes, people, copy }
+}
+
+/** The author a note names, matched by name whatever its case and spacing. */
+export function authorOf(note: Pick<FieldNote, "author">, people: Person[]): Person | undefined {
+  const key = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
+  if (!note.author) return undefined
+  return people.find((p) => key(p.name) === key(note.author as string))
+}
+
+/** What the query needs to know about the database: whether it has a Kind,
+ *  and what its title property is called. */
+export type Schema = { hasKind: boolean; titleProperty: string }
+
+/** The schema from a data source's properties, as Notion returns them. */
+export function schemaOf(properties: Record<string, { type?: string } | undefined> | undefined): Schema {
+  const entries = Object.entries(properties ?? {})
+  const title = entries.find(([, p]) => p?.type === "title")?.[0] ?? "Title"
+  return { hasKind: properties?.[PROPS.kind]?.type === "select", titleProperty: title }
+}
+
+/**
+ * The body of a data-source query for what Field Notes reads, a page at a
+ * time. In a REPO THEM database: ticked posts and people, and ticked Site
+ * Copy rows whose name starts "field-notes."; anything else in the database
+ * (pages, products, other copy) is never fetched. In a notes-only database:
+ * every ticked row.
+ */
+export function contentQuery(schema: Schema) {
+  const published = { property: PROPS.published, checkbox: { equals: true } }
+  const kind = (name: string) => ({ property: PROPS.kind, select: { equals: name } })
+  const filter = schema.hasKind
+    ? {
+        or: [
+          { and: [published, kind(KINDS.post)] },
+          { and: [published, kind(KINDS.person)] },
+          { and: [published, kind(KINDS.copy), { property: schema.titleProperty, title: { starts_with: "field-notes." } }] },
+        ],
+      }
+    : published
+  return (cursor?: string) => ({
+    filter,
+    ...(cursor ? { start_cursor: cursor } : {}),
+    page_size: 100,
+  })
+}

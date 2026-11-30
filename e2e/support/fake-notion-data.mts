@@ -1,0 +1,384 @@
+/**
+ * The stand-in Notion's content (e2e/support/fake-notion.mts): a "Denot
+ * content" database, REPO THEM's shape, holding what Field Notes reads and
+ * what it must leave alone:
+ *
+ * - three live notes: one featured, with a cover and every block type Field
+ *   Notes draws; one with code; one with an outside cover;
+ * - a draft (unticked) and a scheduled note (dated 2099), which must never show;
+ * - a Person row, the featured note's author;
+ * - Site Copy rows: Field Notes' intro, and a home-page slot it must ignore;
+ * - a Kind = Page row, which is not a note.
+ *
+ * Plain Node (type stripping), so only erasable TypeScript here.
+ */
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+
+export const FAKE_DATABASE_ID = "5d1f0c0e-6a4b-4c2e-9f3a-1b2c3d4e5f60";
+export const FAKE_DATA_SOURCE_ID = "6e2a1d1f-7b5c-4d3f-8a4b-2c3d4e5f6a71";
+
+/** The intro Notion gives Field Notes in this database. */
+export const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
+
+export type FakeBlock = Record<string, unknown> & { id: string; type: string; has_children: boolean };
+export type FakePage = { id: string; properties: Record<string, unknown> } & Record<string, unknown>;
+
+/** A stable ID from a name, as Notion's look. */
+export function fakeId(name: string): string {
+  const h = createHash("sha256").update(name).digest("hex").slice(0, 32);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+const EDITED = "2026-11-27T10:00:00.000Z";
+
+// ------------------------------------------------------------ rich text
+
+type Run = Record<string, unknown>;
+type Style = { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean; underline?: boolean; color?: string; link?: string };
+
+function t(content: string, style: Style = {}): Run {
+  return {
+    type: "text",
+    text: { content, link: style.link ? { url: style.link } : null },
+    annotations: {
+      bold: Boolean(style.bold),
+      italic: Boolean(style.italic),
+      strikethrough: Boolean(style.strikethrough),
+      underline: Boolean(style.underline),
+      code: Boolean(style.code),
+      color: style.color ?? "default",
+    },
+    plain_text: content,
+    href: style.link ?? null,
+  };
+}
+
+const mention = (pageId: string, text: string): Run => ({
+  type: "mention",
+  mention: { type: "page", page: { id: pageId } },
+  annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" },
+  plain_text: text,
+  href: `https://www.notion.so/${pageId.replace(/-/g, "")}`,
+});
+
+const equationRun = (expression: string): Run => ({
+  type: "equation",
+  equation: { expression },
+  annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" },
+  plain_text: expression,
+  href: null,
+});
+
+// ------------------------------------------------------------ blocks
+
+type Spec = { type: string; payload?: Record<string, unknown>; children?: Spec[] };
+
+const b = (type: string, payload: Record<string, unknown> = {}, children?: Spec[]): Spec => ({ type, payload, children });
+const p = (...runs: Run[]) => b("paragraph", { rich_text: runs, color: "default" });
+const h = (level: 1 | 2 | 3, text: string) => b(`heading_${level}`, { rich_text: [t(text)], color: "default", is_toggleable: false });
+const li = (text: string, children?: Spec[]) => b("bulleted_list_item", { rich_text: [t(text)], color: "default" }, children);
+const ni = (text: string) => b("numbered_list_item", { rich_text: [t(text)], color: "default" });
+
+/** The files a note holds, as Notion gives them: an address on its file host
+ *  that expires within the hour. */
+const hosted = (base: string, name: string) => ({
+  type: "file",
+  file: { url: `${base}/files/${name}?X-Amz-Signature=fake&X-Amz-Expires=3600`, expiry_time: new Date(Date.now() + 3600_000).toISOString() },
+});
+
+// ------------------------------------------------------------ the database
+
+const NOTE_SPELLS = fakeId("note:spells");
+const NOTE_GRID = fakeId("note:grid");
+const NOTE_MERGE = fakeId("note:merge");
+
+function bodies(base: string, ids: { spells: string }): Record<string, Spec[]> {
+  return {
+    [NOTE_GRID]: [
+      p(
+        t("Every site I build starts on paper. "),
+        t("This one started", { bold: true }),
+        t(" with a grid drawn by moonlight, a "),
+        t("pumpkin-orange", { color: "orange" }),
+        t(" pencil, and "),
+        t("a link home", { link: "https://denot.app/" }),
+        t("."),
+      ),
+      b("table_of_contents", { color: "default" }),
+      h(1, "Why a grid at all"),
+      p(t("A grid is a promise: things line up, so the strange parts stand out. See "), mention(ids.spells, "Small spells in CSS"), t(" for the code.")),
+      b("bulleted_list_item", { rich_text: [t("Columns that breathe")], color: "default" }, [li("Gutters wider than you think")]),
+      li("Baselines that keep the rhythm"),
+      li("One rule broken on purpose"),
+      ni("Sketch it"),
+      ni("Build it"),
+      ni("Break it, kindly"),
+      h(2, "The checklist"),
+      b("to_do", { rich_text: [t("Pick the paper colour")], checked: true, color: "default" }),
+      b("to_do", { rich_text: [t("Ink the margins")], checked: false, color: "default" }),
+      b("quote", { rich_text: [t("Make the mark, then make it mean something.")], color: "default" }),
+      b("callout", { rich_text: [t("Tip: the grid is for you, not the reader.")], icon: { type: "emoji", emoji: "🕯️" }, color: "yellow_background" }),
+      b("callout", { rich_text: [t("A callout with no icon of its own gets the site's star.")], icon: null, color: "default" }),
+      b("toggle", { rich_text: [t("The maths, if you want it")], color: "default" }, [p(t("Each column is "), equationRun("\\frac{w - g(n-1)}{n}"), t(" wide."))]),
+      b("equation", { expression: "c = \\frac{w - g(n-1)}{n}" }),
+      b("divider"),
+      h(3, "In pictures"),
+      b("image", { type: "file", file: hosted(base, "grid-sketch.jpg").file, caption: [t("Alt: A pencil grid on parchment under a crescent moon\nThe first sketch, at midnight.")] }),
+      b("column_list", {}, [
+        b("column", { width_ratio: 0.5 }, [p(t("Left column: the plan."))]),
+        b("column", { width_ratio: 0.5 }, [p(t("Right column: what actually happened."))]),
+      ]),
+      b("table", { table_width: 2, has_column_header: true, has_row_header: false }, [
+        b("table_row", { cells: [[t("Part")], [t("Width")]] }),
+        b("table_row", { cells: [[t("Column")], [t("72px")]] }),
+        b("table_row", { cells: [[t("Gutter")], [t("24px")]] }),
+      ]),
+      b("code", { rich_text: [t(".grid {\n  display: grid;\n  grid-template-columns: repeat(12, 1fr); /* twelve */\n}")], language: "css", caption: [] }),
+      b("bookmark", { url: "https://www.notion.com/", caption: [t("Where these notes are written.")] }),
+      b("video", { type: "external", external: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }, caption: [t("A short film about grids")] }),
+      b("pdf", { type: "file", file: hosted(base, "grid-template.pdf").file, caption: [], name: "grid-template.pdf" }),
+      b("link_to_page", { type: "page_id", page_id: ids.spells }),
+      b("synced_block", { synced_from: null }, [p(t("Synced words, kept in step across notes."))]),
+      b("child_database", { title: "Not drawn" }),
+    ],
+    [NOTE_SPELLS]: [
+      p(t("Three small spells I reach for on every project.")),
+      h(1, "The spell"),
+      b("code", {
+        rich_text: [t('export function spell(name: string): string {\n  // a comment, quietly\n  return `✦ ${name} ✦`;\n}\n\nconsole.log(spell("moon"), 42);')],
+        language: "typescript",
+        caption: [t("spell.ts")],
+      }),
+      p(t("Inline code works too: "), t("clamp(1rem, 2vw, 2rem)", { code: true }), t(".")),
+    ],
+    [NOTE_MERGE]: [p(t("Notes on building a playable CV: what merged, what didn't."))],
+  };
+}
+
+type Row = {
+  id: string;
+  kind: string;
+  title: string;
+  published: boolean;
+  slug?: string;
+  date?: string;
+  description?: string;
+  category?: string;
+  tags?: [string, string][];
+  featured?: boolean;
+  author?: string;
+  authorBio?: string;
+  text?: string;
+  cover?: Record<string, unknown> | null;
+  image?: Record<string, unknown>[];
+  icon?: Record<string, unknown> | null;
+  created: string;
+};
+
+function rows(base: string): Row[] {
+  return [
+    {
+      id: NOTE_GRID,
+      kind: "Post",
+      title: "Haunting the grid",
+      published: true,
+      slug: "",
+      date: "2026-10-31",
+      description: "How a moonlit pencil sketch became the layout for a whole site.",
+      category: "Guides",
+      tags: [["Design", "purple"], ["Process", "orange"]],
+      featured: true,
+      author: "Megan Williams",
+      cover: hosted(base, "grid-cover.jpg"),
+      image: [{ name: "grid-sketch.jpg", ...hosted(base, "grid-sketch.jpg") }],
+      icon: { type: "emoji", emoji: "🌙" },
+      created: "2026-10-01T09:00:00.000Z",
+    },
+    {
+      id: NOTE_SPELLS,
+      kind: "Post",
+      title: "Small spells in CSS",
+      published: true,
+      slug: "small-spells",
+      date: "2026-11-14T16:00:00.000+00:00",
+      description: "Three snippets I reach for on every project.",
+      tags: [["Code", "blue"]],
+      created: "2026-11-01T09:00:00.000Z",
+    },
+    {
+      id: NOTE_MERGE,
+      kind: "Post",
+      title: "Notes on the merge game",
+      published: true,
+      date: "2026-11-20",
+      description: "Building a playable CV, one merge at a time.",
+      tags: [["Process", "orange"], ["Games", "green"]],
+      cover: { type: "external", external: { url: `${base}/files/merge-cover.jpg` } },
+      created: "2026-11-02T09:00:00.000Z",
+    },
+    { id: fakeId("note:draft"), kind: "Post", title: "Unfinished thoughts", published: false, date: "2026-11-01", created: "2026-11-03T09:00:00.000Z" },
+    { id: fakeId("note:future"), kind: "Post", title: "From the future", published: true, date: "2099-01-01", created: "2026-11-04T09:00:00.000Z" },
+    { id: fakeId("page:about"), kind: "Page", title: "About", published: true, slug: "about", created: "2026-11-05T09:00:00.000Z" },
+    {
+      id: fakeId("person:megan"),
+      kind: "Person",
+      title: "Megan Williams",
+      published: true,
+      description: "Product Experience & Web Designer",
+      authorBio: "Makes strange, careful things for the web at Denot.",
+      image: [{ name: "megan.jpg", ...hosted(base, "megan.jpg") }],
+      created: "2026-09-01T09:00:00.000Z",
+    },
+    { id: fakeId("copy:intro"), kind: "Site Copy", title: "field-notes.intro", published: true, text: FAKE_INTRO, created: "2026-09-01T09:00:00.000Z" },
+    { id: fakeId("copy:home"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not for Field Notes", created: "2026-09-01T09:00:00.000Z" },
+  ];
+}
+
+/** REPO THEM's schema, as far as Field Notes reads it. */
+const SCHEMA: Record<string, string> = {
+  Title: "title",
+  Kind: "select",
+  Slug: "rich_text",
+  Published: "checkbox",
+  "Published Date": "date",
+  Description: "rich_text",
+  Category: "select",
+  Tags: "multi_select",
+  Featured: "checkbox",
+  "Feature Block": "number",
+  Image: "files",
+  "Cover Position": "select",
+  Author: "rich_text",
+  "Author Bio": "rich_text",
+  Text: "rich_text",
+  Font: "select",
+  "Full width": "checkbox",
+};
+
+function pageOf(row: Row): FakePage {
+  const rich = (s: string | undefined) => ({ type: "rich_text", rich_text: s ? [t(s)] : [] });
+  return {
+    object: "page",
+    id: row.id,
+    created_time: row.created,
+    last_edited_time: EDITED,
+    in_trash: false,
+    archived: false,
+    icon: row.icon ?? null,
+    cover: row.cover ?? null,
+    url: `https://www.notion.so/${row.id.replace(/-/g, "")}`,
+    properties: {
+      Title: { type: "title", title: [t(row.title)] },
+      Kind: { type: "select", select: { name: row.kind, color: "green" } },
+      Slug: rich(row.slug),
+      Published: { type: "checkbox", checkbox: row.published },
+      "Published Date": { type: "date", date: row.date ? { start: row.date, end: null, time_zone: null } : null },
+      Description: rich(row.description),
+      Category: { type: "select", select: row.category ? { name: row.category, color: "blue" } : null },
+      Tags: { type: "multi_select", multi_select: (row.tags ?? []).map(([name, color]) => ({ name, color })) },
+      Featured: { type: "checkbox", checkbox: Boolean(row.featured) },
+      "Feature Block": { type: "number", number: null },
+      Image: { type: "files", files: row.image ?? [] },
+      "Cover Position": { type: "select", select: null },
+      Author: rich(row.author),
+      "Author Bio": rich(row.authorBio),
+      Text: rich(row.text),
+      Font: { type: "select", select: null },
+      "Full width": { type: "checkbox", checkbox: false },
+    },
+  };
+}
+
+/** Everything the server answers with: the pages, each block by ID, and each
+ *  parent's children in order. */
+export function fixture(base: string) {
+  const pages = rows(base).map(pageOf);
+  const blocks: Record<string, FakeBlock> = {};
+  const children: Record<string, FakeBlock[]> = {};
+  const bare = (id: string) => id.replace(/-/g, "");
+  const add = (parent: string, specs: Spec[], path: string) => {
+    children[bare(parent)] = specs.map((spec, i) => {
+      const id = fakeId(`${path}/${i}`);
+      const block: FakeBlock = {
+        object: "block",
+        id,
+        type: spec.type,
+        created_time: EDITED,
+        last_edited_time: EDITED,
+        has_children: Boolean(spec.children?.length),
+        in_trash: false,
+        archived: false,
+        [spec.type]: spec.payload ?? {},
+      };
+      blocks[bare(id)] = block;
+      if (spec.children?.length) add(id, spec.children, `${path}/${i}`);
+      return block;
+    });
+  };
+  for (const [id, specs] of Object.entries(bodies(base, { spells: NOTE_SPELLS }))) add(id, specs, id);
+  for (const page of pages) children[bare(page.id)] ??= [];
+  const schema = Object.fromEntries(Object.entries(SCHEMA).map(([name, type]) => [name, { id: name, name, type, [type]: {} }]));
+  return { pages, blocks, children, schema };
+}
+
+// ------------------------------------------------------------ pictures
+
+const require = createRequire(import.meta.url);
+
+const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number) => string }> = {
+  "grid-cover.jpg": {
+    w: 1600,
+    h: 1000,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150c2a"/><stop offset="1" stop-color="#3d1d5c"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#s)"/>
+      <circle cx="${w * 0.72}" cy="${h * 0.3}" r="${h * 0.14}" fill="#d4b860"/>
+      <circle cx="${w * 0.75}" cy="${h * 0.27}" r="${h * 0.13}" fill="#150c2a" opacity="0.9"/>
+      ${Array.from({ length: 13 }, (_, i) => `<line x1="${(w / 12) * i}" y1="${h * 0.55}" x2="${(w / 12) * i}" y2="${h}" stroke="#c8a868" stroke-width="2" opacity="0.5"/>`).join("")}
+      <path d="M0 ${h * 0.78} Q ${w * 0.25} ${h * 0.62} ${w * 0.5} ${h * 0.75} T ${w} ${h * 0.7} V ${h} H 0 Z" fill="#c4520a" opacity="0.85"/>
+    </svg>`,
+  },
+  "grid-sketch.jpg": {
+    w: 1400,
+    h: 900,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <rect width="100%" height="100%" fill="#f2e4c4"/>
+      ${Array.from({ length: 13 }, (_, i) => `<line x1="${100 + ((w - 200) / 12) * i}" y1="80" x2="${100 + ((w - 200) / 12) * i}" y2="${h - 80}" stroke="#7a5c38" stroke-width="2" opacity="0.6"/>`).join("")}
+      <circle cx="${w - 180}" cy="160" r="70" fill="none" stroke="#c4520a" stroke-width="6"/>
+    </svg>`,
+  },
+  "merge-cover.jpg": {
+    w: 1600,
+    h: 1000,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <rect width="100%" height="100%" fill="#e8d4a0"/>
+      ${Array.from({ length: 6 }, (_, i) => `<rect x="${180 + i * 210}" y="${h / 2 - 90 + (i % 2) * 60}" width="160" height="160" rx="20" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515", "#d4b860", "#7a4aaf"][i]}"/>`).join("")}
+    </svg>`,
+  },
+  "megan.jpg": {
+    w: 400,
+    h: 400,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#3d1d5c"/><circle cx="${w / 2}" cy="${h * 0.42}" r="${w * 0.18}" fill="#f2e4c4"/><rect x="${w * 0.25}" y="${h * 0.66}" width="${w * 0.5}" height="${h * 0.4}" rx="${w * 0.2}" fill="#f2e4c4"/></svg>`,
+  },
+};
+
+const made = new Map<string, Promise<{ bytes: Buffer; type: string } | null>>();
+
+/** A file the stand-in hosts, by name: pictures drawn here, and a PDF. */
+export function picture(name: string): Promise<{ bytes: Buffer; type: string } | null> {
+  const key = decodeURIComponent(name.split("?")[0]);
+  let pending = made.get(key);
+  if (!pending) {
+    pending = (async () => {
+      if (key === "grid-template.pdf") return { bytes: Buffer.from("%PDF-1.4\n% stand-in\n"), type: "application/pdf" };
+      const scene = SCENES[key];
+      if (!scene) return null;
+      const sharp = require("sharp") as typeof import("sharp").default;
+      const bytes = await sharp(Buffer.from(scene.svg(scene.w, scene.h))).jpeg({ quality: 88 }).toBuffer();
+      return { bytes, type: "image/jpeg" };
+    })();
+    made.set(key, pending);
+  }
+  return pending;
+}
