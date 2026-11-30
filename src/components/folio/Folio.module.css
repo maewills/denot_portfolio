@@ -1,0 +1,740 @@
+/*
+ * Selected Works: a full-bleed book whose pages turn. See Folio.tsx.
+ *
+ * Every size inside the book is a multiple of --u, one hundredth of a page's
+ * width, so the pages keep their proportions at any width. The book's size is
+ * set here in CSS from the width of .stage; the script only reads it back.
+ * The 900px switch between two pages and one is SPREAD_MIN_WIDTH in flip-math.ts.
+ */
+.stage {
+  container-type: inline-size;
+  width: 100%;
+  /* A turning page swings out past the book's edges. Clipping it sideways
+     keeps that from adding to the page's scrollable width. */
+  overflow-x: clip;
+}
+
+.folio {
+  --cols: 2;
+  --W: min(50cqi, 900px);
+  --H: clamp(600px, calc(var(--W) * 0.9), 820px);
+  --u: calc(var(--W) / 100);
+  --shade: 40, 20, 4;
+  --paper: #f4e7c6;
+  --paper-deep: #e6d2a2;
+  --card: #fffdf6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  outline: none;
+}
+
+@container (max-width: 899px) {
+  .folio {
+    --cols: 1;
+    --W: min(100cqi, 460px);
+    --H: calc(var(--W) * 1.5);
+  }
+}
+
+.folio:focus-visible .book {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: -2px;
+}
+
+/* ── The book ─────────────────────────────────────────────────────────── */
+
+.book {
+  position: relative;
+  width: calc(var(--W) * var(--cols));
+  height: var(--H);
+  perspective: calc(var(--W) * 4.5);
+  perspective-origin: 50% 45%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  box-shadow: 0 26px 36px -30px rgba(var(--shade), 0.75);
+}
+
+.sheet,
+.shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--W);
+  height: var(--H);
+}
+
+.sheetR {
+  left: var(--W);
+}
+
+.sheetOne {
+  display: none;
+}
+
+.shadow {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.shadowR {
+  left: calc(var(--W) * (var(--cols) - 1));
+  background: linear-gradient(90deg, rgba(var(--shade), 0.6), rgba(var(--shade), 0));
+  transform-origin: left;
+}
+
+.shadowL {
+  background: linear-gradient(270deg, rgba(var(--shade), 0.6), rgba(var(--shade), 0));
+  transform-origin: right;
+}
+
+@container (max-width: 899px) {
+  .sheetL,
+  .sheetR,
+  .shadowL {
+    display: none;
+  }
+
+  .sheetOne {
+    display: block;
+  }
+}
+
+/* The turning page: strips nested hinge-first, each with a front and a back. */
+
+.leaf {
+  position: absolute;
+  top: 0;
+  left: calc(var(--W) * (var(--cols) - 1));
+  width: 0;
+  height: var(--H);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.strip {
+  position: absolute;
+  top: 0;
+  height: var(--H);
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--H);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: var(--fade, 1);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.clone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--W);
+  height: var(--H);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ── Pages ────────────────────────────────────────────────────────────── */
+
+.page {
+  position: relative;
+  width: var(--W);
+  height: var(--H);
+  overflow: hidden;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 82% 12%, rgba(150, 96, 30, 0.1), transparent 9%),
+    radial-gradient(circle at 14% 78%, rgba(150, 96, 30, 0.08), transparent 12%),
+    radial-gradient(circle at 64% 91%, rgba(150, 96, 30, 0.07), transparent 7%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .05 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, var(--paper), var(--paper-deep));
+}
+
+/* The gutter: each page darkens toward the spine. */
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.verso::after {
+  background: linear-gradient(270deg, rgba(var(--shade), 0.3), rgba(var(--shade), 0.07) 7%, transparent 20%);
+}
+
+.recto::after {
+  background: linear-gradient(90deg, rgba(var(--shade), 0.3), rgba(var(--shade), 0.07) 7%, transparent 20%);
+}
+
+.single::after {
+  background: linear-gradient(90deg, rgba(var(--shade), 0.2), transparent 6%);
+}
+
+.blank {
+  filter: brightness(0.97);
+}
+
+.pad {
+  position: absolute;
+  inset: calc(var(--u) * 6.4) calc(var(--u) * 8) calc(var(--u) * 6.2);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2.6);
+}
+
+.single .pad {
+  inset: calc(var(--u) * 6.5) calc(var(--u) * 7.5) calc(var(--u) * 5.5) calc(var(--u) * 9);
+  gap: calc(var(--u) * 3);
+}
+
+.spread {
+  justify-content: space-between;
+}
+
+.eyebrow,
+.running,
+.lbl,
+.meta {
+  margin: 0;
+  text-transform: uppercase;
+  font-family: var(--font-sans);
+}
+
+.eyebrow {
+  font-size: max(10px, calc(var(--u) * 1.6));
+  letter-spacing: 0.22em;
+  font-weight: 500;
+  color: var(--color-pumpkin);
+}
+
+.running {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(10px, calc(var(--u) * 1.6));
+  letter-spacing: 0.2em;
+  color: var(--color-ash);
+  padding-bottom: calc(var(--u) * 2);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 10);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.meta {
+  margin-top: calc(var(--u) * 1.2);
+  font-size: max(10px, calc(var(--u) * 1.7));
+  letter-spacing: 0.16em;
+  color: var(--color-ash);
+}
+
+.hook {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.4);
+  line-height: 1.14;
+  color: var(--color-charcoal);
+  text-wrap: balance;
+}
+
+.lbl {
+  margin-bottom: calc(var(--u) * 1);
+  font-size: max(9.5px, calc(var(--u) * 1.55));
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  color: var(--color-ash);
+}
+
+.body {
+  margin: 0;
+  font-size: max(12.5px, calc(var(--u) * 2.15));
+  line-height: 1.55;
+  color: var(--color-charcoal);
+}
+
+.proof {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  min-width: 0;
+  padding: calc(var(--u) * 1.5) 0;
+  border-block: 1px solid var(--color-rule);
+}
+
+.proof b {
+  font: 400 calc(var(--u) * 8) / 0.86 var(--font-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+  color: var(--color-pumpkin);
+}
+
+.proof span {
+  font-size: max(12.5px, calc(var(--u) * 2.15));
+  line-height: 1.35;
+  color: var(--color-charcoal);
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.3em;
+  font: 500 max(11px, calc(var(--u) * 1.75)) / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.read:hover {
+  background: var(--color-pumpkin);
+  border-color: var(--color-pumpkin);
+}
+
+.catch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 44px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  text-align: right;
+  font: italic 400 calc(var(--u) * 3.4) / 1 var(--font-display);
+  color: var(--color-ash);
+  cursor: pointer;
+}
+
+.catch small {
+  font: 500 max(9px, calc(var(--u) * 1.45)) / 1 var(--font-sans);
+  font-style: normal;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+button.catch:hover {
+  color: var(--color-pumpkin);
+}
+
+.catchEnd {
+  cursor: default;
+}
+
+.read:focus-visible,
+.catch:focus-visible,
+.arrow:focus-visible,
+.num:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+
+/* Left page: the product shots, with the project's character in front. */
+
+.stagebox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.stagebox .shot {
+  position: absolute;
+  inset: 0 10% 13% 15%;
+}
+
+.stagebox .phoneShot {
+  inset: auto 0 3% auto;
+  height: 62%;
+}
+
+.mascot {
+  position: absolute;
+  left: -2%;
+  bottom: 0;
+  height: 60%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--u) * 0.6) calc(var(--u) * 1) rgba(var(--shade), 0.4));
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.cap {
+  margin: 0;
+  font: italic 400 max(13px, calc(var(--u) * 2.3)) / 1.2 var(--font-display);
+  color: var(--color-ash);
+  text-align: right;
+}
+
+/* ── Product shots ────────────────────────────────────────────────────── */
+
+.shot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-charcoal);
+  border-radius: calc(var(--u) * 0.9);
+  background: var(--card);
+  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * -1.2) rgba(var(--shade), 0.55);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 2.8);
+  padding: 0 calc(var(--u) * 1.2);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--paper-deep);
+}
+
+.bar i {
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  border-radius: 50%;
+  background: var(--color-rule);
+}
+
+.phoneShot {
+  aspect-ratio: 9 / 17;
+  border-radius: calc(var(--u) * 2.2);
+}
+
+.phoneShot .bar {
+  justify-content: center;
+  border: 0;
+  background: none;
+}
+
+.phoneShot .bar i {
+  display: none;
+}
+
+.phoneShot .bar::after {
+  content: "";
+  width: 28%;
+  height: calc(var(--u) * 0.7);
+  border-radius: calc(var(--u) * 1);
+  background: var(--color-rule);
+}
+
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.screen img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* The stand-in drawn until a project has real screenshots. */
+.ui {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--u) * 1.2);
+  min-height: 0;
+  padding: calc(var(--u) * 1.6);
+}
+
+.ui b {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  border-radius: calc(var(--u) * 0.5);
+  background: var(--color-paper-aged);
+}
+
+.ui b:nth-child(3n + 1) {
+  background: rgba(196, 82, 10, 0.5);
+}
+
+.ui b:nth-child(4n + 2) {
+  background: rgba(74, 84, 32, 0.45);
+}
+
+.ui b:nth-child(5n) {
+  background: rgba(61, 29, 92, 0.4);
+}
+
+.board {
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  grid-auto-flow: dense;
+}
+
+.board b:nth-child(1) {
+  grid-row: span 2;
+  grid-column: span 2;
+}
+
+.board b:nth-child(6) {
+  grid-row: span 2;
+}
+
+.badges {
+  grid-template-columns: repeat(5, 1fr);
+  align-content: center;
+  justify-items: center;
+}
+
+.badges b {
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.reader {
+  grid-template-columns: 1fr;
+  align-content: center;
+  padding-inline: 18%;
+}
+
+.reader b {
+  height: calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 0.6);
+  background: var(--color-rule);
+}
+
+.reader b:first-child {
+  width: 70%;
+  height: calc(var(--u) * 3);
+  background: var(--color-charcoal);
+}
+
+.reader b:nth-child(2) {
+  width: 30%;
+  background: rgba(196, 82, 10, 0.6);
+}
+
+.reader b:last-child {
+  width: 55%;
+}
+
+.shop {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+}
+
+.phoneShot .board,
+.phoneShot .shop {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.phoneShot .badges {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.phoneShot .reader {
+  padding-inline: 12%;
+}
+
+/* ── One page at a time (phones) ──────────────────────────────────────── */
+
+.single .running {
+  font-size: calc(var(--u) * 2.6);
+}
+
+.single .name {
+  font-size: calc(var(--u) * 11);
+  white-space: normal;
+}
+
+.single .hook {
+  margin-top: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 5);
+}
+
+.single .read {
+  font-size: calc(var(--u) * 2.9);
+}
+
+.single .catch {
+  font-size: calc(var(--u) * 5);
+}
+
+.single .catch small {
+  font-size: calc(var(--u) * 2.4);
+}
+
+/* ── Controls under the book ──────────────────────────────────────────── */
+
+.controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  padding-inline: 16px;
+}
+
+.arrow {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-charcoal);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-size: 19px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.25s, color 0.25s, opacity 0.25s;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
+.nums {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.num {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: 500 19px / 1 var(--font-display);
+  color: var(--color-ash);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.num[aria-current="true"] {
+  color: var(--color-pumpkin);
+  border-bottom-color: var(--color-pumpkin);
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+
+.hintLeaf {
+  display: none;
+}
+
+.hand {
+  flex: none;
+  width: 78px;
+  height: auto;
+  pointer-events: none;
+  animation: nudge 1.8s ease-in-out infinite;
+  transition: opacity 0.5s;
+}
+
+.handGone {
+  opacity: 0;
+  animation: none;
+}
+
+@container (max-width: 899px) {
+  .hand,
+  .hintSpread {
+    display: none;
+  }
+
+  .hintLeaf {
+    display: block;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+
+.sr,
+.preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand {
+    animation: none;
+  }
+}

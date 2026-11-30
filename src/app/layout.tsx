@@ -132,8 +132,11 @@ export const viewport = {
 
 export default function RootLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  /** A case study opened over the current page (src/app/@modal). */
+  modal: React.ReactNode;
 }) {
   return (
     <html lang="en">
@@ -155,7 +158,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          {children}
+          {modal}
+        </SmoothScroll>
         <AnalyticsProvider />
         <CookieConsent />
       </body>

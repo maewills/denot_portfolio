@@ -1,0 +1,65 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+
+import styles from "./CaseStudy.module.css";
+
+interface CaseStudyOverlayProps {
+  /** The study's name, shown in the bar pinned to the top. */
+  name: string;
+  /** The id of the heading that names this dialog. */
+  titleId: string;
+  children: ReactNode;
+}
+
+/**
+ * A case study opened from the book: a panel from the right on wide screens,
+ * the whole screen on a phone. It sits at the study's own address, so the
+ * browser's Back closes it and leaves the book where it was.
+ *
+ * A native modal dialog keeps focus inside, closes on Escape, and makes the
+ * page behind inert.
+ */
+export function CaseStudyOverlay({ name, titleId, children }: CaseStudyOverlayProps) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = useCallback(() => router.back(), [router]);
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal();
+    return () => {
+      if (el?.open) el.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      // Lenis smooths the page's wheel scrolling; the panel scrolls natively.
+      data-lenis-prevent
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <div className={styles.panel} data-case-study-panel>
+        <div className={styles.bar}>
+          <button type="button" className={styles.back} onClick={close}>
+            <span aria-hidden="true">&larr;</span> Back to all work
+          </button>
+          <span className={styles.barName} aria-hidden="true">
+            {name}
+          </span>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}

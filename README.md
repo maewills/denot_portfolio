@@ -6,7 +6,7 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics and Field Notes (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes and Selected Works (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run build
 ```
@@ -37,6 +37,28 @@ Without them, Field Notes is simply empty.
 
 [`.env.example`](.env.example) lists every setting.
 
+## Selected Works (the book on the homepage)
+
+The `#work` section is a book that fills the section: each project is a spread
+(one page on a phone) and moving between projects turns a page. Visitors can
+click or tap a page, drag or swipe it, use the arrow keys, or the controls
+underneath. "Read the case study" opens `/work/<id>`: as a panel over the book
+when clicked from the site, and as a full page when the address is opened
+directly, so every study can be shared and found by search.
+
+To add or edit a project, edit `src/data/projects.ts` (the fields are described
+in `src/types/index.ts`). Nothing else needs touching: the book, the case study
+panel, the `/work/<id>` pages and the sitemap all read from it.
+
+- **Placeholder copy.** `hook`, `decisions`, `proof`, `next` and `shotCaption`
+  are stand-ins, marked at the top of `projects.ts`. Replace them before launch.
+- **Product screenshots.** Put images in `public/work/` and add
+  `shots: { desktop: { src, alt, width, height }, phone: { ... } }` to the
+  project. Until then a drawn stand-in fills the same frame.
+- **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
+  page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
+  is the study; `src/app/@modal/` is what makes it open as a panel.
+
 ## Analytics
 
 Two tools, both **opt-in**: nothing loads, no cookies are set and nothing is sent until a visitor clicks **Accept All** in the cookie banner.
@@ -66,7 +88,8 @@ Everything lives in `src/lib/analytics/`:
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
 | `portfolio_opened` | Any link to `/portfolio` | `location`, `label` |
-| `case_study_opened` | A case study page opened in the book | `project`, `project_index` |
+| `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
+| `work_page_turned` | A page of the Selected Works book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 
