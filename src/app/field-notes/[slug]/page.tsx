@@ -77,7 +77,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       tags: note.tags.map((t) => t.name),
       ...(image ? { images: [{ url: image, width: 1280 }] } : {}),
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: note.title, description },
+    // Next would copy the Open Graph picture here; it is named so the X card never depends on that
+    twitter: { card: image ? "summary_large_image" : "summary", title: note.title, description, ...(image ? { images: [image] } : {}) },
   };
 }
 

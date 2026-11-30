@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { getSiteContent } from "@/lib/content/store";
-import { pagePicture } from "@/lib/copy/metadata";
+import { ownXCard, pagePicture } from "@/lib/copy/metadata";
 import { blogJsonLd, fieldNotesT } from "@/lib/field-notes/meta";
 import { featuredFirst, liveNotes, tags } from "@/lib/field-notes/select";
 
@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "en_US",
       ...(picture ? { images: [picture] } : {}),
     },
+    ...ownXCard(content, "meta.field-notes.image", { title: t("meta.field-notes.title"), description: t("field-notes.intro") }),
   };
 }
 

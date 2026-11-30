@@ -99,6 +99,30 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
   }
 }
 
+/**
+ * A page's own share picture on X as well. A page that sets only Open Graph
+ * keeps the X card it inherits from the layout, which carries the site's
+ * picture, so X would show the site's picture while everything else shows the
+ * page's. With no picture of its own the page adds nothing, and inherits as before.
+ */
+export function ownXCard(
+  content: Pick<SiteContent, "copy" | "pictures">,
+  key: SlotKey,
+  text: { title: string; description?: string },
+): Pick<Metadata, "twitter"> {
+  const own = sharePicture(content, key)
+  if (!own) return {}
+  return {
+    twitter: {
+      card: "summary_large_image",
+      title: text.title,
+      ...(text.description ? { description: text.description } : {}),
+      creator: copyText(content.copy, "meta.site.twitter"),
+      images: [own],
+    },
+  }
+}
+
 /** The merge game's metadata (/merge): its own title, keywords and share
  *  card, with its own share picture, else the site's. */
 export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): Metadata {
@@ -114,6 +138,7 @@ export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): 
       type: "website",
       ...images(pagePicture(content, "meta.merge.image")),
     },
+    ...ownXCard(content, "meta.merge.image", { title: t("meta.merge.share.title"), description: t("meta.merge.share.description") }),
   }
 }
 
