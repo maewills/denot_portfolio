@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { fillNodes } from "./nodes";
 import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
 import { copyText, fillIn, isHideable, makeT, resolveCopy, type SiteCopy } from "./slots";
-import { COOKIE_SLOTS, FRAME_SLOTS, HOME_SLOTS, MERGE_SLOTS } from "./surfaces";
+import { COOKIE_SLOTS, FRAME_SLOTS, HOME_SLOTS, MERGE_SLOTS, STUDY_SLOTS } from "./surfaces";
 
 describe("a slot's words", () => {
   it("are a ticked row's words", () => {
@@ -60,7 +60,7 @@ describe("resolveCopy", () => {
   });
 
   it("gives each surface its slots, and every slot is drawn by some surface or page", () => {
-    const surfaces = [...HOME_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes."];
+    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes."];
     const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => (p.endsWith(".") ? k.startsWith(p) : k === p)));
     expect(unclaimed).toEqual([]);
   });

@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData } from "./metadata";
+import { mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData, workMetadata } from "./metadata";
 
 const NONE = { copy: {}, pictures: {} };
 
@@ -142,6 +142,33 @@ describe("a page's metadata", () => {
     });
   });
 
+});
+
+describe("a case study's metadata", () => {
+  const project = { id: "repothem" };
+
+  it("is written around the project's name and hook, on the page and its share card", () => {
+    const meta = workMetadata(NONE, project, "/work/repothem");
+    expect(meta.title).toBe("REPO THEM: case study - Denot");
+    expect(meta.description).toBe("A website you write in Notion, with no admin to log in to and no build to run.");
+    expect(meta.alternates).toEqual({ canonical: "/work/repothem" });
+    expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot" });
+    expect(meta.twitter).toMatchObject({ title: meta.title, description: meta.description, card: "summary_large_image" });
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
+  });
+
+  it("follows Notion's words for the project and for the title around it", () => {
+    const meta = workMetadata({ copy: { "book.project.repothem.name": "Repo Them, renamed", "meta.work.title": "{name} | Work" }, pictures: {} }, project, "/work/repothem");
+    expect(meta.title).toBe("Repo Them, renamed | Work");
+  });
+
+  it("keeps the site's share picture, on Open Graph and on X", () => {
+    const meta = workMetadata({ copy: {}, pictures: { "meta.site.image": picture("s", "site.jpg") } }, project, "/work/repothem");
+    const urls = (card: unknown) => (card as { images: { url: string }[] }).images.map((i) => i.url.split("/").pop());
+    expect(urls(meta.openGraph)).toEqual(["site.jpg"]);
+    expect(urls(meta.twitter)).toEqual(["site.jpg"]);
+  });
 });
 
 describe("ownXCard", () => {

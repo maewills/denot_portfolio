@@ -13,7 +13,7 @@ import type { Metadata } from "next"
 import type { SiteContent } from "@/lib/content/store"
 import { mediaUrl } from "@/lib/field-notes/media"
 import { SITE_URL } from "@/lib/notion/config"
-import { copyText, type SiteCopy, type SlotKey } from "./slots"
+import { copyText, fillIn, type SiteCopy, type SlotKey } from "./slots"
 
 export type SharePicture = { url: string; alt: string }
 
@@ -96,6 +96,28 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
     ...(page !== "home" ? { title: t(`meta.${page}.title` as SlotKey), description: t(`meta.${page}.description` as SlotKey) } : {}),
     alternates: { canonical: path },
     ...(share && own ? { openGraph: { ...share.openGraph, images: [own] }, twitter: { ...share.twitter, images: [own] } } : {}),
+  }
+}
+
+/**
+ * A case study's metadata (/work/<id>): the title and description are written
+ * around the project's own name and hook, on the page and on its share card.
+ * A page's share card replaces the site's whole, so it carries the site's
+ * picture itself, on Open Graph and on X alike.
+ */
+export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
+  const t = (key: SlotKey) => copyText(content.copy, key)
+  const values = { name: t(`book.project.${project.id}.name`), hook: t(`book.project.${project.id}.hook`) }
+  const title = fillIn(t("meta.work.title"), values)
+  const description = fillIn(t("meta.work.description"), values)
+  const share = siteShare(content.copy)
+  const picture = images(sharePicture(content, "meta.site.image"))
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { ...share.openGraph, title, description, type: "article", ...picture },
+    twitter: { ...share.twitter, title, description, ...picture },
   }
 }
 

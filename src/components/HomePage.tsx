@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { ProfessionalBook } from "@/components/ProfessionalBook";
+import { Folio } from "@/components/folio/Folio";
 import { Intro } from "@/components/Intro";
 import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
@@ -47,43 +47,28 @@ export function HomePage({ words }: { words: Words }) {
         {/* INTRO Section */}
         <Intro words={words} />
         
-        {/* Professional Book Demo Section */}
-        <section id="work" className="min-h-screen relative overflow-hidden" style={{ 
-          backgroundColor: "#EDDBA9",
-          paddingBottom: "0rem !important",
-          paddingTop: isMobile ? "1rem" : "2rem",
-          minHeight: "60vh"
-        }}>
-          {/* No gradient overlay - seamless blend with Hero fade */}
-
-          {/* Main content */}
-          <div className="container relative z-10 w-full" style={{ 
-            maxWidth: "100%",
+        {/* SELECTED WORKS: a book that fills the section (src/components/folio) */}
+        <section
+          id="work"
+          className="relative overflow-hidden"
+          style={{
             backgroundColor: "#EDDBA9",
-            paddingBottom: "0rem",
-            paddingTop: isMobile ? "0.25rem" : "2rem"
-          }}>
-            <div className={isMobile ? "space-y-2" : "space-y-4 md:space-y-12"}>
-              {/* Section label */}
-              <div className="section-label">
-                {`✦ ${t("work.label")} ✦`}
-              </div>
+            paddingTop: isMobile ? "1.25rem" : "4rem",
+            paddingBottom: isMobile ? "2rem" : "3.5rem",
+          }}
+        >
+          <div className="container relative z-10 w-full" style={{ maxWidth: "100%", paddingBottom: isMobile ? "1rem" : "2rem" }}>
+            <div className="section-label">{`✦ ${t("work.label")} ✦`}</div>
+            <h2
+              className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight"
+              style={{ color: "var(--color-ink)", fontWeight: 300, marginTop: isMobile ? "0.5rem" : "1.5rem" }}
+            >
+              {t("work.title")}
+            </h2>
+          </div>
 
-              {/* Main statement */}
-              <div>
-                <div className="max-w-[100%] lg:max-w-[85%] pb-1 md:pb-2">
-                  <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
-                    color: "var(--color-ink)",
-                    fontWeight: 300,
-                    paddingBottom: isMobile ? "0rem" : "0.5rem"
-                  }}>
-                    {t("work.title")}
-                  </p>
-                </div>
-
-                <ProfessionalBook words={words} />
-              </div>
-            </div>
+          <div className="relative z-10">
+            <Folio words={words} />
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { liveNotes, noteDate, noteUrl, tags, tagUrl } from "@/lib/field-notes/select";
+import { projects, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 
 /** Field Notes changes from Notion, so the sitemap is drawn again within the minute. */
@@ -15,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 1,
     },
+    ...projects.map((project) => ({
+      url: `${base}${workUrl(project)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     {
       url: `${base}/merge`,
       changeFrequency: "monthly",

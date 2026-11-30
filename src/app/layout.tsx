@@ -25,8 +25,11 @@ export const viewport = {
 
 export default async function RootLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  /** A case study opened over the current page (src/app/@modal). */
+  modal: React.ReactNode;
 }) {
   // Structured data ties denot.app to Megan Williams and Starboard Manifest
   // for search engines; its words are Site Copy slots like any other.
@@ -51,7 +54,10 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy)).replace(/</g, "\\u003c") }}
         />
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          {children}
+          {modal}
+        </SmoothScroll>
         <AnalyticsProvider />
         <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>

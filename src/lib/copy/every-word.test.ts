@@ -98,7 +98,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "intro", "work", "book", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
+const AREAS = ["nav", "hero", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 
@@ -133,7 +133,7 @@ describe("the slot keys in the code", () => {
 
   it("follow the pages to the components they draw", () => {
     const names = FILES.map(rel);
-    for (const file of ["src/components/Hero.tsx", "src/components/ProfessionalBook.tsx", "src/components/merge-game/cards.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
+    for (const file of ["src/components/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/merge-game/cards.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
       expect(names).toContain(file);
     }
   });
@@ -279,6 +279,8 @@ describe("the words made from data files", () => {
     expect(starboard?.outcomes).toEqual(original?.outcomes.slice(1));
     expect(starboard?.illustration).toBe(original?.illustration);
     expect(starboard?.approach).toBe(original?.approach);
+    expect(starboard?.shotStyle).toBe(original?.shotStyle);
+    expect(starboard?.proof).toEqual(original?.proof);
   });
 
   it("rebuild the merge game's chains, map and profile exactly", () => {

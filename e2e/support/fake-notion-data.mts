@@ -42,6 +42,9 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
   "privacy.use.title": { text: "" },
   // an unticked row is never read: the code's words show
   "terms.title": { text: "Words nobody published", published: false },
+  // a project's words, and a case study's own, are rows like any other
+  "book.project.jungrdryas.next": { text: "A next step written in Notion." },
+  "study.next": { text: "Where it goes from here" },
 };
 
 /** The share pictures the stand-in's Site Copy rows hold, by slot. */

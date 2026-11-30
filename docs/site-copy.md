@@ -78,8 +78,10 @@ Titles are `area.name`, so rows sort into groups:
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
-| `book.` | The flip book: its cover, page labels and the case-study window |
-| `book.project.<project>.` | Each project in the book: `name`, `tagline`, `year`, `role`, `problem`, `outcome.1`, `outcome.2`…, `stack.1` to `stack.3` |
+| `book.` | The Selected Work book: its page labels, buttons, hints and screen-reader labels |
+| `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
+| `study.` | A case study's own words: its headings, the labels beside Kind, Year, Role and Built with, and its buttons |
+| `meta.work.` | The title and description of every `/work/<project>` page |
 | `about.` | The About section, paragraph by paragraph |
 | `xd.` | The Experience Design slider: `xd.before.1` to `6` are the six big words behind it |
 | `footer.` | The footer's links, sigil, stack line, copyright and legal links |
@@ -107,6 +109,11 @@ or reword around it, freely.
 | `field-notes.tags.count.one`, `.other` | `{count}` |
 | `field-notes.note.minutes` | `{minutes}` |
 | `field-notes.blocks.video`, `.playNote`, `.watchOn` | `{provider}`: YouTube or Vimeo |
+| `book.plate`, `study.kicker` | `{n}`, `{count}`: "Plate II of VI". They arrive as roman numerals |
+| `book.position` | `{name}`, `{n}`, `{count}`: what a screen reader hears as a page turns |
+| `book.figure` | `{n}`, `{name}`, `{caption}`: the caption is the project's `shotCaption` |
+| `book.read.label`, `book.catch.label`, `study.nextStudy` | `{name}`: a project's name |
+| `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the project's name and hook |
 | `merge.region.waiting` | `{region}`, `{threshold}` |
 | `merge.finale.healed` | `{merges}`, `{clarity}` |
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
@@ -163,8 +170,11 @@ page on a phone and on a wide screen:
 
 - **`hero.title`** is animated letter by letter. A much longer word may wrap.
 - **`xd.before.1` to `6`** are sized to fill the slider exactly.
-- **The book (`book.`, `book.project.`)** has fixed-size pages. Very long
-  problems or outcomes can run past the page.
+- **The book (`book.`, `book.project.`)** has fixed-size pages. On the book's
+  pages a project shows its `name`, `tagline`, `year`, `role`, `hook`,
+  `problem`, `proof.*` and `shotCaption`. Keep `name` under about 20
+  characters and `problem` under about 300, or they can run past the page.
+  Everything else shows only in the case study, which grows to fit.
 - **Link words feed analytics.** The "Say hello!" and "Portfolio" links are
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
@@ -207,7 +217,9 @@ from the code, so nothing is missing in the meantime.
 1. Add the key and today's words to `WRITTEN` in
    [`src/lib/copy/site-copy.ts`](../src/lib/copy/site-copy.ts).
    - The book's projects come from `src/data/projects.ts`
-     (`src/lib/copy/projects.ts`).
+     (`src/lib/copy/projects.ts`). A new project there gets its slots by
+     itself; its pictures (`illustration`, `shots`) and its place in the
+     order stay in the data file.
    - The merge game's cards and map come from
      `src/components/merge-game/data.ts` (`src/components/merge-game/copy.ts`).
    - For a slot that may be emptied, add it to `HIDEABLE` too.
