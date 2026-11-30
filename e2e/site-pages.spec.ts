@@ -71,6 +71,19 @@ test.describe("pages about Megan", () => {
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
   });
 
+  test("the work page opens on a contents page whose every entry leads to a chapter or a plate", async ({ page }) => {
+    await page.goto("/work");
+    const contents = page.getByRole("navigation", { name: "Themes" });
+    await expect(contents.getByRole("heading", { name: "Contents" })).toBeVisible();
+    const targets = await contents.locator('a[href^="#"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!.slice(1)));
+    // four chapters, and a plate for each case study and each piece of client work
+    expect(targets.length).toBeGreaterThan(10);
+    for (const id of targets) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+    await expect(contents.getByRole("link", { name: /Starboard Manifest/ })).toContainText("Plate I");
+    // a case study's plate shows the product itself, on a desktop and a phone
+    await expect(page.locator("#starboard [data-device]")).toHaveCount(2);
+  });
+
   test("a case study opens from the work page, and reads as a page of its own", async ({ page, request }) => {
     const html = await (await request.get("/work/starboard")).text();
     expect(html).toContain('<link rel="canonical" href="https://denot.app/work/starboard"/>');

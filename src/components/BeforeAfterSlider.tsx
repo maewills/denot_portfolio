@@ -439,12 +439,19 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             {/* Botanical corner */}
             <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgba(26, 15, 2, 0.55)" }} />
 
-            <div className="text-left z-10 relative" style={{
+            {/* The words, with a veil behind them: a denser wash of the page's own
+                orange that fades out to the right, so the letters behind are
+                faint under the text and at full strength beside it. */}
+            <div className="xd-words" style={{
               position: 'absolute',
               top: '50%',
               left: isMobile ? '1rem' : '2rem',
               transform: 'translateY(-50%)',
               maxWidth: isMobile ? '62%' : '40%',
+              zIndex: 10,
+            }}>
+            <span className="xd-veil" aria-hidden="true" />
+            <div className="text-left relative" style={{
               overflowY: 'hidden',
             }}>
               <div className="space-y-8" style={{ maxWidth: '100%' }}>
@@ -470,8 +477,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   /* Mobile: inline layout */
                   <>
                     <div className="text-caption tracking-widest uppercase" style={{
-                      color: 'black',
-                      textShadow: '0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 0, 0, 0.4)'  /* Dark shadow glow */
+                      color: 'black'
                     }}>
                       {t("xd.kicker")}
                     </div>
@@ -480,7 +486,6 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
-                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       {t("xd.title")}
@@ -500,7 +505,6 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
-                      textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       {t("xd.title")}
@@ -509,8 +513,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                 {t("xd.lead")}
               </p>
@@ -522,22 +525,19 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.1")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.2")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
+                  fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.3")}
                 </p>
@@ -550,12 +550,12 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
                   fontSize: isMobile ? '1rem' : undefined,
-                  textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)',  /* Dark shadow glow */
                   marginBottom: isMobile ? '0' : '80px'
                 }}>
                   {t("xd.closing")}
                 </p>
               </div>
+            </div>
             </div>
           </div>
         </div>
