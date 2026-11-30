@@ -156,8 +156,8 @@ test.describe("getting there", () => {
     await dismissCookies(page);
     const nav = page.locator("nav").first();
     await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Selected Works" })).toHaveAttribute("href", "/#work");
-    await nav.getByRole("link", { name: "Selected Works" }).click();
+    await expect(nav.getByRole("link", { name: "Selected Work" })).toHaveAttribute("href", "/#work");
+    await nav.getByRole("link", { name: "Selected Work" }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.locator("#work")).toBeInViewport();
   });

@@ -34,7 +34,7 @@ export const EVENTS = {
   portfolioOpened: "portfolio_opened",
   /** A case study was shown, as a panel over the book or on its own page. */
   caseStudyOpened: "case_study_opened",
-  /** A page of the Selected Works book was turned (src/components/folio/Folio.tsx). */
+  /** A page of the Selected Work book was turned (src/components/folio/Folio.tsx). */
   workPageTurned: "work_page_turned",
   sliderDragged: "before_after_slider_dragged",
   /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */

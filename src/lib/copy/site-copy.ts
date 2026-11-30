@@ -38,7 +38,7 @@ const WRITTEN = {
 
   // The top nav (Nav.tsx, nav-links.ts)
   "nav.links.intro": "Intro",
-  "nav.links.work": "Selected Works",
+  "nav.links.work": "Selected Work",
   "nav.links.about": "About",
   "nav.links.experienceDesign": "Experience Design",
   "nav.links.fieldNotes": "Field Notes",
@@ -77,13 +77,13 @@ const WRITTEN = {
   "work.title": "Where story meets structure.",
 
   // Home: the Selected Work book (src/components/folio); each project's words are book.project.* (projects.ts)
-  "book.label": "Selected works",
+  "book.label": "Selected work",
   "book.role.carousel": "carousel",
   "book.role.slide": "slide",
   "book.position": "{name}, {n} of {count}",
   "book.plate": "Plate {n} of {count}",
   "book.figure": "Fig. {n}: {name}, {caption}",
-  "book.running": "Selected Works",
+  "book.running": "Selected Work",
   "book.problem.label": "The Problem",
   "book.read": "Read the case study",
   "book.read.label": "Read the {name} case study",

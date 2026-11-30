@@ -1,7 +1,7 @@
 import { Project } from "@/types";
 
 /**
- * The Selected Works projects, in the order the book shows them.
+ * The Selected Work projects, in the order the book shows them.
  *
  * Where the words come from:
  * - Starboard Manifest, Dead Good Club, Mobile Free Mondays and REPO THEM were

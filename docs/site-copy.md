@@ -78,7 +78,7 @@ Titles are `area.name`, so rows sort into groups:
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
-| `book.` | The Selected Works book: its page labels, buttons, hints and screen-reader labels |
+| `book.` | The Selected Work book: its page labels, buttons, hints and screen-reader labels |
 | `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
 | `study.` | A case study's own words: its headings, the labels beside Kind, Year, Role and Built with, and its buttons |
 | `meta.work.` | The title and description of every `/work/<project>` page |

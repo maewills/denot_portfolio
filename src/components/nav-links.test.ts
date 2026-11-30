@@ -8,7 +8,7 @@ describe("the nav's links", () => {
   it("keep the home page's links exactly as they were, with Field Notes added last", () => {
     expect(NAV_LINKS.map((l) => [l.href, DEFAULT_COPY[l.slot]])).toEqual([
       ["#intro", "Intro"],
-      ["#work", "Selected Works"],
+      ["#work", "Selected Work"],
       ["#about", "About"],
       ["#experience-design", "Experience Design"],
       ["/field-notes", "Field Notes"],

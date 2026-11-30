@@ -2,13 +2,13 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
- * Selected Works: the book on the home page (src/components/folio) and the
+ * Selected Work: the book on the home page (src/components/folio) and the
  * case studies it opens (src/components/case-study, src/app/work).
  */
 
 const WORKS = ["Starboard Manifest", "Dead Good Club", "Mobile Free Mondays", "REPO THEM", "WagScouts", "Jungr.Dryas"];
 
-const folio = (page: Page) => page.getByRole("region", { name: "Selected works" });
+const folio = (page: Page) => page.getByRole("region", { name: "Selected work" });
 const book = (page: Page) => folio(page).locator("> div").first();
 const leaf = (page: Page) => folio(page).locator("[inert]");
 const panel = (page: Page) => page.locator("dialog[open]");
@@ -68,7 +68,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.up();
 }
 
-test.describe("Selected Works on a wide screen", () => {
+test.describe("Selected Work on a wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("shows the first work as a spread that fills the section", async ({ page }) => {
@@ -302,7 +302,7 @@ test.describe("Selected Works on a wide screen", () => {
   });
 });
 
-test.describe("Selected Works on a phone", () => {
+test.describe("Selected Work on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("shows one page per work and turns on a tap or a swipe", async ({ page }) => {

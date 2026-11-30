@@ -1,5 +1,5 @@
 /**
- * The arithmetic behind the Selected Works page turn (see Folio.tsx).
+ * The arithmetic behind the Selected Work page turn (see Folio.tsx).
  *
  * A turning page is cut into narrow vertical strips, each hinged to the one
  * before it. Giving every strip a little more rotation than the last makes the

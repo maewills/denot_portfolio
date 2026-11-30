@@ -1,5 +1,5 @@
 /**
- * The Selected Works book, with turns made instant (reduced motion), so what
+ * The Selected Work book, with turns made instant (reduced motion), so what
  * is checked is where each control takes the reader, not the animation.
  */
 import { act, type ReactNode } from "react";
@@ -69,7 +69,7 @@ afterEach(async () => {
 describe("Folio", () => {
   it("opens on the first work, as a labelled carousel", () => {
     expect(region().getAttribute("aria-roledescription")).toBe("carousel");
-    expect(region().getAttribute("aria-label")).toBe("Selected works");
+    expect(region().getAttribute("aria-label")).toBe("Selected work");
     expect(at()).toBe(0);
     expect(host.querySelector('[aria-live="polite"]')!.textContent).toBe(`${projects[0].name}, 1 of ${projects.length}`);
     expect(host.querySelector('[role="group"]')!.getAttribute("aria-label")).toBe(`${projects[0].name}, 1 of ${projects.length}`);

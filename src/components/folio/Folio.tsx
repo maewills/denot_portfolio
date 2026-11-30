@@ -18,7 +18,7 @@ import styles from "./Folio.module.css";
 const WORK_PATH = /^\/work\/([^/]+)/;
 
 /**
- * Selected Works as an open book that fills the section. Each work is a
+ * Selected Work as an open book that fills the section. Each work is a
  * spread (one page on a phone), and moving between works turns a page:
  * click or tap a page, drag it, use the arrow keys, or the controls beneath.
  *

@@ -1,5 +1,5 @@
 /*
- * Selected Works: a full-bleed book whose pages turn. See Folio.tsx.
+ * Selected Work: a full-bleed book whose pages turn. See Folio.tsx.
  *
  * Every size inside the book is a multiple of --u, one hundredth of a page's
  * width, so the pages keep their proportions at any width. The book's size is

@@ -6,7 +6,7 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy and Selected Works (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy and Selected Work (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run build
@@ -55,7 +55,7 @@ Without them, Field Notes is simply empty and every word comes from the code.
 
 [`.env.example`](.env.example) lists every setting.
 
-## Selected Works (the book on the homepage)
+## Selected Work (the book on the homepage)
 
 The `#work` section is a book that fills the section: each project is a spread
 (one page on a phone) and moving between projects turns a page. Visitors can
@@ -111,7 +111,7 @@ Everything lives in `src/lib/analytics/`:
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
 | `portfolio_opened` | Any link to `/portfolio` | `location`, `label` |
 | `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
-| `work_page_turned` | A page of the Selected Works book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
+| `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 
