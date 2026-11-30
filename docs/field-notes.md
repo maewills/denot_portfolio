@@ -40,6 +40,12 @@ It uses the same database shape, property names and conventions, so the
    | `NOTION_TOKEN` | The integration's token, from step 1 |
    | `NOTION_DATABASE_ID` | The database's link: **Share → Copy link**. The whole link works, `?v=…` and all. So does the link to a page the database sits on |
 
+   If the logs still say Notion is not set up, they now say which variable
+   and for which environment. The usual causes: the variable is not ticked
+   for **Production**; it was added at team level (Shared Environment
+   Variables) but not linked to this project; or it changed after the last
+   deploy (a change only takes effect on the next deploy, so **Redeploy**).
+
 That is everything a working blog needs. Every other setting is optional
 ([`.env.example`](../.env.example) lists them all):
 

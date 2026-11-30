@@ -13,7 +13,7 @@ import { unstable_cache } from "next/cache"
 import type { SiteCopy } from "@/lib/copy/slots"
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
-import { notionConfigured } from "@/lib/notion/config"
+import { notionConfigured, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
 import { readContent, type FieldNote, type Person } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
@@ -76,7 +76,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
     if (process.env.NODE_ENV === "production" && !warnedUnconfigured) {
       warnedUnconfigured = true
-      console.warn("[notion] NOTION_TOKEN or NOTION_DATABASE_ID is not set; the site shows its own words and Field Notes is empty (docs/site-copy.md)")
+      console.warn(`[notion] ${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`)
     }
     return EMPTY
   }

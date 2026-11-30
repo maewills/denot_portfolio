@@ -3,7 +3,7 @@ import { useId } from "react";
 /**
  * The drawn parts of the site's old-library-book look that CSS alone can't
  * carry: the ink filters stamps are pressed through, and the bookplate seal.
- * Everything else (the swash, the leaf block, its bullet, corners, pencil) is a mask or a
+ * Everything else (the swash, the leaf block, its bullet, the sprig, corners, pencil) is a mask or a
  * background in globals.css, under "Ex Libris ornaments".
  */
 
