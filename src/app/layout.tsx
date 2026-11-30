@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./site-pages.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
+import { ABOUT_PATH, ORGANIZATION, PERSON, PROFILES, SITE_URL, siteJsonLd } from "@/lib/site/person";
+
+const TITLE = `Denot — AppCraft for the Strange, by ${PERSON.name}`;
+const DESCRIPTION = `Denot is the London studio of ${PERSON.name}, product, UX and web designer: carefully considered apps, websites and digital worlds.`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://denot.app"),
-  title: "Denot; AppCraft for the Strange",
-  description:
-    "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: ORGANIZATION.name,
   alternates: {
     canonical: "/",
   },
@@ -18,44 +23,44 @@ export const metadata: Metadata = {
     apple: '/favicon.ico',
   },
   keywords: [
-    "digital design",
-    "app development",
-    "web development",
-    "product design",
-    "brand creation",
-    "digital experiences",
-    "craft",
-    "atmosphere",
-    "engineering",
-    "Megan Williams",
-    "Mae Wills",
-    "Megan Williams designer London",
-    "Starboard Manifest",
+    PERSON.name,
+    ...PERSON.alternateNames,
+    "product designer London",
+    "UX designer",
+    "web designer",
+    "founder",
     "Denot",
+    "Starboard Daily Vision Board",
+    "The Dead Good Club",
+    "digital experience design",
+    "learning experience design",
   ],
-  authors: [
-    { name: "Megan Williams", url: "https://www.linkedin.com/in/maewills/" },
-    { name: "Denot" },
-  ],
-  creator: "Megan Williams",
-  publisher: "Denot",
+  authors: [{ name: PERSON.name, url: `${SITE_URL}${ABOUT_PATH}` }],
+  creator: PERSON.name,
+  publisher: ORGANIZATION.name,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
+  // Set these on Vercel to prove the site is yours to Google Search Console
+  // and Bing Webmaster Tools (docs/seo.md). Unset, no tag is written.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   openGraph: {
-    title: "Denot — Making. Marking. Meaning.",
-    description: "We design and build carefully considered apps, websites, and digital worlds.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
-    siteName: "Denot",
-    locale: "en_US",
+    url: "/",
+    siteName: ORGANIZATION.name,
+    locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Denot — Making. Marking. Meaning.",
-    description: "We design and build carefully considered apps, websites, and digital worlds.",
-    creator: "@denot",
+    title: TITLE,
+    description: DESCRIPTION,
   },
   robots: {
     index: true,
@@ -70,56 +75,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Structured data: ties denot.app to Megan Williams and Starboard Manifest
-// for search engines without changing any visible copy.
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://denot.app/#website",
-      url: "https://denot.app/",
-      name: "Denot",
-      description:
-        "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
-      publisher: { "@id": "https://denot.app/#organization" },
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://denot.app/#organization",
-      name: "Denot",
-      url: "https://denot.app/",
-      founder: { "@id": "https://denot.app/#megan-williams" },
-      sameAs: ["https://github.com/guttermoon"],
-    },
-    {
-      "@type": "Person",
-      "@id": "https://denot.app/#megan-williams",
-      name: "Megan Williams",
-      alternateName: ["Mae Wills", "Megan Aileen Williams"],
-      jobTitle: "Strategic Learning and Experience Designer",
-      worksFor: { "@id": "https://denot.app/#organization" },
-      url: "https://denot.app/",
-      address: { "@type": "PostalAddress", addressLocality: "London" },
-      sameAs: [
-        "https://www.linkedin.com/in/maewills/",
-        "https://the-dots.com/users/megan-aileen-williams-151848",
-        "https://github.com/guttermoon",
-        "https://www.starboardmanifest.com",
-      ],
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://www.starboardmanifest.com/#app",
-      name: "Starboard Manifest",
-      url: "https://www.starboardmanifest.com",
-      applicationCategory: "LifestyleApplication",
-      operatingSystem: "iOS, Android, Web",
-      author: { "@id": "https://denot.app/#megan-williams" },
-      publisher: { "@id": "https://denot.app/#organization" },
-    },
-  ],
-};
+// Structured data: who made the site, her studio and her app, the same on
+// every page (src/lib/site/person.ts).
+const structuredData = siteJsonLd();
 
 export const viewport = {
   width: "device-width",
@@ -139,6 +97,9 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        {PROFILES.map((profile) => (
+          <link key={profile.id} rel="me" href={profile.href} />
+        ))}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -153,7 +114,7 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
         <SmoothScroll>{children}</SmoothScroll>
         <AnalyticsProvider />

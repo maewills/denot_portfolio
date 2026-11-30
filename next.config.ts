@@ -20,14 +20,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Clean branded URL for the portfolio; swap the destination if the
-      // portfolio moves (temporary redirect so browsers don't cache it).
-      {
-        source: "/portfolio",
-        destination:
-          "https://glossy-time-21a.notion.site/Megan-Williams-Product-Experience-Web-Designer-eb86f6ccb2c1839da28601613be432e5",
-        permanent: false,
-      },
+      // The portfolio lives on the site now (src/app/work). /portfolio is
+      // kept because it has been shared; the redirect is temporary so
+      // browsers don't cache it if the portfolio ever moves again.
+      { source: "/portfolio", destination: "/work", permanent: false },
+      // A short address for the link-in-bio page, matching the @maewills handle.
+      { source: "/maewills", destination: "/links", permanent: false },
     ];
   },
 };

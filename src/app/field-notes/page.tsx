@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
+import { SHARE_IMAGE } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       url: "/field-notes",
       siteName: "Denot",
+      images: [SHARE_IMAGE],
       locale: "en_US",
     },
   };

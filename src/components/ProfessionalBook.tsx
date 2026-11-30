@@ -8,6 +8,7 @@ const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
   loading: () => <div>Loading book...</div>
 });
 import { projects } from "@/data/projects";
+import { BOOK_STUDIES, workUrl } from "@/lib/site/work";
 import { Project } from "@/types";
 import { CaseStudyModal } from "./CaseStudyModal";
 import { ElegantModal } from "./ElegantModal";
@@ -39,12 +40,10 @@ export function ProfessionalBook() {
   const modalButtonRef = useRef<HTMLButtonElement>(null);
   
   // Separate modal states for each case study
-  const [pageModals, setPageModals] = useState<{[key: number]: {isOpen: boolean, title: string, content: ReactElement}}>({
-    1: { isOpen: false, title: "Starboard", content: <></> }, // Starboard - Case Study 1
-    3: { isOpen: false, title: "WagScouts", content: <></> }, // WagScouts - Case Study 2  
-    5: { isOpen: false, title: "Dead Good Club", content: <></> }, // Vessel - Case Study 3
-    7: { isOpen: false, title: "Jungr.Dryas", content: <></> }, // Ritual - Case Study 4
-  });
+  // One modal per case study, keyed by the book page it opens from (1, 3, 5, 7).
+  const [pageModals, setPageModals] = useState<{[key: number]: {isOpen: boolean, title: string, content: ReactElement}}>(() =>
+    Object.fromEntries(projects.map((project, i) => [i * 2 + 1, { isOpen: false, title: project.name, content: <></> }]))
+  );
 
   // Functions to handle page-specific modals
   const openPageModal = (pageIndex: number) => {
@@ -289,7 +288,7 @@ export function ProfessionalBook() {
             }} />
             
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <h1 style={{ 
+              <p style={{ 
                 fontSize: isMobile ? '1.2rem' : '2.2rem', 
                 marginBottom: '15px', 
                 fontFamily: 'var(--font-display)',
@@ -298,7 +297,7 @@ export function ProfessionalBook() {
                 transform: 'perspective(100px) translateZ(3px)'
               }}>
                 At a glance
-              </h1>
+              </p>
               <p style={{ 
                 fontSize: isMobile ? '0.7rem' : '1rem', 
                 opacity: 0.9, 
@@ -579,7 +578,7 @@ export function ProfessionalBook() {
                       textTransform: 'uppercase',
                       fontFamily: 'var(--font-sans)',
                     }}>
-                      The Problem
+                      The brief
                     </p>
                     <p style={{ 
                       fontSize: isMobile ? '0.6rem' : '0.7rem', 
@@ -773,38 +772,37 @@ export function ProfessionalBook() {
           animationType={selectedAnimation}
           buttonRef={modalButtonRef}
         >
-          <div className="modal-ripple-body">
-            <div className="modal-ripple-content-layout">
-              <div className="modal-ripple-icon-section">
-                <h3 className="modal-ripple-animation-title">
-                  {modal.title === "Starboard" && "Ripple"}
-                  {modal.title === "WagScouts" && "Bounce"}
-                  {modal.title === "Dead Good Club" && "Glow"}
-                  {modal.title === "Jungr.Dryas" && "Fade"}
-                </h3>
-                
-                <p className="modal-ripple-subtitle">
-                  {modal.title === "Starboard" && "Elegant Animation · Modal Design"}
-                  {modal.title === "WagScouts" && "Playful Animation · Modal Design"}
-                  {modal.title === "Dead Good Club" && "Future Animation · Modal Design"}
-                  {modal.title === "Jungr.Dryas" && "Smooth Animation · Modal Design"}
-                </p>
-              </div>
+          <div>
+            <div className="pg-modal-layout">
+              {(() => {
+                const study = BOOK_STUDIES[Math.floor(parseInt(pageIndex) / 2)];
+                if (!study) return null;
+                return (
+                  <>
+                    <div className="modal-ripple-icon-section">
+                      <h3 className="modal-ripple-animation-title">{study.name}</h3>
+                      <p className="modal-ripple-subtitle">
+                        {study.tagline} · {study.kind}
+                      </p>
+                    </div>
 
-              <div className="modal-ripple-details-section">
-                <p className="modal-ripple-case-study-label">
-                  — Case Study
-                </p>
-
-              <div className="modal-ripple-tech-tags">
-                <span className="modal-ripple-tech-tag">GSAP</span>
-                <span className="modal-ripple-tech-tag">React</span>
-                <span className="modal-ripple-tech-tag">Animation</span>
-                <span className="modal-ripple-tech-tag">Modal Design</span>
-              </div>
+                    <div className="modal-ripple-details-section">
+                      <p className="modal-ripple-case-study-label">— Case Study</p>
+                      <p className="modal-ripple-summary">{study.summary}</p>
+                      <div className="modal-ripple-tech-tags">
+                        {study.did.slice(0, 4).map((item) => (
+                          <span key={item} className="modal-ripple-tech-tag">{item}</span>
+                        ))}
+                      </div>
+                      <a href={workUrl(study)} className="pg-more-link" style={{ marginTop: '1.25rem' }}>
+                        Read the full case study →
+                      </a>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           </div>
-        </div>
       </ElegantModal>
       ))}
 

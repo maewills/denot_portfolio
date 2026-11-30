@@ -6,10 +6,30 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics and Field Notes (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes and the pages about Megan (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run build
 ```
+
+## The pages about Megan
+
+The site says who made it: [About](https://denot.app/about),
+[CV](https://denot.app/cv), [Work](https://denot.app/work) (nine case
+studies), [Art](https://denot.app/art) and a link-in-bio page at
+[/links](https://denot.app/links). They are written so that Google and AI
+assistants can recognise **Megan Aileen Williams** as a founder, builder,
+designer and artist.
+
+Each fact lives in one file under `src/lib/site/`:
+
+- `person.ts`: name, roles, bio, profiles;
+- `cv.ts`: experience, skills, education;
+- `work.ts`: the projects, and which four are in the home page's book;
+- `art.ts` and `links.ts`.
+
+**[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
+rules the site keeps (one public email address, no figures for client work)
+and the steps only Megan can take.
 
 ## Field Notes (the blog, written in Notion)
 
@@ -68,10 +88,12 @@ Everything lives in `src/lib/analytics/`:
 | Event | When | Properties |
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
-| `portfolio_opened` | Any link to `/portfolio` | `location`, `label` |
+| `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
 | `case_study_opened` | A case study page opened in the book | `project`, `project_index` |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`) | `network` (`linkedin` / `threads` / `bluesky` / `the_dots` / `github`), `location` |
+| `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).
 

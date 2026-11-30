@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useRef } from "react";
+import Link from "next/link";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { PERSON, PRIMARY_PROFILES } from "@/lib/site/person";
 
 export function HowWeWork() {
   const [isMobile, setIsMobile] = useState(false);
@@ -89,7 +91,7 @@ export function HowWeWork() {
           <div className="space-y-8">
             <div className="space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                Led by Megan Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.
+                Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.
               </p><br></br>
               
               <p className="text-body text-lg lg:text-xl leading-relaxed italic">
@@ -144,6 +146,19 @@ export function HowWeWork() {
 
             <p className="text-body text-lg lg:text-xl leading-relaxed">
               After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.
+            </p>
+
+            <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
+              <Link href="/about" className="pg-more-link">More about Megan →</Link>
+              <Link href="/cv" className="pg-more-link">Read the CV →</Link>
+            </p>
+            <p className="text-body" style={{ fontSize: "0.9rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1rem" }} data-track-location="home_about">
+              <span>{PERSON.handle} on</span>
+              {PRIMARY_PROFILES.map((profile) => (
+                <a key={profile.id} href={profile.href} rel="me noopener" target="_blank" data-social={profile.id} style={{ color: "#8a3a05", textDecoration: "underline", textUnderlineOffset: "0.2em" }}>
+                  {profile.label}
+                </a>
+              ))}
             </p>
           </div>
         </div>

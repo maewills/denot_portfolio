@@ -8,6 +8,7 @@ import { TagRow } from "@/components/field-notes/TagRow";
 import { FIELD_NOTES_TITLE } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
 import { getFieldNotes } from "@/lib/field-notes/store";
+import { SHARE_IMAGE } from "@/lib/site/meta";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -38,7 +39,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: tagUrl(found.tag.slug) },
-    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: "Denot", locale: "en_US" },
+    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: "Denot",
+      images: [SHARE_IMAGE], locale: "en_US" },
   };
 }
 

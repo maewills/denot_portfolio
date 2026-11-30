@@ -237,7 +237,7 @@ export function BeforeAfterSlider() {
             }}
           >
             <div className="text-left" style={{ width: isMobile ? 'calc(100% - 80px)' : 'calc(100% - 80px)', marginLeft: isMobile ? '40px' : '40px', paddingTop: '20px', textAlign: 'left', minWidth: isMobile ? '200px' : 'auto' }}>
-              <h1 
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: isMobile ? 'clamp(4.5rem, 12vw, 9rem)' : 'clamp(6rem, 16vw, 12rem)',
@@ -254,8 +254,8 @@ export function BeforeAfterSlider() {
                 }}
               >
                 BUILDING
-              </h1>
-              <h1 
+              </p>
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: isMobile ? 'clamp(5rem, 13vw, 10rem)' : 'clamp(7rem, 18vw, 14rem)',
@@ -272,8 +272,8 @@ export function BeforeAfterSlider() {
                 }}
               >
                 WORLDS
-              </h1>
-              <h1 
+              </p>
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: 'clamp(4rem, 12vw, 8rem)',
@@ -290,8 +290,8 @@ export function BeforeAfterSlider() {
                 }}
               >
                 TO LOSE
-              </h1>
-              <h1 
+              </p>
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: 'clamp(5rem, 14vw, 10rem)',
@@ -307,8 +307,8 @@ export function BeforeAfterSlider() {
                 }}
               >
                 YOUR
-              </h1>
-              <h1 
+              </p>
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: 'clamp(5rem, 14vw, 10rem)',
@@ -324,8 +324,8 @@ export function BeforeAfterSlider() {
                 }}
               >
                 SELF
-              </h1>
-              <h1 
+              </p>
+              <p 
                 className="text-display font-black leading-none"
                 style={{
                   fontSize: 'clamp(5rem, 14vw, 10rem)',
@@ -341,7 +341,7 @@ export function BeforeAfterSlider() {
                 }}
               >
                 IN
-              </h1>
+              </p>
             </div>
           </div>
 
@@ -461,7 +461,7 @@ export function BeforeAfterSlider() {
                     }}>
                       DENOT
                     </div>
-                    <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
+                    <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
                       letterSpacing: "0.05em",
                       textTransform: "uppercase",
@@ -470,7 +470,7 @@ export function BeforeAfterSlider() {
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       Builds
-                    </h1>
+                    </p>
                   </>
                 ) : (
                   /* Desktop: block layout with DENOT above BUILDS */
@@ -481,7 +481,7 @@ export function BeforeAfterSlider() {
                     }}>
                       DENOT
                     </div>
-                    <h1 className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
+                    <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
                       letterSpacing: "0.05em",
                       textTransform: "uppercase",
@@ -490,7 +490,7 @@ export function BeforeAfterSlider() {
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
                       Builds
-                    </h1>
+                    </p>
                   </div>
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 

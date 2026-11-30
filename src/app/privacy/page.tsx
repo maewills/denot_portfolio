@@ -5,6 +5,7 @@ import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 export const metadata: Metadata = {
   title: "Privacy Policy - Denot",
   description: "Privacy policy for Denot website and services.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPolicy() {

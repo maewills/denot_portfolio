@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of Service - Denot",
   description: "Terms of service for Denot website and services.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsOfService() {

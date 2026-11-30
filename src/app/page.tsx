@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
 import { ProfessionalBook } from "@/components/ProfessionalBook";
@@ -78,6 +79,10 @@ export default function Home() {
                 </div>
 
                 <ProfessionalBook />
+
+                <p style={{ textAlign: "center", paddingBottom: "2.5rem", position: "relative", zIndex: 30 }}>
+                  <Link href="/work" className="pg-more-link">All work, as pages →</Link>
+                </p>
               </div>
             </div>
           </div>

@@ -4,6 +4,9 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { PERSON, PROFILES } from "@/lib/site/person";
+
+type FooterLink = { label: string; href: string; external?: boolean; social?: string };
 
 export function UnderLeafSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -52,19 +55,28 @@ export function UnderLeafSection() {
           gap: "0.5rem 1rem",
           width: "100%",
         }}>
-          {[
+          {([
             { label: "hello@denot.app", href: "mailto:hello@denot.app" },
-            { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
-            { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
-            { label: "Portfolio",       href: "/portfolio", external: true },
+            { label: "About",           href: "/about" },
+            { label: "Work",            href: "/work" },
+            { label: "CV",              href: "/cv" },
+            { label: "Art",             href: "/art" },
             { label: "Field Notes",     href: "/field-notes" },
+            { label: "Links",           href: "/links" },
+            ...PROFILES.filter((profile) => profile.primary || profile.id === "github").map((profile) => ({
+              label: profile.label,
+              href: profile.href,
+              external: true,
+              social: profile.id,
+            })),
             // Merge Mae game link — pending sign-off before going live:
             // { label: "Play the CV ✦",   href: "/merge" },
-          ].map((link, i, arr) => (
+          ] as FooterLink[]).map((link, i, arr) => (
             <React.Fragment key={link.label}>
               <a
                 href={link.href}
-                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...(link.external ? { target: "_blank", rel: link.social ? "me noopener" : "noopener noreferrer" } : {})}
+                {...(link.social ? { "data-social": link.social } : {})}
                 style={{
                   color: "#F2E4C4",
                   textDecoration: "none",
@@ -101,7 +113,7 @@ export function UnderLeafSection() {
             Built with Next.js · React · GSAP · Tailwind · TypeScript
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
-            © 2026 Megan Williams. Made with intention.
+            © 2026 {PERSON.name}. Made with intention.
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
             <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
