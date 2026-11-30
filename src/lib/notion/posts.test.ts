@@ -115,7 +115,7 @@ describe("readPost", () => {
 });
 
 describe("readContent", () => {
-  it("sorts the rows into notes, people and Field Notes' own words", () => {
+  it("sorts the rows into notes, people and Site Copy", () => {
     const content = readContent([
       row({ id: "a", title: "Note" }),
       row({ id: "b", kind: "Person", title: "Megan Williams", description: "Designer", text: "Makes things." }),
@@ -127,6 +127,32 @@ describe("readContent", () => {
     expect(content.notes.map((n) => n.title)).toEqual(["Note"]);
     expect(content.people).toEqual([{ name: "Megan Williams", role: "Designer", bio: "Makes things." }]);
     expect(content.copy).toEqual({ "field-notes.intro": "From Notion." });
+    expect(content.pictures).toEqual({});
+  });
+
+  it("reads every slot, keeps a ticked blank row as blank, and trims the words", () => {
+    const content = readContent([
+      row({ id: "a", kind: "Site Copy", title: "hero.title", text: "  Denot  " }),
+      row({ id: "b", kind: "Site Copy", title: "intro.builds.5", text: "" }),
+      row({ id: "c", kind: "Site Copy", title: "about.body.1", text: "Line one\nLine two" }),
+      row({ id: "d", kind: "Site Copy", title: "", text: "No key, no slot." }),
+      row({ id: "e", kind: "Site Copy", title: "privacy.intro", text: "Gone.", in_trash: true }),
+    ]);
+    expect(content.copy).toEqual({ "hero.title": "Denot", "intro.builds.5": "", "about.body.1": "Line one\nLine two" });
+  });
+
+  it("reads a Site Copy row's Image as that slot's picture, never Notion's file address", () => {
+    const content = readContent([
+      row({ id: "a", kind: "Site Copy", title: "meta.site.image", text: "Denot", image: [{ type: "file", name: "share.png", file: { url: "https://s3.example/share.png?sig" } }] }),
+      row({ id: "b", kind: "Site Copy", title: "meta.merge.image", text: "Merge", image: [{ type: "external", external: { url: "https://example.com/merge.png" } }] }),
+      row({ id: "c", kind: "Site Copy", title: "meta.home.image", text: "No picture yet" }),
+      row({ id: "d", kind: "Site Copy", title: "meta.site.image", text: "Loses", image: [{ type: "external", external: { url: "https://example.com/loses.png" } }] }),
+    ]);
+    expect(content.pictures["meta.site.image"]).toMatchObject({ owner: "page", id: "a", field: "prop", prop: "Image", index: 0 });
+    expect(content.pictures["meta.merge.image"]).toMatchObject({ external: "https://example.com/merge.png" });
+    expect(Object.keys(content.pictures)).toEqual(["meta.site.image", "meta.merge.image"]);
+    expect(content.copy["meta.site.image"]).toBe("Denot");
+    expect(JSON.stringify(content)).not.toContain("s3.example");
   });
 
   it("matches a note's author to a Person whatever the case and spacing", () => {
@@ -142,13 +168,17 @@ describe("readContent", () => {
 });
 
 describe("the query", () => {
-  it("asks a REPO THEM database for posts, people and field-notes copy only", () => {
+  it("asks a REPO THEM database for ticked posts, people and Site Copy only", () => {
     const schema = schemaOf({ Title: { type: "title" }, Kind: { type: "select" } });
     expect(schema).toEqual({ hasKind: true, titleProperty: "Title" });
     const body = contentQuery(schema)("cursor-2");
     expect(body.start_cursor).toBe("cursor-2");
-    expect(JSON.stringify(body.filter)).toContain('"starts_with":"field-notes."');
-    expect(JSON.stringify(body.filter)).toContain('"equals":"Post"');
+    expect(body.page_size).toBe(100);
+    const ticked = { property: "Published", checkbox: { equals: true } };
+    const kind = (name: string) => ({ and: [ticked, { property: "Kind", select: { equals: name } }] });
+    // every slot, not only Field Notes': all the site's words are Site Copy rows
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy")] });
+    expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 
   it("asks a notes-only database for every ticked row", () => {

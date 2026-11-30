@@ -2,13 +2,17 @@ import Link from "next/link";
 
 import { ProductShot } from "@/components/folio/ProductShot";
 import { roman } from "@/components/folio/flip-math";
-import { projects, workUrl } from "@/data/projects";
-import type { Project } from "@/types";
+import { workUrl } from "@/data/projects";
+import { projectsWithWords } from "@/lib/copy/projects";
+import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import styles from "./CaseStudy.module.css";
 
 interface CaseStudyContentProps {
-  project: Project;
+  /** Which project, by its id in src/data/projects.ts. */
+  id: string;
+  /** The study's words: Site Copy slots under `study.` and `book.project.`. */
+  words: Words;
   /** "panel" over the book, or a "page" of its own. */
   surface: "panel" | "page";
   /** The id the title carries, for the dialog that labels itself with it. */
@@ -16,38 +20,41 @@ interface CaseStudyContentProps {
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
-export function CaseStudyContent({ project, surface, titleId }: CaseStudyContentProps) {
-  const index = projects.findIndex((p) => p.id === project.id);
+export function CaseStudyContent({ id, words, surface, titleId }: CaseStudyContentProps) {
+  const t = makeT(words);
+  const projects = projectsWithWords(t);
+  const index = projects.findIndex((p) => p.id === id);
+  const project = projects[index];
+  if (!project) return null;
   const next = projects[index + 1];
   const [lead, ...notes] = project.fieldNotes;
   const Title = surface === "page" ? "h1" : "h2";
   const Heading = surface === "page" ? "h2" : "h3";
+  const nextStudy = next ? `${fillIn(t("study.nextStudy"), { name: next.name })} →` : "";
 
   return (
     <article className={styles.content}>
       <CaseStudyTracker project={project.name} index={index} surface={surface} />
-      <p className={styles.kicker}>
-        Case study {roman(index + 1)} of {roman(projects.length)}
-      </p>
+      <p className={styles.kicker}>{fillIn(t("study.kicker"), { n: roman(index + 1), count: roman(projects.length) })}</p>
       <Title id={titleId} className={styles.title}>
         {project.name}
       </Title>
       <p className={styles.hook}>{project.hook}</p>
       <dl className={styles.ledger}>
         <div>
-          <dt>Kind</dt>
+          <dt>{t("study.kind")}</dt>
           <dd>{project.tagline}</dd>
         </div>
         <div>
-          <dt>Year</dt>
+          <dt>{t("study.year")}</dt>
           <dd>{project.year}</dd>
         </div>
         <div>
-          <dt>Role</dt>
+          <dt>{t("study.role")}</dt>
           <dd>{project.role}</dd>
         </div>
         <div>
-          <dt>Built with</dt>
+          <dt>{t("study.stack")}</dt>
           <dd>{project.stack.join(" · ")}</dd>
         </div>
       </dl>
@@ -61,11 +68,11 @@ export function CaseStudyContent({ project, surface, titleId }: CaseStudyContent
 
       <div className={styles.columns}>
         <div>
-          <Heading className={styles.label}>The problem</Heading>
+          <Heading className={styles.label}>{t("study.problem")}</Heading>
           <p>{project.problem}</p>
         </div>
         <div>
-          <Heading className={styles.label}>What I did</Heading>
+          <Heading className={styles.label}>{t("study.did")}</Heading>
           <p>{project.approach}</p>
           <ol>
             {project.decisions.map((decision) => (
@@ -81,7 +88,7 @@ export function CaseStudyContent({ project, surface, titleId }: CaseStudyContent
       </div>
 
       <div className={styles.block}>
-        <Heading className={styles.label}>What came of it</Heading>
+        <Heading className={styles.label}>{t("study.outcomes")}</Heading>
         <ul>
           {project.outcomes.map((outcome) => (
             <li key={outcome}>{outcome}</li>
@@ -91,7 +98,7 @@ export function CaseStudyContent({ project, surface, titleId }: CaseStudyContent
 
       {lead && (
         <div className={styles.block}>
-          <Heading className={styles.label}>Field notes</Heading>
+          <Heading className={styles.label}>{t("study.notes")}</Heading>
           <blockquote className={styles.quote}>{lead}</blockquote>
           {notes.length > 0 && (
             <ul>
@@ -104,29 +111,27 @@ export function CaseStudyContent({ project, surface, titleId }: CaseStudyContent
       )}
 
       <div className={styles.block}>
-        <Heading className={styles.label}>What I&rsquo;d do next</Heading>
+        <Heading className={styles.label}>{t("study.next")}</Heading>
         <p>{project.next}</p>
       </div>
 
       {next && surface === "panel" && (
         // The next study replaces this one, so Back still closes the panel.
         <Link className={styles.next} href={workUrl(next)} replace scroll={false}>
-          Next study: {next.name} &rarr;
+          {nextStudy}
         </Link>
       )}
       {next && surface === "page" && (
         // A full page load on purpose: a link within the site would open the
         // next study as a panel over this page (src/app/@modal).
         <a className={styles.next} href={workUrl(next)}>
-          Next study: {next.name} &rarr;
+          {nextStudy}
         </a>
       )}
-      {!next && (
-        surface === "page" && (
-          <Link className={styles.next} href="/#work">
-            Back to all work
-          </Link>
-        )
+      {!next && surface === "page" && (
+        <Link className={styles.next} href="/#work">
+          {t("study.back")}
+        </Link>
       )}
     </article>
   );

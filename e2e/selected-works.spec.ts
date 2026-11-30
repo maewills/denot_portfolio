@@ -6,7 +6,7 @@ import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/a
  * case studies it opens (src/components/case-study, src/app/work).
  */
 
-const WORKS = ["Starboard", "WagScouts", "Dead Good Club", "Jungr.Dryas"];
+const WORKS = ["Starboard Manifest", "Dead Good Club", "Mobile Free Mondays", "REPO THEM", "WagScouts", "Jungr.Dryas"];
 
 const folio = (page: Page) => page.getByRole("region", { name: "Selected works" });
 const book = (page: Page) => folio(page).locator("> div").first();
@@ -78,11 +78,11 @@ test.describe("Selected Works on a wide screen", () => {
     expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
-    await expect(shown(page, "Plate I of IV")).toBeVisible();
-    await expect(shown(page, "The problem")).toBeVisible();
+    await expect(shown(page, "Plate I of VI")).toBeVisible();
+    await expect(shown(page, "The Problem")).toBeVisible();
     await expect(folio(page).locator('[data-device="desktop"]').first()).toBeVisible();
     await expect(folio(page).locator('[data-device="phone"]').first()).toBeVisible();
-    await expect(folio(page).getByRole("button", { name: "Previous work" })).toBeDisabled();
+    await expect(folio(page).getByRole("button", { name: "Previous page" })).toBeDisabled();
   });
 
   test("turns a page on a click: right page forward, left page back", async ({ page }) => {
@@ -107,7 +107,7 @@ test.describe("Selected Works on a wide screen", () => {
     await folio(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     // About 0.7s after the book comes into view, the first page lifts its corner.
     await expect(leaf(page)).toHaveCount(1, { timeout: 10_000 });
-    await folio(page).getByRole("button", { name: "Next work", exact: true }).dispatchEvent("click");
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).dispatchEvent("click");
     await expectWork(page, 1);
   });
 
@@ -119,17 +119,17 @@ test.describe("Selected Works on a wide screen", () => {
     await page.keyboard.press("ArrowLeft");
     await expectWork(page, 0);
 
-    await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
-    await folio(page).getByRole("button", { name: "Next work: Dead Good Club" }).click();
+    await folio(page).getByRole("button", { name: "Next work: Mobile Free Mondays" }).click();
     await expectWork(page, 2);
 
     // A numeral jumps there, riffling through the pages in between.
     await folio(page).getByRole("button", { name: WORKS[0], exact: true }).click();
     await expectWork(page, 0);
-    await folio(page).getByRole("button", { name: WORKS[3], exact: true }).click();
-    await expectWork(page, 3);
-    await expect(folio(page).getByRole("button", { name: "Next work", exact: true })).toBeDisabled();
+    await folio(page).getByRole("button", { name: WORKS[5], exact: true }).click();
+    await expectWork(page, 5);
+    await expect(folio(page).getByRole("button", { name: "Next page", exact: true })).toBeDisabled();
     await expect(folio(page).getByText("Finis").filter({ visible: true })).toBeVisible();
   });
 
@@ -160,7 +160,7 @@ test.describe("Selected Works on a wide screen", () => {
       await page.setViewportSize({ width, height: 900 });
       await openBook(page);
       for (let i = 0; i < WORKS.length; i++) {
-        if (i) await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+        if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
         await expectWork(page, i);
         const spill = await folio(page).evaluate((el) =>
           Math.max(
@@ -194,15 +194,15 @@ test.describe("Selected Works on a wide screen", () => {
 
   test("a case study opens as a panel at its own address, and Back returns to the book", async ({ page }) => {
     await openBook(page);
-    await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
     const scrolled = await page.evaluate(() => window.scrollY);
 
-    await folio(page).getByRole("link", { name: "Read the WagScouts case study" }).click();
-    await expect(page).toHaveURL(/\/work\/wagscouts$/);
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 2, name: "WagScouts" })).toBeVisible();
-    await expect(panel(page).getByText("Case study II of IV")).toBeVisible();
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    await expect(panel(page).getByText("Case study II of VI")).toBeVisible();
     // It is a panel over the page, not the page itself: the book is still there behind it.
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
     await expect.poll(async () => Math.round((await side())!.x + (await side())!.width)).toBe(1440);
@@ -210,9 +210,9 @@ test.describe("Selected Works on a wide screen", () => {
     await expect(folio(page)).toBeAttached();
 
     // The next study replaces this one, and the book behind follows along.
-    await panel(page).getByRole("link", { name: /Next study: Dead Good Club/ }).click();
-    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    await panel(page).getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
+    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Mobile Free Mondays" })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -225,7 +225,7 @@ test.describe("Selected Works on a wide screen", () => {
   test("the panel closes from its button, from Escape and from the backdrop", async ({ page }) => {
     await openBook(page);
     const open = async () => {
-      await folio(page).getByRole("link", { name: "Read the Starboard case study" }).click();
+      await folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }).click();
       await expect(panel(page)).toBeVisible();
     };
     const closed = async () => {
@@ -259,9 +259,9 @@ test.describe("Selected Works on a wide screen", () => {
     }
 
     if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    await page.getByRole("link", { name: /Next study: Jungr\.Dryas/ }).click();
-    await expect(page).toHaveURL(/\/work\/jungrdryas$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Jungr.Dryas" })).toBeVisible();
+    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
+    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
 
     await page.getByRole("link", { name: "All work", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
@@ -271,7 +271,7 @@ test.describe("Selected Works on a wide screen", () => {
   test("a study that does not exist is a 404, and the studies are in the sitemap", async ({ page, request }) => {
     expect((await page.goto("/work/not-a-project"))!.status()).toBe(404);
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const id of ["starboard", "wagscouts", "deadgoodclub", "jungrdryas"]) {
+    for (const id of ["starboard", "deadgoodclub", "mobilefreemondays", "repothem", "wagscouts", "jungrdryas"]) {
       expect(sitemap).toContain(`<loc>https://denot.app/work/${id}</loc>`);
     }
   });
@@ -282,19 +282,19 @@ test.describe("Selected Works on a wide screen", () => {
     await acceptAll(page);
     await centreBook(page);
 
-    await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
     await expect.poll(() => rec.posthogEvent("work_page_turned")?.properties).toMatchObject({
-      project: "WagScouts",
+      project: "Dead Good Club",
       project_index: 1,
       method: "nav",
     });
     await expect.poll(() => rec.gaEvent("work_page_turned")?.params.get("ep.method")).toBe("nav");
 
-    await folio(page).getByRole("link", { name: "Read the WagScouts case study" }).click();
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
     await expect(panel(page)).toBeVisible();
     await expect.poll(() => rec.posthogEvent("case_study_opened")?.properties).toMatchObject({
-      project: "WagScouts",
+      project: "Dead Good Club",
       project_index: 1,
       surface: "panel",
     });
@@ -312,7 +312,7 @@ test.describe("Selected Works on a phone", () => {
     await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
     await expect(shown(page, "Tap or swipe to turn the page")).toBeVisible();
     // The right-hand page's long text is for wide screens only.
-    await expect(shown(page, "The problem")).toHaveCount(0);
+    await expect(shown(page, "The Problem")).toHaveCount(0);
 
     const right = await point(book(page), 0.8, 0.3);
     const left = await point(book(page), 0.2, 0.3);
@@ -333,7 +333,7 @@ test.describe("Selected Works on a phone", () => {
       await page.setViewportSize({ width, height: 844 });
       await openBook(page);
       for (let i = 0; i < WORKS.length; i++) {
-        if (i) await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+        if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
         await expectWork(page, i);
         const spill = await folio(page).evaluate((el) => {
           const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent)!.parentElement!.parentElement!;
@@ -351,14 +351,14 @@ test.describe("Selected Works on a phone", () => {
 
   test("a case study takes the whole screen, and Back returns to the same work", async ({ page }) => {
     await openBook(page);
-    await folio(page).getByRole("button", { name: "Next work", exact: true }).click();
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
 
-    await folio(page).getByRole("link", { name: "Read the WagScouts case study" }).click();
-    await expect(page).toHaveURL(/\/work\/wagscouts$/);
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
     await expect.poll(async () => [Math.round((await side())!.x), Math.round((await side())!.y), Math.round((await side())!.width)]).toEqual([0, 0, 390]);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "WagScouts" })).toBeVisible();
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
     // The bar with the way back stays put while the study scrolls under it.
     await panel(page).locator("[data-case-study-panel]").evaluate((el) => el.scrollTo(0, 600));
     await expect(panel(page).getByRole("button", { name: "Back to all work" })).toBeInViewport();

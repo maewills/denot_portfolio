@@ -10,6 +10,8 @@ interface CaseStudyOverlayProps {
   name: string;
   /** The id of the heading that names this dialog. */
   titleId: string;
+  /** The words on the button that closes the panel (the `study.back` slot). */
+  backLabel: string;
   children: ReactNode;
 }
 
@@ -21,7 +23,7 @@ interface CaseStudyOverlayProps {
  * A native modal dialog keeps focus inside, closes on Escape, and makes the
  * page behind inert.
  */
-export function CaseStudyOverlay({ name, titleId, children }: CaseStudyOverlayProps) {
+export function CaseStudyOverlay({ name, titleId, backLabel, children }: CaseStudyOverlayProps) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useCallback(() => router.back(), [router]);
@@ -52,7 +54,8 @@ export function CaseStudyOverlay({ name, titleId, children }: CaseStudyOverlayPr
       <div className={styles.panel} data-case-study-panel>
         <div className={styles.bar}>
           <button type="button" className={styles.back} onClick={close}>
-            <span aria-hidden="true">&larr;</span> Back to all work
+            <span aria-hidden="true">&larr;</span>
+            {backLabel}
           </button>
           <span className={styles.barName} aria-hidden="true">
             {name}

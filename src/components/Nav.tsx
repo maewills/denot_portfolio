@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
+import { makeT, type Words } from "@/lib/copy/words";
 
-export function Nav() {
+export function Nav({ words }: { words: Words }) {
+  const t = makeT(words);
   const [scrolled, setScrolled]   = useState(false);
   const [menuOpen, setMenuOpen]   = useState(false);
   const navRef    = useRef<HTMLElement>(null);
@@ -77,6 +79,7 @@ export function Nav() {
       >
         <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
             ref={logoRef}
             href="/"
@@ -86,7 +89,7 @@ export function Nav() {
               color: "var(--color-ink)",
             }}
           >
-            Denot
+            {t("nav.logo")}
           </a>
 
           {/* Desktop links */}
@@ -99,7 +102,7 @@ export function Nav() {
                 className="text-small font-medium hover-underline transition-colors duration-200 hover:text-pumpkin"
                 style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
               >
-                {link.label}
+                {t(link.slot)}
               </a>
             ))}
           </div>
@@ -116,14 +119,14 @@ export function Nav() {
                 className="w-2 h-2 rounded-full flex-shrink-0 illus-flicker"
                 style={{ backgroundColor: "var(--color-pumpkin)" }}
               />
-              <span>Available</span>
+              <span>{t("nav.badge")}</span>
             </div>
 
             {/* Hamburger */}
             <button
               className="md:hidden flex flex-col gap-1.5 p-1 touch-manipulation"
               onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t("nav.menu.close") : t("nav.menu.open")}
               aria-expanded={menuOpen}
             >
               <span
@@ -170,7 +173,7 @@ export function Nav() {
                   className="text-body text-lg font-medium hover-underline hover:text-pumpkin transition-colors duration-200"
                   style={{ color: isCurrent(pathname, link.href) ? "var(--color-pumpkin)" : "var(--color-charcoal)" }}
                 >
-                  {link.label}
+                  {t(link.slot)}
                 </a>
               ))}
               <div className="border-t" style={{ borderColor: "var(--color-rule)" }}></div>

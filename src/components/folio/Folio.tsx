@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { illustrationFor } from "@/data/illustrations";
-import { projects as allProjects } from "@/data/projects";
 import { EVENTS, track } from "@/lib/analytics";
-import type { Project } from "@/types";
+import { projectsWithWords } from "@/lib/copy/projects";
+import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { PageLeaf } from "./PageLeaf";
 import { roman, type TurnMethod } from "./flip-math";
@@ -21,8 +21,13 @@ const WORK_PATH = /^\/work\/([^/]+)/;
  * Selected Works as an open book that fills the section. Each work is a
  * spread (one page on a phone), and moving between works turns a page:
  * click or tap a page, drag it, use the arrow keys, or the controls beneath.
+ *
+ * Its words are Site Copy slots (`book.`), and each project's are
+ * `book.project.<id>.`, handed in by the home page.
  */
-export function Folio({ projects = allProjects }: { projects?: Project[] }) {
+export function Folio({ words }: { words: Words }) {
+  const t = useMemo(() => makeT(words), [words]);
+  const projects = useMemo(() => projectsWithWords(t), [t]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
   const [turned, setTurned] = useState(false);
@@ -89,17 +94,17 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
   const left = staged ? staged.a : index;
   const right = staged ? staged.a + 1 : index;
   const resting = !staged;
-  const page = (i: number) => ({ project: projects[i], index: i, count, next: projects[i + 1] });
+  const page = (i: number) => ({ project: projects[i], index: i, count, next: projects[i + 1], t });
+  const position = (i: number) => fillIn(t("book.position"), { name: projects[i].name, n: i + 1, count });
   const onNext = () => turn(1, "catchword");
-  const current = projects[index];
 
   return (
     <div className={styles.stage}>
       <div
         className={styles.folio}
         role="region"
-        aria-roledescription="carousel"
-        aria-label="Selected works"
+        aria-roledescription={t("book.role.carousel")}
+        aria-label={t("book.label")}
         tabIndex={0}
         onKeyDown={onKeyDown}
         data-track-location="selected-works"
@@ -112,16 +117,16 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
           <div
             className={`${styles.sheet} ${styles.sheetR}`}
             role="group"
-            aria-roledescription="slide"
-            aria-label={`${projects[right].name}, ${right + 1} of ${count}`}
+            aria-roledescription={t("book.role.slide")}
+            aria-label={position(right)}
           >
             <StoryPage {...page(right)} interactive={resting} onNext={onNext} />
           </div>
           <div
             className={`${styles.sheet} ${styles.sheetOne}`}
             role="group"
-            aria-roledescription="slide"
-            aria-label={`${projects[right].name}, ${right + 1} of ${count}`}
+            aria-roledescription={t("book.role.slide")}
+            aria-label={position(right)}
           >
             <PhonePage {...page(right)} interactive={resting} onNext={onNext} />
           </div>
@@ -148,7 +153,7 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
           <button
             type="button"
             className={styles.arrow}
-            aria-label="Previous work"
+            aria-label={t("book.nav.prev")}
             disabled={index === 0}
             onClick={() => turn(-1, "nav")}
           >
@@ -170,8 +175,8 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
                 </li>
               ))}
             </ol>
-            <p className={`${styles.hint} ${styles.hintSpread}`}>Click or drag a page to turn it</p>
-            <p className={`${styles.hint} ${styles.hintLeaf}`}>Tap or swipe to turn the page</p>
+            <p className={`${styles.hint} ${styles.hintSpread}`}>{t("book.hint.spread")}</p>
+            <p className={`${styles.hint} ${styles.hintLeaf}`}>{t("book.hint.leaf")}</p>
           </div>
           <Image
             className={`${styles.hand} ${turned ? styles.handGone : ""}`}
@@ -184,7 +189,7 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
           <button
             type="button"
             className={styles.arrow}
-            aria-label="Next work"
+            aria-label={t("book.nav.next")}
             disabled={index === count - 1}
             onClick={() => turn(1, "nav")}
           >
@@ -193,7 +198,7 @@ export function Folio({ projects = allProjects }: { projects?: Project[] }) {
         </div>
 
         <p className={styles.sr} aria-live="polite">
-          {current.name}, {index + 1} of {count}
+          {position(index)}
         </p>
 
         {/* Every character is fetched up front, so a page never turns to a blank one. */}

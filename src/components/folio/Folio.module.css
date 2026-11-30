@@ -396,8 +396,10 @@ button.catch:hover {
   bottom: 0;
   height: 60%;
   width: auto;
-  max-width: none;
+  /* A wide character (the ghost) is held to the corner it stands in. */
+  max-width: 44%;
   object-fit: contain;
+  object-position: 0 100%;
   filter: drop-shadow(0 calc(var(--u) * 0.6) calc(var(--u) * 1) rgba(var(--shade), 0.4));
   pointer-events: none;
   -webkit-user-drag: none;

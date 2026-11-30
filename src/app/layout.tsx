@@ -3,123 +3,16 @@ import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
+import { getSiteContent } from "@/lib/content/store";
+import { siteMetadata, structuredData } from "@/lib/copy/metadata";
+import { resolveCopy } from "@/lib/copy/slots";
+import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://denot.app"),
-  title: "Denot; AppCraft for the Strange",
-  description:
-    "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
-  },
-  keywords: [
-    "digital design",
-    "app development",
-    "web development",
-    "product design",
-    "brand creation",
-    "digital experiences",
-    "craft",
-    "atmosphere",
-    "engineering",
-    "Megan Williams",
-    "Mae Wills",
-    "Megan Williams designer London",
-    "Starboard Manifest",
-    "Denot",
-  ],
-  authors: [
-    { name: "Megan Williams", url: "https://www.linkedin.com/in/maewills/" },
-    { name: "Denot" },
-  ],
-  creator: "Megan Williams",
-  publisher: "Denot",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  openGraph: {
-    title: "Denot — Making. Marking. Meaning.",
-    description: "We design and build carefully considered apps, websites, and digital worlds.",
-    type: "website",
-    siteName: "Denot",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Denot — Making. Marking. Meaning.",
-    description: "We design and build carefully considered apps, websites, and digital worlds.",
-    creator: "@denot",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-};
-
-// Structured data: ties denot.app to Megan Williams and Starboard Manifest
-// for search engines without changing any visible copy.
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://denot.app/#website",
-      url: "https://denot.app/",
-      name: "Denot",
-      description:
-        "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
-      publisher: { "@id": "https://denot.app/#organization" },
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://denot.app/#organization",
-      name: "Denot",
-      url: "https://denot.app/",
-      founder: { "@id": "https://denot.app/#megan-williams" },
-      sameAs: ["https://github.com/guttermoon"],
-    },
-    {
-      "@type": "Person",
-      "@id": "https://denot.app/#megan-williams",
-      name: "Megan Williams",
-      alternateName: ["Mae Wills", "Megan Aileen Williams"],
-      jobTitle: "Strategic Learning and Experience Designer",
-      worksFor: { "@id": "https://denot.app/#organization" },
-      url: "https://denot.app/",
-      address: { "@type": "PostalAddress", addressLocality: "London" },
-      sameAs: [
-        "https://www.linkedin.com/in/maewills/",
-        "https://the-dots.com/users/megan-aileen-williams-151848",
-        "https://github.com/guttermoon",
-        "https://www.starboardmanifest.com",
-      ],
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://www.starboardmanifest.com/#app",
-      name: "Starboard Manifest",
-      url: "https://www.starboardmanifest.com",
-      applicationCategory: "LifestyleApplication",
-      operatingSystem: "iOS, Android, Web",
-      author: { "@id": "https://denot.app/#megan-williams" },
-      publisher: { "@id": "https://denot.app/#organization" },
-    },
-  ],
-};
+/** Every page starts from the site's metadata, its words from Site Copy slots
+ *  (src/lib/copy/metadata.ts). */
+export async function generateMetadata(): Promise<Metadata> {
+  return siteMetadata(await getSiteContent());
+}
 
 export const viewport = {
   width: "device-width",
@@ -130,7 +23,7 @@ export const viewport = {
   colorScheme: 'light',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   modal,
 }: {
@@ -138,6 +31,9 @@ export default function RootLayout({
   /** A case study opened over the current page (src/app/@modal). */
   modal: React.ReactNode;
 }) {
+  // Structured data ties denot.app to Megan Williams and Starboard Manifest
+  // for search engines; its words are Site Copy slots like any other.
+  const { copy } = await getSiteContent();
   return (
     <html lang="en">
       <head>
@@ -156,14 +52,14 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy)).replace(/</g, "\\u003c") }}
         />
         <SmoothScroll>
           {children}
           {modal}
         </SmoothScroll>
         <AnalyticsProvider />
-        <CookieConsent />
+        <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>
     </html>
   );

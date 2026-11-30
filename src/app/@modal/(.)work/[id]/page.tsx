@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { CaseStudyContent } from "@/components/case-study/CaseStudyContent";
 import { CaseStudyOverlay } from "@/components/case-study/CaseStudyOverlay";
 import { findProject } from "@/data/projects";
+import { getSiteContent } from "@/lib/content/store";
+import { resolveCopy } from "@/lib/copy/slots";
+import { STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { makeT } from "@/lib/copy/words";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -16,9 +20,11 @@ const TITLE_ID = "case-study-title";
 export default async function WorkPanel({ params }: Props) {
   const project = findProject((await params).id);
   if (!project) notFound();
+  const words = resolveCopy((await getSiteContent()).copy, STUDY_SLOTS);
+  const t = makeT(words);
   return (
-    <CaseStudyOverlay name={project.name} titleId={TITLE_ID}>
-      <CaseStudyContent project={project} surface="panel" titleId={TITLE_ID} />
+    <CaseStudyOverlay name={t(`book.project.${project.id}.name`)} titleId={TITLE_ID} backLabel={t("study.back")}>
+      <CaseStudyContent id={project.id} words={words} surface="panel" titleId={TITLE_ID} />
     </CaseStudyOverlay>
   );
 }

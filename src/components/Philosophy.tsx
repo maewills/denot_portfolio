@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+
+const CODE_SNIPPETS = ['{motion}', '<canvas>', '3D()', '/* art */', 'render()', 'transform'];
 
 const PRINCIPLES = [
   { text: "Making is the craft.", tech: "Precision Engineering" },
@@ -13,6 +15,10 @@ export function Philosophy() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [activePrinciple, setActivePrinciple] = useState(0);
+  // Scattered once per mount, not on every render.
+  const [codePositions] = useState(() =>
+    CODE_SNIPPETS.map(() => ({ left: Math.random() * 80 + 10, top: Math.random() * 80 + 10 }))
+  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -98,13 +104,13 @@ export function Philosophy() {
         ))}
         
         {/* Floating code elements */}
-        {['{motion}', '<canvas>', '3D()', '/* art */', 'render()', 'transform'].map((code, i) => (
+        {CODE_SNIPPETS.map((code, i) => (
           <div
             key={i}
             className="code-element absolute font-mono text-xs"
             style={{
-              left: `${Math.random() * 80 + 10}%`,
-              top: `${Math.random() * 80 + 10}%`,
+              left: `${codePositions[i].left}%`,
+              top: `${codePositions[i].top}%`,
               color: "var(--color-ash)",
               opacity: 0.3
             }}

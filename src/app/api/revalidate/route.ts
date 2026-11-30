@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { rateLimit } from "@/lib/field-notes/rate-limit";
-import { refreshFieldNotes } from "@/lib/field-notes/revalidate";
+import { refreshSite } from "@/lib/field-notes/revalidate";
 import { revalidationSecret } from "@/lib/notion/config";
 import { secretMatches } from "@/lib/notion/secret";
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const given = request.headers.get("x-revalidation-secret") ?? (typeof body.secret === "string" ? body.secret : "");
   if (!given || !secretMatches(given, expected)) return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
 
-  refreshFieldNotes({ allBodies: true });
+  refreshSite({ allBodies: true });
   return NextResponse.json({ revalidated: true });
 }
 

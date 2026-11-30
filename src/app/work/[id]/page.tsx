@@ -5,8 +5,16 @@ import { notFound } from "next/navigation";
 import { CaseStudyContent } from "@/components/case-study/CaseStudyContent";
 import styles from "@/components/case-study/CaseStudy.module.css";
 import { findProject, projects, workUrl } from "@/data/projects";
+import { getSiteContent } from "@/lib/content/store";
+import { workMetadata } from "@/lib/copy/metadata";
+import { resolveCopy } from "@/lib/copy/slots";
+import { STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { makeT } from "@/lib/copy/words";
 
 type Props = { params: Promise<{ id: string }> };
+
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
 /** Every case study is built ahead of time; any other id is a 404 (see notFound below). */
 export function generateStaticParams() {
@@ -16,13 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = findProject((await params).id);
   if (!project) return {};
-  const title = `${project.name}: case study - Denot`;
-  return {
-    title,
-    description: project.hook,
-    alternates: { canonical: workUrl(project) },
-    openGraph: { title, description: project.hook, type: "article" },
-  };
+  return workMetadata(await getSiteContent(), project, workUrl(project));
 }
 
 /**
@@ -32,18 +34,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WorkPage({ params }: Props) {
   const project = findProject((await params).id);
   if (!project) notFound();
+  const words = resolveCopy((await getSiteContent()).copy, STUDY_SLOTS);
+  const t = makeT(words);
   return (
     <main className={styles.page}>
       <div className={styles.pageInner}>
         <div className={styles.bar}>
           <Link className={styles.back} href="/#work">
-            <span aria-hidden="true">&larr;</span> All work
+            <span aria-hidden="true">&larr;</span>
+            {t("study.all")}
           </Link>
           <span className={styles.barName} aria-hidden="true">
-            Denot
+            {t(`book.project.${project.id}.name`)}
           </span>
         </div>
-        <CaseStudyContent project={project} surface="page" />
+        <CaseStudyContent id={project.id} words={words} surface="page" />
       </div>
     </main>
   );

@@ -15,13 +15,22 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
+  default: ({ href, children, "aria-label": label }: { href: string; children: ReactNode; "aria-label"?: string }) => (
+    <a href={href} aria-label={label}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock("framer-motion", () => ({ useReducedMotion: () => true }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { workPageTurned: "work_page_turned" }, track }));
 
 import { projects } from "@/data/projects";
+import { resolveCopy } from "@/lib/copy/slots";
+import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { Folio } from "./Folio";
+
+/** The words the home page hands the book, as the code has them (no Notion). */
+const WORDS = resolveCopy({}, HOME_SLOTS);
 
 let host: HTMLDivElement;
 let root: Root;
@@ -38,7 +47,7 @@ const key = (name: string) =>
   act(() => {
     region().dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
   });
-const render = (ui: ReactNode = <Folio />) => act(() => root.render(ui));
+const render = (ui: ReactNode = <Folio words={WORDS} />) => act(() => root.render(ui));
 
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -72,16 +81,16 @@ describe("Folio", () => {
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {
-    expect(button("Previous work").disabled).toBe(true);
-    await click(button("Next work"));
+    expect(button("Previous page").disabled).toBe(true);
+    await click(button("Next page"));
     expect(at()).toBe(1);
-    expect(button("Previous work").disabled).toBe(false);
-    await click(button("Next work"));
-    await click(button("Next work"));
-    expect(at()).toBe(3);
-    expect(button("Next work").disabled).toBe(true);
-    await click(button("Next work"));
-    expect(at()).toBe(3);
+    expect(button("Previous page").disabled).toBe(false);
+    const last = projects.length - 1;
+    for (let i = 1; i < last; i++) await click(button("Next page"));
+    expect(at()).toBe(last);
+    expect(button("Next page").disabled).toBe(true);
+    await click(button("Next page"));
+    expect(at()).toBe(last);
   });
 
   it("jumps to a work by its numeral and marks it current", async () => {
@@ -124,7 +133,7 @@ describe("Folio", () => {
   });
 
   it("reports each turn, and how it was made", async () => {
-    await click(button("Next work"));
+    await click(button("Next page"));
     await key("ArrowRight");
     expect(track.mock.calls).toEqual([
       ["work_page_turned", { project: projects[1].name, project_index: 1, method: "nav" }],
@@ -132,9 +141,31 @@ describe("Folio", () => {
     ]);
   });
 
+  it("says what Notion says: the book's words and each project's", async () => {
+    await render(
+      <Folio
+        words={{
+          ...WORDS,
+          "book.label": "The work",
+          "book.read": "Open the study",
+          "book.nav.next": "Onwards",
+          "book.project.starboard.name": "Starboard, from Notion",
+          "book.project.starboard.hook": "A hook an editor wrote.",
+        }}
+      />
+    );
+    expect(region().getAttribute("aria-label")).toBe("The work");
+    expect(host.querySelector("h3")!.textContent).toBe("Starboard, from Notion");
+    expect(host.textContent).toContain("A hook an editor wrote.");
+    expect(host.querySelector("a")!.textContent).toBe("Open the study");
+    expect(host.querySelector("a")!.getAttribute("aria-label")).toBe("Read the Starboard, from Notion case study");
+    await click(button("Onwards"));
+    expect(at()).toBe(1);
+  });
+
   it("rests on the work whose case study is open over it", async () => {
     nav.pathname = "/work/deadgoodclub";
-    await render(<Folio />);
+    await render();
     expect(at()).toBe(projects.findIndex((p) => p.id === "deadgoodclub"));
   });
 });

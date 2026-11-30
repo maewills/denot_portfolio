@@ -9,9 +9,9 @@
  *   Date when that is still to come).
  * - **Person**: an author. A note's Author names a Person row; its picture,
  *   Description (job title) and Author Bio show under the note.
- * - **Site Copy**: words the Field Notes pages print, by slot name
- *   (`field-notes.intro`, `field-notes.empty`; COPY_KEYS), so they are edited
- *   in Notion like everything else.
+ * - **Site Copy**: every word on the site, by slot (its Title is the slot's
+ *   key, its Text the words; src/lib/copy/site-copy.ts lists them all), and,
+ *   in its Image property, the share pictures (`meta.<page>.image`).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -59,13 +59,6 @@ export const PROPS = {
 /** The Kinds Field Notes reads. */
 export const KINDS = { post: "Post", person: "Person", copy: "Site Copy" } as const
 
-/** The Site Copy slots Field Notes prints, with the words used when the
- *  database has no ticked row for one. */
-export const COPY_KEYS = {
-  intro: "field-notes.intro",
-  empty: "field-notes.empty",
-} as const
-
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
 
@@ -112,12 +105,15 @@ export type Person = {
   imageAt?: number
 }
 
-/** Everything Field Notes reads from the database. */
+/** Everything the site reads from the database. */
 export type FieldNotesContent = {
   notes: FieldNote[]
   people: Person[]
-  /** Site Copy: slot → words, ticked rows only */
+  /** Site Copy: slot → a ticked row's words ("" when its Text is blank);
+   *  an unticked row is left out, so the code's words show */
   copy: Record<string, string>
+  /** Site Copy rows' Image: slot → the picture (share pictures) */
+  pictures: Record<string, MediaRef>
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -197,6 +193,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const notes: FieldNote[] = []
   const people: Person[] = []
   const copy: Record<string, string> = {}
+  const pictures: Record<string, MediaRef> = {}
   for (const row of rows) {
     const note = readPost(row)
     if (note) {
@@ -211,11 +208,13 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
     if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
       const key = rowTitle(row)
       // the first ticked row for a slot wins, as in REPO THEM
-      const words = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
-      if (key && words && !(key in copy)) copy[key] = words
+      if (!key || key in copy) continue
+      copy[key] = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
+      const picture = filesOf(row, PROPS.image)[0]
+      if (picture) pictures[key] = picture
     }
   }
-  return { notes, people, copy }
+  return { notes, people, copy, pictures }
 }
 
 /** The author a note names, matched by name whatever its case and spacing. */
@@ -237,11 +236,11 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 }
 
 /**
- * The body of a data-source query for what Field Notes reads, a page at a
- * time. In a REPO THEM database: ticked posts and people, and ticked Site
- * Copy rows whose name starts "field-notes."; anything else in the database
- * (pages, products, other copy) is never fetched. In a notes-only database:
- * every ticked row.
+ * The body of a data-source query for what the site reads, a page at a time.
+ * In a REPO THEM database: ticked posts, people and Site Copy rows; anything
+ * else in the database (pages, products, plans) is never fetched. An unticked
+ * Site Copy row isn't either: its slot shows the code's words. In a
+ * notes-only database: every ticked row.
  */
 export function contentQuery(schema: Schema) {
   const published = { property: PROPS.published, checkbox: { equals: true } }
@@ -251,7 +250,7 @@ export function contentQuery(schema: Schema) {
         or: [
           { and: [published, kind(KINDS.post)] },
           { and: [published, kind(KINDS.person)] },
-          { and: [published, kind(KINDS.copy), { property: schema.titleProperty, title: { starts_with: "field-notes." } }] },
+          { and: [published, kind(KINDS.copy)] },
         ],
       }
     : published

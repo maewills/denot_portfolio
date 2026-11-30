@@ -4,8 +4,10 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 
-export function UnderLeafSection() {
+export function UnderLeafSection({ words }: { words: Words }) {
+  const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -53,15 +55,15 @@ export function UnderLeafSection() {
           width: "100%",
         }}>
           {[
-            { label: "hello@denot.app", href: "mailto:hello@denot.app" },
-            { label: "GitHub",          href: "https://github.com/guttermoon", external: true },
-            { label: "LinkedIn",        href: "https://www.linkedin.com/in/maewills/", external: true },
-            { label: "Portfolio",       href: "/portfolio", external: true },
-            { label: "Field Notes",     href: "/field-notes" },
+            { slot: "footer.links.email",      href: "mailto:hello@denot.app" },
+            { slot: "footer.links.github",     href: "https://github.com/guttermoon", external: true },
+            { slot: "footer.links.linkedin",   href: "https://www.linkedin.com/in/maewills/", external: true },
+            { slot: "footer.links.portfolio",  href: "/portfolio", external: true },
+            { slot: "footer.links.fieldNotes", href: "/field-notes" },
             // Merge Mae game link — pending sign-off before going live:
-            // { label: "Play the CV ✦",   href: "/merge" },
+            // { slot: "footer.links.merge", href: "/merge" },
           ].map((link, i, arr) => (
-            <React.Fragment key={link.label}>
+            <React.Fragment key={link.slot}>
               <a
                 href={link.href}
                 {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -75,7 +77,7 @@ export function UnderLeafSection() {
                 onMouseEnter={e => (e.currentTarget.style.opacity = "0.6")}
                 onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
               >
-                {link.label}
+                {t(link.slot as SlotKey)}
               </a>
               {i < arr.length - 1 && (
                 <span style={{ color: "rgba(242,228,196,0.4)", fontSize: "0.75rem", userSelect: "none" }}>·</span>
@@ -89,7 +91,7 @@ export function UnderLeafSection() {
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, transparent, var(--color-pumpkin))" }} />
           <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
           <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", letterSpacing: "0.12em", color: "#F2E4C4", fontSize: "1rem" }}>
-            MW
+            {t("footer.sigil")}
           </span>
           <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--color-pumpkin), transparent)" }} />
@@ -98,17 +100,17 @@ export function UnderLeafSection() {
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
-            Built with Next.js · React · GSAP · Tailwind · TypeScript
+            {t("footer.stack")}
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
-            © 2026 Megan Williams. Made with intention.
+            {t("footer.copyright")}
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
-            <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
+            <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/terms" style={{ color: "inherit" }}>Terms</Link>
+            <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>
             <span aria-hidden="true">·</span>
-            <CookieSettingsButton style={{ textDecoration: "none" }} />
+            <CookieSettingsButton style={{ textDecoration: "none" }}>{t("cookie.settings")}</CookieSettingsButton>
           </p>
         </div>
 
