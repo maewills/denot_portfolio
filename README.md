@@ -71,7 +71,9 @@ directly, so every study can be shared and found by search.
   described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
 - **Screenshots.** Put images in `public/work/` and name them under `shots`.
-  A project without them shows a drawn stand-in in the same frame.
+  A project without them shows "Coming soon" in the same frames.
+- **Links out.** A project with a `site` gets a "Visit …" link under its
+  screenshots in the book, and at the top and end of its case study.
 - **Placeholder copy.** The top of `projects.ts` says which projects were
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the

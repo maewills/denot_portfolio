@@ -79,7 +79,7 @@ Titles are `area.name`, so rows sort into groups:
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
 | `book.` | The Selected Work book: its page labels, buttons, hints and screen-reader labels |
-| `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
+| `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, `site` (what the link to the live work calls it, after "Visit"), and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
 | `study.` | A case study's own words: its headings, the labels beside Kind, Year, Role and Built with, and its buttons |
 | `meta.work.` | The title and description of every `/work/<project>` page |
 | `about.` | The About section, paragraph by paragraph |
@@ -112,6 +112,8 @@ or reword around it, freely.
 | `book.plate`, `study.kicker` | `{n}`, `{count}`: "Plate II of VI". They arrive as roman numerals |
 | `book.position` | `{name}`, `{n}`, `{count}`: what a screen reader hears as a page turns |
 | `book.figure` | `{n}`, `{name}`, `{caption}`: the caption is the project's `shotCaption` |
+| `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |
+| `book.visit`, `book.visit.label`, `study.visit`, `study.visit.label` | `{site}`: the project's `site`, such as "starboardmanifest.com" |
 | `book.read.label`, `book.catch.label`, `study.nextStudy` | `{name}`: a project's name |
 | `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the project's name and hook |
 | `merge.region.waiting` | `{region}`, `{threshold}` |
@@ -152,7 +154,8 @@ Facebook's Sharing Debugger fetch a fresh one.
 The words are Notion's. The shape of the page stays in code, so an edit can
 never break the layout:
 
-- where links go;
+- where links go, including each project's link to its live site
+  (`site.url` in `src/data/projects.ts`);
 - which words are bold, and the `<code>` around cookie names;
 - the ornaments around words, such as ✦, ◆, ← and →;
 - capital letters the design applies (some labels are set in capitals

@@ -257,6 +257,9 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
     if (event.button > 0 || (busy.current && plan.current?.kind !== "peek")) return;
+    // A press on a link or button is that control's. A turn begun there would
+    // end with the control firing too: the page turns and its link opens.
+    if ((event.target as Element).closest("a, button")) return;
     drag.current = {
       x: event.clientX,
       y: event.clientY,

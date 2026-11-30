@@ -36,6 +36,8 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
     out[k("next")] = p.next
     out[k("shotCaption")] = p.shotCaption
     p.stack.forEach((s, i) => (out[k(`stack.${i + 1}`)] = s))
+    // How the link to the live work names it, for a project that has one.
+    if (p.site) out[k("site")] = p.site.label
     // A screenshot's description, for a project that has screenshots.
     for (const device of DEVICES) {
       const shot = p.shots?.[device]
@@ -71,6 +73,7 @@ export function projectsWithWords(t: (key: ProjectKey) => string, list: readonly
       next: t(k("next")),
       shotCaption: t(k("shotCaption")),
       stack: each(p.stack, "stack"),
+      ...(p.site ? { site: { ...p.site, label: t(k("site")) } } : {}),
       ...(p.shots ? { shots: { ...(p.shots.desktop ? { desktop: shot("desktop") } : {}), ...(p.shots.phone ? { phone: shot("phone") } : {}) } } : {}),
     }
   })

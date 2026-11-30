@@ -46,13 +46,36 @@ function Mascot({ project, eager }: { project: Project; eager: boolean }) {
 }
 
 /** Desktop and phone shots with the project's character standing in front. */
-function Stagebox({ project, eager }: { project: Project; eager: boolean }) {
+function Stagebox({ project, eager, t }: { project: Project; eager: boolean; t: T }) {
+  const soon = t("book.shot.soon");
   return (
     <div className={styles.stagebox}>
-      <ProductShot project={project} device="desktop" eager={eager} />
-      <ProductShot project={project} device="phone" eager={eager} />
+      <ProductShot project={project} device="desktop" eager={eager} soon={soon} />
+      <ProductShot project={project} device="phone" eager={eager} soon={soon} />
       <Mascot project={project} eager={eager} />
     </div>
+  );
+}
+
+/**
+ * The way out to the live work. On a turning page's copy it is plain text,
+ * like every other control there.
+ */
+function Visit({ project, interactive, t }: Pick<PageProps, "project" | "interactive" | "t">) {
+  if (!project.site) return null;
+  const words = `${fillIn(t("book.visit"), { site: project.site.label })} ↗`;
+  return interactive ? (
+    <a
+      className={styles.visit}
+      href={project.site.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={fillIn(t("book.visit.label"), { site: project.site.label })}
+    >
+      {words}
+    </a>
+  ) : (
+    <span className={styles.visit}>{words}</span>
   );
 }
 
@@ -87,8 +110,14 @@ export function ShotPage({ project, index, count, t, interactive = true }: PageP
     <div className={`${styles.page} ${styles.verso}`}>
       <div className={styles.pad}>
         <p className={styles.eyebrow}>{plate(t, index, count)}</p>
-        <Stagebox project={project} eager={!interactive} />
-        <p className={styles.cap}>{fillIn(t("book.figure"), { n: roman(index + 1), name: project.name, caption: project.shotCaption })}</p>
+        <Stagebox project={project} eager={!interactive} t={t} />
+        <div className={styles.under}>
+          <Visit project={project} interactive={interactive} t={t} />
+          <p className={styles.cap}>
+            {/* A caption names the screen shown; with none to show yet, it names the work alone. */}
+            {fillIn(t(project.shots ? "book.figure" : "book.figure.soon"), { n: roman(index + 1), name: project.name, caption: project.shotCaption })}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -131,10 +160,11 @@ export function PhonePage({ project, index, count, next, t, interactive = true, 
           <span>{plate(t, index, count)}</span>
           <span>{project.year}</span>
         </p>
-        <Stagebox project={project} eager={!interactive} />
+        <Stagebox project={project} eager={!interactive} t={t} />
         <div>
           <h3 className={styles.name}>{project.name}</h3>
           <p className={styles.hook}>{project.hook}</p>
+          <Visit project={project} interactive={interactive} t={t} />
         </div>
         <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
       </div>

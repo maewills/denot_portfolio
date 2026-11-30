@@ -16,7 +16,7 @@ vi.mock("next/image", () => ({
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, "aria-label": label }: { href: string; children: ReactNode; "aria-label"?: string }) => (
-    <a href={href} aria-label={label}>
+    <a href={href} aria-label={label} data-study>
       {children}
     </a>
   ),
@@ -76,8 +76,31 @@ describe("Folio", () => {
   });
 
   it("links each work to its case study", () => {
-    const hrefs = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    const hrefs = [...host.querySelectorAll("a[data-study]")].map((a) => a.getAttribute("href"));
     expect(new Set(hrefs)).toEqual(new Set(["/work/starboard"]));
+  });
+
+  it("links out to the live work, in a new tab", () => {
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')];
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toBe("https://www.starboardmanifest.com/");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(link.textContent).toBe("Visit starboardmanifest.com ↗");
+      expect(link.getAttribute("aria-label")).toBe("Visit starboardmanifest.com (opens in a new tab)");
+    }
+  });
+
+  it("says a screenshot is coming for a work that has none, and offers no link out", async () => {
+    const wagscouts = projects.findIndex((p) => p.id === "wagscouts");
+    await click(button(projects[wagscouts].name));
+    expect(at()).toBe(wagscouts);
+    expect(host.querySelectorAll('a[target="_blank"]').length).toBe(0);
+    const frames = [...host.querySelectorAll("[data-soon]")];
+    expect(frames.length).toBeGreaterThan(0);
+    for (const frame of frames) expect(frame.textContent).toBe("Coming soon");
+    expect(host.textContent).toContain("Fig. V: WagScouts");
+    expect(host.textContent).not.toContain("the badge book");
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {
@@ -121,10 +144,11 @@ describe("Folio", () => {
   });
 
   it("does not turn when the click is on the case study link", async () => {
-    const link = host.querySelector("a")!;
-    link.addEventListener("click", (event) => event.preventDefault());
-    await click(link, { clientX: 800 });
-    expect(at()).toBe(0);
+    for (const link of [host.querySelector("a[data-study]")!, host.querySelector('a[target="_blank"]')!]) {
+      link.addEventListener("click", (event) => event.preventDefault());
+      await click(link, { clientX: 800 });
+      expect(at()).toBe(0);
+    }
   });
 
   it("turns from the catchword that names the next work", async () => {
@@ -157,8 +181,8 @@ describe("Folio", () => {
     expect(region().getAttribute("aria-label")).toBe("The work");
     expect(host.querySelector("h3")!.textContent).toBe("Starboard, from Notion");
     expect(host.textContent).toContain("A hook an editor wrote.");
-    expect(host.querySelector("a")!.textContent).toBe("Open the study");
-    expect(host.querySelector("a")!.getAttribute("aria-label")).toBe("Read the Starboard, from Notion case study");
+    expect(host.querySelector("a[data-study]")!.textContent).toBe("Open the study");
+    expect(host.querySelector("a[data-study]")!.getAttribute("aria-label")).toBe("Read the Starboard, from Notion case study");
     await click(button("Onwards"));
     expect(at()).toBe(1);
   });
