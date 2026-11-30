@@ -2,8 +2,8 @@
  * Consent-gated analytics for denot.app — PostHog (EU) + Google Analytics 4.
  *
  * Nothing is loaded, stored or sent until the visitor clicks "Accept All".
- * "Essential Only" (now or later, via "Cookie settings") stops both tools and
- * removes their cookies.
+ * "Essential Only" (now or later, via "Cookie settings", in any open tab)
+ * stops both tools and removes their cookies; PostHog's storage goes too.
  *
  * Usage:  track(EVENTS.caseStudyOpened, { project: "Starboard" })
  * Debug:  add ?analytics_debug to any URL — PostHog logs to the console and
@@ -18,10 +18,12 @@ import {
   POSTHOG_UI_HOST,
   isTrackedHostname,
 } from "./config";
-import { readConsent, writeConsent } from "./consent";
+import { ANALYTICS_CONSENT_KEY, readConsent, writeConsent } from "./consent";
 import { deleteCookies, disableGA, loadGA, sendGAEvent } from "./ga";
+import { isPostHogStorageKey } from "./posthog-storage";
 
 export { openConsentSettings, readConsent, OPEN_CONSENT_EVENT } from "./consent";
+export { isPostHogStorageKey } from "./posthog-storage";
 export type { ConsentState } from "./consent";
 
 /** Custom events. Page views, clicks, scroll and outbound links are automatic. */
@@ -38,8 +40,6 @@ export const EVENTS = {
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
 export type EventProperties = Record<string, string | number | boolean | null | undefined>;
-
-const POSTHOG_OPT_OUT_KEY = `__ph_opt_in_out_${POSTHOG_KEY}`;
 
 function isDebug(): boolean {
   try {
@@ -63,15 +63,7 @@ export function startAnalytics(): void {
   if (!canTrack()) return;
   const debug = isDebug();
 
-  if (posthog.__loaded) {
-    // Consent was withdrawn and given again without a page reload.
-    if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
-  } else {
-    // A past "Essential Only" leaves PostHog's own opt-out flag behind; clear
-    // it so the fresh init (and its first page view) isn't silently dropped.
-    removeStorage((key) => key === POSTHOG_OPT_OUT_KEY);
-    deleteCookies((name) => name === POSTHOG_OPT_OUT_KEY);
-
+  if (!posthog.__loaded) {
     posthog.init(POSTHOG_KEY, {
       api_host: POSTHOG_API_HOST,
       ui_host: POSTHOG_UI_HOST,
@@ -79,9 +71,12 @@ export function startAnalytics(): void {
       // rage-click ignore list, scripts injected into <head>.
       defaults: "2026-01-30",
       person_profiles: "identified_only",
-      // While opted out, PostHog writes nothing to cookies or localStorage.
-      // Without this, session replay keeps re-creating ph_*_posthog after
-      // "Essential Only" has deleted it.
+      // PostHog stays opted out, storing and sending nothing, until we opt it
+      // in below. While opted out its persistence is switched off: it deletes
+      // its cookie and storage and every later write is a no-op. Without this,
+      // session replay (which keeps running after opt-out) rewrote the
+      // ph_<key>_posthog cookie on the next DOM change after "Essential Only".
+      opt_out_capturing_by_default: true,
       opt_out_persistence_by_default: true,
       loaded: (ph) => {
         if (debug) ph.debug(true);
@@ -89,20 +84,31 @@ export function startAnalytics(): void {
     });
   }
 
+  // Covers the first "Accept All", accepting again after withdrawing (same
+  // page view or a later visit) and an opt-out flag left by an older version.
+  // The initial $pageview is sent here, once per page load.
+  if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing({ captureEventName: false });
+
   loadGA(GA4_MEASUREMENT_ID, { debug });
 }
 
 /** Stop both providers and remove their identifiers from this browser. */
 export function stopAnalytics(): void {
   if (posthog.__loaded) {
-    // Order matters: reset() also clears PostHog's consent flag, so it must
-    // run before opting out or it silently re-enables capturing.
+    // Forget this visitor: new anonymous id, no flags, no session.
     posthog.reset();
+    // Switches PostHog's persistence off, which deletes its cookie and storage
+    // and stops it writing them again.
     posthog.opt_out_capturing();
+    // opt_out_capturing() leaves session replay running; this stops it (the
+    // same call opt_in_capturing() makes to start it again).
+    posthog.sessionRecording?.startIfEnabledOrStop();
   }
-  const isPostHogPersistence = (key: string) => key.startsWith("ph_") && key.endsWith("_posthog");
-  deleteCookies(isPostHogPersistence);
-  removeStorage(isPostHogPersistence);
+  // Sweep whatever is left, including PostHog's own opt-out flag: opted out
+  // is PostHog's configured default, so it stays opted out without the flag.
+  // Also covers storage from a page view where PostHog never loaded.
+  deleteCookies(isPostHogStorageKey);
+  removeStorage(isPostHogStorageKey);
   disableGA(GA4_MEASUREMENT_ID);
 }
 
@@ -110,6 +116,17 @@ export function stopAnalytics(): void {
 export function setAnalyticsConsent(granted: boolean): void {
   writeConsent(granted);
   if (granted) startAnalytics();
+  else stopAnalytics();
+}
+
+/**
+ * window "storage" listener: applies a choice made in another tab of the site,
+ * so no other open tab keeps tracking (or recreates the cookies) after
+ * "Essential Only". A null key means that tab cleared all storage.
+ */
+export function handleConsentStorageChange(event: StorageEvent): void {
+  if (event.key !== ANALYTICS_CONSENT_KEY && event.key !== null) return;
+  if (readConsent() === "granted") startAnalytics();
   else stopAnalytics();
 }
 
@@ -172,15 +189,19 @@ export function handleLinkClick(event: MouseEvent): void {
   }
 }
 
+/** Remove matching keys from localStorage and sessionStorage. */
 function removeStorage(predicate: (key: string) => boolean): void {
-  try {
-    const keys: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i);
-      if (key && predicate(key)) keys.push(key);
+  for (const area of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const storage = window[area];
+      const keys: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && predicate(key)) keys.push(key);
+      }
+      keys.forEach((key) => storage.removeItem(key));
+    } catch {
+      // Storage blocked — nothing was stored there.
     }
-    keys.forEach((key) => window.localStorage.removeItem(key));
-  } catch {
-    // Storage blocked — nothing was stored there.
   }
 }
