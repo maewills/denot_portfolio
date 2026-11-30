@@ -279,7 +279,7 @@ describe("the words made from data files", () => {
     expect(starboard?.outcomes).toEqual(original?.outcomes.slice(1));
     expect(starboard?.illustration).toBe(original?.illustration);
     expect(starboard?.approach).toBe(original?.approach);
-    expect(starboard?.shotStyle).toBe(original?.shotStyle);
+    expect(starboard?.shots?.desktop?.src).toBe(original?.shots?.desktop?.src);
     expect(starboard?.proof).toEqual(original?.proof);
   });
 

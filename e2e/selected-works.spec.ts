@@ -85,6 +85,48 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(folio(page).getByRole("button", { name: "Previous page" })).toBeDisabled();
   });
 
+  test("each work links out to the live product; one without screenshots says they are coming", async ({ page }) => {
+    await openBook(page);
+    const visit = folio(page).getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" }).filter({ visible: true });
+    await expect(visit).toHaveCount(1);
+    await expect(visit).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit).toHaveAttribute("href", "https://www.starboardmanifest.com/");
+    await expect(visit).toHaveAttribute("target", "_blank");
+    await expect(visit).toHaveAttribute("rel", "noopener noreferrer");
+    // It sits under the screenshots, on the left page.
+    const [link, shot] = await Promise.all([visit.boundingBox(), folio(page).locator('[data-device="desktop"]').first().boundingBox()]);
+    expect(link!.y).toBeGreaterThan(shot!.y + shot!.height - 1);
+    expect(link!.x + link!.width).toBeLessThan(720);
+
+    // REPO THEM's is the repository.
+    await folio(page).getByRole("button", { name: WORKS[3], exact: true }).click();
+    await expectWork(page, 3);
+    await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/guttermoon/repo-them-cms");
+
+    // WagScouts has no site and no screenshots yet.
+    await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();
+    await expectWork(page, 4);
+    await expect(folio(page).getByRole("link", { name: /^Visit / }).filter({ visible: true })).toHaveCount(0);
+    await expect(folio(page).locator('[data-soon][data-device="desktop"]').filter({ visible: true })).toHaveText("Coming soon");
+    await expect(shown(page, "Fig. V: WagScouts")).toBeVisible();
+  });
+
+  test("a case study links to the product at its top, on its screenshots and at its end", async ({ page }) => {
+    await page.goto("/work/starboard");
+    const visit = page.getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" });
+    await expect(visit).toHaveCount(3);
+    for (const link of await visit.all()) {
+      await expect(link).toHaveAttribute("href", "https://www.starboardmanifest.com/");
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+    await expect(visit.first()).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit.first()).toBeInViewport();
+
+    await page.goto("/work/wagscouts");
+    await expect(page.getByRole("link", { name: /^Visit / })).toHaveCount(0);
+    await expect(page.locator('[data-soon][data-device="desktop"]')).toHaveText("Coming soon");
+  });
+
   test("turns a page on a click: right page forward, left page back", async ({ page }) => {
     await openBook(page);
     const right = await point(book(page), 0.8, 0.12);
@@ -313,6 +355,7 @@ test.describe("Selected Work on a phone", () => {
     await expect(shown(page, "Tap or swipe to turn the page")).toBeVisible();
     // The right-hand page's long text is for wide screens only.
     await expect(shown(page, "The Problem")).toHaveCount(0);
+    await expect(folio(page).getByRole("link", { name: /^Visit starboardmanifest\.com/ }).filter({ visible: true })).toHaveAttribute("href", "https://www.starboardmanifest.com/");
 
     const right = await point(book(page), 0.8, 0.3);
     const left = await point(book(page), 0.2, 0.3);

@@ -13,6 +13,13 @@ export interface ProjectShot {
   height: number;
 }
 
+export interface ProjectSite {
+  /** Where the work lives, e.g. "https://www.starboardmanifest.com/". */
+  url: string;
+  /** How the link names it, after "Visit": "starboardmanifest.com". */
+  label: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -34,9 +41,9 @@ export interface Project {
   next: string;
   /** Which screen the product shot shows, e.g. "the reader view". */
   shotCaption: string;
-  /** Layout of the drawn stand-in used until real screenshots are added. */
-  shotStyle: "board" | "badges" | "reader" | "shop";
-  /** Real screenshots. When absent, a drawn stand-in is shown in the same frame. */
+  /** The live work. With one, the book and the case study link out to it. */
+  site?: ProjectSite;
+  /** Real screenshots. Without them the frames say "Coming soon". */
   shots?: { desktop?: ProjectShot; phone?: ProjectShot };
   illustration: "ghost" | "moon" | "cat" | "pumpkin" | "witch" | "doggo" | "skelington" | "alien";
 }

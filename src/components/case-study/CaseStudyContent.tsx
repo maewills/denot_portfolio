@@ -20,7 +20,12 @@ interface CaseStudyContentProps {
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
-export function CaseStudyContent({ id, words, surface, titleId }: CaseStudyContentProps) {
+export function CaseStudyContent({
+  id,
+  words,
+  surface,
+  titleId,
+}: CaseStudyContentProps) {
   const t = makeT(words);
   const projects = projectsWithWords(t);
   const index = projects.findIndex((p) => p.id === id);
@@ -30,16 +35,43 @@ export function CaseStudyContent({ id, words, surface, titleId }: CaseStudyConte
   const [lead, ...notes] = project.fieldNotes;
   const Title = surface === "page" ? "h1" : "h2";
   const Heading = surface === "page" ? "h2" : "h3";
-  const nextStudy = next ? `${fillIn(t("study.nextStudy"), { name: next.name })} →` : "";
+  const soon = t("study.shot.soon");
+  const site = project.site;
+  const visit = site && {
+    href: site.url,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "aria-label": fillIn(t("study.visit.label"), { site: site.label }),
+  };
+  const visitWords = site
+    ? `${fillIn(t("study.visit"), { site: site.label })} ↗`
+    : "";
+  const nextStudy = next
+    ? `${fillIn(t("study.nextStudy"), { name: next.name })} →`
+    : "";
 
   return (
     <article className={styles.content}>
-      <CaseStudyTracker project={project.name} index={index} surface={surface} />
-      <p className={styles.kicker}>{fillIn(t("study.kicker"), { n: roman(index + 1), count: roman(projects.length) })}</p>
+      <CaseStudyTracker
+        project={project.name}
+        index={index}
+        surface={surface}
+      />
+      <p className={styles.kicker}>
+        {fillIn(t("study.kicker"), {
+          n: roman(index + 1),
+          count: roman(projects.length),
+        })}
+      </p>
       <Title id={titleId} className={styles.title}>
         {project.name}
       </Title>
       <p className={styles.hook}>{project.hook}</p>
+      {visit && (
+        <a className={styles.visit} {...visit}>
+          {visitWords}
+        </a>
+      )}
       <dl className={styles.ledger}>
         <div>
           <dt>{t("study.kind")}</dt>
@@ -59,10 +91,29 @@ export function CaseStudyContent({ id, words, surface, titleId }: CaseStudyConte
         </div>
       </dl>
 
-      <div className={styles.shots}>
-        <ProductShot project={project} device="desktop" sizes="(min-width: 920px) 760px, 90vw" />
-        <ProductShot project={project} device="phone" sizes="(min-width: 920px) 220px, 28vw" />
-      </div>
+      {visit ? (
+        <a className={styles.shots} {...visit}>
+          <ProductShot project={project} soon={soon}
+            device="desktop"
+            sizes="(min-width: 920px) 760px, 90vw"
+          />
+          <ProductShot project={project} soon={soon}
+            device="phone"
+            sizes="(min-width: 920px) 220px, 28vw"
+          />
+        </a>
+      ) : (
+        <div className={styles.shots}>
+          <ProductShot project={project} soon={soon}
+            device="desktop"
+            sizes="(min-width: 920px) 760px, 90vw"
+          />
+          <ProductShot project={project} soon={soon}
+            device="phone"
+            sizes="(min-width: 920px) 220px, 28vw"
+          />
+        </div>
+      )}
 
       <p>{project.description}</p>
 
@@ -115,24 +166,36 @@ export function CaseStudyContent({ id, words, surface, titleId }: CaseStudyConte
         <p>{project.next}</p>
       </div>
 
-      {next && surface === "panel" && (
-        // The next study replaces this one, so Back still closes the panel.
-        <Link className={styles.next} href={workUrl(next)} replace scroll={false}>
-          {nextStudy}
-        </Link>
-      )}
-      {next && surface === "page" && (
-        // A full page load on purpose: a link within the site would open the
-        // next study as a panel over this page (src/app/@modal).
-        <a className={styles.next} href={workUrl(next)}>
-          {nextStudy}
-        </a>
-      )}
-      {!next && surface === "page" && (
-        <Link className={styles.next} href="/#work">
-          {t("study.back")}
-        </Link>
-      )}
+      <div className={styles.ends}>
+        {visit && (
+          <a className={styles.visit} {...visit}>
+            {visitWords}
+          </a>
+        )}
+        {next && surface === "panel" && (
+          // The next study replaces this one, so Back still closes the panel.
+          <Link
+            className={styles.next}
+            href={workUrl(next)}
+            replace
+            scroll={false}
+          >
+            {nextStudy}
+          </Link>
+        )}
+        {next && surface === "page" && (
+          // A full page load on purpose: a link within the site would open the
+          // next study as a panel over this page (src/app/@modal).
+          <a className={styles.next} href={workUrl(next)}>
+            {nextStudy}
+          </a>
+        )}
+        {!next && surface === "page" && (
+          <Link className={styles.next} href="/#work">
+            {t("study.back")}
+          </Link>
+        )}
+      </div>
     </article>
   );
 }
