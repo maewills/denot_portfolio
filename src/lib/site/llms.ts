@@ -1,0 +1,74 @@
+/**
+ * /llms.txt: the site in plain text, for AI assistants. It is an emerging
+ * convention (llmstxt.org), not a standard every assistant reads, so it only
+ * repeats what the pages already say, in the same Site Copy words.
+ */
+import { projects, workUrl } from "@/data/projects";
+import { listOf } from "@/lib/copy/metadata";
+import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
+import { entryUrl } from "./portfolio";
+
+const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
+
+export function llmsText(copy: SiteCopy, notes: { title: string; path: string; description?: string }[] = []): string {
+  const t = (key: SlotKey) => copyText(copy, key);
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const cv = cvWithWords(t);
+  const entries = entriesWithWords(t);
+  const lines = [
+    `# ${name}`,
+    "",
+    `> ${person.description}`,
+    "",
+    `Also known as ${listOf(t("jsonld.person.alternateNames")).join(" and ")}. Posts as ${PERSON.handle}. Based in ${t("profile.ui.facts.basedValue")}. Contact: ${PERSON.email}.`,
+    `${t("jsonld.organization.description")} Its website is ${SITE_URL}.`,
+    "",
+    "## Pages",
+    "",
+    link(t("meta.about.title"), ABOUT_PATH),
+    link(t("meta.cv.title"), CV_PATH),
+    link(t("meta.portfolio.title"), WORK_PATH),
+    link(t("meta.art.title"), ART_PATH),
+    link(t("meta.field-notes.title"), "/field-notes"),
+    link(t("meta.links.title"), LINKS_PATH),
+    "",
+    "## Questions",
+    "",
+    ...person.questions.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]),
+    "## Work",
+    "",
+    ...themesWithWords(t).flatMap((theme) => [
+      `### ${theme.title}`,
+      "",
+      ...theme.projects
+        .map((id) => projects.find((project) => project.id === id))
+        .filter((project) => project !== undefined)
+        .map((project) => link(t(`book.project.${project.id}.name`), workUrl(project), t(`book.project.${project.id}.hook`))),
+      ...entries.filter((entry) => entry.theme === theme.id).map((entry) => link(entry.name, entryUrl(entry), entry.summary)),
+      "",
+    ]),
+    "## Experience",
+    "",
+    ...cv.experience.map(
+      (job) =>
+        `- ${job.title}, ${job.organisation}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${fillIn(t("cv.ui.dates"), { from: job.from, to: job.to })}.`,
+    ),
+    `- ${cv.earlier}`,
+    "",
+    "## Education",
+    "",
+    ...cv.education.map((q) => `- ${q.award}, ${[q.school, q.place].filter(Boolean).join(", ")}.`),
+    "",
+    "## Profiles",
+    "",
+    ...profilesWithWords(t).map((profile) => `- [${profile.label}](${profile.href})`),
+    "",
+  ];
+  if (notes.length) {
+    lines.push(`## ${t("meta.field-notes.title")}`, "", ...notes.map((n) => link(n.title, n.path, n.description)), "");
+  }
+  return lines.join("\n");
+}

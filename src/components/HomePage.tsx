@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
 import { Folio } from "@/components/folio/Folio";
@@ -70,6 +71,10 @@ export function HomePage({ words }: { words: Words }) {
           <div className="relative z-10">
             <Folio words={words} />
           </div>
+
+          <p className="relative z-10" style={{ textAlign: "center", paddingTop: isMobile ? "1.5rem" : "2.5rem" }}>
+            <Link href="/work" className="pg-more-link">{`${t("work.all")} →`}</Link>
+          </p>
         </section>
 
         {/* HOW WE WORK Section */}

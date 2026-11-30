@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./site-pages.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
@@ -7,6 +8,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata, structuredData } from "@/lib/copy/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
+import { PROFILES } from "@/lib/site/person";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
  *  (src/lib/copy/metadata.ts). */
@@ -38,6 +40,10 @@ export default async function RootLayout({
     <html lang="en">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
+        {PROFILES.map((profile) => (
+          <link key={profile.id} rel="me" href={profile.href} />
+        ))}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

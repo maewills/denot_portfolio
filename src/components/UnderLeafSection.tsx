@@ -5,6 +5,9 @@ import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
+import { PROFILES } from "@/lib/site/person";
+
+type FooterLink = { slot: string; href: string; external?: boolean; social?: string };
 
 export function UnderLeafSection({ words }: { words: Words }) {
   const t = makeT(words);
@@ -54,19 +57,29 @@ export function UnderLeafSection({ words }: { words: Words }) {
           gap: "0.5rem 1rem",
           width: "100%",
         }}>
-          {[
+          {([
             { slot: "footer.links.email",      href: "mailto:hello@denot.app" },
-            { slot: "footer.links.github",     href: "https://github.com/guttermoon", external: true },
-            { slot: "footer.links.linkedin",   href: "https://www.linkedin.com/in/maewills/", external: true },
-            { slot: "footer.links.portfolio",  href: "/portfolio", external: true },
+            { slot: "footer.links.about",      href: "/about" },
+            { slot: "footer.links.work",       href: "/work" },
+            { slot: "footer.links.cv",         href: "/cv" },
+            { slot: "footer.links.art",        href: "/art" },
             { slot: "footer.links.fieldNotes", href: "/field-notes" },
+            { slot: "footer.links.links",      href: "/links" },
+            // Her profiles: the three she posts on, and GitHub (src/lib/site/person.ts).
+            ...PROFILES.filter((profile) => profile.primary || profile.id === "github").map((profile) => ({
+              slot: `profile.social.${profile.id}.label`,
+              href: profile.href,
+              external: true,
+              social: profile.id,
+            })),
             // Merge Mae game link — pending sign-off before going live:
             // { slot: "footer.links.merge", href: "/merge" },
-          ].map((link, i, arr) => (
+          ] as FooterLink[]).map((link, i, arr) => (
             <React.Fragment key={link.slot}>
               <a
                 href={link.href}
-                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...(link.external ? { target: "_blank", rel: link.social ? "me noopener" : "noopener noreferrer" } : {})}
+                {...(link.social ? { "data-social": link.social } : {})}
                 style={{
                   color: "#F2E4C4",
                   textDecoration: "none",

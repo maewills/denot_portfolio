@@ -1,0 +1,206 @@
+# Being found: Megan Aileen Williams on Google and in AI answers
+
+The site is built so that search engines and AI assistants can tell who
+Megan Aileen Williams is: a founder, builder, designer and artist. This page
+covers what the site does, how to change it, and the part only Megan can do.
+
+- [What the site does](#what-the-site-does)
+- [Changing a fact](#changing-a-fact)
+- [Adding pictures](#adding-pictures)
+- [Rules the site keeps](#rules-the-site-keeps)
+- [What only you can do](#what-only-you-can-do)
+- [Checking it works](#checking-it-works)
+
+## What the site does
+
+| Page | What it is for |
+| --- | --- |
+| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
+| [`/cv`](https://denot.app/cv) | The CV: scannable, and printable to a two-page PDF with the button at the top. |
+| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
+| [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
+| [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
+| [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
+
+Every page carries structured data (schema.org JSON-LD) naming the same
+person, with the same id. A page with no share picture in Notion shares a
+card drawn from her name and roles (`/opengraph-image`); a picture in a
+`meta.*.image` row replaces it. `robots.txt` lets search engines and the AI assistants' crawlers in,
+and `sitemap.xml` lists every page.
+
+`/portfolio` now redirects to `/work`, so old links keep working and the
+credit for the portfolio comes to denot.app.
+
+A Knowledge Panel cannot be applied for. Google makes one when it finds the
+same facts about a person in several independent places. The site is one of
+those places, and the one you control. The rest is the checklist below.
+
+## Changing a fact
+
+Like every word on the site, the words on these pages are Site Copy rows in
+Notion ([site-copy.md](site-copy.md)). Change a row, tick it, and the site
+follows within a minute. The words in the code are the fallback for a row
+that is unticked or missing.
+
+| To change | Notion rows starting with | The fallback lives in |
+| --- | --- | --- |
+| Her name, everywhere | `meta.site.author` | `src/lib/copy/site-copy.ts` |
+| Bio, roles, the four facets, the questions, each profile's words | `profile.` | `src/lib/site/person.ts` |
+| CV: intro, experience, skills, education | `cv.` | `src/lib/site/cv.ts` |
+| The Work page's themes, and work with no case study yet | `portfolio.` | `src/lib/site/portfolio.ts` |
+| A case study | `book.project.<project>.` | `src/data/projects.ts` |
+| The Art page | `art.` | `src/lib/site/art.ts` |
+| The buttons on `/links` | `links.item.` | `src/lib/site/links.ts` |
+
+What is not words stays in the code: a profile's address, which theme a
+project is filed under, the order of the `/links` buttons, the pictures.
+
+**New rows.** These pages added about 330 slots. Run
+`npm run notion:seed-copy` to add a row for each ([site-copy.md](site-copy.md#seeding-the-database)).
+Until you do, the site shows the code's words.
+
+**Rows that already exist.** Eight slots that were already in Notion have new
+words in the code. If their rows are ticked, Notion's older words still win,
+so edit the rows (or untick them):
+
+| Row | New words |
+| --- | --- |
+| `meta.site.author` | Megan Aileen Williams |
+| `meta.site.title` | Denot — AppCraft for the Strange, by Megan Aileen Williams |
+| `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds. |
+| `meta.site.keywords` | Megan Aileen Williams, Megan Williams, Mae Wills, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
+| `jsonld.person.alternateNames` | Megan Williams, Mae Wills |
+| `nav.links.work` | Work |
+| `about.body.1` | Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product. |
+| `footer.copyright` | © 2026 Megan Aileen Williams. Made with intention. |
+
+Six rows are no longer read and can be deleted: `meta.site.twitter`,
+`jsonld.person.jobTitle` (now `profile.jobTitle`),
+`nav.links.experienceDesign`, `footer.links.portfolio`,
+`footer.links.github` and `footer.links.linkedin` (the footer now takes each
+profile's name from `profile.social.*.label`).
+
+After changing a fact about yourself, set `FACTS_UPDATED` in
+`src/lib/site/person.ts` to today's date, and make the same change on
+LinkedIn, Threads and Bluesky. Search engines trust facts that agree
+everywhere.
+
+To add a profile (Instagram, say), add an entry to `PROFILES` in
+`person.ts`. It then appears in structured data, `/about`, `/links` and
+`/llms.txt`. Give it `primary: true` to add it to the "Follow" buttons and
+the footer.
+
+## Adding pictures
+
+**A portrait.** Save it as `public/megan-aileen-williams.jpg` (square, at
+least 1200px) and set `image: "/megan-aileen-williams.jpg"` in `person.ts`.
+It appears on `/about` and `/links` and in structured data. Use the same
+photo as on LinkedIn.
+
+**A case study's screenshots** are in `public/work`, listed in
+`src/data/projects.ts` (README, Selected Work). The desktop screenshot is
+also the project's picture on `/work`.
+
+**Giving more work a case study.** Add it to `src/data/projects.ts` and it
+gets a page at `/work/<id>` and a place in the book. Then remove its entry
+from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
+`projects` there, and point its line in `CV_WORK` at the new id.
+
+**The Art page.** Put files in `public/art/` and add them to a section's
+`pictures` in `art.ts`. The drawn plate for that section then gives way.
+
+## Rules the site keeps
+
+Tests fail if these are broken (`src/lib/site/site.test.ts`,
+`e2e/site-pages.spec.ts`).
+
+1. **`hello@denot.app` is the only address shown.** No personal address
+   anywhere in `src/`, `docs/` or the README. No phone number, street
+   address or date of birth.
+2. **Client work is low key.** For entries marked `clientWork: true`, and
+   for jobs on the CV that were not your own ventures: no percentages,
+   scores, head-counts or reach, and outcomes in words only. Client work has
+   no page of its own, so no page title or share card carries a client's
+   name. The tests check the code's words; keep to the rule in Notion too.
+3. **Education has no years.**
+4. **`/merge` is not linked** from any of these pages.
+
+### AI crawlers
+
+`src/app/robots.ts` names the AI crawlers and lets them in. That is what
+gets the site into answers from ChatGPT, Claude, Perplexity, Gemini and
+Copilot. It also lets those companies train on the site's text. To allow AI
+search but not training, give the training crawlers their own rule:
+
+```ts
+{ userAgent: ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"], disallow: "/" },
+```
+
+and remove them from `AI_CRAWLERS`.
+
+## What only you can do
+
+In order of how much each one matters.
+
+1. **Make every profile say the same thing.** On LinkedIn, Threads, Bluesky,
+   The Dots and GitHub: the name "Megan Aileen Williams", the same photo, and
+   this bio (or a shortened form of it):
+
+   > Product, UX and web designer in London. Founder of Denot, Starboard and
+   > The Dead Good Club.
+
+   Put `denot.app/about` in each profile's website field, or `denot.app/links`
+   where there is only one link. The link back is what proves the accounts
+   are yours.
+
+2. **Verify the site with Google and Bing.**
+   - [Google Search Console](https://search.google.com/search-console): add
+     `denot.app`, choose the HTML tag method, and put the code in a Vercel
+     environment variable named `GOOGLE_SITE_VERIFICATION`. Redeploy, verify,
+     then submit `https://denot.app/sitemap.xml` and request indexing for
+     `/about`.
+   - [Bing Webmaster Tools](https://www.bing.com/webmasters): the same, with
+     `BING_SITE_VERIFICATION`. ChatGPT search and Copilot draw on Bing's
+     index.
+
+3. **Check the Threads and Bluesky addresses.** The site links to
+   `threads.com/@maewills` and `bsky.app/profile/maewills.bsky.social`. If
+   either is different, correct its `href` in `src/lib/site/person.ts`.
+
+4. **Get mentioned elsewhere, under the full name.** This is what a
+   Knowledge Panel depends on most. Companies House entries for Denot LTD and
+   The Dead Good Club CIC, a Crunchbase profile, Starboard on Product Hunt
+   and the app stores (with you named as the maker), interviews, podcasts,
+   talks, guest posts. Once a few independent sources exist, create a
+   [Wikidata](https://www.wikidata.org) item for yourself and one for Denot,
+   citing them.
+
+5. **Claim the panel when it appears.** Search your name; if a panel shows,
+   use "Claim this knowledge panel" and sign in with the Google account that
+   owns the Search Console property.
+
+6. **Send pictures.** A portrait, UI screenshots and short screen
+   recordings turn `/work` into a visual showcase.
+
+One thing to check that has nothing to do with the site: Companies House
+publishes a correspondence address for each director. If either company is
+registered at your home, use a registered-office service.
+
+**Optional.** Bluesky lets you use your own domain as your handle
+(`@denot.app`), which ties the account to the site. It needs a file at
+`/.well-known/atproto-did` containing your Bluesky DID.
+
+## Checking it works
+
+- **What a crawler sees:** `curl -s https://denot.app/about` and read the
+  HTML. Everything on the page should be there without running any script.
+- **Structured data:** paste a page's address into Google's
+  [Rich Results Test](https://search.google.com/test/rich-results) or the
+  [Schema Markup Validator](https://validator.schema.org).
+- **Share card:** paste an address into LinkedIn's
+  [Post Inspector](https://www.linkedin.com/post-inspector/).
+- **AI answers:** a few weeks after the pages are indexed, ask ChatGPT,
+  Claude and Perplexity "Who is Megan Aileen Williams?" and see whether they
+  cite denot.app.
+- **Which links people use:** `social_clicked` and `link_in_bio_clicked` in
+  PostHog and GA4 (README, Analytics).

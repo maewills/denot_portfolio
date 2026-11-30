@@ -1,0 +1,213 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+
+import { FollowBlock } from "@/components/FollowBlock";
+import { PageFrame } from "@/components/PageFrame";
+import { JsonLd } from "@/components/field-notes/JsonLd";
+import { projects, workUrl } from "@/data/projects";
+import { getSiteContent } from "@/lib/content/store";
+import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
+import { cvWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { profilePageJsonLd } from "@/lib/site/jsonld";
+import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return sitePageMetadata(await getSiteContent(), "about", ABOUT_PATH, "profile");
+}
+
+/** The first four case studies, the ones with the most to show. */
+const FEATURED = projects.slice(0, 4);
+
+const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export default async function AboutPage() {
+  const { copy } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const facts = [
+    { term: t("profile.ui.facts.name"), detail: name },
+    { term: t("profile.ui.facts.aka"), detail: listOf(t("jsonld.person.alternateNames")).join(", ") },
+    { term: t("profile.ui.facts.handle"), detail: fillIn(t("profile.ui.facts.handleValue"), { handle: PERSON.handle }) },
+    { term: t("profile.ui.facts.based"), detail: t("profile.ui.facts.basedValue") },
+    { term: t("profile.ui.facts.work"), detail: person.jobTitle },
+    { term: t("profile.ui.facts.founder"), detail: t("profile.ui.facts.founderValue") },
+  ];
+  return (
+    <PageFrame location="about">
+      <header className="container pg-header">
+        <p className="section-label" data-fn-reveal="">
+          {`✦ ${t("profile.ui.label")} ✦`}
+        </p>
+        <div className={PERSON.image ? "pg-hero pg-hero-portrait" : "pg-hero"}>
+          <div>
+            <h1 className="text-display fn-title" data-fn-reveal="">
+              {name}
+            </h1>
+            <p className="pg-roles" data-fn-reveal="">
+              {person.roles.map((role) => (
+                <span key={role}>{role}</span>
+              ))}
+            </p>
+            <p className="fn-intro" data-fn-reveal="">
+              {person.tagline}
+            </p>
+          </div>
+          {PERSON.image ? (
+            <Image
+              className="pg-portrait"
+              src={PERSON.image}
+              alt={fillIn(t("profile.ui.portrait"), { name })}
+              width={480}
+              height={480}
+              priority
+              data-fn-reveal=""
+            />
+          ) : null}
+        </div>
+      </header>
+
+      <section className="container pg-section pg-bio" aria-labelledby="bio">
+        <div>
+          <h2 id="bio" className="pg-h2" data-fn-reveal="">
+            {t("profile.ui.short")}
+          </h2>
+          <p className="pg-lede" data-fn-reveal="">
+            {person.description}
+          </p>
+          <blockquote className="pg-quote" data-fn-reveal="">
+            {cvWithWords(t)
+              .intro.slice(1)
+              .map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            <footer>{t("profile.ui.quoteBy")}</footer>
+          </blockquote>
+          <p className="pg-actions" data-fn-reveal="">
+            <Link href={WORK_PATH} className="btn btn-primary">
+              {t("profile.ui.cta.work")}
+            </Link>
+            <Link href={CV_PATH} className="btn btn-secondary">
+              {t("profile.ui.cta.cv")}
+            </Link>
+            <a href={`mailto:${PERSON.email}`} className="btn btn-secondary btn-arrow">
+              {t("profile.ui.cta.hello")}
+            </a>
+          </p>
+        </div>
+        <dl className="pg-facts" data-fn-reveal="">
+          {facts.map((fact) => (
+            <div key={fact.term}>
+              <dt>{fact.term}</dt>
+              <dd>{fact.detail}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>{t("profile.ui.facts.contact")}</dt>
+            <dd>
+              <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div className="container pg-section">
+        <FollowBlock />
+      </div>
+
+      <section className="container pg-section" aria-label={t("profile.ui.facets")}>
+        <div className="pg-facets">
+          {person.facets.map((facet, i) => (
+            <article key={facet.role} className="pg-facet" data-fn-reveal="">
+              <p className="pg-facet-no" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h2 className="pg-facet-role">{facet.role}</h2>
+              <h3 className="pg-facet-heading">{facet.heading}</h3>
+              {facet.body.map((paragraph) => (
+                <p key={paragraph} className="pg-body">
+                  {paragraph}
+                </p>
+              ))}
+              <Link href={facet.href} className="pg-more-link">
+                {`${facet.more} →`}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="container pg-section" aria-labelledby="selected-work">
+        <h2 id="selected-work" className="pg-h2" data-fn-reveal="">
+          {t("profile.ui.work.heading")}
+        </h2>
+        <ul className="pg-list" data-fn-reveal="">
+          {FEATURED.map((project) => (
+            <li key={project.id}>
+              <Link href={workUrl(project)}>
+                <span className="pg-list-name">{t(`book.project.${project.id}.name`)}</span>
+                <span className="pg-list-note">{t(`book.project.${project.id}.tagline`)}</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href={WORK_PATH}>
+              <span className="pg-list-name">{`${t("profile.ui.work.all")} →`}</span>
+              <span className="pg-list-note">{t("profile.ui.work.allNote")}</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="container pg-section" aria-labelledby="questions">
+        <h2 id="questions" className="pg-h2" data-fn-reveal="">
+          {t("profile.ui.questions")}
+        </h2>
+        <dl className="pg-questions">
+          {person.questions.map(({ q, a }) => (
+            <div key={q} data-fn-reveal="">
+              <dt>{q}</dt>
+              <dd>{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="container pg-section" aria-labelledby="elsewhere">
+        <h2 id="elsewhere" className="pg-h2" data-fn-reveal="">
+          {t("profile.ui.elsewhere")}
+        </h2>
+        <ul className="pg-list" data-fn-reveal="">
+          {profilesWithWords(t).map((profile) => (
+            <li key={profile.href}>
+              <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
+                <span className="pg-list-name">{profile.label}</span>
+                <span className="pg-list-note">{`${profile.handle} · ${profile.note}`}</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <Link href="/field-notes">
+              <span className="pg-list-name">{t("profile.ui.notes")}</span>
+              <span className="pg-list-note">{t("profile.ui.notesNote")}</span>
+            </Link>
+          </li>
+        </ul>
+        <p className="pg-updated" data-fn-reveal="">
+          <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
+        </p>
+      </section>
+      <JsonLd data={profilePageJsonLd(copy)} />
+    </PageFrame>
+  );
+}

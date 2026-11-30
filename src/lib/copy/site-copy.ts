@@ -11,18 +11,18 @@
  * keys to an editor.
  */
 import { mergeCopyDefaults } from "@/components/merge-game/copy"
+import { pagesCopyDefaults, type PageKey } from "./pages"
 import { projectCopyDefaults } from "./projects"
 
 const WRITTEN = {
   // The whole site: title, description, keywords, share text and picture (layout.tsx)
   "meta.site.name": "Denot",
-  "meta.site.title": "Denot; AppCraft for the Strange",
-  "meta.site.description": "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
-  "meta.site.keywords": "digital design, app development, web development, product design, brand creation, digital experiences, craft, atmosphere, engineering, Megan Williams, Mae Wills, Megan Williams designer London, Starboard Manifest, Denot",
-  "meta.site.author": "Megan Williams",
+  "meta.site.title": "Denot — AppCraft for the Strange, by Megan Aileen Williams",
+  "meta.site.description": "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
+  "meta.site.keywords": "Megan Aileen Williams, Megan Williams, Mae Wills, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design",
+  "meta.site.author": "Megan Aileen Williams",
   "meta.site.share.title": "Denot — Making. Marking. Meaning.",
   "meta.site.share.description": "We design and build carefully considered apps, websites, and digital worlds.",
-  "meta.site.twitter": "@denot",
   "meta.site.image": "Denot — Making. Marking. Meaning.",
 
   // The home page's share picture
@@ -30,17 +30,18 @@ const WRITTEN = {
 
   // What search engines are told about Denot, Megan and Starboard (layout.tsx)
   "jsonld.website.description": "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
-  "jsonld.person.alternateNames": "Mae Wills, Megan Aileen Williams",
-  "jsonld.person.jobTitle": "Strategic Learning and Experience Designer",
+  "jsonld.person.alternateNames": "Megan Williams, Mae Wills",
+  "jsonld.organization.legalName": "Denot LTD",
+  "jsonld.organization.description": "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites and digital worlds.",
   "jsonld.person.locality": "London",
   "jsonld.app.name": "Starboard Manifest",
   "jsonld.app.os": "iOS, Android, Web",
 
   // The top nav (Nav.tsx, nav-links.ts)
   "nav.links.intro": "Intro",
-  "nav.links.work": "Selected Work",
+  "nav.links.work": "Work",
   "nav.links.about": "About",
-  "nav.links.experienceDesign": "Experience Design",
+  "nav.links.cv": "CV",
   "nav.links.fieldNotes": "Field Notes",
   "nav.logo": "Denot",
   "nav.badge": "Available",
@@ -75,6 +76,7 @@ const WRITTEN = {
   // Home: Selected Work (HomePage.tsx)
   "work.label": "Selected Work",
   "work.title": "Where story meets structure.",
+  "work.all": "All work, as pages",
 
   // Home: the Selected Work book (src/components/folio); each project's words are book.project.* (projects.ts)
   "book.label": "Selected work",
@@ -123,7 +125,7 @@ const WRITTEN = {
   // Home: About (HowWeWork.tsx)
   "about.label": "ABOUT",
   "about.title": "A London based one-person studio",
-  "about.body.1": "Led by Megan Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.",
+  "about.body.1": "Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.",
   "about.body.2": "Megan designs digital experiences; choreographing systems people can gracefully move through.",
   "about.body.3": "With a steady pull toward the vintage and the uncanny.",
   "about.body.4": "A taste for the surreal.",
@@ -131,6 +133,9 @@ const WRITTEN = {
   "about.pullquote": "That sensibility shows up in the builds as tone, pacing, and detail.",
   "about.body.6": "A maker at heart, she embraces AI as part of the process.",
   "about.body.7": "She can vibe code a prototype in hours, but cares most about what happens after the demo, like adoption, quality, and maintenance.",
+  "about.more": "More about Megan",
+  "about.cv": "Read the CV",
+  "about.follow": "{handle} on",
   "about.body.8": "After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.",
 
   // Home: Experience Design (BeforeAfterSlider.tsx)
@@ -153,13 +158,15 @@ const WRITTEN = {
 
   // The footer (UnderLeafSection.tsx)
   "footer.links.email": "hello@denot.app",
-  "footer.links.github": "GitHub",
-  "footer.links.linkedin": "LinkedIn",
-  "footer.links.portfolio": "Portfolio",
+  "footer.links.about": "About",
+  "footer.links.work": "Work",
+  "footer.links.cv": "CV",
+  "footer.links.art": "Art",
   "footer.links.fieldNotes": "Field Notes",
+  "footer.links.links": "Links",
   "footer.sigil": "MW",
   "footer.stack": "Built with Next.js · React · GSAP · Tailwind · TypeScript",
-  "footer.copyright": "© 2026 Megan Williams. Made with intention.",
+  "footer.copyright": "© 2026 Megan Aileen Williams. Made with intention.",
   "footer.legal.privacy": "Privacy",
   "footer.legal.terms": "Terms",
 
@@ -353,15 +360,114 @@ const WRITTEN = {
   "meta.field-notes.note.title": "{title} — Field Notes — Denot",
   "meta.field-notes.tag.title": "{tag} — Field Notes — Denot",
   "meta.field-notes.tag.description": "Field notes tagged {tag}.",
+  // The pages about Megan: titles and descriptions for search and share cards
+  "meta.about.title": "Megan Aileen Williams — Founder, Builder, Designer & Artist",
+  "meta.cv.title": "CV — Megan Aileen Williams, Product, UX and Web Designer",
+  "meta.cv.description": "The CV of Megan Aileen Williams, a London-based product, UX and web designer: selected work, experience, skills and education.",
+  "meta.portfolio.title": "Work — Megan Aileen Williams, Product, UX and Web Designer",
+  "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
+  "meta.art.title": "Art — Megan Aileen Williams",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, and a work of historical nautical fiction.",
+  "meta.links.title": "Megan Aileen Williams — links",
+  "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
+  "meta.share.alt": "{name}: {roles}",
+
+  // The trail search engines show above a result (breadcrumbs)
+  "jsonld.crumb.about": "Megan Aileen Williams",
+  "jsonld.crumb.cv": "CV",
+  "jsonld.crumb.work": "Work",
+  "jsonld.crumb.art": "Art",
+  "jsonld.crumb.links": "Links",
+  "jsonld.cv.name": "CV — {name}",
+  "jsonld.work.name": "Selected work by {name}",
+  "jsonld.art.name": "Art by {name}",
+  "jsonld.art.medium": "AI-assisted image-making",
+  "jsonld.art.form": "Digital illustration",
+
+  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (pages.ts)
+  "follow.heading": "Follow {handle}",
+
+  // The About page (src/app/about); her bio, facets and questions are profile.* (pages.ts)
+  "profile.ui.label": "About",
+  "profile.ui.short": "In short",
+  "profile.ui.quoteBy": "In her words",
+  "profile.ui.cta.work": "See the work",
+  "profile.ui.cta.cv": "Read the CV",
+  "profile.ui.cta.hello": "Say hello",
+  "profile.ui.facts.name": "Full name",
+  "profile.ui.facts.aka": "Also known as",
+  "profile.ui.facts.handle": "Handle",
+  "profile.ui.facts.handleValue": "{handle} on LinkedIn, Threads and Bluesky",
+  "profile.ui.facts.based": "Based in",
+  "profile.ui.facts.basedValue": "London, United Kingdom",
+  "profile.ui.facts.work": "Work",
+  "profile.ui.facts.founder": "Founder of",
+  "profile.ui.facts.founderValue": "Denot, Starboard Manifest, The Dead Good Club CIC",
+  "profile.ui.facts.contact": "Contact",
+  "profile.ui.facets": "Founder, builder, designer, artist",
+  "profile.ui.work.heading": "Selected work",
+  "profile.ui.work.all": "All work",
+  "profile.ui.work.allNote": "Case studies and more, by theme",
+  "profile.ui.questions": "Questions",
+  "profile.ui.elsewhere": "Elsewhere",
+  "profile.ui.notes": "Field Notes",
+  "profile.ui.notesNote": "Her writing, on this site",
+  "profile.ui.updated": "Last updated {date}",
+  "profile.ui.portrait": "{name}, product designer and founder of Denot",
+
+  // The CV (src/app/cv); its entries are cv.* (pages.ts)
+  "cv.ui.label": "Curriculum Vitae",
+  "cv.ui.location": "London",
+  "cv.ui.print": "Print or save as PDF",
+  "cv.ui.work": "See the work",
+  "cv.ui.heading.profile": "Profile",
+  "cv.ui.heading.what": "What I do",
+  "cv.ui.heading.work": "Selected work",
+  "cv.ui.heading.experience": "Experience",
+  "cv.ui.heading.skills": "Skills and tools",
+  "cv.ui.heading.education": "Education",
+  "cv.ui.client": "Client: {client}",
+  "cv.ui.dates": "{from} to {to}",
+  "cv.ui.email": "Email {email}",
+
+  // The Work page (src/app/work); its themes and entries are portfolio.* (pages.ts)
+  "portfolio.ui.label": "Selected Work",
+  "portfolio.ui.title": "Work",
+  "portfolio.ui.intro": "Digital experiences people can move through, by {name}.",
+  "portfolio.ui.themes": "Themes",
+  "portfolio.ui.cv": "CV",
+  "portfolio.ui.study": "Read the case study",
+  "portfolio.ui.role": "Role",
+  "portfolio.ui.client": "Client",
+  "portfolio.ui.did": "What I did",
+  "portfolio.ui.outcomes": "What came of it",
+  "portfolio.ui.site.heading": "Interactions on this site",
+  "portfolio.ui.site.intro": "This site is a piece of work too. Three parts of it worth a moment:",
+
+  // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
+  "art.ui.label": "Art",
+  "art.ui.title": "Art",
+  "art.ui.intro": "{name} was a dancer before she was a designer. Symbolism, voice and atmosphere are still her working materials.",
+  "art.ui.drawings.heading": "Image-making",
+  "art.ui.drawings.intro": "The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.",
+
+  // The link-in-bio page (src/app/links); its buttons are links.item.* (pages.ts)
+  "links.ui.sigil": "MW",
+  "links.ui.latest": "Latest Field Note",
+  "links.ui.nav": "Links",
+  "links.ui.social": "Social profiles",
+  "links.ui.profile": "{label}: {handle}",
+  "links.ui.home": "denot.app",
 } as const
 
 /** A slot's key: one written above, or one made from a project's or the merge game's data. */
-export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | `merge.${string}`
+export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | `merge.${string}` | PageKey
 
 export const DEFAULT_COPY: Record<SlotKey, string> = {
   ...WRITTEN,
   ...projectCopyDefaults(),
   ...mergeCopyDefaults(),
+  ...pagesCopyDefaults(),
 }
 
 /**
@@ -369,4 +475,7 @@ export const DEFAULT_COPY: Record<SlotKey, string> = {
  * go without leaving a gap or a nameless control. Any other slot left blank
  * shows its words above.
  */
-export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5", "intro.card.2", "intro.card.3", "intro.card.4", "privacy.use.1", "privacy.use.2", "privacy.use.3", "privacy.use.4", "privacy.rights.1", "privacy.rights.2", "privacy.rights.3", "privacy.rights.4", "privacy.rights.5", "terms.responsibilities.1", "terms.responsibilities.2", "terms.responsibilities.3", "terms.responsibilities.4", "terms.responsibilities.5"]
+export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5", "intro.card.2", "intro.card.3", "intro.card.4", "privacy.use.1", "privacy.use.2", "privacy.use.3", "privacy.use.4", "privacy.rights.1", "privacy.rights.2", "privacy.rights.3", "privacy.rights.4", "privacy.rights.5", "terms.responsibilities.1", "terms.responsibilities.2", "terms.responsibilities.3", "terms.responsibilities.4", "terms.responsibilities.5",
+  // the lists on the pages about Megan: what she does, and her four roles
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^(cv\.do|profile\.role)\.\d+$/.test(key)),
+]

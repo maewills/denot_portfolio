@@ -73,7 +73,17 @@ Titles are `area.name`, so rows sort into groups:
 |---|---|
 | `meta.site.` | The whole site's title, description, keywords, author and share card |
 | `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.merge.`, `meta.field-notes.` | One page's title, description and share picture |
-| `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest |
+| `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
+| `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
+| `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
+| `profile.ui.` | The About page's own headings, buttons and fact labels |
+| `follow.` | The heading of the "Follow @maewills" block |
+| `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
+| `cv.ui.` | The CV's headings and buttons |
+| `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work that has no case study yet (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
+| `portfolio.ui.` | The Work page's own headings and labels |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`… |
+| `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links and the phone menu's button labels |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
@@ -182,8 +192,24 @@ page on a phone and on a wide screen:
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
   the reports from that day.
-- **`meta.site.keywords`, `meta.merge.keywords` and
-  `jsonld.person.alternateNames`** are lists: separate items with commas.
+- **`meta.site.keywords`, `meta.merge.keywords`,
+  `jsonld.person.alternateNames` and `profile.knowsAbout`** are lists:
+  separate items with commas.
+- **`meta.site.author` is Megan's name everywhere**: the About page's
+  heading, the CV, the link-in-bio page, the share card and what search
+  engines are told. Search engines recognise a person from a name written
+  the same way in many places, so change it only if the name changes, and
+  then on LinkedIn, Threads and Bluesky too ([docs/seo.md](seo.md)).
+- **`profile.description`** is the one sentence search results and AI
+  assistants quote. Keep it one sentence, in the third person, starting with
+  her full name.
+- **Client work (`portfolio.entry.google-retail-training.*`,
+  `…waymo-learning-journeys.*`, `…learn-chromebook.*`, and the CV's jobs)
+  carries no figures**: no percentages, scores, head-counts or reach. The
+  site's tests check the code's words; they cannot check Notion's, so keep
+  to it there too.
+- **Only `hello@denot.app`** belongs in any slot. Never a personal address
+  or a phone number.
 - **`terms.updated` and `privacy.updated`** are the dates the pages say they
   were last updated. Change them when you change the page.
 

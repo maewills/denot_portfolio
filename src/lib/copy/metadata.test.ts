@@ -1,15 +1,19 @@
 // @vitest-environment node
 /**
- * The metadata, built from slots, is what the code said before the words
- * moved to Notion: each expected value below is copied from the layout and
- * pages as they were written.
+ * The metadata, built from slots: each expected value below is what a page
+ * says with nothing in Notion. The site names Megan Aileen Williams in its
+ * title, description and structured data, and a page with no picture in
+ * Notion shares the card drawn from her name (src/app/opengraph-image.tsx).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData, workMetadata } from "./metadata";
+import { drawnPicture, mergeMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData, workMetadata } from "./metadata";
 
 const NONE = { copy: {}, pictures: {} };
+
+/** The card every page shares when Notion holds no picture for it. */
+const DRAWN = { url: "https://denot.app/opengraph-image", alt: "Megan Aileen Williams: Founder, Builder, Designer, Artist" };
 
 const picture = (id: string, name = "share.png"): MediaRef => ({ owner: "page", id, field: "prop", prop: "Image", index: 0, v: "2026-11-30T10:00:00.000Z", name });
 
@@ -17,33 +21,32 @@ beforeEach(() => vi.stubEnv("MEDIA_SIGNING_KEY", "metadata-test"));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the site's metadata", () => {
-  it("is exactly what layout.tsx wrote, with no Notion", () => {
+  it("names the studio and Megan, with no Notion", () => {
     const meta = siteMetadata(NONE);
     expect(meta.metadataBase?.toString()).toBe("https://denot.app/");
     expect({ ...meta, metadataBase: undefined }).toEqual({
       metadataBase: undefined,
-      title: "Denot; AppCraft for the Strange",
-      description: "Designing and building carefully considered apps, websites, and digital worlds. Where craft, atmosphere, and engineering meet.",
+      title: "Denot — AppCraft for the Strange, by Megan Aileen Williams",
+      description: "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
       alternates: { canonical: "/" },
       icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
       keywords: [
-        "digital design",
-        "app development",
-        "web development",
-        "product design",
-        "brand creation",
-        "digital experiences",
-        "craft",
-        "atmosphere",
-        "engineering",
+        "Megan Aileen Williams",
         "Megan Williams",
         "Mae Wills",
-        "Megan Williams designer London",
-        "Starboard Manifest",
+        "product designer London",
+        "UX designer",
+        "web designer",
+        "founder",
         "Denot",
+        "Starboard Manifest",
+        "The Dead Good Club",
+        "digital experience design",
+        "learning experience design",
       ],
-      authors: [{ name: "Megan Williams", url: "https://www.linkedin.com/in/maewills/" }, { name: "Denot" }],
-      creator: "Megan Williams",
+      authors: [{ name: "Megan Aileen Williams", url: "https://denot.app/about" }, { name: "Denot" }],
+      verification: {},
+      creator: "Megan Aileen Williams",
       publisher: "Denot",
       formatDetection: { email: false, address: false, telephone: false },
       openGraph: {
@@ -52,12 +55,13 @@ describe("the site's metadata", () => {
         type: "website",
         siteName: "Denot",
         locale: "en_US",
+        images: [DRAWN],
       },
       twitter: {
         card: "summary_large_image",
         title: "Denot — Making. Marking. Meaning.",
         description: "We design and build carefully considered apps, websites, and digital worlds.",
-        creator: "@denot",
+        images: [DRAWN],
       },
       robots: {
         index: true,
@@ -65,6 +69,12 @@ describe("the site's metadata", () => {
         googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
       },
     });
+  });
+
+  it("proves the site to Google and Bing only when their codes are set", () => {
+    vi.stubEnv("GOOGLE_SITE_VERIFICATION", "google-code");
+    vi.stubEnv("BING_SITE_VERIFICATION", "bing-code");
+    expect(siteMetadata(NONE).verification).toEqual({ google: "google-code", other: { "msvalidate.01": "bing-code" } });
   });
 
   it("takes Notion's words, keywords as a comma-separated list", () => {
@@ -102,7 +112,9 @@ describe("a page's metadata", () => {
   it("repeats the site's share card with a page's own picture", () => {
     const meta = pageMetadata({ copy: {}, pictures: { "meta.privacy.image": picture("p") } }, "privacy", "/privacy");
     expect(meta.openGraph).toMatchObject({ title: "Denot — Making. Marking. Meaning.", siteName: "Denot", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image", creator: "@denot" });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
+    // no handle on X is credited: none is confirmed as Megan's
+    expect(meta.twitter).not.toHaveProperty("creator");
   });
 
   it("is the merge game's own, as /merge wrote it", () => {
@@ -115,6 +127,7 @@ describe("a page's metadata", () => {
         title: "Merge Me:gan — A Playable CV",
         description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
         type: "website",
+        images: [DRAWN],
       },
     });
   });
@@ -137,7 +150,6 @@ describe("a page's metadata", () => {
       card: "summary_large_image",
       title: "Merge Me:gan — A Playable CV",
       description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
-      creator: "@denot",
       images: [{ url: expect.stringMatching(/\/merge\.png$/), alt: "Merge Me:gan — A Playable CV" }],
     });
   });
@@ -154,8 +166,9 @@ describe("a case study's metadata", () => {
     expect(meta.alternates).toEqual({ canonical: "/work/repothem" });
     expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot" });
     expect(meta.twitter).toMatchObject({ title: meta.title, description: meta.description, card: "summary_large_image" });
-    expect(meta.openGraph).not.toHaveProperty("images");
-    expect(meta.twitter).not.toHaveProperty("images");
+    // with no picture in Notion, the drawn card, on Open Graph and on X alike
+    expect(meta.openGraph).toMatchObject({ images: [DRAWN] });
+    expect(meta.twitter).toMatchObject({ images: [DRAWN] });
   });
 
   it("follows Notion's words for the project and for the title around it", () => {
@@ -191,10 +204,15 @@ describe("share pictures", () => {
   it("use the slot's default words as alt text when the row's Text is blank", () => {
     expect(sharePicture({ copy: { "meta.home.image": "" }, pictures: { "meta.home.image": picture("h") } }, "meta.home.image")?.alt).toBe("Denot; AppCraft for the Strange");
   });
+
+  it("fall back to the drawn card, named in Notion's words", () => {
+    expect(drawnPicture({})).toEqual(DRAWN);
+    expect(drawnPicture({ "meta.site.author": "Mae Wills", "profile.role.1": "Maker" }).alt).toBe("Mae Wills: Maker, Builder, Designer, Artist");
+  });
 });
 
 describe("the structured data", () => {
-  it("is exactly what layout.tsx wrote, with no Notion", () => {
+  it("says who made the site, her studio and her app, with no Notion", () => {
     expect(structuredData({})).toEqual({
       "@context": "https://schema.org",
       "@graph": [
@@ -203,28 +221,59 @@ describe("the structured data", () => {
           "@id": "https://denot.app/#website",
           url: "https://denot.app/",
           name: "Denot",
+          alternateName: "Megan Aileen Williams",
           description: "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
+          inLanguage: "en",
           publisher: { "@id": "https://denot.app/#organization" },
+          about: { "@id": "https://denot.app/#megan-williams" },
         },
         {
           "@type": "Organization",
           "@id": "https://denot.app/#organization",
           name: "Denot",
+          legalName: "Denot LTD",
+          description: "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites and digital worlds.",
           url: "https://denot.app/",
+          email: "hello@denot.app",
           founder: { "@id": "https://denot.app/#megan-williams" },
+          address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
           sameAs: ["https://github.com/guttermoon"],
         },
         {
           "@type": "Person",
           "@id": "https://denot.app/#megan-williams",
-          name: "Megan Williams",
-          alternateName: ["Mae Wills", "Megan Aileen Williams"],
-          jobTitle: "Strategic Learning and Experience Designer",
+          name: "Megan Aileen Williams",
+          givenName: "Megan",
+          additionalName: "Aileen",
+          familyName: "Williams",
+          alternateName: ["Megan Williams", "Mae Wills"],
+          description:
+            "Megan Aileen Williams is a London-based product, UX and web designer, founder, builder and artist. She founded the studio Denot, the vision board app Starboard Manifest and The Dead Good Club.",
+          jobTitle: "Product, UX and Web Designer",
+          url: "https://denot.app/about",
+          mainEntityOfPage: "https://denot.app/about",
+          email: "hello@denot.app",
           worksFor: { "@id": "https://denot.app/#organization" },
-          url: "https://denot.app/",
-          address: { "@type": "PostalAddress", addressLocality: "London" },
+          homeLocation: { "@type": "City", name: "London" },
+          address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
+          knowsAbout: [
+            "Product design",
+            "UX design",
+            "Web design",
+            "Digital experience design",
+            "Learning experience design",
+            "Service and journey mapping",
+            "Design systems",
+            "Content systems",
+            "AI-assisted product development",
+            "Responsible AI",
+            "Media literacy",
+            "Lifecycle communication",
+          ],
           sameAs: [
             "https://www.linkedin.com/in/maewills/",
+            "https://www.threads.com/@maewills",
+            "https://bsky.app/profile/maewills.bsky.social",
             "https://the-dots.com/users/megan-aileen-williams-151848",
             "https://github.com/guttermoon",
             "https://www.starboardmanifest.com",
@@ -245,7 +294,7 @@ describe("the structured data", () => {
   });
 
   it("takes Notion's words", () => {
-    const graph = structuredData({ "jsonld.person.jobTitle": "Designer, from Notion" })["@graph"];
-    expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion" });
+    const graph = structuredData({ "profile.jobTitle": "Designer, from Notion", "meta.site.author": "Mae Wills" })["@graph"];
+    expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion", name: "Mae Wills" });
   });
 });

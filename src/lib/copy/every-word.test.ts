@@ -26,6 +26,7 @@ import { projects } from "@/data/projects";
 import { mergeCopyDefaults, mergeText } from "@/components/merge-game/copy";
 import { CHAINS, GAME_TITLE, PROFILE, REGIONS } from "@/components/merge-game/data";
 import { BLOCK_LABELS } from "@/components/field-notes/context";
+import { pagesCopyDefaults } from "./pages";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";
@@ -98,7 +99,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes"];
+const AREAS = ["nav", "hero", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 
@@ -149,7 +150,7 @@ describe("the slot keys in the code", () => {
   });
 
   it("use every word the registry holds", () => {
-    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults())]);
+    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
     const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
@@ -227,6 +228,8 @@ const ALLOWED: RegExp[] = [
   // the data files' own words are each slot's fallback (projectCopyDefaults, mergeCopyDefaults)
   /^src\/data\/projects\.ts:/,
   /^src\/components\/merge-game\/data\.ts:/,
+  // and so are the words of the pages about Megan (pagesCopyDefaults; site.test.ts checks they rebuild exactly)
+  /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
   // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
   /^src\/components\/field-notes\/context\.ts:\d+ /,
 ];
