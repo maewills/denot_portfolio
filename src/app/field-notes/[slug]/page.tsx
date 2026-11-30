@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { makeContext } from "@/components/field-notes/context";
+import { blockLabels, makeContext } from "@/components/field-notes/context";
 import { FollowBlock } from "@/components/FollowBlock";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
-import { coverImage, DEFAULT_AUTHOR, FIELD_NOTES_TITLE, noteJsonLd } from "@/lib/field-notes/meta";
+import { getSiteContent } from "@/lib/content/store";
+import { pagePicture } from "@/lib/copy/metadata";
+import { fillIn } from "@/lib/copy/words";
+import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
 import { mediaUrl } from "@/lib/field-notes/media";
 import { picture } from "@/lib/field-notes/media-sizes";
 import { tagClass } from "@/lib/field-notes/notion-colors";
@@ -25,11 +28,11 @@ import {
   tagUrl,
   urlForNotionId,
 } from "@/lib/field-notes/select";
-import { getFieldNotes, getNoteBody } from "@/lib/field-notes/store";
+import { getNoteBody } from "@/lib/content/store";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { authorOf } from "@/lib/notion/posts";
 
-/** Notion is read at most once a minute (src/lib/field-notes/store.ts). */
+/** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
 /** A note published after the build is drawn on its first visit. */
 export const dynamicParams = true;
@@ -46,17 +49,18 @@ const slugOf = async ({ params }: Props) => {
 };
 
 export async function generateStaticParams() {
-  const { notes } = await getFieldNotes();
+  const { notes } = await getSiteContent();
   return liveNotes(notes).map((note) => ({ slug: note.slug }));
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { notes } = await getFieldNotes();
-  const note = findNote(notes, await slugOf(props));
-  if (!note) return { title: `${FIELD_NOTES_TITLE} — Denot`, robots: { index: false } };
+  const content = await getSiteContent();
+  const t = fieldNotesT(content);
+  const note = findNote(content.notes, await slugOf(props));
+  if (!note) return { title: t("meta.field-notes.title"), robots: { index: false } };
   const description = note.description || blocksExcerpt(await getNoteBody(note).catch(() => [])) || undefined;
-  const image = coverImage(note);
-  const title = `${note.title} — ${FIELD_NOTES_TITLE} — Denot`;
+  const image = coverImage(note) ?? pagePicture(content, "meta.field-notes.image")?.url;
+  const title = fillIn(t("meta.field-notes.note.title"), { title: note.title });
   return {
     title,
     description,
@@ -66,30 +70,33 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       description,
       type: "article",
       url: noteUrl(note),
-      siteName: "Denot",
+      siteName: t("meta.site.name"),
       locale: "en_US",
       publishedTime: isoDate(noteDate(note)),
       modifiedTime: note.lastEdited || undefined,
-      authors: [note.author || DEFAULT_AUTHOR],
+      authors: [note.author || t("field-notes.note.author")],
       tags: note.tags.map((t) => t.name),
       ...(image ? { images: [{ url: image, width: 1280 }] } : {}),
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: note.title, description },
+    // Next would copy the Open Graph picture here; it is named so the X card never depends on that
+    twitter: { card: image ? "summary_large_image" : "summary", title: note.title, description, ...(image ? { images: [image] } : {}) },
   };
 }
 
 export default async function FieldNotePage(props: Props) {
-  const { notes, people } = await getFieldNotes();
+  const content = await getSiteContent();
+  const { notes, people } = content;
+  const t = fieldNotesT(content);
   const live = liveNotes(notes);
   const note = findNote(notes, await slugOf(props));
   if (!note) notFound();
 
   const blocks = await getNoteBody(note);
-  const ctx = makeContext(blocks, (id) => urlForNotionId(live, id));
+  const ctx = makeContext(blocks, (id) => urlForNotionId(live, id), blockLabels(t));
   const words = blocksText(blocks);
   const minutes = readingMinutes(words);
   const author = authorOf(note, people);
-  const authorName = author?.name ?? (note.author || DEFAULT_AUTHOR);
+  const authorName = author?.name ?? (note.author || t("field-notes.note.author"));
   const [newer, older] = neighbours(live, note.slug);
   const date = noteDate(note);
 
@@ -98,10 +105,10 @@ export default async function FieldNotePage(props: Props) {
       <article className="fn-article-page">
         <header className={note.fullWidth ? "container fn-article fn-article-wide" : "container fn-article"}>
           <Link href="/field-notes" className="fn-back" data-fn-reveal="">
-            ← Field Notes
+            {`← ${t("field-notes.back")}`}
           </Link>
           <p className="section-label" data-fn-reveal="">
-            ✦ {note.category?.name ?? "Field Note"} ✦
+            {`✦ ${note.category?.name ?? t("field-notes.note.category")} ✦`}
           </p>
           <h1 className="text-display fn-article-title" data-fn-reveal="">
             {note.title}
@@ -115,16 +122,16 @@ export default async function FieldNotePage(props: Props) {
             <span className="seal-dot" aria-hidden="true" />
             <time dateTime={isoDate(date)}>{formatDate(date)}</time>
             <span aria-hidden="true">·</span>
-            <span>{minutes} min read</span>
+            <span>{fillIn(t("field-notes.note.minutes"), { minutes })}</span>
             <span aria-hidden="true">·</span>
             <span>{authorName}</span>
           </p>
           {note.tags.length ? (
-            <ul className="fn-article-tags" aria-label="Tags" data-fn-reveal="">
-              {note.tags.map((t) => (
-                <li key={t.name}>
-                  <Link href={tagUrl(tagSlug(t.name))} className={`fn-tag fn-tag-link ${tagClass(t.color)}`}>
-                    {t.name}
+            <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-fn-reveal="">
+              {note.tags.map((tag) => (
+                <li key={tag.name}>
+                  <Link href={tagUrl(tagSlug(tag.name))} className={`fn-tag fn-tag-link ${tagClass(tag.color)}`}>
+                    {tag.name}
                   </Link>
                 </li>
               ))}
@@ -148,12 +155,12 @@ export default async function FieldNotePage(props: Props) {
 
           <div className="fn-signoff" aria-hidden="true">
             <span className="fn-signoff-line" />
-            <span className="fn-signoff-mark">MW</span>
+            <span className="fn-signoff-mark">{t("field-notes.note.sigil")}</span>
             <span className="fn-signoff-line" />
           </div>
 
           {author ? (
-            <aside className="fn-author" aria-label="About the author">
+            <aside className="fn-author" aria-label={t("field-notes.note.authorBox")}>
               {author.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -173,10 +180,10 @@ export default async function FieldNotePage(props: Props) {
           ) : null}
 
           {newer || older ? (
-            <nav className="fn-pager" aria-label="More field notes">
+            <nav className="fn-pager" aria-label={t("field-notes.note.more")}>
               {newer ? (
                 <Link href={noteUrl(newer)} className="fn-pager-link fn-pager-newer">
-                  <span className="fn-pager-label">← Newer note</span>
+                  <span className="fn-pager-label">{`← ${t("field-notes.note.newer")}`}</span>
                   <span className="fn-pager-title">{newer.title}</span>
                 </Link>
               ) : (
@@ -184,7 +191,7 @@ export default async function FieldNotePage(props: Props) {
               )}
               {older ? (
                 <Link href={noteUrl(older)} className="fn-pager-link fn-pager-older">
-                  <span className="fn-pager-label">Older note →</span>
+                  <span className="fn-pager-label">{`${t("field-notes.note.older")} →`}</span>
                   <span className="fn-pager-title">{older.title}</span>
                 </Link>
               ) : null}
@@ -193,7 +200,7 @@ export default async function FieldNotePage(props: Props) {
 
           <p className="fn-all">
             <Link href="/field-notes" className="btn btn-secondary btn-small">
-              All field notes
+              {t("field-notes.note.all")}
             </Link>
           </p>
         </div>
@@ -201,8 +208,8 @@ export default async function FieldNotePage(props: Props) {
       <div className="container pg-section fn-follow">
         <FollowBlock />
       </div>
-      <JsonLd data={noteJsonLd(note, { authorName, wordCount: words.split(/\s+/).filter(Boolean).length })} />
-      <FieldNoteTracker slug={note.slug} tags={note.tags.map((t) => t.name)} />
+      <JsonLd data={noteJsonLd(note, { authorName, wordCount: words.split(/\s+/).filter(Boolean).length, t })} />
+      <FieldNoteTracker slug={note.slug} tags={note.tags.map((tag) => tag.name)} />
     </FieldNotesFrame>
   );
 }

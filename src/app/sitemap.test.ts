@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/field-notes/store", () => ({ getFieldNotes: async () => ({ notes: [], copy: {} }) }));
+vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: [], people: [], copy: {}, pictures: {} }) }));
 
 import sitemap from "./sitemap";
 
@@ -15,14 +15,13 @@ describe("the sitemap", () => {
         "https://denot.app/cv",
         "https://denot.app/work",
         "https://denot.app/work/starboard",
-        "https://denot.app/work/google-retail-training",
-        "https://denot.app/work/world-zombie-day-london",
+        "https://denot.app/work/deadgoodclub",
         "https://denot.app/art",
         "https://denot.app/links",
         "https://denot.app/field-notes",
       ]),
     );
-    expect(urls.filter((url) => url.includes("/work/"))).toHaveLength(9);
+    expect(urls.filter((url) => url.includes("/work/"))).toHaveLength(6);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });

@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { EVENTS, track } from "@/lib/analytics";
+import { makeT, type Words } from "@/lib/copy/words";
 
-export function BeforeAfterSlider() {
+export function BeforeAfterSlider({ words }: { words: Words }) {
+  const t = makeT(words);
   const [isMobile, setIsMobile] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const beforeAfterWrapRef = useRef<HTMLDivElement>(null);
@@ -210,7 +212,7 @@ export function BeforeAfterSlider() {
           >
             <img 
               src="/pointer flipped.png" 
-              alt="Slider handle"
+              alt={t("xd.handle.alt")}
               style={{
                 width: '120px',
                 height: '120px',
@@ -253,7 +255,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible',
                 }}
               >
-                BUILDING
+                {t("xd.before.1")}
               </p>
               <p 
                 className="text-display font-black leading-none"
@@ -271,7 +273,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible',
                 }}
               >
-                WORLDS
+                {t("xd.before.2")}
               </p>
               <p 
                 className="text-display font-black leading-none"
@@ -289,7 +291,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible'
                 }}
               >
-                TO LOSE
+                {t("xd.before.3")}
               </p>
               <p 
                 className="text-display font-black leading-none"
@@ -306,7 +308,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible'
                 }}
               >
-                YOUR
+                {t("xd.before.4")}
               </p>
               <p 
                 className="text-display font-black leading-none"
@@ -323,7 +325,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible'
                 }}
               >
-                SELF
+                {t("xd.before.5")}
               </p>
               <p 
                 className="text-display font-black leading-none"
@@ -340,7 +342,7 @@ export function BeforeAfterSlider() {
                   overflow: 'visible'
                 }}
               >
-                IN
+                {t("xd.before.6")}
               </p>
             </div>
           </div>
@@ -356,7 +358,7 @@ export function BeforeAfterSlider() {
           }}>
             <img 
               src="/cat4.png" 
-              alt="Cat illustration"
+              alt={t("xd.cat.alt")}
               style={{
                 width: '100%',
                 height: '100%',
@@ -448,7 +450,7 @@ export function BeforeAfterSlider() {
                   textTransform: 'uppercase'
                 }}>
                   <span style={{ fontSize: '0.7rem' }}>◆</span>
-                  <span>EXPERIENCE DESIGN</span>
+                  <span>{t("xd.label")}</span>
                   <span style={{ fontSize: '0.7rem' }}>◆</span>
                 </div>
                 
@@ -459,7 +461,7 @@ export function BeforeAfterSlider() {
                       color: 'black',
                       textShadow: '0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 0, 0, 0.4)'  /* Dark shadow glow */
                     }}>
-                      DENOT
+                      {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
@@ -469,7 +471,7 @@ export function BeforeAfterSlider() {
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
-                      Builds
+                      {t("xd.title")}
                     </p>
                   </>
                 ) : (
@@ -479,7 +481,7 @@ export function BeforeAfterSlider() {
                       color: 'black',
                       marginBottom: '0.5rem'  /* Space above BUILDS */
                     }}>
-                      DENOT
+                      {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
                       color: '#2c1810',
@@ -489,7 +491,7 @@ export function BeforeAfterSlider() {
                       textShadow: '3px 3px 6px rgba(0,0,0,0.7), 0 0 40px rgba(0, 0, 0, 0.8), 0 0 80px rgba(0, 0, 0, 0.4)',  /* Dark shadow glow */
                       fontSize: isMobile ? '2rem' : undefined
                     }}>
-                      Builds
+                      {t("xd.title")}
                     </p>
                   </div>
                 )}
@@ -498,7 +500,7 @@ export function BeforeAfterSlider() {
                   fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                Digital spaces you can enter, explore, and remember.
+                {t("xd.lead")}
               </p>
                 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
@@ -515,21 +517,21 @@ export function BeforeAfterSlider() {
                   fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                  If you're building something with a point of view.
+                  {t("xd.if.1")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
                   fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                  If you want it to feel hand crafted.
+                  {t("xd.if.2")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
                   color: 'black',
                   fontSize: isMobile ? '1rem' : undefined,
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)'  /* Dark shadow glow */
                 }}>
-                  If you want the story and the system to agree.
+                  {t("xd.if.3")}
                 </p>
               </div>
               
@@ -547,7 +549,7 @@ export function BeforeAfterSlider() {
                   textShadow: '0 0 25px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 0, 0, 0.3)',  /* Dark shadow glow */
                   marginBottom: isMobile ? '0' : '80px'
                 }}>
-                  Denot is where that kind of work gets built.
+                  {t("xd.closing")}
                 </p>
               </div>
             </div>

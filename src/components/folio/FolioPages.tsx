@@ -1,0 +1,178 @@
+import Image from "next/image";
+import Link from "next/link";
+
+import { illustrationFor } from "@/data/illustrations";
+import { workUrl } from "@/data/projects";
+import { fillIn, type T } from "@/lib/copy/words";
+import type { Project } from "@/types";
+import { roman } from "./flip-math";
+import { ProductShot } from "./ProductShot";
+import styles from "./Folio.module.css";
+
+export interface PageProps {
+  project: Project;
+  /** Position in the book, from 0. */
+  index: number;
+  count: number;
+  /** The book's words (Site Copy slots under `book.`). */
+  t: T;
+  /** The work after this one, named at the foot of the page. */
+  next?: Project;
+  /**
+   * False for the copies drawn on a turning page: they are pictures of the
+   * page, so their link and button are plain text and their images load at once.
+   */
+  interactive?: boolean;
+  onNext?: () => void;
+}
+
+const plate = (t: T, index: number, count: number) => fillIn(t("book.plate"), { n: roman(index + 1), count: roman(count) });
+
+function Mascot({ project, eager }: { project: Project; eager: boolean }) {
+  const art = illustrationFor(project);
+  if (!art) return null;
+  return (
+    <Image
+      className={styles.mascot}
+      src={art.src}
+      width={art.width}
+      height={art.height}
+      alt=""
+      sizes="(min-width: 900px) 22vw, 48vw"
+      loading={eager ? "eager" : "lazy"}
+      draggable={false}
+    />
+  );
+}
+
+/** Desktop and phone shots with the project's character standing in front. */
+function Stagebox({ project, eager, t }: { project: Project; eager: boolean; t: T }) {
+  const soon = t("book.shot.soon");
+  return (
+    <div className={styles.stagebox}>
+      <ProductShot project={project} device="desktop" eager={eager} soon={soon} />
+      <ProductShot project={project} device="phone" eager={eager} soon={soon} />
+      <Mascot project={project} eager={eager} />
+    </div>
+  );
+}
+
+/**
+ * The way out to the live work. On a turning page's copy it is plain text,
+ * like every other control there.
+ */
+function Visit({ project, interactive, t }: Pick<PageProps, "project" | "interactive" | "t">) {
+  if (!project.site) return null;
+  const words = `${fillIn(t("book.visit"), { site: project.site.label })} ↗`;
+  return interactive ? (
+    <a
+      className={styles.visit}
+      href={project.site.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={fillIn(t("book.visit.label"), { site: project.site.label })}
+    >
+      {words}
+    </a>
+  ) : (
+    <span className={styles.visit}>{words}</span>
+  );
+}
+
+function Foot({ project, next, interactive, onNext, t }: Pick<PageProps, "project" | "next" | "interactive" | "onNext" | "t">) {
+  return (
+    <div className={styles.foot}>
+      {interactive ? (
+        <Link className={styles.read} href={workUrl(project)} scroll={false} aria-label={fillIn(t("book.read.label"), { name: project.name })}>
+          {t("book.read")}
+        </Link>
+      ) : (
+        <span className={styles.read}>{t("book.read")}</span>
+      )}
+      {next && interactive ? (
+        <button type="button" className={styles.catch} onClick={onNext} aria-label={fillIn(t("book.catch.label"), { name: next.name })}>
+          <small>{t("book.catch.next")}</small>
+          {next.name}
+        </button>
+      ) : (
+        <span className={`${styles.catch} ${styles.catchEnd}`}>
+          <small>{next ? t("book.catch.next") : t("book.catch.end")}</small>
+          {next ? next.name : t("book.catch.finis")}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Left page of a spread: the product, presented by its character. */
+export function ShotPage({ project, index, count, t, interactive = true }: PageProps) {
+  return (
+    <div className={`${styles.page} ${styles.verso}`}>
+      <div className={styles.pad}>
+        <p className={styles.eyebrow}>{plate(t, index, count)}</p>
+        <Stagebox project={project} eager={!interactive} t={t} />
+        <div className={styles.under}>
+          <Visit project={project} interactive={interactive} t={t} />
+          <p className={styles.cap}>
+            {/* A caption names the screen shown; with none to show yet, it names the work alone. */}
+            {fillIn(t(project.shots ? "book.figure" : "book.figure.soon"), { n: roman(index + 1), name: project.name, caption: project.shotCaption })}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Right page of a spread: what it is, why it exists, and one proof. */
+export function StoryPage({ project, index, next, t, interactive = true, onNext }: PageProps) {
+  return (
+    <div className={`${styles.page} ${styles.recto}`}>
+      <div className={`${styles.pad} ${styles.spread}`}>
+        <p className={styles.running}>
+          <span>{t("book.running")}</span>
+          <span>{roman(index + 1)}</span>
+        </p>
+        <div>
+          <h3 className={styles.name}>{project.name}</h3>
+          <p className={styles.meta}>{`${project.tagline} · ${project.year} · ${project.role}`}</p>
+        </div>
+        <p className={styles.hook}>{project.hook}</p>
+        <div>
+          <p className={styles.lbl}>{t("book.problem.label")}</p>
+          <p className={styles.body}>{project.problem}</p>
+        </div>
+        <div className={styles.proof}>
+          <b>{project.proof.figure}</b>
+          <span>{project.proof.caption}</span>
+        </div>
+        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
+      </div>
+    </div>
+  );
+}
+
+/** The whole work on one page, for phones. */
+export function PhonePage({ project, index, count, next, t, interactive = true, onNext }: PageProps) {
+  return (
+    <div className={`${styles.page} ${styles.single}`}>
+      <div className={styles.pad}>
+        <p className={styles.running}>
+          <span>{plate(t, index, count)}</span>
+          <span>{project.year}</span>
+        </p>
+        <Stagebox project={project} eager={!interactive} t={t} />
+        <div>
+          <h3 className={styles.name}>{project.name}</h3>
+          <p className={styles.hook}>{project.hook}</p>
+          <Visit project={project} interactive={interactive} t={t} />
+        </div>
+        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
+      </div>
+    </div>
+  );
+}
+
+/** The back of a phone page, which has nothing printed on it. */
+export function BlankPage() {
+  return <div className={`${styles.page} ${styles.blank}`} />;
+}

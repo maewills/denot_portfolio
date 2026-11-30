@@ -4,43 +4,48 @@ import Link from "next/link";
 
 import { ArtPlate } from "@/components/ArtPlates";
 import { PageFrame } from "@/components/PageFrame";
-import { pageMeta } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { artJsonLd, DRAWINGS, DRAWINGS_CREDIT, SECTIONS } from "@/lib/site/art";
-import { ABOUT_PATH, ART_PATH, PERSON } from "@/lib/site/person";
+import { getSiteContent } from "@/lib/content/store";
+import { sitePageMetadata } from "@/lib/copy/metadata";
+import { fillNodes } from "@/lib/copy/nodes";
+import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
+import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { artJsonLd } from "@/lib/site/jsonld";
+import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 
-const TITLE = `Art — ${PERSON.name}`;
-const DESCRIPTION = `The art of ${PERSON.name}: image-making, dance, World Zombie Day: London, and a work of historical nautical fiction.`;
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: ART_PATH });
+export async function generateMetadata(): Promise<Metadata> {
+  return sitePageMetadata(await getSiteContent(), "art", ART_PATH);
+}
 
-export default function ArtPage() {
+export default async function ArtPage() {
+  const { copy } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["art.", "meta.site.author"]));
   return (
     <PageFrame location="art">
       <header className="container pg-header">
         <p className="section-label" data-fn-reveal="">
-          ✦ Art ✦
+          {`✦ ${t("art.ui.label")} ✦`}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
-          Art
+          {t("art.ui.title")}
         </h1>
         <p className="fn-intro" data-fn-reveal="">
-          <Link href={ABOUT_PATH}>{PERSON.name}</Link> was a dancer before she was a designer. Symbolism, voice and
-          atmosphere are still her working materials.
+          {fillNodes(t("art.ui.intro"), { name: <Link href={ABOUT_PATH}>{t("meta.site.author")}</Link> })}
         </p>
       </header>
 
       <section className="container pg-section" aria-labelledby="drawings">
         <div className="pg-theme-head" data-fn-reveal="">
           <h2 id="drawings" className="pg-h2">
-            Image-making
+            {t("art.ui.drawings.heading")}
           </h2>
-          <p className="pg-body">
-            The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.
-          </p>
+          <p className="pg-body">{t("art.ui.drawings.intro")}</p>
         </div>
         <ul className="pg-gallery">
-          {DRAWINGS.map((drawing) => (
+          {drawingsWithWords(t).map((drawing) => (
             <li key={drawing.src} data-fn-reveal="">
               <figure>
                 <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes="(min-width: 900px) 22vw, 44vw" />
@@ -50,11 +55,11 @@ export default function ArtPage() {
           ))}
         </ul>
         <p className="pg-credit" data-fn-reveal="">
-          {DRAWINGS_CREDIT}
+          {t("art.credit")}
         </p>
       </section>
 
-      {SECTIONS.map((section) => (
+      {artSectionsWithWords(t).map((section) => (
         <section key={section.id} className="container pg-section pg-art-row" aria-labelledby={section.id}>
           <div data-fn-reveal="">
             <h2 id={section.id} className="pg-h2">
@@ -82,7 +87,7 @@ export default function ArtPage() {
           </div>
         </section>
       ))}
-      <JsonLd data={artJsonLd()} />
+      <JsonLd data={artJsonLd(copy)} />
     </PageFrame>
   );
 }

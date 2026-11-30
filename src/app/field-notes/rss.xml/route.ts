@@ -1,21 +1,22 @@
 import { rssFeed } from "@/lib/field-notes/feed";
-import { DEFAULT_AUTHOR, FIELD_NOTES_TITLE } from "@/lib/field-notes/meta";
+import { getSiteContent } from "@/lib/content/store";
+import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes } from "@/lib/field-notes/select";
-import { getFieldNotes } from "@/lib/field-notes/store";
 import { SITE_URL } from "@/lib/notion/config";
 
-/** Notion is read at most once a minute (src/lib/field-notes/store.ts). */
+/** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
 
 /** /field-notes/rss.xml: the newest fifty notes. */
 export async function GET() {
-  const { notes, copy } = await getFieldNotes();
+  const content = await getSiteContent();
+  const t = fieldNotesT(content);
   const xml = rssFeed({
-    title: `${FIELD_NOTES_TITLE} — Denot`,
-    description: copy.intro,
+    title: t("meta.field-notes.title"),
+    description: t("field-notes.intro"),
     siteUrl: SITE_URL,
-    author: DEFAULT_AUTHOR,
-    notes: liveNotes(notes).slice(0, 50),
+    author: t("field-notes.note.author"),
+    notes: liveNotes(content.notes).slice(0, 50),
   });
   return new Response(xml, {
     headers: {

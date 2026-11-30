@@ -2,52 +2,57 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { pageMeta } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
+import { getSiteContent } from "@/lib/content/store";
+import { sitePageMetadata } from "@/lib/copy/metadata";
+import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { getFieldNotes } from "@/lib/field-notes/store";
-import { BIO_LINKS, type BioLink } from "@/lib/site/links";
-import { breadcrumbJsonLd, LINKS_PATH, PERSON, PROFILES } from "@/lib/site/person";
+import { breadcrumbJsonLd } from "@/lib/site/jsonld";
+import type { BioLink } from "@/lib/site/links";
+import { LINKS_PATH, PERSON } from "@/lib/site/person";
 
-/** The newest Field Note is read from Notion at most once a minute. */
+/** The words and the newest Field Note come from Notion, read at most once a minute. */
 export const revalidate = 60;
 
-const TITLE = `${PERSON.name} — links`;
-
-export const metadata: Metadata = pageMeta({
-  title: TITLE,
-  description: `${PERSON.tagline} Work, CV, writing and where to find ${PERSON.handle}.`,
-  path: LINKS_PATH,
-  type: "profile",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return sitePageMetadata(await getSiteContent(), "links", LINKS_PATH, "profile");
+}
 
 const isExternal = (href: string) => href.startsWith("http");
 
+/**
+ * The link-in-bio page: phone first, one narrow column, no nav and no leaf
+ * pile, because it is opened inside social apps on mobile data. It reads in
+ * full with no script.
+ */
 export default async function LinksPage() {
-  const newest = liveNotes((await getFieldNotes()).notes)[0];
-  const links: BioLink[] = [...BIO_LINKS];
-  if (newest) {
-    // The latest note sits just under the featured button.
-    links.splice(1, 0, { label: newest.title, note: "Latest Field Note", href: noteUrl(newest) });
-  }
+  const { copy, notes } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["links.", "profile.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]));
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const links: BioLink[] = bioLinksWithWords(t);
+  const newest = liveNotes(notes)[0];
+  // The latest note sits just under the featured button.
+  if (newest) links.splice(1, 0, { href: noteUrl(newest), label: newest.title, note: t("links.ui.latest") });
   return (
     <main className="bio" data-track-location="links">
       <div className="bio-card">
         <header className="bio-head">
           {PERSON.image ? (
-            <Image className="bio-avatar" src={PERSON.image} alt={PERSON.name} width={192} height={192} priority />
+            <Image className="bio-avatar" src={PERSON.image} alt={name} width={192} height={192} priority />
           ) : (
             <div className="bio-avatar bio-sigil" aria-hidden="true">
-              MW
+              {t("links.ui.sigil")}
             </div>
           )}
-          <h1 className="bio-name">{PERSON.name}</h1>
+          <h1 className="bio-name">{name}</h1>
           <p className="bio-handle">{PERSON.handle}</p>
-          <p className="bio-roles">{PERSON.roles.join(" · ")}</p>
-          <p className="bio-line">{PERSON.tagline}</p>
+          <p className="bio-roles">{person.roles.join(" · ")}</p>
+          <p className="bio-line">{person.tagline}</p>
         </header>
 
-        <nav aria-label="Links">
+        <nav aria-label={t("links.ui.nav")}>
           <ul className="bio-links">
             {links.map((link, i) => (
               <li key={link.href}>
@@ -66,17 +71,16 @@ export default async function LinksPage() {
           </ul>
         </nav>
 
-        <nav aria-label="Social profiles">
+        <nav aria-label={t("links.ui.social")}>
           <ul className="bio-social">
-            {PROFILES.map((profile) => (
+            {profilesWithWords(t).map((profile) => (
               <li key={profile.id}>
                 <a
                   href={profile.href}
                   rel="me noopener"
                   target="_blank"
                   data-social={profile.id}
-                  aria-label={`${profile.label}: ${profile.handle}`}
-                  title={profile.label}
+                  aria-label={fillIn(t("links.ui.profile"), { label: profile.label, handle: profile.handle })}
                 >
                   <span aria-hidden="true">{profile.mark}</span>
                 </a>
@@ -86,12 +90,12 @@ export default async function LinksPage() {
         </nav>
 
         <p className="bio-foot">
-          <Link href="/">denot.app</Link>
-          <span aria-hidden="true"> · </span>
-          <Link href="/privacy">Privacy</Link>
+          <Link href="/">{t("links.ui.home")}</Link>
+          <span aria-hidden="true">{" · "}</span>
+          <Link href="/privacy">{t("footer.legal.privacy")}</Link>
         </p>
       </div>
-      <JsonLd data={breadcrumbJsonLd([{ name: "Links", path: LINKS_PATH }])} />
+      <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.links"), path: LINKS_PATH }])} />
     </main>
   );
 }

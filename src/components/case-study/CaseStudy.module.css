@@ -1,0 +1,315 @@
+/* A case study, as a panel over the book or as a page of its own. */
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgba(26, 15, 2, 0.62);
+}
+
+.panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(760px, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-paper);
+  box-shadow: -30px 0 60px -30px rgba(40, 20, 4, 0.7);
+  animation: slideIn 0.45s var(--ease-out-expo) both;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(16px, 5vw, 48px);
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 12px / 1 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-charcoal);
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--color-pumpkin);
+}
+
+.barName {
+  font: italic 400 20px / 1 var(--font-display);
+  color: var(--color-ash);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page {
+  min-height: 100vh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.pageInner {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 34px clamp(16px, 5vw, 48px) 64px;
+  font-family: var(--font-sans);
+}
+
+.kicker,
+.label,
+.ledger dt {
+  margin: 0;
+  font: 600 11px / 1.3 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+
+.title {
+  margin: 0;
+  font: 400 clamp(40px, 7vw, 64px) / 1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.content .hook {
+  margin: 0;
+  font: italic 400 clamp(21px, 3vw, 26px) / 1.2 var(--font-display);
+  color: var(--color-charcoal);
+  text-wrap: balance;
+}
+
+.ledger {
+  margin: 4px 0 0;
+}
+
+.ledger div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.ledger div:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.ledger dd,
+.content p,
+.content li {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+
+/* The shots reuse the book's frames, sized here by their own --u. */
+.shots {
+  --u: clamp(4px, 0.95vw, 7px);
+  --shade: 40, 20, 4;
+  --paper-deep: #e6d2a2;
+  --card: #fffdf6;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin: 8px 0;
+}
+
+.shots > div:first-child {
+  position: absolute;
+  inset: 0 12% 8% 0;
+}
+
+.shots > div:last-child {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 68%;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px 36px;
+}
+
+.columns > div,
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.content ol,
+.content ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.proof {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 0;
+  border-block: 1px solid var(--color-rule);
+}
+
+.proof b {
+  font: 400 64px / 0.9 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: var(--color-pumpkin);
+}
+
+.quote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--color-pumpkin);
+  font: italic 400 25px / 1.25 var(--font-display);
+  color: var(--color-ink);
+}
+
+/* The way out to the live work: the loudest thing on the page. */
+.visit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 24px;
+  font: 500 14px / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-paper);
+  background: var(--color-pumpkin);
+  border: 1px solid var(--color-pumpkin);
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.visit:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.visit:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+a.shots {
+  display: block;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+a.shots:hover {
+  transform: translateY(-3px);
+}
+
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ends .next {
+  margin-top: 0;
+  min-height: 52px;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 0 20px;
+  font: 500 13px / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.next:hover {
+  background: var(--color-pumpkin);
+  border-color: var(--color-pumpkin);
+}
+
+.back:focus-visible,
+.next:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+/* On a phone the study takes the whole screen and rises from below. */
+@media (max-width: 760px) {
+  .panel {
+    animation-name: riseIn;
+    box-shadow: none;
+  }
+
+  .barName {
+    font-size: 18px;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

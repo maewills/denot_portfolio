@@ -6,11 +6,12 @@
  * no real pictures yet, so each shows a drawn plate (ArtPlates.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
+ * Every word is the fallback for a Site Copy slot (`art.*`,
+ * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
+ *
  * To add a real picture: put the file in public/art/ and add it to the
  * section's `pictures` with alt text and a caption. The plate then gives way.
  */
-import { ART_PATH, breadcrumbJsonLd, PERSON, PERSON_ID, SITE_URL, WEBSITE_ID } from "./person";
-
 export interface Picture {
   src: string;
   alt: string;
@@ -23,7 +24,7 @@ export const DRAWINGS_CREDIT =
   "Art direction and image-making by Megan Aileen Williams, made with AI image tools.";
 
 /** The site's drawings, as a gallery. */
-export const DRAWINGS: readonly Picture[] = [
+export const DRAWINGS: Picture[] = [
   { src: "/cat 1.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
   { src: "/witch 3.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
   { src: "/skellington1.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
@@ -40,11 +41,11 @@ export interface ArtSection {
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlates.tsx. */
   plate: "stage" | "route" | "chart";
-  body: readonly string[];
-  pictures: readonly Picture[];
+  body: string[];
+  pictures: Picture[];
 }
 
-export const SECTIONS: readonly ArtSection[] = [
+export const SECTIONS: ArtSection[] = [
   {
     id: "dance",
     title: "Dance",
@@ -77,29 +78,3 @@ export const SECTIONS: readonly ArtSection[] = [
     pictures: [],
   },
 ];
-
-export function artJsonLd() {
-  const url = `${SITE_URL}${ART_PATH}`;
-  return [
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${url}#collection`,
-      url,
-      name: `Art by ${PERSON.name}`,
-      inLanguage: "en",
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": PERSON_ID },
-      hasPart: DRAWINGS.map((drawing) => ({
-        "@type": "VisualArtwork",
-        name: drawing.caption,
-        description: drawing.alt,
-        image: `${SITE_URL}${encodeURI(drawing.src)}`,
-        artform: "Digital illustration",
-        artMedium: "AI-assisted image-making",
-        creator: { "@id": PERSON_ID },
-      })),
-    },
-    breadcrumbJsonLd([{ name: "Art", path: ART_PATH }]),
-  ];
-}

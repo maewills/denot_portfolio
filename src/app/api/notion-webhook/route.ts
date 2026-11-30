@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { rateLimit } from "@/lib/field-notes/rate-limit";
-import { refreshFieldNotes } from "@/lib/field-notes/revalidate";
+import { refreshSite } from "@/lib/field-notes/revalidate";
 import { notionWebhookSecret } from "@/lib/notion/config";
 import { notionSignature, secretMatches } from "@/lib/notion/secret";
 
@@ -67,8 +67,8 @@ export async function POST(request: Request) {
     const id = typeof entity.id === "string" && NOTION_ID.test(entity.id) ? entity.id : undefined;
     // an event about one page clears that page's body; anything wider (the
     // database, a block whose page it doesn't name) clears them all
-    if (entity.type === "page" && id) refreshFieldNotes({ noteId: id });
-    else refreshFieldNotes({ allBodies: true });
+    if (entity.type === "page" && id) refreshSite({ noteId: id });
+    else refreshSite({ allBodies: true });
   }
   return NextResponse.json({ received: true, type });
 }

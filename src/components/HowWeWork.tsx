@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import { useRef } from "react";
+import { gsap } from "@/lib/gsap";
 import Link from "next/link";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { PERSON, PRIMARY_PROFILES } from "@/lib/site/person";
+import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { PERSON, PROFILES } from "@/lib/site/person";
 
-export function HowWeWork() {
+export function HowWeWork({ words }: { words: Words }) {
+  const t = makeT(words);
   const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -79,35 +81,35 @@ export function HowWeWork() {
         <div ref={contentRef}>
           {/* Section label */}
           <div className="section-label mb-12">
-            ABOUT
+            {t("about.label")}
           </div>
 
           {/* Main statement */}
           <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ color: "var(--color-ink)", fontWeight: 300, paddingBottom: "4rem" }}>
-            A London based one-person studio
+            {t("about.title")}
           </p>
 
           {/* Main content */}
           <div className="space-y-8">
             <div className="space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product.
+                {t("about.body.1")}
               </p><br></br>
               
               <p className="text-body text-lg lg:text-xl leading-relaxed italic">
-                Megan designs digital experiences; choreographing systems people can gracefully move through.
+                {t("about.body.2")}
               </p>
             </div>
 
             <div className="space-y-4">
               <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                With a steady pull toward the vintage and the uncanny.
+                {t("about.body.3")}
               </p>
               <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                A taste for the surreal.
+                {t("about.body.4")}
               </p>
               <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                A fondness for mystery.
+                {t("about.body.5")}
               </p>
             </div>
 
@@ -120,7 +122,7 @@ export function HowWeWork() {
               }} />
               
               <p className="text-display text-2xl lg:text-3xl leading-relaxed" style={{ color: "var(--color-pumpkin)" }}>
-                That sensibility shows up in the builds as tone, pacing, and detail.
+                {t("about.pullquote")}
               </p>
               
               {/* Line below */}
@@ -133,11 +135,11 @@ export function HowWeWork() {
 
             <div className="space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed">
-                A maker at heart, she embraces AI as part of the process.
+                {t("about.body.6")}
               </p><br></br>
               
               <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                She can vibe code a prototype in hours, but cares most about what happens after the demo, like adoption, quality, and maintenance.
+                {t("about.body.7")}
               </p><br></br>
               </div>
 
@@ -145,18 +147,18 @@ export function HowWeWork() {
             
 
             <p className="text-body text-lg lg:text-xl leading-relaxed">
-              After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.
+              {t("about.body.8")}
             </p>
 
             <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
-              <Link href="/about" className="pg-more-link">More about Megan →</Link>
-              <Link href="/cv" className="pg-more-link">Read the CV →</Link>
+              <Link href="/about" className="pg-more-link">{`${t("about.more")} →`}</Link>
+              <Link href="/cv" className="pg-more-link">{`${t("about.cv")} →`}</Link>
             </p>
             <p className="text-body" style={{ fontSize: "0.9rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1rem" }} data-track-location="home_about">
-              <span>{PERSON.handle} on</span>
-              {PRIMARY_PROFILES.map((profile) => (
+              <span>{fillIn(t("about.follow"), { handle: PERSON.handle })}</span>
+              {PROFILES.filter((profile) => profile.primary).map((profile) => (
                 <a key={profile.id} href={profile.href} rel="me noopener" target="_blank" data-social={profile.id} style={{ color: "#8a3a05", textDecoration: "underline", textUnderlineOffset: "0.2em" }}>
-                  {profile.label}
+                  {t(`profile.social.${profile.id}.label`)}
                 </a>
               ))}
             </p>

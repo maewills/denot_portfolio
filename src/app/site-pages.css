@@ -1123,3 +1123,66 @@
 .pg-modal-layout .modal-ripple-tech-tag {
   font-size: 0.7rem;
 }
+
+/* Work page: a case study's screenshot above its words, and work told in full */
+.pg-card-link-shot {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.pg-card-shot img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+.pg-entry .pg-card-link {
+  cursor: default;
+}
+.pg-entry:hover,
+.pg-entry:focus-within {
+  transform: none;
+  box-shadow: 0 1px 2px rgba(26, 15, 2, 0.06);
+}
+.pg-entry .pg-body {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.pg-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0 1rem;
+}
+.pg-entry-meta dt,
+.pg-entry-label {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b5030;
+}
+.pg-entry-meta dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+.pg-entry-label {
+  margin-top: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.pg-entry .pg-chips {
+  margin-bottom: 0.25rem;
+}
+.pg-entry .pg-chips li {
+  font-size: 0.82rem;
+}
+.pg-entry .pg-outcomes li {
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+.pg-card[id] {
+  scroll-margin-top: 6rem;
+}
+.pg-facet .pg-more-link {
+  margin-top: 0.5rem;
+}

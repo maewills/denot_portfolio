@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts"
+    "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
+    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --"
   },
   "dependencies": {
     "@notionhq/client": "5.31.1",
@@ -22,7 +23,6 @@
     "posthog-js": "^1.354.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-pageflip": "^2.0.3",
     "sharp": "^0.35.6",
     "shiki": "^4.6.0",
     "three": "^0.183.1"

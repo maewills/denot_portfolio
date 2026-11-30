@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { makeT, type Words } from "@/lib/copy/words";
 
-export function Intro() {
+export function Intro({ words }: { words: Words }) {
+  const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -52,7 +54,7 @@ export function Intro() {
         <div className="space-y-12">
           {/* Section label */}
           <div className="section-label intro-element">
-            Intro
+            {t("intro.label")}
           </div>
 
           {/* Main statement */}
@@ -63,7 +65,7 @@ export function Intro() {
                 fontWeight: 300,
                 paddingBottom: "4rem"
               }}>
-                Digital spaces today can often feel templated or temporary.
+                {t("intro.title")}
               </p>
             </div>
 
@@ -72,49 +74,43 @@ export function Intro() {
               {/* Left column - existing content */}
               <div className="intro-element space-y-6 pt-8">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
-                  Denot exists for the opposite instinct: to make things that feel noteworthy and timeless.
+                  {t("intro.body")}
                 </p>
                 <p className="text-body text-lg lg:text-xl leading-relaxed font-medium" style={{ color: "var(--color-ink)" }}>
-                  Denot builds:
+                  {t("intro.builds.heading")}
                 </p>
                 <ul className="space-y-3 text-body text-lg lg:text-xl leading-relaxed">
-                  <li className="flex items-start gap-3">
-                    <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
-                    <span>Custom web applications and websites</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
-                    <span>Learning experiences that move the needle</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
-                    <span>Brands with instant heritage</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
-                    <span>Digital products with character</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
-                    <span>Experimental tools and playful prototypes</span>
-                  </li>
+                  {(["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5"] as const).map((k) =>
+                    t(k) ? (
+                      <li key={k} className="flex items-start gap-3">
+                        <span style={{ color: "var(--color-pumpkin)", marginTop: "0.25rem" }}>•</span>
+                        <span>{t(k)}</span>
+                      </li>
+                    ) : null,
+                  )}
                 </ul>
               </div>
 
               {/* Right column - new content block */}
               <div className="content-block intro-element -mt-20" style={{ marginTop: "0", transform: "rotate(-1.5deg)", backgroundColor: "#F2E5C6" }}>
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
-At Denot the job isn't simply to "build the thing."
+                  {t("intro.card.1")}
                 </p>
-                <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                  It's finding the shape of it.
-                </p>
-                <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                  The tone that sits in the soul.
-                </p>
-                <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                  The story that's both familiar and new.
-                </p>
+                {t("intro.card.2") ? (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
+                    {t("intro.card.2")}
+                  </p>
+                ) : null}
+                {t("intro.card.3") ? (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
+                    {t("intro.card.3")}
+                  </p>
+                ) : null}
+                {t("intro.card.4") ? (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
+                    {t("intro.card.4")}
+                  </p>
+                ) : null}
               </div>
             </div>
           </div>

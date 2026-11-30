@@ -1,62 +1,74 @@
 /**
  * /llms.txt: the site in plain text, for AI assistants. It is an emerging
  * convention (llmstxt.org), not a standard every assistant reads, so it only
- * repeats what the pages already say, drawn from the same data.
+ * repeats what the pages already say, in the same Site Copy words.
  */
-import { EARLIER, EDUCATION, EXPERIENCE, jobDates } from "./cv";
-import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, ORGANIZATION, PERSON, PROFILES, QUESTIONS, SITE_URL } from "./person";
-import { THEMES, WORK_PATH, studiesIn, workUrl } from "./work";
+import { projects, workUrl } from "@/data/projects";
+import { listOf } from "@/lib/copy/metadata";
+import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
+import { entryUrl } from "./portfolio";
 
-const link = (label: string, path: string, note?: string) => `- [${label}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
+const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
 
-export function llmsText(notes: { title: string; path: string; description?: string }[] = []): string {
+export function llmsText(copy: SiteCopy, notes: { title: string; path: string; description?: string }[] = []): string {
+  const t = (key: SlotKey) => copyText(copy, key);
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const cv = cvWithWords(t);
+  const entries = entriesWithWords(t);
   const lines = [
-    `# ${PERSON.name}`,
+    `# ${name}`,
     "",
-    `> ${PERSON.description}`,
+    `> ${person.description}`,
     "",
-    `Also known as ${PERSON.alternateNames.join(" and ")}. Posts as ${PERSON.handle}. Based in London, United Kingdom. Contact: ${PERSON.email}.`,
-    `${ORGANIZATION.name} (${ORGANIZATION.legalName}) is her studio. Its website is ${SITE_URL}.`,
+    `Also known as ${listOf(t("jsonld.person.alternateNames")).join(" and ")}. Posts as ${PERSON.handle}. Based in ${t("profile.ui.facts.basedValue")}. Contact: ${PERSON.email}.`,
+    `${t("jsonld.organization.description")} Its website is ${SITE_URL}.`,
     "",
     "## Pages",
     "",
-    link(`About ${PERSON.name}`, ABOUT_PATH, "her official profile"),
-    link("CV", CV_PATH, "experience, skills and education"),
-    link("Work", WORK_PATH, "her portfolio, by theme"),
-    link("Art", ART_PATH, "image-making, dance, World Zombie Day: London, fiction"),
-    link("Field Notes", "/field-notes", "her writing"),
-    link("Links", LINKS_PATH, "every link in one place"),
+    link(t("meta.about.title"), ABOUT_PATH),
+    link(t("meta.cv.title"), CV_PATH),
+    link(t("meta.portfolio.title"), WORK_PATH),
+    link(t("meta.art.title"), ART_PATH),
+    link(t("meta.field-notes.title"), "/field-notes"),
+    link(t("meta.links.title"), LINKS_PATH),
     "",
     "## Questions",
     "",
-    ...QUESTIONS.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]),
+    ...person.questions.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]),
     "## Work",
     "",
-    ...THEMES.flatMap((theme) => [
+    ...themesWithWords(t).flatMap((theme) => [
       `### ${theme.title}`,
       "",
-      ...studiesIn(theme.id).map((study) => link(study.name, workUrl(study), study.summary)),
+      ...theme.projects
+        .map((id) => projects.find((project) => project.id === id))
+        .filter((project) => project !== undefined)
+        .map((project) => link(t(`book.project.${project.id}.name`), workUrl(project), t(`book.project.${project.id}.hook`))),
+      ...entries.filter((entry) => entry.theme === theme.id).map((entry) => link(entry.name, entryUrl(entry), entry.summary)),
       "",
     ]),
     "## Experience",
     "",
-    ...EXPERIENCE.map(
-      (job) => `- ${job.title}, ${job.organisation}${job.client ? ` (client: ${job.client})` : ""}, ${jobDates(job)}.`,
+    ...cv.experience.map(
+      (job) =>
+        `- ${job.title}, ${job.organisation}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${fillIn(t("cv.ui.dates"), { from: job.from, to: job.to })}.`,
     ),
-    `- ${EARLIER}`,
+    `- ${cv.earlier}`,
     "",
     "## Education",
     "",
-    ...EDUCATION.map((q) => `- ${q.award}, ${[q.school, q.place].filter(Boolean).join(", ")}.`),
+    ...cv.education.map((q) => `- ${q.award}, ${[q.school, q.place].filter(Boolean).join(", ")}.`),
     "",
     "## Profiles",
     "",
-    ...PROFILES.map((profile) => `- [${profile.label}](${profile.href})`),
+    ...profilesWithWords(t).map((profile) => `- [${profile.label}](${profile.href})`),
     "",
   ];
   if (notes.length) {
-    lines.push("## Field Notes", "", ...notes.map((n) => link(n.title, n.path, n.description)), "");
+    lines.push(`## ${t("meta.field-notes.title")}`, "", ...notes.map((n) => link(n.title, n.path, n.description)), "");
   }
   return lines.join("\n");
 }
-

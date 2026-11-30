@@ -3,95 +3,105 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
 import { PrintButton } from "@/components/PrintButton";
-import { pageMeta } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import {
-  CLOSING,
-  cvJsonLd,
-  EARLIER,
-  EDUCATION,
-  EXPERIENCE,
-  INTRO,
-  jobDates,
-  RANGE,
-  SKILLS,
-  WHAT_I_DO,
-} from "@/lib/site/cv";
-import { ABOUT_PATH, CV_PATH, PERSON, PRIMARY_PROFILES } from "@/lib/site/person";
-import { CASE_STUDIES, WORK_PATH, workUrl } from "@/lib/site/work";
+import { findProject, workUrl } from "@/data/projects";
+import { getSiteContent } from "@/lib/content/store";
+import { sitePageMetadata } from "@/lib/copy/metadata";
+import { cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { cvJsonLd } from "@/lib/site/jsonld";
+import { ABOUT_PATH, CV_PATH, PERSON, SITE_URL, WORK_PATH } from "@/lib/site/person";
 
-const TITLE = `CV — ${PERSON.name}, ${PERSON.jobTitle}`;
-const DESCRIPTION = `The CV of ${PERSON.name}, a London-based product, UX and web designer: selected work, experience, skills and education.`;
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: CV_PATH, type: "profile" });
+export async function generateMetadata(): Promise<Metadata> {
+  return sitePageMetadata(await getSiteContent(), "cv", CV_PATH, "profile");
+}
 
-export default function CvPage() {
+/** An address as a CV prints it: no scheme, no "www", no trailing slash. */
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/** Where a line of "Selected work" leads: its case study, or its place on the Work page. */
+const workHref = (ref: string) => {
+  const project = findProject(ref);
+  return project ? workUrl(project) : `${WORK_PATH}#${ref}`;
+};
+
+export default async function CvPage() {
+  const { copy } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["cv.", "profile.", "meta.site.author"]));
+  const cv = cvWithWords(t);
+  const person = personWithWords(t);
+  const linkedin = profilesWithWords(t)[0];
   return (
     <PageFrame location="cv">
       <article className="pg-cv">
         <header className="container pg-header">
           <p className="section-label pg-print-hide" data-fn-reveal="">
-            ✦ Curriculum Vitae ✦
+            {`✦ ${t("cv.ui.label")} ✦`}
           </p>
           <h1 className="text-display fn-title" data-fn-reveal="">
-            {PERSON.name}
+            {t("meta.site.author")}
           </h1>
           <p className="pg-roles" data-fn-reveal="">
-            <span>{PERSON.jobTitle}</span>
-            <span>London</span>
+            <span>{person.jobTitle}</span>
+            <span>{t("cv.ui.location")}</span>
           </p>
           <p className="pg-cv-contact" data-fn-reveal="">
             <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
-            <a href={ABOUT_PATH}>denot.app/about</a>
-            {PRIMARY_PROFILES.slice(0, 1).map((profile) => (
-              <a key={profile.id} href={profile.href} rel="me noopener" data-social={profile.id}>
-                linkedin.com/{profile.handle}
-              </a>
-            ))}
+            <a href={ABOUT_PATH}>{bare(`${SITE_URL}${ABOUT_PATH}`)}</a>
+            <a href={linkedin.href} rel="me noopener" data-social={linkedin.id}>
+              {bare(linkedin.href)}
+            </a>
           </p>
           <p className="pg-actions pg-print-hide" data-fn-reveal="">
-            <PrintButton>Print or save as PDF</PrintButton>
+            <PrintButton>{t("cv.ui.print")}</PrintButton>
             <Link href={WORK_PATH} className="btn btn-primary">
-              See the work
+              {t("cv.ui.work")}
             </Link>
           </p>
         </header>
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-profile">
           <h2 id="cv-profile" className="pg-cv-label" data-fn-reveal="">
-            Profile
+            {t("cv.ui.heading.profile")}
           </h2>
           <div data-fn-reveal="">
-            <p className="pg-lede">{INTRO[1]}</p>
-            <p className="pg-body">{INTRO[2]}</p>
+            <p className="pg-lede">{cv.intro[1]}</p>
+            {cv.intro.slice(2).map((paragraph) => (
+              <p key={paragraph} className="pg-body">
+                {paragraph}
+              </p>
+            ))}
           </div>
         </section>
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-what">
           <h2 id="cv-what" className="pg-cv-label" data-fn-reveal="">
-            What I do
+            {t("cv.ui.heading.what")}
           </h2>
           <div data-fn-reveal="">
             <ul className="pg-chips">
-              {WHAT_I_DO.map((item) => (
+              {cv.whatIDo.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <p className="pg-body">{RANGE}</p>
+            <p className="pg-body">{cv.range}</p>
           </div>
         </section>
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-work">
           <h2 id="cv-work" className="pg-cv-label" data-fn-reveal="">
-            Selected work
+            {t("cv.ui.heading.work")}
           </h2>
           <ul className="pg-cv-work">
-            {CASE_STUDIES.map((study) => (
-              <li key={study.slug} data-fn-reveal="">
+            {cvWorkWithWords(t).map((work) => (
+              <li key={work.ref} data-fn-reveal="">
                 <h3>
-                  <Link href={workUrl(study)}>{study.name}</Link>
+                  <Link href={workHref(work.ref)}>{work.name}</Link>
                 </h3>
-                <p className="pg-body">{study.summary}</p>
+                <p className="pg-body">{work.summary}</p>
               </li>
             ))}
           </ul>
@@ -99,18 +109,20 @@ export default function CvPage() {
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-experience">
           <h2 id="cv-experience" className="pg-cv-label" data-fn-reveal="">
-            Experience
+            {t("cv.ui.heading.experience")}
           </h2>
           <div>
             <ol className="pg-cv-jobs">
-              {EXPERIENCE.map((job) => (
+              {cv.experience.map((job) => (
                 <li key={`${job.title}-${job.organisation}`} data-fn-reveal="">
                   <h3>
-                    {job.title}, <span>{job.organisation}</span>
+                    {`${job.title}, `}
+                    <span>{job.organisation}</span>
                   </h3>
                   <p className="pg-cv-dates">
-                    {job.client ? `Client: ${job.client} · ` : ""}
-                    {jobDates(job)}
+                    {[job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "", fillIn(t("cv.ui.dates"), { from: job.from, to: job.to })]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                   {job.summary.map((line) => (
                     <p key={line} className="pg-body">
@@ -121,17 +133,17 @@ export default function CvPage() {
               ))}
             </ol>
             <p className="pg-body" data-fn-reveal="">
-              {EARLIER}
+              {cv.earlier}
             </p>
           </div>
         </section>
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-skills">
           <h2 id="cv-skills" className="pg-cv-label" data-fn-reveal="">
-            Skills and tools
+            {t("cv.ui.heading.skills")}
           </h2>
           <dl className="pg-cv-skills">
-            {SKILLS.map((skill) => (
+            {cv.skills.map((skill) => (
               <div key={skill.area} data-fn-reveal="">
                 <dt>{skill.area}</dt>
                 <dd>{skill.detail}</dd>
@@ -142,13 +154,13 @@ export default function CvPage() {
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-education">
           <h2 id="cv-education" className="pg-cv-label" data-fn-reveal="">
-            Education
+            {t("cv.ui.heading.education")}
           </h2>
           <ul className="pg-cv-education" data-fn-reveal="">
-            {EDUCATION.map((q) => (
+            {cv.education.map((q) => (
               <li key={q.award}>
                 <strong>{q.award}</strong>
-                <span>{[q.school, q.place, q.year].filter(Boolean).join(", ")}</span>
+                <span>{[q.school, q.place].filter(Boolean).join(", ")}</span>
               </li>
             ))}
           </ul>
@@ -156,17 +168,17 @@ export default function CvPage() {
 
         <section className="container pg-section pg-cv-closing pg-print-hide" aria-labelledby="cv-closing" data-fn-reveal="">
           <h2 id="cv-closing" className="pg-h2">
-            {CLOSING.heading}
+            {cv.closing.heading}
           </h2>
-          <p className="pg-body">{CLOSING.body}</p>
+          <p className="pg-body">{cv.closing.body}</p>
           <p className="pg-actions">
             <a href={`mailto:${PERSON.email}`} className="btn btn-primary btn-arrow">
-              Email {PERSON.email}
+              {fillIn(t("cv.ui.email"), { email: PERSON.email })}
             </a>
           </p>
         </section>
       </article>
-      <JsonLd data={cvJsonLd()} />
+      <JsonLd data={cvJsonLd(copy)} />
     </PageFrame>
   );
 }

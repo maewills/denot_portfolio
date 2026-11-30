@@ -6,26 +6,40 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes and the pages about Megan (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work and the pages about Megan (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
+npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run build
 ```
+
+## Every word is edited in Notion
+
+Every word on the site is a **Site Copy** row in the **🎃 Denot content**
+Notion database. That includes page titles, share text and share pictures,
+the privacy and terms pages and the merge game. Change a row's **Text** and
+the site follows within a minute, with no deploy.
+
+An unticked row, or no row, shows the words in the code, so the site never
+goes blank. **[docs/site-copy.md](docs/site-copy.md)** covers:
+
+- finding a slot;
+- what is safe to empty;
+- the `{blanks}`;
+- share pictures;
+- seeding the database;
+- adding a slot.
 
 ## The pages about Megan
 
 The site says who made it: [About](https://denot.app/about),
-[CV](https://denot.app/cv), [Work](https://denot.app/work) (nine case
-studies), [Art](https://denot.app/art) and a link-in-bio page at
+[CV](https://denot.app/cv), [Work](https://denot.app/work),
+[Art](https://denot.app/art) and a link-in-bio page at
 [/links](https://denot.app/links). They are written so that Google and AI
 assistants can recognise **Megan Aileen Williams** as a founder, builder,
 designer and artist.
 
-Each fact lives in one file under `src/lib/site/`:
-
-- `person.ts`: name, roles, bio, profiles;
-- `cv.ts`: experience, skills, education;
-- `work.ts`: the projects, and which four are in the home page's book;
-- `art.ts` and `links.ts`.
+Their words are Site Copy rows like every other (`profile.`, `cv.`,
+`portfolio.`, `art.`, `links.`), with the fallback in `src/lib/site/`.
 
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)
@@ -46,7 +60,7 @@ It is on the site within a minute, or within seconds with a webhook. A future
 the rest are drawn in the site's own style.
 
 The site needs two Vercel settings, `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
-Without them, Field Notes is simply empty.
+Without them, Field Notes is simply empty and every word comes from the code.
 **[docs/field-notes.md](docs/field-notes.md)** covers:
 
 - setting it up;
@@ -56,6 +70,31 @@ Without them, Field Notes is simply empty.
 - troubleshooting.
 
 [`.env.example`](.env.example) lists every setting.
+
+## Selected Work (the book on the homepage)
+
+The `#work` section is a book that fills the section: each project is a spread
+(one page on a phone) and moving between projects turns a page. Visitors can
+click or tap a page, drag or swipe it, use the arrow keys, or the controls
+underneath. "Read the case study" opens `/work/<id>`: as a panel over the book
+when clicked from the site, and as a full page when the address is opened
+directly, so every study can be shared and found by search.
+
+- **Words.** Every word is a Site Copy row in Notion: `book.` for the book,
+  `book.project.<id>.` for each project, `study.` for a case study
+  ([docs/site-copy.md](docs/site-copy.md)).
+- **Adding a project.** Add it to `src/data/projects.ts` (the fields are
+  described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
+  book, the case study, its `/work/<id>` page and the sitemap all follow.
+- **Screenshots.** Put images in `public/work/` and name them under `shots`.
+  A project without them shows "Coming soon" in the same frames.
+- **Links out.** A project with a `site` gets a "Visit …" link under its
+  screenshots in the book, and at the top and end of its case study.
+- **Placeholder copy.** The top of `projects.ts` says which projects were
+  written from their live sites and which still hold invented stand-ins.
+- **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
+  page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
+  is the study; `src/app/@modal/` is what makes it open as a panel.
 
 ## Analytics
 
@@ -89,10 +128,11 @@ Everything lives in `src/lib/analytics/`:
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
 | `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
-| `case_study_opened` | A case study page opened in the book | `project`, `project_index` |
+| `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
+| `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`) | `network` (`linkedin` / `threads` / `bluesky` / `the_dots` / `github`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`) | `network` (`linkedin` / `threads` / `bluesky` / `thedots` / `github`), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).

@@ -4,94 +4,24 @@ import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
 import { PageFrame } from "@/components/PageFrame";
-import { pageMeta } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { INTRO } from "@/lib/site/cv";
-import {
-  ABOUT_PATH,
-  ART_PATH,
-  CV_PATH,
-  FACTS_UPDATED,
-  PERSON,
-  PROFILES,
-  profilePageJsonLd,
-  QUESTIONS,
-} from "@/lib/site/person";
-import { BOOK_STUDIES, WORK_PATH, workUrl } from "@/lib/site/work";
+import { projects, workUrl } from "@/data/projects";
+import { getSiteContent } from "@/lib/content/store";
+import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
+import { cvWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { profilePageJsonLd } from "@/lib/site/jsonld";
+import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
-const TITLE = `${PERSON.name} — Founder, Builder, Designer & Artist`;
+/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+export const revalidate = 60;
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: PERSON.description, path: ABOUT_PATH, type: "profile" });
+export async function generateMetadata(): Promise<Metadata> {
+  return sitePageMetadata(await getSiteContent(), "about", ABOUT_PATH, "profile");
+}
 
-/** The four words, each with what stands behind it. */
-const FACETS: { role: string; heading: string; body: React.ReactNode[] }[] = [
-  {
-    role: "Founder",
-    heading: "Denot, Starboard and The Dead Good Club",
-    body: [
-      <>
-        Megan founded <strong>Denot</strong>, her one-person London studio, under the motto “AppCraft for the Strange”.
-      </>,
-      <>
-        She is founder and product designer of <Link href="/work/starboard">Starboard</Link>, a vision-board and ritual
-        app, and founder and director of <Link href="/work/the-dead-good-club">The Dead Good Club CIC</Link>, which
-        explores AI ethics, media literacy and attention health.
-      </>,
-    ],
-  },
-  {
-    role: "Builder",
-    heading: "From first framing to shipped product",
-    body: [
-      <>
-        She designs, builds and ships her own work in Next.js, React and TypeScript, for iOS, Android and the web.
-        Starboard went from idea to launch in six months, made by her alone.
-      </>,
-      <>
-        She builds with AI as part of the process, through agentic workflows with a human in the loop, and cares most
-        about what happens after the demo: adoption, quality and maintenance.
-      </>,
-    ],
-  },
-  {
-    role: "Designer",
-    heading: "Product, UX and web design",
-    body: [
-      <>
-        From 2021 to 2026 she was Digital Experience Designer and Enablement Lead at Quadmark, working for Google
-        across Waymo, Chromebook, Made by Google and Google Retail Training.
-      </>,
-      <>
-        Before that she spent ten years as a digital product designer and transformation lead, with organisations
-        including Mastercard, Unilever, Coca-Cola, Diageo and PwC. Her full history is on her <Link href={CV_PATH}>CV</Link>.
-      </>,
-    ],
-  },
-  {
-    role: "Artist",
-    heading: "Dance, image-making and world-building",
-    body: [
-      <>
-        Megan trained as a dancer, with a BFA in Dance from Cornish College of the Arts in Seattle, and worked as a
-        ballet dancer, dance teacher and assistant director of a modern dance company.
-      </>,
-      <>
-        Today her art is in the worlds she makes: the drawings on this site, a work of historical nautical fiction, and
-        World Zombie Day: London. See <Link href={ART_PATH}>her art</Link>.
-      </>,
-    ],
-  },
-];
-
-const FACTS: { term: string; detail: React.ReactNode }[] = [
-  { term: "Full name", detail: PERSON.name },
-  { term: "Also known as", detail: PERSON.alternateNames.join(", ") },
-  { term: "Handle", detail: `${PERSON.handle} on LinkedIn, Threads and Bluesky` },
-  { term: "Based in", detail: "London, United Kingdom" },
-  { term: "Work", detail: PERSON.jobTitle },
-  { term: "Founder of", detail: "Denot, Starboard, The Dead Good Club CIC" },
-  { term: "Contact", detail: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a> },
-];
+/** The first four case studies, the ones with the most to show. */
+const FEATURED = projects.slice(0, 4);
 
 const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -100,32 +30,44 @@ const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB
   timeZone: "UTC",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { copy } = await getSiteContent();
+  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const facts = [
+    { term: t("profile.ui.facts.name"), detail: name },
+    { term: t("profile.ui.facts.aka"), detail: listOf(t("jsonld.person.alternateNames")).join(", ") },
+    { term: t("profile.ui.facts.handle"), detail: fillIn(t("profile.ui.facts.handleValue"), { handle: PERSON.handle }) },
+    { term: t("profile.ui.facts.based"), detail: t("profile.ui.facts.basedValue") },
+    { term: t("profile.ui.facts.work"), detail: person.jobTitle },
+    { term: t("profile.ui.facts.founder"), detail: t("profile.ui.facts.founderValue") },
+  ];
   return (
     <PageFrame location="about">
       <header className="container pg-header">
         <p className="section-label" data-fn-reveal="">
-          ✦ About ✦
+          {`✦ ${t("profile.ui.label")} ✦`}
         </p>
         <div className={PERSON.image ? "pg-hero pg-hero-portrait" : "pg-hero"}>
           <div>
             <h1 className="text-display fn-title" data-fn-reveal="">
-              {PERSON.name}
+              {name}
             </h1>
             <p className="pg-roles" data-fn-reveal="">
-              {PERSON.roles.map((role) => (
+              {person.roles.map((role) => (
                 <span key={role}>{role}</span>
               ))}
             </p>
             <p className="fn-intro" data-fn-reveal="">
-              {PERSON.tagline}
+              {person.tagline}
             </p>
           </div>
           {PERSON.image ? (
             <Image
               className="pg-portrait"
               src={PERSON.image}
-              alt={`${PERSON.name}, product designer and founder of Denot`}
+              alt={fillIn(t("profile.ui.portrait"), { name })}
               width={480}
               height={480}
               priority
@@ -138,36 +80,44 @@ export default function AboutPage() {
       <section className="container pg-section pg-bio" aria-labelledby="bio">
         <div>
           <h2 id="bio" className="pg-h2" data-fn-reveal="">
-            In short
+            {t("profile.ui.short")}
           </h2>
           <p className="pg-lede" data-fn-reveal="">
-            {PERSON.description}
+            {person.description}
           </p>
           <blockquote className="pg-quote" data-fn-reveal="">
-            {INTRO.slice(1).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <footer>In her words</footer>
+            {cvWithWords(t)
+              .intro.slice(1)
+              .map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            <footer>{t("profile.ui.quoteBy")}</footer>
           </blockquote>
           <p className="pg-actions" data-fn-reveal="">
             <Link href={WORK_PATH} className="btn btn-primary">
-              See the work
+              {t("profile.ui.cta.work")}
             </Link>
             <Link href={CV_PATH} className="btn btn-secondary">
-              Read the CV
+              {t("profile.ui.cta.cv")}
             </Link>
             <a href={`mailto:${PERSON.email}`} className="btn btn-secondary btn-arrow">
-              Say hello
+              {t("profile.ui.cta.hello")}
             </a>
           </p>
         </div>
         <dl className="pg-facts" data-fn-reveal="">
-          {FACTS.map((fact) => (
+          {facts.map((fact) => (
             <div key={fact.term}>
               <dt>{fact.term}</dt>
               <dd>{fact.detail}</dd>
             </div>
           ))}
+          <div>
+            <dt>{t("profile.ui.facts.contact")}</dt>
+            <dd>
+              <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+            </dd>
+          </div>
         </dl>
       </section>
 
@@ -175,20 +125,23 @@ export default function AboutPage() {
         <FollowBlock />
       </div>
 
-      <section className="container pg-section" aria-label="Founder, builder, designer, artist">
+      <section className="container pg-section" aria-label={t("profile.ui.facets")}>
         <div className="pg-facets">
-          {FACETS.map((facet, i) => (
+          {person.facets.map((facet, i) => (
             <article key={facet.role} className="pg-facet" data-fn-reveal="">
               <p className="pg-facet-no" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </p>
               <h2 className="pg-facet-role">{facet.role}</h2>
               <h3 className="pg-facet-heading">{facet.heading}</h3>
-              {facet.body.map((paragraph, n) => (
-                <p key={n} className="pg-body">
+              {facet.body.map((paragraph) => (
+                <p key={paragraph} className="pg-body">
                   {paragraph}
                 </p>
               ))}
+              <Link href={facet.href} className="pg-more-link">
+                {`${facet.more} →`}
+              </Link>
             </article>
           ))}
         </div>
@@ -196,21 +149,21 @@ export default function AboutPage() {
 
       <section className="container pg-section" aria-labelledby="selected-work">
         <h2 id="selected-work" className="pg-h2" data-fn-reveal="">
-          Selected work
+          {t("profile.ui.work.heading")}
         </h2>
         <ul className="pg-list" data-fn-reveal="">
-          {BOOK_STUDIES.map((study) => (
-            <li key={study.slug}>
-              <Link href={workUrl(study)}>
-                <span className="pg-list-name">{study.name}</span>
-                <span className="pg-list-note">{study.tagline}</span>
+          {FEATURED.map((project) => (
+            <li key={project.id}>
+              <Link href={workUrl(project)}>
+                <span className="pg-list-name">{t(`book.project.${project.id}.name`)}</span>
+                <span className="pg-list-note">{t(`book.project.${project.id}.tagline`)}</span>
               </Link>
             </li>
           ))}
           <li>
             <Link href={WORK_PATH}>
-              <span className="pg-list-name">All work →</span>
-              <span className="pg-list-note">Nine projects, by theme</span>
+              <span className="pg-list-name">{`${t("profile.ui.work.all")} →`}</span>
+              <span className="pg-list-note">{t("profile.ui.work.allNote")}</span>
             </Link>
           </li>
         </ul>
@@ -218,10 +171,10 @@ export default function AboutPage() {
 
       <section className="container pg-section" aria-labelledby="questions">
         <h2 id="questions" className="pg-h2" data-fn-reveal="">
-          Questions
+          {t("profile.ui.questions")}
         </h2>
         <dl className="pg-questions">
-          {QUESTIONS.map(({ q, a }) => (
+          {person.questions.map(({ q, a }) => (
             <div key={q} data-fn-reveal="">
               <dt>{q}</dt>
               <dd>{a}</dd>
@@ -232,31 +185,29 @@ export default function AboutPage() {
 
       <section className="container pg-section" aria-labelledby="elsewhere">
         <h2 id="elsewhere" className="pg-h2" data-fn-reveal="">
-          Elsewhere
+          {t("profile.ui.elsewhere")}
         </h2>
         <ul className="pg-list" data-fn-reveal="">
-          {PROFILES.map((profile) => (
+          {profilesWithWords(t).map((profile) => (
             <li key={profile.href}>
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
                 <span className="pg-list-name">{profile.label}</span>
-                <span className="pg-list-note">
-                  {profile.handle} · {profile.note}
-                </span>
+                <span className="pg-list-note">{`${profile.handle} · ${profile.note}`}</span>
               </a>
             </li>
           ))}
           <li>
             <Link href="/field-notes">
-              <span className="pg-list-name">Field Notes</span>
-              <span className="pg-list-note">Her writing, on this site</span>
+              <span className="pg-list-name">{t("profile.ui.notes")}</span>
+              <span className="pg-list-note">{t("profile.ui.notesNote")}</span>
             </Link>
           </li>
         </ul>
         <p className="pg-updated" data-fn-reveal="">
-          Last updated <time dateTime={FACTS_UPDATED}>{updated}</time>
+          <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>
       </section>
-      <JsonLd data={profilePageJsonLd()} />
+      <JsonLd data={profilePageJsonLd(copy)} />
     </PageFrame>
   );
 }

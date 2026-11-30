@@ -4,6 +4,7 @@ import { mediaUrl } from "@/lib/field-notes/media";
 import { picture } from "@/lib/field-notes/media-sizes";
 import { formatDate, isoDate, noteDate, noteUrl } from "@/lib/field-notes/select";
 import { tagClass } from "@/lib/field-notes/notion-colors";
+import type { T } from "@/lib/copy/words";
 import type { FieldNote } from "@/lib/notion/posts";
 
 /**
@@ -18,11 +19,13 @@ export function FieldNoteCard({
   feature = false,
   lead = false,
   headingLevel = 2,
+  t,
 }: {
   note: FieldNote;
   feature?: boolean;
   lead?: boolean;
   headingLevel?: 2 | 3;
+  t: T;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const date = noteDate(note);
@@ -59,7 +62,7 @@ export function FieldNoteCard({
             </span>
           ) : null}
           <span className="fn-card-more" aria-hidden="true">
-            Read the note →
+            {t("field-notes.card.more")}
           </span>
         </span>
         <span className="book-corner book-corner-tl" aria-hidden="true" />

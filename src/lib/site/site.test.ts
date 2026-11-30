@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * The pages about Megan: that they say one consistent thing, and keep the
- * two promises made about them. Only hello@denot.app is ever shown, and
- * client work carries no figures.
+ * promises made about them. Only hello@denot.app is ever shown, client work
+ * carries no figures, and every word is a Site Copy slot Notion can replace.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -10,32 +10,29 @@ import { describe, expect, it } from "vitest";
 
 import robots, { AI_CRAWLERS } from "@/app/robots";
 import { projects } from "@/data/projects";
-import { EDUCATION, EXPERIENCE, cvJsonLd } from "./cv";
+import { personJsonLd, sitePageMetadata, structuredData } from "@/lib/copy/metadata";
+import {
+  artSectionsWithWords,
+  bioLinksWithWords,
+  cvWithWords,
+  cvWorkWithWords,
+  drawingsWithWords,
+  entriesWithWords,
+  pagesCopyDefaults,
+  personWithWords,
+  profilesWithWords,
+  themesWithWords,
+  type PageKey,
+} from "@/lib/copy/pages";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { copyText } from "@/lib/copy/slots";
+import { DRAWINGS, SECTIONS } from "./art";
+import { CV } from "./cv";
+import { artJsonLd, cvJsonLd, profilePageJsonLd, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "./links";
 import { llmsText } from "./llms";
-import {
-  ORGANIZATION_ID,
-  PERSON,
-  PERSON_ID,
-  PROFILES,
-  QUESTIONS,
-  SAME_AS,
-  profilePageJsonLd,
-  siteJsonLd,
-} from "./person";
-import { artJsonLd, SECTIONS } from "./art";
-import {
-  BOOK_STUDIES,
-  CASE_STUDIES,
-  THEMES,
-  caseStudy,
-  caseStudyJsonLd,
-  neighbours,
-  pageTitle,
-  studiesIn,
-  summaryLine,
-  workUrl,
-} from "./work";
+import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "./person";
+import { CV_WORK, ENTRIES, THEMES } from "./portfolio";
 
 const root = process.cwd();
 const walk = (dir: string): string[] =>
@@ -44,12 +41,17 @@ const walk = (dir: string): string[] =>
     return statSync(file).isDirectory() ? walk(file) : [file];
   });
 
+/** The code's own words, as a reader with nothing in Notion. */
+const defaults = (key: PageKey) => pagesCopyDefaults()[key];
+const NO_NOTION = {};
+const EMPTY = { copy: NO_NOTION, pictures: {} };
+
 /** A figure that would be a claim: a percentage, a score, a head-count. Years are not. */
 const FIGURE = /\d+\s*%|\bNPS\b|\b\d{1,3}(,\d{3})+\b|\b\d+\+|\b\d+k\b|\bWAU\b|\bMAU\b/i;
 
 describe("who the site says Megan is", () => {
-  const graph = siteJsonLd()["@graph"];
-  const person = graph.find((node) => node["@type"] === "Person") as Record<string, unknown>;
+  const graph = structuredData(NO_NOTION)["@graph"] as Record<string, unknown>[];
+  const person = graph.find((node) => node["@type"] === "Person")!;
 
   it("names her in full, with her other names beside it", () => {
     expect(person.name).toBe("Megan Aileen Williams");
@@ -57,6 +59,7 @@ describe("who the site says Megan is", () => {
     expect(person.givenName).toBe("Megan");
     expect(person.additionalName).toBe("Aileen");
     expect(person.familyName).toBe("Williams");
+    expect(person.jobTitle).toBe("Product, UX and Web Designer");
     expect(person.url).toBe("https://denot.app/about");
   });
 
@@ -64,7 +67,7 @@ describe("who the site says Megan is", () => {
     expect(PERSON_ID).toBe("https://denot.app/#megan-williams");
     expect(ORGANIZATION_ID).toBe("https://denot.app/#organization");
     expect(person["@id"]).toBe(PERSON_ID);
-    const studio = graph.find((node) => node["@type"] === "Organization") as Record<string, unknown>;
+    const studio = graph.find((node) => node["@type"] === "Organization")!;
     expect(studio.founder).toEqual({ "@id": PERSON_ID });
   });
 
@@ -80,24 +83,84 @@ describe("who the site says Megan is", () => {
   });
 
   it("answers the plain questions in sentences that stand alone", () => {
-    expect(QUESTIONS[0]).toEqual({ q: "Who is Megan Aileen Williams?", a: PERSON.description });
-    for (const { a } of QUESTIONS) expect(a).toMatch(/Megan Aileen Williams|hello@denot\.app/);
-    const [profile, faq] = profilePageJsonLd() as Record<string, unknown>[];
+    expect(PERSON.questions[0]).toEqual({ q: "Who is Megan Aileen Williams?", a: PERSON.description });
+    for (const { a } of PERSON.questions) expect(a).toMatch(/Megan Aileen Williams|hello@denot\.app/);
+    const [profile, faq] = profilePageJsonLd(NO_NOTION) as Record<string, unknown>[];
     expect(profile.mainEntity).toEqual({ "@id": PERSON_ID });
-    expect((faq.mainEntity as unknown[]).length).toBe(QUESTIONS.length);
+    expect((faq.mainEntity as unknown[]).length).toBe(PERSON.questions.length);
   });
 
   it("attaches employers and education to the same person on the CV", () => {
-    const subject = (cvJsonLd()[0] as Record<string, unknown>).mainEntity as Record<string, unknown>;
+    const subject = (cvJsonLd(NO_NOTION)[0] as Record<string, unknown>).mainEntity as Record<string, unknown>;
     expect(subject["@id"]).toBe(PERSON_ID);
     expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).toContain("Cornish College of the Arts");
-    expect((subject.hasOccupation as unknown[]).length).toBe(EXPERIENCE.length);
+    const roles = subject.hasOccupation as { startDate: string; endDate?: string }[];
+    expect(roles).toHaveLength(CV.experience.length);
+    // a job still held has no end date
+    expect(roles[0].endDate).toBeUndefined();
+    expect(roles[2]).toMatchObject({ startDate: "2021", endDate: "2026" });
+  });
+
+  it("gives each page its own title, her bio on About, and a share picture whatever Notion holds", () => {
+    const about = sitePageMetadata(EMPTY, "about", "/about", "profile");
+    expect(about.title).toBe("Megan Aileen Williams — Founder, Builder, Designer & Artist");
+    expect(about.description).toBe(PERSON.description);
+    expect(about.alternates).toEqual({ canonical: "/about" });
+    expect(about.openGraph).toMatchObject({ type: "profile", url: "/about", images: [{ url: "https://denot.app/opengraph-image" }] });
+    for (const page of ["cv", "portfolio", "art", "links"] as const) {
+      const meta = sitePageMetadata(EMPTY, page, `/${page}`);
+      expect(String(meta.title)).toContain("Megan Aileen Williams");
+      expect((meta.twitter as { images: unknown[] }).images).toHaveLength(1);
+    }
+  });
+});
+
+describe("the words made from the pages' data files", () => {
+  it("rebuild the data files exactly, so moving them into slots changed nothing", () => {
+    expect(personWithWords(defaults)).toEqual({
+      roles: PERSON.roles,
+      jobTitle: PERSON.jobTitle,
+      description: PERSON.description,
+      tagline: PERSON.tagline,
+      knowsAbout: PERSON.knowsAbout,
+      facets: PERSON.facets,
+      questions: PERSON.questions,
+    });
+    expect(profilesWithWords(defaults)).toEqual(PROFILES);
+    expect(cvWithWords(defaults)).toEqual(CV);
+    expect(cvWorkWithWords(defaults)).toEqual(CV_WORK);
+    expect(themesWithWords(defaults)).toEqual(THEMES);
+    expect(entriesWithWords(defaults)).toEqual(ENTRIES);
+    expect(drawingsWithWords(defaults)).toEqual(DRAWINGS);
+    expect(artSectionsWithWords(defaults)).toEqual(SECTIONS);
+    expect(bioLinksWithWords(defaults)).toEqual(BIO_LINKS);
+  });
+
+  it("are all in the registry, none of them empty", () => {
+    for (const [key, words] of Object.entries(pagesCopyDefaults())) {
+      expect(DEFAULT_COPY[key as PageKey], key).toBe(words);
+      expect(words.trim(), key).not.toBe("");
+    }
+  });
+
+  it("follow Notion's words, on the page and in structured data alike", () => {
+    const copy = { "profile.jobTitle": "Designer, from Notion", "profile.role.2": "", "cv.job.3.title": "Lead, from Notion" };
+    const t = (key: PageKey) => copyText(copy, key);
+    expect(personWithWords(t).jobTitle).toBe("Designer, from Notion");
+    // a ticked row left blank drops a role, as a list item may
+    expect(personWithWords(t).roles).toEqual(["Founder", "Designer", "Artist"]);
+    expect(cvWithWords(t).experience[2].title).toBe("Lead, from Notion");
+    expect(personJsonLd(copy).jobTitle).toBe("Designer, from Notion");
   });
 });
 
 describe("privacy", () => {
   // Spelled in two halves so this file does not trip its own check.
   const personalMail = new RegExp(`@g${"mail"}\\.`, "i");
+  const published = () =>
+    JSON.stringify([structuredData(NO_NOTION), profilePageJsonLd(NO_NOTION), cvJsonLd(NO_NOTION), artJsonLd(NO_NOTION), workIndexJsonLd(NO_NOTION)]) +
+    llmsText(NO_NOTION) +
+    JSON.stringify(DEFAULT_COPY);
 
   it("shows hello@denot.app and no other address, anywhere in the source or docs", () => {
     expect(PERSON.email).toBe("hello@denot.app");
@@ -108,100 +171,90 @@ describe("privacy", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("puts no personal address in what search engines and assistants read", () => {
-    const published = JSON.stringify([siteJsonLd(), profilePageJsonLd(), cvJsonLd(), artJsonLd()]) + llmsText();
-    expect(published).not.toMatch(personalMail);
-    const addresses = published.match(/[\w.+-]+@[\w-]+(\.[a-z]+)+/gi) ?? [];
-    expect([...new Set(addresses)]).toEqual(["hello@denot.app"]);
+  it("puts no personal address in what search engines, assistants and Notion's seed read", () => {
+    expect(published()).not.toMatch(personalMail);
+    const addresses = (text: string) => [...new Set(text.match(/[\w.+-]+@[\w-]+(\.[a-z]+)+/gi) ?? [])];
+    // the whole site only ever names addresses at denot.app (the legal pages have their own)…
+    for (const address of addresses(published())) expect(address).toMatch(/@denot\.app$/);
+    // …and the pages about Megan name one
+    const pages = Object.entries(pagesCopyDefaults()).map(([, words]) => words).join(" ") + llmsText(NO_NOTION) + JSON.stringify([structuredData(NO_NOTION), cvJsonLd(NO_NOTION)]);
+    expect(addresses(pages)).toEqual(["hello@denot.app"]);
   });
 
   it("gives no years for education, and no phone or street address", () => {
-    for (const q of EDUCATION) expect(q.year).toBeUndefined();
-    const published = JSON.stringify([siteJsonLd(), cvJsonLd()]);
-    expect(published).not.toMatch(/telephone|streetAddress|postalCode|birthDate/);
+    for (const q of CV.education) expect(JSON.stringify(q)).not.toMatch(/\d{4}/);
+    expect(published()).not.toMatch(/telephone|streetAddress|postalCode|birthDate/);
   });
 });
 
 describe("client work is low key", () => {
-  const clientStudies = CASE_STUDIES.filter((s) => s.clientWork);
+  const client = ENTRIES.filter((entry) => entry.clientWork);
 
   it("covers the Google, Waymo and Chromebook work", () => {
-    expect(clientStudies.map((s) => s.slug)).toEqual(["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]);
+    expect(client.map((entry) => entry.slug)).toEqual(["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]);
+    for (const entry of client) expect(entry.client).toMatch(/via Quadmark$/);
   });
 
-  it("carries no figures, on the pages or in structured data", () => {
-    for (const study of clientStudies) {
-      const words = [study.tagline, study.summary, study.brief ?? "", ...study.did, ...study.outcomes].join(" ");
-      expect(words, study.slug).not.toMatch(FIGURE);
-      expect(JSON.stringify(caseStudyJsonLd(study)), study.slug).not.toMatch(FIGURE);
+  it("carries no figures", () => {
+    for (const entry of client) {
+      const words = [entry.tagline, entry.summary, ...entry.did, ...entry.outcomes].join(" ");
+      expect(words, entry.slug).not.toMatch(FIGURE);
     }
+    for (const work of CV_WORK.filter((w) => client.some((entry) => entry.slug === w.ref))) expect(work.summary, work.ref).not.toMatch(FIGURE);
   });
 
-  it("keeps the client's name out of titles, which travel furthest", () => {
-    for (const study of clientStudies) {
-      expect(pageTitle(study)).not.toMatch(/Google|Waymo|Chromebook|Quadmark/);
+  it("has no page of its own, so no title or share card carries a client's name", () => {
+    const ids = projects.map((project) => project.id);
+    for (const entry of client) expect(ids).not.toContain(entry.slug);
+    for (const page of ["about", "cv", "portfolio", "art", "links"] as const) {
+      expect(String(sitePageMetadata(EMPTY, page, "/").title)).not.toMatch(/Google|Waymo|Chromebook|Quadmark/);
     }
-    expect(pageTitle(caseStudy("starboard")!)).toContain("Starboard");
   });
 
   it("carries no figures in the CV's jobs for employers and clients", () => {
-    for (const job of EXPERIENCE.filter((j) => !j.founded)) {
+    for (const job of CV.experience.filter((j) => !j.founded)) {
       expect(job.summary.join(" "), job.organisation).not.toMatch(FIGURE);
     }
-    expect(llmsText()).not.toMatch(FIGURE);
   });
 });
 
-describe("the portfolio", () => {
-  it("has nine case studies, each in a theme, each with its own address", () => {
-    expect(CASE_STUDIES).toHaveLength(9);
-    expect(new Set(CASE_STUDIES.map((s) => s.slug)).size).toBe(9);
-    for (const study of CASE_STUDIES) {
-      expect(THEMES.some((t) => t.id === study.theme), study.slug).toBe(true);
-      expect(study.slug).toMatch(/^[a-z0-9-]+$/);
-      expect(workUrl(study)).toBe(`/work/${study.slug}`);
-      expect(summaryLine(study).length).toBeLessThanOrEqual(158);
-      expect(study.did.length).toBeGreaterThan(0);
-      expect(study.outcomes.length).toBeGreaterThan(0);
-    }
-    expect(THEMES.flatMap((t) => studiesIn(t.id))).toHaveLength(9);
-  });
-
-  it("walks round the case studies, wrapping at both ends", () => {
-    const first = CASE_STUDIES[0];
-    const last = CASE_STUDIES[CASE_STUDIES.length - 1];
-    expect(neighbours(first.slug)!.previous.slug).toBe(last.slug);
-    expect(neighbours(last.slug)!.next.slug).toBe(first.slug);
-    expect(neighbours("no-such-thing")).toBeUndefined();
-  });
-
-  it("fills the home page's book from the same case studies", () => {
-    expect(BOOK_STUDIES.map((s) => s.slug)).toEqual([
-      "starboard",
-      "the-dead-good-club",
-      "google-retail-training",
-      "world-zombie-day-london",
-    ]);
-    expect(projects.map((p) => p.name)).toEqual(BOOK_STUDIES.map((s) => s.name));
-    for (const project of projects) {
-      expect(project.outcomes.length).toBeGreaterThan(0);
-      expect(project.problem.length).toBeGreaterThan(0);
+describe("the Work page", () => {
+  it("files every case study and every entry under one theme", () => {
+    const filed = THEMES.flatMap((theme) => theme.projects);
+    expect([...filed].sort()).toEqual(projects.map((project) => project.id).sort());
+    expect(new Set(filed).size).toBe(filed.length);
+    for (const entry of ENTRIES) expect(THEMES.some((theme) => theme.id === entry.theme), entry.slug).toBe(true);
+    // an entry's address is its place on the page: it must never collide with a case study's id
+    const ids = new Set(projects.map((project) => project.id));
+    for (const entry of ENTRIES) {
+      expect(entry.slug).toMatch(/^[a-z0-9-]+$/);
+      expect(ids.has(entry.slug), entry.slug).toBe(false);
     }
   });
 
-  it("credits each case study to her", () => {
-    const [work, trail] = caseStudyJsonLd(caseStudy("starboard")!) as Record<string, unknown>[];
-    expect(work.creator).toEqual({ "@id": PERSON_ID });
-    expect(work.url).toBe("https://denot.app/work/starboard");
-    expect((trail.itemListElement as { name: string }[]).map((s) => s.name)).toEqual(["Denot", "Work", "Starboard Daily Vision Board"]);
+  it("points each line of the CV's selected work at a case study or an entry", () => {
+    expect(CV_WORK).toHaveLength(9);
+    for (const work of CV_WORK) {
+      const known = projects.some((project) => project.id === work.ref) || ENTRIES.some((entry) => entry.slug === work.ref);
+      expect(known, work.ref).toBe(true);
+    }
+  });
+
+  it("lists the case studies, then the other work, as hers", () => {
+    const [collection] = workIndexJsonLd(NO_NOTION) as Record<string, unknown>[];
+    expect(collection.author).toEqual({ "@id": PERSON_ID });
+    const items = (collection.mainEntity as { itemListElement: { url: string }[] }).itemListElement.map((item) => item.url);
+    expect(items).toHaveLength(projects.length + ENTRIES.length);
+    expect(items).toContain("https://denot.app/work/starboard");
+    expect(items).toContain("https://denot.app/work#google-retail-training");
   });
 });
 
 describe("the art page", () => {
   it("credits the drawings as made with AI tools, and marks nothing else as an artwork", () => {
-    const [collection] = artJsonLd() as Record<string, unknown>[];
+    const [collection] = artJsonLd(NO_NOTION) as Record<string, unknown>[];
     const parts = collection.hasPart as { artMedium: string; creator: unknown }[];
-    expect(parts.length).toBeGreaterThan(0);
+    expect(parts).toHaveLength(DRAWINGS.length);
     for (const part of parts) {
       expect(part.artMedium).toBe("AI-assisted image-making");
       expect(part.creator).toEqual({ "@id": PERSON_ID });
@@ -223,15 +276,17 @@ describe("AI search", () => {
     }
   });
 
-  it("describes her and links every page in llms.txt", () => {
-    const text = llmsText([{ title: "A note", path: "/field-notes/a-note", description: "About something" }]);
+  it("describes her and links every page in llms.txt, in Notion's words where it has them", () => {
+    const text = llmsText(NO_NOTION, [{ title: "A note", path: "/field-notes/a-note", description: "About something" }]);
     expect(text.startsWith("# Megan Aileen Williams\n\n> Megan Aileen Williams is")).toBe(true);
     for (const page of ["/about", "/cv", "/work", "/art", "/links", "/field-notes/a-note"]) {
       expect(text).toContain(`(https://denot.app${page})`);
     }
-    for (const study of CASE_STUDIES) expect(text).toContain(`(https://denot.app/work/${study.slug})`);
+    for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
+    for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work#${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
     expect(text).not.toContain("/merge");
+    expect(llmsText({ "profile.description": "A bio, from Notion." })).toContain("> A bio, from Notion.");
   });
 });
 

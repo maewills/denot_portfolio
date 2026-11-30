@@ -10,8 +10,6 @@ const PAGES = [
   { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams — Founder, Builder, Designer & Artist$/ },
   { path: "/cv", h1: "Megan Aileen Williams", title: /^CV — Megan Aileen Williams/ },
   { path: "/work", h1: "Work", title: /^Work — Megan Aileen Williams/ },
-  { path: "/work/starboard", h1: "Starboard Daily Vision Board", title: /Case study by Megan Aileen Williams$/ },
-  { path: "/work/google-retail-training", h1: "Google Retail Training", title: /case study by Megan Aileen Williams$/ },
   { path: "/art", h1: "Art", title: /^Art — Megan Aileen Williams$/ },
   { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams — links$/ },
 ];
@@ -33,7 +31,8 @@ test.describe("pages about Megan", () => {
       expect(html).toContain("Megan Aileen Williams");
       expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
       expect(html).toContain(`<link rel="canonical" href="https://denot.app${path}"/>`);
-      expect(html).toContain('property="og:image" content="https://denot.app/opengraph-image"');
+      // a share picture always: Notion's when it has one, else the card drawn from her name
+      expect(html).toMatch(/property="og:image" content="https:\/\/denot\.app\/(opengraph-image|media\/)/);
       expect(html).not.toMatch(personalMail);
       expect(html).not.toContain('href="/merge"');
       const blocks = jsonLd(html);
@@ -57,21 +56,35 @@ test.describe("pages about Megan", () => {
     await expect(page.locator('head link[rel="me"]')).toHaveCount(5);
   });
 
-  test("client case studies carry no figures", async ({ request }) => {
+  test("the work page shows the case studies and tells the client work in full, with no figures", async ({ page, request }) => {
+    await page.goto("/work");
+    // a case study is a way in to its own page
+    await expect(page.locator("#starboard a").first()).toHaveAttribute("href", "/work/starboard");
+    await expect(page.locator("#starboard img").first()).toHaveAttribute("alt", /Starboard Manifest/);
+    // client work has no page of its own: it is told here, low key
     for (const slug of ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]) {
-      const html = await (await request.get(`/work/${slug}`)).text();
-      const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-      const text = main.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-      expect(text, slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
+      const card = page.locator(`#${slug}`);
+      await expect(card).toContainText("via Quadmark");
+      expect(await card.innerText(), slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
+      expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
     }
-    expect((await request.get("/work/no-such-project")).status()).toBe(404);
+    await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
+  });
+
+  test("a case study opens from the work page, and reads as a page of its own", async ({ page, request }) => {
+    const html = await (await request.get("/work/starboard")).text();
+    expect(html).toContain('<link rel="canonical" href="https://denot.app/work/starboard"/>');
+    expect(html).toContain('"name":"Megan Aileen Williams"');
+    await page.goto("/work");
+    await page.locator("#starboard a").first().click();
+    await expect(page).toHaveURL(/\/work\/starboard$/);
+    await expect(page.getByRole("heading", { name: "Starboard Manifest" }).first()).toBeVisible();
   });
 
   test("the home page has one heading, her full name, and the book's real case studies", async ({ request }) => {
     const html = await (await request.get("/")).text();
     expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
     expect(html).toContain("Megan Aileen Williams");
-    expect(html).toMatch(/<title>Denot — AppCraft for the Strange, by Megan Aileen Williams<\/title>/);
     expect(html).toContain('href="/about"');
     expect(html).toContain('href="/work"');
     expect(html).not.toContain('href="/merge"');
@@ -92,7 +105,8 @@ test.describe("pages about Megan", () => {
     expect(llms.headers()["content-type"]).toContain("text/plain");
     const text = await llms.text();
     expect(text).toMatch(/^# Megan Aileen Williams/);
-    expect(text).toContain("https://denot.app/work/the-dead-good-club");
+    expect(text).toContain("https://denot.app/work/deadgoodclub");
+    expect(text).toContain("https://denot.app/work#google-retail-training");
     expect(text).toContain("Haunting the grid"); // the stand-in Notion's newest note
     expect(text).not.toMatch(personalMail);
   });
@@ -103,6 +117,13 @@ test.describe("pages about Megan", () => {
     expect(portfolio.headers().location).toBe("/work");
     const handle = await request.get("/maewills", { maxRedirects: 0 });
     expect(handle.headers().location).toBe("/links");
+  });
+
+  test("the drawn share card never replaces a picture set in Notion", async ({ page }) => {
+    // the stand-in Notion has a picture for the whole site: every page about Megan shares it
+    await page.goto("/about");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/denot\.app\/media\/[^/]+\/share-site\.jpg$/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/share-site\.jpg$/);
   });
 
   test("the share image is a real picture", async ({ request }) => {
@@ -139,7 +160,7 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
-    for (const path of ["/about", "/cv", "/work", "/work/starboard", "/art"]) {
+    for (const path of ["/about", "/cv", "/work", "/art"]) {
       await page.goto(path);
       expect(await noSidewaysScroll(page), path).toBe(true);
     }

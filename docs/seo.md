@@ -17,14 +17,15 @@ covers what the site does, how to change it, and the part only Megan can do.
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and printable to a two-page PDF with the button at the top. |
-| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. Each of the nine projects has a page of its own at `/work/<project>`. |
+| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
 
 Every page carries structured data (schema.org JSON-LD) naming the same
-person, with the same id. The share card is generated from her name and
-roles. `robots.txt` lets search engines and the AI assistants' crawlers in,
+person, with the same id. A page with no share picture in Notion shares a
+card drawn from her name and roles (`/opengraph-image`); a picture in a
+`meta.*.image` row replaces it. `robots.txt` lets search engines and the AI assistants' crawlers in,
 and `sitemap.xml` lists every page.
 
 `/portfolio` now redirects to `/work`, so old links keep working and the
@@ -36,19 +37,53 @@ those places, and the one you control. The rest is the checklist below.
 
 ## Changing a fact
 
-Each fact is written once.
+Like every word on the site, the words on these pages are Site Copy rows in
+Notion ([site-copy.md](site-copy.md)). Change a row, tick it, and the site
+follows within a minute. The words in the code are the fallback for a row
+that is unticked or missing.
 
-| To change | Edit |
+| To change | Notion rows starting with | The fallback lives in |
+| --- | --- | --- |
+| Her name, everywhere | `meta.site.author` | `src/lib/copy/site-copy.ts` |
+| Bio, roles, the four facets, the questions, each profile's words | `profile.` | `src/lib/site/person.ts` |
+| CV: intro, experience, skills, education | `cv.` | `src/lib/site/cv.ts` |
+| The Work page's themes, and work with no case study yet | `portfolio.` | `src/lib/site/portfolio.ts` |
+| A case study | `book.project.<project>.` | `src/data/projects.ts` |
+| The Art page | `art.` | `src/lib/site/art.ts` |
+| The buttons on `/links` | `links.item.` | `src/lib/site/links.ts` |
+
+What is not words stays in the code: a profile's address, which theme a
+project is filed under, the order of the `/links` buttons, the pictures.
+
+**New rows.** These pages added about 330 slots. Run
+`npm run notion:seed-copy` to add a row for each ([site-copy.md](site-copy.md#seeding-the-database)).
+Until you do, the site shows the code's words.
+
+**Rows that already exist.** Eight slots that were already in Notion have new
+words in the code. If their rows are ticked, Notion's older words still win,
+so edit the rows (or untick them):
+
+| Row | New words |
 | --- | --- |
-| Name, roles, one-line bio, contact, profile links, the questions on `/about` | `src/lib/site/person.ts` |
-| CV: intro, experience, skills, education | `src/lib/site/cv.ts` |
-| A project, or which four are in the home page's book (`BOOK_ORDER`) | `src/lib/site/work.ts` |
-| The Art page | `src/lib/site/art.ts` |
-| The buttons on `/links` and their order | `src/lib/site/links.ts` |
+| `meta.site.author` | Megan Aileen Williams |
+| `meta.site.title` | Denot — AppCraft for the Strange, by Megan Aileen Williams |
+| `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds. |
+| `meta.site.keywords` | Megan Aileen Williams, Megan Williams, Mae Wills, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
+| `jsonld.person.alternateNames` | Megan Williams, Mae Wills |
+| `nav.links.work` | Work |
+| `about.body.1` | Led by Megan Aileen Williams, working across concept, product design, and development, Denot is hands-on from first framing through to shipped product. |
+| `footer.copyright` | © 2026 Megan Aileen Williams. Made with intention. |
 
-After changing a fact about yourself, set `FACTS_UPDATED` in `person.ts` to
-today's date, and make the same change on LinkedIn, Threads and Bluesky.
-Search engines trust facts that agree everywhere.
+Six rows are no longer read and can be deleted: `meta.site.twitter`,
+`jsonld.person.jobTitle` (now `profile.jobTitle`),
+`nav.links.experienceDesign`, `footer.links.portfolio`,
+`footer.links.github` and `footer.links.linkedin` (the footer now takes each
+profile's name from `profile.social.*.label`).
+
+After changing a fact about yourself, set `FACTS_UPDATED` in
+`src/lib/site/person.ts` to today's date, and make the same change on
+LinkedIn, Threads and Bluesky. Search engines trust facts that agree
+everywhere.
 
 To add a profile (Instagram, say), add an entry to `PROFILES` in
 `person.ts`. It then appears in structured data, `/about`, `/links` and
@@ -62,17 +97,14 @@ least 1200px) and set `image: "/megan-aileen-williams.jpg"` in `person.ts`.
 It appears on `/about` and `/links` and in structured data. Use the same
 photo as on LinkedIn.
 
-**A project's screenshots.** Put the files in `public/work/<slug>/` and list
-them in that project's `media` in `work.ts`:
+**A case study's screenshots** are in `public/work`, listed in
+`src/data/projects.ts` (README, Selected Work). The desktop screenshot is
+also the project's picture on `/work`.
 
-```ts
-media: [
-  { src: "/work/starboard/onboarding.png", alt: "Starboard's first-run screen, asking what you want to call in", caption: "Onboarding: one question at a time.", width: 1600, height: 1000 },
-],
-```
-
-The first picture replaces the drawing on the project's card. Write the alt
-text as a description for someone who cannot see the picture.
+**Giving more work a case study.** Add it to `src/data/projects.ts` and it
+gets a page at `/work/<id>` and a place in the book. Then remove its entry
+from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
+`projects` there, and point its line in `CV_WORK` at the new id.
 
 **The Art page.** Put files in `public/art/` and add them to a section's
 `pictures` in `art.ts`. The drawn plate for that section then gives way.
@@ -85,12 +117,12 @@ Tests fail if these are broken (`src/lib/site/site.test.ts`,
 1. **`hello@denot.app` is the only address shown.** No personal address
    anywhere in `src/`, `docs/` or the README. No phone number, street
    address or date of birth.
-2. **Client work is low key.** For projects marked `clientWork: true`, and
+2. **Client work is low key.** For entries marked `clientWork: true`, and
    for jobs on the CV that were not your own ventures: no percentages,
-   scores, head-counts or reach, and outcomes in words only. A client's name
-   stays out of page titles and share cards.
-3. **Education has no years.** To show one, add `year` to the entry in
-   `cv.ts` and update the test.
+   scores, head-counts or reach, and outcomes in words only. Client work has
+   no page of its own, so no page title or share card carries a client's
+   name. The tests check the code's words; keep to the rule in Notion too.
+3. **Education has no years.**
 4. **`/merge` is not linked** from any of these pages.
 
 ### AI crawlers
@@ -133,7 +165,7 @@ In order of how much each one matters.
 
 3. **Check the Threads and Bluesky addresses.** The site links to
    `threads.com/@maewills` and `bsky.app/profile/maewills.bsky.social`. If
-   either is different, correct it in `person.ts`.
+   either is different, correct its `href` in `src/lib/site/person.ts`.
 
 4. **Get mentioned elsewhere, under the full name.** This is what a
    Knowledge Panel depends on most. Companies House entries for Denot LTD and

@@ -1,65 +1,70 @@
 import type { Metadata } from "next";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
-import { SHARE_IMAGE } from "@/lib/site/meta";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
-import { blogJsonLd, FIELD_NOTES_TITLE } from "@/lib/field-notes/meta";
+import { getSiteContent } from "@/lib/content/store";
+import { ownXCard, pagePicture } from "@/lib/copy/metadata";
+import { blogJsonLd, fieldNotesT } from "@/lib/field-notes/meta";
 import { featuredFirst, liveNotes, tags } from "@/lib/field-notes/select";
-import { DEFAULT_COPY, getFieldNotes } from "@/lib/field-notes/store";
 
-/** Notion is read at most once a minute (src/lib/field-notes/store.ts). */
+/** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { copy } = await getFieldNotes();
+  const content = await getSiteContent();
+  const t = fieldNotesT(content);
+  const picture = pagePicture(content, "meta.field-notes.image");
   return {
-    title: `${FIELD_NOTES_TITLE} — Denot`,
-    description: copy.intro || DEFAULT_COPY.intro,
+    title: t("meta.field-notes.title"),
+    description: t("field-notes.intro"),
     alternates: {
       canonical: "/field-notes",
-      types: { "application/rss+xml": [{ url: "/field-notes/rss.xml", title: `${FIELD_NOTES_TITLE} — Denot` }] },
+      types: { "application/rss+xml": [{ url: "/field-notes/rss.xml", title: t("meta.field-notes.title") }] },
     },
     openGraph: {
-      title: `${FIELD_NOTES_TITLE} — Denot`,
-      description: copy.intro || DEFAULT_COPY.intro,
+      title: t("meta.field-notes.title"),
+      description: t("field-notes.intro"),
       type: "website",
       url: "/field-notes",
-      siteName: "Denot",
-      images: [SHARE_IMAGE],
+      siteName: t("meta.site.name"),
       locale: "en_US",
+      ...(picture ? { images: [picture] } : {}),
     },
+    ...ownXCard(content, "meta.field-notes.image", { title: t("meta.field-notes.title"), description: t("field-notes.intro") }),
   };
 }
 
 export default async function FieldNotesPage() {
-  const { notes, copy } = await getFieldNotes();
+  const content = await getSiteContent();
+  const { notes } = content;
+  const t = fieldNotesT(content);
   const live = liveNotes(notes);
   const shelf = featuredFirst(live);
   return (
     <FieldNotesFrame>
       <header className="container fn-header">
         <p className="section-label" data-fn-reveal="">
-          ✦ Field Notes ✦
+          {`✦ ${t("field-notes.name")} ✦`}
         </p>
         <h1 className="text-display fn-title" data-fn-reveal="">
-          Field Notes
+          {t("field-notes.name")}
         </h1>
         <p className="fn-intro" data-fn-reveal="">
-          {copy.intro}
+          {t("field-notes.intro")}
         </p>
         <div className="fn-header-foot" data-fn-reveal="">
-          <TagRow tags={tags(live)} />
+          <TagRow tags={tags(live)} t={t} />
           <a href="/field-notes/rss.xml" className="fn-rss">
-            RSS
+            {t("field-notes.rss")}
           </a>
         </div>
       </header>
-      <section className="container fn-shelf-wrap" aria-label="Notes">
-        <NoteShelf notes={shelf} empty={copy.empty} />
+      <section className="container fn-shelf-wrap" aria-label={t("field-notes.shelf.label")}>
+        <NoteShelf notes={shelf} empty={t("field-notes.empty")} t={t} />
       </section>
-      <JsonLd data={blogJsonLd(live, copy.intro)} />
+      <JsonLd data={blogJsonLd(live, t("field-notes.intro"), t)} />
     </FieldNotesFrame>
   );
 }

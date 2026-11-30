@@ -4,80 +4,17 @@ import "./site-pages.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
-import { ABOUT_PATH, ORGANIZATION, PERSON, PROFILES, SITE_URL, siteJsonLd } from "@/lib/site/person";
+import { getSiteContent } from "@/lib/content/store";
+import { siteMetadata, structuredData } from "@/lib/copy/metadata";
+import { resolveCopy } from "@/lib/copy/slots";
+import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
+import { PROFILES } from "@/lib/site/person";
 
-const TITLE = `Denot — AppCraft for the Strange, by ${PERSON.name}`;
-const DESCRIPTION = `Denot is the London studio of ${PERSON.name}, product, UX and web designer: carefully considered apps, websites and digital worlds.`;
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  applicationName: ORGANIZATION.name,
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
-  },
-  keywords: [
-    PERSON.name,
-    ...PERSON.alternateNames,
-    "product designer London",
-    "UX designer",
-    "web designer",
-    "founder",
-    "Denot",
-    "Starboard Daily Vision Board",
-    "The Dead Good Club",
-    "digital experience design",
-    "learning experience design",
-  ],
-  authors: [{ name: PERSON.name, url: `${SITE_URL}${ABOUT_PATH}` }],
-  creator: PERSON.name,
-  publisher: ORGANIZATION.name,
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  // Set these on Vercel to prove the site is yours to Google Search Console
-  // and Bing Webmaster Tools (docs/seo.md). Unset, no tag is written.
-  verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
-  },
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    type: "website",
-    url: "/",
-    siteName: ORGANIZATION.name,
-    locale: "en_GB",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-};
-
-// Structured data: who made the site, her studio and her app, the same on
-// every page (src/lib/site/person.ts).
-const structuredData = siteJsonLd();
+/** Every page starts from the site's metadata, its words from Site Copy slots
+ *  (src/lib/copy/metadata.ts). */
+export async function generateMetadata(): Promise<Metadata> {
+  return siteMetadata(await getSiteContent());
+}
 
 export const viewport = {
   width: "device-width",
@@ -88,15 +25,22 @@ export const viewport = {
   colorScheme: 'light',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  /** A case study opened over the current page (src/app/@modal). */
+  modal: React.ReactNode;
 }) {
+  // Structured data ties denot.app to Megan Williams and Starboard Manifest
+  // for search engines; its words are Site Copy slots like any other.
+  const { copy } = await getSiteContent();
   return (
     <html lang="en">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
           <link key={profile.id} rel="me" href={profile.href} />
         ))}
@@ -114,11 +58,14 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy)).replace(/</g, "\\u003c") }}
         />
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          {children}
+          {modal}
+        </SmoothScroll>
         <AnalyticsProvider />
-        <CookieConsent />
+        <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>
     </html>
   );

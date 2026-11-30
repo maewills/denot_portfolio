@@ -7,14 +7,17 @@
  * same links lead back to the home page's sections (/#intro). On the home
  * page they stay exactly the bare hashes they always were.
  */
-export type NavLink = { href: string; label: string };
+import type { SlotKey } from "@/lib/copy/words";
+
+/** A link: where it goes, and the Site Copy slot its words come from. */
+export type NavLink = { href: string; slot: SlotKey };
 
 export const NAV_LINKS: readonly NavLink[] = [
-  { href: "#intro", label: "Intro" },
-  { href: "/work", label: "Work" },
-  { href: "/about", label: "About" },
-  { href: "/cv", label: "CV" },
-  { href: "/field-notes", label: "Field Notes" },
+  { href: "#intro", slot: "nav.links.intro" },
+  { href: "/work", slot: "nav.links.work" },
+  { href: "/about", slot: "nav.links.about" },
+  { href: "/cv", slot: "nav.links.cv" },
+  { href: "/field-notes", slot: "nav.links.fieldNotes" },
 ];
 
 /** A link's address from the page at `pathname`. */

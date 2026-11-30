@@ -32,7 +32,10 @@ export const EVENTS = {
   contactClicked: "contact_clicked",
   /** A link to /portfolio (redirects to /work) was clicked. */
   portfolioOpened: "portfolio_opened",
+  /** A case study was shown, as a panel over the book or on its own page. */
   caseStudyOpened: "case_study_opened",
+  /** A page of the Selected Work book was turned (src/components/folio/Folio.tsx). */
+  workPageTurned: "work_page_turned",
   sliderDragged: "before_after_slider_dragged",
   /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */
   fieldNoteOpened: "field_note_opened",

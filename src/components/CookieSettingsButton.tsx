@@ -3,13 +3,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import { openConsentSettings } from "@/lib/analytics";
 
-/** Reopens the cookie banner so visitors can change or withdraw consent. */
+/** Reopens the cookie banner so visitors can change or withdraw consent.
+ *  Its words are the `cookie.settings` slot, passed in by whoever draws it. */
 export function CookieSettingsButton({
-  children = "Cookie settings",
+  children,
   style,
   className,
 }: {
-  children?: ReactNode;
+  children: ReactNode;
   style?: CSSProperties;
   className?: string;
 }) {

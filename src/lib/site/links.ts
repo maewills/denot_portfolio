@@ -2,24 +2,26 @@
  * The link-in-bio page (src/app/links): the one address to put in a social
  * profile. The buttons appear in this order; reorder, add or remove lines
  * here. The newest Field Note is added by the page itself.
+ *
+ * The words are the fallback for Site Copy slots (`links.item.<n>.*`,
+ * src/lib/copy/pages.ts): a ticked row in Notion replaces them.
  */
-import { ABOUT_PATH, CV_PATH, PERSON } from "./person";
-import { WORK_PATH } from "./work";
+import { ABOUT_PATH, CV_PATH, PERSON, WORK_PATH } from "./person";
 
 export interface BioLink {
-  label: string;
-  note?: string;
   href: string;
   /** The first button is drawn filled. */
   featured?: boolean;
+  label: string;
+  note: string;
 }
 
-export const BIO_LINKS: readonly BioLink[] = [
-  { label: "See my work", note: "Nine projects, with the stories behind them", href: WORK_PATH, featured: true },
-  { label: "My CV", note: "Experience, skills and education", href: CV_PATH },
-  { label: "About me", note: "Founder, builder, designer, artist", href: ABOUT_PATH },
-  { label: "Starboard", note: "My vision-board and ritual app", href: "https://www.starboardmanifest.com" },
-  { label: "The Dead Good Club", note: "AI ethics, media literacy, attention health", href: "/work/the-dead-good-club" },
-  { label: "Field Notes", note: "What I’m writing", href: "/field-notes" },
-  { label: "Say hello", note: PERSON.email, href: `mailto:${PERSON.email}` },
+export const BIO_LINKS: BioLink[] = [
+  { href: WORK_PATH, featured: true, label: "See my work", note: "Case studies, and the stories behind them" },
+  { href: CV_PATH, label: "My CV", note: "Experience, skills and education" },
+  { href: ABOUT_PATH, label: "About me", note: "Founder, builder, designer, artist" },
+  { href: "https://www.starboardmanifest.com", label: "Starboard Manifest", note: "My daily vision board app" },
+  { href: "https://deadgoodclub.com/", label: "The Dead Good Club", note: "AI ethics, media literacy, attention health" },
+  { href: "/field-notes", label: "Field Notes", note: "What I’m writing" },
+  { href: `mailto:${PERSON.email}`, label: "Say hello", note: PERSON.email },
 ];

@@ -4,11 +4,13 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
-import { PERSON, PROFILES } from "@/lib/site/person";
+import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
+import { PROFILES } from "@/lib/site/person";
 
-type FooterLink = { label: string; href: string; external?: boolean; social?: string };
+type FooterLink = { slot: string; href: string; external?: boolean; social?: string };
 
-export function UnderLeafSection() {
+export function UnderLeafSection({ words }: { words: Words }) {
+  const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -56,23 +58,24 @@ export function UnderLeafSection() {
           width: "100%",
         }}>
           {([
-            { label: "hello@denot.app", href: "mailto:hello@denot.app" },
-            { label: "About",           href: "/about" },
-            { label: "Work",            href: "/work" },
-            { label: "CV",              href: "/cv" },
-            { label: "Art",             href: "/art" },
-            { label: "Field Notes",     href: "/field-notes" },
-            { label: "Links",           href: "/links" },
+            { slot: "footer.links.email",      href: "mailto:hello@denot.app" },
+            { slot: "footer.links.about",      href: "/about" },
+            { slot: "footer.links.work",       href: "/work" },
+            { slot: "footer.links.cv",         href: "/cv" },
+            { slot: "footer.links.art",        href: "/art" },
+            { slot: "footer.links.fieldNotes", href: "/field-notes" },
+            { slot: "footer.links.links",      href: "/links" },
+            // Her profiles: the three she posts on, and GitHub (src/lib/site/person.ts).
             ...PROFILES.filter((profile) => profile.primary || profile.id === "github").map((profile) => ({
-              label: profile.label,
+              slot: `profile.social.${profile.id}.label`,
               href: profile.href,
               external: true,
               social: profile.id,
             })),
             // Merge Mae game link — pending sign-off before going live:
-            // { label: "Play the CV ✦",   href: "/merge" },
+            // { slot: "footer.links.merge", href: "/merge" },
           ] as FooterLink[]).map((link, i, arr) => (
-            <React.Fragment key={link.label}>
+            <React.Fragment key={link.slot}>
               <a
                 href={link.href}
                 {...(link.external ? { target: "_blank", rel: link.social ? "me noopener" : "noopener noreferrer" } : {})}
@@ -87,7 +90,7 @@ export function UnderLeafSection() {
                 onMouseEnter={e => (e.currentTarget.style.opacity = "0.6")}
                 onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
               >
-                {link.label}
+                {t(link.slot as SlotKey)}
               </a>
               {i < arr.length - 1 && (
                 <span style={{ color: "rgba(242,228,196,0.4)", fontSize: "0.75rem", userSelect: "none" }}>·</span>
@@ -101,7 +104,7 @@ export function UnderLeafSection() {
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, transparent, var(--color-pumpkin))" }} />
           <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
           <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", letterSpacing: "0.12em", color: "#F2E4C4", fontSize: "1rem" }}>
-            MW
+            {t("footer.sigil")}
           </span>
           <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#F2E4C4", opacity: 0.6, display: "inline-block" }} />
           <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--color-pumpkin), transparent)" }} />
@@ -110,17 +113,17 @@ export function UnderLeafSection() {
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
-            Built with Next.js · React · GSAP · Tailwind · TypeScript
+            {t("footer.stack")}
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", textAlign: "center", margin: 0 }}>
-            © 2026 {PERSON.name}. Made with intention.
+            {t("footer.copyright")}
           </p>
           <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
-            <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
+            <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/terms" style={{ color: "inherit" }}>Terms</Link>
+            <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>
             <span aria-hidden="true">·</span>
-            <CookieSettingsButton style={{ textDecoration: "none" }} />
+            <CookieSettingsButton style={{ textDecoration: "none" }}>{t("cookie.settings")}</CookieSettingsButton>
           </p>
         </div>
 

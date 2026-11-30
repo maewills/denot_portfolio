@@ -1,0 +1,436 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+
+/**
+ * Selected Work: the book on the home page (src/components/folio) and the
+ * case studies it opens (src/components/case-study, src/app/work).
+ */
+
+const WORKS = ["Starboard Manifest", "Dead Good Club", "Mobile Free Mondays", "REPO THEM", "WagScouts", "Jungr.Dryas"];
+
+const folio = (page: Page) => page.getByRole("region", { name: "Selected work" });
+const book = (page: Page) => folio(page).locator("> div").first();
+const leaf = (page: Page) => folio(page).locator("[inert]");
+const panel = (page: Page) => page.locator("dialog[open]");
+
+/** Which work the book rests on, from 0. It only changes once a turn has finished. */
+async function expectWork(page: Page, index: number) {
+  await expect(folio(page)).toHaveAttribute("data-folio-index", String(index));
+  await expect(leaf(page)).toHaveCount(0);
+}
+
+/**
+ * The wide and the phone pages are both in the document and the stylesheet
+ * shows one, so text is matched among what is visible.
+ */
+const shown = (page: Page, text: string) => folio(page).getByText(text, { exact: true }).filter({ visible: true });
+
+/**
+ * Put the book in the middle of the screen and wait for it to stay there.
+ * Jumping straight to the section skips everything above it, which is still
+ * loading and nudging the layout for a moment; a click aimed meanwhile misses.
+ */
+async function centreBook(page: Page) {
+  for (let pass = 0; pass < 2; pass++) {
+    await folio(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForFunction(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const el = document.querySelector("[data-folio-index]")!;
+          const top = el.getBoundingClientRect().top;
+          const y = window.scrollY;
+          setTimeout(() => resolve(el.getBoundingClientRect().top === top && window.scrollY === y), 500);
+        })
+    );
+  }
+}
+
+/** Open the home page with the book in the middle of the screen and nothing over it. */
+async function openBook(page: Page) {
+  await page.goto("/");
+  // The cookie banner sits over the foot of the book.
+  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+  await centreBook(page);
+  await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
+}
+
+/** A point on the book, as fractions of its width and height. */
+async function point(target: Locator, fx: number, fy: number) {
+  const box = (await target.boundingBox())!;
+  return { x: box.x + box.width * fx, y: box.y + box.height * fy };
+}
+
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 6 });
+  await page.mouse.move(to.x, to.y, { steps: 6 });
+  await page.mouse.up();
+}
+
+test.describe("Selected Work on a wide screen", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("shows the first work as a spread that fills the section", async ({ page }) => {
+    await openBook(page);
+    const box = (await book(page).boundingBox())!;
+    expect(Math.round(box.x)).toBe(0);
+    expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
+
+    await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
+    await expect(shown(page, "Plate I of VI")).toBeVisible();
+    await expect(shown(page, "The Problem")).toBeVisible();
+    await expect(folio(page).locator('[data-device="desktop"]').first()).toBeVisible();
+    await expect(folio(page).locator('[data-device="phone"]').first()).toBeVisible();
+    await expect(folio(page).getByRole("button", { name: "Previous page" })).toBeDisabled();
+  });
+
+  test("each work links out to the live product; one without screenshots says they are coming", async ({ page }) => {
+    await openBook(page);
+    const visit = folio(page).getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" }).filter({ visible: true });
+    await expect(visit).toHaveCount(1);
+    await expect(visit).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit).toHaveAttribute("href", "https://www.starboardmanifest.com/");
+    await expect(visit).toHaveAttribute("target", "_blank");
+    await expect(visit).toHaveAttribute("rel", "noopener noreferrer");
+    // It sits under the screenshots, on the left page.
+    const [link, shot] = await Promise.all([visit.boundingBox(), folio(page).locator('[data-device="desktop"]').first().boundingBox()]);
+    expect(link!.y).toBeGreaterThan(shot!.y + shot!.height - 1);
+    expect(link!.x + link!.width).toBeLessThan(720);
+
+    // REPO THEM's is the repository.
+    await folio(page).getByRole("button", { name: WORKS[3], exact: true }).click();
+    await expectWork(page, 3);
+    await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/guttermoon/repo-them-cms");
+
+    // WagScouts has no site and no screenshots yet.
+    await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();
+    await expectWork(page, 4);
+    await expect(folio(page).getByRole("link", { name: /^Visit / }).filter({ visible: true })).toHaveCount(0);
+    await expect(folio(page).locator('[data-soon][data-device="desktop"]').filter({ visible: true })).toHaveText("Coming soon");
+    await expect(shown(page, "Fig. V: WagScouts")).toBeVisible();
+  });
+
+  test("a case study links to the product at its top, on its screenshots and at its end", async ({ page }) => {
+    await page.goto("/work/starboard");
+    const visit = page.getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" });
+    await expect(visit).toHaveCount(3);
+    for (const link of await visit.all()) {
+      await expect(link).toHaveAttribute("href", "https://www.starboardmanifest.com/");
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+    await expect(visit.first()).toHaveText("Visit starboardmanifest.com ↗");
+    await expect(visit.first()).toBeInViewport();
+
+    await page.goto("/work/wagscouts");
+    await expect(page.getByRole("link", { name: /^Visit / })).toHaveCount(0);
+    await expect(page.locator('[data-soon][data-device="desktop"]')).toHaveText("Coming soon");
+  });
+
+  test("turns a page on a click: right page forward, left page back", async ({ page }) => {
+    await openBook(page);
+    const right = await point(book(page), 0.8, 0.12);
+    const left = await point(book(page), 0.2, 0.12);
+
+    await page.mouse.click(right.x, right.y);
+    // The page is in the air before the book rests on the next work.
+    await expect(leaf(page)).toHaveCount(1);
+    await expectWork(page, 1);
+    await expect(folio(page).getByRole("heading", { name: WORKS[1] })).toBeVisible();
+
+    await page.mouse.click(right.x, right.y);
+    await expectWork(page, 2);
+    await page.mouse.click(left.x, left.y);
+    await expectWork(page, 1);
+  });
+
+  test("the corner lift on arrival gives way to the reader's own turn", async ({ page }) => {
+    await page.goto("/");
+    await folio(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // About 0.7s after the book comes into view, the first page lifts its corner.
+    await expect(leaf(page)).toHaveCount(1, { timeout: 10_000 });
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).dispatchEvent("click");
+    await expectWork(page, 1);
+  });
+
+  test("turns with the keyboard and with the controls under the book", async ({ page }) => {
+    await openBook(page);
+    await folio(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await expectWork(page, 1);
+    await page.keyboard.press("ArrowLeft");
+    await expectWork(page, 0);
+
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+    await expectWork(page, 1);
+    await folio(page).getByRole("button", { name: "Next work: Mobile Free Mondays" }).click();
+    await expectWork(page, 2);
+
+    // A numeral jumps there, riffling through the pages in between.
+    await folio(page).getByRole("button", { name: WORKS[0], exact: true }).click();
+    await expectWork(page, 0);
+    await folio(page).getByRole("button", { name: WORKS[5], exact: true }).click();
+    await expectWork(page, 5);
+    await expect(folio(page).getByRole("button", { name: "Next page", exact: true })).toBeDisabled();
+    await expect(folio(page).getByText("Finis").filter({ visible: true })).toBeVisible();
+  });
+
+  test("follows a drag: far enough turns the page, a nudge lets it fall back", async ({ page }) => {
+    await openBook(page);
+    await drag(page, await point(book(page), 0.9, 0.5), await point(book(page), 0.4, 0.5));
+    await expectWork(page, 1);
+
+    await page.mouse.move(...(Object.values(await point(book(page), 0.9, 0.5)) as [number, number]));
+    await page.mouse.down();
+    await page.mouse.move(...(Object.values(await point(book(page), 0.86, 0.5)) as [number, number]), { steps: 4 });
+    await expect(leaf(page)).toHaveCount(1);
+    // Hold still, so the release carries no flick.
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await expectWork(page, 1);
+
+    await drag(page, await point(book(page), 0.2, 0.5), await point(book(page), 0.7, 0.5));
+    await expectWork(page, 0);
+    // Dragging selects no text and never slides the page sideways.
+    expect(await page.evaluate(() => String(getSelection()))).toBe("");
+    expect(await page.evaluate(() => [document.body.scrollLeft, window.scrollX])).toEqual([0, 0]);
+  });
+
+  test("a drag that starts on a link turns nothing and opens nothing", async ({ page, context }) => {
+    await openBook(page);
+    const opened: string[] = [];
+    context.on("page", (popup) => opened.push(popup.url()));
+    const controls = [
+      folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }),
+      folio(page).getByRole("link", { name: /^Visit starboardmanifest\.com/ }).filter({ visible: true }),
+    ];
+    for (const control of controls) {
+      const box = (await control.boundingBox())!;
+      const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await drag(page, from, { x: from.x - 400, y: from.y });
+      await expect(leaf(page)).toHaveCount(0);
+      await expectWork(page, 0);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(panel(page)).toHaveCount(0);
+    }
+    expect(opened).toEqual([]);
+    // The page beside them still turns.
+    await drag(page, await point(book(page), 0.9, 0.12), await point(book(page), 0.4, 0.12));
+    await expectWork(page, 1);
+  });
+
+  test("every work's pages fit, with nothing cut off", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [1920, 1440, 1100, 900]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openBook(page);
+      for (let i = 0; i < WORKS.length; i++) {
+        if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+        await expectWork(page, i);
+        const spill = await folio(page).evaluate((el) =>
+          Math.max(
+            0,
+            ...[...el.querySelectorAll<HTMLElement>("h3")]
+              .filter((h) => h.offsetParent)
+              .map((h) => {
+                const pad = h.parentElement!.parentElement!;
+                const box = pad.getBoundingClientRect();
+                return Math.max(
+                  pad.scrollHeight - pad.clientHeight,
+                  ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom)
+                );
+              })
+          )
+        );
+        expect(spill, `${WORKS[i]} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+    }
+  });
+
+  test("with reduced motion a turn is an instant swap", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openBook(page);
+    const right = await point(book(page), 0.8, 0.12);
+    await page.mouse.click(right.x, right.y);
+    await expect(folio(page)).toHaveAttribute("data-folio-index", "1");
+    await expect(leaf(page)).toHaveCount(0);
+  });
+
+  test("a case study opens as a panel at its own address, and Back returns to the book", async ({ page }) => {
+    await openBook(page);
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+    await expectWork(page, 1);
+    const scrolled = await page.evaluate(() => window.scrollY);
+
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    await expect(panel(page).getByText("Case study II of VI")).toBeVisible();
+    // It is a panel over the page, not the page itself: the book is still there behind it.
+    const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
+    await expect.poll(async () => Math.round((await side())!.x + (await side())!.width)).toBe(1440);
+    expect((await side())!.width).toBeLessThan(800);
+    await expect(folio(page)).toBeAttached();
+
+    // The next study replaces this one, and the book behind follows along.
+    await panel(page).getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
+    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Mobile Free Mondays" })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(panel(page)).toHaveCount(0);
+    await expectWork(page, 2);
+    // The page behind is where it was left.
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
+  });
+
+  test("the panel closes from its button, from Escape and from the backdrop", async ({ page }) => {
+    await openBook(page);
+    const open = async () => {
+      await folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }).click();
+      await expect(panel(page)).toBeVisible();
+    };
+    const closed = async () => {
+      await expect(panel(page)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/$/);
+      await expectWork(page, 0);
+    };
+
+    await open();
+    await panel(page).getByRole("button", { name: "Back to all work" }).click();
+    await closed();
+
+    await open();
+    await page.keyboard.press("Escape");
+    await closed();
+
+    await open();
+    await page.mouse.click(120, 450);
+    await closed();
+  });
+
+  test("opened directly, a case study is a page of its own", async ({ page }) => {
+    const response = await page.goto("/work/deadgoodclub");
+    expect(response!.status()).toBe(200);
+    await expect(page).toHaveTitle("Dead Good Club: case study - Denot");
+    await expect(page.getByRole("heading", { level: 1, name: "Dead Good Club" })).toBeVisible();
+    await expect(page.locator("dialog")).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/work/deadgoodclub");
+    for (const heading of ["The problem", "What I did", "What came of it", "Field notes"]) {
+      await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+    }
+
+    if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
+    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
+
+    await page.getByRole("link", { name: "All work", exact: true }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(folio(page)).toBeVisible();
+  });
+
+  test("a study that does not exist is a 404, and the studies are in the sitemap", async ({ page, request }) => {
+    expect((await page.goto("/work/not-a-project"))!.status()).toBe(404);
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const id of ["starboard", "deadgoodclub", "mobilefreemondays", "repothem", "wagscouts", "jungrdryas"]) {
+      expect(sitemap).toContain(`<loc>https://denot.app/work/${id}</loc>`);
+    }
+  });
+
+  test("turning a page and opening a study are tracked", async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.goto("/");
+    await acceptAll(page);
+    await centreBook(page);
+
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+    await expectWork(page, 1);
+    await expect.poll(() => rec.posthogEvent("work_page_turned")?.properties).toMatchObject({
+      project: "Dead Good Club",
+      project_index: 1,
+      method: "nav",
+    });
+    await expect.poll(() => rec.gaEvent("work_page_turned")?.params.get("ep.method")).toBe("nav");
+
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await expect(panel(page)).toBeVisible();
+    await expect.poll(() => rec.posthogEvent("case_study_opened")?.properties).toMatchObject({
+      project: "Dead Good Club",
+      project_index: 1,
+      surface: "panel",
+    });
+    expect(rec.failures).toEqual([]);
+  });
+});
+
+test.describe("Selected Work on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("shows one page per work and turns on a tap or a swipe", async ({ page }) => {
+    await openBook(page);
+    const box = (await book(page).boundingBox())!;
+    expect(Math.round(box.width)).toBe(390);
+    await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
+    await expect(shown(page, "Tap or swipe to turn the page")).toBeVisible();
+    // The right-hand page's long text is for wide screens only.
+    await expect(shown(page, "The Problem")).toHaveCount(0);
+    await expect(folio(page).getByRole("link", { name: /^Visit starboardmanifest\.com/ }).filter({ visible: true })).toHaveAttribute("href", "https://www.starboardmanifest.com/");
+
+    const right = await point(book(page), 0.8, 0.3);
+    const left = await point(book(page), 0.2, 0.3);
+    await page.touchscreen.tap(right.x, right.y);
+    await expectWork(page, 1);
+    await page.touchscreen.tap(left.x, left.y);
+    await expectWork(page, 0);
+
+    await drag(page, await point(book(page), 0.85, 0.4), await point(book(page), 0.25, 0.4));
+    await expectWork(page, 1);
+    await drag(page, await point(book(page), 0.2, 0.4), await point(book(page), 0.8, 0.4));
+    await expectWork(page, 0);
+  });
+
+  test("every work fits the page, and the page never scrolls sideways", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [430, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await openBook(page);
+      for (let i = 0; i < WORKS.length; i++) {
+        if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+        await expectWork(page, i);
+        const spill = await folio(page).evaluate((el) => {
+          const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent)!.parentElement!.parentElement!;
+          const box = pad.getBoundingClientRect();
+          return Math.max(
+            pad.scrollHeight - pad.clientHeight,
+            ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom)
+          );
+        });
+        expect(spill, `${WORKS[i]} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+    }
+  });
+
+  test("a case study takes the whole screen, and Back returns to the same work", async ({ page }) => {
+    await openBook(page);
+    await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
+    await expectWork(page, 1);
+
+    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
+    await expect.poll(async () => [Math.round((await side())!.x), Math.round((await side())!.y), Math.round((await side())!.width)]).toEqual([0, 0, 390]);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    // The bar with the way back stays put while the study scrolls under it.
+    await panel(page).locator("[data-case-study-panel]").evaluate((el) => el.scrollTo(0, 600));
+    await expect(panel(page).getByRole("button", { name: "Back to all work" })).toBeInViewport();
+
+    await page.goBack();
+    await expect(panel(page)).toHaveCount(0);
+    await expectWork(page, 1);
+  });
+});

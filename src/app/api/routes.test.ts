@@ -59,17 +59,18 @@ describe("/api/notion-webhook", () => {
     const res = await webhook(post("/api/notion-webhook", body, { "x-notion-signature": sign(body) }));
     expect(res.status).toBe(200);
     expect(cache.tags).toEqual([
-      ["field-notes", { expire: 0 }],
+      ["notion", { expire: 0 }],
       ["field-note:1046f6ccb2c1826d8f6601b419bf949b", { expire: 0 }],
     ]);
-    expect(cache.paths).toEqual(["/field-notes (layout)", "/sitemap.xml"]);
+    // a Site Copy row can change words on any page, so every page is drawn afresh
+    expect(cache.paths).toEqual(["/ (layout)", "/sitemap.xml"]);
   });
 
   it("refreshes every body on an event about the database", async () => {
     vi.stubEnv("NOTION_WEBHOOK_SECRET", SECRET);
     const body = JSON.stringify({ type: "data_source.schema_updated", entity: { id: "x", type: "data_source" } });
     await webhook(post("/api/notion-webhook", body, { "x-notion-signature": sign(body) }));
-    expect(cache.tags.map(([tag]) => tag)).toEqual(["field-notes", "field-notes-bodies"]);
+    expect(cache.tags.map(([tag]) => tag)).toEqual(["notion", "field-notes-bodies"]);
   });
 
   it("refuses a body that is not JSON", async () => {
@@ -91,7 +92,7 @@ describe("/api/revalidate", () => {
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     expect((await revalidate(post("/api/revalidate", "", { "x-revalidation-secret": "s3cret" }))).status).toBe(200);
     expect((await revalidate(post("/api/revalidate", JSON.stringify({ secret: "s3cret" })))).status).toBe(200);
-    expect(cache.tags.map(([tag]) => tag)).toEqual(["field-notes", "field-notes-bodies", "field-notes", "field-notes-bodies"]);
+    expect(cache.tags.map(([tag]) => tag)).toEqual(["notion", "field-notes-bodies", "notion", "field-notes-bodies"]);
   });
 
   it("is rate limited", async () => {
