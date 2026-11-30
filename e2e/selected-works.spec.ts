@@ -196,6 +196,29 @@ test.describe("Selected Work on a wide screen", () => {
     expect(await page.evaluate(() => [document.body.scrollLeft, window.scrollX])).toEqual([0, 0]);
   });
 
+  test("a drag that starts on a link turns nothing and opens nothing", async ({ page, context }) => {
+    await openBook(page);
+    const opened: string[] = [];
+    context.on("page", (popup) => opened.push(popup.url()));
+    const controls = [
+      folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }),
+      folio(page).getByRole("link", { name: /^Visit starboardmanifest\.com/ }).filter({ visible: true }),
+    ];
+    for (const control of controls) {
+      const box = (await control.boundingBox())!;
+      const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await drag(page, from, { x: from.x - 400, y: from.y });
+      await expect(leaf(page)).toHaveCount(0);
+      await expectWork(page, 0);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(panel(page)).toHaveCount(0);
+    }
+    expect(opened).toEqual([]);
+    // The page beside them still turns.
+    await drag(page, await point(book(page), 0.9, 0.12), await point(book(page), 0.4, 0.12));
+    await expectWork(page, 1);
+  });
+
   test("every work's pages fit, with nothing cut off", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [1920, 1440, 1100, 900]) {
