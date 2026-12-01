@@ -26,6 +26,18 @@ describe("notionId", () => {
     expect(notionId("https://www.notion.so/workspace/Denot-content-1046f6ccb2c1826d8f6601b419bf949b/edit")).toBe(ID);
   });
 
+  it("reads an ID with invisible characters round it or inside the link", () => {
+    expect(notionId(`\u200b${ID}\u200b`)).toBe(ID);
+    expect(notionId("https://notion.so/1046f6ccb2c1826d8f6601b419bf949b\u200b")).toBe(ID);
+    expect(notionId("\ufeffhttps://notion.so/1046f6ccb2c1826d8f6601b419bf949b\u00a0")).toBe(ID);
+    expect(notionId("1046f6ccb2c1826d\u200b8f6601b419bf949b")).toBe(ID);
+  });
+
+  it("finds the ID in the middle of other words, but not inside a longer run", () => {
+    expect(notionId("db = 1046f6ccb2c1826d8f6601b419bf949b please")).toBe(ID);
+    expect(notionId("1046f6ccb2c1826d8f6601b419bf949bab")).toBeUndefined();
+  });
+
   it("is undefined for nothing, or for something that is not an ID", () => {
     expect(notionId(undefined)).toBeUndefined();
     expect(notionId("   ")).toBeUndefined();
@@ -61,9 +73,11 @@ describe("notionSetupProblem", () => {
     expect(notionSetupProblem()).toMatch(/^NOTION_DATABASE_ID is not set/);
     vi.stubEnv("NOTION_DATABASE_ID", "Denot content");
     const problem = notionSetupProblem()!;
-    expect(problem).toMatch(/\(13 characters\) but has no Notion ID in it/);
-    expect(problem).not.toContain("Denot content");
+    expect(problem).toMatch(/has no Notion ID in it. It reads "Denot content" \(13 characters\)/);
     expect(problem).not.toContain("ntn_secret_value");
+    // a mistyped ID is shown as it is, with an invisible character spelled out
+    vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f66O1b419bf949b\u200b!");
+    expect(notionSetupProblem()).toContain('"1046f6ccb2c1826d8f66O1b419bf949b\\u200b!"');
     vi.stubEnv("NOTION_DATABASE_ID", ID);
     expect(notionSetupProblem()).toBeUndefined();
   });
