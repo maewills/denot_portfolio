@@ -100,6 +100,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
       out[k("picture.alt")] = entry.picture.alt
       if (entry.picture.credit) out[k("picture.credit")] = entry.picture.credit
     }
+    if (entry.site) out[k("site")] = entry.site.label
     list(path("portfolio", "entry", entry.slug, "did"), entry.did)
     list(path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes)
   }
@@ -209,6 +210,7 @@ export function entriesWithWords(t: Read): WorkEntry[] {
       ...(entry.picture
         ? { picture: { ...entry.picture, alt: t(k("picture.alt")), ...(entry.picture.credit ? { credit: t(k("picture.credit")) } : {}) } }
         : {}),
+      ...(entry.site ? { site: { ...entry.site, label: t(k("site")) } } : {}),
       did: each(t, path("portfolio", "entry", entry.slug, "did"), entry.did),
       outcomes: each(t, path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
     }

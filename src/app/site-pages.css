@@ -673,6 +673,9 @@
   height: auto;
   filter: drop-shadow(0 12px 18px rgba(26, 15, 2, 0.2));
 }
+.pg-entry-visit {
+  margin-top: 1.5rem;
+}
 /* A real picture of client work: a print tipped in to the page */
 .pg-folio-picture {
   justify-items: center;
@@ -1246,12 +1249,20 @@
 .pg-art-words .pg-facet-no {
   font-size: 0.8rem;
 }
+/* The frames: every picture hangs in a frame of its own, as on the wall of
+   an old house where nothing quite matches. Each frame is a moulding (the
+   border), its bevels (inset shadows) and a cream mat inside it. */
 .pg-mount {
-  padding: clamp(0.6rem, 1.6vw, 1rem);
+  --mat: clamp(0.55rem, 1.5vw, 0.95rem);
+  position: relative;
+  padding: var(--mat);
   background: #fbf3dc;
+  border: clamp(9px, 1.3vw, 15px) solid #9a6a2a;
   box-shadow:
-    0 0 0 1px rgba(26, 15, 2, 0.12),
-    0 16px 28px -16px rgba(26, 15, 2, 0.45);
+    inset 0 0 0 1px rgba(26, 15, 2, 0.25),
+    inset 0 2px 6px rgba(26, 15, 2, 0.28),
+    0 18px 30px -16px rgba(26, 15, 2, 0.55),
+    0 3px 6px rgba(26, 15, 2, 0.18);
 }
 .pg-mount > img,
 .pg-mount > .pg-plate {
@@ -1259,8 +1270,118 @@
   width: 100%;
   height: auto;
   background: linear-gradient(160deg, #f4e8cb 0%, #ecd9a8 100%);
-  outline: 1px solid rgba(26, 15, 2, 0.28);
-  outline-offset: 3px;
+  box-shadow: 0 0 0 1px rgba(26, 15, 2, 0.22);
+}
+
+/* Gilt: a gold moulding with a raised bead, catching light top-left */
+.pg-mount[data-frame="gilt"] {
+  border-width: clamp(12px, 1.7vw, 19px);
+  border-image: linear-gradient(135deg, #f3d27a 0%, #b8862e 22%, #f6dd8f 40%, #8f6420 62%, #e9c56a 80%, #7a5418 100%) 1;
+  box-shadow:
+    inset 0 0 0 2px #6e4a12,
+    inset 0 0 0 4px #e8c66c,
+    inset 0 0 0 5px rgba(26, 15, 2, 0.35),
+    inset 0 3px 8px rgba(26, 15, 2, 0.3),
+    0 0 0 1px #6e4a12,
+    0 20px 32px -16px rgba(26, 15, 2, 0.6),
+    0 3px 6px rgba(26, 15, 2, 0.2);
+}
+/* Walnut: a broad, dark wood moulding with a fine gold slip */
+.pg-mount[data-frame="walnut"] {
+  border-width: clamp(13px, 1.9vw, 22px);
+  border-image: repeating-linear-gradient(115deg, #4a2c14 0 3px, #5d3a1c 3px 7px, #3e2410 7px 9px, #6a4422 9px 14px) 1;
+  box-shadow:
+    inset 0 0 0 2px #c9a24e,
+    inset 0 0 0 3px #3a210d,
+    inset 0 3px 8px rgba(26, 15, 2, 0.32),
+    0 0 0 1px #2a1606,
+    0 20px 32px -16px rgba(26, 15, 2, 0.6),
+    0 3px 6px rgba(26, 15, 2, 0.2);
+}
+/* Ebony: a thin black lacquer frame with a wide mat, as a print is hung */
+.pg-mount[data-frame="ebony"] {
+  --mat: clamp(1rem, 2.6vw, 1.6rem);
+  border-width: clamp(6px, 0.8vw, 9px);
+  border-color: #1a120b;
+  background: #fdf8ea;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 2px 5px rgba(26, 15, 2, 0.3),
+    0 0 0 1px #000,
+    0 20px 32px -16px rgba(26, 15, 2, 0.6),
+    0 3px 6px rgba(26, 15, 2, 0.2);
+}
+/* Painted: an old cream-painted frame, worn back to the wood at its edge */
+.pg-mount[data-frame="painted"] {
+  border-width: clamp(11px, 1.5vw, 17px);
+  border-image: linear-gradient(160deg, #efe2c0 0%, #e2cf9f 45%, #d8c18a 70%, #b99a5c 100%) 1;
+  box-shadow:
+    inset 0 0 0 1px #a8874a,
+    inset 0 0 0 4px #f6ecd0,
+    inset 0 0 0 5px #b38f4f,
+    inset 0 3px 7px rgba(26, 15, 2, 0.25),
+    0 0 0 1px #9c7b3f,
+    0 18px 30px -16px rgba(26, 15, 2, 0.5),
+    0 3px 6px rgba(26, 15, 2, 0.16);
+}
+/* Silver: a narrow tarnished silver frame, ridged */
+.pg-mount[data-frame="silver"] {
+  border-width: clamp(9px, 1.2vw, 13px);
+  border-image: linear-gradient(135deg, #e9e6dc 0%, #9c978a 25%, #f2efe6 45%, #7f7a6d 70%, #cfcabd 100%) 1;
+  box-shadow:
+    inset 0 0 0 2px #5f5a4f,
+    inset 0 0 0 3px #e6e2d6,
+    inset 0 3px 7px rgba(26, 15, 2, 0.28),
+    0 0 0 1px #4f4a40,
+    0 18px 30px -16px rgba(26, 15, 2, 0.55),
+    0 3px 6px rgba(26, 15, 2, 0.18);
+}
+/* Tortoiseshell: mottled amber and brown, with a black inner lip */
+.pg-mount[data-frame="tortoise"] {
+  border-width: clamp(11px, 1.5vw, 16px);
+  border-image:
+    radial-gradient(circle at 20% 30%, #2a1404 0 8%, transparent 9%),
+    radial-gradient(circle at 70% 60%, #3b1c06 0 10%, transparent 11%),
+    linear-gradient(135deg, #b5651d 0%, #6b3410 30%, #d08a34 50%, #4a220a 72%, #a85a1a 100%) 1;
+  box-shadow:
+    inset 0 0 0 2px #1a0d04,
+    inset 0 3px 7px rgba(26, 15, 2, 0.3),
+    0 0 0 1px #2a1404,
+    0 18px 30px -16px rgba(26, 15, 2, 0.55),
+    0 3px 6px rgba(26, 15, 2, 0.18);
+}
+/* Oval: a cameo frame, the picture behind an oval window */
+.pg-mount[data-frame="oval"] {
+  border: 0;
+  border-radius: 50%;
+  padding: clamp(14px, 2vw, 22px);
+  background: linear-gradient(135deg, #f3d27a 0%, #a8782a 30%, #f6dd8f 52%, #8a5e1c 78%, #e2bd62 100%);
+  box-shadow:
+    inset 0 0 0 2px #6e4a12,
+    inset 0 0 0 5px #f0d488,
+    inset 0 0 0 6px #6e4a12,
+    0 0 0 1px #6e4a12,
+    0 20px 32px -16px rgba(26, 15, 2, 0.6),
+    0 3px 6px rgba(26, 15, 2, 0.2);
+}
+.pg-mount[data-frame="oval"] > img {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px #fbf3dc,
+    0 0 0 7px rgba(26, 15, 2, 0.3),
+    inset 0 2px 8px rgba(26, 15, 2, 0.3);
+}
+/* hung a touch off true, as real frames are */
+.pg-gallery li:nth-child(3n + 1) .pg-mount {
+  rotate: -0.6deg;
+}
+.pg-gallery li:nth-child(4n + 2) .pg-mount {
+  rotate: 0.5deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-gallery .pg-mount {
+    rotate: none;
+  }
 }
 .pg-gallery {
   --gap: clamp(1.25rem, 3vw, 2.5rem);

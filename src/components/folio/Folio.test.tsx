@@ -91,16 +91,18 @@ describe("Folio", () => {
     }
   });
 
-  it("says a screenshot is coming for a work that has none, and offers no link out", async () => {
-    const unshot = projects.findIndex((p) => p.id === "sea-buddies");
-    await click(button(projects[unshot].name));
-    expect(at()).toBe(unshot);
-    expect(host.querySelectorAll('a[target="_blank"]').length).toBe(0);
-    const frames = [...host.querySelectorAll("[data-soon]")];
-    expect(frames.length).toBeGreaterThan(0);
-    for (const frame of frames) expect(frame.textContent).toBe("Coming soon");
-    expect(host.textContent).toContain("Fig. III: Sea-Buddies");
-    expect(host.textContent).not.toContain("the aquarium");
+  it("says a screenshot is coming in a frame that has none, beside the ones it has", async () => {
+    // Sea-Buddies has a desktop screenshot and a link, but no phone screenshot yet
+    const at_ = projects.findIndex((p) => p.id === "sea-buddies");
+    await click(button(projects[at_].name));
+    expect(at()).toBe(at_);
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].map((a) => a.href);
+    expect(links).toContain("https://sea-buddies.deadgoodclub.com/");
+    const soon = [...host.querySelectorAll('[data-soon][data-device="phone"]')];
+    expect(soon.length).toBeGreaterThan(0);
+    for (const frame of soon) expect(frame.textContent).toBe("Coming soon");
+    expect(host.querySelector('[data-soon][data-device="desktop"]')).toBeNull();
+    expect(host.textContent).toContain("Fig. III: Sea-Buddies, a decorated tank");
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {

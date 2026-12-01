@@ -25,25 +25,33 @@ export function notionDatabaseId(): string | undefined {
 
 /** A Notion ID out of an ID, a dashed UUID or a URL that ends in one. */
 export function notionId(raw: string | undefined): string | undefined {
-  // quotes pasted around the value are not part of it
-  const value = raw?.trim().replace(/^["'`]+|["'`]+$/g, "").trim()
+  // Invisible characters (zero-width spaces and joiners, byte-order marks,
+  // non-breaking spaces) ride along when a link is copied from Notion or a
+  // chat app; quotes are sometimes pasted round the value. Neither is part of it.
+  const value = raw
+    ?.replace(/[\u200B-\u200D\u2060\uFEFF\u00A0\u00AD]/g, "")
+    .trim()
+    .replace(/^["'`]+|["'`]+$/g, "")
+    .trim()
   if (!value) return undefined
   // A URL's "?v=" (a view) and "#" come after the ID, so they go first.
-  const full = value.split(/[?#]/)[0].replace(/\/+$/, "")
-  // a link can carry a word after the page's ID (".../<id>/edit"): the ID is
-  // the last path segment that ends in one
-  const segments = full.split("/")
-  const withId = [...segments].reverse().find((part) => /[0-9a-f]{32}$/i.test(part) || /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(part))
-  const path = withId ?? full
-  // A dashed UUID anywhere, the last one winning; else the 32 hex characters
-  // the path ends in. Anchored to the end because a page's slug comes before
-  // its ID in a Notion URL ("My-Database-1f16…"), and a slug can be hex too.
+  const path = value.split(/[?#]/)[0]
+  // A dashed UUID anywhere, the last one winning; else the last run of 32 hex
+  // characters that is not part of a longer one. A page's slug comes before
+  // its ID in a Notion URL ("My-Database-1f16…"), and a slug can be hex too,
+  // so the last wins.
   const dashed = path.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi)
-  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : path.match(/[0-9a-f]{32}$/i)?.[0]
+  const runs = path.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/gi)
+  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : runs?.[runs.length - 1]
   if (!hex) return undefined
   const h = hex.toLowerCase()
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
+
+/** A value as it can be printed in a log: every character outside plain
+ *  printable ASCII spelled out, so an invisible one shows. */
+export const visible = (value: string): string =>
+  value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
 
 /** Both halves of the Notion connection are set. Without them an empty
  *  Field Notes is the expected answer, not a failure worth logging. */
@@ -60,7 +68,8 @@ export function notionSetupProblem(): string | undefined {
   const raw = process.env.NOTION_DATABASE_ID?.trim()
   if (!raw) return `NOTION_DATABASE_ID is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
   if (!notionDatabaseId())
-    return `NOTION_DATABASE_ID is set for ${where} (${raw.length} characters) but has no Notion ID in it: paste the database's link from Share → Copy link.`
+    // the database's ID is not a secret (it opens nothing without the token), so it is shown
+    return `NOTION_DATABASE_ID is set for ${where} but has no Notion ID in it. It reads "${visible(raw)}" (${raw.length} characters). Paste the 32-character ID from the database's link (Share → Copy link) again.`
   return undefined
 }
 

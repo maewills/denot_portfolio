@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "portfolio", WORK_PATH);
 }
 
-type Labels = { study: string; role: string; client: string; did: string; outcomes: string; soon: string };
+type Labels = { study: string; role: string; client: string; did: string; outcomes: string; soon: string; visit: string; visitLabel: string };
 
 /** Plate and chapter numbers, as a book sets them. */
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -107,6 +107,17 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
             <li key={outcome}>{outcome}</li>
           ))}
         </ul>
+        {entry.site ? (
+          <a
+            href={entry.site.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary btn-arrow pg-entry-visit"
+            aria-label={fillIn(labels.visitLabel, { site: entry.site.label })}
+          >
+            {fillIn(labels.visit, { site: entry.site.label })}
+          </a>
+        ) : null}
       </div>
     </article>
   );
@@ -114,7 +125,7 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
 
 export default async function WorkPage() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "meta.site.author"]));
+  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
   const entries = entriesWithWords(t);
   const studies = projectsWithWords(t);
   const labels: Labels = {
@@ -124,6 +135,8 @@ export default async function WorkPage() {
     did: t("portfolio.ui.did"),
     outcomes: t("portfolio.ui.outcomes"),
     soon: t("study.shot.soon"),
+    visit: t("study.visit"),
+    visitLabel: t("study.visit.label"),
   };
 
   // The book: each theme a chapter, and under it its case studies and then its

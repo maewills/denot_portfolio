@@ -103,12 +103,12 @@ test.describe("Selected Work on a wide screen", () => {
     await expectWork(page, 5);
     await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
-    // Sea-Buddies has no site and no screenshots yet.
+    // Sea-Buddies has its own site and a desktop screenshot; its phone one is still to come.
     await folio(page).getByRole("button", { name: WORKS[2], exact: true }).click();
     await expectWork(page, 2);
-    await expect(folio(page).getByRole("link", { name: /^Visit / }).filter({ visible: true })).toHaveCount(0);
-    await expect(folio(page).locator('[data-soon][data-device="desktop"]').filter({ visible: true })).toHaveText("Coming soon");
-    await expect(shown(page, "Fig. III: Sea-Buddies")).toBeVisible();
+    await expect(folio(page).getByRole("link", { name: /^Visit sea-buddies\.deadgoodclub\.com/ }).filter({ visible: true })).toHaveAttribute("href", "https://sea-buddies.deadgoodclub.com/");
+    await expect(folio(page).locator('[data-soon][data-device="phone"]').filter({ visible: true })).toHaveText("Coming soon");
+    await expect(shown(page, "Fig. III: Sea-Buddies, a decorated tank")).toBeVisible();
   });
 
   test("a case study links to the product at its top, on its screenshots and at its end", async ({ page }) => {
@@ -122,9 +122,9 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(visit.first()).toHaveText("Visit starboardmanifest.com ↗");
     await expect(visit.first()).toBeInViewport();
 
-    await page.goto("/work/sea-buddies");
-    await expect(page.getByRole("link", { name: /^Visit / })).toHaveCount(0);
-    await expect(page.locator('[data-soon][data-device="desktop"]')).toHaveText("Coming soon");
+    await page.goto("/work/how-to-puzzle-out-ai-writing");
+    await expect(page.getByRole("link", { name: "Visit crossword.deadgoodclub.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://crossword.deadgoodclub.com/");
+    await expect(page.locator('[data-soon]')).toHaveCount(0);
   });
 
   test("turns a page on a click: right page forward, left page back", async ({ page }) => {

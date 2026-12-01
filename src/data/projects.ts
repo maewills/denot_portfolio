@@ -9,11 +9,9 @@ import { Project } from "@/types";
  *   quoted lines are theirs. `decisions`, `next` and the framing are editorial:
  *   check them, and check each `stack`, which the sites do not state (REPO
  *   THEM's is from its README).
- * - Sea-Buddies and How to Puzzle Out AI Writing are Dead Good Club members'
- *   gifts with no public page, so they have no `site` and no screenshots yet
- *   (their frames say "Coming soon"). Their facts are from the club's site and
- *   Megan's own summary; `year`, `stack`, `hook`, `problem`, `decisions`,
- *   `fieldNotes` and `next` are editorial: check them.
+ * - Sea-Buddies and How to Puzzle Out AI Writing were written from their live
+ *   sites (sea-buddies.deadgoodclub.com, crossword.deadgoodclub.com) and
+ *   Sea-Buddies' own credit line. `year` and `next` are editorial: check them.
  * - HIDDEN for now (`hidden: true`): WagScouts and Jungr.Dryas. Their `hook`,
  *   `decisions`, `proof`, `next` and `shotCaption` are invented stand-ins:
  *   replace them before unhiding.
@@ -109,31 +107,36 @@ const everyProject: Project[] = [
   {
     id: "sea-buddies",
     name: "Sea-Buddies",
-    tagline: "An aquarium to decorate and play in",
-    hook: "A tiny aquarium you are given, then left alone to play with.",
+    tagline: "A tiny underwater world",
+    hook: "Just add water: a tank of instant pets that grow up to match the world you build them.",
     description:
-      "Sea-Buddies is an interactive aquarium that people can decorate and play in. It is the free gift the Dead Good Club gives every new member, advertised the way mail-order novelties once were: just add water.",
-    year: "2025",
+      "Sea-Buddies is a browser toy and a pastiche of the mail-order aquatic pets of old comics. You tip in four numbered kit packets, decorate the tank, then sit back and watch it come alive. It is the Dead Good Club's free gift to new members, and a gentle way in to its work on AI and water use.",
+    year: "2026",
     role: "Design and build",
-    stack: ["Next.js", "React", "TypeScript"],
+    stack: ["Vite", "Claude Code", "Recraft", "Affinity", "Suno"],
     problem:
-      "The gift for joining a newsletter is usually a PDF nobody opens. The Dead Good Club is about attention, so its gift had to be worth some: something to do, not something to read.",
+      "A newsletter's sign-up gift is usually a PDF nobody opens. The Dead Good Club is about attention and about what AI costs the world in water, so its gift had to be worth some attention, and had to say something about water without lecturing.",
     approach:
-      "I designed the world, the interactions and the build as one small place: a tank to decorate, and the creatures that live in it to keep company.",
+      "I designed and built a small, complete world: a side-on tank, a kit of four packets (Water Purifier, Instant Live Eggs, Growth Food, Magic Plasma) added in order, twenty accessories to decorate with, and a buddy that learns to swim, roll and jump. Imagery was polished in Recraft and by hand in Affinity; the soundtrack mixes natural and Suno-made sounds.",
     decisions: [
-      "A toy, not a tutorial: there is nothing to finish and nothing to win.",
-      "Sold like a novelty: the coupon and the promise to just add water set the tone before the tank opens.",
-      "A gift for members: it arrives after joining, as a thank-you.",
+      "The ritual is the game: the four packets go in one at a time, as the coupon promised, so the tank comes to life in front of you.",
+      "What you build decides who grows up: the decorations you choose change which buddy your egg becomes, so no two tanks are alike.",
+      "Honest about its making: a warning label says plainly that it came from AI, and a starburst links to the club's work on AI and water use.",
+      "No account, no sign-in: it runs entirely in the browser.",
     ],
-    proof: { figure: "1", caption: "tank, yours to decorate, free to every new member of the Dead Good Club" },
-    outcomes: ["It was designed as a tiny world to enter, rather than a page to read."],
+    proof: { figure: "4", caption: "kit packets, added in order, to bring the tank to life" },
+    outcomes: ["A tiny world to enter rather than a page to read, given free to every new member of the Dead Good Club."],
     fieldNotes: [
-      "World design: what lives in the tank, and how it behaves.",
-      "Interaction design: decorating and play.",
-      "Build: one small place, made to be returned to.",
+      "Twenty accessories, from a sunken castle to a volcano and a lighthouse.",
+      "The buddy learns its moves one at a time: swim, roll, jump.",
+      "A soundtrack and a fish-tank hum, with the volume in reach.",
     ],
-    next: "More to put in the tank.",
-    shotCaption: "the aquarium",
+    next: "More creatures for the tank, and more for each buddy to learn.",
+    shotCaption: "a decorated tank",
+    site: { url: "https://sea-buddies.deadgoodclub.com/", label: "sea-buddies.deadgoodclub.com" },
+    shots: {
+      desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell and a treasure chest", width: 1440, height: 900 },
+    },
     illustration: "alien",
   },
   {
@@ -142,27 +145,33 @@ const everyProject: Project[] = [
     tagline: "Three crosswords about the tells",
     hook: "Learn to spot machine-written prose by solving it, one clue at a time.",
     description:
-      "How to Puzzle Out AI Writing is a set of three interactive crosswords that teach people to recognise common signs of AI-generated writing. It is the Dead Good Club's second bonus, free to members.",
-    year: "2025",
-    role: "Design and build",
-    stack: ["Next.js", "React", "TypeScript"],
+      "How to Puzzle Out AI Writing is an illustrated essay and three interactive crosswords from the Dead Good Club Funnies. It shows the common signs of AI-generated writing, from em dashes and buzzwords to familiar phrases and repeated patterns, and asks you to be kind about it.",
+    year: "2026",
+    role: "Writing, design and build",
+    stack: ["HTML", "CSS", "JavaScript"],
     problem:
-      "Lists of the signs of AI writing are easy to skim and easy to turn into accusations. People remember what they work out for themselves, and a puzzle is a kinder teacher than a checklist.",
-    approach: "I wrote and built three interactive crosswords, each on one kind of tell: the words, the shapes, and the chat-back.",
+      "Lists of AI tells are easy to skim and easy to turn into accusations, and detectors wrongly flag people writing in a second language. People remember what they work out for themselves, and a puzzle is a kinder teacher than a checklist.",
+    approach:
+      "I wrote the essay first: where AI's habits come from (corporate word salad, the em dash and the typewriter, how each generation writes), and what the research says about spotting it. Then three crosswords, each on one kind of tell: The Words, The Shapes and The Chat-Back, with letter, word and puzzle checks, a reveal, a timer, and a booklet to print.",
     decisions: [
+      "Understand before you accuse: the essay explains where each habit came from, human or machine, before any puzzle begins.",
       "Three small puzzles, not one big one: each kind of tell gets a grid of its own.",
-      "A puzzle, not a detector: it teaches noticing, and never claims to prove who wrote something.",
-      "Free to members: it is a gift, not a course.",
+      "Made to be read slowly: an Easy Eyes mode, and a printable booklet for paper.",
     ],
-    proof: { figure: "3", caption: "crosswords: the words, the shapes and the chat-back" },
-    outcomes: ["The aim is to build media literacy without turning the experience into a gotcha."],
+    proof: { figure: "3", caption: "crosswords: The Words, The Shapes and The Chat-Back" },
+    outcomes: ["Media literacy that does not turn into a gotcha: one habit alone proves nothing, but several in one paragraph means something is up."],
     fieldNotes: [
-      "The words: vocabulary that turns up too often.",
-      "The shapes: the patterns sentences and paragraphs fall into.",
-      "The chat-back: the phrases of a chatbot answering.",
+      "Mark Twain used more em dashes than GPT-4.1, per thousand words.",
+      "Popular AI detectors flagged most essays by non-native English speakers as machine-made.",
+      "AI learned to write from us: every pattern it has came from people first.",
     ],
     next: "New clues as the tells change.",
-    shotCaption: "a crossword in play",
+    shotCaption: "the essay and its first crossword",
+    site: { url: "https://crossword.deadgoodclub.com/", label: "crossword.deadgoodclub.com" },
+    shots: {
+      desktop: { src: "/work/crossword-desktop.jpg", alt: "How to Puzzle Out AI Writing: the title, an Easy Eyes switch, and the essay beside examples of writing by generation", width: 1440, height: 900 },
+      phone: { src: "/work/crossword-phone.jpg", alt: "How to Puzzle Out AI Writing on a phone", width: 780, height: 1688 },
+    },
     illustration: "cat",
   },
   {

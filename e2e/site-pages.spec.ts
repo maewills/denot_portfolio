@@ -76,6 +76,9 @@ test.describe("pages about Megan", () => {
     await expect.poll(() => waymo.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator("#google-retail-training img")).toHaveAttribute("alt", "");
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
+    // a piece of work that can be visited links out from its plate
+    const oracle = page.locator("#oracle-cards");
+    await expect(oracle.getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" })).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
   });
 
   test("the work page opens on a contents page whose every entry leads to a chapter or a plate", async ({ page }) => {
