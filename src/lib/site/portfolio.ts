@@ -36,6 +36,13 @@ export interface WorkPicture {
   credit?: string;
 }
 
+/** Where a piece of work lives, when it can be visited. */
+export interface WorkSite {
+  url: string;
+  /** How the link names it, after "Visit". */
+  label: string;
+}
+
 export interface WorkEntry {
   /** Its lasting id: in the page's address and in its Site Copy slots, so it
    *  stays put when the work is renamed ("learn-chromebook" is now Compute
@@ -46,6 +53,8 @@ export interface WorkEntry {
   image: string;
   /** A real picture of the work, shown in place of the drawing. */
   picture?: WorkPicture;
+  /** The live work, linked from its plate. */
+  site?: WorkSite;
   clientWork?: boolean;
   name: string;
   tagline: string;
@@ -157,14 +166,22 @@ export const ENTRIES: WorkEntry[] = [
     slug: "oracle-cards",
     theme: "small-worlds",
     image: "/moon.png",
-    name: "Oracle Cards",
-    tagline: "A card pull that ends in a next step",
-    kind: "AI-assisted experience",
+    picture: {
+      src: "/work/oracle.jpg",
+      width: 1440,
+      height: 900,
+      shape: "wide",
+      alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle",
+    },
+    site: { url: "https://oracle.starboardmanifest.com/", label: "oracle.starboardmanifest.com" },
+    name: "The Sailor's Oracle",
+    tagline: "Sixteen cards from sailor tattoo lore",
+    kind: "Oracle deck",
     role: "Design and build",
     summary:
-      "Oracle Cards is a playful AI-assisted oracle experience that turns reflective card pulls into focused prompts, interpretation, and next-step guidance.",
-    did: ["Card pulls", "Focused prompts", "Interpretation", "Next-step guidance"],
-    outcomes: ["Reflection that leaves you with something to do."],
+      "The Sailor's Oracle is a sixteen-card nautical oracle deck, part of Starboard. Each card is drawn from sailor tattoo lore: pause, pick the one that calls to you, and read what the sea has to say.",
+    did: ["The sixteen cards and their readings", "Drawing a card, or browsing the whole deck", "Design and build"],
+    outcomes: ["A pause in the day that leaves you with something to think about."],
   },
   {
     slug: "world-zombie-day-london",
@@ -196,7 +213,7 @@ export const CV_WORK: { ref: string; name: string; summary: string }[] = [
   { ref: "starboard", name: "Starboard Daily Vision Board App", summary: "A vision-board and ritual app for iOS, Android, and web. I designed, built, and shipped the product solo in six months." },
   { ref: "deadgoodclub", name: "The Dead Good Club", summary: "A project exploring AI ethics, media literacy, and attention health. I created the brand, website, Brevo chatbot, Ghost Mode, and live tools including Sea-Buddies and interactive AI-writing crosswords." },
   { ref: "how-to-puzzle-out-ai-writing", name: "How to Puzzle Out AI Writing", summary: "A set of three interactive crosswords that teach people to recognise common signs of AI-generated writing." },
-  { ref: "oracle-cards", name: "Oracle Cards", summary: "A playful AI-assisted oracle experience that turns reflective card pulls into focused prompts, interpretation, and next-step guidance." },
+  { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "A sixteen-card nautical oracle deck drawn from sailor tattoo lore, part of Starboard." },
   { ref: "sea-buddies", name: "Sea-Buddies", summary: "An interactive aquarium that people can decorate and play in." },
   { ref: "world-zombie-day-london", name: "World Zombie Day: London", summary: "A public website for London’s annual charity zombie walk." },
 ];

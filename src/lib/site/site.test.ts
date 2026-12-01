@@ -208,6 +208,13 @@ describe("client work is low key", () => {
       expect(entry.picture.alt).not.toMatch(FIGURE);
     }
     expect(ENTRIES.find((entry) => entry.slug === "waymo-learning-journeys")?.picture?.credit).toBe("Image: Waymo");
+    for (const project of projects)
+      for (const shot of Object.values(project.shots ?? {})) expect(existsSync(join(process.cwd(), "public", shot!.src)), shot!.src).toBe(true);
+  });
+
+  it("links an entry only to a live https address", () => {
+    for (const entry of ENTRIES.filter((e) => e.site)) expect(entry.site!.url, entry.slug).toMatch(/^https:\/\//);
+    expect(ENTRIES.find((entry) => entry.slug === "oracle-cards")?.site?.url).toBe("https://oracle.starboardmanifest.com/");
   });
 
   it("carries no figures", () => {

@@ -673,6 +673,9 @@
   height: auto;
   filter: drop-shadow(0 12px 18px rgba(26, 15, 2, 0.2));
 }
+.pg-entry-visit {
+  margin-top: 1.5rem;
+}
 /* A real picture of client work: a print tipped in to the page */
 .pg-folio-picture {
   justify-items: center;
