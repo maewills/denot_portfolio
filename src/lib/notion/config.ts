@@ -12,7 +12,19 @@
 
 /** The Notion integration's token (notion.so/profile/integrations). Read
  *  content is all the site needs. Server-only: never NEXT_PUBLIC_. */
-export const notionToken = (): string | undefined => process.env.NOTION_TOKEN?.trim() || undefined
+export const notionToken = (): string | undefined => cleanToken(process.env.NOTION_TOKEN)
+
+/** A token as pasted, without what rides along: invisible characters, quotes
+ *  and a "Bearer " in front. */
+export function cleanToken(raw: string | undefined): string | undefined {
+  const value = raw
+    ?.replace(/[\u200B-\u200D\u2060\uFEFF\u00A0\u00AD]/g, "")
+    .trim()
+    .replace(/^["'`]+|["'`]+$/g, "")
+    .replace(/^bearer\s+/i, "")
+    .trim()
+  return value || undefined
+}
 
 /**
  * The Field Notes database, as its ID or as the link copied from Notion
@@ -53,6 +65,22 @@ export function notionId(raw: string | undefined): string | undefined {
 export const visible = (value: string): string =>
   value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
 
+/**
+ * What Notion's refusal means, in words to act on, or undefined for any other
+ * error. Never includes the token.
+ */
+export function notionRefusal(error: unknown): string | undefined {
+  const status = (error as { status?: number } | null)?.status
+  const code = (error as { code?: string } | null)?.code
+  if (status === 401 || code === "unauthorized")
+    return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy."
+  if (status === 404 || code === "object_not_found")
+    return "Notion can't find the database with this token: the integration isn't connected to it. In Notion open the database, ••• → Connections, and add the integration."
+  if (status === 403 || code === "restricted_resource")
+    return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations."
+  return undefined
+}
+
 /** Both halves of the Notion connection are set. Without them an empty
  *  Field Notes is the expected answer, not a failure worth logging. */
 export const notionConfigured = (): boolean => Boolean(notionToken() && notionDatabaseId())
@@ -64,7 +92,10 @@ export const notionConfigured = (): boolean => Boolean(notionToken() && notionDa
  */
 export function notionSetupProblem(): string | undefined {
   const where = `this deployment (environment: ${process.env.VERCEL_ENV?.trim() || process.env.NODE_ENV || "unknown"})`
-  if (!notionToken()) return `NOTION_TOKEN is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
+  const token = notionToken()
+  if (!token) return `NOTION_TOKEN is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
+  if (!/^(ntn_|secret_)/.test(token))
+    return `NOTION_TOKEN for ${where} doesn't look like a Notion integration secret (${token.length} characters; it should start ntn_ or secret_). Copy it again from notion.so/profile/integrations.`
   const raw = process.env.NOTION_DATABASE_ID?.trim()
   if (!raw) return `NOTION_DATABASE_ID is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
   if (!notionDatabaseId())

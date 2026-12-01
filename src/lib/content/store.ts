@@ -13,7 +13,7 @@ import { unstable_cache } from "next/cache"
 import type { SiteCopy } from "@/lib/copy/slots"
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
-import { notionConfigured, notionSetupProblem } from "@/lib/notion/config"
+import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
 import { readContent, type FieldNote, type Person } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
@@ -86,7 +86,8 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
     return live
   } catch (error) {
     rethrowNextSignal(error)
-    console.error("[notion] Notion could not be read; showing the last good content:", error instanceof Error ? error.message : error)
+    const refusal = notionRefusal(error)
+    console.error(`[notion] ${refusal ?? `Notion could not be read: ${error instanceof Error ? error.message : String(error)}`} Showing the last good content until then.`)
     return lastGood ?? EMPTY
   }
 })
