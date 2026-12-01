@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { notionConfigured, notionDatabaseId, notionId, notionSetupProblem } from "./config";
+import { cleanToken, notionConfigured, notionDatabaseId, notionId, notionRefusal, notionSetupProblem } from "./config";
 
 const ID = "1046f6cc-b2c1-826d-8f66-01b419bf949b";
 
@@ -80,5 +80,35 @@ describe("notionSetupProblem", () => {
     expect(notionSetupProblem()).toContain('"1046f6ccb2c1826d8f66O1b419bf949b\\u200b!"');
     vi.stubEnv("NOTION_DATABASE_ID", ID);
     expect(notionSetupProblem()).toBeUndefined();
+  });
+});
+
+describe("the token", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is read without what rides along when it is pasted", () => {
+    expect(cleanToken(" ntn_abc123 ")).toBe("ntn_abc123");
+    expect(cleanToken('"ntn_abc123"')).toBe("ntn_abc123");
+    expect(cleanToken("Bearer ntn_abc123")).toBe("ntn_abc123");
+    expect(cleanToken("\u200bntn_abc123\ufeff")).toBe("ntn_abc123");
+    expect(cleanToken("  ")).toBeUndefined();
+  });
+
+  it("is reported when it doesn't look like a Notion secret, by length only", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NOTION_DATABASE_ID", ID);
+    vi.stubEnv("NOTION_TOKEN", "pk_live_somethingelse");
+    const problem = notionSetupProblem()!;
+    expect(problem).toMatch(/doesn't look like a Notion integration secret \(21 characters/);
+    expect(problem).not.toContain("pk_live");
+    vi.stubEnv("NOTION_TOKEN", "secret_older_style");
+    expect(notionSetupProblem()).toBeUndefined();
+  });
+
+  it("names what Notion's refusal means, never the token", () => {
+    expect(notionRefusal({ status: 401, code: "unauthorized" })).toMatch(/^Notion refused NOTION_TOKEN/);
+    expect(notionRefusal({ status: 404, code: "object_not_found" })).toMatch(/Connections/);
+    expect(notionRefusal({ status: 403, code: "restricted_resource" })).toMatch(/Read content/);
+    expect(notionRefusal(new Error("socket hang up"))).toBeUndefined();
   });
 });

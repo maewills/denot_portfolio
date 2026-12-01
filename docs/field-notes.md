@@ -46,6 +46,13 @@ It uses the same database shape, property names and conventions, so the
    Variables) but not linked to this project; or it changed after the last
    deploy (a change only takes effect on the next deploy, so **Redeploy**).
 
+   If the log says **Notion refused NOTION_TOKEN (unauthorized)**, the secret
+   itself is wrong: open the integration at notion.so/profile/integrations,
+   Show and Copy its secret (it starts `ntn_` or `secret_`), paste only that
+   into `NOTION_TOKEN`, and redeploy. If it says Notion **can't find the
+   database**, the integration isn't connected: open the database, ••• →
+   Connections, and add it.
+
 That is everything a working blog needs. Every other setting is optional
 ([`.env.example`](../.env.example) lists them all):
 
