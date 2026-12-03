@@ -65,6 +65,18 @@ describe("resolve", () => {
     expect(NIGHT_RGB.autumn).toBe("21,12,42");
     expect(THEME_COLOR.autumn).toBe("#ECDBA9");
   });
+
+  it("gives every season a night sky that is dark and never green", () => {
+    for (const season of SEASONS) {
+      const [r, g, b] = NIGHT_RGB[season].split(",").map(Number);
+      // a night sky: near black, as dark as autumn's or darker
+      expect(Math.max(r, g, b), season).toBeLessThanOrEqual(42);
+      // black, blue or autumn's purple; green never leads
+      expect(b, season).toBeGreaterThanOrEqual(g);
+    }
+    // Spring's is black: the night is not its leaves.
+    expect(NIGHT_RGB.spring).toBe("11,12,16");
+  });
 });
 
 /** Run the real boot string against a fake document and storage. */
