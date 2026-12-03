@@ -21,23 +21,27 @@ import { useState, useEffect } from "react";
 import { SeasonGround } from "@/components/season/SeasonGround";
 import { GROUND_ART, groundArtSrc } from "@/lib/season/ground";
 
-/* Desktop: 8 piles, each ~40-45 % of container width */
+/* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
+   the dip between its neighbours; none sits high enough to show the edge of
+   the panel beneath it. */
 const DESKTOP_PILES = [
   { src: "/pile of leaves 3.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 13 },
-  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 9 },
+  { src: "/pile of leaves 3.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
+  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
   { src: "/pile of leaves 2.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
   { src: "/pile of leaves 3.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
-/* Mobile: 4 piles, each ~75-90 % of container width so they stay tall */
+/* Mobile: 5 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
   { src: "/pile of leaves 3.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 8 },
+  { src: "/pile of leaves 3.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
+  { src: "/pile of leaves 3.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
   { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
