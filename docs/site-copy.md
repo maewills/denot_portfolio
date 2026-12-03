@@ -200,7 +200,9 @@ never break the layout:
 - the ornaments around words, such as ✦, ◆, ← and →;
 - capital letters the design applies (some labels are set in capitals
   whatever you type);
-- the dates and order of things.
+- the dates and order of things, except the case studies' order: the
+  **Order** of each **Kind** = Work row sets which are in the Selected Work
+  book and where ([README](../README.md#selected-work-the-book-on-the-homepage)).
 
 Each piece of words is its own slot. On the privacy page, for example, the bold
 "Log Data:" (`privacy.collect.logData.label`) and the sentence after it

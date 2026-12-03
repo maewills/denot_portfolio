@@ -203,6 +203,34 @@ describe("Folio", () => {
     expect(at()).toBe(1);
   });
 
+  it("holds the case studies set in Notion, in that order, and no others", async () => {
+    // the home page hands the book its order (src/lib/site/book.ts)
+    const ids = ["repothem", "starboard", "sea-buddies"];
+    await render(<Folio words={WORDS} ids={ids} />);
+    const name = (id: string) => projects.find((p) => p.id === id)!.name;
+    expect(host.querySelector('[aria-live="polite"]')!.textContent).toBe(`${name("repothem")}, 1 of 3`);
+    // one numeral per work, in that order
+    for (const [i, id] of ids.entries()) {
+      await click(button(name(id)));
+      expect(at()).toBe(i);
+    }
+    expect(button(name("deadgoodclub"))).toBeNull();
+    expect([...host.querySelectorAll("a[data-study]")].map((a) => a.getAttribute("href"))).toContain("/work/sea-buddies");
+    await click(button("Next page"));
+    expect(at()).toBe(2);
+  });
+
+  it("rests on a study's own page only when the book holds it", async () => {
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
+    nav.pathname = "/work/starboard";
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
+    expect(at()).toBe(1);
+    // a study left out of the book leaves it where it was
+    nav.pathname = "/work/deadgoodclub";
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
+    expect(at()).toBe(1);
+  });
+
   it("rests on the work whose case study is open over it", async () => {
     nav.pathname = "/work/deadgoodclub";
     await render();

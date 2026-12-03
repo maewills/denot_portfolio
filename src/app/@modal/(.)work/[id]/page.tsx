@@ -7,6 +7,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
 import { STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT } from "@/lib/copy/words";
+import { studyOrder } from "@/lib/site/book";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -20,11 +21,14 @@ const TITLE_ID = "case-study-title";
 export default async function WorkPanel({ params }: Props) {
   const project = findProject((await params).id);
   if (!project) notFound();
-  const words = resolveCopy((await getSiteContent()).copy, STUDY_SLOTS);
+  const { copy, workOrder } = await getSiteContent();
+  const words = resolveCopy(copy, STUDY_SLOTS);
+  // the studies in the order set in Notion: this one's place, and the next
+  const sequence = studyOrder(workOrder).map((study) => study.id);
   const t = makeT(words);
   return (
     <CaseStudyOverlay name={t(`book.project.${project.id}.name`)} titleId={TITLE_ID} backLabel={t("study.back")}>
-      <CaseStudyContent id={project.id} words={words} surface="panel" titleId={TITLE_ID} />
+      <CaseStudyContent id={project.id} words={words} surface="panel" titleId={TITLE_ID} sequence={sequence} />
     </CaseStudyOverlay>
   );
 }

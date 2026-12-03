@@ -4,9 +4,13 @@ import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/a
 /**
  * Selected Work: the book on the home page (src/components/folio) and the
  * case studies it opens (src/components/case-study, src/app/work).
+ *
+ * The book holds the case studies numbered in the stand-in Notion's Work rows,
+ * in that order (BOOK_ORDER, e2e/support/fake-notion-data.mts): REPO THEM
+ * second, and Mobile Free Mondays, with no number, left out.
  */
 
-const WORKS = ["Starboard Manifest", "Dead Good Club", "Sea-Buddies", "How to Puzzle Out AI Writing", "Mobile Free Mondays", "REPO THEM"];
+const WORKS = ["Starboard Manifest", "REPO THEM", "Sea-Buddies", "How to Puzzle Out AI Writing", "Dead Good Club"];
 
 const folio = (page: Page) => page.getByRole("region", { name: "Selected work" });
 const book = (page: Page) => folio(page).locator("> div").first();
@@ -78,7 +82,7 @@ test.describe("Selected Work on a wide screen", () => {
     expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await expect(folio(page).getByRole("heading", { name: WORKS[0] })).toBeVisible();
-    await expect(shown(page, "Page I of VI")).toBeVisible();
+    await expect(shown(page, "Page I of V")).toBeVisible();
     await expect(shown(page, "The Problem")).toBeVisible();
     await expect(folio(page).locator('[data-device="desktop"]').first()).toBeVisible();
     await expect(folio(page).locator('[data-device="phone"]').first()).toBeVisible();
@@ -99,8 +103,8 @@ test.describe("Selected Work on a wide screen", () => {
     expect(link!.x + link!.width).toBeLessThan(720);
 
     // REPO THEM's is the repository.
-    await folio(page).getByRole("button", { name: WORKS[5], exact: true }).click();
-    await expectWork(page, 5);
+    await folio(page).getByRole("button", { name: WORKS[1], exact: true }).click();
+    await expectWork(page, 1);
     await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
     // Sea-Buddies has its own site, and a screenshot on each screen. (A frame
@@ -171,8 +175,8 @@ test.describe("Selected Work on a wide screen", () => {
     // A numeral jumps there, riffling through the pages in between.
     await folio(page).getByRole("button", { name: WORKS[0], exact: true }).click();
     await expectWork(page, 0);
-    await folio(page).getByRole("button", { name: WORKS[5], exact: true }).click();
-    await expectWork(page, 5);
+    await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();
+    await expectWork(page, 4);
     await expect(folio(page).getByRole("button", { name: "Next page", exact: true })).toBeDisabled();
     await expect(folio(page).getByText("Finis").filter({ visible: true })).toBeVisible();
   });
@@ -265,10 +269,11 @@ test.describe("Selected Work on a wide screen", () => {
     await expectWork(page, 1);
     const scrolled = await page.evaluate(() => window.scrollY);
 
-    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
-    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
+    await expect(page).toHaveURL(/\/work\/repothem$/);
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    await expect(panel(page).getByRole("heading", { level: 2, name: "REPO THEM" })).toBeVisible();
+    // its place among every study: the book's five, then the one left out of it
     await expect(panel(page).getByText("Case study II of VI")).toBeVisible();
     // It is a panel over the page, not the page itself: the book is still there behind it.
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
@@ -326,9 +331,11 @@ test.describe("Selected Work on a wide screen", () => {
     }
 
     if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    await page.getByRole("link", { name: /Next study: Sea-Buddies/ }).click();
-    await expect(page).toHaveURL(/\/work\/sea-buddies$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Sea-Buddies" })).toBeVisible();
+    // Dead Good Club is last in the book: the study after it is the one left out
+    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
+    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
+    await expect(page.getByText("Case study VI of VI")).toBeVisible();
 
     await page.getByRole("link", { name: "All work", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
@@ -348,6 +355,29 @@ test.describe("Selected Work on a wide screen", () => {
     }
   });
 
+  test("the book follows the Order set in Notion, and a study left out keeps its page and plate", async ({ page, request }) => {
+    await openBook(page);
+    // one numeral per work in the book, in Notion's order, and none for the one left out
+    const numerals = folio(page).locator("ol li button");
+    expect(await numerals.evaluateAll((buttons) => buttons.map((b) => [b.getAttribute("aria-label"), b.textContent]))).toEqual(
+      WORKS.map((name, i) => [name, ["I", "II", "III", "IV", "V"][i]])
+    );
+    await expect(folio(page).getByRole("button", { name: "Mobile Free Mondays", exact: true })).toHaveCount(0);
+    await expect(folio(page).getByRole("button", { name: "Next work: REPO THEM" }).filter({ visible: true })).toBeVisible();
+
+    // left out of the book, Mobile Free Mondays is still a page and a plate
+    expect((await request.get("/work/mobilefreemondays")).status()).toBe(200);
+    await page.goto("/work");
+    await expect(page.locator("#mobilefreemondays")).toBeVisible();
+    // and each chapter reads in the same order: numbered first, the rest after
+    const chapter = page.getByRole("navigation", { name: "Themes" }).locator(".pg-toc-chapter").filter({ hasText: "Zero-to-one products" });
+    const names = await chapter.locator("li").allInnerTexts();
+    const at = (name: string) => names.findIndex((text) => text.includes(name));
+    expect(at("Starboard Manifest")).toBeLessThan(at("REPO THEM"));
+    expect(at("REPO THEM")).toBeLessThan(at("Dead Good Club"));
+    expect(at("Dead Good Club")).toBeLessThan(at("Mobile Free Mondays"));
+  });
+
   test("turning a page and opening a study are tracked", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);
     await page.goto("/");
@@ -357,16 +387,16 @@ test.describe("Selected Work on a wide screen", () => {
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
     await expect.poll(() => rec.posthogEvent("work_page_turned")?.properties).toMatchObject({
-      project: "Dead Good Club",
+      project: "REPO THEM",
       project_index: 1,
       method: "nav",
     });
     await expect.poll(() => rec.gaEvent("work_page_turned")?.params.get("ep.method")).toBe("nav");
 
-    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
+    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
     await expect(panel(page)).toBeVisible();
     await expect.poll(() => rec.posthogEvent("case_study_opened")?.properties).toMatchObject({
-      project: "Dead Good Club",
+      project: "REPO THEM",
       project_index: 1,
       surface: "panel",
     });
@@ -427,11 +457,11 @@ test.describe("Selected Work on a phone", () => {
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
 
-    await folio(page).getByRole("link", { name: "Read the Dead Good Club case study" }).click();
-    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
+    await expect(page).toHaveURL(/\/work\/repothem$/);
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
     await expect.poll(async () => [Math.round((await side())!.x), Math.round((await side())!.y), Math.round((await side())!.width)]).toEqual([0, 0, 390]);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
+    await expect(panel(page).getByRole("heading", { level: 2, name: "REPO THEM" })).toBeVisible();
     // The bar with the way back stays put while the study scrolls under it.
     await panel(page).locator("[data-case-study-panel]").evaluate((el) => el.scrollTo(0, 600));
     await expect(panel(page).getByRole("button", { name: "Back to all work" })).toBeInViewport();

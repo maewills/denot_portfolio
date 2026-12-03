@@ -16,6 +16,8 @@
  *   edits and pictures out, as the database is the day it is seeded, so the
  *   site says and shows exactly what its code does;
  * - a Kind = Page row, which is not a note;
+ * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
+ *   Free Mondays left out of it, and numbers the site must not take;
  * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
  *   real, one on the wrong site, which the support page must ignore;
  * - em dashes, typed as an editor might: in a page title (a Site Copy row,
@@ -241,6 +243,8 @@ type Row = {
   cover?: Record<string, unknown> | null;
   image?: Record<string, unknown>[];
   icon?: Record<string, unknown> | null;
+  order?: number;
+  hidden?: boolean;
   created: string;
 };
 
@@ -300,9 +304,25 @@ function rows(base: string): Row[] {
     },
     { id: fakeId("copy:intro"), kind: "Site Copy", title: "field-notes.intro", published: true, text: FAKE_INTRO, created: "2026-09-01T09:00:00.000Z" },
     { id: fakeId("copy:unknown"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not a slot the site has", created: "2026-09-01T09:00:00.000Z" },
+    ...WORK_ROWS,
     ...copyRows(base),
   ];
 }
+
+/**
+ * The Work rows, whose Order sets the book (src/lib/site/book.ts): REPO THEM
+ * moved up to second, Mobile Free Mondays left out (no number), and three
+ * numbers the site must not take: a hidden row, an unticked one, and one on
+ * work with no case study.
+ */
+export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
+const WORK_ROWS: Row[] = [
+  ...BOOK_ORDER.map((slug, i) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: slug, slug, published: true, order: i + 1, created: "2026-09-03T09:00:00.000Z" })),
+  { id: fakeId("work:mobilefreemondays"), kind: "Work", title: "Mobile Free Mondays", slug: "mobilefreemondays", published: true, created: "2026-09-03T09:00:00.000Z" },
+  { id: fakeId("work:hidden"), kind: "Work", title: "Hidden", slug: "mobilefreemondays", published: true, hidden: true, order: 0, created: "2026-09-03T08:00:00.000Z" },
+  { id: fakeId("work:unticked"), kind: "Work", title: "Unticked", slug: "mobilefreemondays", published: false, order: 0, created: "2026-09-03T08:00:00.000Z" },
+  { id: fakeId("work:oracle"), kind: "Work", title: "The Sailor's Oracle", slug: "oracle-cards", published: true, order: 0, created: "2026-09-03T09:00:00.000Z" },
+];
 
 /** A Site Copy row for every slot, with its words, its edit and its picture. */
 function copyRows(base: string): Row[] {
@@ -345,6 +365,8 @@ const SCHEMA: Record<string, string> = {
   Link: "url",
   Font: "select",
   "Full width": "checkbox",
+  Order: "number",
+  Hidden: "checkbox",
 };
 
 function pageOf(row: Row): FakePage {
@@ -378,6 +400,8 @@ function pageOf(row: Row): FakePage {
       Link: { type: "url", url: row.link ?? null },
       Font: { type: "select", select: null },
       "Full width": { type: "checkbox", checkbox: false },
+      Order: { type: "number", number: row.order ?? null },
+      Hidden: { type: "checkbox", checkbox: Boolean(row.hidden) },
     },
   };
 }

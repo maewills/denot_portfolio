@@ -10,6 +10,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
+import { studyOrder } from "@/lib/site/book";
 import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
@@ -140,12 +141,13 @@ function withNotionShots(entry: WorkEntry, pictures: Record<string, MediaRef>, a
 }
 
 export default async function WorkPage() {
-  const { copy, pictures } = await getSiteContent();
+  const { copy, pictures, workOrder } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
   const entries = entriesWithWords(t).map((entry) =>
     withNotionShots(entry, pictures, (device) => t(`portfolio.entry.${entry.slug}.shot.${device}` as SlotKey)),
   );
-  const studies = projectsWithWords(t);
+  // the case studies in the order set in Notion (src/lib/site/book.ts)
+  const studies = projectsWithWords(t, studyOrder(workOrder));
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     role: t("portfolio.ui.role"),
@@ -164,9 +166,8 @@ export default async function WorkPage() {
     theme,
     label: fillIn(t("portfolio.ui.chapter"), { n: roman(i + 1) }),
     plates: [
-      ...theme.projects
-        .map((id) => studies.find((study) => study.id === id))
-        .filter((study): study is Project => Boolean(study))
+      ...studies
+        .filter((study) => theme.projects.includes(study.id))
         .map((project) => ({ id: project.id, name: project.name, kind: project.tagline, project, entry: undefined })),
       ...entries.filter((entry) => entry.theme === theme.id).map((entry) => ({ id: entry.slug, name: entry.name, kind: entry.kind, project: undefined, entry })),
     ].map((item) => ({ ...item, plate: fillIn(t("portfolio.ui.plate"), { n: roman(++count) }) })),

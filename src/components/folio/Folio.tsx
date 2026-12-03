@@ -8,6 +8,7 @@ import { useReducedMotion } from "framer-motion";
 import { illustrationFor } from "@/data/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
 import { projectsWithWords } from "@/lib/copy/projects";
+import { projectsById } from "@/lib/site/book";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { PageLeaf } from "./PageLeaf";
@@ -23,11 +24,13 @@ const WORK_PATH = /^\/work\/([^/]+)/;
  * click or tap a page, drag it, use the arrow keys, or the controls beneath.
  *
  * Its words are Site Copy slots (`book.`), and each project's are
- * `book.project.<id>.`, handed in by the home page.
+ * `book.project.<id>.`, handed in by the home page. Which case studies it
+ * holds, and in what order, is set in Notion (`ids`, src/lib/site/book.ts);
+ * without them it holds every one, as the data file has them.
  */
-export function Folio({ words }: { words: Words }) {
+export function Folio({ words, ids }: { words: Words; ids?: readonly string[] }) {
   const t = useMemo(() => makeT(words), [words]);
-  const projects = useMemo(() => projectsWithWords(t), [t]);
+  const projects = useMemo(() => projectsWithWords(t, projectsById(ids)), [t, ids]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion() ?? false;

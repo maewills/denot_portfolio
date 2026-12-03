@@ -40,10 +40,12 @@ export type SiteContent = {
   pictures: Record<string, MediaRef>
   /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/support.ts) */
   links: Record<string, string>
+  /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
+  workOrder: Record<string, number>
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {} }
 
 let warnedUnconfigured = false
 
@@ -61,7 +63,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v4"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v5"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

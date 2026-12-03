@@ -16,6 +16,8 @@
  *   lists them all); in
  *   its Image property, the share pictures (`meta.<page>.image`); in its
  *   Link property, an address a slot's words point to (`support.way.<id>`).
+ * - **Work**: a piece of work, by its Slug. Only its Order is read: the
+ *   place of its case study in the Selected Work book (src/lib/site/book.ts).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -61,10 +63,12 @@ export const PROPS = {
   link: "Link",
   font: "Font",
   fullWidth: "Full width",
+  order: "Order",
+  hidden: "Hidden",
 } as const
 
 /** The Kinds Field Notes reads. */
-export const KINDS = { post: "Post", person: "Person", copy: "Site Copy" } as const
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work" } as const
 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
@@ -130,6 +134,9 @@ export type FieldNotesContent = {
   pictures: Record<string, MediaRef>
   /** Site Copy rows' Link: slot → the address its words point to */
   links: Record<string, string>
+  /** Work rows' Order: the work's Slug → its place in the book
+   *  (src/lib/site/book.ts); a row with no number is left out */
+  workOrder: Record<string, number>
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -213,6 +220,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const copy: Record<string, string> = {}
   const pictures: Record<string, MediaRef> = {}
   const links: Record<string, string> = {}
+  const workOrder: Record<string, number> = {}
   for (const row of rows) {
     const note = readPost(row)
     if (note) {
@@ -234,9 +242,16 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       if (picture) pictures[key] = picture
       const link = urlOf(row, PROPS.link)
       if (link) links[key] = link
+      continue
+    }
+    if (usable(row) && checkboxOf(row, PROPS.published) && !checkboxOf(row, PROPS.hidden) && kindOf(row) === KINDS.work) {
+      const slug = textOf(row, PROPS.slug).trim()
+      const order = numberOf(row, PROPS.order)
+      // the first ticked row for a piece of work wins, as for Site Copy
+      if (slug && order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
     }
   }
-  return { notes, people, copy, pictures, links }
+  return { notes, people, copy, pictures, links, workOrder }
 }
 
 /** A name as it is compared: its case and spacing set aside. */
@@ -266,8 +281,8 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 
 /**
  * The body of a data-source query for what the site reads, a page at a time.
- * In a REPO THEM database: ticked posts, people and Site Copy rows; anything
- * else in the database (pages, products, plans) is never fetched. An unticked
+ * In a REPO THEM database: ticked posts, people, Site Copy and Work rows;
+ * anything else in the database (pages, products, plans) is never fetched. An unticked
  * Site Copy row isn't either: its slot shows the code's words. In a
  * notes-only database: every ticked row.
  */
@@ -280,6 +295,7 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.post)] },
           { and: [published, kind(KINDS.person)] },
           { and: [published, kind(KINDS.copy)] },
+          { and: [published, kind(KINDS.work)] },
         ],
       }
     : published

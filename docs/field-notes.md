@@ -78,7 +78,7 @@ and set **Published Date** in the future. It goes live on its own that day, or
 at that minute if you include a time. Nothing in Notion needs to change when it
 does.
 
-The site reads only three kinds of row from the database, and only ticked
+The site reads only four kinds of row from the database, and only ticked
 ones:
 
 - **Post**: a note.
@@ -93,6 +93,9 @@ ones:
 
   Edit a row's **Text** to reword it. Untick one, and the site's own wording
   is used instead.
+- **Work**: a piece of work, by its **Slug**. Only its **Order** is read: the
+  place of its case study in the Selected Work book (empty: not in the book).
+  See "Order, set in Notion" in the [README](../README.md#selected-work-the-book-on-the-homepage).
 
 Nothing else in the database is fetched: no pages, products or plans.
 

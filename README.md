@@ -95,6 +95,16 @@ directly, so every study can be shared and found by search.
 - **Words.** Every word is a Site Copy row in Notion: `book.` for the book,
   `book.project.<id>.` for each project, `study.` for a case study
   ([docs/site-copy.md](docs/site-copy.md)).
+- **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
+  and its id in **Slug**. Give a case study a number in **Order** to put it in
+  the book, at that place; leave Order empty to leave it out. Either way it
+  keeps its `/work/<id>` page and its plate on the Work page. "Next study"
+  and each Work-page chapter follow the same numbers, the unnumbered after.
+  An unticked or **Hidden** row counts as no number, and a number on work
+  with no case study (Google Retail Training, The Sailor's Oracle) does
+  nothing. With no numbers at all, the book holds every case study in the
+  order of `src/data/projects.ts`. Changes show within a minute, with no
+  deploy (`src/lib/site/book.ts`).
 - **Adding a project.** Add it to `src/data/projects.ts` (the fields are
   described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.

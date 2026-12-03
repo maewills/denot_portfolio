@@ -7,6 +7,7 @@ import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { projectsById } from "@/lib/site/book";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import styles from "./CaseStudy.module.css";
 
@@ -19,6 +20,9 @@ interface CaseStudyContentProps {
   surface: "panel" | "page";
   /** The id the title carries, for the dialog that labels itself with it. */
   titleId?: string;
+  /** Every case study's id in reading order, set in Notion
+   *  (src/lib/site/book.ts): its place ("II of VI") and its next study. */
+  sequence?: readonly string[];
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
@@ -27,9 +31,10 @@ export function CaseStudyContent({
   words,
   surface,
   titleId,
+  sequence,
 }: CaseStudyContentProps) {
   const t = makeT(words);
-  const projects = projectsWithWords(t);
+  const projects = projectsWithWords(t, projectsById(sequence));
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   if (!project) return null;

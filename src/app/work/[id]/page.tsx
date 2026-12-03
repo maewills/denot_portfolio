@@ -10,6 +10,7 @@ import { workMetadata } from "@/lib/copy/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT } from "@/lib/copy/words";
+import { studyOrder } from "@/lib/site/book";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -34,7 +35,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WorkPage({ params }: Props) {
   const project = findProject((await params).id);
   if (!project) notFound();
-  const words = resolveCopy((await getSiteContent()).copy, STUDY_SLOTS);
+  const { copy, workOrder } = await getSiteContent();
+  const words = resolveCopy(copy, STUDY_SLOTS);
+  // the studies in the order set in Notion: this one's place, and the next
+  const sequence = studyOrder(workOrder).map((study) => study.id);
   const t = makeT(words);
   return (
     <main className={styles.page}>
@@ -48,7 +52,7 @@ export default async function WorkPage({ params }: Props) {
             {t(`book.project.${project.id}.name`)}
           </span>
         </div>
-        <CaseStudyContent id={project.id} words={words} surface="page" />
+        <CaseStudyContent id={project.id} words={words} surface="page" sequence={sequence} />
       </div>
     </main>
   );
