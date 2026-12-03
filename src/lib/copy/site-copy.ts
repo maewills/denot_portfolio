@@ -47,7 +47,7 @@ const WRITTEN = {
   "nav.menu.close": "Close menu",
   "nav.menu.open": "Open menu",
 
-  // The season picker, the Festive switch and the opening bookmark (src/components/season)
+  // The season picker, the Festive popper and the opening bookmark (src/components/season)
   "nav.season.label": "Season",
   "nav.season.autumn": "Autumn",
   "nav.season.winter": "Winter",

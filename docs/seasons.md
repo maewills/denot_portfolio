@@ -35,15 +35,29 @@ from the nav. Their choice is remembered in their browser.
      own clock, and their hemisphere from their time zone).
    - **Get festive?** turns on decorations.
 
-   **Done**, Escape or a click elsewhere puts it away. It is shown once per
-   browser, on the home page only. It takes the keyboard's focus itself (so
-   a screen reader reads it out); Tab then goes to its switches, whose focus
-   ring is the site's pumpkin ring drawn round the switch's track.
-3. **The picker stays in the nav** (leaf, snowflake, blossom, sun) with a
-   **Festive** switch beside it. On a phone both are in the menu. While the
-   bookmark is out the nav's Festive switch steps aside (the bookmark asks
-   "Get festive?" itself), keeping its room so the clasp does not move, and
-   comes back once the bookmark is put away.
+   **Done** or Escape puts it away, and the keyboard goes back to the
+   picker. A visitor who goes on browsing instead of answering it does not
+   have to: a click elsewhere, scrolling (more than 48 px either way) or
+   Tab taking the focus out of it rolls it back up into the top of the
+   page, the reverse of unrolling (if it is still unrolling it turns round
+   where it is), and the focus stays where they took it. Going to another
+   page leaves it behind. However it goes, it is put away for good: it is
+   shown once per browser, on the home page only. It takes the keyboard's
+   focus itself (so a screen reader reads it out); Tab then goes to its
+   switches, whose focus ring is the site's pumpkin ring drawn round the
+   switch's track.
+3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
+   phone it is in the menu.
+   **Festive** is an easter egg: a little party popper on a round paper
+   sticker, an item of its own after **Field Notes** in the nav, as far
+   from it as the links are from each other (on a phone, after Field Notes
+   in the menu). The popper is short and open-mouthed, its burst fanning
+   wide, so it never reads as a carrot. It is a switch with no words of its
+   own; its tooltip names what the season brings out ("Eyes in the trees").
+   Off, it is drawn in the nav's quiet ink. Turned on, it takes the season's
+   colours (the cone in its deep ink, the burst in its accent), the
+   sticker's stitching lights, and it pops with a puff of confetti (no pop
+   and no confetti with reduced motion).
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -90,9 +104,16 @@ every page, old build against new; they should not differ at all.
 | Nav bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
+| Falling (two waves, then over) | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds, rising for about 9 seconds |
 | At the foot of the page | leaf piles | a snowdrift | a flower bed | tall grass |
 | **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
+
+**What falls stops.** Leaves, snow and blossom fall in two waves: every
+piece falls twice, then is gone. The leaves are over in about 30 to 37
+seconds; snow and blossom fall at many speeds, so whatever is still falling
+at 40 seconds fades away then. Summer's dandelion seeds rise for about 9
+seconds, then fade. The clock only runs while the tab is in view, so a page
+opened in a background tab still gets its waves. (`src/lib/season/drift.ts`)
 
 Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
@@ -256,14 +277,17 @@ bookmark's motto, questions and button. `{season}` in
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered or closed |
+| `denot-season-asked` | `1` once the bookmark has been answered, closed or rolled up |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
 
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
-`season_prompt_shown` (`outside`). `source` is `picker` or `prompt`.
+`season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`: `done`
+or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
+`left_page` when the visitor went on browsing). `source` is `picker` or
+`prompt`.
 
 ## Where the code is
 

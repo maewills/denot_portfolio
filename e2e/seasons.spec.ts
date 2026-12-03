@@ -11,6 +11,8 @@ const html = (page: Page) => page.locator("html");
 const bookmark = (page: Page) => page.getByRole("dialog", { name: /Autumn\s*is where/i });
 const navControls = (page: Page) => page.locator('[data-season-controls="nav"]');
 const pick = (page: Page, season: string) => navControls(page).getByRole("radio", { name: season }).click({ force: true });
+/** Festive: the party popper beside Field Notes in the nav (the phone menu has its own). */
+const popper = (page: Page, id = "nav") => page.locator(`[data-festive-popper="${id}"]`);
 
 /**
  * Runs `change` and waits for the page to start again: on the home page a
@@ -239,7 +241,7 @@ test.describe("the picker", () => {
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");
-    const festive = navControls(page).getByRole("switch", { name: "Festive" });
+    const festive = popper(page);
     await expect(festive).toHaveAttribute("aria-checked", "false", { timeout: 15_000 });
     await expect(page.locator(".season-scene")).toHaveCount(0);
 
@@ -262,6 +264,43 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(page.locator(".season-scene")).toHaveCount(0);
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
+  });
+
+  test("Festive is an easter egg: a party popper on a sticker of its own, after Field Notes", async ({ page }) => {
+    await returning(page);
+    await page.goto("/about");
+    const festive = popper(page);
+    await expect(festive).toBeVisible({ timeout: 15_000 });
+    // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
+    await expect(page.locator("nav").getByRole("switch", { name: "Festive", exact: true })).toHaveCount(1);
+    await expect(festive).toHaveAttribute("title", "Eyes in the trees");
+    await expect(festive).toHaveText("");
+    // After Field Notes, on its line, but its own item: as far from the link
+    // as the links are from each other, on a paper sticker. Nothing left beside the picker.
+    const link = page.locator('.festive-beside:has([data-festive-popper="nav"])').getByRole("link");
+    await expect(link).toHaveText("Field Notes");
+    const [at, by] = [(await festive.boundingBox())!, (await link.boundingBox())!];
+    // The gap between Field Notes and the link before it
+    const linkGap = await link.evaluate((a) => a.getBoundingClientRect().left - a.parentElement!.previousElementSibling!.getBoundingClientRect().right);
+    expect(linkGap).toBeGreaterThan(16);
+    expect(Math.abs(at.x - (by.x + by.width) - linkGap)).toBeLessThanOrEqual(2);
+    expect(Math.abs(at.y + at.height / 2 - (by.y + by.height / 2))).toBeLessThanOrEqual(4);
+    await expect(festive).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(festive).toHaveCSS("border-radius", "50%");
+    await expect(navControls(page).getByRole("switch")).toHaveCount(0);
+
+    // On: it takes the season's colour and pops, with a puff of confetti.
+    const off = await festive.evaluate((el) => getComputedStyle(el).color);
+    await festive.click();
+    await expect(festive).toHaveAttribute("aria-checked", "true");
+    await expect(html(page)).toHaveAttribute("data-deco", "on");
+    await expect(festive.locator(".festive-confetti i")).toHaveCount(8);
+    await expect.poll(() => festive.evaluate((el) => getComputedStyle(el).color)).not.toBe(off);
+    // The keyboard turns it off again.
+    await festive.focus();
+    await page.keyboard.press("Space");
+    await expect(festive).toHaveAttribute("aria-checked", "false");
+    await expect(html(page)).toHaveAttribute("data-deco", "off");
   });
 
   test("keeps festive pieces inside the hero at phone, tablet and desktop widths", async ({ page }) => {
@@ -300,6 +339,19 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     // Away from the home page, choosing a season leaves the menu open.
     await expect(menu).toBeVisible();
+    // Festive's popper follows Field Notes in the menu, roomy enough for a thumb.
+    const festive = popper(page, "menu");
+    await expect(festive).toBeVisible();
+    await expect(festive).toHaveAttribute("title", "Christmas lights in the trees");
+    const target = (await festive.boundingBox())!;
+    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+    const link = page.locator('.festive-beside:has([data-festive-popper="menu"])').getByRole("link");
+    await expect(link).toHaveText("Field Notes");
+    const by = (await link.boundingBox())!;
+    expect(target.x - (by.x + by.width)).toBeGreaterThanOrEqual(16);
+    expect(Math.abs(target.y + target.height / 2 - (by.y + by.height / 2))).toBeLessThanOrEqual(4);
+    await festive.click();
+    await expect(html(page)).toHaveAttribute("data-deco", "on");
 
     // On the home page it starts the page again, from the top.
     await page.goto("/");
@@ -345,6 +397,19 @@ test.describe("reduced motion", () => {
     await pick(page, "Spring");
     await expect(html(page)).toHaveAttribute("data-season", "spring", { timeout: 400 });
     await expect(page.locator(".season-night")).toBeHidden();
+  });
+});
+
+test.describe("the Festive popper with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("turns Festive on with no pop and no confetti", async ({ page }) => {
+    await returning(page);
+    await page.goto("/about");
+    await popper(page).click({ timeout: 15_000 });
+    await expect(html(page)).toHaveAttribute("data-deco", "on");
+    await expect(popper(page).locator("svg")).toHaveCSS("animation-name", "none");
+    await expect(popper(page).locator(".festive-confetti")).toBeHidden();
   });
 });
 
@@ -415,7 +480,7 @@ test.describe("the bookmark hangs from the top of the page", () => {
       };
     });
 
-  test("sewn in at the top, threaded through the picker, and the nav's Festive switch steps aside", async ({ page }) => {
+  test("sewn in at the top, threaded through the picker, its clasp while it is out", async ({ page }) => {
     await firstVisit(page);
     const at = await layout(page);
     // Sewn in at the very top of the page, behind a stitched headband.
@@ -430,24 +495,10 @@ test.describe("the bookmark hangs from the top of the page", () => {
     // The picker is the clasp: a band of slip paper.
     await expect(navControls(page).locator(".season-picker")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
-    // The bookmark asks "Get festive?" itself, so the nav's own switch steps
-    // aside, keeping its room so the clasp does not move...
-    const festive = navControls(page).locator(".season-festive");
-    await expect(festive).toBeHidden();
-    await expect(festive).toHaveCSS("visibility", "hidden");
-    await expect(bookmark(page).getByRole("switch", { name: "Get festive" })).toBeVisible();
-    const pickerBefore = at.picker!.middle;
-
-    // ...and comes back once the bookmark is put away, with the clasp gone.
+    // Once it is put away, the picker is a picker again.
     await bookmark(page).getByRole("button", { name: "Done" }).click();
     await expect(bookmark(page)).toHaveCount(0);
-    await expect(navControls(page).getByRole("switch", { name: "Festive" })).toBeVisible();
     await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    const pickerAfter = await navControls(page).locator(".season-picker").evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      return rect.left + rect.width / 2;
-    });
-    expect(pickerAfter).toBe(pickerBefore);
   });
 
   test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
@@ -461,6 +512,274 @@ test.describe("the bookmark hangs from the top of the page", () => {
     const sheet = await bookmark(page).boundingBox();
     expect(sheet!.x).toBeGreaterThanOrEqual(0);
     expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(390);
+  });
+});
+
+/** How many pixels of a season's drift canvas have anything drawn on them. */
+const inked = (page: Page, season = "summer") =>
+  page.evaluate((season) => {
+    const canvas = document.querySelector<HTMLCanvasElement>(`canvas[data-season-particles="${season}"]`)!;
+    const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) count++;
+    return count;
+  }, season);
+
+test.describe("summer's dandelion seeds", () => {
+  test("drift for about nine seconds, then fade away for good", async ({ page }) => {
+    await returning(page, { "denot-season": "summer" });
+    await page.goto("/");
+    const canvas = page.locator('canvas[data-season-particles="summer"]');
+    await expect(canvas).toBeAttached();
+    const started = Date.now();
+    // Drifting: seeds are drawn.
+    await expect.poll(() => inked(page)).toBeGreaterThan(0);
+    await page.waitForTimeout(5_000);
+    await expect(canvas).not.toHaveAttribute("data-drift", "over");
+    expect(await inked(page)).toBeGreaterThan(0);
+    // Then over, with nothing left on the canvas.
+    await expect(canvas).toHaveAttribute("data-drift", "over", { timeout: 15_000 });
+    const took = Date.now() - started;
+    expect(took).toBeGreaterThan(8_000);
+    expect(took).toBeLessThan(12_500);
+    expect(await inked(page)).toBe(0);
+    // And it stays over.
+    await page.waitForTimeout(1_500);
+    expect(await inked(page)).toBe(0);
+  });
+
+});
+
+test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
+  for (const season of ["autumn", "winter", "spring"] as const) {
+    test(`${season}: still falling at twenty seconds, over by forty`, async ({ page }) => {
+      // The page's own clock, run on by hand: forty seconds in a moment.
+      await page.clock.install();
+      await returning(page, season === "autumn" ? {} : { "denot-season": season });
+      await page.goto("/");
+      const drift =
+        season === "autumn" ? page.locator("[data-falling-leaves]") : page.locator(`canvas[data-season-particles="${season}"]`);
+      await expect(drift).toBeAttached();
+      if (season === "autumn") await expect(drift.locator("img")).not.toHaveCount(0);
+
+      await page.clock.runFor(20_000);
+      await expect(drift).not.toHaveAttribute("data-drift", "over");
+      if (season === "autumn") await expect(drift.locator("img")).not.toHaveCount(0);
+      else expect(await inked(page, season)).toBeGreaterThan(0);
+
+      await page.clock.runFor(21_000);
+      await expect(drift).toHaveAttribute("data-drift", "over");
+      if (season === "autumn") await expect(drift.locator("img")).toHaveCount(0);
+      else expect(await inked(page, season)).toBe(0);
+    });
+  }
+});
+
+test.describe("the bookmark rolls itself up when the visitor browses on", () => {
+  const sheet = (page: Page) => page.locator(".season-bookmark");
+  const asked = (page: Page) => page.evaluate(() => window.localStorage.getItem("denot-season-asked"));
+  type Rolled = { __rolledUp: () => number };
+
+  // How much of the sheet is rolled up, 0 to 1, read from the clip on its
+  // body: the bottom of inset(), as the browser gives it mid-animation
+  // ("83.5%", "-40px" or "calc(83.5% - 6.6px)").
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const rolledUp = () => {
+        const body = document.querySelector<HTMLElement>(".season-bookmark .bm-body");
+        const clip = body ? getComputedStyle(body).clipPath : "none";
+        if (!body || !clip.startsWith("inset(")) return 0;
+        const parts: string[] = [];
+        let depth = 0;
+        let part = "";
+        for (const ch of clip.slice(6, -1)) {
+          if (ch === "(") depth++;
+          if (ch === ")") depth--;
+          if (ch === " " && depth === 0) {
+            parts.push(part);
+            part = "";
+          } else part += ch;
+        }
+        parts.push(part);
+        const bottom = parts[2] ?? parts[0];
+        const percent = /(-?[\d.]+)%/.exec(bottom);
+        const inCalc = /([+-]) ([\d.]+)px/.exec(bottom);
+        const alone = /^(-?[\d.]+)px$/.exec(bottom);
+        const px = inCalc ? (inCalc[1] === "-" ? -1 : 1) * Number(inCalc[2]) : alone ? Number(alone[1]) : 0;
+        return Math.max(0, (percent ? Number(percent[1]) / 100 : 0) + px / body.offsetHeight);
+      };
+      Object.assign(window, { __rolledUp: rolledUp });
+    });
+  });
+
+  /** A first visitor in December, analytics accepted, the bookmark out. */
+  async function bookmarkOut(page: Page) {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.goto("/");
+    await acceptAll(page);
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+    return rec;
+  }
+
+  /** Once rolled up it is gone, for good, and says how. */
+  async function rolledUp(page: Page, rec: AnalyticsRecorder, how: string) {
+    await expect(sheet(page)).toHaveCount(0);
+    expect(await asked(page)).toBe("1");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how });
+  }
+
+  test("scrolling on rolls it up from the bottom, into the top of the page", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    await page.waitForTimeout(1_500); // fully unrolled
+    // Halfway (400 ms in, timed in the page): the sheet is clipped from the
+    // bottom up, the paper roll on its way to the top.
+    const halfwayThrough = page.evaluate(
+      () =>
+        new Promise<{ rolled: number; roll: number }>((resolve) => {
+          const wait = () => {
+            if (!document.querySelector(".season-bookmark[data-leaving]")) return requestAnimationFrame(wait);
+            window.setTimeout(
+              () =>
+                resolve({
+                  rolled: (window as unknown as Rolled).__rolledUp(),
+                  roll: Number(getComputedStyle(document.querySelector(".season-bookmark .bm-roll")!).opacity),
+                }),
+              400,
+            );
+          };
+          wait();
+        }),
+    );
+    await page.mouse.move(200, 500);
+    await page.mouse.wheel(0, 400);
+    const halfway = await halfwayThrough;
+    expect(halfway.rolled).toBeGreaterThan(0.1);
+    expect(halfway.rolled).toBeLessThan(0.95);
+    expect(halfway.roll).toBeGreaterThan(0);
+    await rolledUp(page, rec, "scrolled");
+    // Put away for good: it does not come back on the next visit.
+    await page.reload();
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("scrolling while it is still unrolling turns it round, with no flash of the whole sheet", async ({ page }) => {
+    // Scroll a moment after the sheet starts to unroll, and watch every frame
+    // until it has gone.
+    type Frame = { rate: number; rolled: number };
+    await page.addInitScript(() => {
+      const watch = new MutationObserver(() => {
+        const card = document.querySelector(".season-bookmark");
+        if (!card) return;
+        watch.disconnect();
+        const frames: { rate: number; rolled: number }[] = [];
+        const sample = () => {
+          if (!card.isConnected) return Object.assign(window, { __frames: frames });
+          const run = card.querySelector(".bm-body")!.getAnimations()[0];
+          frames.push({ rate: run?.playbackRate ?? 0, rolled: (window as unknown as { __rolledUp: () => number }).__rolledUp() });
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(() => {
+          window.setTimeout(() => window.scrollTo(0, 300), 120);
+          sample();
+        });
+      });
+      watch.observe(document, { childList: true, subtree: true });
+    });
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.goto("/");
+    await acceptAll(page);
+    const frames = await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __frames?: Frame[] }).__frames ?? null), { timeout: 25_000 })
+      .not.toBeNull()
+      .then(() => page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames));
+    // It turned round mid-unroll, never having got far...
+    expect(frames.some((frame) => frame.rate < 0)).toBe(true);
+    expect(Math.min(...frames.map((frame) => frame.rolled))).toBeGreaterThan(0.3);
+    // ...and once rolled back up it stayed rolled up until it went: no flash
+    // of the whole sheet on the way out.
+    expect(frames.at(-1)!.rolled).toBeGreaterThan(0.95);
+    expect(await asked(page)).toBe("1");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "scrolled" });
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
+      const rec = await bookmarkOut(page);
+      await expect(bookmark(page)).toBeFocused();
+      // Its two switches and Done, then out.
+      for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("button", { name: "Done" })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(sheet(page)).toHaveCount(0);
+      expect(await asked(page)).toBe("1");
+      const focus = await page.evaluate(() => {
+        const el = document.activeElement!;
+        return { body: el === document.body, picker: !!el.closest("[data-season-controls]") };
+      });
+      expect(focus).toEqual({ body: false, picker: false });
+      await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "tabbed_away" });
+    });
+
+    test("scrolling by keyboard puts it away without handing the keyboard to the picker", async ({ page }) => {
+      const rec = await bookmarkOut(page);
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("PageDown");
+      await expect(sheet(page)).toHaveCount(0);
+      expect(await asked(page)).toBe("1");
+      // The next arrow key scrolls on; it does not change the season.
+      await expect(navControls(page).getByRole("radio", { name: "Autumn" })).not.toBeFocused();
+      await page.evaluate(() => Object.assign(window, { __sameVisit: true }));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(1_000);
+      await expect(html(page)).toHaveAttribute("data-season", "autumn");
+      expect(await page.evaluate(() => "__sameVisit" in window)).toBe(true);
+      await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "scrolled" });
+    });
+
+    test("Done gives the keyboard back to the picker", async ({ page }) => {
+      const rec = await bookmarkOut(page);
+      await bookmark(page).getByRole("button", { name: "Done" }).click();
+      await expect(sheet(page)).toHaveCount(0);
+      await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
+      await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "done" });
+    });
+  });
+
+  test("going to another page leaves it behind, put away for good", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    // A link followed without a click or Tab landing anywhere (as Back, or a
+    // link reached by keyboard, would): "All work", a page of the same visit.
+    await page.evaluate(() => Object.assign(window, { __sameVisit: true }));
+    await page.locator('a.pg-more-link[href="/work"]').dispatchEvent("click");
+    await expect(page).toHaveURL(/\/work$/);
+    expect(await page.evaluate(() => "__sameVisit" in window)).toBe(true);
+    await expect(sheet(page)).toHaveCount(0);
+    expect(await asked(page)).toBe("1");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page" });
+    // Back home, in the same visit, it does not come back.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("clicking anywhere else rolls it up", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    await page.mouse.click(120, 500);
+    await expect(sheet(page)).toHaveAttribute("data-leaving", "true");
+    await rolledUp(page, rec, "clicked_away");
   });
 });
 
@@ -495,7 +814,7 @@ test.describe("analytics", () => {
     await expect.poll(() => rec.gaEvent("season_changed")).toBeTruthy();
     expect(rec.gaEvent("season_changed")!.params.get("ep.season")).toBe("winter");
 
-    await navControls(page).getByRole("switch", { name: "Festive" }).click();
+    await popper(page).click();
     await expect.poll(() => rec.posthogEvent("decorations_toggled")).toBeTruthy();
     expect(rec.posthogEvent("decorations_toggled")!.properties).toMatchObject({ on: true, season: "winter" });
     expect(rec.failures).toEqual([]);

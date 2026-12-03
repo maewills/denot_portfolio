@@ -1,13 +1,13 @@
 /* ─── Seasons ───────────────────────────────────────────────────────────────
    The site opens in autumn and a visitor may change the season from the nav
    (docs/seasons.md). Colours live in season-tokens.css; this file holds the
-   pieces seasons add: the picker, the Festive switch, the opening bookmark,
+   pieces seasons add: the picker, the Festive popper, the opening bookmark,
    night between seasons, the festive scenes and the ground.
 
    Nothing here changes autumn: every rule either belongs to a new element or
    is scoped to another season.                                              */
 
-/* ── Picker and Festive switch ─────────────────────────────────────────── */
+/* ── Picker ────────────────────────────────────────────────────────────── */
 
 .season-controls {
   display: flex;
@@ -137,8 +137,140 @@
   width: 44px;
   height: 44px;
 }
-[data-season-controls="menu"] .season-switch {
-  min-height: 44px;
+
+/* ── Festive: a party popper on a paper sticker, after Field Notes ─────── */
+
+/* An item of its own: as far from Field Notes as the nav's links are from
+   each other (gap-8), on a sticker, so it reads as its own thing. */
+.festive-beside {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+}
+/* The menu's links sit at the start of their column; beside the sticker, centred on it */
+.festive-beside > a {
+  align-self: center;
+}
+.festive-popper {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* A round paper sticker, stitched round its edge. (The nav's entrance
+     animates its transform, so hovering lifts it with translate.) */
+  background: var(--color-slip);
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.16), 0 1px 2px rgb(var(--k-26-15-2) / 0.12);
+  color: var(--color-ash);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.25s, translate 0.25s, box-shadow 0.25s;
+}
+.festive-popper::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* As large as the stitching allows: the cone's tip comes within a pixel or two of it */
+.festive-popper svg {
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 20% 85%;
+  transition: transform 0.25s;
+}
+.festive-popper .festive-bits {
+  fill: currentColor;
+  stroke: none;
+}
+.festive-popper:hover {
+  color: var(--color-charcoal);
+  translate: 0 -1px;
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.2), 0 3px 6px rgb(var(--k-26-15-2) / 0.16);
+}
+.festive-popper:hover svg {
+  transform: rotate(-8deg);
+}
+.festive-popper:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+/* On: in the season's colours (the cone in its deep ink, the burst in its
+   accent), the stitching lit */
+.festive-popper[aria-checked="true"] {
+  color: var(--season-accent);
+}
+.festive-popper[aria-checked="true"] :is(.festive-cone, .festive-mouth, .festive-streamer-deep) {
+  stroke: var(--season-deep);
+}
+.festive-popper[aria-checked="true"] .festive-cone {
+  fill: color-mix(in srgb, var(--season-accent) 24%, transparent);
+}
+.festive-popper[aria-checked="true"] .festive-bit-deep {
+  fill: var(--season-deep);
+}
+.festive-popper[aria-checked="true"] .festive-bit-warm {
+  fill: var(--color-pumpkin);
+}
+.festive-popper[aria-checked="true"] svg {
+  animation: festive-pop 0.5s cubic-bezier(.3,1.6,.5,1);
+}
+@keyframes festive-pop {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.22) rotate(-14deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+/* The confetti: out of the popper's mouth, turning, then gone */
+.festive-confetti {
+  position: absolute;
+  left: 52%;
+  top: 46%;
+  pointer-events: none;
+}
+.festive-confetti i {
+  position: absolute;
+  width: 4px;
+  height: 7px;
+  margin: -3.5px 0 0 -2px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0;
+  animation: festive-confetti 0.9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+.festive-confetti i:nth-child(odd) {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+@keyframes festive-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1); }
+}
+/* In the mobile menu: a roomier target (44 px), a little nearer its link */
+.festive-beside:has([data-festive-popper="menu"]) {
+  gap: 1.25rem;
+}
+[data-festive-popper="menu"] {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+[data-festive-popper="menu"] svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* ── Night between seasons ─────────────────────────────────────────────── */
@@ -347,16 +479,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   background: var(--color-slip);
   box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
 }
-/* The bookmark asks "Get festive?" itself, so the nav's Festive switch steps
-   aside while it is out (keeping its room, so the clasp never moves) and
-   comes back once the bookmark is put away. */
-[data-season-controls="nav"] .season-festive {
-  transition: opacity 0.35s, visibility 0.35s;
-}
-nav:has(.season-bookmark) [data-season-controls="nav"] .season-festive {
-  opacity: 0;
-  visibility: hidden;
-}
 /* While it unrolls: the rest of the sheet, still rolled up */
 .season-bookmark .bm-roll {
   position: absolute;
@@ -514,8 +636,17 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-festive {
   .season-eyes,
   .season-pupil,
   .season-firefly,
-  .season-picker.season-ping {
+  .season-picker.season-ping,
+  .festive-popper[aria-checked="true"] svg {
     animation: none;
+  }
+  .festive-popper,
+  .festive-popper:hover,
+  .festive-popper:hover svg {
+    transition: none;
+  }
+  .festive-confetti {
+    display: none;
   }
   .season-firefly { opacity: 0.9; }
   .season-guide { display: none; }

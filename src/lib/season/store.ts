@@ -14,7 +14,7 @@ import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, writeFestive, writeStoredSeason } from "./storage";
 
-/** Fired on window after the season or the Festive switch changes. */
+/** Fired on window after the season or Festive (the nav's party popper, or the bookmark's switch) changes. */
 export const SEASON_CHANGE_EVENT = "denot:season-change";
 /** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */
 export const SEASON_NIGHT_EVENT = "denot:season-night";
