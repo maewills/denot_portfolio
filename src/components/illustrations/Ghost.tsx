@@ -5,7 +5,7 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
-/* Vintage 1920s Halloween cartoon ghost — bold ink strokes, expressive face */
+/* Vintage 1920s Halloween cartoon ghost: bold ink strokes, expressive face */
 export function Ghost({ className = "", style }: IllustrationProps) {
   return (
     <svg

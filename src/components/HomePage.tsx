@@ -15,8 +15,9 @@ import { TwinklingStars } from "@/components/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
 
 /** The home page, as it was drawn before its words came from Notion: every
- *  section is a client component, handed its words by the server page. */
-export function HomePage({ words }: { words: Words }) {
+ *  section is a client component, handed its words by the server page, and
+ *  the book its case studies, in order (src/lib/site/book.ts). */
+export function HomePage({ words, book }: { words: Words; book?: readonly string[] }) {
   const t = makeT(words);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -35,7 +36,7 @@ export function HomePage({ words }: { words: Words }) {
       {/* Twinkling stars on initial load */}
       <TwinklingStars />
       
-      {/* Global leaf layer — position:fixed, drifts across ALL sections continuously.
+      {/* Global leaf layer: position:fixed, drifts across ALL sections continuously.
           zIndex 12 places leaves above the hero purple overlay (z-index 10) so they
           are visible from the very first second on mobile. Count is halved on mobile
           to keep GPU/CPU load manageable. */}
@@ -69,7 +70,7 @@ export function HomePage({ words }: { words: Words }) {
           </div>
 
           <div className="relative z-10">
-            <Folio words={words} />
+            <Folio words={words} ids={book} />
           </div>
 
           <p className="relative z-10" style={{ textAlign: "center", paddingTop: isMobile ? "1.5rem" : "2.5rem" }}>

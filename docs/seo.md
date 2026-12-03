@@ -20,6 +20,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
+| [`/support`](https://denot.app/support) | Buy her a coffee (Buy Me a Coffee, Ko-fi, GitHub Sponsors, each once its address is in Notion) or sponsor one of the free and open projects by email. Each sponsorable case study links to it. Clicks are counted as `support_clicked`. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
 
 Every page carries structured data (schema.org JSON-LD) naming the same
@@ -66,7 +67,7 @@ so edit the rows (or untick them):
 | Row | New words |
 | --- | --- |
 | `meta.site.author` | Megan Aileen Williams |
-| `meta.site.title` | Denot — AppCraft for the Strange, by Megan Aileen Williams |
+| `meta.site.title` | Denot · AppCraft for the Strange, by Megan Aileen Williams |
 | `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds. |
 | `meta.site.keywords` | Megan Aileen Williams, Megan Williams, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
 | `jsonld.person.alternateNames` | Megan Williams |
@@ -82,20 +83,24 @@ profile's name from `profile.social.*.label`).
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on
-LinkedIn, Threads and Bluesky. Search engines trust facts that agree
+LinkedIn, Threads, GitHub and Bluesky. Search engines trust facts that agree
 everywhere.
 
 To add a profile (Instagram, say), add an entry to `PROFILES` in
 `person.ts`. It then appears in structured data, `/about`, `/links` and
-`/llms.txt`. Give it `primary: true` to add it to the "Follow" buttons and
-the footer.
+`/llms.txt`, and as an icon in the footer (add its mark to
+`src/components/SocialIcon.tsx`). Give it `primary: true` to make it one of
+the three "Follow" buttons.
 
 ## Adding pictures
 
-**A portrait.** Save it as `public/megan-aileen-williams.jpg` (square, at
-least 1200px) and set `image: "/megan-aileen-williams.jpg"` in `person.ts`.
-It appears on `/about` and `/links` and in structured data. Use the same
-photo as on LinkedIn.
+**A portrait.** Upload it to the **Image** of your Person row in Notion,
+**Megan Aileen Williams** (Kind: Person), square and at least 1200px; set
+**Cover Position** if the face is not in the middle. Within a minute it is the
+title page of `/about`, the avatar on `/links`, the picture under your Field
+Notes and the `image` in every page's structured data. Use the same photo as
+on LinkedIn. (`PERSON.image` in `person.ts`, a file under `public/`, is used
+only while the row has none.)
 
 **A case study's screenshots** are in `public/work`, listed in
 `src/data/projects.ts` (README, Selected Work). The desktop screenshot is

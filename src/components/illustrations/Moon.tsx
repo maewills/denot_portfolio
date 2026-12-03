@@ -5,7 +5,7 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
-/* Vintage Halloween crescent moon — ornate face + halo ring */
+/* Vintage Halloween crescent moon: ornate face + halo ring */
 export function Moon({ className = "", style }: IllustrationProps) {
   return (
     <svg
@@ -71,7 +71,7 @@ export function Moon({ className = "", style }: IllustrationProps) {
         strokeLinecap="round"
         fill="none"
       />
-      {/* Stars cluster — right side field */}
+      {/* Stars cluster: right side field */}
       <circle cx="94" cy="26" r="2.2" fill="currentColor" fillOpacity="0.6" />
       <circle cx="102" cy="45" r="1.4" fill="currentColor" fillOpacity="0.5" />
       <circle cx="89" cy="15" r="1.2" fill="currentColor" fillOpacity="0.4" />

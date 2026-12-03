@@ -63,7 +63,7 @@ export function profilePageJsonLd(copy: SiteCopy) {
 const isYear = (text: string) => /^\d{4}$/.test(text);
 
 /** The CV page: the same person, with her employers and education attached. */
-export function cvJsonLd(copy: SiteCopy) {
+export function cvJsonLd(copy: SiteCopy, portrait?: string) {
   const t = reader(copy);
   const cv = cvWithWords(t);
   const url = `${SITE_URL}${CV_PATH}`;
@@ -80,6 +80,7 @@ export function cvJsonLd(copy: SiteCopy) {
       mainEntity: {
         "@context": "https://schema.org",
         ...personJsonLd(copy, {
+          ...(portrait ? { image: portrait } : {}),
           worksFor: [
             { "@id": ORGANIZATION_ID },
             ...cv.experience.filter((job) => !isYear(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),

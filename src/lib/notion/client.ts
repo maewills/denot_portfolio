@@ -1,7 +1,9 @@
 /**
  * The one way the site talks to Notion. Every request goes through the
  * limiter below (three at a time across the server instance), and the
- * official client retries a 429 after the delay Notion asks for.
+ * official client retries a 429 after the delay Notion asks for. Rows and
+ * blocks come back as Notion holds them: a note keeps its author's dashes.
+ * Only the site's own words lose theirs (./dashes.ts).
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
  *
  * No Next imports, so tests load it with a fake client.
@@ -11,6 +13,7 @@ import * as sdk from "@notionhq/client"
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config"
 import { limiter } from "./limit"
 import { everyRow } from "./properties"
+import { calmDashes } from "./dashes"
 import { contentQuery, schemaOf, type Schema } from "./posts"
 import type { ChildrenPage } from "./blocks"
 import type { NotionRow, RichRun, RowsPage } from "./types"
@@ -148,20 +151,23 @@ export async function describeDatabase(): Promise<{ schema: Schema; description:
     properties?: Record<string, { type?: string } | undefined>
     description?: RichRun[]
   }
-  const description = (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim()
+  // the Field Notes intro: site copy, so no em dashes
+  const description = calmDashes((source.description ?? []).map((r) => r.plain_text ?? "").join("").trim())
   return { schema: schemaOf(source.properties), description }
 }
 
-/** Every row Field Notes reads (contentQuery), a hundred to a request, in order. */
+/** Every row Field Notes reads (contentQuery), a hundred to a request, in
+ *  order. */
 export async function queryContent(schema: Schema): Promise<NotionRow[]> {
   const id = await dataSourceId()
-  return everyRow(
+  const rows = await everyRow(
     (body) => run(() => notion().dataSources.query({ data_source_id: id, ...body } as never)) as unknown as Promise<RowsPage>,
     contentQuery(schema),
   )
+  return rows
 }
 
-/** One page of a block's children. */
+/** One page of a block's children, as written. */
 export function listChildren(blockId: string, cursor?: string): Promise<ChildrenPage> {
   return run(
     () =>

@@ -1,3 +1,4 @@
+import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { getSiteContent } from "@/lib/content/store";
 import { profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
@@ -5,7 +6,8 @@ import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
 import { PERSON } from "@/lib/site/person";
 
 /**
- * "Follow @maewills": the three places Megan posts, as buttons. The links are
+ * "Follow @maewills": the three profiles marked `primary` (LinkedIn, Threads
+ * and GitHub), as buttons, each with its mark. The links are
  * marked rel="me" (they are hers, and say so to search engines), and
  * data-social names the network for the social_clicked event
  * (src/lib/analytics). Its words are Site Copy slots like any other.
@@ -23,7 +25,10 @@ export async function FollowBlock() {
             <li key={profile.id}>
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
                 <span className="pg-follow-name">{profile.label}</span>
-                <span className="pg-follow-handle">{profile.handle}</span>
+                <span className="pg-follow-handle">
+                  <SocialIcon name={profile.id as IconName} className="pg-follow-icon" />
+                  {profile.handle}
+                </span>
                 <span className="pg-follow-note">{profile.note}</span>
               </a>
             </li>

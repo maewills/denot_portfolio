@@ -19,7 +19,7 @@ export function readConsent(): ConsentState {
     if (value === "true") return "granted";
     if (value === "false") return "denied";
   } catch {
-    // Storage blocked (private mode, disabled cookies) — treat as undecided.
+    // Storage blocked (private mode, disabled cookies): treat as undecided.
   }
   return "unset";
 }
@@ -29,7 +29,7 @@ export function writeConsent(granted: boolean): void {
     window.localStorage.setItem(COOKIE_CONSENT_KEY, granted ? "all" : "essential");
     window.localStorage.setItem(ANALYTICS_CONSENT_KEY, granted ? "true" : "false");
   } catch {
-    // Storage blocked — the choice still applies for this page view.
+    // Storage blocked: the choice still applies for this page view.
   }
 }
 

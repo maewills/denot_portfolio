@@ -190,7 +190,7 @@ export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): 
  */
 export function sitePageMetadata(
   content: Pick<SiteContent, "copy" | "pictures">,
-  page: "about" | "cv" | "portfolio" | "art" | "links",
+  page: "about" | "cv" | "portfolio" | "art" | "links" | "support",
   path: string,
   type: "website" | "profile" = "website",
 ): Metadata {
@@ -217,7 +217,9 @@ export function sitePageMetadata(
   }
 }
 
-/** Megan, as every page's structured data describes her. `extra` lets the CV add employers and education. */
+/** Megan, as every page's structured data describes her. `extra` lets the CV
+ *  add employers and education, and the pages her portrait from Notion
+ *  (`image`, src/lib/site/author.ts). */
 export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}) {
   const t = (key: SlotKey) => copyText(copy, key)
   const person = personWithWords(t)
@@ -244,8 +246,9 @@ export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}
   }
 }
 
-/** What search engines are told about Denot, Megan and Starboard (layout.tsx). */
-export function structuredData(copy: SiteCopy) {
+/** What search engines are told about Denot, Megan and Starboard (layout.tsx).
+ *  `portrait` is her picture's absolute address, when she has one. */
+export function structuredData(copy: SiteCopy, portrait?: string) {
   const t = (key: SlotKey) => copyText(copy, key)
   return {
     "@context": "https://schema.org",
@@ -273,7 +276,7 @@ export function structuredData(copy: SiteCopy) {
         address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
         sameAs: ["https://github.com/maewills"],
       },
-      personJsonLd(copy),
+      personJsonLd(copy, portrait ? { image: portrait } : {}),
       {
         "@type": "SoftwareApplication",
         "@id": STARBOARD_ID,

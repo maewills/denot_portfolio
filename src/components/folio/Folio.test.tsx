@@ -28,6 +28,7 @@ import { projects } from "@/data/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { Folio } from "./Folio";
+import { ProductShot } from "./ProductShot";
 
 /** The words the home page hands the book, as the code has them (no Notion). */
 const WORDS = resolveCopy({}, HOME_SLOTS);
@@ -91,18 +92,31 @@ describe("Folio", () => {
     }
   });
 
-  it("says a screenshot is coming in a frame that has none, beside the ones it has", async () => {
-    // Sea-Buddies has a desktop screenshot and a link, but no phone screenshot yet
+  it("shows a project on a computer and a phone, each in its frame", async () => {
     const at_ = projects.findIndex((p) => p.id === "sea-buddies");
     await click(button(projects[at_].name));
     expect(at()).toBe(at_);
     const links = [...host.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].map((a) => a.href);
     expect(links).toContain("https://sea-buddies.deadgoodclub.com/");
-    const soon = [...host.querySelectorAll('[data-soon][data-device="phone"]')];
-    expect(soon.length).toBeGreaterThan(0);
-    for (const frame of soon) expect(frame.textContent).toBe("Coming soon");
-    expect(host.querySelector('[data-soon][data-device="desktop"]')).toBeNull();
+    const { desktop, phone } = projects[at_].shots ?? {};
+    const alts = [...host.querySelectorAll("[data-device] img")].map((img) => img.getAttribute("alt"));
+    expect(alts).toContain(desktop?.alt);
+    expect(alts).toContain(phone?.alt);
     expect(host.textContent).toContain("Fig. III: Sea-Buddies, a decorated tank");
+  });
+
+  it("says a screenshot is coming in a frame that has none, beside the one it has", async () => {
+    const shots = { desktop: { src: "/work/sea-buddies.jpg", alt: "A tank", width: 1440, height: 900 } };
+    await render(
+      <>
+        <ProductShot shots={shots} device="desktop" soon="Coming soon" />
+        <ProductShot shots={shots} device="phone" soon="Coming soon" />
+      </>,
+    );
+    const soon = [...host.querySelectorAll("[data-soon]")];
+    expect(soon.map((frame) => frame.getAttribute("data-device"))).toEqual(["phone"]);
+    expect(soon[0].textContent).toBe("Coming soon");
+    expect(host.querySelector('[data-device="desktop"] img')?.getAttribute("alt")).toBe("A tank");
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {
@@ -186,6 +200,34 @@ describe("Folio", () => {
     expect(host.querySelector("a[data-study]")!.textContent).toBe("Open the study");
     expect(host.querySelector("a[data-study]")!.getAttribute("aria-label")).toBe("Read the Starboard, from Notion case study");
     await click(button("Onwards"));
+    expect(at()).toBe(1);
+  });
+
+  it("holds the case studies set in Notion, in that order, and no others", async () => {
+    // the home page hands the book its order (src/lib/site/book.ts)
+    const ids = ["repothem", "starboard", "sea-buddies"];
+    await render(<Folio words={WORDS} ids={ids} />);
+    const name = (id: string) => projects.find((p) => p.id === id)!.name;
+    expect(host.querySelector('[aria-live="polite"]')!.textContent).toBe(`${name("repothem")}, 1 of 3`);
+    // one numeral per work, in that order
+    for (const [i, id] of ids.entries()) {
+      await click(button(name(id)));
+      expect(at()).toBe(i);
+    }
+    expect(button(name("deadgoodclub"))).toBeNull();
+    expect([...host.querySelectorAll("a[data-study]")].map((a) => a.getAttribute("href"))).toContain("/work/sea-buddies");
+    await click(button("Next page"));
+    expect(at()).toBe(2);
+  });
+
+  it("rests on a study's own page only when the book holds it", async () => {
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
+    nav.pathname = "/work/starboard";
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
+    expect(at()).toBe(1);
+    // a study left out of the book leaves it where it was
+    nav.pathname = "/work/deadgoodclub";
+    await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
     expect(at()).toBe(1);
   });
 

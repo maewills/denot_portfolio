@@ -6,6 +6,7 @@ import type { SiteContent } from "@/lib/content/store"
 import { makeT, resolveCopy, type T } from "@/lib/copy/slots"
 import { SITE_URL } from "@/lib/notion/config"
 import type { FieldNote } from "@/lib/notion/posts"
+import { isSiteAuthorName } from "@/lib/site/author"
 import { mediaUrl } from "./media"
 import { FIELD_NOTES_PATH, isoDate, noteDate, noteUrl } from "./select"
 
@@ -50,7 +51,8 @@ export function blogJsonLd(notes: FieldNote[], description: string, t: T) {
 export function noteJsonLd(note: FieldNote, { authorName, wordCount, t }: { authorName: string; wordCount: number; t: T }) {
   const url = `${SITE_URL}${noteUrl(note)}`
   const image = coverImage(note)
-  const isSiteAuthor = authorName === t("field-notes.note.author")
+  // her own notes point at the one Megan every page describes; a guest is named
+  const isSiteAuthor = isSiteAuthorName(authorName, t("field-notes.note.author"))
   return [
     {
       "@context": "https://schema.org",

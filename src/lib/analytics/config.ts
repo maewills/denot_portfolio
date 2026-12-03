@@ -1,9 +1,9 @@
 /**
- * Analytics configuration — the single source of truth for both providers.
+ * Analytics configuration: the single source of truth for both providers.
  *
  * These IDs are public, client-side identifiers (they ship in every page's
  * JavaScript by design), so they live in code rather than in Vercel env vars.
- * That keeps tracking working on every build without dashboard setup — the
+ * That keeps tracking working on every build without dashboard setup: the
  * previous env-var approach silently shipped an empty PostHog key.
  *
  * PostHog project: hello@denot.app account, EU Cloud (eu.posthog.com).

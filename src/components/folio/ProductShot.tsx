@@ -1,10 +1,11 @@
 import Image from "next/image";
 
-import type { Project } from "@/types";
+import type { ProjectShot } from "@/types";
 import styles from "./Folio.module.css";
 
 interface ProductShotProps {
-  project: Project;
+  /** The work's screenshots, by screen (Project.shots, WorkEntry.shots). */
+  shots: Partial<Record<"desktop" | "phone", ProjectShot>> | undefined;
   device: "desktop" | "phone";
   /** What the frame says while the project has no screenshot ("Coming soon"). */
   soon: string;
@@ -14,11 +15,13 @@ interface ProductShotProps {
 }
 
 /**
- * A product screenshot in a browser or phone frame. A project without one
- * (Project.shots) keeps the frame, which says the screenshot is coming.
+ * A product screenshot in a browser or phone frame. Work without one keeps the
+ * frame, which says the screenshot is coming. A picture uploaded in Notion
+ * (`remote`) is served by the site's media route, already sized, so it is
+ * drawn as it is.
  */
-export function ProductShot({ project, device, soon, eager = false, sizes }: ProductShotProps) {
-  const shot = project.shots?.[device];
+export function ProductShot({ shots, device, soon, eager = false, sizes }: ProductShotProps) {
+  const shot = shots?.[device];
   const phone = device === "phone";
   return (
     <div className={`${styles.shot} ${phone ? styles.phoneShot : ""}`} data-device={device} data-soon={shot ? undefined : ""}>
@@ -35,6 +38,7 @@ export function ProductShot({ project, device, soon, eager = false, sizes }: Pro
             fill
             sizes={sizes ?? (phone ? "(min-width: 900px) 12vw, 30vw" : "(min-width: 900px) 40vw, 80vw")}
             loading={eager ? "eager" : "lazy"}
+            unoptimized={shot.remote}
             draggable={false}
           />
         </div>

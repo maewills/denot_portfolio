@@ -1,7 +1,8 @@
 /**
  * The top nav's links, and where each points from the page it is drawn on.
  *
- * Work, About, CV and Field Notes are pages of their own. The home page's
+ * Work, About and Field Notes are pages of their own (the CV is reached from
+ * About, Work and the footer). The home page's
  * sections are linked by their hash (#intro), which only
  * finds them on the home page. Drawn on any other page (Field Notes), the
  * same links lead back to the home page's sections (/#intro). On the home
@@ -16,7 +17,6 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "#intro", slot: "nav.links.intro" },
   { href: "/work", slot: "nav.links.work" },
   { href: "/about", slot: "nav.links.about" },
-  { href: "/cv", slot: "nav.links.cv" },
   { href: "/field-notes", slot: "nav.links.fieldNotes" },
 ];
 

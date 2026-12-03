@@ -1,6 +1,6 @@
 "use client";
 
-/* ── Footer — leaf pile anchor ────────────────────────────────────────────────
+/* ── Footer: leaf pile anchor ────────────────────────────────────────────────
    The pile renders inside this zero-height footer rather than inside the
    BeforeAfterSlider section so it lives at z:200 in the root stacking context
    (> slider section's z:1) and can therefore overlay the slider images on both
@@ -19,7 +19,7 @@
 
 import { useState, useEffect } from "react";
 
-/* Desktop — 8 piles, each ~40-45 % of container width */
+/* Desktop: 8 piles, each ~40-45 % of container width */
 const DESKTOP_PILES = [
   { src: "/pile of leaves 3.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
@@ -31,7 +31,7 @@ const DESKTOP_PILES = [
   { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
-/* Mobile — 4 piles, each ~75-90 % of container width so they stay tall */
+/* Mobile: 4 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
   { src: "/pile of leaves 3.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
   { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
@@ -39,7 +39,7 @@ const MOBILE_PILES = [
   { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
-/* Scattered leaves — desktop only, they become invisible slivers on mobile */
+/* Scattered leaves: desktop only, they become invisible slivers on mobile */
 const SCATTERED_LEAVES = [
   { src: "/leaf 1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
   { src: "/leaf 7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
@@ -67,9 +67,9 @@ export function Footer() {
   return (
     <footer
       style={{
-        /* Zero-height transparent anchor — the pile container uses a
+        /* Zero-height transparent anchor: the pile container uses a
            negative top to climb up over the before/after section above.
-           No paper background, no spacing — pile goes flush to the edge. */
+           No paper background, no spacing: pile goes flush to the edge. */
         height:          0,
         backgroundColor: "transparent",
         position:        "relative",
@@ -153,7 +153,7 @@ export function Footer() {
           />
         ))}
 
-        {/* ── Scattered individual leaves — desktop only ───────────────── */}
+        {/* ── Scattered individual leaves: desktop only ───────────────── */}
         {!isMobile && SCATTERED_LEAVES.map((leaf, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img

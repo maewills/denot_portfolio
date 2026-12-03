@@ -7,17 +7,32 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const PAGES = [
-  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams — Founder, Builder, Designer & Artist$/ },
-  { path: "/cv", h1: "Megan Aileen Williams", title: /^CV — Megan Aileen Williams/ },
-  { path: "/work", h1: "Work", title: /^Work — Megan Aileen Williams/ },
-  { path: "/art", h1: "Art", title: /^Art — Megan Aileen Williams$/ },
-  { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams — links$/ },
+  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Founder, Builder, Designer & Artist$/ },
+  { path: "/cv", h1: "Megan Aileen Williams", title: /^CV · Megan Aileen Williams/ },
+  { path: "/work", h1: "Work", title: /^Work · Megan Aileen Williams/ },
+  { path: "/art", h1: "Art", title: /^Art · Megan Aileen Williams$/ },
+  { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Links$/ },
 ];
 
 /** Every JSON-LD block in a page's HTML, parsed. */
 function jsonLd(html: string): unknown[] {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 }
+
+/** Words that run past the screen's right edge, where the page would clip
+ *  them: outside decoration, code (which scrolls) and the cookie banner. */
+const wordsPastTheEdge = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    return [...document.querySelectorAll("body *")]
+      .filter((el) => {
+        if (el.closest('[aria-hidden="true"], svg, pre, [data-testid="cookie-consent"]')) return false;
+        if (![...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())) return false;
+        const box = el.getBoundingClientRect();
+        return box.width > 0 && box.right > width + 1 && getComputedStyle(el).position !== "fixed";
+      })
+      .map((el) => el.textContent?.trim().slice(0, 40));
+  });
 
 const personalMail = new RegExp(`@g${"mail"}\\.`, "i");
 
@@ -68,13 +83,21 @@ test.describe("pages about Megan", () => {
       expect(await card.innerText(), slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
       expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
     }
-    // a real picture where there is one, with its words and whose it is; a drawing otherwise
-    const waymo = page.locator("#waymo-learning-journeys");
-    await expect(waymo.locator("img")).toHaveAttribute("alt", /Waymo self-driving car/);
-    await expect(waymo.locator("figcaption")).toContainText("Image: Waymo");
-    await waymo.locator("img").scrollIntoViewIfNeeded();
-    await expect.poll(() => waymo.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(page.locator("#google-retail-training img")).toHaveAttribute("alt", "");
+    // the client work in real pictures, a computer's and a phone's, each with its
+    // words and whose they are
+    const pictured = [
+      { slug: "waymo-learning-journeys", desktop: /Waymo self-driving car/, phone: /^Waymo's community page on a phone/, credit: "Images: Waymo" },
+      { slug: "google-retail-training", desktop: /^Google Retail Training's home page/, phone: /in Google Retail Training on a phone/, credit: "Images: Google" },
+      { slug: "learn-chromebook", desktop: /^Compute with Google's log-in page/, phone: /^Compute with Google's Learn catalogue on a phone/, credit: "Images: Google" },
+    ];
+    for (const { slug, desktop, phone, credit } of pictured) {
+      const card = page.locator(`#${slug}`);
+      await expect(card.locator("figcaption"), slug).toContainText(credit);
+      for (const shot of [card.getByRole("img", { name: desktop }), card.getByRole("img", { name: phone })]) {
+        await shot.scrollIntoViewIfNeeded();
+        await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth), slug).toBeGreaterThan(0);
+      }
+    }
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
     // a piece of work that can be visited links out from its plate
     const oracle = page.locator("#oracle-cards");
@@ -168,7 +191,9 @@ test.describe("the link-in-bio page on a phone", () => {
     const buttons = page.locator(".bio-link");
     await expect(buttons.first()).toHaveText(/See my work/);
     await expect(buttons.nth(1)).toHaveText(/Latest Field Note/);
-    await expect(buttons.last()).toHaveAttribute("href", "mailto:hello@denot.app");
+    await expect(buttons.nth(-2)).toHaveAttribute("href", "mailto:hello@denot.app");
+    await expect(buttons.last()).toHaveAttribute("href", "/support");
+    await expect(buttons.last()).toHaveText(/Support my work/);
     for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThan(300);
@@ -183,9 +208,11 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
-    for (const path of ["/about", "/cv", "/work", "/art"]) {
+    for (const path of ["/about", "/cv", "/work", "/art", "/support"]) {
       await page.goto(path);
       expect(await noSidewaysScroll(page), path).toBe(true);
+      // the page clips what spills sideways, so look for words cut off at its edge
+      expect(await wordsPastTheEdge(page), path).toEqual([]);
     }
   });
 });

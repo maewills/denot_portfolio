@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * FallingLeaves — 14 watercolour leaf PNGs, continuous fall + footer settle.
+ * FallingLeaves: 14 watercolour leaf PNGs, continuous fall + footer settle.
  *
  * Phase 1 (always): leaves drift through the full viewport, looping.
- *   Every leaf starts at a random angle — none are upright.
+ *   Every leaf starts at a random angle: none are upright.
  *   Fall speed 7.5–8.5 s, pendulum sway 35–110 px, free tumble rotation.
  *
  * Phase 2 (on scroll): ScrollTrigger fires when the footer's BOTTOM edge
- *   reaches the viewport's bottom edge — i.e. the user is at the very end
+ *   reaches the viewport's bottom edge: i.e. the user is at the very end
  *   of the page and can see the real footer floor.  Every in-flight leaf
  *   then sweeps to its pile position at the viewport bottom (= footer floor).
  *   No more looping after that point.
@@ -59,7 +59,7 @@ function startFall(
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const actualFallDur = 12 + Math.random() * 4.0;     // 12-16 s — same on all devices
+  const actualFallDur = 12 + Math.random() * 4.0;     // 12-16 s: same on all devices
   const swayAmt = 35 + Math.random() * 75;
   const swayDur = 2.5 + Math.random() * 2.0;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
@@ -124,7 +124,7 @@ export function FallingLeaves({
     if (prefersReduced) return;
 
     const container  = containerRef.current;
-    // Fixed overlay lives in viewport coordinate space — leaves only need to
+    // Fixed overlay lives in viewport coordinate space: leaves only need to
     // traverse the viewport height, not the full document scroll height.
     const containerH = isFixed
       ? window.innerHeight
@@ -210,7 +210,7 @@ export function FallingLeaves({
       });
     };
 
-    /* Auto-settle after 45 s — long enough that leaves are fully visible
+    /* Auto-settle after 45 s: long enough that leaves are fully visible
        on mobile even after the 10 s purple overlay fade completes.        */
     const autoSettle = setTimeout(triggerSettle, 45000);
 

@@ -1,4 +1,4 @@
-// Merge Me:gan — pure game engine.
+// Merge Me:gan: pure game engine.
 // Board state, merge resolution, fog/region healing, and nest spawning.
 // No React, no rendering: everything here is deterministic given its
 // inputs (aside from Math.random in spawn/seeding paths).

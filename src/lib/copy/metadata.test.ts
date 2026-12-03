@@ -26,7 +26,7 @@ describe("the site's metadata", () => {
     expect(meta.metadataBase?.toString()).toBe("https://denot.app/");
     expect({ ...meta, metadataBase: undefined }).toEqual({
       metadataBase: undefined,
-      title: "Denot — AppCraft for the Strange, by Megan Aileen Williams",
+      title: "Denot · AppCraft for the Strange, by Megan Aileen Williams",
       description: "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
       alternates: { canonical: "/" },
       icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
@@ -49,7 +49,7 @@ describe("the site's metadata", () => {
       publisher: "Denot",
       formatDetection: { email: false, address: false, telephone: false },
       openGraph: {
-        title: "Denot — Making. Marking. Meaning.",
+        title: "Denot · Making. Marking. Meaning.",
         description: "We design and build carefully considered apps, websites, and digital worlds.",
         type: "website",
         siteName: "Denot",
@@ -58,7 +58,7 @@ describe("the site's metadata", () => {
       },
       twitter: {
         card: "summary_large_image",
-        title: "Denot — Making. Marking. Meaning.",
+        title: "Denot · Making. Marking. Meaning.",
         description: "We design and build carefully considered apps, websites, and digital worlds.",
         images: [DRAWN],
       },
@@ -110,7 +110,7 @@ describe("a page's metadata", () => {
 
   it("repeats the site's share card with a page's own picture", () => {
     const meta = pageMetadata({ copy: {}, pictures: { "meta.privacy.image": picture("p") } }, "privacy", "/privacy");
-    expect(meta.openGraph).toMatchObject({ title: "Denot — Making. Marking. Meaning.", siteName: "Denot", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
+    expect(meta.openGraph).toMatchObject({ title: "Denot · Making. Marking. Meaning.", siteName: "Denot", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
     // no handle on X is credited: none is confirmed as Megan's
     expect(meta.twitter).not.toHaveProperty("creator");
@@ -118,13 +118,13 @@ describe("a page's metadata", () => {
 
   it("is the merge game's own, as /merge wrote it", () => {
     expect(mergeMetadata(NONE)).toEqual({
-      title: "Merge Me:gan — A Playable CV",
+      title: "Merge Me:gan · A Playable CV",
       description: "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
       alternates: { canonical: "/merge" },
       keywords: ["Megan Williams", "playable CV", "interactive resume", "merge game", "Starboard Manifest", "Denot"],
       openGraph: {
-        title: "Merge Me:gan — A Playable CV",
-        description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
+        title: "Merge Me:gan · A Playable CV",
+        description: "Merge your way through Megan Williams' career story: eggs, dragons, and a map that heals as you play.",
         type: "website",
         images: [DRAWN],
       },
@@ -147,9 +147,9 @@ describe("a page's metadata", () => {
     const meta = mergeMetadata({ copy: {}, pictures: { "meta.site.image": site, "meta.merge.image": own } });
     expect(meta.twitter).toEqual({
       card: "summary_large_image",
-      title: "Merge Me:gan — A Playable CV",
-      description: "Merge your way through Megan Williams' career story — eggs, dragons, and a map that heals as you play.",
-      images: [{ url: expect.stringMatching(/\/merge\.png$/), alt: "Merge Me:gan — A Playable CV" }],
+      title: "Merge Me:gan · A Playable CV",
+      description: "Merge your way through Megan Williams' career story: eggs, dragons, and a map that heals as you play.",
+      images: [{ url: expect.stringMatching(/\/merge\.png$/), alt: "Merge Me:gan · A Playable CV" }],
     });
   });
 
@@ -221,7 +221,7 @@ describe("the structured data", () => {
           url: "https://denot.app/",
           name: "Denot",
           alternateName: "Megan Aileen Williams",
-          description: "AppCraft for the Strange — carefully considered apps, websites, and digital worlds.",
+          description: "AppCraft for the Strange: carefully considered apps, websites, and digital worlds.",
           inLanguage: "en",
           publisher: { "@id": "https://denot.app/#organization" },
           about: { "@id": "https://denot.app/#megan-williams" },
@@ -272,8 +272,8 @@ describe("the structured data", () => {
           sameAs: [
             "https://www.linkedin.com/in/maewills/",
             "https://www.threads.com/@maewills",
-            "https://bsky.app/profile/maewills.bsky.social",
             "https://github.com/maewills",
+            "https://bsky.app/profile/maewills.bsky.social",
             "https://www.starboardmanifest.com",
           ],
         },

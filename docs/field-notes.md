@@ -78,7 +78,7 @@ and set **Published Date** in the future. It goes live on its own that day, or
 at that minute if you include a time. Nothing in Notion needs to change when it
 does.
 
-The site reads only three kinds of row from the database, and only ticked
+The site reads only four kinds of row from the database, and only ticked
 ones:
 
 - **Post**: a note.
@@ -93,6 +93,9 @@ ones:
 
   Edit a row's **Text** to reword it. Untick one, and the site's own wording
   is used instead.
+- **Work**: a piece of work, by its **Slug**. Only its **Order** is read: the
+  place of its case study in the Selected Work book (empty: not in the book).
+  See "Order, set in Notion" in the [README](../README.md#selected-work-the-book-on-the-homepage).
 
 Nothing else in the database is fetched: no pages, products or plans.
 
@@ -113,13 +116,45 @@ shows every block type. It stays unticked, so it never reaches the site.
 | **Category** | Optional. Printed above the title. |
 | **Featured** | Ticked: shown first and large at the top of Field Notes. **Feature Block** orders several featured notes (1 first). |
 | **Cover** / **Image** | The picture on the card and at the top of the note. The page's own Notion cover comes first; otherwise the first file in **Image** is used. **Cover Position** (Top, Upper, Middle, Lower, Bottom) says where it is cropped. |
-| **Author** | The name of a **Person** row. That row's **Image** (portrait), **Description** (job title) and **Author Bio** appear under the note. Empty: Megan Williams. |
+| **Author** | The name of a **Person** row (see [People](#people)). That row's portrait, job title and bio appear under the note. Empty: Megan, from her own Person row. |
 | **Font** | Notion's page style: **Serif** sets the note in the display face, **Mono** in a typewriter face. |
 | **Full width** | A wider page, as Notion's own page option does. |
 
 **Status**, **Cover Tint**, **Layout** and the plan, product and resource
 properties are not read by Field Notes. Status is for you: two automations keep
 it in step with Published.
+
+Under every note, before the links to the next and previous ones, a line asks
+readers who found it useful to support the work, linking to
+[/support](https://denot.app/support) (`field-notes.note.support` and
+`field-notes.note.supportLink` in Site Copy).
+
+**Dashes are yours.** A note is shown as written: its words, title,
+description, captions, quotes and code keep every em dash, as does an
+author's bio. The site's own words around a note (Site Copy, and this
+database's description, shown as the Field Notes intro) use none, and one
+typed there is taken out as it is read ([docs/site-copy.md](site-copy.md)).
+
+## People
+
+A **Person** row is someone who writes Field Notes. Megan has one,
+**Megan Aileen Williams**, and every note with no **Author** is hers. A guest
+gets one too.
+
+| Property | What it does |
+|---|---|
+| **Title** | Their name, as a note's **Author** writes it. Case does not matter; Megan's is found as "Megan Aileen Williams" or "Megan Williams". |
+| **Image** | Their portrait, round, in the box under their notes. Megan's is also the portrait on the About page, the avatar on `/links` and the `image` in every page's structured data. A square photo of at least 600 × 600 pixels works best. |
+| **Cover Position** | Where the portrait is cut: Top, Upper, Middle, Lower or Bottom. |
+| **Description** | Their job title, under their name. |
+| **Author Bio** | A line or two about them, under their notes. Empty: their **Text**. |
+| **Link** | Where their name goes: their own site or a profile (`https`), or a page here (`/about`). Megan's, left empty, goes to `/about`. |
+| **Team Page** | Off keeps a guest to the bylines of the notes they write. |
+| **Order** | Their place among people, smallest first. |
+| **Published** | Ticked to be read at all. |
+
+Until Megan's row has a picture, the About page goes without a portrait and
+the rest use the site's own.
 
 ## Pictures and alt text
 
@@ -290,7 +325,8 @@ names the REPO THEM file it came from.
 
 | Path | What it does |
 |---|---|
-| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes, the block tree, the env settings |
+| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
+| `src/lib/site/author.ts` | Megan as an author: her Person row, portrait and where her name links |
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |

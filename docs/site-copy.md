@@ -36,6 +36,19 @@ Copy, with one rule softened so the site can never go blank (see
 3. Edit the **Text**. Line breaks you type become line breaks on the site.
 4. Leave **Published** ticked.
 
+**No em dashes.** The site's own words use none, in its copy or its page
+titles. Write a comma, a colon or a full stop instead, and a middle dot
+(` · `) between the parts of a title ("Field Notes · Denot"). One typed into a
+Site Copy row by habit is taken out as the site reads it, a comma in its
+place (`src/lib/notion/dashes.ts`), so it never shows; but the row still holds
+it, so it is better fixed there. A range of numbers keeps its en dash
+(2019–2024).
+
+This is for Site Copy rows (and the Field Notes intro, the database's
+description) only. A note is writing, not site copy: its words, title,
+description, captions and quotes keep every dash as written, as does an
+author's bio on their Person row.
+
 The database was seeded with all 501 slots, each ticked and holding exactly
 the words the site showed before, so nothing changed on the day it was
 connected.
@@ -160,6 +173,22 @@ Share previews are cached by each app. LinkedIn's
 [Post Inspector](https://www.linkedin.com/post-inspector/) and
 Facebook's Sharing Debugger fetch a fresh one.
 
+## Links in a row
+
+A few slots hold an address as well as words. The address goes in the row's
+**Link** property; **Text** is still the words.
+
+| Row | Text | Link |
+|---|---|---|
+| `support.way.buymeacoffee` | The button's words ("Buy me a coffee") | Your page, `https://buymeacoffee.com/<you>` |
+| `support.way.kofi` | "Ko-fi" | `https://ko-fi.com/<you>` |
+| `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
+
+Each button shows on [/support](https://denot.app/support) once its Link is
+set, in the order above; with none set, the page offers sponsorship alone.
+An address that is not `https`, or not on that service's own site, is
+ignored, so a slip never sends a supporter somewhere else.
+
 ## What stays in the code
 
 The words are Notion's. The shape of the page stays in code, so an edit can
@@ -171,7 +200,9 @@ never break the layout:
 - the ornaments around words, such as ✦, ◆, ← and →;
 - capital letters the design applies (some labels are set in capitals
   whatever you type);
-- the dates and order of things.
+- the dates and order of things, except the case studies' order: the
+  **Order** of each **Kind** = Work row sets which are in the Selected Work
+  book and where ([README](../README.md#selected-work-the-book-on-the-homepage)).
 
 Each piece of words is its own slot. On the privacy page, for example, the bold
 "Log Data:" (`privacy.collect.logData.label`) and the sentence after it
@@ -200,7 +231,7 @@ page on a phone and on a wide screen:
   heading, the CV, the link-in-bio page, the share card and what search
   engines are told. Search engines recognise a person from a name written
   the same way in many places, so change it only if the name changes, and
-  then on LinkedIn, Threads and Bluesky too ([docs/seo.md](seo.md)).
+  then on LinkedIn, Threads, GitHub and Bluesky too ([docs/seo.md](seo.md)).
 - **`profile.description`** is the one sentence search results and AI
   assistants quote. Keep it one sentence, in the third person, starting with
   her full name.
@@ -285,7 +316,9 @@ them out to the pixel as before.
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy, pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`) |
+| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links` |
+| `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
+| `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
 | `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
 
 Tests:
@@ -312,11 +345,19 @@ Notion off, and one reading every slot from the stand-in.
 
 ## Pictures of client work
 
-A Work-page entry (`ENTRIES` in `src/lib/site/portfolio.ts`) shows a site
-drawing until it has a real picture. To give it one, put the file under
-`public/work/` and add a `picture` to the entry: `src`, `width`, `height`,
-`shape` (`wide`, `tablet` or `phone`), `alt`, and a `credit` when the picture is
-not Megan's own. The alt text and the credit are Site Copy:
-`portfolio.entry.<slug>.picture.alt` and `portfolio.entry.<slug>.picture.credit`.
-Crop anything personal (a learner's name, a debug line) out of a screenshot
-before it goes in.
+Every Work-page entry (`ENTRIES` in `src/lib/site/portfolio.ts`) is shown on
+two screens, a computer's and a phone's, and shows a site drawing until it has
+a real picture for each. There are two ways to give it one:
+
+- **In Notion, no code:** upload the picture to the **Image** of the row
+  `portfolio.entry.<slug>.shot.desktop` or `portfolio.entry.<slug>.shot.phone`.
+  The row's **Text** is the picture's alt text. A case study's are
+  `book.project.<id>.shot.desktop` and `.phone`.
+- **In the code:** put the file under `public/work/` and add it to the entry's
+  `shots` (`src`, `width`, `height`, `alt`). A picture in Notion takes its
+  place.
+
+`portfolio.entry.<slug>.credit` names whose pictures they are when they are
+not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
+words of the link to the live work. Crop anything personal (a learner's name,
+a debug line) out of a screenshot before it goes in.
