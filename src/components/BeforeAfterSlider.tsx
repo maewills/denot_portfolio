@@ -403,7 +403,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             zIndex: 2
           }}>
             <img 
-              src="/cat4.png" 
+              src="/cat5.webp" 
               alt={t("xd.cat.alt")}
               style={{
                 width: '100%',
