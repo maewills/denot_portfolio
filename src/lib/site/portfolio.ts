@@ -22,19 +22,11 @@ export interface WorkTheme {
   projects: string[];
 }
 
-/** A real picture of a piece of work: a file under public/. */
-export interface WorkPicture {
-  src: string;
-  width: number;
-  height: number;
-  /** A wide picture fills the plate; a tablet or phone screenshot sits in a
-   *  frame of its own shape. */
-  shape: "wide" | "tablet" | "phone";
-  /** What it shows, for people who cannot see it. */
-  alt: string;
-  /** Whose picture it is, when it is not hers. */
-  credit?: string;
-}
+import type { ProjectShot } from "@/types";
+
+/** The two screens every piece of work is shown on. */
+export const DEVICES = ["desktop", "phone"] as const;
+export type Device = (typeof DEVICES)[number];
 
 /** Where a piece of work lives, when it can be visited. */
 export interface WorkSite {
@@ -49,10 +41,18 @@ export interface WorkEntry {
    *  with Google). */
   slug: string;
   theme: string;
-  /** A drawing from the site, standing in until there are real pictures. */
+  /** A drawing from the site, standing in while the work has no pictures. */
   image: string;
-  /** A real picture of the work, shown in place of the drawing. */
-  picture?: WorkPicture;
+  /**
+   * Real pictures of the work, a file under public/ for each screen: shown in
+   * the book's browser and phone frames, as a case study's are. A picture
+   * uploaded to the slot's Site Copy row in Notion
+   * (`portfolio.entry.<slug>.shot.desktop` or `.phone`, in its Image) takes
+   * the place of the file, or fills a frame that has none.
+   */
+  shots?: Partial<Record<Device, ProjectShot>>;
+  /** Whose pictures they are, when they are not hers ("Image: Waymo"). */
+  credit?: string;
   /** The live work, linked from its plate. */
   site?: WorkSite;
   clientWork?: boolean;
@@ -120,14 +120,11 @@ export const ENTRIES: WorkEntry[] = [
     slug: "waymo-learning-journeys",
     theme: "learning-journeys",
     image: "/cat 1.png",
-    picture: {
-      src: "/work/waymo.jpg",
-      width: 1600,
-      height: 900,
-      shape: "wide",
-      alt: "A white Waymo self-driving car plugged in at a charging station",
-      credit: "Image: Waymo",
+    shots: {
+      desktop: { src: "/work/waymo.jpg", width: 1600, height: 900, alt: "A white Waymo self-driving car plugged in at a charging station" },
+      phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners and Impact" },
     },
+    credit: "Images: Waymo",
     clientWork: true,
     name: "Waymo learning journeys",
     tagline: "Training that answers back",
@@ -166,12 +163,9 @@ export const ENTRIES: WorkEntry[] = [
     slug: "oracle-cards",
     theme: "small-worlds",
     image: "/moon.png",
-    picture: {
-      src: "/work/oracle.jpg",
-      width: 1440,
-      height: 900,
-      shape: "wide",
-      alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle",
+    shots: {
+      desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
+      phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },
     },
     site: { url: "https://oracle.starboardmanifest.com/", label: "oracle.starboardmanifest.com" },
     name: "The Sailor's Oracle",
@@ -187,6 +181,11 @@ export const ENTRIES: WorkEntry[] = [
     slug: "world-zombie-day-london",
     theme: "public",
     image: "/pumpkin 2.png",
+    shots: {
+      desktop: { src: "/work/world-zombie-day-desktop.jpg", width: 1440, height: 900, alt: "World Zombie Day: London, the home page: Saturday 9 October 2027, with Register and Donate buttons" },
+      phone: { src: "/work/world-zombie-day-phone.jpg", width: 440, height: 950, alt: "World Zombie Day: London on a phone: the Donate page, with a Donate today button and where the money goes" },
+    },
+    site: { url: "https://worldzombieday.co.uk/", label: "worldzombieday.co.uk" },
     name: "World Zombie Day: London",
     tagline: "The website for London’s annual charity zombie walk",
     kind: "Event website",

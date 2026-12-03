@@ -40,7 +40,7 @@ export function MoonMinimal({ alt }: { alt: string }) {
       }
     };
 
-    // Fade the moon early — visible just long enough to register, then gone
+    // Fade the moon early: visible just long enough to register, then gone
     fadeTimeoutRef.current = setTimeout(fadeOut, 1500);
 
     return () => {

@@ -31,7 +31,7 @@ export function cutAtWord(text: string, max: number): string {
   if (text.length <= max) return text
   const cut = text.slice(0, max - 1)
   const space = cut.lastIndexOf(" ")
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.–—-]+$/, "")}…`
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\u2013\u2014-]+$/, "")}…`
 }
 
 // ---------------------------------------------------------------- properties
@@ -53,6 +53,9 @@ export const richTextOf = (row: NotionRow, name: string): RichRun[] => prop(row,
 
 /** A rich-text property as plain words. */
 export const textOf = (row: NotionRow, name: string): string => plainText(prop(row, name)?.rich_text).trim()
+
+/** A URL property's address, trimmed ("" when empty). */
+export const urlOf = (row: NotionRow, name: string): string => (prop(row, name)?.url ?? "").trim()
 
 const COLORS: readonly string[] = ["default", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"]
 const color = (raw: string | undefined): NotionColor => (raw && COLORS.includes(raw) ? (raw as NotionColor) : "default")

@@ -113,13 +113,45 @@ shows every block type. It stays unticked, so it never reaches the site.
 | **Category** | Optional. Printed above the title. |
 | **Featured** | Ticked: shown first and large at the top of Field Notes. **Feature Block** orders several featured notes (1 first). |
 | **Cover** / **Image** | The picture on the card and at the top of the note. The page's own Notion cover comes first; otherwise the first file in **Image** is used. **Cover Position** (Top, Upper, Middle, Lower, Bottom) says where it is cropped. |
-| **Author** | The name of a **Person** row. That row's **Image** (portrait), **Description** (job title) and **Author Bio** appear under the note. Empty: Megan Williams. |
+| **Author** | The name of a **Person** row (see [People](#people)). That row's portrait, job title and bio appear under the note. Empty: Megan, from her own Person row. |
 | **Font** | Notion's page style: **Serif** sets the note in the display face, **Mono** in a typewriter face. |
 | **Full width** | A wider page, as Notion's own page option does. |
 
 **Status**, **Cover Tint**, **Layout** and the plan, product and resource
 properties are not read by Field Notes. Status is for you: two automations keep
 it in step with Published.
+
+Under every note, before the links to the next and previous ones, a line asks
+readers who found it useful to support the work, linking to
+[/support](https://denot.app/support) (`field-notes.note.support` and
+`field-notes.note.supportLink` in Site Copy).
+
+**No em dashes.** The site uses none. One typed into a note, a title or a
+caption is taken out as the site reads it: a dash between words becomes a
+comma, and one at the start or end of a line goes. Code and equations are
+left as written. Writing a comma, a colon or a new sentence in the first place
+reads better than the comma the site puts in.
+
+## People
+
+A **Person** row is someone who writes Field Notes. Megan has one,
+**Megan Aileen Williams**, and every note with no **Author** is hers. A guest
+gets one too.
+
+| Property | What it does |
+|---|---|
+| **Title** | Their name, as a note's **Author** writes it. Case does not matter; Megan's is found as "Megan Aileen Williams" or "Megan Williams". |
+| **Image** | Their portrait, round, in the box under their notes. Megan's is also the portrait on the About page, the avatar on `/links` and the `image` in every page's structured data. A square photo of at least 600 × 600 pixels works best. |
+| **Cover Position** | Where the portrait is cut: Top, Upper, Middle, Lower or Bottom. |
+| **Description** | Their job title, under their name. |
+| **Author Bio** | A line or two about them, under their notes. Empty: their **Text**. |
+| **Link** | Where their name goes: their own site or a profile (`https`), or a page here (`/about`). Megan's, left empty, goes to `/about`. |
+| **Team Page** | Off keeps a guest to the bylines of the notes they write. |
+| **Order** | Their place among people, smallest first. |
+| **Published** | Ticked to be read at all. |
+
+Until Megan's row has a picture, the About page goes without a portrait and
+the rest use the site's own.
 
 ## Pictures and alt text
 
@@ -290,7 +322,8 @@ names the REPO THEM file it came from.
 
 | Path | What it does |
 |---|---|
-| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes, the block tree, the env settings |
+| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of what it reads (`dashes.ts`) |
+| `src/lib/site/author.ts` | Megan as an author: her Person row, portrait and where her name links |
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
-import { authorOf, contentQuery, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
+import { authorOf, contentQuery, personNamed, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
 import { noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
 
@@ -25,6 +25,7 @@ function row(props: {
   image?: { type: string; name?: string; file?: { url: string }; external?: { url: string } }[];
   font?: string;
   text?: string;
+  link?: string;
   in_trash?: boolean;
 }): NotionRow {
   const p: NonNullable<NotionRow["properties"]> = {
@@ -40,6 +41,7 @@ function row(props: {
     Image: { type: "files", files: props.image ?? [] },
     Font: { type: "select", select: props.font ? { name: props.font } : null },
     Text: { type: "rich_text", rich_text: text(props.text ?? "") },
+    Link: { type: "url", url: props.link ?? null },
   };
   if (props.kind !== null) p.Kind = { type: "select", select: { name: props.kind ?? "Post" } };
   return {
@@ -164,6 +166,44 @@ describe("readContent", () => {
 
   it("reads a Person only when ticked", () => {
     expect(readPerson(row({ kind: "Person", title: "Ghost", published: false }))).toBeNull();
+  });
+
+  it("reads a Person's portrait, job title, bio and link", () => {
+    const person = readPerson(
+      row({
+        kind: "Person",
+        title: "Megan Aileen Williams",
+        description: "Product, UX and Web Designer",
+        text: "A line about her.",
+        link: "https://denot.app/about",
+        image: [{ type: "file", name: "megan.jpg", file: { url: "https://s3.example/megan.jpg?sig" } }],
+      }),
+    );
+    expect(person).toMatchObject({ name: "Megan Aileen Williams", role: "Product, UX and Web Designer", bio: "A line about her.", link: "https://denot.app/about" });
+    expect(person?.image).toMatchObject({ field: "prop", prop: "Image", index: 0 });
+    expect(JSON.stringify(person)).not.toContain("s3.example");
+  });
+
+  it("keeps a Person's Link only when it is a path or an https address", () => {
+    const link = (link: string) => readPerson(row({ kind: "Person", title: "Guest", link }))?.link;
+    expect(link("/about")).toBe("/about");
+    expect(link("https://example.com/me")).toBe("https://example.com/me");
+    expect(link("javascript:alert(1)")).toBeUndefined();
+    expect(link("//evil.example")).toBeUndefined();
+    expect(link("http://example.com")).toBeUndefined();
+    expect(link("")).toBeUndefined();
+  });
+
+  it("reads people beside notes and Site Copy", () => {
+    const content = readContent([row({ id: "p", kind: "Person", title: "Megan Aileen Williams" }), row({ id: "n", title: "A note" })]);
+    expect(content.people.map((p) => p.name)).toEqual(["Megan Aileen Williams"]);
+    expect(content.notes).toHaveLength(1);
+  });
+
+  it("finds a person by any of their names", () => {
+    const people: Person[] = [{ name: "Megan Aileen Williams", role: "", bio: "" }];
+    expect(personNamed(people, "Megan Williams", "megan  aileen WILLIAMS")?.name).toBe("Megan Aileen Williams");
+    expect(personNamed(people, "", "Megan Williams")).toBeUndefined();
   });
 });
 

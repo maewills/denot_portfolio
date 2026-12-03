@@ -5,7 +5,7 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
-/* Vintage 1930s Halloween bat — leathery membrane wings, tiny fangs */
+/* Vintage 1930s Halloween bat: leathery membrane wings, tiny fangs */
 export function Bat({ className = "", style }: IllustrationProps) {
   return (
     <svg
@@ -56,7 +56,7 @@ export function Bat({ className = "", style }: IllustrationProps) {
       <path d="M44 20 L41 12 L48 19" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M56 20 L59 12 L52 19" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
 
-      {/* Eyes — tiny glowing */}
+      {/* Eyes: tiny glowing */}
       <circle cx="46" cy="24" r="2" fill="currentColor" fillOpacity="0.9" />
       <circle cx="54" cy="24" r="2" fill="currentColor" fillOpacity="0.9" />
 

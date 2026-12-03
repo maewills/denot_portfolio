@@ -10,7 +10,6 @@ describe("the nav's links", () => {
       ["#intro", "Intro"],
       ["/work", "Work"],
       ["/about", "About"],
-      ["/cv", "CV"],
       ["/field-notes", "Field Notes"],
     ]);
   });

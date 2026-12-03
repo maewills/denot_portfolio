@@ -50,7 +50,7 @@ export function FieldNoteCard({
           </span>
           {note.category ? <span className="fn-card-category">{note.category.name}</span> : null}
           <Heading className="fn-card-title">
-            <span className="pencil-underline">{note.title}</span>
+            <span className="fn-card-underline">{note.title}</span>
           </Heading>
           <span className="fn-card-rule" aria-hidden="true" />
           {note.description ? <span className="fn-card-desc">{note.description}</span> : null}

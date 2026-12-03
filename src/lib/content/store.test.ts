@@ -44,7 +44,7 @@ describe("getSiteContent", () => {
   it("is empty, so every slot shows the code's words, and asks Notion nothing when Notion is not connected", async () => {
     vi.stubEnv("NOTION_TOKEN", "");
     const { getSiteContent } = await load();
-    expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {} });
+    expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {}, links: {} });
     expect(client.queryContent).not.toHaveBeenCalled();
   });
 

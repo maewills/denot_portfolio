@@ -95,7 +95,7 @@ export function WhoWeWorkWith() {
 
             <div className="mt-12 space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed">
-                If you&apos;re creating a brand, a platform, or a cultural concept — we build the digital layer that carries it.
+                If you&apos;re creating a brand, a platform, or a cultural concept, we build the digital layer that carries it.
               </p>
             </div>
           </div>

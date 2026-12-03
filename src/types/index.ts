@@ -11,6 +11,8 @@ export interface ProjectShot {
   alt: string;
   width: number;
   height: number;
+  /** A picture from Notion, at the site's media route: drawn as it is served. */
+  remote?: boolean;
 }
 
 export interface ProjectSite {

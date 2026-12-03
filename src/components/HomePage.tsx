@@ -35,7 +35,7 @@ export function HomePage({ words }: { words: Words }) {
       {/* Twinkling stars on initial load */}
       <TwinklingStars />
       
-      {/* Global leaf layer — position:fixed, drifts across ALL sections continuously.
+      {/* Global leaf layer: position:fixed, drifts across ALL sections continuously.
           zIndex 12 places leaves above the hero purple overlay (z-index 10) so they
           are visible from the very first second on mobile. Count is halved on mobile
           to keep GPU/CPU load manageable. */}

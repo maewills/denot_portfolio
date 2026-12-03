@@ -10,12 +10,14 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
-import type { WorkEntry } from "@/lib/site/portfolio";
-import type { Project } from "@/types";
+import type { MediaRef } from "@/lib/notion/types";
+import { mediaUrl } from "@/lib/field-notes/media";
+import { DEVICES, type WorkEntry } from "@/lib/site/portfolio";
+import type { Project, ProjectShot } from "@/types";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -36,8 +38,8 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
     <article className="pg-folio" id={project.id} data-fn-reveal="">
       <figure className="pg-folio-figure">
         <Link href={workUrl(project)} className="pg-folio-shots" tabIndex={-1} aria-hidden="true">
-          <ProductShot project={project} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
-          <ProductShot project={project} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
+          <ProductShot shots={project.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
+          <ProductShot shots={project.shots} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
         </Link>
         <figcaption>{plate}</figcaption>
       </figure>
@@ -54,22 +56,22 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
   );
 }
 
-/** Work with no case study yet, as a plate: told in full, here. */
+/** Work with no case study yet, as a plate: told in full, here. Its
+ *  pictures sit in the same browser and phone frames as a case study's; work
+ *  with no pictures at all keeps its drawing. */
 function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
+  const pictured = Boolean(entry.shots?.desktop || entry.shots?.phone);
   return (
-    <article className={entry.picture ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
-      {entry.picture ? (
-        <figure className="pg-folio-figure pg-folio-picture" data-shape={entry.picture.shape}>
-          <Image
-            src={entry.picture.src}
-            alt={entry.picture.alt}
-            width={entry.picture.width}
-            height={entry.picture.height}
-            sizes={entry.picture.shape === "phone" ? "(min-width: 900px) 14rem, 60vw" : "(min-width: 900px) 34rem, 92vw"}
-          />
+    <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
+      {pictured ? (
+        <figure className="pg-folio-figure">
+          <div className="pg-folio-shots">
+            <ProductShot shots={entry.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
+            <ProductShot shots={entry.shots} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
+          </div>
           <figcaption>
             {plate}
-            {entry.picture.credit ? <span className="pg-folio-credit">{entry.picture.credit}</span> : null}
+            {entry.credit ? <span className="pg-folio-credit">{entry.credit}</span> : null}
           </figcaption>
         </figure>
       ) : (
@@ -123,10 +125,26 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
   );
 }
 
+/**
+ * An entry's pictures: each screen's file, unless a picture has been uploaded
+ * to that screen's Site Copy row in Notion, which takes its place (or fills a
+ * frame the code has no file for). The row's Text is the picture's alt text.
+ */
+function withNotionShots(entry: WorkEntry, pictures: Record<string, MediaRef>, alt: (device: (typeof DEVICES)[number]) => string): WorkEntry {
+  const shots: Partial<Record<(typeof DEVICES)[number], ProjectShot>> = { ...entry.shots };
+  for (const device of DEVICES) {
+    const uploaded = pictures[`portfolio.entry.${entry.slug}.shot.${device}`];
+    if (uploaded) shots[device] = { src: mediaUrl(uploaded, `${entry.slug}-${device}`), alt: alt(device), width: 0, height: 0, remote: true };
+  }
+  return Object.keys(shots).length ? { ...entry, shots } : entry;
+}
+
 export default async function WorkPage() {
-  const { copy } = await getSiteContent();
+  const { copy, pictures } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
-  const entries = entriesWithWords(t);
+  const entries = entriesWithWords(t).map((entry) =>
+    withNotionShots(entry, pictures, (device) => t(`portfolio.entry.${entry.slug}.shot.${device}` as SlotKey)),
+  );
   const studies = projectsWithWords(t);
   const labels: Labels = {
     study: t("portfolio.ui.study"),

@@ -10,7 +10,7 @@ import { TitleFlight } from "@/components/TitleFlight";
 import { makeT, type Words } from "@/lib/copy/words";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  Hero — Vintage Halloween storybook entrance                               */
+/*  Hero: Vintage Halloween storybook entrance                               */
 /*  GSAP SplitText timeline · Three.js atmospheric canvas · ink typography   */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
@@ -210,7 +210,7 @@ export function Hero({ words }: { words: Words }) {
             ScrollTrigger.getAll().forEach((st) => st.kill());
           };
         } catch (err) {
-          // GSAP or SplitText failed (e.g. Samsung font/WebGL issue) — reveal everything
+          // GSAP or SplitText failed (e.g. Samsung font/WebGL issue): reveal everything
           console.warn("[Hero] GSAP animation failed, showing content immediately:", err);
           clearTimeout(safetyTimer);
           showAllContent();
@@ -295,7 +295,7 @@ export function Hero({ words }: { words: Words }) {
       {/* ── Dark cinematic overlay (fades out on load) ─────────────────── */}
       {/* On mobile: CSS .hero-overlay animation handles the fade (immune to
           React re-renders). On desktop: GSAP tweens opacity directly.
-          No inline opacity here — React must not override JS/CSS values.  */}
+          No inline opacity here: React must not override JS/CSS values.  */}
       <div
         ref={overlayRef}
         className="absolute inset-0 pointer-events-none hero-overlay"
@@ -307,7 +307,7 @@ export function Hero({ words }: { words: Words }) {
         aria-hidden="true"
       />
 
-      {/* ── Moon — glowing PNG, behind hero text ─────────────────────────────── */}
+      {/* ── Moon: glowing PNG, behind hero text ─────────────────────────────── */}
       <MoonMinimal alt={t("hero.moon.alt")} />
 
       {/* ── Content ────────────────────────────────────────────────────── */}

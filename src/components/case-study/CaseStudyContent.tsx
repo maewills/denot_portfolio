@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ProductShot } from "@/components/folio/ProductShot";
 import { roman } from "@/components/folio/flip-math";
 import { workUrl } from "@/data/projects";
+import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
+import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import styles from "./CaseStudy.module.css";
@@ -103,22 +105,22 @@ export function CaseStudyContent({
 
       {visit ? (
         <a className={styles.shots} {...visit}>
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="desktop"
             sizes="(min-width: 920px) 760px, 90vw"
           />
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="phone"
             sizes="(min-width: 920px) 220px, 28vw"
           />
         </a>
       ) : (
         <div className={styles.shots}>
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="desktop"
             sizes="(min-width: 920px) 760px, 90vw"
           />
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="phone"
             sizes="(min-width: 920px) 220px, 28vw"
           />
@@ -180,6 +182,13 @@ export function CaseStudyContent({
         {visit && (
           <a className={styles.visit} {...visit}>
             {visitWords}
+          </a>
+        )}
+        {isSponsored(project.id) && (
+          // Its slip on the support page, where a sponsor writes in
+          <a className={styles.sponsor} href={`${SUPPORT_PATH}#${project.id}`} data-support="sponsor" data-support-project={project.id}>
+            <SocialIcon name="githubsponsors" />
+            {t("study.sponsor")}
           </a>
         )}
         {next && surface === "panel" && (

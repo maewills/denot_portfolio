@@ -60,7 +60,7 @@ describe("resolveCopy", () => {
   });
 
   it("gives each surface its slots, and every slot is drawn by some surface or page", () => {
-    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links."];
+    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links.", "support."];
     const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => (p.endsWith(".") ? k.startsWith(p) : k === p)));
     expect(unclaimed).toEqual([]);
   });
@@ -87,7 +87,7 @@ describe("the registry", () => {
 describe("fillIn and makeT", () => {
   it("fill a slot's blanks, and leave a blank they weren't given as written", () => {
     expect(fillIn("{minutes} min read", { minutes: 4 })).toBe("4 min read");
-    expect(fillIn("{title} — Field Notes", {})).toBe("{title} — Field Notes");
+    expect(fillIn("{title} · Field Notes", {})).toBe("{title} · Field Notes");
   });
 
   it("read the words handed over, and say so loudly when a slot wasn't", () => {

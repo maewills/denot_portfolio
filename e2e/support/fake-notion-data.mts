@@ -15,7 +15,12 @@
  *   site doesn't have, which it ignores. FAKE_NOTION_COPY_EDITS=0 leaves the
  *   edits and pictures out, as the database is the day it is seeded, so the
  *   site says and shows exactly what its code does;
- * - a Kind = Page row, which is not a note.
+ * - a Kind = Page row, which is not a note;
+ * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
+ *   real, one on the wrong site, which the support page must ignore;
+ * - em dashes, typed as an editor might, in a note's words, a caption, a code
+ *   block and a page title (DASHED), which the site takes out of everything
+ *   but the code.
  *
  * Plain Node (type stripping), so only erasable TypeScript here.
  */
@@ -45,7 +50,23 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
   // a project's words, and a case study's own, are rows like any other
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
+  // an em dash typed into Notion never shows: the site reads it as a comma
+  "meta.support.title": { text: "Support \u2014 Megan Aileen Williams" },
 };
+
+/**
+ * The Link of a Site Copy row: where a tipping page's button goes
+ * (src/lib/site/support.ts). e2e/support-page.spec.ts checks each.
+ */
+export const COPY_LINKS: Record<string, string> = {
+  "support.way.kofi": "https://ko-fi.com/denot-test",
+  // not Buy Me a Coffee's own site, so never offered
+  "support.way.buymeacoffee": "https://buymeacoffee.example.com/denot-test",
+};
+
+/** The em dash, written as an escape: no file in the repo holds one
+ *  (src/lib/no-em-dash.test.ts). */
+const EM = "\u2014";
 
 /** The share pictures the stand-in's Site Copy rows hold, by slot. */
 export const SHARE_PICTURES: Record<string, string> = {
@@ -193,7 +214,12 @@ function bodies(base: string, ids: { spells: string }): Record<string, Spec[]> {
       }),
       p(t("Inline code works too: "), t("clamp(1rem, 2vw, 2rem)", { code: true }), t(".")),
     ],
-    [NOTE_MERGE]: [p(t("Notes on building a playable CV: what merged, what didn't."))],
+    [NOTE_MERGE]: [
+      p(t("Notes on building a playable CV: what merged, what didn't.")),
+      // DASHED: prose and a caption lose their dashes; code keeps its own
+      p(t(`Three pieces make a merge ${EM} five make two ${EM} and the map heals.`)),
+      b("code", { rich_text: [t(`const join = " ${EM} "; // kept as written`)], language: "javascript", caption: [t(`The joiner ${EM} untouched`)] }),
+    ],
   };
 }
 
@@ -211,6 +237,7 @@ type Row = {
   author?: string;
   authorBio?: string;
   text?: string;
+  link?: string;
   cover?: Record<string, unknown> | null;
   image?: Record<string, unknown>[];
   icon?: Record<string, unknown> | null;
@@ -290,6 +317,7 @@ function copyRows(base: string): Row[] {
       title: key,
       published: edit?.published ?? true,
       text: edit ? edit.text : words,
+      ...(COPY_LINKS[key] ? { link: COPY_LINKS[key] } : {}),
       ...(picture ? { image: [{ name: picture, ...hosted(base, picture) }] } : {}),
       created: "2026-09-02T09:00:00.000Z",
     });
@@ -314,6 +342,7 @@ const SCHEMA: Record<string, string> = {
   Author: "rich_text",
   "Author Bio": "rich_text",
   Text: "rich_text",
+  Link: "url",
   Font: "select",
   "Full width": "checkbox",
 };
@@ -346,6 +375,7 @@ function pageOf(row: Row): FakePage {
       Author: rich(row.author),
       "Author Bio": rich(row.authorBio),
       Text: rich(row.text),
+      Link: { type: "url", url: row.link ?? null },
       Font: { type: "select", select: null },
       "Full width": { type: "checkbox", checkbox: false },
     },

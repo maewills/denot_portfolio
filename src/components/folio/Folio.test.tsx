@@ -28,6 +28,7 @@ import { projects } from "@/data/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { Folio } from "./Folio";
+import { ProductShot } from "./ProductShot";
 
 /** The words the home page hands the book, as the code has them (no Notion). */
 const WORDS = resolveCopy({}, HOME_SLOTS);
@@ -91,18 +92,31 @@ describe("Folio", () => {
     }
   });
 
-  it("says a screenshot is coming in a frame that has none, beside the ones it has", async () => {
-    // Sea-Buddies has a desktop screenshot and a link, but no phone screenshot yet
+  it("shows a project on a computer and a phone, each in its frame", async () => {
     const at_ = projects.findIndex((p) => p.id === "sea-buddies");
     await click(button(projects[at_].name));
     expect(at()).toBe(at_);
     const links = [...host.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].map((a) => a.href);
     expect(links).toContain("https://sea-buddies.deadgoodclub.com/");
-    const soon = [...host.querySelectorAll('[data-soon][data-device="phone"]')];
-    expect(soon.length).toBeGreaterThan(0);
-    for (const frame of soon) expect(frame.textContent).toBe("Coming soon");
-    expect(host.querySelector('[data-soon][data-device="desktop"]')).toBeNull();
+    const { desktop, phone } = projects[at_].shots ?? {};
+    const alts = [...host.querySelectorAll("[data-device] img")].map((img) => img.getAttribute("alt"));
+    expect(alts).toContain(desktop?.alt);
+    expect(alts).toContain(phone?.alt);
     expect(host.textContent).toContain("Fig. III: Sea-Buddies, a decorated tank");
+  });
+
+  it("says a screenshot is coming in a frame that has none, beside the one it has", async () => {
+    const shots = { desktop: { src: "/work/sea-buddies.jpg", alt: "A tank", width: 1440, height: 900 } };
+    await render(
+      <>
+        <ProductShot shots={shots} device="desktop" soon="Coming soon" />
+        <ProductShot shots={shots} device="phone" soon="Coming soon" />
+      </>,
+    );
+    const soon = [...host.querySelectorAll("[data-soon]")];
+    expect(soon.map((frame) => frame.getAttribute("data-device"))).toEqual(["phone"]);
+    expect(soon[0].textContent).toBe("Coming soon");
+    expect(host.querySelector('[data-device="desktop"] img')?.getAttribute("alt")).toBe("A tank");
   });
 
   it("turns with the arrows under the book, which stop at each end", async () => {

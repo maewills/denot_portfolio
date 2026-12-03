@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
+import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
+import { picture } from "@/lib/field-notes/media-sizes";
+import { portraitOf } from "@/lib/site/author";
 import { breadcrumbJsonLd } from "@/lib/site/jsonld";
 import type { BioLink } from "@/lib/site/links";
 import { LINKS_PATH, PERSON } from "@/lib/site/person";
@@ -27,7 +29,8 @@ const isExternal = (href: string) => href.startsWith("http");
  * full with no script.
  */
 export default async function LinksPage() {
-  const { copy, notes } = await getSiteContent();
+  const { copy, notes, people } = await getSiteContent();
+  const portrait = portraitOf(people);
   const t = makeT(resolveCopy(copy, ["links.", "profile.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]));
   const name = t("meta.site.author");
   const person = personWithWords(t);
@@ -39,8 +42,16 @@ export default async function LinksPage() {
     <main className="bio" data-track-location="links">
       <div className="bio-card">
         <header className="bio-head">
-          {PERSON.image ? (
-            <Image className="bio-avatar" src={PERSON.image} alt={name} width={192} height={192} priority />
+          {portrait ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="bio-avatar"
+              {...picture(portrait.src, 96, { eager: true })}
+              alt={name}
+              width={96}
+              height={96}
+              style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
+            />
           ) : (
             <div className="bio-avatar bio-sigil" aria-hidden="true">
               {t("links.ui.sigil")}
@@ -82,7 +93,7 @@ export default async function LinksPage() {
                   data-social={profile.id}
                   aria-label={fillIn(t("links.ui.profile"), { label: profile.label, handle: profile.handle })}
                 >
-                  <span aria-hidden="true">{profile.mark}</span>
+                  <SocialIcon name={profile.id as IconName} />
                 </a>
               </li>
             ))}

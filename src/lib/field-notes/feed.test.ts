@@ -19,7 +19,7 @@ const note = (over: Partial<FieldNote>): FieldNote => ({
 
 describe("rssFeed", () => {
   const xml = rssFeed({
-    title: "Field Notes — Denot",
+    title: "Field Notes · Denot",
     description: "Notes & things",
     siteUrl: "https://denot.app",
     author: "Megan Williams",

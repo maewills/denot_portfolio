@@ -85,7 +85,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(folio(page).getByRole("button", { name: "Previous page" })).toBeDisabled();
   });
 
-  test("each work links out to the live product; one without screenshots says they are coming", async ({ page }) => {
+  test("each work links out to the live product, with screenshots on both screens", async ({ page }) => {
     await openBook(page);
     const visit = folio(page).getByRole("link", { name: "Visit starboardmanifest.com (opens in a new tab)" }).filter({ visible: true });
     await expect(visit).toHaveCount(1);
@@ -103,11 +103,13 @@ test.describe("Selected Work on a wide screen", () => {
     await expectWork(page, 5);
     await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
-    // Sea-Buddies has its own site and a desktop screenshot; its phone one is still to come.
+    // Sea-Buddies has its own site, and a screenshot on each screen. (A frame
+    // with none says "Coming soon": src/components/folio/Folio.test.tsx.)
     await folio(page).getByRole("button", { name: WORKS[2], exact: true }).click();
     await expectWork(page, 2);
     await expect(folio(page).getByRole("link", { name: /^Visit sea-buddies\.deadgoodclub\.com/ }).filter({ visible: true })).toHaveAttribute("href", "https://sea-buddies.deadgoodclub.com/");
-    await expect(folio(page).locator('[data-soon][data-device="phone"]').filter({ visible: true })).toHaveText("Coming soon");
+    await expect(folio(page).getByRole("img", { name: /^Sea-Buddies on a phone/ }).filter({ visible: true })).toBeVisible();
+    await expect(folio(page).locator("[data-soon]").filter({ visible: true })).toHaveCount(0);
     await expect(shown(page, "Fig. III: Sea-Buddies, a decorated tank")).toBeVisible();
   });
 

@@ -1,4 +1,4 @@
-# Denot — denot.app
+# Denot · denot.app
 
 Next.js 16 (App Router) site for Denot, deployed on Vercel.
 
@@ -33,13 +33,23 @@ goes blank. **[docs/site-copy.md](docs/site-copy.md)** covers:
 
 The site says who made it: [About](https://denot.app/about),
 [CV](https://denot.app/cv), [Work](https://denot.app/work),
-[Art](https://denot.app/art) and a link-in-bio page at
-[/links](https://denot.app/links). They are written so that Google and AI
+[Art](https://denot.app/art), a link-in-bio page at
+[/links](https://denot.app/links) and a way to back the work at
+[/support](https://denot.app/support): a coffee through Buy Me a Coffee, Ko-fi
+or GitHub Sponsors (each shown once its address is in the Link of its
+`support.way.*` row), or a letter to sponsor one of the free and open projects. They are written so that Google and AI
 assistants can recognise **Megan Aileen Williams** as a founder, builder,
 designer and artist.
 
 Their words are Site Copy rows like every other (`profile.`, `cv.`,
-`portfolio.`, `art.`, `links.`), with the fallback in `src/lib/site/`.
+`portfolio.`, `art.`, `links.`, `support.`), with the fallback in
+`src/lib/site/`. Megan's portrait, job title and bio are her **Person** row
+in Notion ([docs/field-notes.md](docs/field-notes.md#people)).
+
+**No em dashes**, anywhere: a test fails on one written in the code or the
+docs (`src/lib/no-em-dash.test.ts`), and one typed into Notion is taken out
+as it is read (`src/lib/notion/dashes.ts`). Titles use a middle dot:
+"Field Notes · Denot".
 
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)
@@ -132,7 +142,8 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`) | `network` (`linkedin` / `threads` / `bluesky` / `thedots` / `github`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`linkedin` / `threads` / `github` / `bluesky`), `location` |
+| `support_clicked` | A link with `data-support`: a tipping button on `/support`, a sponsor letter, "Sponsor this project" on a case study, the line under a Field Note | `method` (`buymeacoffee` / `kofi` / `githubsponsors` / `sponsor` / `page`), `project` (for a sponsor letter or a case study), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).

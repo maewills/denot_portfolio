@@ -28,7 +28,7 @@ test.describe("Field Notes", () => {
     await expect(page.getByText("Unfinished thoughts")).toHaveCount(0);
     await expect(page.getByText("From the future")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Process\s*2/ })).toHaveAttribute("href", "/field-notes/tag/process");
-    await expect(page).toHaveTitle("Field Notes — Denot");
+    await expect(page).toHaveTitle("Field Notes · Denot");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes");
     await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute("href", /\/field-notes\/rss\.xml$/);
   });

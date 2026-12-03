@@ -49,7 +49,7 @@ export function Contact() {
       <div className="relative max-w-6xl mx-auto px-6 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
 
-          {/* Left — content */}
+          {/* Left: content */}
           <div ref={contentRef} className="lg:col-span-7 space-y-8">
           </div>
         </div>

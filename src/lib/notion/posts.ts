@@ -7,11 +7,14 @@
  *
  * - **Post**: a note. Ticked Published, it is on the site (from its Published
  *   Date when that is still to come).
- * - **Person**: an author. A note's Author names a Person row; its picture,
- *   Description (job title) and Author Bio show under the note.
+ * - **Person**: an author. A note's Author names a Person row; its picture
+ *   (Image), Description (job title), Author Bio and Link show under the note.
+ *   The site's own author's row (Megan's, src/lib/site/author.ts) also gives
+ *   the About page and /links their portrait, and signs notes with no Author.
  * - **Site Copy**: every word on the site, by slot (its Title is the slot's
- *   key, its Text the words; src/lib/copy/site-copy.ts lists them all), and,
- *   in its Image property, the share pictures (`meta.<page>.image`).
+ *   key, its Text the words; src/lib/copy/site-copy.ts lists them all); in
+ *   its Image property, the share pictures (`meta.<page>.image`); in its
+ *   Link property, an address a slot's words point to (`support.way.<id>`).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -32,6 +35,7 @@ import {
   rowTitle,
   selectOf,
   textOf,
+  urlOf,
 } from "./properties"
 import type { Icon, MediaRef, NotionRow, Tag } from "./types"
 
@@ -52,6 +56,7 @@ export const PROPS = {
   author: "Author",
   authorBio: "Author Bio",
   text: "Text",
+  link: "Link",
   font: "Font",
   fullWidth: "Full width",
 } as const
@@ -101,9 +106,16 @@ export type Person = {
   role: string
   /** the line under their notes: Author Bio, else Text */
   bio: string
+  /** their portrait: the Image property, else the page's cover */
   image?: MediaRef
+  /** where the portrait is cut, 0 (top) to 100 (bottom): Cover Position */
   imageAt?: number
+  /** their page, from Link: a path on this site ("/about") or an https address */
+  link?: string
 }
+
+/** A Link worth printing: a path on this site, or an https address. */
+const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined)
 
 /** Everything the site reads from the database. */
 export type FieldNotesContent = {
@@ -114,6 +126,8 @@ export type FieldNotesContent = {
   copy: Record<string, string>
   /** Site Copy rows' Image: slot → the picture (share pictures) */
   pictures: Record<string, MediaRef>
+  /** Site Copy rows' Link: slot → the address its words point to */
+  links: Record<string, string>
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -179,12 +193,14 @@ export function readPerson(row: NotionRow): Person | null {
   if (!name) return null
   const image = filesOf(row, PROPS.image)[0] ?? pageCoverOf(row)
   const imageAt = coverAtOf(row)
+  const link = safeLink(urlOf(row, PROPS.link))
   return {
     name,
     role: textOf(row, PROPS.description),
     bio: textOf(row, PROPS.authorBio) || textOf(row, PROPS.text),
     ...(image ? { image } : {}),
     ...(imageAt !== undefined ? { imageAt } : {}),
+    ...(link ? { link } : {}),
   }
 }
 
@@ -194,6 +210,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const people: Person[] = []
   const copy: Record<string, string> = {}
   const pictures: Record<string, MediaRef> = {}
+  const links: Record<string, string> = {}
   for (const row of rows) {
     const note = readPost(row)
     if (note) {
@@ -212,16 +229,25 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       copy[key] = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
       const picture = filesOf(row, PROPS.image)[0]
       if (picture) pictures[key] = picture
+      const link = urlOf(row, PROPS.link)
+      if (link) links[key] = link
     }
   }
-  return { notes, people, copy, pictures }
+  return { notes, people, copy, pictures, links }
+}
+
+/** A name as it is compared: its case and spacing set aside. */
+export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
+
+/** The Person row with one of these names, whatever their case and spacing. */
+export function personNamed(people: Person[], ...names: string[]): Person | undefined {
+  const keys = names.filter(Boolean).map(nameKey)
+  return people.find((p) => keys.includes(nameKey(p.name)))
 }
 
 /** The author a note names, matched by name whatever its case and spacing. */
 export function authorOf(note: Pick<FieldNote, "author">, people: Person[]): Person | undefined {
-  const key = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
-  if (!note.author) return undefined
-  return people.find((p) => key(p.name) === key(note.author as string))
+  return note.author ? personNamed(people, note.author) : undefined
 }
 
 /** What the query needs to know about the database: whether it has a Kind,
