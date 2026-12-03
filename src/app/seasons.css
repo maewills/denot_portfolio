@@ -188,11 +188,14 @@
    corners and swash in pumpkin, the site's switches and bookplate button,
    and its woven ribbon. The paper does not shine: no sheen, no bevel. */
 
+/* It hangs from the top of the page, inside the nav but behind the nav's
+   own controls (z-index -1 in the nav's stacking context): the ribbon passes
+   behind the picker, and the sheet hangs below the bar, --bm-drop down. */
 .season-bookmark {
   position: absolute;
-  top: 100%;
+  top: 0;
   width: 236px;
-  z-index: 55;
+  z-index: -1;
   color: var(--color-ink);
   text-align: center;
   transform-origin: 50% 0;
@@ -203,6 +206,7 @@
 }
 .season-bookmark .bm-body {
   position: relative;
+  padding-top: var(--bm-drop, 4rem);
   padding-bottom: 70px;
 }
 .season-bookmark .bm-paper {
@@ -301,22 +305,57 @@
   margin: 10px auto 18px;
   min-width: 8rem;
 }
-/* The ribbon: the original woven ribbon, unchanged (90 px of the season's
-   accent, its threads, its pale selvedges, a 28 px swallowtail), hanging
-   70 px below the sheet. It unrolls and swings with it. */
+/* The ribbon: the original woven ribbon (90 px of the season's accent, its
+   threads, its pale selvedges, a 28 px swallowtail), sewn in at the top
+   edge of the page and hanging 70 px below the sheet. It unrolls with it,
+   and the two swing together from where it is sewn. */
 .season-bookmark .bm-ribbon {
   position: absolute;
   z-index: 0;
   left: 50%;
   margin-left: -45px;
   width: 90px;
-  top: 150px;
+  top: 0;
   bottom: 0;
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 3px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 5%, transparent 9% 91%, rgba(255, 255, 255, 0.4) 95%),
     var(--season-accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
+}
+/* The headband it is sewn into: a little stitched band at the top edge */
+.season-bookmark .bm-headband {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 104px;
+  height: 7px;
+  margin-left: -52px;
+  border-radius: 0 0 4px 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 2px,
+    var(--season-accent) 2px 4px,
+    var(--color-slip) 4px 6px
+  );
+  box-shadow: 0 1px 2px rgb(var(--k-26-15-2) / 0.4);
+}
+/* The picker is the ribbon's clasp while the bookmark is out: a band of the
+   same slip paper, the ribbon passing behind it. */
+nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
+  background: var(--color-slip);
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+}
+/* The bookmark asks "Get festive?" itself, so the nav's Festive switch steps
+   aside while it is out (keeping its room, so the clasp never moves) and
+   comes back once the bookmark is put away. */
+[data-season-controls="nav"] .season-festive {
+  transition: opacity 0.35s, visibility 0.35s;
+}
+nav:has(.season-bookmark) [data-season-controls="nav"] .season-festive {
+  opacity: 0;
+  visibility: hidden;
 }
 /* While it unrolls: the rest of the sheet, still rolled up */
 .season-bookmark .bm-roll {

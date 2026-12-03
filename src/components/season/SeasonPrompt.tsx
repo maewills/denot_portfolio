@@ -18,7 +18,9 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
  * The opening bookmark. Once per browser, on the home page, after autumn's
  * opening has played and the cookie banner is out of the way: a leaf flies
  * to the season picker, the picker pulses, and a paper bookmark unrolls
- * under it with two questions, "Update season?" and "Get festive?". It is
+ * from the top of the page with two questions, "Update season?" and "Get
+ * festive?". Its ribbon is sewn in at the top edge and runs behind the
+ * picker, which holds it like a clasp; the sheet hangs below the nav. It is
  * printed like the rest of the site: its floral corners and swash, its
  * switches, its bookplate button.
  *
@@ -32,6 +34,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const [open, setOpen] = useState(false);
   const [outside, setOutside] = useState<Season>("autumn");
   const [right, setRight] = useState(12);
+  const [drop, setDrop] = useState(64);
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const rollRef = useRef<HTMLDivElement>(null);
@@ -51,6 +54,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
       const visible = !!rect && rect.width > 0;
       // Under the picker; on a phone the picker is in the menu, so under the nav's right edge.
       setRight(visible ? Math.max(8, window.innerWidth - (rect.left + rect.width / 2) - 118) : 12);
+      // The ribbon is sewn in at the top of the page; the sheet hangs just below the nav bar.
+      setDrop(document.querySelector("nav")?.offsetHeight ?? 64);
       setOutside(seasonOutside());
       const reveal = () => {
         if (cancelled) return;
@@ -161,8 +166,18 @@ export function SeasonPrompt({ words }: { words: Words }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
       <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" loading="lazy" />
       {open && (
-        <div ref={cardRef} className="season-bookmark" role="dialog" aria-labelledby="season-bookmark-title" tabIndex={-1} style={{ right }}>
+        <div
+          ref={cardRef}
+          className="season-bookmark"
+          role="dialog"
+          aria-labelledby="season-bookmark-title"
+          tabIndex={-1}
+          style={{ right, "--bm-drop": `${drop}px` } as React.CSSProperties}
+        >
           <div ref={bodyRef} className="bm-body">
+            {/* Sewn in at the top edge of the page, like a book's ribbon at its
+                headband; it runs behind the season picker, its clasp. */}
+            <i className="bm-headband" aria-hidden="true" />
             <div className="bm-ribbon" aria-hidden="true" />
             {/* One sheet of paper, printed: the site's corner sprigs and swash in
                 pumpkin, a double rule round it, its switches and its bookplate button. */}

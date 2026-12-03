@@ -22,9 +22,15 @@ from the nav. Their choice is remembered in their browser.
    is different from before seasons existed.
 2. **Once the opening has finished** (and the cookie banner has been answered),
    a leaf flies to the season picker in the nav, the picker pulses, and a
-   **paper bookmark** unrolls beneath it, printed like the rest of the site
-   (the slip paper of the cookie pop-up, a double rule, the floral corners
-   and swash in pumpkin, the bookplate button), with two switches:
+   **paper bookmark** unrolls beneath it. Like a real bookmark its ribbon is
+   sewn in at the very top of the page, under a stitched headband, and runs
+   behind the picker, which holds it like a clasp (a band of the same slip
+   paper while the bookmark is out); the sheet hangs just below the nav bar
+   and swings from the top as it settles. On a phone, where the picker is in
+   the menu, it hangs under the menu button. The sheet is printed like the
+   rest of the site (the slip paper of the cookie pop-up, a double rule, the
+   floral corners and swash in pumpkin, the bookplate button), with two
+   switches:
    - **Update season?** switches to the season outside their window (by their
      own clock, and their hemisphere from their time zone).
    - **Get festive?** turns on decorations.
@@ -34,7 +40,10 @@ from the nav. Their choice is remembered in their browser.
    a screen reader reads it out); Tab then goes to its switches, whose focus
    ring is the site's pumpkin ring drawn round the switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun) with a
-   **Festive** switch beside it. On a phone both are in the menu.
+   **Festive** switch beside it. On a phone both are in the menu. While the
+   bookmark is out the nav's Festive switch steps aside (the bookmark asks
+   "Get festive?" itself), keeping its room so the clasp does not move, and
+   comes back once the bookmark is put away.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at

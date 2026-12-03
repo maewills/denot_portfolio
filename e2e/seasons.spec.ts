@@ -382,6 +382,88 @@ test.describe("the bookmark and the keyboard", () => {
   });
 });
 
+test.describe("the bookmark hangs from the top of the page", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  /** A first visitor in December who has answered the cookie banner. */
+  async function firstVisit(page: Page) {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("analytics-consent", "false");
+        window.localStorage.setItem("cookie-consent", "essential");
+      } catch {}
+    });
+    await page.goto("/");
+    await expect(bookmark(page)).toBeVisible({ timeout: 15_000 });
+  }
+
+  /** Where the ribbon, its stitched headband, the sheet and the nav sit. */
+  const layout = (page: Page) =>
+    page.evaluate(() => {
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, middle: rect.left + rect.width / 2 };
+      };
+      const picker = document.querySelector('[data-season-controls="nav"] .season-picker')!.getBoundingClientRect();
+      return {
+        ribbon: box(".season-bookmark .bm-ribbon"),
+        headband: box(".season-bookmark .bm-headband"),
+        paper: box(".season-bookmark .bm-paper"),
+        nav: box("nav"),
+        picker: picker.width > 0 ? { middle: picker.left + picker.width / 2 } : null,
+      };
+    });
+
+  test("sewn in at the top, threaded through the picker, and the nav's Festive switch steps aside", async ({ page }) => {
+    await firstVisit(page);
+    const at = await layout(page);
+    // Sewn in at the very top of the page, behind a stitched headband.
+    expect(at.ribbon.top).toBe(0);
+    expect(at.headband.top).toBe(0);
+    // Threaded through the middle of the picker, its clasp.
+    expect(Math.abs(at.ribbon.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+    expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+    // The sheet hangs just below the nav bar; the ribbon's tail hangs below the sheet.
+    expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+    expect(at.ribbon.bottom).toBeGreaterThan(at.paper.bottom);
+    // The picker is the clasp: a band of slip paper.
+    await expect(navControls(page).locator(".season-picker")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+    // The bookmark asks "Get festive?" itself, so the nav's own switch steps
+    // aside, keeping its room so the clasp does not move...
+    const festive = navControls(page).locator(".season-festive");
+    await expect(festive).toBeHidden();
+    await expect(festive).toHaveCSS("visibility", "hidden");
+    await expect(bookmark(page).getByRole("switch", { name: "Get festive" })).toBeVisible();
+    const pickerBefore = at.picker!.middle;
+
+    // ...and comes back once the bookmark is put away, with the clasp gone.
+    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await expect(bookmark(page)).toHaveCount(0);
+    await expect(navControls(page).getByRole("switch", { name: "Festive" })).toBeVisible();
+    await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const pickerAfter = await navControls(page).locator(".season-picker").evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    });
+    expect(pickerAfter).toBe(pickerBefore);
+  });
+
+  test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await firstVisit(page);
+    const at = await layout(page);
+    expect(at.picker).toBeNull(); // the picker is in the closed menu
+    expect(at.ribbon.top).toBe(0);
+    expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+    // The whole sheet is on screen.
+    const sheet = await bookmark(page).boundingBox();
+    expect(sheet!.x).toBeGreaterThanOrEqual(0);
+    expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(390);
+  });
+});
+
 test.describe("analytics", () => {
   test("season_changed and decorations_toggled are sent only after consent", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);
