@@ -146,9 +146,15 @@ test.describe("a returning visitor", () => {
 test.describe("the picker", () => {
   test("changes season through night, remembers it, and carries to Field Notes", async ({ page }) => {
     await returning(page);
+    const blossoms: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/seasons/spring/")) blossoms.push(request.url());
+    });
     await page.goto("/");
     await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
     await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeChecked();
+    // Autumn downloads none of another season's artwork.
+    expect(blossoms).toEqual([]);
 
     await pick(page, "Spring");
     // Dusk first: the season swaps under the dark, not before it.
@@ -157,6 +163,8 @@ test.describe("the picker", () => {
     await expect(page.locator(".season-night")).toBeHidden({ timeout: 10_000 });
     expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("spring");
     await expect(page.locator('canvas[data-season-particles="spring"]')).toBeAttached();
+    // What falls in spring is the illustrated blossom and petals.
+    await expect.poll(() => blossoms.some((url) => url.includes("blossom-")) && blossoms.some((url) => url.includes("petal-"))).toBe(true);
     // Autumn's leaf piles give way to the flower bed.
     await expect(page.locator(".season-autumn-ground")).toHaveCSS("display", "none");
     await expect(page.locator('[data-ground="spring"]')).toHaveCSS("display", "block");

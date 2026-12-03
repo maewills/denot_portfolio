@@ -1,7 +1,10 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import { drawGround } from "./ground";
 import { drawScene, spreadOnFoliage } from "./scene";
+import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
@@ -121,5 +124,21 @@ describe("drawGround", () => {
     expect(drawGround("winter", "#000")).toContain('fill="#fbf7ef"');
     expect(drawGround("spring", "#000").match(/fill="#e9b93c"/g)).toHaveLength(46);
     expect(drawGround("summer", "#000")).toContain("<ellipse");
+  });
+});
+
+describe("falling artwork", () => {
+  it("every listed file is in public/, and each season has both whole and loose pieces", () => {
+    for (const [season, art] of Object.entries(FALLING_ART)) {
+      expect(art.large.length, season).toBeGreaterThan(0);
+      expect(art.small.length, season).toBeGreaterThan(0);
+      for (const src of [...art.large, ...art.small]) {
+        expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
+      }
+    }
+  });
+
+  it("has nothing for autumn, whose leaves are untouched", () => {
+    expect(Object.keys(FALLING_ART)).not.toContain("autumn");
   });
 });

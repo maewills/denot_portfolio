@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { FallingLeaves } from "@/components/FallingLeaves";
-import { makeBlossom, makeSnowball } from "@/lib/season/sprites";
+import { FALLING_ART, makeBlossom, makeSnowball } from "@/lib/season/sprites";
 import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/season";
 
@@ -11,7 +11,7 @@ import type { Season } from "@/lib/season/season";
  *
  *   autumn  the leaves, exactly as before (FallingLeaves, untouched)
  *   winter  small snowballs in three depths
- *   spring  watercolour cherry blossoms and loose petals
+ *   spring  watercolour cherry blossoms and loose petals (the owner's artwork)
  *   summer  dandelion seeds, rising
  *
  * The other three are drawn on one canvas. Reduced motion draws nothing.
@@ -29,7 +29,7 @@ export const PARTICLE_PROFILE: Record<Exclude<Season, "autumn">, { kind: Kind; c
 interface Piece {
   x: number; y: number; phase: number; rot: number; size: number;
   vy: number; sway: number; spin: number; alpha: number;
-  img?: HTMLCanvasElement; whole?: boolean;
+  img?: HTMLCanvasElement | HTMLImageElement; whole?: boolean;
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -45,8 +45,20 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
     const { kind, count } = PARTICLE_PROFILE[season];
 
     const balls = kind === "ball" ? Array.from({ length: 5 }, (_, i) => [makeSnowball(31 + i * 17, 0), makeSnowball(31 + i * 17, 2.2)]) : [];
-    const blooms = kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(201 + i * 13, false)) : [];
-    const loose = kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(301 + i * 13, true)) : [];
+    // The owner's artwork where there is some (FALLING_ART), else the drawn stand-in.
+    const art = kind === "petal" ? FALLING_ART[season] : undefined;
+    const load = (src: string) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+      return img;
+    };
+    const blooms: (HTMLCanvasElement | HTMLImageElement)[] = art
+      ? art.large.map(load)
+      : kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(201 + i * 13, false)) : [];
+    const loose: (HTMLCanvasElement | HTMLImageElement)[] = art
+      ? art.small.map(load)
+      : kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(301 + i * 13, true)) : [];
 
     let width = 0;
     let height = 0;
@@ -77,8 +89,10 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         piece.alpha = far ? 0.75 : near ? 0.8 : 1;
       } else if (kind === "petal") {
         piece.whole = Math.random() < 0.55;
-        piece.img = (piece.whole ? blooms : loose)[Math.floor(rnd(0, 5))];
-        piece.size = piece.whole ? rnd(26, 44) : rnd(12, 20);
+        piece.whole = art ? Math.random() < 0.3 : piece.whole;
+        const set = piece.whole ? blooms : loose;
+        piece.img = set[Math.floor(rnd(0, set.length))];
+        piece.size = art ? (piece.whole ? rnd(30, 50) : rnd(14, 26)) : piece.whole ? rnd(26, 44) : rnd(12, 20);
         piece.vy = rnd(0.4, 0.85);
         piece.sway = rnd(0.9, 2);
         piece.spin = rnd(-0.02, 0.02);
@@ -115,7 +129,13 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
           ctx.rotate(p.rot);
           ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
           ctx.globalAlpha = p.alpha;
-          ctx.drawImage(p.img, -p.size / 2, -p.size / 2, p.size, p.size);
+          // artwork keeps its own shape: the long side is p.size; one still loading is skipped
+          const iw = p.img.width;
+          const ih = p.img.height;
+          if (iw && ih) {
+            const k = p.size / Math.max(iw, ih);
+            ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
+          }
         } else {
           // a dandelion seed: a stalk, a fan of hairs, the seed itself
           ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);

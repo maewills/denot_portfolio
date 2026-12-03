@@ -150,3 +150,16 @@ export function makeBlossom(seed: number, single: boolean): HTMLCanvasElement {
   g.fill();
   return canvas;
 }
+
+/**
+ * The owner's artwork for what falls, replacing the drawn stand-in for that
+ * season: `large` for whole pieces (a blossom), `small` for loose ones (a
+ * petal). Cut from the sheets in art/seasons/<season>/ by
+ * scripts/blossom-sprites.py; see docs/seasons.md.
+ */
+export const FALLING_ART: Partial<Record<"winter" | "spring" | "summer", { large: string[]; small: string[] }>> = {
+  spring: {
+    large: [1, 2, 3].map((n) => `/seasons/spring/blossom-${n}.webp`),
+    small: [1, 2, 3, 4, 5, 6, 7].map((n) => `/seasons/spring/petal-${n}.webp`),
+  },
+};

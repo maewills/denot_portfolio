@@ -67,7 +67,7 @@ every page, old build against new; they should not differ at all.
 | Nav bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Drifting | leaves | small snowballs | watercolour cherry blossoms | dandelion seeds |
+| Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
 | At the foot of the page | leaf piles | a snowdrift | a flower bed | tall grass |
 | **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
 
@@ -124,6 +124,26 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
 
 They are laid out exactly as the autumn piles are, and the drawn stand-in for
 that season disappears.
+
+### What falls
+
+Spring's blossom and petals are illustrations; winter's snowballs and
+summer's seeds are still drawn in code. To give a season its own:
+
+1. Put the artwork in `art/seasons/<season>/` as transparent PNGs. A sheet
+   may hold several separate pieces. Name a sheet of whole pieces
+   `blossom-….png`; anything else is treated as loose pieces.
+2. Cut them into sprites (192 px, WebP, into `public/seasons/<season>/`):
+
+   ```bash
+   python3 scripts/blossom-sprites.py spring /tmp/preview.png
+   ```
+
+   It needs `pillow`, `numpy` and `scipy`. Pieces too faint to see on paper
+   are left out; the preview shows what was kept.
+3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`.
+
+They are only downloaded when that season is showing, never in autumn.
 
 ### A character's seasonal outfit
 
