@@ -12,7 +12,7 @@ import type { Season } from "@/lib/season/season";
  *   autumn  the leaves, exactly as before (FallingLeaves, untouched)
  *   winter  snowballs and a few snowflakes in three depths (the owner's artwork)
  *   spring  watercolour cherry blossoms and loose petals (the owner's artwork)
- *   summer  dandelion seeds, rising
+ *   summer  dandelion seeds, rising (the owner's artwork)
  *
  * The other three are drawn on one canvas. Reduced motion draws nothing.
  */
@@ -45,7 +45,7 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
     const { kind, count } = PARTICLE_PROFILE[season];
 
     // The owner's artwork where there is some (FALLING_ART), else the drawn stand-in.
-    const art = kind === "seed" ? undefined : FALLING_ART[season];
+    const art = FALLING_ART[season];
     const balls = kind === "ball" && !art ? Array.from({ length: 5 }, (_, i) => [makeSnowball(31 + i * 17, 0), makeSnowball(31 + i * 17, 2.2)]) : [];
     const load = (src: string) => {
       const img = new Image();
@@ -106,7 +106,9 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         piece.spin = rnd(-0.02, 0.02);
         piece.alpha = rnd(0.7, 0.95);
       } else {
-        piece.size = rnd(6, 12);
+        piece.size = art ? rnd(30, 54) : rnd(6, 12);
+        if (art) piece.img = blooms[Math.floor(rnd(0, blooms.length))];
+        piece.alpha = rnd(0.75, 1);
         piece.vy = -rnd(0.25, 0.6);
         piece.sway = rnd(0.5, 1.2);
       }
@@ -147,6 +149,16 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
           ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
           ctx.globalAlpha = p.alpha;
           // artwork keeps its own shape: the long side is p.size; one still loading is skipped
+          const iw = p.img.width;
+          const ih = p.img.height;
+          if (iw && ih) {
+            const k = p.size / Math.max(iw, ih);
+            ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
+          }
+        } else if (kind === "seed" && p.img) {
+          // the illustrated seed hangs from its hairs and rocks as it rises
+          ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);
+          ctx.globalAlpha = p.alpha;
           const iw = p.img.width;
           const ih = p.img.height;
           if (iw && ih) {

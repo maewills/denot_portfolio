@@ -25,10 +25,20 @@ from scipy import ndimage
 SIZE = 192
 MIN_AREA = 1500      # px, on the 1024 x 1403 sheet
 MIN_INK = 60         # mean alpha of a piece; fainter ones are invisible on paper
+# Artwork drawn too faintly to read once it is 30 px across: its opacity is
+# multiplied by this before anything else (a dandelion seed's hairs).
+GAIN = {"seed": 3.5}
+# ... and white-on-white artwork is darkened by this, so it shows on paper.
+SHADE = {"seed": 0.5}
 
 
-def pieces(path):
+def pieces(path, gain=1.0, shade=1.0):
     sheet = Image.open(path).convert("RGBA")
+    if gain != 1.0 or shade != 1.0:
+        boosted = np.asarray(sheet).copy()
+        boosted[..., 3] = np.clip(boosted[..., 3] * gain, 0, 255).astype(np.uint8)
+        boosted[..., :3] = (boosted[..., :3] * shade).astype(np.uint8)
+        sheet = Image.fromarray(boosted)
     alpha = np.asarray(sheet)[..., 3]
     # join a piece to its own stem and stamens, but not to its neighbours
     labels, count = ndimage.label(ndimage.binary_dilation(alpha > 24, iterations=4))
@@ -58,7 +68,7 @@ def main():
     made = []
     for path in sheets:
         kind = kind_of(path)
-        for piece in pieces(path):
+        for piece in pieces(path, GAIN.get(kind, 1.0), SHADE.get(kind, 1.0)):
             scale = SIZE / max(piece.size)
             piece = piece.resize((max(1, round(piece.width * scale)), max(1, round(piece.height * scale))), Image.LANCZOS)
             names[kind].append(f"/seasons/{season}/{kind}-{len(names[kind]) + 1}.webp")

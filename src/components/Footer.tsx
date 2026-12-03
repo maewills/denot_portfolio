@@ -189,6 +189,24 @@ export function Footer() {
             (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
         {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => (
           <div key={season} className="season-ground-art" data-ground={season}>
+            {(GROUND_ART[season]!.standing ?? []).map((piece, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`${season}-standing-${i}`}
+                src={piece.src}
+                alt=""
+                loading="lazy"
+                style={{
+                  position: "absolute",
+                  left: piece.left,
+                  bottom: piece.bottom,
+                  height: piece.height,
+                  width: "auto",
+                  transform: piece.flip ? "scaleX(-1)" : undefined,
+                  zIndex: 1,
+                }}
+              />
+            ))}
             {piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img

@@ -146,7 +146,7 @@ describe("falling artwork", () => {
 describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
-      for (const src of [art.main, art.second].flat()) {
+      for (const src of [art.main, art.second, ...(art.standing ?? []).map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
     }

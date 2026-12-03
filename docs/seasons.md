@@ -68,7 +68,7 @@ every page, old build against new; they should not differ at all.
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
-| At the foot of the page | leaf piles | a snowdrift | a flower bed | tall grass |
+| At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
 | **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
 
 Festive pieces live **inside the landscape illustrations** (the hero and the
@@ -134,16 +134,21 @@ exactly as autumn's do (same number, same places, same size):
 python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
 ```
 
-Add `solid: true` to
-draw it fully opaque (snow). Spring's blossom piles and winter's snow piles
-are the owner's. They are laid out exactly as the autumn piles are, and the
+A picture that cannot be flattened without spoiling it (summer's grass with
+round dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
+out a little narrower than a leaf pile.
+
+`standing` lists single pieces that rise from behind the piles (summer's two
+dandelion stems), each with where its foot is and how tall it is, as fractions
+of the pile strip. Add `solid: true` to
+draw it fully opaque (snow). Spring's blossom piles, winter's snow piles and
+summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
 drawn stand-in for that season disappears.
 
 ### What falls
 
-Spring's blossom and petals and winter's snowballs and snowflakes are
-illustrations; summer's seeds are still drawn in code. To give a season its
-own:
+Spring's blossom and petals, winter's snowballs and snowflakes and summer's
+dandelion seed are all illustrations. To give a season its own:
 
 1. Put the artwork in `art/seasons/<season>/` as transparent PNGs. A sheet
    may hold several separate pieces. Sprites are named after their sheet:
@@ -156,7 +161,9 @@ own:
    ```
 
    It needs `pillow`, `numpy` and `scipy`. Pieces too faint to see on paper
-   are left out; the preview shows what was kept.
+   are left out; the preview shows what was kept. Artwork that is faint all
+   over (the dandelion seed) is listed in `GAIN` and `SHADE` at the top of
+   the script, which make it more opaque and darker so it reads on paper.
 3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`:
    `large` for the main pieces (blossoms, snowballs), `small` for the rest.
 

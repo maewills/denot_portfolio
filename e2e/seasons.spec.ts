@@ -201,6 +201,21 @@ test.describe("the picker", () => {
     await expect(page.locator(".season-autumn-ground")).toHaveCSS("display", "none");
   });
 
+  test("summer brings the illustrated grass, dandelions standing in it and seeds rising", async ({ page }) => {
+    await returning(page, { "denot-season": "summer" });
+    const art: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/seasons/summer/")) art.push(request.url());
+    });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "summer");
+    await expect(page.locator('canvas[data-season-particles="summer"]')).toBeAttached();
+    await expect.poll(() => art.some((url) => url.includes("seed-"))).toBe(true);
+    await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
+  });
+
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");

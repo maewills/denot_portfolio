@@ -166,4 +166,9 @@ export const FALLING_ART: Partial<Record<"winter" | "spring" | "summer", { large
     large: [1, 2, 3, 4].map((n) => `/seasons/winter/snowball-${n}.webp`),
     small: [1, 2, 3, 4].map((n) => `/seasons/winter/snowflake-${n}.webp`),
   },
+  // one picture: every seed that rises is the same seed
+  summer: {
+    large: ["/seasons/summer/seed-1.webp"],
+    small: ["/seasons/summer/seed-1.webp"],
+  },
 };

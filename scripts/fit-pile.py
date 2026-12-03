@@ -10,6 +10,13 @@ that width, sets it on the bottom edge and, only if it is still too tall,
 flattens it (never below 70 % of its height).
 
   python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
+
+A picture that cannot be flattened without spoiling it (grass with round
+dandelion heads) takes --whole instead: it is scaled evenly, heads and all,
+until it is 400 px tall, and centred. It ends up narrower than a leaf pile,
+which the overlap between neighbouring piles absorbs.
+
+  python3 scripts/fit-pile.py --whole art/seasons/summer/pile-grass.webp public/seasons/summer/pile-main-1.webp
 """
 import sys
 
@@ -18,10 +25,30 @@ from PIL import Image
 
 W, H = 1024, 1403
 LEFT, RIGHT, MAX_HEIGHT, MIN_SQUASH = 45, 1000, 300, 0.7
+WHOLE_HEIGHT = 400
 
 
-def main(src, dst):
+def whole(art, dst):
+    alpha = np.asarray(art)[..., 3] > 60
+    rows = np.where(alpha.sum(axis=1) > 3)[0]
+    cols = np.where(alpha.any(axis=0))[0]
+    top, bottom, left, right = rows.min(), rows.max(), cols.min(), cols.max()
+    k = min(WHOLE_HEIGHT / (bottom - top), (RIGHT - LEFT) / (right - left))
+    scaled = art.crop((left, top, right + 1, art.height)).resize(
+        (round((right - left + 1) * k), round((art.height - top) * k)), Image.LANCZOS
+    )
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    out.alpha_composite(scaled, dest=((W - scaled.width) // 2, H - 1 - round((bottom - top) * k)),
+                        source=(0, 0, scaled.width, min(scaled.height, round((bottom - top) * k) + 1)))
+    out.save(dst, "WEBP", quality=88, method=6)
+    return k
+
+
+def main(src, dst, keep_shape=False):
     art = Image.open(src).convert("RGBA")
+    if keep_shape:
+        print(f"{src}: x{whole(art, dst):.2f} -> {dst}")
+        return
     alpha = np.asarray(art)[..., 3] > 24
     # the heap itself: rows it covers at least 5 % of, so a loose blossom or
     # snowflake drifting above it does not count
@@ -44,4 +71,5 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--whole"]
+    main(args[0], args[1], "--whole" in sys.argv)
