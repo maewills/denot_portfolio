@@ -231,7 +231,7 @@ page on a phone and on a wide screen:
   heading, the CV, the link-in-bio page, the share card and what search
   engines are told. Search engines recognise a person from a name written
   the same way in many places, so change it only if the name changes, and
-  then on LinkedIn, Threads, GitHub and Bluesky too ([docs/seo.md](seo.md)).
+  then on GitHub, LinkedIn, Threads and Bluesky too ([docs/seo.md](seo.md)).
 - **`profile.description`** is the one sentence search results and AI
   assistants quote. Keep it one sentence, in the third person, starting with
   her full name.

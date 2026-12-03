@@ -167,6 +167,14 @@ export interface Profile {
  */
 export const PROFILES: readonly Profile[] = [
   {
+    id: "github",
+    href: "https://github.com/maewills",
+    primary: true,
+    label: "GitHub",
+    handle: "maewills",
+    note: "Code, experiments and things built in the open",
+  },
+  {
     id: "linkedin",
     href: "https://www.linkedin.com/in/maewills/",
     primary: true,
@@ -181,14 +189,6 @@ export const PROFILES: readonly Profile[] = [
     label: "Threads",
     handle: "@maewills",
     note: "Work in progress and passing thoughts",
-  },
-  {
-    id: "github",
-    href: "https://github.com/maewills",
-    primary: true,
-    label: "GitHub",
-    handle: "maewills",
-    note: "Code, experiments and things built in the open",
   },
   {
     id: "bluesky",
