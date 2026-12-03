@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
-import { authorOf, contentQuery, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
+import { authorOf, contentQuery, personNamed, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
 import { noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
 
@@ -25,6 +25,9 @@ function row(props: {
   image?: { type: string; name?: string; file?: { url: string }; external?: { url: string } }[];
   font?: string;
   text?: string;
+  link?: string;
+  order?: number | null;
+  hidden?: boolean;
   in_trash?: boolean;
 }): NotionRow {
   const p: NonNullable<NotionRow["properties"]> = {
@@ -40,6 +43,9 @@ function row(props: {
     Image: { type: "files", files: props.image ?? [] },
     Font: { type: "select", select: props.font ? { name: props.font } : null },
     Text: { type: "rich_text", rich_text: text(props.text ?? "") },
+    Link: { type: "url", url: props.link ?? null },
+    Order: { type: "number", number: props.order ?? null },
+    Hidden: { type: "checkbox", checkbox: props.hidden ?? false },
   };
   if (props.kind !== null) p.Kind = { type: "select", select: { name: props.kind ?? "Post" } };
   return {
@@ -141,6 +147,41 @@ describe("readContent", () => {
     expect(content.copy).toEqual({ "hero.title": "Denot", "intro.builds.5": "", "about.body.1": "Line one\nLine two" });
   });
 
+  it("takes em dashes out of the site's own words, never out of a note or a bio", () => {
+    const EM = "\u2014"; // an escape: no file holds the dash itself
+    const content = readContent([
+      row({ id: "a", kind: "Site Copy", title: "meta.support.title", text: `Support ${EM} Megan` }),
+      row({ id: "b", title: `Trust ${EM} and the Bad Fan`, description: `"Quoted."${EM}Clive Thompson` }),
+      row({ id: "c", kind: "Person", title: "Megan Williams", text: `Designer ${EM} and writer` }),
+    ]);
+    expect(content.copy["meta.support.title"]).toBe("Support, Megan");
+    expect(content.notes[0]).toMatchObject({ title: `Trust ${EM} and the Bad Fan`, description: `"Quoted."${EM}Clive Thompson` });
+    expect(content.people[0].bio).toBe(`Designer ${EM} and writer`);
+  });
+
+  it("reads each ticked Work row's Order by its Slug: the book's order", () => {
+    const work = (id: string, slug: string, order: number | null, more: Parameters<typeof row>[0] = {}) =>
+      row({ id, kind: "Work", title: slug, slug, order, ...more });
+    const content = readContent([
+      work("w1", "starboard", 1),
+      work("w2", "repothem", 2),
+      work("w3", "sea-buddies", null), // no number: not in the book
+      work("w4", "deadgoodclub", 3, { published: false }), // unticked
+      work("w5", "mobilefreemondays", 4, { hidden: true }), // hidden
+      work("w6", "", 5), // no Slug to tie it to
+      work("w7", "starboard", 9), // a second row for the same work: the first wins
+      work("w8", "  how-to-puzzle-out-ai-writing  ", 6), // spaces around a Slug
+      row({ id: "p1", kind: "Post", title: "A note", slug: "a-note", order: 7 }), // a note's Order is not the book's
+      work("w9", "oracle-cards", 0, { in_trash: true }), // in the bin
+    ]);
+    expect(content.workOrder).toEqual({ starboard: 1, repothem: 2, "how-to-puzzle-out-ai-writing": 6 });
+    expect(content.notes.map((note) => note.slug)).toEqual(["a-note"]);
+  });
+
+  it("reads no Work rows in a notes-only database", () => {
+    expect(readContent([row({ kind: null, title: "A note", order: 1 })]).workOrder).toEqual({});
+  });
+
   it("reads a Site Copy row's Image as that slot's picture, never Notion's file address", () => {
     const content = readContent([
       row({ id: "a", kind: "Site Copy", title: "meta.site.image", text: "Denot", image: [{ type: "file", name: "share.png", file: { url: "https://s3.example/share.png?sig" } }] }),
@@ -165,6 +206,44 @@ describe("readContent", () => {
   it("reads a Person only when ticked", () => {
     expect(readPerson(row({ kind: "Person", title: "Ghost", published: false }))).toBeNull();
   });
+
+  it("reads a Person's portrait, job title, bio and link", () => {
+    const person = readPerson(
+      row({
+        kind: "Person",
+        title: "Megan Aileen Williams",
+        description: "Product, UX and Web Designer",
+        text: "A line about her.",
+        link: "https://denot.app/about",
+        image: [{ type: "file", name: "megan.jpg", file: { url: "https://s3.example/megan.jpg?sig" } }],
+      }),
+    );
+    expect(person).toMatchObject({ name: "Megan Aileen Williams", role: "Product, UX and Web Designer", bio: "A line about her.", link: "https://denot.app/about" });
+    expect(person?.image).toMatchObject({ field: "prop", prop: "Image", index: 0 });
+    expect(JSON.stringify(person)).not.toContain("s3.example");
+  });
+
+  it("keeps a Person's Link only when it is a path or an https address", () => {
+    const link = (link: string) => readPerson(row({ kind: "Person", title: "Guest", link }))?.link;
+    expect(link("/about")).toBe("/about");
+    expect(link("https://example.com/me")).toBe("https://example.com/me");
+    expect(link("javascript:alert(1)")).toBeUndefined();
+    expect(link("//evil.example")).toBeUndefined();
+    expect(link("http://example.com")).toBeUndefined();
+    expect(link("")).toBeUndefined();
+  });
+
+  it("reads people beside notes and Site Copy", () => {
+    const content = readContent([row({ id: "p", kind: "Person", title: "Megan Aileen Williams" }), row({ id: "n", title: "A note" })]);
+    expect(content.people.map((p) => p.name)).toEqual(["Megan Aileen Williams"]);
+    expect(content.notes).toHaveLength(1);
+  });
+
+  it("finds a person by any of their names", () => {
+    const people: Person[] = [{ name: "Megan Aileen Williams", role: "", bio: "" }];
+    expect(personNamed(people, "Megan Williams", "megan  aileen WILLIAMS")?.name).toBe("Megan Aileen Williams");
+    expect(personNamed(people, "", "Megan Williams")).toBeUndefined();
+  });
 });
 
 describe("the query", () => {
@@ -177,7 +256,8 @@ describe("the query", () => {
     const ticked = { property: "Published", checkbox: { equals: true } };
     const kind = (name: string) => ({ and: [ticked, { property: "Kind", select: { equals: name } }] });
     // every slot, not only Field Notes': all the site's words are Site Copy rows
-    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy")] });
+    // and the Work rows, for their Order: the book's order
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work")] });
     expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 

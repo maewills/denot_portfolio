@@ -1,4 +1,4 @@
-// Merge Me:gan — a playable CV.
+// Merge Me:gan: a playable CV.
 // Built from the Merge Me:gan PRD and content matrix: five merge chains
 // (each a dragon family), six map regions that heal as discoveries are
 // made, and unlock cards drawn verbatim from the content matrix.
@@ -41,7 +41,7 @@ export const REGIONS: RegionDef[] = [
     glyph: "🕯️",
     threshold: 0,
     intro:
-      "Learning design, ed-tech, and operational depth — over a decade of ground that everything else grew from.",
+      "Learning design, ed-tech, and operational depth: over a decade of ground that everything else grew from.",
   },
   {
     name: "Platform Strategy",
@@ -55,7 +55,7 @@ export const REGIONS: RegionDef[] = [
     glyph: "🎃",
     threshold: 4,
     intro:
-      "Public rituals, undead hordes, and dance floors — participation as a designed experience.",
+      "Public rituals, undead hordes, and dance floors: participation as a designed experience.",
   },
   {
     name: "Arts & World-Building",
@@ -75,7 +75,7 @@ export const REGIONS: RegionDef[] = [
     name: "Future Zone",
     glyph: "🗺️",
     threshold: 16,
-    intro: "Not “looking for work” — what Megan builds next.",
+    intro: "Not “looking for work”: what Megan builds next.",
   },
 ];
 
@@ -207,7 +207,7 @@ export const CHAINS: ChainDef[] = [
         object: "Cue Sheet",
         region: "Platform Strategy",
         heading: "Cross-Functional Lead",
-        unlock: "Leads across functions — rooms, roadmaps, and rehearsals.",
+        unlock: "Leads across functions: rooms, roadmaps, and rehearsals.",
       },
     ],
   },
@@ -229,7 +229,7 @@ export const CHAINS: ChainDef[] = [
         cardType: "Milestone",
         object: "Class Flyer",
         region: "Culture & Events",
-        heading: "sjDANCEco — Movement-Led Community Brand",
+        heading: "sjDANCEco · Movement-Led Community Brand",
         unlock:
           "Built participation through movement, rhythm, and repeat attendance.",
       },
@@ -240,7 +240,7 @@ export const CHAINS: ChainDef[] = [
         cardType: "Capability",
         object: "Route Map",
         region: "Culture & Events",
-        heading: "World Zombie Day: London — Event Design",
+        heading: "World Zombie Day: London · Event Design",
         unlock: "Designed a city-scale ritual people could step into together.",
         bullets: [
           "Organized volunteers and crowds to make chaos feel safe and fun.",
@@ -254,7 +254,7 @@ export const CHAINS: ChainDef[] = [
         cardType: "Proof",
         object: "Farewell Banner",
         region: "Culture & Events",
-        heading: "World Zombie Day — Legacy & Closing Statement",
+        heading: "World Zombie Day · Legacy & Closing Statement",
         unlock:
           "Ended on purpose and left a path for others instead of letting it decay.",
         bullets: [
@@ -358,7 +358,7 @@ export const CHAINS: ChainDef[] = [
         cardType: "Milestone",
         object: "Registry Document",
         region: "Founder Chapter",
-        heading: "Denot LTD — AppCraft for the Strange",
+        heading: "Denot LTD · AppCraft for the Strange",
         unlock:
           "Built a company to hold apps, design work, and future experiments.",
         bullets: [
@@ -387,7 +387,7 @@ export const CHAINS: ChainDef[] = [
         cardType: "Milestone",
         object: "Manifest Capsule",
         region: "Founder Chapter",
-        heading: "Starboard Manifest — Launch",
+        heading: "Starboard Manifest · Launch",
         unlock:
           "Shipped a cross-platform app built around vision, ritual, and daily return.",
       },
@@ -408,10 +408,10 @@ export const CHAINS: ChainDef[] = [
 
 export const PROFILE = {
   name: "Megan Williams",
-  title: "Systems, worlds, and communities — sometimes as products, sometimes as events, sometimes as art",
+  title: "Systems, worlds, and communities: sometimes as products, sometimes as events, sometimes as art",
   location: "London",
   quote:
-    "“Answers are easy. It's asking the right questions which is hard.” — Doctor Who, The Face of Evil (1977)",
+    "“Answers are easy. It's asking the right questions which is hard.” (Doctor Who, The Face of Evil, 1977)",
   summary:
     "Megan Williams is a systems-minded product strategist and cross-disciplinary builder: learning platforms at enterprise scale, a decade of public cultural events, an authored creative practice, and founder-led execution through Denot and Starboard Manifest.",
   links: {

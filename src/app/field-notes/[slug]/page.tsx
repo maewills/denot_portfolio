@@ -31,7 +31,9 @@ import {
 } from "@/lib/field-notes/select";
 import { getNoteBody } from "@/lib/content/store";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
-import { authorOf } from "@/lib/notion/posts";
+import { fillNodes } from "@/lib/copy/nodes";
+import { authorLink, noteAuthor } from "@/lib/site/author";
+import { SUPPORT_PATH } from "@/lib/site/support";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -84,6 +86,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
+/** An author's name as a link to their page: rel="author", and a new tab only
+ *  for an address off this site. */
+function AuthorName({ href, name, className }: { href: string; name: string; className?: string }) {
+  return href.startsWith("/") ? (
+    <Link href={href} rel="author" className={className}>
+      {name}
+    </Link>
+  ) : (
+    <a href={href} rel="author noopener" target="_blank" className={className}>
+      {name}
+    </a>
+  );
+}
+
 export default async function FieldNotePage(props: Props) {
   const content = await getSiteContent();
   const { notes, people } = content;
@@ -96,8 +112,10 @@ export default async function FieldNotePage(props: Props) {
   const ctx = makeContext(blocks, (id) => urlForNotionId(live, id), blockLabels(t));
   const words = blocksText(blocks);
   const minutes = readingMinutes(words);
-  const author = authorOf(note, people);
+  // the Person the note's Author names; Megan's row when it names her or nobody
+  const author = noteAuthor(note.author, people, t("field-notes.note.author"));
   const authorName = author?.name ?? (note.author || t("field-notes.note.author"));
+  const authorHref = author ? authorLink(author) : undefined;
   const [newer, older] = neighbours(live, note.slug);
   const date = noteDate(note);
 
@@ -125,7 +143,7 @@ export default async function FieldNotePage(props: Props) {
             <span aria-hidden="true">·</span>
             <span>{fillIn(t("field-notes.note.minutes"), { minutes })}</span>
             <span aria-hidden="true">·</span>
-            <span>{authorName}</span>
+            {authorHref ? <AuthorName href={authorHref} name={authorName} className="fn-byline" /> : <span>{authorName}</span>}
           </p>
           {note.tags.length ? (
             <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-fn-reveal="">
@@ -173,12 +191,22 @@ export default async function FieldNotePage(props: Props) {
                 />
               ) : null}
               <div>
-                <p className="fn-author-name">{author.name}</p>
+                <p className="fn-author-name">{authorHref ? <AuthorName href={authorHref} name={author.name} /> : author.name}</p>
                 {author.role ? <p className="fn-author-role">{author.role}</p> : null}
                 {author.bio ? <p className="fn-author-bio">{author.bio}</p> : null}
               </div>
             </aside>
           ) : null}
+
+          <p className="fn-support" data-track-location="field-note-support">
+            {fillNodes(t("field-notes.note.support"), {
+              link: (
+                <Link href={SUPPORT_PATH} data-support="page">
+                  {t("field-notes.note.supportLink")}
+                </Link>
+              ),
+            })}
+          </p>
 
           {newer || older ? (
             <nav className="fn-pager" aria-label={t("field-notes.note.more")}>

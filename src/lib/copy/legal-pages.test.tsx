@@ -9,11 +9,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SiteContent } from "@/lib/content/store";
 import { DEFAULT_COPY } from "./site-copy";
 
-const content = vi.hoisted(() => ({ current: { notes: [], people: [], copy: {}, pictures: {} } as SiteContent }));
+const content = vi.hoisted(() => ({ current: { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {} } as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
 async function draw(page: "privacy" | "terms", copy: SiteContent["copy"] = {}) {
-  content.current = { notes: [], people: [], copy, pictures: {} };
+  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {} };
   const mod = page === "privacy" ? await import("@/app/privacy/page") : await import("@/app/terms/page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }

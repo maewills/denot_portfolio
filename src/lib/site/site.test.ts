@@ -8,9 +8,11 @@ import { join } from "node:path";
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import robots, { AI_CRAWLERS } from "@/app/robots";
+import { hasIcon } from "@/components/SocialIcon";
 import { projects } from "@/data/projects";
 import { personJsonLd, sitePageMetadata, structuredData } from "@/lib/copy/metadata";
 import {
@@ -21,6 +23,7 @@ import {
   drawingsWithWords,
   entriesWithWords,
   pagesCopyDefaults,
+  shotAlt,
   personWithWords,
   profilesWithWords,
   themesWithWords,
@@ -73,15 +76,20 @@ describe("who the site says Megan is", () => {
     expect(studio.founder).toEqual({ "@id": PERSON_ID });
   });
 
-  it("leads with LinkedIn, Threads and Bluesky, everywhere", () => {
-    expect(PROFILES.slice(0, 3).map((p) => p.id)).toEqual(["linkedin", "threads", "bluesky"]);
-    expect(PROFILES.filter((p) => p.primary).map((p) => p.id)).toEqual(["linkedin", "threads", "bluesky"]);
-    expect((person.sameAs as string[]).slice(0, 3)).toEqual([
+  it("leads with GitHub, then LinkedIn and Threads, everywhere", () => {
+    expect(PROFILES.map((p) => p.id)).toEqual(["github", "linkedin", "threads", "bluesky"]);
+    expect(PROFILES.filter((p) => p.primary).map((p) => p.id)).toEqual(["github", "linkedin", "threads"]);
+    expect((person.sameAs as string[]).slice(0, 4)).toEqual([
+      "https://github.com/maewills",
       "https://www.linkedin.com/in/maewills/",
       "https://www.threads.com/@maewills",
       "https://bsky.app/profile/maewills.bsky.social",
     ]);
     expect(SAME_AS.every((url) => url.startsWith("https://"))).toBe(true);
+  });
+
+  it("has a mark for every profile, for the footer and the link-in-bio page", () => {
+    for (const profile of PROFILES) expect(hasIcon(profile.id), profile.id).toBe(true);
   });
 
   it("answers the plain questions in sentences that stand alone", () => {
@@ -105,7 +113,7 @@ describe("who the site says Megan is", () => {
 
   it("gives each page its own title, her bio on About, and a share picture whatever Notion holds", () => {
     const about = sitePageMetadata(EMPTY, "about", "/about", "profile");
-    expect(about.title).toBe("Megan Aileen Williams — Founder, Builder, Designer & Artist");
+    expect(about.title).toBe("Megan Aileen Williams · Founder, Builder, Designer & Artist");
     expect(about.description).toBe(PERSON.description);
     expect(about.alternates).toEqual({ canonical: "/about" });
     expect(about.openGraph).toMatchObject({ type: "profile", url: "/about", images: [{ url: "https://denot.app/opengraph-image" }] });
@@ -197,19 +205,51 @@ describe("client work is low key", () => {
     for (const entry of client) expect(entry.client).toMatch(/via Quadmark$/);
   });
 
-  it("shows a real picture where there is one, and a drawing where there is not", () => {
+  it("shows each piece of work on a computer and a phone, from real files", () => {
     for (const entry of ENTRIES) {
       expect(existsSync(join(process.cwd(), "public", entry.image)), entry.slug).toBe(true);
-      if (!entry.picture) continue;
-      expect(existsSync(join(process.cwd(), "public", entry.picture.src)), entry.picture.src).toBe(true);
-      expect(entry.picture.width).toBeGreaterThan(0);
-      expect(entry.picture.height).toBeGreaterThan(0);
-      expect(entry.picture.alt.length).toBeGreaterThan(12);
-      expect(entry.picture.alt).not.toMatch(FIGURE);
+      for (const shot of Object.values(entry.shots ?? {})) {
+        expect(existsSync(join(process.cwd(), "public", shot!.src)), shot!.src).toBe(true);
+        expect(shot!.width).toBeGreaterThan(0);
+        expect(shot!.height).toBeGreaterThan(0);
+        expect(shot!.alt.length).toBeGreaterThan(12);
+        expect(shot!.alt).not.toMatch(FIGURE);
+      }
     }
-    expect(ENTRIES.find((entry) => entry.slug === "waymo-learning-journeys")?.picture?.credit).toBe("Image: Waymo");
-    for (const project of projects)
+    // every piece has both screens, and client work says whose pictures they are
+    for (const entry of ENTRIES) {
+      expect(entry.shots?.desktop, entry.slug).toBeTruthy();
+      expect(entry.shots?.phone, entry.slug).toBeTruthy();
+    }
+    expect(Object.fromEntries(client.map((entry) => [entry.slug, entry.credit]))).toEqual({
+      "google-retail-training": "Images: Google",
+      "waymo-learning-journeys": "Images: Waymo",
+      "learn-chromebook": "Images: Google",
+    });
+    for (const project of projects) {
+      expect(project.shots?.desktop, project.id).toBeTruthy();
+      expect(project.shots?.phone, project.id).toBeTruthy();
       for (const shot of Object.values(project.shots ?? {})) expect(existsSync(join(process.cwd(), "public", shot!.src)), shot!.src).toBe(true);
+    }
+  });
+
+  it("gives each picture its file's real size, so the page saves it room without a jump", async () => {
+    const shots = [...ENTRIES, ...projects].flatMap((item) => Object.values(item.shots ?? {}));
+    expect(shots.length).toBeGreaterThan(20);
+    for (const shot of shots) {
+      const { width, height } = await sharp(join(process.cwd(), "public", shot!.src)).metadata();
+      expect({ width, height }, shot!.src).toEqual({ width: shot!.width, height: shot!.height });
+    }
+  });
+
+  it("gives every piece of work a row for each screen's picture, so one can be added from Notion", () => {
+    const defaults = pagesCopyDefaults();
+    for (const entry of ENTRIES)
+      for (const device of ["desktop", "phone"]) expect(defaults[`portfolio.entry.${entry.slug}.shot.${device}` as PageKey], `${entry.slug} ${device}`).toBeTruthy();
+    // a frame with a file carries its words; one without, words to fill when a picture is added
+    expect(defaults["portfolio.entry.google-retail-training.shot.phone" as PageKey]).toMatch(/^A Google Home Highlights lesson/);
+    expect(shotAlt("Google Retail Training", "phone")).toBe("Google Retail Training, on a phone");
+    expect(shotAlt("Compute with Google", "desktop")).toBe("Compute with Google, on a computer");
   });
 
   it("links an entry only to a live https address", () => {
@@ -313,9 +353,10 @@ describe("AI search", () => {
 });
 
 describe("the link-in-bio page", () => {
-  it("features the work first and ends on hello", () => {
+  it("features the work first and ends on hello, then support", () => {
     expect(BIO_LINKS[0]).toMatchObject({ href: "/work", featured: true });
-    expect(BIO_LINKS.at(-1)!.href).toBe("mailto:hello@denot.app");
+    expect(BIO_LINKS.at(-2)!.href).toBe("mailto:hello@denot.app");
+    expect(BIO_LINKS.at(-1)!.href).toBe("/support");
     expect(BIO_LINKS.filter((link) => link.featured)).toHaveLength(1);
     expect(BIO_LINKS.some((link) => link.href.includes("merge"))).toBe(false);
   });

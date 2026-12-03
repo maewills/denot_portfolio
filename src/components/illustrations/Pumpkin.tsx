@@ -5,7 +5,7 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
-/* Vintage Halloween jack-o-lantern — ornate ribs, expressive face, leafy stem */
+/* Vintage Halloween jack-o-lantern: ornate ribs, expressive face, leafy stem */
 export function Pumpkin({ className = "", style }: IllustrationProps) {
   return (
     <svg
@@ -50,7 +50,7 @@ export function Pumpkin({ className = "", style }: IllustrationProps) {
         strokeOpacity="0.5"
       />
 
-      {/* Main body — large round pumpkin */}
+      {/* Main body: large round pumpkin */}
       <path
         d="M34 28 C22 33 14 48 14 64 C14 82 26 102 60 102
            C94 102 106 82 106 64 C106 48 98 33 86 28
@@ -67,7 +67,7 @@ export function Pumpkin({ className = "", style }: IllustrationProps) {
       <path d="M74 24 C78 42 78 82 74 102" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.2" fill="none" />
       <path d="M84 28 C88 46 88 80 84 101" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.3" fill="none" />
 
-      {/* Left eye — triangular with inner glow */}
+      {/* Left eye: triangular with inner glow */}
       <path d="M28 54 L40 44 L52 54 L40 64 Z" fill="currentColor" fillOpacity="0.9" />
       <path d="M32 54 L40 47 L48 54 L40 61 Z" fill="currentColor" fillOpacity="0.08" />
       {/* Right eye */}

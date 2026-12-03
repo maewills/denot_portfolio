@@ -3,8 +3,11 @@ import Link from "next/link";
 import { ProductShot } from "@/components/folio/ProductShot";
 import { roman } from "@/components/folio/flip-math";
 import { workUrl } from "@/data/projects";
+import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
+import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { projectsById } from "@/lib/site/book";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import styles from "./CaseStudy.module.css";
 
@@ -17,6 +20,9 @@ interface CaseStudyContentProps {
   surface: "panel" | "page";
   /** The id the title carries, for the dialog that labels itself with it. */
   titleId?: string;
+  /** Every case study's id in reading order, set in Notion
+   *  (src/lib/site/book.ts): its place ("II of VI") and its next study. */
+  sequence?: readonly string[];
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
@@ -25,9 +31,10 @@ export function CaseStudyContent({
   words,
   surface,
   titleId,
+  sequence,
 }: CaseStudyContentProps) {
   const t = makeT(words);
-  const projects = projectsWithWords(t);
+  const projects = projectsWithWords(t, projectsById(sequence));
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   if (!project) return null;
@@ -103,22 +110,22 @@ export function CaseStudyContent({
 
       {visit ? (
         <a className={styles.shots} {...visit}>
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="desktop"
             sizes="(min-width: 920px) 760px, 90vw"
           />
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="phone"
             sizes="(min-width: 920px) 220px, 28vw"
           />
         </a>
       ) : (
         <div className={styles.shots}>
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="desktop"
             sizes="(min-width: 920px) 760px, 90vw"
           />
-          <ProductShot project={project} soon={soon}
+          <ProductShot shots={project.shots} soon={soon}
             device="phone"
             sizes="(min-width: 920px) 220px, 28vw"
           />
@@ -180,6 +187,13 @@ export function CaseStudyContent({
         {visit && (
           <a className={styles.visit} {...visit}>
             {visitWords}
+          </a>
+        )}
+        {isSponsored(project.id) && (
+          // Its slip on the support page, where a sponsor writes in
+          <a className={styles.sponsor} href={`${SUPPORT_PATH}#${project.id}`} data-support="sponsor" data-support-project={project.id}>
+            <SocialIcon name="githubsponsors" />
+            {t("study.sponsor")}
           </a>
         )}
         {next && surface === "panel" && (

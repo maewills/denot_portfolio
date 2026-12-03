@@ -30,7 +30,7 @@ export function Nav({ words }: { words: Words }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // GSAP entrance — logo + links stagger in on mount
+  // GSAP entrance: logo + links stagger in on mount
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;

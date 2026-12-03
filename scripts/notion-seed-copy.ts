@@ -21,7 +21,7 @@ const databaseId = process.env.NOTION_DATABASE_ID?.trim()
 
 function list(title: string, keys: string[], hint: string) {
   if (!keys.length) return
-  console.log(`\n${title} (${keys.length}) — ${hint}`)
+  console.log(`\n${title} (${keys.length}): ${hint}`)
   for (const key of keys) console.log(`  ${key}`)
 }
 

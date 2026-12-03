@@ -1,12 +1,12 @@
 /**
- * Consent-gated analytics for denot.app — PostHog (EU) + Google Analytics 4.
+ * Consent-gated analytics for denot.app: PostHog (EU) + Google Analytics 4.
  *
  * Nothing is loaded, stored or sent until the visitor clicks "Accept All".
  * "Essential Only" (now or later, via "Cookie settings", in any open tab)
  * stops both tools and removes their cookies; PostHog's storage goes too.
  *
  * Usage:  track(EVENTS.caseStudyOpened, { project: "Starboard" })
- * Debug:  add ?analytics_debug to any URL — PostHog logs to the console and
+ * Debug:  add ?analytics_debug to any URL: PostHog logs to the console and
  *         GA4 events show up in Admin → DebugView.
  */
 
@@ -28,7 +28,7 @@ export type { ConsentState } from "./consent";
 
 /** Custom events. Page views, clicks, scroll and outbound links are automatic. */
 export const EVENTS = {
-  /** A mailto: link was clicked — the site's main conversion. */
+  /** A mailto: link was clicked: the site's main conversion. */
   contactClicked: "contact_clicked",
   /** A link to /portfolio (redirects to /work) was clicked. */
   portfolioOpened: "portfolio_opened",
@@ -49,6 +49,9 @@ export const EVENTS = {
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
+  /** A way to support the work was clicked (marked data-support: a tipping
+   *  page's id, "sponsor", or "page" for a link to /support). */
+  supportClicked: "support_clicked",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -206,6 +209,11 @@ export function handleLinkClick(event: MouseEvent): void {
   if (network) {
     track(EVENTS.socialClicked, { network, location });
   }
+  const support = link.getAttribute("data-support");
+  if (support) {
+    const project = link.getAttribute("data-support-project");
+    track(EVENTS.supportClicked, { method: support, ...(project ? { project } : {}), location });
+  }
 
   if (href.startsWith("mailto:")) {
     track(EVENTS.contactClicked, { method: "email", location, label });
@@ -226,7 +234,7 @@ function removeStorage(predicate: (key: string) => boolean): void {
       }
       keys.forEach((key) => storage.removeItem(key));
     } catch {
-      // Storage blocked — nothing was stored there.
+      // Storage blocked: nothing was stored there.
     }
   }
 }

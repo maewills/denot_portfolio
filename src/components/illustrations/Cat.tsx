@@ -5,7 +5,7 @@ interface IllustrationProps {
   style?: React.CSSProperties;
 }
 
-/* Vintage Halloween black cat — arched back, glowing eyes, curled tail */
+/* Vintage Halloween black cat: arched back, glowing eyes, curled tail */
 export function Cat({ className = "", style }: IllustrationProps) {
   return (
     <svg
@@ -46,7 +46,7 @@ export function Cat({ className = "", style }: IllustrationProps) {
         fill="currentColor"
         fillOpacity="0.07"
       />
-      {/* Left ear — tall triangle */}
+      {/* Left ear: tall triangle */}
       <path
         d="M40 32 L34 12 L50 28"
         stroke="currentColor"
@@ -80,7 +80,7 @@ export function Cat({ className = "", style }: IllustrationProps) {
         strokeLinejoin="round"
         fill="none"
       />
-      {/* Eyes — large, glowing ovals */}
+      {/* Eyes: large, glowing ovals */}
       <ellipse cx="47" cy="40" rx="5.5" ry="6" fill="currentColor" fillOpacity="0.9" />
       <ellipse cx="44.5" cy="38" rx="1.5" ry="1.8" fill="currentColor" fillOpacity="0.15" />
       <ellipse cx="69" cy="40" rx="5.5" ry="6" fill="currentColor" fillOpacity="0.9" />
@@ -88,7 +88,7 @@ export function Cat({ className = "", style }: IllustrationProps) {
       {/* Slit pupils */}
       <ellipse cx="47" cy="40" rx="1.8" ry="5.5" fill="currentColor" fillOpacity="0.6" />
       <ellipse cx="69" cy="40" rx="1.8" ry="5.5" fill="currentColor" fillOpacity="0.6" />
-      {/* Nose — small triangle */}
+      {/* Nose: small triangle */}
       <path d="M57 49 L59 46 L61 49 Z" fill="currentColor" fillOpacity="0.8" />
       {/* Mouth */}
       <path
@@ -113,7 +113,7 @@ export function Cat({ className = "", style }: IllustrationProps) {
         strokeLinecap="round"
         strokeOpacity="0.55"
       />
-      {/* Curled tail — signature Halloween cat */}
+      {/* Curled tail: signature Halloween cat */}
       <path
         d="M86 98 C100 88 108 72 98 60 C90 50 78 54 80 64 C82 72 90 70 88 62"
         stroke="currentColor"

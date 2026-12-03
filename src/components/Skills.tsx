@@ -229,7 +229,7 @@ export function Skills() {
           }}
           aria-hidden="true"
         >
-          ❧ — ❧
+          ❧ · ❧
         </p>
       </div>
 

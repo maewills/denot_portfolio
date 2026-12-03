@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  HauntedScene — Three.js WebGL depth canvas                                */
+/*  HauntedScene: Three.js WebGL depth canvas                                */
 /*  Layers: starfield · fog particles · floating bats · mouse parallax        */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
@@ -45,7 +45,7 @@ export function HauntedScene() {
       }
     })();
 
-    if (!isWebGLAvailable) return; // Silently skip — CSS backgrounds handle the look
+    if (!isWebGLAvailable) return; // Silently skip: CSS backgrounds handle the look
 
     const isMobile = window.innerWidth < 768;
 
@@ -59,7 +59,7 @@ export function HauntedScene() {
         powerPreference: "default", // "high-performance" can fail on Samsung Adreno GPUs
       });
     } catch {
-      return; // WebGL context creation failed — skip gracefully
+      return; // WebGL context creation failed: skip gracefully
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);

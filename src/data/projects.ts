@@ -136,6 +136,7 @@ const everyProject: Project[] = [
     site: { url: "https://sea-buddies.deadgoodclub.com/", label: "sea-buddies.deadgoodclub.com" },
     shots: {
       desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell and a treasure chest", width: 1440, height: 900 },
+      phone: { src: "/work/sea-buddies-phone.jpg", alt: "Sea-Buddies on a phone: an empty tank under a starburst asking about AI and water, above the four numbered kit packets", width: 780, height: 1688 },
     },
     illustration: "alien",
   },
@@ -269,7 +270,7 @@ const everyProject: Project[] = [
     role: "Product + Design",
     stack: ["React", "TypeScript", "Node.js", "PostgreSQL"],
     problem:
-      "Traditional dog care locks you into expensive monthly plans with rigid schedules—and leaves both you and your dog missing out on real connection. Dog owners want flexibility, community, and enrichment. Dogs and owners need socialization, structure, and play.",
+      "Traditional dog care locks you into expensive monthly plans with rigid schedules, and leaves both you and your dog missing out on real connection. Dog owners want flexibility, community, and enrichment. Dogs and owners need socialization, structure, and play.",
     approach:
       "Defined the badge progression system, the membership model, and the MVP scope that proves the engagement loop.",
     decisions: [
@@ -317,7 +318,7 @@ const everyProject: Project[] = [
     fieldNotes: [
       "Adding friction to habit creation (remove one to add one) reduced churn by 22%.",
       "HealthKit integration turned passive health data into a gentle daily mirror.",
-      "The most requested feature — a streak counter — is the one we will never build.",
+      "The most requested feature, a streak counter, is the one we will never build.",
     ],
     next: "Limited print drops, each released with a new chapter of the story.",
     shotCaption: "the print gallery",

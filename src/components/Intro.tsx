@@ -12,7 +12,7 @@ export function Intro({ words }: { words: Words }) {
   useEffect(() => {
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
-    // On touch/mobile: skip GSAP ScrollTrigger animation — just show content
+    // On touch/mobile: skip GSAP ScrollTrigger animation: just show content
     // ScrollTrigger can fail to fire on Samsung without Lenis driving updates
     if (isTouch) return;
 

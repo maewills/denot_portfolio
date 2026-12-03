@@ -151,9 +151,9 @@ export interface Profile {
   /** A short key, sent with social_clicked as `network`. */
   id: string;
   href: string;
-  /** Two letters for the round badge on the link-in-bio page. */
-  mark: string;
-  /** The three she posts on, shown as "Follow" buttons. */
+  /** The three shown as "Follow" buttons (FollowBlock.tsx, the home page's
+   *  About). Every profile has its mark in src/components/SocialIcon.tsx,
+   *  under its id. */
   primary?: boolean;
   label: string;
   handle: string;
@@ -167,9 +167,16 @@ export interface Profile {
  */
 export const PROFILES: readonly Profile[] = [
   {
+    id: "github",
+    href: "https://github.com/maewills",
+    primary: true,
+    label: "GitHub",
+    handle: "maewills",
+    note: "Code, experiments and things built in the open",
+  },
+  {
     id: "linkedin",
     href: "https://www.linkedin.com/in/maewills/",
-    mark: "in",
     primary: true,
     label: "LinkedIn",
     handle: "in/maewills",
@@ -178,7 +185,6 @@ export const PROFILES: readonly Profile[] = [
   {
     id: "threads",
     href: "https://www.threads.com/@maewills",
-    mark: "Th",
     primary: true,
     label: "Threads",
     handle: "@maewills",
@@ -187,13 +193,10 @@ export const PROFILES: readonly Profile[] = [
   {
     id: "bluesky",
     href: "https://bsky.app/profile/maewills.bsky.social",
-    mark: "Bs",
-    primary: true,
     label: "Bluesky",
     handle: "@maewills",
     note: "Design, AI and the open web",
   },
-  { id: "github", href: "https://github.com/maewills", mark: "GH", label: "GitHub", handle: "maewills", note: "Code" },
 ];
 
 /** Everything that is officially hers, for structured data. */

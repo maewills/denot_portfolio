@@ -5,10 +5,25 @@ import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
+import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
-import { PROFILES } from "@/lib/site/person";
+import { PERSON, PROFILES } from "@/lib/site/person";
 
-type FooterLink = { slot: string; href: string; external?: boolean; social?: string };
+type FooterLink = { slot: SlotKey; href: string };
+
+/** The site's own pages, as words. The address to write to is the first of
+ *  the marks below them. */
+const PAGES: FooterLink[] = [
+  { slot: "footer.links.about", href: "/about" },
+  { slot: "footer.links.work", href: "/work" },
+  { slot: "footer.links.cv", href: "/cv" },
+  { slot: "footer.links.art", href: "/art" },
+  { slot: "footer.links.fieldNotes", href: "/field-notes" },
+  { slot: "footer.links.links", href: "/links" },
+  { slot: "footer.links.support", href: "/support" },
+  // Merge Mae game link, pending sign-off before going live:
+  // { slot: "footer.links.merge", href: "/merge" },
+];
 
 export function UnderLeafSection({ words }: { words: Words }) {
   const t = makeT(words);
@@ -49,49 +64,49 @@ export function UnderLeafSection({ words }: { words: Words }) {
     >
       <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2.5rem" }}>
 
-        {/* Contact links row */}
-        <div data-track-location="footer" style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "0.5rem 0.9rem",
-          width: "100%",
-          paddingInline: "1rem",
-        }}>
-          {([
-            { slot: "footer.links.email",      href: "mailto:hello@denot.app" },
-            { slot: "footer.links.about",      href: "/about" },
-            { slot: "footer.links.work",       href: "/work" },
-            { slot: "footer.links.cv",         href: "/cv" },
-            { slot: "footer.links.art",        href: "/art" },
-            { slot: "footer.links.fieldNotes", href: "/field-notes" },
-            { slot: "footer.links.links",      href: "/links" },
-            // Her profiles: the three she posts on, and GitHub (src/lib/site/person.ts).
-            ...PROFILES.filter((profile) => profile.primary || profile.id === "github").map((profile) => ({
-              slot: `profile.social.${profile.id}.label`,
-              href: profile.href,
-              external: true,
-              social: profile.id,
-            })),
-            // Merge Mae game link — pending sign-off before going live:
-            // { slot: "footer.links.merge", href: "/merge" },
-          ] as FooterLink[]).map((link, i, arr) => (
+        {/* The site's pages, as words */}
+        <nav aria-label={t("footer.nav")} data-track-location="footer" className="footer-links">
+          {PAGES.map((link, i) => (
             <React.Fragment key={link.slot}>
-              <a
-                href={link.href}
-                {...(link.external ? { target: "_blank", rel: link.social ? "me noopener" : "noopener noreferrer" } : {})}
-                {...(link.social ? { "data-social": link.social } : {})}
-                className="footer-link"
-              >
-                {t(link.slot as SlotKey)}
+              <a href={link.href} className="footer-link">
+                {t(link.slot)}
               </a>
-              {i < arr.length - 1 && (
-                <span className="orn-fleuron footer-mark" aria-hidden="true" />
-              )}
+              {i < PAGES.length - 1 && <span className="orn-fleuron footer-mark" aria-hidden="true" />}
             </React.Fragment>
           ))}
-        </div>
+        </nav>
+
+        {/* Where to find her, as marks: her address first (a click is
+            contact_clicked), then her profiles in their order
+            (src/lib/site/person.ts). Each is named for a screen reader, and
+            on hover, by its slot. */}
+        <ul className="footer-social" data-track-location="footer">
+          <li>
+            <a
+              href={`mailto:${PERSON.email}`}
+              className="footer-icon"
+              aria-label={t("footer.links.email")}
+              title={t("footer.links.email")}
+            >
+              <SocialIcon name="mail" />
+            </a>
+          </li>
+          {PROFILES.map((profile) => (
+            <li key={profile.id}>
+              <a
+                href={profile.href}
+                target="_blank"
+                rel="me noopener"
+                data-social={profile.id}
+                className="footer-icon"
+                aria-label={t(`profile.social.${profile.id}.label` as SlotKey)}
+                title={t(`profile.social.${profile.id}.label` as SlotKey)}
+              >
+                <SocialIcon name={profile.id as IconName} />
+              </a>
+            </li>
+          ))}
+        </ul>
 
         {/* The endpaper: MW signed in chalk, as if just written, and a swash beneath */}
         <div className="footer-sign" aria-hidden="true">

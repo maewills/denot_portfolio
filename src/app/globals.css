@@ -82,7 +82,7 @@
   /* Ensure backdrop-filter has a fallback on Samsung (older Android WebKit) */
 
   /* Hero purple overlay: hold for 0.8 s then fade to transparent over 3 s.
-     Pure CSS — immune to React re-renders (e.g. isMobile state in page.tsx)
+     Pure CSS: immune to React re-renders (e.g. isMobile state in page.tsx)
      and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
      keeps the element at opacity:0 after the animation finishes.            */
   .hero-overlay {
@@ -756,7 +756,7 @@ h2.text-display,
     mask: var(--orn-fleuron) center / contain no-repeat;
   }
 
-  /* Glow text — moon gold */
+  /* Glow text: moon gold */
   .text-glow-moon {
     text-shadow:
       0 0 20px rgb(var(--k-212-184-96) / 0.6),
@@ -898,7 +898,7 @@ h2.text-display,
 }
 
 /* Hero content layering - ensure it stays below modals */
-/* NOTE: Do NOT force z-index: inherit on hero children — that breaks overlay
+/* NOTE: Do NOT force z-index: inherit on hero children: that breaks overlay
    layering on Samsung Android by collapsing all stacking to z-index: 1.
    Each child manages its own z-index via inline styles or utility classes. */
 .hero-section {
@@ -906,13 +906,13 @@ h2.text-display,
   isolation: isolate; /* Creates a proper stacking context without forcing child z-indices */
 }
 
-/* ─── Hero overlay fade — CSS fallback for Samsung/Android ──────────────── */
+/* ─── Hero overlay fade: CSS fallback for Samsung/Android ──────────────── */
 /* GSAP overrides this on desktop; on mobile/Samsung this guarantees the      */
 /* purple overlay fades even if JS animations fail or are slow to start.      */
 @keyframes heroOverlayFade {
   0%   { opacity: 1; }
   100% { opacity: 0; }
-  /* easing is set on the animation property (ease-out) — no intermediate
+  /* easing is set on the animation property (ease-out): no intermediate
      stops needed; ease-out alone gives a smooth decelerated fade */
 }
 
@@ -1031,6 +1031,9 @@ h2.text-display,
   --orn-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 150'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M40 148C38 110 30 82 44 52C50 38 52 28 50 20'/%3E%3Cpath d='M36 106C22 96 16 86 14 72'/%3E%3Cpath d='M43 70C56 62 62 52 64 42'/%3E%3C/g%3E%3Cuse href='%23l' transform='translate%2839 128%29 rotate%28-150%29'/%3E%3Cuse href='%23l' transform='translate%2838 116%29 rotate%28-28%29'/%3E%3Cuse href='%23l' transform='translate%2836 92%29 rotate%28-20%29'/%3E%3Cuse href='%23l' transform='translate%2838 82%29 rotate%28-160%29'/%3E%3Cuse href='%23l' transform='translate%2846 48%29 rotate%28-170%29'/%3E%3Cuse href='%23l' transform='translate%2824 92%29 rotate%28-120%29 scale%28.7%29'/%3E%3Cuse href='%23l' transform='translate%2854 62%29 rotate%28-40%29 scale%28.7%29'/%3E%3Cuse href='%23b' transform='translate%2850 13%29 scale%281.25%29'/%3E%3Cuse href='%23b' transform='translate%2813 65%29'/%3E%3Cuse href='%23b' transform='translate%2865 35%29'/%3E%3C/svg%3E");
   --orn-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C5 -6 15 -6 20 0C15 6 5 6 0 0Z' fill='black' fill-opacity='.3' stroke='black'/%3E%3Cpath d='M1 0H15' fill='none' stroke='black' stroke-width='.8'/%3E%3C/g%3E%3Cg id='b'%3E%3Cg fill='black' fill-opacity='.35' stroke='black' stroke-width='.9'%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%280%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%2872%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28144%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28216%29'/%3E%3Cellipse cy='-5.2' rx='2.9' ry='4.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Ccircle r='2'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M4 68C4 32 32 4 68 4' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M10 40c-8 -3 -8 -11 -2 -12c5 -1 6 6 1 6' fill='none' stroke='black' stroke-linecap='round'/%3E%3Cuse href='%23l' transform='translate%286 54%29 rotate%28-20%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2822 22%29 rotate%2820%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2840 10%29 rotate%2855%29 scale%28.8%29'/%3E%3Cuse href='%23l' transform='translate%2856 5%29 rotate%28-60%29 scale%28.6%29'/%3E%3Cuse href='%23b' transform='translate%2817 17%29 scale%281.1%29'/%3E%3C/svg%3E");
   --orn-pencil-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.7'/%3E%3Cpath d='M12 10C62 7 122 11 186 8' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.2' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  /* one stroke of the same pencil, light and darker: under a title of several lines */
+  --orn-pencil-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.4' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-pencil-stroke-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.5' opacity='.9'/%3E%3C/g%3E%3C/svg%3E");
   --orn-pencil-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cpath filter='url%28%23g%29' d='M2 12C12 8 26 9 40 10M32 4L41 10L31 15' fill='none' stroke='%237a5c38' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.6'/%3E%3C/svg%3E");
   /* The same pencil in chalk, for the dark footer band */
   --orn-pencil-line-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3Cg filter='url%28%23g%29'%3E%3Cpath d='M3 5C40 2 72 8 110 4S172 3 197 6' fill='none' stroke='%23f2e4c4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.7'/%3E%3Cpath d='M12 10C62 7 122 11 186 8' fill='none' stroke='%23f2e4c4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' stroke-width='1.2' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
@@ -1407,6 +1410,51 @@ a:hover > .pencil-arrow::after,
 }
 
 /* The footer's dark band, as the book's endpaper: drawn in the paper colour */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  width: 100%;
+  padding-inline: 1rem;
+}
+/* Her profiles, as their marks: rings of paper-coloured pencil, filled with
+   pumpkin when pointed at */
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: -1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(var(--k-242-228-196) / 0.35);
+  border-radius: 50%;
+  color: var(--k-f2e4c4);
+  font-size: 1.1rem;
+  transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+}
+.footer-icon:hover,
+.footer-icon:focus-visible {
+  background: var(--color-pumpkin);
+  border-color: var(--color-pumpkin);
+  color: #fff;
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-icon:hover,
+  .footer-icon:focus-visible {
+    transform: none;
+  }
+}
 .footer-link {
   padding-bottom: 0.3em;
   font-size: 0.875rem;
@@ -1642,6 +1690,17 @@ a:hover > .pencil-arrow::after,
 
 /* Tags */
 .fn-tag-row ul,
+.fn-byline {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgb(var(--k-94-68-38) / 0.35);
+  transition: color 0.2s, border-color 0.2s;
+}
+.fn-byline:hover,
+.fn-byline:focus-visible {
+  color: var(--color-pumpkin);
+  border-color: currentColor;
+}
 .fn-article-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1809,6 +1868,19 @@ a:hover > .pencil-arrow::after,
 }
 .fn-card-rule {
   display: none;
+}
+/* A note's title on its card: one light pencil stroke under each line, gone
+   darker when the card is pointed at. (The double line drawn elsewhere was
+   too busy under a title that runs to three or four lines.) */
+.fn-card-underline {
+  padding-bottom: 0.08em;
+  background: var(--orn-pencil-stroke) left bottom / 100% 0.16em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.fn-card-link:hover .fn-card-underline,
+.fn-card-link:focus-visible .fn-card-underline {
+  background-image: var(--orn-pencil-stroke-dark);
 }
 .fn-card-desc {
   display: -webkit-box;
@@ -1994,6 +2066,18 @@ a:hover > .pencil-arrow::after,
   font-size: 1.3rem;
   font-weight: 600;
   color: var(--color-ink);
+}
+.fn-author-name a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgb(var(--k-26-15-2) / 0.3);
+}
+.fn-author-name a:hover,
+.fn-author-name a:focus-visible {
+  color: var(--color-pumpkin);
+  text-decoration-color: currentColor;
 }
 .fn-author-role {
   margin-top: 0.15rem !important;

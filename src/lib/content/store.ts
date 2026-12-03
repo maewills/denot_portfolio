@@ -1,6 +1,6 @@
 /**
  * Everything the site reads from Notion (the notes, their authors, every
- * Site Copy slot's words and the share pictures) in one query, cached so
+ * Site Copy slot's words, the share pictures and the support links) in one query, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
@@ -38,10 +38,14 @@ export type SiteContent = {
   copy: SiteCopy
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>
+  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/support.ts) */
+  links: Record<string, string>
+  /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
+  workOrder: Record<string, number>
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {} }
 
 let warnedUnconfigured = false
 
@@ -59,7 +63,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v1"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v5"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })
@@ -108,7 +112,7 @@ export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent(
  */
 export function getNoteBody(note: Pick<FieldNote, "id" | "lastEdited">): Promise<NBlock[]> {
   if (!notionConfigured()) return Promise.resolve([])
-  return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v1", note.id, note.lastEdited], {
+  return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v3", note.id, note.lastEdited], {
     revalidate: 600,
     tags: [BODIES_TAG, noteTag(note.id)],
   })()

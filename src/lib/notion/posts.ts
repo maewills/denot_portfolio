@@ -7,11 +7,17 @@
  *
  * - **Post**: a note. Ticked Published, it is on the site (from its Published
  *   Date when that is still to come).
- * - **Person**: an author. A note's Author names a Person row; its picture,
- *   Description (job title) and Author Bio show under the note.
+ * - **Person**: an author. A note's Author names a Person row; its picture
+ *   (Image), Description (job title), Author Bio and Link show under the note.
+ *   The site's own author's row (Megan's, src/lib/site/author.ts) also gives
+ *   the About page and /links their portrait, and signs notes with no Author.
  * - **Site Copy**: every word on the site, by slot (its Title is the slot's
- *   key, its Text the words; src/lib/copy/site-copy.ts lists them all), and,
- *   in its Image property, the share pictures (`meta.<page>.image`).
+ *   key, its Text the words, em dashes taken out; src/lib/copy/site-copy.ts
+ *   lists them all); in
+ *   its Image property, the share pictures (`meta.<page>.image`); in its
+ *   Link property, an address a slot's words point to (`support.way.<id>`).
+ * - **Work**: a piece of work, by its Slug. Only its Order is read: the
+ *   place of its case study in the Selected Work book (src/lib/site/book.ts).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -32,7 +38,9 @@ import {
   rowTitle,
   selectOf,
   textOf,
+  urlOf,
 } from "./properties"
+import { calmDashes } from "./dashes"
 import type { Icon, MediaRef, NotionRow, Tag } from "./types"
 
 /** The database's properties by name, as REPO THEM names them. The title
@@ -52,12 +60,15 @@ export const PROPS = {
   author: "Author",
   authorBio: "Author Bio",
   text: "Text",
+  link: "Link",
   font: "Font",
   fullWidth: "Full width",
+  order: "Order",
+  hidden: "Hidden",
 } as const
 
 /** The Kinds Field Notes reads. */
-export const KINDS = { post: "Post", person: "Person", copy: "Site Copy" } as const
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work" } as const
 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
@@ -101,9 +112,16 @@ export type Person = {
   role: string
   /** the line under their notes: Author Bio, else Text */
   bio: string
+  /** their portrait: the Image property, else the page's cover */
   image?: MediaRef
+  /** where the portrait is cut, 0 (top) to 100 (bottom): Cover Position */
   imageAt?: number
+  /** their page, from Link: a path on this site ("/about") or an https address */
+  link?: string
 }
+
+/** A Link worth printing: a path on this site, or an https address. */
+const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined)
 
 /** Everything the site reads from the database. */
 export type FieldNotesContent = {
@@ -114,6 +132,11 @@ export type FieldNotesContent = {
   copy: Record<string, string>
   /** Site Copy rows' Image: slot → the picture (share pictures) */
   pictures: Record<string, MediaRef>
+  /** Site Copy rows' Link: slot → the address its words point to */
+  links: Record<string, string>
+  /** Work rows' Order: the work's Slug → its place in the book
+   *  (src/lib/site/book.ts); a row with no number is left out */
+  workOrder: Record<string, number>
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -179,12 +202,14 @@ export function readPerson(row: NotionRow): Person | null {
   if (!name) return null
   const image = filesOf(row, PROPS.image)[0] ?? pageCoverOf(row)
   const imageAt = coverAtOf(row)
+  const link = safeLink(urlOf(row, PROPS.link))
   return {
     name,
     role: textOf(row, PROPS.description),
     bio: textOf(row, PROPS.authorBio) || textOf(row, PROPS.text),
     ...(image ? { image } : {}),
     ...(imageAt !== undefined ? { imageAt } : {}),
+    ...(link ? { link } : {}),
   }
 }
 
@@ -194,6 +219,8 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const people: Person[] = []
   const copy: Record<string, string> = {}
   const pictures: Record<string, MediaRef> = {}
+  const links: Record<string, string> = {}
+  const workOrder: Record<string, number> = {}
   for (const row of rows) {
     const note = readPost(row)
     if (note) {
@@ -209,19 +236,36 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       const key = rowTitle(row)
       // the first ticked row for a slot wins, as in REPO THEM
       if (!key || key in copy) continue
-      copy[key] = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
+      // the site's own words: no em dashes (./dashes.ts)
+      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim())
       const picture = filesOf(row, PROPS.image)[0]
       if (picture) pictures[key] = picture
+      const link = urlOf(row, PROPS.link)
+      if (link) links[key] = link
+      continue
+    }
+    if (usable(row) && checkboxOf(row, PROPS.published) && !checkboxOf(row, PROPS.hidden) && kindOf(row) === KINDS.work) {
+      const slug = textOf(row, PROPS.slug).trim()
+      const order = numberOf(row, PROPS.order)
+      // the first ticked row for a piece of work wins, as for Site Copy
+      if (slug && order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
     }
   }
-  return { notes, people, copy, pictures }
+  return { notes, people, copy, pictures, links, workOrder }
+}
+
+/** A name as it is compared: its case and spacing set aside. */
+export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
+
+/** The Person row with one of these names, whatever their case and spacing. */
+export function personNamed(people: Person[], ...names: string[]): Person | undefined {
+  const keys = names.filter(Boolean).map(nameKey)
+  return people.find((p) => keys.includes(nameKey(p.name)))
 }
 
 /** The author a note names, matched by name whatever its case and spacing. */
 export function authorOf(note: Pick<FieldNote, "author">, people: Person[]): Person | undefined {
-  const key = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
-  if (!note.author) return undefined
-  return people.find((p) => key(p.name) === key(note.author as string))
+  return note.author ? personNamed(people, note.author) : undefined
 }
 
 /** What the query needs to know about the database: whether it has a Kind,
@@ -237,8 +281,8 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 
 /**
  * The body of a data-source query for what the site reads, a page at a time.
- * In a REPO THEM database: ticked posts, people and Site Copy rows; anything
- * else in the database (pages, products, plans) is never fetched. An unticked
+ * In a REPO THEM database: ticked posts, people, Site Copy and Work rows;
+ * anything else in the database (pages, products, plans) is never fetched. An unticked
  * Site Copy row isn't either: its slot shows the code's words. In a
  * notes-only database: every ticked row.
  */
@@ -251,6 +295,7 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.post)] },
           { and: [published, kind(KINDS.person)] },
           { and: [published, kind(KINDS.copy)] },
+          { and: [published, kind(KINDS.work)] },
         ],
       }
     : published

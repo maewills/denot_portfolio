@@ -2,7 +2,7 @@
  * Google Analytics 4 (gtag.js) with Consent Mode v2.
  *
  * gtag.js is only fetched after the visitor accepts analytics. Ad-related
- * consent stays denied permanently — this site runs no ads.
+ * consent stays denied permanently: this site runs no ads.
  */
 
 type Gtag = (...args: unknown[]) => void;

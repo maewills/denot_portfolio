@@ -120,7 +120,7 @@ function decodePostHog(url: URL, body: Buffer | null): PostHogEvent[] {
   return Array.isArray(json) ? json : (json.batch ?? [json]);
 }
 
-/** Conversion links open mail clients / new tabs — keep the test on this page. */
+/** Conversion links open mail clients / new tabs: keep the test on this page. */
 export async function stopLinkNavigation(page: Page) {
   await page.evaluate(() => {
     document.addEventListener("click", (e) => {

@@ -52,8 +52,8 @@ function Stagebox({ project, eager, t }: { project: Project; eager: boolean; t: 
   const soon = t("book.shot.soon");
   return (
     <div className={styles.stagebox}>
-      <ProductShot project={project} device="desktop" eager={eager} soon={soon} />
-      <ProductShot project={project} device="phone" eager={eager} soon={soon} />
+      <ProductShot shots={project.shots} device="desktop" eager={eager} soon={soon} />
+      <ProductShot shots={project.shots} device="phone" eager={eager} soon={soon} />
       <Mascot project={project} eager={eager} />
     </div>
   );

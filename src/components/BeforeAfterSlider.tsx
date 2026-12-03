@@ -210,7 +210,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             position: 'relative'
           }}
         >
-          {/* Full-width draggable area — sits above everything so the whole
+          {/* Full-width draggable area: sits above everything so the whole
               slider (including the orange side) is interactive */}
           <div
             ref={draggableAreaRef}

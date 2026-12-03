@@ -8,6 +8,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { cvJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, PERSON, SITE_URL, WORK_PATH } from "@/lib/site/person";
 
@@ -28,7 +29,7 @@ const workHref = (ref: string) => {
 };
 
 export default async function CvPage() {
-  const { copy } = await getSiteContent();
+  const { copy, people } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["cv.", "profile.", "meta.site.author"]));
   const cv = cvWithWords(t);
   const person = personWithWords(t);
@@ -187,7 +188,7 @@ export default async function CvPage() {
           </p>
         </section>
       </article>
-      <JsonLd data={cvJsonLd(copy)} />
+      <JsonLd data={cvJsonLd(copy, portraitUrl(portraitOf(people)))} />
     </PageFrame>
   );
 }

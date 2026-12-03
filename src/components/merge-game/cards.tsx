@@ -1,4 +1,4 @@
-// Merge Me:gan — presentational pieces: board tokens, modal overlays,
+// Merge Me:gan: presentational pieces: board tokens, modal overlays,
 // discovery cards, and region banners. Pure rendering, no game state.
 
 import type { ChainId } from "./data";

@@ -154,7 +154,7 @@ export function MergeGame({ words }: { words: Words }) {
         (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)
           ?.closest?.("[data-nest]")
       ) {
-        // Dropping a piece on the nest releases it — the escape hatch for
+        // Dropping a piece on the nest releases it: the escape hatch for
         // a board wedged full of unmatchable pieces.
         const cur = gameRef.current;
         if (cur.board[d.from]) {
@@ -439,7 +439,7 @@ export function MergeGame({ words }: { words: Words }) {
                       );
                     }
                     // Cliff faces wherever the island meets water or its
-                    // front edges — the silhouette builds itself.
+                    // front edges: the silhouette builds itself.
                     const faceBelow =
                       row === ROWS - 1 || !isLand(idx + COLS);
                     const faceRight = col === COLS - 1 || !isLand(idx + 1);
@@ -855,7 +855,7 @@ export function MergeGame({ words }: { words: Words }) {
                             <span>{open ? tier.glyph : "🔒"}</span>
                             <span className={open ? "" : "italic"}>
                               {open
-                                ? `${tier.object} — ${tier.heading}`
+                                ? `${tier.object}: ${tier.heading}`
                                 : t("merge.chronicle.locked")}
                             </span>
                           </button>

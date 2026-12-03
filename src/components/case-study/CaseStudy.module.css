@@ -260,6 +260,31 @@
   outline-offset: 3px;
 }
 
+/* "Sponsor this project": a quiet line beside the way out, its heart in pumpkin */
+.sponsor {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  font: 500 13px / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-charcoal);
+}
+
+.sponsor svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-pumpkin);
+}
+
+.sponsor:hover,
+.sponsor:focus-visible {
+  color: var(--color-pumpkin);
+}
+
 a.shots {
   display: block;
   transition: transform 0.3s var(--ease-out-expo);

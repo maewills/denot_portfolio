@@ -11,6 +11,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata, structuredData } from "@/lib/copy/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
+import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
 import { SeasonNight } from "@/components/season/SeasonNight";
@@ -39,7 +40,7 @@ export default async function RootLayout({
 }) {
   // Structured data ties denot.app to Megan Williams and Starboard Manifest
   // for search engines; its words are Site Copy slots like any other.
-  const { copy } = await getSiteContent();
+  const { copy, people } = await getSiteContent();
   return (
     // The season attributes are written before first paint by the boot script
     // (src/lib/season/boot.ts), so <html> differs from the server's on purpose.
@@ -67,7 +68,7 @@ export default async function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy)).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy, portraitUrl(portraitOf(people)))).replace(/</g, "\\u003c") }}
         />
         <OrnamentDefs />
         <SmoothScroll>

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
 import { PageFrame } from "@/components/PageFrame";
-import { Bookplate } from "@/components/ornaments/Ornaments";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { projects, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
 import { cvWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { picture } from "@/lib/field-notes/media-sizes";
+import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
@@ -35,8 +35,9 @@ const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 export default async function AboutPage() {
-  const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "ex.bookplate.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const { copy, people } = await getSiteContent();
+  const portrait = portraitOf(people);
+  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const facts = [
@@ -70,13 +71,21 @@ export default async function AboutPage() {
             ))}
           </p>
         </div>
-        <div className="pg-title-seal" data-fn-reveal="">
-          {PERSON.image ? (
-            <Image className="pg-portrait" src={PERSON.image} alt={fillIn(t("profile.ui.portrait"), { name })} width={480} height={480} priority />
-          ) : (
-            <Bookplate top={t("ex.bookplate.top")} bottom={t("ex.bookplate.bottom")} />
-          )}
-        </div>
+        {/* Her portrait, from her Person row in Notion (src/lib/site/author.ts).
+            Until there is one the title page goes without. */}
+        {portrait ? (
+          <div className="pg-title-seal" data-fn-reveal="">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="pg-portrait"
+              {...picture(portrait.src, 208, { eager: true })}
+              alt={fillIn(t("profile.ui.portrait"), { name })}
+              width={208}
+              height={208}
+              style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
+            />
+          </div>
+        ) : null}
         <div className="pg-title-foot">
           <p className="fn-intro" data-fn-reveal="">
             {person.tagline}
