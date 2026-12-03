@@ -186,6 +186,21 @@ test.describe("the picker", () => {
     await expect(page.locator('[data-ground="spring"]')).toHaveCSS("display", "none");
   });
 
+  test("winter brings the illustrated snow: piles at the foot, snowballs and snowflakes falling", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    const snow: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/seasons/winter/")) snow.push(request.url());
+    });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    await expect(page.locator('canvas[data-season-particles="winter"]')).toBeAttached();
+    await expect.poll(() => snow.some((url) => url.includes("snowball-")) && snow.some((url) => url.includes("snowflake-"))).toBe(true);
+    await expect(page.locator('[data-ground="winter"]')).toHaveCSS("display", "block");
+    await expect(page.locator('[data-ground="winter"] img[src*="/seasons/winter/pile-"]').first()).toBeAttached();
+    await expect(page.locator(".season-autumn-ground")).toHaveCSS("display", "none");
+  });
+
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");

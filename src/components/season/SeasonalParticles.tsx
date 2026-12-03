@@ -10,7 +10,7 @@ import type { Season } from "@/lib/season/season";
  * What drifts across the home page.
  *
  *   autumn  the leaves, exactly as before (FallingLeaves, untouched)
- *   winter  small snowballs in three depths
+ *   winter  snowballs and a few snowflakes in three depths (the owner's artwork)
  *   spring  watercolour cherry blossoms and loose petals (the owner's artwork)
  *   summer  dandelion seeds, rising
  *
@@ -44,9 +44,9 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
     if (!ctx) return;
     const { kind, count } = PARTICLE_PROFILE[season];
 
-    const balls = kind === "ball" ? Array.from({ length: 5 }, (_, i) => [makeSnowball(31 + i * 17, 0), makeSnowball(31 + i * 17, 2.2)]) : [];
     // The owner's artwork where there is some (FALLING_ART), else the drawn stand-in.
-    const art = kind === "petal" ? FALLING_ART[season] : undefined;
+    const art = kind === "seed" ? undefined : FALLING_ART[season];
+    const balls = kind === "ball" && !art ? Array.from({ length: 5 }, (_, i) => [makeSnowball(31 + i * 17, 0), makeSnowball(31 + i * 17, 2.2)]) : [];
     const load = (src: string) => {
       const img = new Image();
       img.decoding = "async";
@@ -82,7 +82,15 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         const far = depth < 0.45;
         const near = depth > 0.94;
         piece.size = 0.5 * (near ? rnd(26, 38) : far ? rnd(3.5, 7) : rnd(9, 19));
-        piece.img = balls[Math.floor(rnd(0, 5))][far || near ? 1 : 0];
+        if (art) {
+          // about one in three is a snowflake; the rest are snowballs
+          piece.whole = Math.random() > 0.33;
+          const set = piece.whole ? blooms : loose;
+          piece.img = set[Math.floor(rnd(0, set.length))];
+          if (!piece.whole) piece.size *= 1.5;
+        } else {
+          piece.img = balls[Math.floor(rnd(0, 5))][far || near ? 1 : 0];
+        }
         piece.vy = near ? rnd(1.5, 2.1) : far ? rnd(0.35, 0.6) : rnd(0.75, 1.25);
         piece.sway = rnd(0.15, 0.45);
         piece.spin = rnd(-0.012, 0.012);
@@ -123,8 +131,17 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         if (kind === "ball" && p.img) {
           ctx.rotate(p.rot);
           ctx.globalAlpha = p.alpha;
-          const d = (p.size * 2 * 88) / 60;
-          ctx.drawImage(p.img, -d / 2, -d / 2, d, d);
+          if (art) {
+            const iw = p.img.width;
+            const ih = p.img.height;
+            if (iw && ih) {
+              const k = (p.size * 2) / Math.max(iw, ih);
+              ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
+            }
+          } else {
+            const d = (p.size * 2 * 88) / 60;
+            ctx.drawImage(p.img, -d / 2, -d / 2, d, d);
+          }
         } else if (kind === "petal" && p.img) {
           ctx.rotate(p.rot);
           ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));

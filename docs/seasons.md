@@ -127,26 +127,38 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    };
    ```
 
-Spring's piles are the owner's blossom piles. They are laid out exactly as the autumn piles are, and the drawn stand-in for
-that season disappears.
+Fit each picture to autumn's footprint first, so the piles overlap and sit
+exactly as autumn's do (same number, same places, same size):
+
+```bash
+python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
+```
+
+Add `solid: true` to
+draw it fully opaque (snow). Spring's blossom piles and winter's snow piles
+are the owner's. They are laid out exactly as the autumn piles are, and the
+drawn stand-in for that season disappears.
 
 ### What falls
 
-Spring's blossom and petals are illustrations; winter's snowballs and
-summer's seeds are still drawn in code. To give a season its own:
+Spring's blossom and petals and winter's snowballs and snowflakes are
+illustrations; summer's seeds are still drawn in code. To give a season its
+own:
 
 1. Put the artwork in `art/seasons/<season>/` as transparent PNGs. A sheet
-   may hold several separate pieces. Name a sheet of whole pieces
-   `blossom-….png`; anything else is treated as loose pieces.
+   may hold several separate pieces. Sprites are named after their sheet:
+   `snowflakes.png` gives `snowflake-1.webp`, `snowflake-2.webp` and so on.
+   Sheets named `pile…` are the footer piles and are skipped.
 2. Cut them into sprites (192 px, WebP, into `public/seasons/<season>/`):
 
    ```bash
-   python3 scripts/blossom-sprites.py spring /tmp/preview.png
+   python3 scripts/falling-sprites.py spring /tmp/preview.png
    ```
 
    It needs `pillow`, `numpy` and `scipy`. Pieces too faint to see on paper
    are left out; the preview shows what was kept.
-3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`.
+3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`:
+   `large` for the main pieces (blossoms, snowballs), `small` for the rest.
 
 They are only downloaded when that season is showing, never in autumn.
 

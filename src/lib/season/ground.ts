@@ -14,18 +14,24 @@ export const GROUND_HEIGHT = 190;
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
  * takes the place of the autumn piles one for one: `main` wherever
  * "pile of leaves 3.png" is used and `second` for "pile of leaves 2.png"
- * (1024 x 1403, transparent, the pile sitting where autumn's does).
+ * (1024 x 1403, transparent).
  * `main` may list several pictures; the piles take them in turn.
- * `scale` shrinks every pile about its foot, for artwork heaped higher than
- * autumn's low drifts, so it stays clear of the words above it.
+ * Fit each picture to autumn's footprint with scripts/fit-pile.py, so the
+ * piles overlap and sit exactly as autumn's do. `solid`
+ * draws the piles fully opaque (snow), where autumn's leaves let a little
+ * of the page show through.
  */
 export const GROUND_ART: Partial<
-  Record<Exclude<Season, "autumn">, { main: string | string[]; second: string; scale?: number }>
+  Record<Exclude<Season, "autumn">, { main: string | string[]; second: string; solid?: boolean }>
 > = {
   spring: {
     main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
     second: "/seasons/spring/pile-alt.webp",
-    scale: 0.65,
+  },
+  winter: {
+    main: ["/seasons/winter/pile-main-1.webp", "/seasons/winter/pile-main-2.webp"],
+    second: "/seasons/winter/pile-alt.webp",
+    solid: true,
   },
 };
 

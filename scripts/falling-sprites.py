@@ -2,17 +2,20 @@
 """Cut falling-piece artwork into sprites.
 
 Each sheet in art/seasons/<season>/ is a transparent PNG holding one or more
-separate pieces (a blossom, loose petals). Every piece is cut out, trimmed,
-scaled to 192 px on its long side and saved as WebP in public/seasons/<season>/:
-pieces from a sheet named blossom* become blossom-N.webp, the rest petal-N.webp.
-Specks and pieces too faint to see are dropped.
+separate pieces (a blossom, loose petals, snowflakes). Every piece is cut out,
+trimmed, scaled to 192 px on its long side and saved as WebP in
+public/seasons/<season>/, named after its sheet: blossom-open.png and
+blossom-side.png give blossom-N.webp, petals.png gives petal-N.webp,
+snowflakes.png gives snowflake-N.webp. Specks and pieces too faint to see are
+dropped. Sheets named pile* are the footer piles and are left alone.
 
-  python3 scripts/blossom-sprites.py spring [preview.png]
+  python3 scripts/falling-sprites.py spring [preview.png]
 
-Prints the file list to paste into SPRING_ART (src/lib/season/sprites.ts).
+Prints the file lists to paste into FALLING_ART (src/lib/season/sprites.ts).
 """
 import glob
 import os
+import re
 import sys
 
 import numpy as np
@@ -46,14 +49,16 @@ def main():
     season = sys.argv[1] if len(sys.argv) > 1 else "spring"
     src, dst = f"art/seasons/{season}", f"public/seasons/{season}"
     os.makedirs(dst, exist_ok=True)
-    for old in glob.glob(f"{dst}/blossom-*.webp") + glob.glob(f"{dst}/petal-*.webp"):
-        os.remove(old)
-    names = {"blossom": [], "petal": []}
+    sheets = [p for p in sorted(glob.glob(f"{src}/*.png")) if not os.path.basename(p).startswith("pile")]
+    kind_of = lambda path: re.match(r"[a-z]+", os.path.basename(path)).group().rstrip("s")
+    names = {kind_of(path): [] for path in sheets}
+    for kind in names:
+        for old in glob.glob(f"{dst}/{kind}-*.webp"):
+            os.remove(old)
     made = []
-    for path in sorted(glob.glob(f"{src}/*.png")):
-        kind = "blossom" if os.path.basename(path).startswith("blossom") else "petal"
+    for path in sheets:
+        kind = kind_of(path)
         for piece in pieces(path):
-            # a small second flower on a blossom sheet is still a blossom
             scale = SIZE / max(piece.size)
             piece = piece.resize((max(1, round(piece.width * scale)), max(1, round(piece.height * scale))), Image.LANCZOS)
             names[kind].append(f"/seasons/{season}/{kind}-{len(names[kind]) + 1}.webp")
@@ -62,7 +67,7 @@ def main():
     for kind, files in names.items():
         print(kind, files)
     if len(sys.argv) > 2:
-        sheet = Image.new("RGB", (len(made) * (SIZE + 12) + 12, SIZE + 24), "#f6efe0")
+        sheet = Image.new("RGB", (len(made) * (SIZE + 12) + 12, SIZE + 24), "#c9b9a0")
         for i, piece in enumerate(made):
             sheet.paste(piece, (12 + i * (SIZE + 12), 12), piece)
         sheet.save(sys.argv[2])

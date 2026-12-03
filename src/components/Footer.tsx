@@ -198,9 +198,8 @@ export function Footer() {
                   left: pile.left,
                   width: pile.w,
                   height: "auto",
-                  opacity: pile.op * 0.85,
-                  transform: `scale(${GROUND_ART[season]!.scale ?? 1})${pile.flip ? " scaleX(-1)" : ""}`,
-                  transformOrigin: "50% 100%",
+                  opacity: GROUND_ART[season]!.solid ? 1 : pile.op * 0.85,
+                  transform: pile.flip ? "scaleX(-1)" : undefined,
                   zIndex: 2 + (i % 2),
                 }}
               />
