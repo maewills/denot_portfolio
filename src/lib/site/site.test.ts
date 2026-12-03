@@ -76,13 +76,13 @@ describe("who the site says Megan is", () => {
     expect(studio.founder).toEqual({ "@id": PERSON_ID });
   });
 
-  it("leads with LinkedIn, Threads and GitHub, everywhere", () => {
-    expect(PROFILES.map((p) => p.id)).toEqual(["linkedin", "threads", "github", "bluesky"]);
-    expect(PROFILES.filter((p) => p.primary).map((p) => p.id)).toEqual(["linkedin", "threads", "github"]);
+  it("leads with GitHub, then LinkedIn and Threads, everywhere", () => {
+    expect(PROFILES.map((p) => p.id)).toEqual(["github", "linkedin", "threads", "bluesky"]);
+    expect(PROFILES.filter((p) => p.primary).map((p) => p.id)).toEqual(["github", "linkedin", "threads"]);
     expect((person.sameAs as string[]).slice(0, 4)).toEqual([
+      "https://github.com/maewills",
       "https://www.linkedin.com/in/maewills/",
       "https://www.threads.com/@maewills",
-      "https://github.com/maewills",
       "https://bsky.app/profile/maewills.bsky.social",
     ]);
     expect(SAME_AS.every((url) => url.startsWith("https://"))).toBe(true);

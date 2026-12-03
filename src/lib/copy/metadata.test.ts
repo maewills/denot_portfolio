@@ -270,9 +270,9 @@ describe("the structured data", () => {
             "Lifecycle communication",
           ],
           sameAs: [
+            "https://github.com/maewills",
             "https://www.linkedin.com/in/maewills/",
             "https://www.threads.com/@maewills",
-            "https://github.com/maewills",
             "https://bsky.app/profile/maewills.bsky.social",
             "https://www.starboardmanifest.com",
           ],

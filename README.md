@@ -154,7 +154,7 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`linkedin` / `threads` / `github` / `bluesky`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/support`, a sponsor letter, "Sponsor this project" on a case study, the line under a Field Note | `method` (`buymeacoffee` / `kofi` / `githubsponsors` / `sponsor` / `page`), `project` (for a sponsor letter or a case study), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 

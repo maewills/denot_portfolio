@@ -418,7 +418,7 @@ const WRITTEN = {
   "profile.ui.facts.name": "Full name",
   "profile.ui.facts.aka": "Also known as",
   "profile.ui.facts.handle": "Handle",
-  "profile.ui.facts.handleValue": "{handle} on LinkedIn, Threads and GitHub",
+  "profile.ui.facts.handleValue": "{handle} on GitHub, LinkedIn and Threads",
   "profile.ui.facts.based": "Based in",
   "profile.ui.facts.basedValue": "London, United Kingdom",
   "profile.ui.facts.work": "Work",
