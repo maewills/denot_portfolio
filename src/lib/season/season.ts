@@ -113,18 +113,3 @@ export const THEME_COLOR: Record<Season, string> = {
   spring: "#F6EFE0",
   summer: "#F3E6CD",
 };
-
-/** What "Festive" switches on, per season. */
-export const FESTIVE_LABEL: Record<Season, string> = {
-  autumn: "Eyes in the trees",
-  winter: "Christmas lights in the trees",
-  spring: "Blossom in the trees",
-  summer: "Fireflies",
-};
-
-export const SEASON_LABEL: Record<Season, string> = {
-  autumn: "Autumn",
-  winter: "Winter",
-  spring: "Spring",
-  summer: "Summer",
-};

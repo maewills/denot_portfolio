@@ -58,8 +58,8 @@ export function SeasonNight() {
 
   return (
     <div ref={ref} className="season-night" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- the hero's own moon, same picture */}
-      <img src="/moon.png" alt="" />
+      {/* the hero's own moon; a background so it is only fetched when night first falls */}
+      <span className="season-night-moon" />
     </div>
   );
 }

@@ -121,8 +121,8 @@ export function Nav({ words }: { words: Words }) {
           {/* Right side */}
           <div className="flex items-center gap-4">
             {/* Season picker and Festive switch: desktop here, phones in the menu */}
-            <div ref={seasonRef} className="hidden md:flex">
-              <SeasonControls id="nav" />
+            <div ref={seasonRef} className="season-slot hidden md:flex">
+              <SeasonControls id="nav" words={words} />
             </div>
 
             {/* Available badge: gives way to the picker until there is room for both */}
@@ -164,7 +164,7 @@ export function Nav({ words }: { words: Words }) {
           </div>
         </div>
         {/* The opening bookmark: once per browser, home page only */}
-        {pathname === "/" && <SeasonPrompt />}
+        {pathname === "/" && <SeasonPrompt words={words} />}
       </nav>
 
       {/* Mobile menu */}
@@ -193,7 +193,7 @@ export function Nav({ words }: { words: Words }) {
               ))}
               <span className="orn-flourish" aria-hidden="true" style={{ width: "min(100%, 14rem)" }} />
               {/* Choosing a season leaves the menu open, so the change can be seen */}
-              <SeasonControls id="menu" />
+              <SeasonControls id="menu" words={words} />
             </div>
           </motion.div>
         )}

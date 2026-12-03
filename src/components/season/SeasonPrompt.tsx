@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EVENTS, readConsent, track } from "@/lib/analytics";
 import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
-import { FESTIVE_LABEL, SEASON_LABEL, seasonOutside, type Season } from "@/lib/season/season";
+import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { seasonOutside, type Season } from "@/lib/season/season";
 import { setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
 import { markAsked, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
@@ -22,7 +23,8 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
  * It is not a modal: the page stays usable, and Done, Escape or a click
  * anywhere else puts it away for good. With reduced motion it simply appears.
  */
-export function SeasonPrompt() {
+export function SeasonPrompt({ words }: { words: Words }) {
+  const t = makeT(words);
   const season = useSeason();
   const festive = useFestive();
   const [open, setOpen] = useState(false);
@@ -155,14 +157,20 @@ export function SeasonPrompt() {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
-      <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" />
+      <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" loading="lazy" />
       {open && (
         <div ref={cardRef} className="season-bookmark" role="dialog" aria-labelledby="season-bookmark-title" style={{ right }}>
           <div ref={bodyRef} className="bm-body">
             <div className="bm-ribbon bm-weave" />
             <div className="bm-card">
               <p id="season-bookmark-title" className="bm-motto">
-                Autumn<br />is where<br />. Denot .<br />lives
+                {t("nav.season.prompt.motto.1")}
+                <br />
+                {t("nav.season.prompt.motto.2")}
+                <br />
+                {t("nav.season.prompt.motto.3")}
+                <br />
+                {t("nav.season.prompt.motto.4")}
               </p>
               <svg className="bm-check" viewBox="0 0 26 16" aria-hidden="true">
                 <path d="M0 0h5v5H0zM10.5 0h5v5h-5zM21 0h5v5h-5zM5.2 5.3h5v5h-5zM15.8 5.3h5v5h-5zM10.5 10.6h5v5h-5z" />
@@ -171,30 +179,34 @@ export function SeasonPrompt() {
             </div>
             <div className="bm-tag">
               <i className="bm-ring" aria-hidden="true" />
-              <span className="bm-loz">Seasons</span>
+              <span className="bm-loz">{t("nav.season.prompt.tag")}</span>
               <div className="bm-row">
                 <span>
-                  <b>Update season?</b>
-                  <small>{inSeason ? "You're already in season" : `Switch from autumn to ${SEASON_LABEL[outside].toLowerCase()}`}</small>
+                  <b>{t("nav.season.prompt.update")}</b>
+                  <small>
+                    {inSeason
+                      ? t("nav.season.prompt.update.inSeason")
+                      : fillIn(t("nav.season.prompt.update.switch"), { season: t(`nav.season.${outside}`).toLowerCase() })}
+                  </small>
                 </span>
                 {inSeason ? (
-                  <button type="button" role="switch" aria-checked="true" aria-label="Update season" className="season-switch" disabled>
+                  <button type="button" role="switch" aria-checked="true" aria-label={t("nav.season.prompt.update.label")} className="season-switch" disabled>
                     <i aria-hidden="true" />
                   </button>
                 ) : (
-                  <Switch on={season === outside} label="Update season" onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
+                  <Switch on={season === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
                 )}
               </div>
               <div className="bm-row">
                 <span>
-                  <b>Get festive?</b>
-                  <small>{FESTIVE_LABEL[season]}</small>
+                  <b>{t("nav.season.prompt.festive")}</b>
+                  <small>{t(`nav.season.festive.${season}`)}</small>
                 </span>
-                <Switch on={festive} label="Get festive" onChange={(on) => setFestive(on, "prompt")} />
+                <Switch on={festive} label={t("nav.season.prompt.festive.label")} onChange={(on) => setFestive(on, "prompt")} />
               </div>
               <button type="button" className="bm-done" onClick={close}>
                 <i aria-hidden="true" />
-                Done
+                {t("nav.season.prompt.done")}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { FESTIVE_LABEL, SEASONS, SEASON_LABEL, type Season } from "@/lib/season/season";
+import { makeT, type Words } from "@/lib/copy/words";
+import { SEASONS, type Season } from "@/lib/season/season";
 import { setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
 
 /** One glyph per season: a maple leaf, a snowflake, a blossom, a sun. */
@@ -50,21 +51,22 @@ export function Switch({ on, label, onChange, className = "" }: { on: boolean; l
  * The season picker and the Festive switch. `id` keeps the radio group of
  * the nav's copy apart from the mobile menu's.
  */
-export function SeasonControls({ id }: { id: string }) {
+export function SeasonControls({ id, words }: { id: string; words: Words }) {
+  const t = makeT(words);
   const season = useSeason();
   const festive = useFestive();
   return (
     <div className="season-controls" data-season-controls={id}>
-      <fieldset className="season-picker" aria-label="Season">
+      <fieldset className="season-picker" aria-label={t("nav.season.label")}>
         {SEASONS.map((option) => (
-          <label key={option} title={SEASON_LABEL[option]}>
+          <label key={option} title={t(`nav.season.${option}`)}>
             <input
               type="radio"
               name={`season-${id}`}
               value={option}
               checked={season === option}
               onChange={() => setSeason(option, "picker")}
-              aria-label={SEASON_LABEL[option]}
+              aria-label={t(`nav.season.${option}`)}
             />
             <span>
               <svg viewBox="0 0 24 24" aria-hidden="true">{GLYPH[option]}</svg>
@@ -77,11 +79,11 @@ export function SeasonControls({ id }: { id: string }) {
         role="switch"
         aria-checked={festive}
         className="season-switch season-festive"
-        title={FESTIVE_LABEL[season]}
+        title={t(`nav.season.festive.${season}`)}
         onClick={() => setFestive(!festive, "picker")}
       >
         <i aria-hidden="true" />
-        <b>Festive</b>
+        <b>{t("nav.season.festive")}</b>
       </button>
     </div>
   );
