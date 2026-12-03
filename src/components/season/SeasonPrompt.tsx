@@ -17,8 +17,10 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
 /**
  * The opening bookmark. Once per browser, on the home page, after autumn's
  * opening has played and the cookie banner is out of the way: a leaf flies
- * to the season picker, the picker pulses, and a vintage bookmark unrolls
- * under it with two questions, "Update season?" and "Get festive?".
+ * to the season picker, the picker pulses, and a paper bookmark unrolls
+ * under it with two questions, "Update season?" and "Get festive?". It is
+ * printed like the rest of the site: its floral corners and swash, its
+ * switches, its bookplate button.
  *
  * It is not a modal: the page stays usable, and Done, Escape or a click
  * anywhere else puts it away for good. With reduced motion it simply appears.
@@ -108,10 +110,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const body = bodyRef.current;
     const roll = rollRef.current;
     if (!card || !body || !roll) return;
-    // Take focus only if the visitor is not already somewhere else.
-    if (document.activeElement === document.body) {
-      card.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
-    }
+    // Take focus only if the visitor is not already somewhere else. The
+    // bookmark itself takes it, so a screen reader reads it out and Tab goes
+    // on to its first switch, with no ring drawn round a switch nobody chose.
+    if (document.activeElement === document.body) card.focus({ preventScroll: true });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof card.animate !== "function") return;
     const ease = "cubic-bezier(.33,.7,.25,1)";
     const height = card.offsetHeight;
@@ -159,10 +161,16 @@ export function SeasonPrompt({ words }: { words: Words }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
       <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" loading="lazy" />
       {open && (
-        <div ref={cardRef} className="season-bookmark" role="dialog" aria-labelledby="season-bookmark-title" style={{ right }}>
+        <div ref={cardRef} className="season-bookmark" role="dialog" aria-labelledby="season-bookmark-title" tabIndex={-1} style={{ right }}>
           <div ref={bodyRef} className="bm-body">
-            <div className="bm-ribbon bm-weave" />
-            <div className="bm-card">
+            <div className="bm-ribbon" aria-hidden="true" />
+            {/* One sheet of paper, printed: the site's corner sprigs and swash in
+                pumpkin, a double rule round it, its switches and its bookplate button. */}
+            <div className="bm-paper">
+              <i className="bm-corner bm-corner-tl" aria-hidden="true" />
+              <i className="bm-corner bm-corner-tr" aria-hidden="true" />
+              <i className="bm-corner bm-corner-br" aria-hidden="true" />
+              <i className="bm-corner bm-corner-bl" aria-hidden="true" />
               <p id="season-bookmark-title" className="bm-motto">
                 {t("nav.season.prompt.motto.1")}
                 <br />
@@ -172,14 +180,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
                 <br />
                 {t("nav.season.prompt.motto.4")}
               </p>
-              <svg className="bm-check" viewBox="0 0 26 16" aria-hidden="true">
-                <path d="M0 0h5v5H0zM10.5 0h5v5h-5zM21 0h5v5h-5zM5.2 5.3h5v5h-5zM15.8 5.3h5v5h-5zM10.5 10.6h5v5h-5z" />
-              </svg>
-              <div className="bm-slot bm-weave" />
-            </div>
-            <div className="bm-tag">
-              <i className="bm-ring" aria-hidden="true" />
-              <span className="bm-loz">{t("nav.season.prompt.tag")}</span>
+              <span className="orn-flourish bm-flourish" aria-hidden="true" />
+              <p className="bm-label">
+                <span className="orn-fleuron" aria-hidden="true" />
+                {t("nav.season.prompt.tag")}
+                <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
+              </p>
               <div className="bm-row">
                 <span>
                   <b>{t("nav.season.prompt.update")}</b>
@@ -204,8 +210,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
                 </span>
                 <Switch on={festive} label={t("nav.season.prompt.festive.label")} onChange={(on) => setFestive(on, "prompt")} />
               </div>
-              <button type="button" className="bm-done" onClick={close}>
-                <i aria-hidden="true" />
+              <button type="button" className="btn btn-primary btn-small bm-done" onClick={close}>
                 {t("nav.season.prompt.done")}
               </button>
             </div>

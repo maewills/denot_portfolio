@@ -281,6 +281,40 @@ test.describe("reduced motion", () => {
   });
 });
 
+test.describe("the bookmark and the keyboard", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("takes focus itself, rings a switch only when Tab reaches it, and Escape puts it away", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("analytics-consent", "false");
+        window.localStorage.setItem("cookie-consent", "essential");
+      } catch {}
+    });
+    await page.goto("/");
+    await expect(bookmark(page)).toBeVisible({ timeout: 15_000 });
+    // The bookmark is focused, not a switch: no ring is drawn round anything.
+    await expect(bookmark(page)).toBeFocused();
+    await expect(bookmark(page)).toHaveCSS("outline-style", "none");
+
+    await page.keyboard.press("Tab");
+    const first = bookmark(page).getByRole("switch", { name: "Update season" });
+    await expect(first).toBeFocused();
+    // The ring goes round the track, as round as the switch, never a box round the button.
+    await expect(first).toHaveCSS("outline-style", "none");
+    const track = first.locator("i");
+    await expect(track).toHaveCSS("outline-style", "solid");
+    await expect(track).toHaveCSS("border-radius", "999px");
+
+    // Done is the site's bookplate button.
+    await expect(bookmark(page).getByRole("button", { name: "Done" })).toHaveClass(/\bbtn-primary\b/);
+
+    await page.keyboard.press("Escape");
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+});
+
 test.describe("analytics", () => {
   test("season_changed and decorations_toggled are sent only after consent", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);

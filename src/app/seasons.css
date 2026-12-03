@@ -58,7 +58,7 @@
   color: var(--color-paper);
 }
 .season-picker input:focus-visible + span {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-pumpkin);
   outline-offset: 2px;
 }
 .season-picker.season-ping {
@@ -114,9 +114,14 @@
   transform: translateX(16px);
   background: var(--color-paper);
 }
+/* Focus: the site's pumpkin ring (globals.css), drawn round the track itself
+   so it is as round as the switch, never a box round the button. */
 .season-switch:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+  outline: none;
+}
+.season-switch:focus-visible i {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
 }
 .season-switch:disabled {
   cursor: default;
@@ -178,125 +183,102 @@
 }
 
 /* ── The opening bookmark ──────────────────────────────────────────────── */
-/* A vintage bookmark hanging from the nav: kraft card, a ribbon threaded
-   through a slot, a tag on the ribbon, a notched tail. */
+/* A paper bookmark hanging from the nav: one matte sheet of the slip paper
+   the cookie pop-up is printed on, a double rule and the site's floral
+   corners and swash in pumpkin, the site's switches and bookplate button,
+   and a ribbon tail. Nothing shines: no sheen, no gloss, no bevel. */
 
 .season-bookmark {
-  --kraft: color-mix(in srgb, var(--color-paper) 52%, #b98f5a);
-  --kraft-lt: color-mix(in srgb, var(--color-paper) 74%, #b98f5a);
-  --kraft-edge: rgba(90, 60, 30, 0.5);
-  --kraft-ink: color-mix(in srgb, var(--color-charcoal) 72%, #000);
   position: absolute;
   top: 100%;
   width: 236px;
   z-index: 55;
-  color: var(--kraft-ink);
+  color: var(--color-ink);
   text-align: center;
   transform-origin: 50% 0;
-  filter: drop-shadow(0 14px 14px rgba(30, 20, 10, 0.38));
+  filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+}
+.season-bookmark:focus {
+  outline: none;
 }
 .season-bookmark .bm-body {
   position: relative;
-  padding-bottom: 70px;
+  padding-bottom: 52px;
 }
-.season-bookmark .bm-card {
+.season-bookmark .bm-paper {
   position: relative;
   z-index: 1;
-  padding: 16px 16px 22px;
-  border: 1px solid var(--kraft-edge);
-  border-top: 0;
-  border-radius: 0 0 9px 9px;
-  background:
-    radial-gradient(ellipse at 15% 82%, rgba(120, 80, 40, 0.2), transparent 42%),
-    radial-gradient(ellipse at 88% 8%, rgba(120, 80, 40, 0.16), transparent 36%),
-    radial-gradient(ellipse at 70% 60%, rgba(255, 240, 210, 0.18), transparent 50%),
-    var(--kraft);
+  padding: 26px 22px 24px;
+  background: var(--color-slip);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
 }
+/* The printed double rule */
+.season-bookmark .bm-paper::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 3px double color-mix(in srgb, var(--color-pumpkin) 55%, transparent);
+  pointer-events: none;
+}
+.season-bookmark .bm-corner {
+  position: absolute;
+  width: 2.4rem;
+  height: 2.4rem;
+  pointer-events: none;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-corner) center / contain no-repeat;
+  mask: var(--orn-corner) center / contain no-repeat;
+}
+.season-bookmark .bm-corner-tl { top: 12px; left: 12px; }
+.season-bookmark .bm-corner-tr { top: 12px; right: 12px; transform: rotate(90deg); }
+.season-bookmark .bm-corner-br { right: 12px; bottom: 12px; transform: rotate(180deg); }
+.season-bookmark .bm-corner-bl { bottom: 12px; left: 12px; transform: rotate(270deg); }
 .season-bookmark .bm-motto {
-  margin: 14px 0 8px;
+  margin: 14px 0 6px;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.28em;
-  line-height: 2.15;
+  line-height: 2.1;
   text-transform: uppercase;
+  color: var(--color-ink);
 }
-.season-bookmark .bm-check {
-  display: inline-block;
-  width: 26px;
-  height: 16px;
-  fill: var(--kraft-ink);
+.season-bookmark .bm-flourish {
+  width: 9.5rem;
+  margin-block: 4px 14px;
 }
-.season-bookmark .bm-weave {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 5%, transparent 9% 91%, rgba(255, 255, 255, 0.4) 95%),
-    var(--season-accent);
-}
-.season-bookmark .bm-slot {
-  margin: 30px auto 0;
-  width: 98px;
-  height: 20px;
-  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--kraft-edge);
-}
-.season-bookmark .bm-ribbon {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  margin-left: -45px;
-  width: 90px;
-  top: 150px;
-  bottom: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
-}
-.season-bookmark .bm-tag {
-  position: relative;
-  z-index: 1;
-  width: 204px;
-  margin: 20px auto 0;
-  padding: 16px 14px 14px;
-  background: var(--kraft-lt);
-  box-shadow: 0 0 0 1px var(--kraft-edge), 0 0 0 6px var(--kraft), 0 0 0 7px var(--kraft-edge);
-}
-.season-bookmark .bm-ring {
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  width: 38px;
-  height: 38px;
-  margin-left: -19px;
-  border: 1px solid var(--kraft-ink);
-  border-radius: 50%;
-}
-.season-bookmark .bm-loz {
-  position: relative;
-  display: inline-block;
-  margin: 6px 0 12px;
-  padding: 3px 16px 3px 19px;
-  background: var(--kraft-ink);
-  color: var(--kraft-lt);
-  font-family: var(--font-sans);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.32em;
+.season-bookmark .bm-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--color-slip-line);
+  font: 700 0.62rem/1 var(--font-sans);
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  clip-path: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%);
+  color: var(--color-ink);
+}
+.season-bookmark .bm-label .orn-fleuron {
+  font-size: 0.85rem;
 }
 .season-bookmark .bm-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 10px 0;
+  gap: 12px;
+  padding: 11px 0;
   text-align: left;
 }
 .season-bookmark .bm-row + .bm-row {
-  border-top: 1px dashed color-mix(in srgb, var(--kraft-ink) 30%, transparent);
+  border-top: 2px dotted var(--color-slip-line);
 }
 .season-bookmark .bm-row b {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -308,62 +290,48 @@
   font-size: 0.56rem;
   font-weight: 600;
   letter-spacing: 0.12em;
+  line-height: 1.6;
   text-transform: uppercase;
-  color: var(--kraft-ink);
+  color: var(--color-charcoal);
 }
-.season-bookmark .season-switch i {
-  width: 42px;
-  height: 22px;
-  border-color: var(--kraft-ink);
-}
-.season-bookmark .season-switch i::after {
-  width: 16px;
-  height: 16px;
-  background: var(--kraft-ink);
-}
-.season-bookmark .season-switch[aria-checked="true"] i::after {
-  transform: translateX(20px);
-  background: var(--kraft-lt);
-}
-.season-bookmark .season-switch:focus-visible,
-.season-bookmark .bm-done:focus-visible {
-  outline: 2px solid var(--kraft-ink);
-  outline-offset: 2px;
+.season-bookmark .season-switch {
+  flex: none;
 }
 .season-bookmark .bm-done {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 8px 18px;
-  border: 1px solid var(--kraft-ink);
-  background: var(--kraft-ink);
-  color: var(--kraft-lt);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  cursor: pointer;
+  margin: 10px auto 18px;
+  min-width: 8rem;
 }
-.season-bookmark .bm-done i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--season-accent);
+/* The ribbon tail: plain woven tape, matte, cut in a swallowtail */
+.season-bookmark .bm-ribbon {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  width: 30px;
+  height: 120px;
+  margin-left: -15px;
+  background:
+    repeating-linear-gradient(90deg, rgb(var(--k-26-15-2) / 0.07) 0 1px, transparent 1px 3px),
+    var(--season-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%);
 }
+/* While it unrolls: the rest of the sheet, still rolled up */
 .season-bookmark .bm-roll {
   position: absolute;
   z-index: 3;
-  left: -5px;
-  right: -5px;
-  top: -9px;
-  height: 18px;
-  border-radius: 9px;
+  left: -4px;
+  right: -4px;
+  top: -8px;
+  height: 16px;
+  border-radius: 8px;
   opacity: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #7a5a34, #e6c999 32%, #c9a56d 58%, #6f5230);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-slip) 72%, var(--color-ink)),
+    var(--color-slip) 38%,
+    color-mix(in srgb, var(--color-slip) 86%, var(--color-ink))
+  );
 }
 
 /* ── Festive scenes: pieces in the trees of a landscape ────────────────── */

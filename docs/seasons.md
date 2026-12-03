@@ -22,13 +22,17 @@ from the nav. Their choice is remembered in their browser.
    is different from before seasons existed.
 2. **Once the opening has finished** (and the cookie banner has been answered),
    a leaf flies to the season picker in the nav, the picker pulses, and a
-   **vintage bookmark** unrolls beneath it with two switches:
+   **paper bookmark** unrolls beneath it, printed like the rest of the site
+   (the slip paper of the cookie pop-up, a double rule, the floral corners
+   and swash in pumpkin, the bookplate button), with two switches:
    - **Update season?** switches to the season outside their window (by their
      own clock, and their hemisphere from their time zone).
    - **Get festive?** turns on decorations.
 
    **Done**, Escape or a click elsewhere puts it away. It is shown once per
-   browser, on the home page only.
+   browser, on the home page only. It takes the keyboard's focus itself (so
+   a screen reader reads it out); Tab then goes to its switches, whose focus
+   ring is the site's pumpkin ring drawn round the switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun) with a
    **Festive** switch beside it. On a phone both are in the menu.
 4. **A change of season passes through night**: dusk falls, the moon shows,
