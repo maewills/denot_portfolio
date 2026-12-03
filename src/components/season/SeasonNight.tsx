@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SEASON_NIGHT_EVENT } from "@/lib/season/store";
-import { NIGHT_RGB, type Season } from "@/lib/season/season";
+import { RESTART_GRACE_MS, SEASON_NIGHT_EVENT, page, type NightDetail } from "@/lib/season/store";
+import { NIGHT_RGB } from "@/lib/season/season";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 /** Dusk, then dawn, in milliseconds. */
@@ -13,10 +13,17 @@ export const DAWN_MS = 2600;
  * Night between seasons. A change of season is never a colour fade: dusk
  * falls over the whole window, the moon shows, the season swaps underneath
  * in the dark, and day breaks on the new one. The sky is the season being
- * arrived at. The hero's own opening (Hero.tsx) is separate and untouched.
+ * arrived at.
+ *
+ * On the home page the night does not lift: at full dark the page starts
+ * again from the top (store.ts), and the hero's own opening (Hero.tsx), which
+ * starts in the dark, is the day breaking on the new season.
  */
 export function SeasonNight() {
   const ref = useRef<HTMLDivElement>(null);
+
+  // The page that a change of season started again has loaded: settle it.
+  useEffect(() => page.settle(), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -24,7 +31,7 @@ export function SeasonNight() {
     let running: Animation | null = null;
 
     const onNight = (event: Event) => {
-      const { swap, season } = (event as CustomEvent<{ swap: () => void; season: Season }>).detail;
+      const { swap, season, restart } = (event as CustomEvent<NightDetail>).detail;
       event.preventDefault(); // this component makes the swap, at full dark
       running?.cancel();
       el.style.setProperty("--season-night-rgb", NIGHT_RGB[season].replace(/,/g, " "));
@@ -34,11 +41,14 @@ export function SeasonNight() {
       running.onfinish = () => {
         swap();
         // Sections may have changed height; let scroll-driven motion re-measure.
-        requestAnimationFrame(() => ScrollTrigger.refresh());
+        if (!restart) requestAnimationFrame(() => ScrollTrigger.refresh());
+        // Starting again, the page stays dark until it reloads; day breaks
+        // here only if it is somehow still here after the grace.
         running = el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
           duration: DAWN_MS,
+          delay: restart ? RESTART_GRACE_MS : 0,
           easing: "ease-in-out",
-          fill: "forwards",
+          fill: "both",
         });
         running.onfinish = () => {
           el.style.visibility = "hidden";

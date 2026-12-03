@@ -411,6 +411,14 @@ describe("track", () => {
     expect(dataLayer().at(-1)).toEqual(["event", "case_study_opened", { project: "Starboard", project_index: 0 }]);
   });
 
+  it("sends an event at once, by beacon, when the page is about to go", () => {
+    setAnalyticsConsent(true);
+    const props = { season: "winter", from: "autumn", source: "picker" };
+    track(EVENTS.seasonChanged, props, { beforeUnload: true });
+    expect(ph.capture).toHaveBeenCalledWith("season_changed", props, { send_instantly: true, transport: "sendBeacon" });
+    expect(dataLayer().at(-1)).toEqual(["event", "season_changed", props]);
+  });
+
   it("uses GA4-valid event names", () => {
     for (const name of Object.values(EVENTS)) {
       expect(name).toMatch(/^[a-z][a-z0-9_]{0,39}$/);

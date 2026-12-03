@@ -244,6 +244,8 @@ export function Hero({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="hero"
+      // Opens on its own night: a change of season starts the page again (lib/season/store.ts).
+      data-season-opening=""
       className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden hero-section"
       style={{ backgroundColor: "var(--color-paper)" }}
     >

@@ -37,9 +37,19 @@ from the nav. Their choice is remembered in their browser.
    **Festive** switch beside it. On a phone both are in the menu.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
+   **On the home page the page starts again**: at full dark it reloads at
+   the very top, in the new season, and the hero's opening (which starts in
+   the night) plays again as the day breaking. Everywhere else the season
+   swaps in place and the visitor stays where they are. Festive never
+   reloads anything.
 
 With "reduce motion" switched on in their system, the bookmark simply
-appears, seasons swap at once, and nothing drifts or blinks.
+appears, seasons swap at once (on the home page, the page starts again at
+once, with no night), and nothing drifts or blinks.
+
+Each season's night sky is near black (spring's is `#0B0C10`), never the
+colour of its leaves; a test holds every night dark and never green. The
+footer strip and the buttons keep the season's own colours.
 
 ## The rule: autumn never changes
 
@@ -219,7 +229,13 @@ bookmark's motto, questions and button. `{season}` in
   few things that only exist in the browser: the picker, the bookmark, the
   drifting pieces, the festive scenes, the book's characters.
 - **`setSeason(next)`** stores the choice, reports `season_changed`, and asks
-  `SeasonNight` to run dusk; the season is swapped at full dark.
+  `SeasonNight` to run dusk; the season is swapped at full dark. On a page
+  whose opening starts in the night (the hero carries `data-season-opening`)
+  it starts the page again instead (`page.startAgain()`): the browser is
+  told not to put the scroll back for that one reload (`history.scrollRestoration`),
+  the night stays down until the page goes, and `SeasonNight` settles the
+  new page once loaded. `season_changed` is sent at once, by beacon, so it
+  leaves with the page.
 - **Festive placement** is responsive by construction: each piece is a
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
@@ -232,6 +248,9 @@ bookmark's motto, questions and button. `{season}` in
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
 | `denot-season-asked` | `1` once the bookmark has been answered or closed |
+
+And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
+while the home page that a change of season started again is loading.
 
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and

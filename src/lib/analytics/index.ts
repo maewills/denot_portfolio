@@ -146,10 +146,20 @@ export function handleConsentStorageChange(event: StorageEvent): void {
   else stopAnalytics();
 }
 
+export type TrackOptions = {
+  /** The page goes straight after (it reloads): PostHog sends the event at
+   *  once, by beacon, instead of keeping it in its batch. GA4 needs nothing:
+   *  gtag sends what it has queued, by beacon, as the page is hidden. */
+  beforeUnload?: boolean;
+};
+
 /** Send a custom event to PostHog and GA4 (only with consent). */
-export function track(event: EventName, properties: EventProperties = {}): void {
+export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
-  if (posthog.__loaded) posthog.capture(event, properties);
+  if (posthog.__loaded) {
+    if (beforeUnload) posthog.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
+    else posthog.capture(event, properties);
+  }
   sendGAEvent(event, toGAParams(properties));
 }
 
