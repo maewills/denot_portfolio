@@ -25,7 +25,15 @@ export interface Landscape {
   zones: [number, number, number, number][];
   /** Pairs of eyes: [x, y, radius in px at desktop, shape 0..4]. */
   eyes: [number, number, number, number][];
+  /** Autumn's pumpkins, sitting on the ground: [x, y of the base, height as a
+   *  fraction of the picture's height, 1 to face the other way]. Further back
+   *  is smaller. */
+  pumpkins: [number, number, number, number][];
 }
+
+/** Autumn's Festive artwork (scripts/festive-sprites.py). */
+export const PUMPKIN_ART = { src: "/seasons/autumn/pumpkin.webp", width: 310, height: 320 };
+export const BAT_ART = { src: "/seasons/autumn/bat.webp", width: 527, height: 560 };
 
 const HERO_MASK = [
     "0011000000100000000000000000000000001100000000000000000000000000",
@@ -135,6 +143,9 @@ export const HERO_LANDSCAPE: Landscape = {
     [0.64, 0.2, 6, 0], [0.755, 0.13, 4, 1], [0.84, 0.26, 7, 2], [0.935, 0.17, 4.5, 3], [0.04, 0.22, 6, 4],
     [0.13, 0.115, 4, 0], [0.895, 0.36, 5, 1], [0.61, 0.31, 4, 3], [0.725, 0.225, 5.5, 2], [0.975, 0.29, 4, 4],
   ],
+  // one far off where the path meets the grass, three nearer; all clear of the
+  // words and the library stamp, and two of them inside a phone's crop
+  pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1], [0.43, 0.95, 0.1, 0]],
 };
 
 /** "How we work": /denot background var flipped.png */
@@ -153,4 +164,6 @@ export const ABOUT_LANDSCAPE: Landscape = {
     [0.085, 0.4, 6, 0], [0.2, 0.38, 5, 1], [0.3, 0.47, 4.5, 3], [0.74, 0.5, 5, 2], [0.87, 0.42, 6, 4],
     [0.95, 0.36, 4.5, 1], [0.62, 0.5, 4, 0], [0.4, 0.52, 4, 3], [0.33, 0.34, 5, 2],
   ],
+  // on the right bank, away from the words
+  pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1], [0.6, 0.735, 0.055, 0]],
 };

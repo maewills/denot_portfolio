@@ -58,7 +58,7 @@ test.describe("a first visit", () => {
 
     await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
     await expect(bookmark(page)).toContainText("Switch from autumn to winter");
-    await expect(bookmark(page)).toContainText("Eyes in the trees");
+    await expect(bookmark(page)).toContainText("Eyes, pumpkins and a bat");
 
     await bookmark(page).getByRole("switch", { name: "Update season" }).click();
     await expect(html(page)).toHaveAttribute("data-season", "winter");
@@ -222,12 +222,25 @@ test.describe("the picker", () => {
     const festive = navControls(page).getByRole("switch", { name: "Festive" });
     await expect(festive).toHaveAttribute("aria-checked", "false", { timeout: 15_000 });
     await expect(page.locator(".season-scene")).toHaveCount(0);
+    await expect(page.locator(".season-bat")).toHaveCount(0);
 
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
     await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(10);
     await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(9);
+    // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
+    await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(4);
+    await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
+    const bat = page.locator('.season-bat img[src="/seasons/autumn/bat.webp"]');
+    await expect(bat).toBeVisible();
+    const width = page.viewportSize()!.width;
+    // it slides in from the right, then stays: most of it on screen, the cut end of the branch off it
+    await expect.poll(async () => (await page.locator(".season-bat").boundingBox())!.x, { timeout: 15_000 }).toBeLessThan(width - 60);
+    const box = (await page.locator(".season-bat").boundingBox())!;
+    expect(box.x).toBeGreaterThan(width * 0.75);
+    expect(box.x + box.width).toBeGreaterThan(width);
+    expect(await page.locator(".season-bat").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
 
     await page.reload();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
@@ -237,6 +250,8 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-season", "summer");
     await expect(page.locator('#hero .season-scene[data-scene="summer"] .season-firefly')).toHaveCount(46);
     await expect(page.locator(".season-eyes")).toHaveCount(0);
+    await expect(page.locator(".season-pumpkin")).toHaveCount(0);
+    await expect(page.locator(".season-bat")).toHaveCount(0);
 
     await festive.click();
     await expect(page.locator(".season-scene")).toHaveCount(0);

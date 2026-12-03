@@ -5,7 +5,7 @@ import { coverMap, seeded } from "./cover";
 import { GROUND_ART, drawGround, groundArtSrc } from "./ground";
 import { drawScene, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
-import { ABOUT_LANDSCAPE, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, type Landscape } from "./scenery";
+import { ABOUT_LANDSCAPE, BAT_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PUMPKIN_ART, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
 const BOXES: [number, number][] = [[400, 800], [820, 1000], [1280, 800], [1920, 1000]];
@@ -85,6 +85,39 @@ describe("drawScene", () => {
     expect(html.match(/class="season-eyes"/g)).toHaveLength(HERO_LANDSCAPE.eyes.length);
     expect(html).toContain('class="season-pupil"');
     expect(html).not.toMatch(/owl|wing|body/);
+  });
+
+  it("autumn: a few pumpkins on the ground, below the trees, the same every time", () => {
+    for (const land of [HERO_LANDSCAPE, ABOUT_LANDSCAPE]) {
+      const html = drawScene("autumn", land, "t", 1280, 800);
+      expect(html.split(PUMPKIN_ART.src).length - 1).toBe(land.pumpkins.length);
+      expect(land.pumpkins.length).toBeGreaterThanOrEqual(3);
+      expect(land.pumpkins.length).toBeLessThanOrEqual(5);
+      expect(drawScene("autumn", land, "t", 1280, 800)).toBe(html);
+      for (const [x, y, size] of land.pumpkins) {
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(1);
+        // the ground is the lower half of both pictures
+        expect(y).toBeGreaterThan(0.45);
+        expect(y).toBeLessThanOrEqual(1);
+        expect(size).toBeGreaterThan(0.03);
+        expect(size).toBeLessThan(0.15);
+      }
+    }
+  });
+
+  it("pumpkins belong to autumn only", () => {
+    for (const season of ["winter", "spring", "summer"] as const) {
+      expect(drawScene(season, HERO_LANDSCAPE, "t", 1280, 800)).not.toContain(PUMPKIN_ART.src);
+    }
+  });
+
+  it("the pumpkin and the bat are in public/ at the size the code states", () => {
+    for (const art of [PUMPKIN_ART, BAT_ART]) {
+      expect(existsSync(join(process.cwd(), "public", art.src))).toBe(true);
+      expect(art.width).toBeGreaterThan(0);
+      expect(art.height).toBeGreaterThan(0);
+    }
   });
 
   it("winter: lights only, no strings", () => {

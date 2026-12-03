@@ -10,6 +10,7 @@ import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { Footer } from "@/components/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
+import { FestiveBat } from "@/components/season/FestiveBat";
 import { SeasonalParticles } from "@/components/season/SeasonalParticles";
 import { TwinklingStars } from "@/components/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
@@ -43,6 +44,7 @@ export function HomePage({ words, book }: { words: Words; book?: readonly string
           are visible from the very first second on mobile. Count is halved on mobile
           to keep GPU/CPU load manageable. */}
       <SeasonalParticles isMobile={isMobile} />
+      <FestiveBat />
 
       <Nav words={words} />
       <main>

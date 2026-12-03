@@ -69,11 +69,32 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
+| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | blossom in the trees | fireflies |
 
 Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.
+
+Autumn has two illustrated pieces as well as its eyes:
+
+- **Pumpkins** sit on the ground of each landscape. Their places are the
+  `pumpkins` list of each landscape in `src/lib/season/scenery.ts`:
+  `[x, y of the base, height, 1 to face the other way]`, all as fractions of
+  the picture, so they hold their spot on the grass at any screen size. Keep
+  them clear of the words and the stamps; a phone shows only the middle third
+  of the hero (x from 0.33 to 0.67).
+- **The bat** hangs from a branch that reaches in from the right edge of the
+  screen on the home page and stays there as the page scrolls
+  (`src/components/season/FestiveBat.tsx`, `.season-bat` in `seasons.css`). It
+  slides in after the opening scene, sways gently, takes no clicks, and holds
+  still under reduced motion.
+
+To replace either picture, save the new one as
+`art/seasons/autumn/pumpkin.png` or `bat.png` (transparent PNG) and run
+`python3 scripts/festive-sprites.py`, which keeps the largest piece on the
+sheet, trims it and writes the WebP to `public/seasons/autumn/`. If its
+proportions change, copy the printed size into `PUMPKIN_ART` or `BAT_ART`
+in `scenery.ts`.
 
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
@@ -264,7 +285,7 @@ bookmark's motto, questions and button. `{season}` in
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes and firefly zones |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins and firefly zones |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
