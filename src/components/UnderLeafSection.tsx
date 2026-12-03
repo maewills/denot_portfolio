@@ -7,13 +7,13 @@ import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
-import { PROFILES } from "@/lib/site/person";
+import { PERSON, PROFILES } from "@/lib/site/person";
 
 type FooterLink = { slot: SlotKey; href: string };
 
-/** The site's own pages, and the address to write to, as words. */
+/** The site's own pages, as words. The address to write to is the first of
+ *  the marks below them. */
 const PAGES: FooterLink[] = [
-  { slot: "footer.links.email", href: "mailto:hello@denot.app" },
   { slot: "footer.links.about", href: "/about" },
   { slot: "footer.links.work", href: "/work" },
   { slot: "footer.links.cv", href: "/cv" },
@@ -55,7 +55,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       style={{
-        backgroundColor: "#4A3B32",
+        backgroundColor: "var(--strip)",
         paddingTop: "3rem",
         paddingBottom: "5rem",
         position: "relative",
@@ -76,9 +76,21 @@ export function UnderLeafSection({ words }: { words: Words }) {
           ))}
         </nav>
 
-        {/* Her profiles, as their marks (src/lib/site/person.ts): each named
-            for a screen reader by its label slot */}
+        {/* Where to find her, as marks: her address first (a click is
+            contact_clicked), then her profiles in their order
+            (src/lib/site/person.ts). Each is named for a screen reader, and
+            on hover, by its slot. */}
         <ul className="footer-social" data-track-location="footer">
+          <li>
+            <a
+              href={`mailto:${PERSON.email}`}
+              className="footer-icon"
+              aria-label={t("footer.links.email")}
+              title={t("footer.links.email")}
+            >
+              <SocialIcon name="mail" />
+            </a>
+          </li>
           {PROFILES.map((profile) => (
             <li key={profile.id}>
               <a
@@ -104,13 +116,13 @@ export function UnderLeafSection({ words }: { words: Words }) {
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.stack")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.copyright")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
             <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
             <span className="orn-fleuron footer-mark" aria-hidden="true" />
             <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>

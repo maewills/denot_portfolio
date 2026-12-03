@@ -97,7 +97,7 @@ Titles are `area.name`, so rows sort into groups:
 | `portfolio.ui.` | The Work page's own headings and labels |
 | `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`… |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
-| `nav.` | The top bar, its links and the phone menu's button labels |
+| `nav.` | The top bar, its links and the phone menu's button labels; `nav.season.*` is the season picker, the Festive switch and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
@@ -231,7 +231,7 @@ page on a phone and on a wide screen:
   heading, the CV, the link-in-bio page, the share card and what search
   engines are told. Search engines recognise a person from a name written
   the same way in many places, so change it only if the name changes, and
-  then on LinkedIn, Threads, GitHub and Bluesky too ([docs/seo.md](seo.md)).
+  then on GitHub, LinkedIn, Threads and Bluesky too ([docs/seo.md](seo.md)).
 - **`profile.description`** is the one sentence search results and AI
   assistants quote. Keep it one sentence, in the third person, starting with
   her full name.

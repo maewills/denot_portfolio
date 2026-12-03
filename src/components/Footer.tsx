@@ -18,6 +18,8 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 import { useState, useEffect } from "react";
+import { SeasonGround } from "@/components/season/SeasonGround";
+import { GROUND_ART, groundArtSrc } from "@/lib/season/ground";
 
 /* Desktop: 8 piles, each ~40-45 % of container width */
 const DESKTOP_PILES = [
@@ -91,6 +93,9 @@ export function Footer() {
           overflow:      "visible",
         }}
       >
+        {/* Autumn's ground: shown only in autumn (seasons.css). display: contents
+            keeps every piece laid out exactly as before the wrapper existed. */}
+        <div className="season-autumn-ground">
         {/* ── Hand-drawn ground line ───────────────────────────────────── */}
         <svg
           viewBox="0 0 1000 24"
@@ -112,7 +117,7 @@ export function Footer() {
                C515,9 555,16 595,13 C635,10 675,15 715,12
                C755,9 795,16 835,13 C875,10 915,15 955,12
                C975,11 990,14 1005,13"
-            stroke="rgba(205,133,63,0.6)"
+            stroke="rgb(var(--k-205-133-63) / 0.6)"
             strokeWidth="5"
             fill="none"
             strokeLinecap="round"
@@ -124,7 +129,7 @@ export function Footer() {
                C515,8 555,15 595,12 C635,9 675,14 715,11
                C755,8 795,15 835,12 C875,9 915,14 955,11
                C975,10 990,13 1005,12"
-            stroke="rgba(222,184,135,0.7)"
+            stroke="rgb(var(--k-222-184-135) / 0.7)"
             strokeWidth="2.2"
             fill="none"
             strokeLinecap="round"
@@ -174,6 +179,35 @@ export function Footer() {
             }}
           />
         ))}
+        </div>
+
+        {/* Other seasons: illustrated piles when the owner has supplied them
+            (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
+        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => (
+          <div key={season} className="season-ground-art" data-ground={season}>
+            {piles.map((pile, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`${season}-${i}`}
+                src={groundArtSrc(season, pile.src, i)}
+                alt=""
+                loading="lazy"
+                style={{
+                  position: "absolute",
+                  bottom: pile.bottom,
+                  left: pile.left,
+                  width: pile.w,
+                  height: "auto",
+                  opacity: pile.op * 0.85,
+                  transform: `scale(${GROUND_ART[season]!.scale ?? 1})${pile.flip ? " scaleX(-1)" : ""}`,
+                  transformOrigin: "50% 100%",
+                  zIndex: 2 + (i % 2),
+                }}
+              />
+            ))}
+          </div>
+        ))}
+        <SeasonGround />
       </div>
     </footer>
   );

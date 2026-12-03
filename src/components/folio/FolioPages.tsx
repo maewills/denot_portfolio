@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { illustrationFor } from "@/data/illustrations";
+import { useSeason } from "@/lib/season/store";
 import { workUrl } from "@/data/projects";
 import { fillIn, type T } from "@/lib/copy/words";
 import type { Project } from "@/types";
@@ -29,7 +30,8 @@ export interface PageProps {
 const plate = (t: T, index: number, count: number) => fillIn(t("book.plate"), { n: roman(index + 1), count: roman(count) });
 
 function Mascot({ project, eager }: { project: Project; eager: boolean }) {
-  const art = illustrationFor(project);
+  // dressed for the season when an approved outfit exists (src/data/illustrations.ts)
+  const art = illustrationFor(project, useSeason());
   if (!art) return null;
   return (
     <Image

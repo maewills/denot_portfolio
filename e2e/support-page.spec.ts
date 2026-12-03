@@ -106,24 +106,36 @@ test.describe("the ways to it", () => {
     await expect(line.getByRole("link", { name: "Support the work" })).toHaveAttribute("href", "/support");
   });
 
-  test("the footer lists the pages, Support among them, and every profile by its icon", async ({ page }) => {
+  test("the footer lists the pages, Support among them, then email and every profile by its icon", async ({ page }) => {
     await page.goto("/about");
     const footer = page.locator('[data-track-location="footer"]');
     await expect(footer.getByRole("link", { name: "Support", exact: true })).toHaveAttribute("href", "/support");
+    // the address is an icon now, not one of the words
+    await expect(page.locator(".footer-links a[href^='mailto:']")).toHaveCount(0);
 
     const icons = page.locator(".footer-social a");
-    await expect(icons).toHaveCount(4);
+    await expect(icons).toHaveCount(5);
     for (const icon of await icons.all()) {
-      await expect(icon).toHaveAttribute("rel", /\bme\b/);
-      await expect(icon).toHaveAttribute("target", "_blank");
       await expect(icon).toHaveAttribute("aria-label", /\S/);
+      await expect(icon).toHaveAttribute("title", /\S/);
       await expect(icon.locator("svg[data-icon]")).toHaveCount(1);
       const box = await icon.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(icons.first()).toHaveAttribute("href", /linkedin\.com/);
-    await expect(page.locator('.footer-social a[href*="github.com/maewills"]')).toHaveCount(1);
+    // email first, then GitHub, LinkedIn, Threads and Bluesky
+    const email = icons.first();
+    await expect(email).toHaveAttribute("href", "mailto:hello@denot.app");
+    await expect(email).toHaveAttribute("aria-label", "hello@denot.app");
+    await expect(email.locator("svg[data-icon]")).toHaveAttribute("data-icon", "mail");
+    await expect(email).not.toHaveAttribute("target", /./);
+    const profiles = icons.locator("xpath=self::a[@data-social]");
+    await expect(profiles).toHaveCount(4);
+    expect(await profiles.evaluateAll((links) => links.map((link) => link.getAttribute("data-social")))).toEqual(["github", "linkedin", "threads", "bluesky"]);
+    for (const icon of await profiles.all()) {
+      await expect(icon).toHaveAttribute("rel", /\bme\b/);
+      await expect(icon).toHaveAttribute("target", "_blank");
+    }
   });
 
   test("the top navigation no longer lists the CV", async ({ page }) => {

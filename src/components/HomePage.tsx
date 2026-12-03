@@ -10,7 +10,7 @@ import { HowWeWork } from "@/components/HowWeWork";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { Footer } from "@/components/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
-import { FallingLeaves } from "@/components/FallingLeaves";
+import { SeasonalParticles } from "@/components/season/SeasonalParticles";
 import { TwinklingStars } from "@/components/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
 
@@ -36,11 +36,13 @@ export function HomePage({ words, book }: { words: Words; book?: readonly string
       {/* Twinkling stars on initial load */}
       <TwinklingStars />
       
+      {/* Autumn's leaves, exactly as below; other seasons drift their own pieces
+          (src/components/season/SeasonalParticles.tsx). */}
       {/* Global leaf layer: position:fixed, drifts across ALL sections continuously.
           zIndex 12 places leaves above the hero purple overlay (z-index 10) so they
           are visible from the very first second on mobile. Count is halved on mobile
           to keep GPU/CPU load manageable. */}
-      <FallingLeaves isFixed count={isMobile ? 20 : 40} minSize={24} maxSize={82} zIndex={12} />
+      <SeasonalParticles isMobile={isMobile} />
 
       <Nav words={words} />
       <main>
@@ -54,7 +56,7 @@ export function HomePage({ words, book }: { words: Words; book?: readonly string
           id="work"
           className="relative overflow-hidden"
           style={{
-            backgroundColor: "#EDDBA9",
+            backgroundColor: "var(--k-eddba9)",
             paddingTop: isMobile ? "1.25rem" : "4rem",
             paddingBottom: isMobile ? "2rem" : "3.5rem",
           }}

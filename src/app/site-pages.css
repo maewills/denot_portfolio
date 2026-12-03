@@ -16,7 +16,7 @@
 .pg-body a,
 .pg-facts a,
 .pg-meta a {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -43,12 +43,12 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  box-shadow: 0 18px 40px rgba(26, 15, 2, 0.18);
+  box-shadow: 0 18px 40px rgb(var(--k-26-15-2) / 0.18);
 }
 .pg-study-art {
   width: clamp(8rem, 20vw, 16rem);
   height: auto;
-  filter: drop-shadow(0 12px 22px rgba(26, 15, 2, 0.18));
+  filter: drop-shadow(0 12px 22px rgb(var(--k-26-15-2) / 0.18));
 }
 
 /* ─── About, set as a book ───────────────────────────────────────────────
@@ -85,7 +85,7 @@
 .pg-title-label {
   font-size: 0.7rem;
   letter-spacing: 0.28em;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 /* A title page sets its title in spaced capitals, not tightly */
 .pg-title-page .pg-title-name {
@@ -196,7 +196,7 @@
   order: 1;
   flex: 1;
   min-width: 1.5rem;
-  border-bottom: 2px dotted rgba(26, 15, 2, 0.4);
+  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.4);
   transform: translateY(-0.3em);
 }
 .pg-about .pg-list-note {
@@ -241,7 +241,7 @@
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-roles span + span::before {
   content: "";
@@ -339,7 +339,7 @@
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .pg-facts dd,
 .pg-meta dd {
@@ -378,7 +378,7 @@
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.24em;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-facet-no::before {
   content: "";
@@ -403,7 +403,7 @@
   font-style: italic;
   font-size: 1.35rem;
   font-weight: 400;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 
 /* Lists of links, set like a register: dotted rows */
@@ -419,7 +419,7 @@
   justify-content: space-between;
   gap: 0.25rem 2rem;
   padding: 1.1rem 0;
-  border-bottom: 2px dotted rgba(26, 15, 2, 0.35);
+  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.35);
   text-decoration: none;
   transition: padding-left 0.3s var(--ease-smooth);
 }
@@ -434,11 +434,11 @@
   color: var(--color-ink);
 }
 .pg-list a:hover .pg-list-name {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-list-note {
   font-size: 0.9rem;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 
 /* Work: kind, name and hook, as the plates set them */
@@ -451,7 +451,7 @@
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .pg-card-name {
   margin: 0;
@@ -466,7 +466,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.2rem;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 
 /* ─── Work, set as a book ────────────────────────────────────────────────
@@ -526,7 +526,7 @@
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-toc-ch {
   min-height: 2.75rem;
@@ -556,14 +556,14 @@
 .pg-toc-kind {
   font-size: 0.82rem;
   font-weight: 500;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .pg-toc-list a::after {
   content: "";
   order: 1;
   flex: 1;
   min-width: 1.5rem;
-  border-bottom: 2px dotted rgba(26, 15, 2, 0.4);
+  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.4);
   transform: translateY(-0.3em);
 }
 .pg-toc-no,
@@ -572,7 +572,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
   white-space: nowrap;
 }
 .pg-toc-no {
@@ -645,8 +645,8 @@
 .pg-folio-shots {
   --u: clamp(4px, 0.95vw, 7px);
   --shade: 40, 20, 4;
-  --paper-deep: #e6d2a2;
-  --card: #fffdf6;
+  --paper-deep: var(--k-e6d2a2);
+  --card: var(--k-fffdf6);
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
@@ -671,7 +671,7 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-  filter: drop-shadow(0 12px 18px rgba(26, 15, 2, 0.2));
+  filter: drop-shadow(0 12px 18px rgb(var(--k-26-15-2) / 0.2));
 }
 .pg-entry-visit {
   max-width: 100%;
@@ -786,7 +786,7 @@ a.pg-folio-shots:hover {
   align-items: flex-end;
 }
 .pg-pager a:hover .pg-list-name {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 
 /* The home page's ways through to these pages */
@@ -799,7 +799,7 @@ a.pg-folio-shots:hover {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
   text-decoration: none;
   background: var(--orn-pencil-line) left bottom 0.35rem / 100% 0.4em no-repeat;
 }
@@ -850,14 +850,14 @@ a.pg-folio-shots:hover {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 
 /* Follow @maewills */
 .pg-follow {
   padding: 1.75rem;
-  background: #4a3b32;
-  color: #f2e4c4;
+  background: var(--k-4a3b32);
+  color: var(--k-f2e4c4);
 }
 .pg-follow-heading {
   margin: 0 0 1.25rem;
@@ -884,8 +884,8 @@ a.pg-folio-shots:hover {
   height: 100%;
   min-height: 4.5rem;
   padding: 1rem 1.15rem;
-  background: rgba(242, 228, 196, 0.08);
-  color: #f2e4c4;
+  background: rgb(var(--k-242-228-196) / 0.08);
+  color: var(--k-f2e4c4);
   text-decoration: none;
   transition: background-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
 }
@@ -923,7 +923,7 @@ a.pg-folio-shots:hover {
   gap: 0.4rem;
   font-size: 0.8rem;
   letter-spacing: 0.04em;
-  color: #f0c98a;
+  color: var(--k-f0c98a);
 }
 .pg-follow a:hover .pg-follow-handle,
 .pg-follow a:focus-visible .pg-follow-handle {
@@ -938,7 +938,7 @@ a.pg-folio-shots:hover {
   margin-top: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.45;
-  color: rgba(242, 228, 196, 0.85);
+  color: rgb(var(--k-242-228-196) / 0.85);
 }
 .fn-follow {
   max-width: calc(46rem + 2 * var(--content-padding));
@@ -952,7 +952,7 @@ a.pg-folio-shots:hover {
   display: grid;
   gap: 0.5rem 3rem;
   padding: 1.5rem 0;
-  border-bottom: 2px dotted rgba(26, 15, 2, 0.35);
+  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.35);
 }
 @media (min-width: 900px) {
   .pg-questions > div {
@@ -976,7 +976,7 @@ a.pg-folio-shots:hover {
 .pg-credit {
   margin: 1.5rem 0 0;
   font-size: 0.85rem;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 
 /* What she does, what she did: italic words with a small four-petal mark between */
@@ -1027,14 +1027,14 @@ a.pg-folio-shots:hover {
 .pg-media img {
   width: 100%;
   height: auto;
-  box-shadow: 0 12px 30px rgba(26, 15, 2, 0.12);
+  box-shadow: 0 12px 30px rgb(var(--k-26-15-2) / 0.12);
 }
 .pg-media figcaption,
 .pg-gallery figcaption {
   margin-top: 0.6rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 
 /* CV */
@@ -1046,7 +1046,7 @@ a.pg-folio-shots:hover {
   font-size: 1rem;
 }
 .pg-cv-contact a {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -1074,7 +1074,7 @@ a.pg-folio-shots:hover {
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-cv-label::before {
   content: "";
@@ -1121,7 +1121,7 @@ a.pg-folio-shots:hover {
   text-underline-offset: 0.2em;
 }
 .pg-cv-work h3 a:hover {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-cv-work .pg-body,
 .pg-cv-jobs .pg-body {
@@ -1245,14 +1245,16 @@ a.pg-folio-shots:hover {
    pictures, drawn in code and rendered by `npm run frames` (src/lib/frames,
    docs/frames.md); each is hung here as a border-image, its moulding 100
    pixels wide in the picture (the slice), its carving repeated round each
-   side. Inside it, the frame's shadow falls on a cream mat. Under the carving
-   lies the frame's own colour (--wood, its picture's average), so no hairline
-   of mat shows where the browser joins the picture's pieces on a frame hung
-   a touch off true. */
+   side. Inside it, the frame's shadow falls on a cream mat, which follows
+   the season like all paper. Under the carving lies the frame's own colour
+   (--wood, its picture's average), so no hairline of mat shows where the
+   browser joins the picture's pieces on a frame hung a touch off true. Wood
+   is wood in every season, as its picture is, so --wood is written out
+   rather than a season's token (docs/seasons.md). */
 .pg-mount {
   --mat: clamp(0.55rem, 1.5vw, 0.95rem);
   --moulding: clamp(18px, 2.5vw, 32px);
-  --paper: #fbf3dc;
+  --paper: var(--k-fbf3dc);
   --wood: #5c422d;
   position: relative;
   padding: var(--mat);
@@ -1260,18 +1262,18 @@ a.pg-folio-shots:hover {
   border: var(--moulding) solid var(--wood);
   border-image: url("/frames/walnut.webp") 100 round;
   box-shadow:
-    inset 0 0 0 1px rgba(26, 15, 2, 0.3),
-    inset 0 3px 9px rgba(26, 15, 2, 0.34),
-    0 18px 30px -16px rgba(26, 15, 2, 0.6),
-    0 3px 6px rgba(26, 15, 2, 0.2);
+    inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.3),
+    inset 0 3px 9px rgb(var(--k-26-15-2) / 0.34),
+    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.6),
+    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
 }
 .pg-mount > img,
 .pg-mount > .pg-plate {
   display: block;
   width: 100%;
   height: auto;
-  background: linear-gradient(160deg, #f4e8cb 0%, #ecd9a8 100%);
-  box-shadow: 0 0 0 1px rgba(26, 15, 2, 0.22);
+  background: linear-gradient(160deg, var(--k-f4e8cb) 0%, var(--k-ecd9a8) 100%);
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.22);
 }
 
 /* Old oak: bead and reel, an acanthus scroll, pearls; acanthus over the corners */
@@ -1294,7 +1296,7 @@ a.pg-folio-shots:hover {
   --wood: #322c28;
   --mat: clamp(0.9rem, 2.4vw, 1.5rem);
   --moulding: clamp(15px, 2vw, 26px);
-  --paper: #fdf8ea;
+  --paper: var(--k-fdf8ea);
   border-image-source: url("/frames/ebony.webp");
 }
 /* Chestnut: rococo C-scrolls and shells, the broadest of them */
@@ -1324,13 +1326,13 @@ a.pg-folio-shots:hover {
   border-image: none;
   background: url("/frames/oval.webp") 0 0 / 100% 100% no-repeat;
   box-shadow: none;
-  filter: drop-shadow(0 12px 12px rgba(26, 15, 2, 0.32)) drop-shadow(0 3px 3px rgba(26, 15, 2, 0.2));
+  filter: drop-shadow(0 12px 12px rgb(var(--k-26-15-2) / 0.32)) drop-shadow(0 3px 3px rgb(var(--k-26-15-2) / 0.2));
 }
 .pg-mount[data-frame="oval"] > img {
   width: 80%;
   margin: 10%;
   border-radius: 50%;
-  box-shadow: inset 0 3px 10px rgba(26, 15, 2, 0.4);
+  box-shadow: inset 0 3px 10px rgb(var(--k-26-15-2) / 0.4);
 }
 /* hung a touch off true, as real frames are */
 .pg-gallery li:nth-child(3n + 1) .pg-mount {
@@ -1405,7 +1407,7 @@ a.pg-folio-shots:hover {
   margin-bottom: 0.3rem;
   font: 600 0.68rem/1 var(--font-sans);
   letter-spacing: 0.24em;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .pg-art .pg-credit {
   margin-top: clamp(2rem, 5vw, 3rem);
@@ -1455,8 +1457,8 @@ a.pg-folio-shots:hover {
   justify-content: center;
   padding: clamp(2rem, 7vw, 4rem) 1.25rem 4rem;
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(240, 120, 32, 0.22), transparent 60%),
-    linear-gradient(180deg, var(--color-paper) 0%, #eddba9 100%);
+    radial-gradient(ellipse at 50% -10%, rgb(var(--k-240-120-32) / 0.22), transparent 60%),
+    linear-gradient(180deg, var(--color-paper) 0%, var(--k-eddba9) 100%);
 }
 .bio-card {
   width: 100%;
@@ -1487,14 +1489,14 @@ a.pg-folio-shots:hover {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--color-pumpkin);
-  box-shadow: 0 10px 26px rgba(26, 15, 2, 0.18);
+  box-shadow: 0 10px 26px rgb(var(--k-26-15-2) / 0.18);
 }
 .bio-sigil {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #4a3b32;
-  color: #f2e4c4;
+  background: var(--k-4a3b32);
+  color: var(--k-f2e4c4);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 2rem;
@@ -1513,7 +1515,7 @@ a.pg-folio-shots:hover {
 .bio-handle {
   margin: 0;
   font-size: 0.95rem;
-  color: #8a3a05;
+  color: var(--k-8a3a05);
 }
 .bio-roles {
   margin: 0.75rem 0 0.6rem;
@@ -1521,7 +1523,7 @@ a.pg-folio-shots:hover {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .bio-line {
   max-width: 22rem;
@@ -1547,7 +1549,7 @@ a.pg-folio-shots:hover {
   padding: 0.75rem 1.25rem;
   background: var(--color-slip);
   border-radius: 10px 10px 2px 2px;
-  box-shadow: 0 1px 3px rgba(26, 15, 2, 0.3);
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
   color: var(--color-ink);
   text-align: center;
   text-decoration: none;
@@ -1556,8 +1558,8 @@ a.pg-folio-shots:hover {
 .bio-link:hover,
 .bio-link:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(26, 15, 2, 0.2);
-  background: #fff6de;
+  box-shadow: 0 8px 18px rgb(var(--k-26-15-2) / 0.2);
+  background: var(--k-fff6de);
 }
 .bio-link:active {
   transform: none;
@@ -1584,10 +1586,10 @@ a.pg-folio-shots:hover {
 .bio-link-note {
   font-size: 0.8rem;
   line-height: 1.3;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .bio-link-featured .bio-link-note {
-  color: #f0c98a;
+  color: var(--k-f0c98a);
 }
 .bio-social {
   display: flex;
@@ -1609,7 +1611,7 @@ a.pg-folio-shots:hover {
   height: 3rem;
   border-radius: 50%;
   background: var(--color-slip);
-  box-shadow: 0 1px 3px rgba(26, 15, 2, 0.3);
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
   color: var(--color-ink);
   font-size: 0.85rem;
   font-weight: 500;
@@ -1626,7 +1628,7 @@ a.pg-folio-shots:hover {
   margin: 2rem 0 0;
   text-align: center;
   font-size: 0.8rem;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .bio-foot a {
   color: inherit;
@@ -1669,7 +1671,7 @@ a.pg-folio-shots:hover {
   display: flex;
   flex-direction: column;
   padding: clamp(1.4rem, 3vw, 2rem);
-  background: rgba(232, 212, 160, 0.4);
+  background: rgb(var(--k-232-212-160) / 0.4);
   border: 1px solid var(--color-rule);
   scroll-margin-top: 6rem;
 }
@@ -1715,7 +1717,7 @@ a.pg-folio-shots:hover {
   color: var(--color-charcoal);
 }
 .fn-support a {
-  color: #8a3a05;
+  color: var(--k-8a3a05);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -1877,7 +1879,7 @@ a.pg-folio-shots:hover {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b5030;
+  color: var(--k-6b5030);
 }
 .pg-entry-meta dd {
   margin: 0;

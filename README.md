@@ -125,6 +125,25 @@ directly, so every study can be shared and found by search.
   page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
   is the study; `src/app/@modal/` is what makes it open as a panel.
 
+## Seasons
+
+The site always opens in autumn, exactly as it was drawn. A picker in the nav
+then lets a visitor switch to winter, spring or summer, and a **Festive**
+switch adds decorations inside the landscapes (eyes in the trees, Christmas
+lights, blossom, fireflies). On a first visit a vintage bookmark unrolls
+under the picker and offers both. The choice is kept in the visitor's browser
+(`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
+and never sent anywhere.
+
+- **Autumn never changes.** Every colour is a token whose autumn value is the
+  literal it replaced; other seasons override tokens. Tests hold this.
+- **Colours** per season are in `src/lib/season/palette.ts`. After changing
+  one, or adding a colour token, run `npm run season:tokens`.
+- **Your own artwork** (seasonal piles, character outfits, landscapes) drops
+  in without code changes beyond listing the file.
+
+[docs/seasons.md](docs/seasons.md) explains all of it.
+
 ## Analytics
 
 Two tools, both **opt-in**: nothing loads, no cookies are set and nothing is sent until a visitor clicks **Accept All** in the cookie banner.
@@ -160,8 +179,11 @@ Everything lives in `src/lib/analytics/`:
 | `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
+| `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
+| `decorations_toggled` | The Festive switch turned on or off | `on`, `season`, `source` |
+| `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`linkedin` / `threads` / `github` / `bluesky`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/support`, a sponsor letter, "Sponsor this project" on a case study, the line under a Field Note | `method` (`buymeacoffee` / `kofi` / `githubsponsors` / `sponsor` / `page`), `project` (for a sponsor letter or a case study), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 

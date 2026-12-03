@@ -10,6 +10,7 @@ import {
   setAnalyticsConsent,
   type ConsentState,
 } from "@/lib/analytics";
+import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
 
 /**
  * Cookie banner. Shows once for undecided visitors; "Cookie settings" links
@@ -56,6 +57,8 @@ export function CookieConsent({ words }: { words: Words }) {
 
   const choose = (granted: boolean) => {
     setAnalyticsConsent(granted);
+    // The season bookmark waits for this before it unrolls (SeasonPrompt.tsx).
+    window.dispatchEvent(new Event(CONSENT_CLOSED_EVENT));
     if (!consentRef.current) {
       setOpenedWith(null);
       return;

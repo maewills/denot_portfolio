@@ -43,6 +43,12 @@ export const EVENTS = {
   socialClicked: "social_clicked",
   /** A button on the link-in-bio page (/links) was clicked. */
   linkInBioClicked: "link_in_bio_clicked",
+  /** A season was chosen in the nav picker or the opening prompt (src/lib/season/store.ts). */
+  seasonChanged: "season_changed",
+  /** The Festive decorations switch was turned on or off. */
+  festiveToggled: "decorations_toggled",
+  /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
+  seasonPromptShown: "season_prompt_shown",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, "sponsor", or "page" for a link to /support). */
   supportClicked: "support_clicked",

@@ -277,7 +277,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               bottom: '0%',
               left: '0%',
               right: '0%',
-              backgroundColor: 'rgba(21,12,42,0.88)',
+              backgroundColor: 'rgb(var(--slider-before-rgb) / 0.88)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -403,13 +403,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             zIndex: 2
           }}>
             <img 
-              src="/cat4.png" 
+              src="/cat5.webp" 
               alt={t("xd.cat.alt")}
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'contain',
-                filter: 'drop-shadow(0 12px 24px rgba(26,15,2,0.4)) drop-shadow(0 0 20px rgba(212, 184, 96, 0.3))'
+                filter: 'drop-shadow(0 12px 24px rgb(var(--k-26-15-2) / 0.4)) drop-shadow(0 0 20px rgb(var(--k-212-184-96) / 0.3))'
               }}
             />
           </div>
@@ -431,13 +431,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               justifyContent: 'center',
               alignItems: 'flex-start',
               display: 'flex',
-              background: 'rgba(255, 146, 69, 0.7)',
-              backgroundImage: 'linear-gradient(135deg, rgba(255, 146, 69, 0.7) 0%, rgba(255, 146, 69, 0.7) 40%, rgba(255, 146, 69, 0.7) 100%)',
-              boxShadow: 'inset 0 0 30px rgba(26, 15, 2, 0.07), 0 4px 8px rgba(0, 0, 0, 0.2)'
+              background: 'rgb(var(--slider-after-rgb) / 0.7)',
+              backgroundImage: 'linear-gradient(135deg, rgb(var(--slider-after-rgb) / 0.7) 0%, rgb(var(--slider-after-rgb) / 0.7) 40%, rgb(var(--slider-after-rgb) / 0.7) 100%)',
+              boxShadow: 'inset 0 0 30px rgb(var(--k-26-15-2) / 0.07), 0 4px 8px rgba(0, 0, 0, 0.2)'
             }}
           >
             {/* Botanical corner */}
-            <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgba(26, 15, 2, 0.55)" }} />
+            <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgb(var(--k-26-15-2) / 0.55)" }} />
 
             {/* The words, with a veil behind them: a denser wash of the page's own
                 orange that fades out to the right, so the letters behind are
@@ -463,13 +463,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   gap: '8px',
                   marginBottom: '30px',
                   fontSize: '0.6rem',
-                  color: 'rgba(21,12,42,0.88)',
+                  color: 'rgb(var(--slider-before-rgb) / 0.88)',
                   fontFamily: 'var(--font-sans)',
                   fontWeight: 600,
                   letterSpacing: '0.24em',
                   textTransform: 'uppercase'
                 }}>
-                  <span className="orn-fleuron" aria-hidden="true" style={{ fontSize: '0.8rem', background: 'rgba(21,12,42,0.88)' }} />
+                  <span className="orn-fleuron" aria-hidden="true" style={{ fontSize: '0.8rem', background: 'rgb(var(--slider-before-rgb) / 0.88)' }} />
                   <span>{t("xd.label")}</span>
                 </div>
                 
@@ -482,7 +482,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: '#2c1810',
+                      color: 'var(--k-2c1810)',
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
@@ -501,7 +501,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: '#2c1810',
+                      color: 'var(--k-2c1810)',
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
@@ -520,7 +520,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
               {/* Line above */}
-              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgba(26, 15, 2, 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--k-26-15-2) / 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
               
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
@@ -544,7 +544,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               </div>
               
               {/* Line below */}
-              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgba(26, 15, 2, 0.8)', marginInline: 0, marginTop: '2rem', width: 'min(100%, 16rem)' }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--k-26-15-2) / 0.8)', marginInline: 0, marginTop: '2rem', width: 'min(100%, 16rem)' }} />
             </div>
                 
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 

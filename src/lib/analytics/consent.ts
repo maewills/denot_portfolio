@@ -13,6 +13,9 @@ export const COOKIE_CONSENT_KEY = "cookie-consent"; // "all" | "essential"
 /** Window event that reopens the consent banner (e.g. from "Cookie settings"). */
 export const OPEN_CONSENT_EVENT = "denot:open-consent";
 
+/** Window event fired once a choice is made and the banner goes away. */
+export const CONSENT_CLOSED_EVENT = "denot:consent-closed";
+
 export function readConsent(): ConsentState {
   try {
     const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);

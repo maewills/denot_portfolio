@@ -83,7 +83,7 @@ profile's name from `profile.social.*.label`).
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on
-LinkedIn, Threads, GitHub and Bluesky. Search engines trust facts that agree
+GitHub, LinkedIn, Threads and Bluesky. Search engines trust facts that agree
 everywhere.
 
 To add a profile (Instagram, say), add an entry to `PROFILES` in
@@ -147,8 +147,8 @@ and remove them from `AI_CRAWLERS`.
 
 In order of how much each one matters.
 
-1. **Make every profile say the same thing.** On LinkedIn, Threads, Bluesky
-   and GitHub: the name "Megan Aileen Williams", the same photo, and
+1. **Make every profile say the same thing.** On GitHub, LinkedIn, Threads
+   and Bluesky: the name "Megan Aileen Williams", the same photo, and
    this bio (or a shortened form of it):
 
    > Product, UX and web designer in London. Founder of Denot, Starboard and

@@ -127,6 +127,10 @@ export default async function PrivacyPolicy() {
           <p style={{ marginBottom: '1.5rem' }}>
             <strong>{t("privacy.cookies.essential.label")}</strong>{` ${t("privacy.cookies.essential")}`}
           </p>
+
+          <p style={{ marginBottom: '1.5rem' }}>
+            <strong>{t("privacy.cookies.season.label")}</strong>{` ${t("privacy.cookies.season")}`}
+          </p>
           
           <p style={{ marginBottom: '1.5rem' }}>
             <strong>{t("privacy.cookies.analytics.label")}</strong>{` ${t("privacy.cookies.analytics")}`}

@@ -1,0 +1,216 @@
+/**
+ * How one autumn colour becomes its winter, spring or summer counterpart.
+ *
+ * Every hard-coded colour on the site is a `--k-…` token whose autumn value
+ * is the literal it replaced, so autumn cannot drift. The other seasons are
+ * derived here from the owner's four colours per season, and written to
+ * src/app/season-tokens.css by scripts/season-tokens.ts.
+ *
+ * The rule: paper stays light and ink stays dark. A colour keeps its role
+ * (paper and browns, the orange accent, the deep purple) and its contrast
+ * against the page; only its hue and warmth move.
+ */
+
+import type { Season } from "./season";
+
+export type Rgb = [number, number, number];
+type Lch = { l: number; c: number; h: number };
+
+export interface SeasonPalette {
+  paper: string;
+  accent: string;
+  deep: string;
+  /** Text and the darkest browns. */
+  ink: string;
+  /** The night sky of the opening and of season changes. */
+  night: string;
+  /** The strip under the footer. */
+  strip: string;
+  /** The nav bar once scrolled. */
+  nav: string;
+  /** The slider's background (right) and the panel on top of it (left). */
+  sliderBefore: string;
+  sliderAfter: string;
+  /** How the autumn illustrations are graded until seasonal ones are drawn. */
+  grade: string;
+}
+
+/** Autumn's anchors: today's site. Used only as the "from" side of the mapping. */
+export const AUTUMN = { paper: "#f2e4c4", accent: "#f07820", deep: "#3d1d5c", ink: "#1a0f02" };
+
+export const PALETTES: Record<Exclude<Season, "autumn">, SeasonPalette> = {
+  winter: {
+    paper: "#EFE4D2", accent: "#C84B43", deep: "#263832", ink: "#221D1A",
+    night: "#151D21", strip: "#151D21", nav: "#F6FCFD",
+    sliderBefore: "#263832", sliderAfter: "#C84B43",
+    grade: "saturate(0.2) sepia(0.14) brightness(1.1) contrast(1.02)",
+  },
+  spring: {
+    paper: "#F6EFE0", accent: "#E57A6D", deep: "#588B54", ink: "#374636",
+    night: "#16261C", strip: "#16261C", nav: "#F6EFE0",
+    sliderBefore: "#374636", sliderAfter: "#E57A6D",
+    grade: "hue-rotate(48deg) saturate(0.8) brightness(1.05)",
+  },
+  summer: {
+    paper: "#F3E6CD", accent: "#E47E2C", deep: "#3A6B35", ink: "#1E3320",
+    night: "#0E1621", strip: "#0E1621", nav: "#F3E6CD",
+    sliderBefore: "#1E3320", sliderAfter: "#E47E2C",
+    grade: "hue-rotate(34deg) saturate(1.05) brightness(1.03)",
+  },
+};
+
+/* ── colour maths (sRGB <-> OKLCH) ───────────────────────────────────────── */
+
+export function hexToRgb(hex: string): Rgb {
+  const h = hex.replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+}
+
+export function rgbToHex([r, g, b]: Rgb): string {
+  return "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+}
+
+const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+function rgbToLch(rgb: Rgb): Lch {
+  const [r, g, b] = rgb.map((v) => toLinear(v / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { l: L, c: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
+}
+
+function lchToLinear({ l: L, c, h }: Lch): [number, number, number] {
+  const A = c * Math.cos((h * Math.PI) / 180);
+  const B = c * Math.sin((h * Math.PI) / 180);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+/** OKLCH to sRGB, giving up chroma (never lightness) to stay in gamut. */
+function lchToRgb(lch: Lch): Rgb {
+  let c = lch.c;
+  for (let i = 0; i < 40; i++) {
+    const lin = lchToLinear({ ...lch, c });
+    if (lin.every((v) => v >= -0.0005 && v <= 1.0005)) break;
+    c *= 0.94;
+  }
+  return lchToLinear({ ...lch, c }).map((v) => Math.round(toGamma(Math.min(1, Math.max(0, v))) * 255)) as Rgb;
+}
+
+/** WCAG relative luminance and contrast. */
+export function luminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((v) => toLinear(v / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrast(a: Rgb, b: Rgb): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** The colour with this hue and chroma whose luminance is `target`. */
+function withLuminance(hue: number, chroma: number, target: number): Rgb {
+  let lo = 0;
+  let hi = 1;
+  let rgb: Rgb = [0, 0, 0];
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    rgb = lchToRgb({ l: mid, c: chroma, h: hue });
+    if (luminance(rgb) < target) lo = mid;
+    else hi = mid;
+  }
+  return rgb;
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerpHue = (a: number, b: number, t: number) => (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+type Role = "neutral" | "accent" | "deep" | "other";
+
+/** Which part of the palette an autumn colour plays. */
+export function roleOf(rgb: Rgb): Role {
+  const { c, h } = rgbToLch(rgb);
+  if (c < 0.012) return "other"; // greys, black, white
+  if (h >= 265 && h <= 345) return "deep"; // the purples
+  if (h >= 20 && h < 62 && c >= 0.09) return "accent"; // pumpkin and rust
+  if (h >= 35 && h <= 118) return "neutral"; // paper, browns, golds
+  return "other"; // Notion's greens, blues, reds: left as they are
+}
+
+/** Lightness above which a colour is a ground (paper), not ink. */
+const GROUND = 0.62;
+
+/**
+ * An autumn colour in another season. Pure: the same input always gives the
+ * same output, so the generated stylesheet can be checked in a test.
+ */
+export function mapColor(input: Rgb, season: Exclude<Season, "autumn">): Rgb {
+  const role = roleOf(input);
+  if (role === "other") return input;
+
+  const to = PALETTES[season];
+  const src = rgbToLch(input);
+  const paperA = rgbToLch(hexToRgb(AUTUMN.paper));
+  const inkA = rgbToLch(hexToRgb(AUTUMN.ink));
+  const paperS = rgbToLch(hexToRgb(to.paper));
+  const inkS = rgbToLch(hexToRgb(to.ink));
+
+  let hue: number;
+  let chroma: number;
+  if (role === "neutral") {
+    // Where the colour sits between ink and paper decides its hue and warmth.
+    const t = clamp01((src.l - inkA.l) / (paperA.l - inkA.l));
+    hue = lerpHue(inkS.h, paperS.h, t);
+    const ratio = lerp(inkS.c, paperS.c, t) / lerp(inkA.c, paperA.c, t);
+    chroma = Math.min(0.13, src.c * ratio);
+  } else {
+    const fromHex = role === "accent" ? AUTUMN.accent : AUTUMN.deep;
+    const toHex = role === "accent" ? to.accent : to.deep;
+    const a = rgbToLch(hexToRgb(fromHex));
+    const b = rgbToLch(hexToRgb(toHex));
+    hue = b.h;
+    chroma = src.c * (b.c / a.c);
+  }
+
+  if (src.l >= GROUND) {
+    // Grounds: as far below this season's paper as they were below autumn's.
+    const t = (src.l - GROUND) / (paperA.l - GROUND);
+    const l = Math.min(0.995, GROUND + t * (paperS.l - GROUND));
+    return lchToRgb({ l, c: chroma, h: hue });
+  }
+
+  // Inks: the same contrast against this season's paper as against autumn's,
+  // but never darker than the season's own ink.
+  const yPaperA = luminance(hexToRgb(AUTUMN.paper));
+  const yPaperS = luminance(hexToRgb(to.paper));
+  const wanted = ((luminance(input) + 0.05) * (yPaperS + 0.05)) / (yPaperA + 0.05) - 0.05;
+  const floor = luminance(hexToRgb(to.ink));
+  return withLuminance(hue, chroma, Math.max(floor, wanted));
+}
+
+/* ── tokens ──────────────────────────────────────────────────────────────── */
+
+/** `--k-8a3a05` holds a hex colour; `--k-242-228-196` holds "242 228 196" for rgb(… / a). */
+export const TOKEN = /--k-(?:[0-9a-f]{6}|\d{1,3}-\d{1,3}-\d{1,3})\b/g;
+
+export function tokenValue(token: string, season: Season): string {
+  const name = token.slice(4);
+  const triplet = name.includes("-");
+  const rgb = triplet ? (name.split("-").map(Number) as Rgb) : hexToRgb(name);
+  const out = season === "autumn" ? rgb : mapColor(rgb, season);
+  if (triplet) return out.join(" ");
+  // Autumn keeps the literal exactly as it was written, minus its case.
+  return season === "autumn" ? `#${name}` : rgbToHex(out);
+}

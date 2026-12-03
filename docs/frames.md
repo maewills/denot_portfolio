@@ -19,6 +19,11 @@ small WebP pictures in `public/frames`, and hung with CSS (`border-image`) in
 
 No gold, no silver: wood all through.
 
+Wood is wood in every season ([seasons.md](seasons.md)): the frames'
+pictures never change, so each frame's `--wood` (the colour laid under its
+carving) is written out in the CSS rather than made a season's token. The
+mat and the shadows are tokens, and follow the season like all the paper.
+
 ## Changing a frame
 
 1. Change its carving (`designs.ts`, or `oval.ts`) or its wood (`woods.ts`).

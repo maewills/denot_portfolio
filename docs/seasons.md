@@ -1,0 +1,285 @@
+# Seasons
+
+**denot.app always opens in autumn.** That is the site as it was drawn: its
+colours, its night-to-day opening, its moon and its falling leaves. A visitor
+can then switch to winter, spring or summer, and turn on Festive decorations,
+from the nav. Their choice is remembered in their browser.
+
+- [What a visitor sees](#what-a-visitor-sees)
+- [The rule: autumn never changes](#the-rule-autumn-never-changes)
+- [What each season changes](#what-each-season-changes)
+- [Change a season's colours](#change-a-seasons-colours)
+- [Add your own artwork](#add-your-own-artwork)
+- [Change the words](#change-the-words)
+- [How it works](#how-it-works)
+- [Where the code is](#where-the-code-is)
+- [Tests](#tests)
+- [Troubleshooting](#troubleshooting)
+
+## What a visitor sees
+
+1. **The site opens in autumn**, whatever the date. Nothing about the opening
+   is different from before seasons existed.
+2. **Once the opening has finished** (and the cookie banner has been answered),
+   a leaf flies to the season picker in the nav, the picker pulses, and a
+   **vintage bookmark** unrolls beneath it with two switches:
+   - **Update season?** switches to the season outside their window (by their
+     own clock, and their hemisphere from their time zone).
+   - **Get festive?** turns on decorations.
+
+   **Done**, Escape or a click elsewhere puts it away. It is shown once per
+   browser, on the home page only.
+3. **The picker stays in the nav** (leaf, snowflake, blossom, sun) with a
+   **Festive** switch beside it. On a phone both are in the menu.
+4. **A change of season passes through night**: dusk falls, the moon shows,
+   the season swaps under the dark, day breaks. It is never a colour fade.
+
+With "reduce motion" switched on in their system, the bookmark simply
+appears, seasons swap at once, and nothing drifts or blinks.
+
+## The rule: autumn never changes
+
+No autumn colour and nothing in autumn's opening may differ from the site
+before seasons. The code holds this three ways:
+
+- Every colour that used to be written out is now a token whose autumn value
+  is **that same literal**: `#8a3a05` became `var(--k-8a3a05)`, and
+  `--k-8a3a05` is `#8a3a05`. Other seasons only ever *override* tokens.
+- The opening (`Hero.tsx`, `MoonMinimal.tsx`), the leaves (`FallingLeaves.tsx`)
+  and the leaf piles (`Footer.tsx`) are the same code, run only in autumn.
+- Tests check it: `src/lib/season/tokens-css.test.ts` (every token's autumn
+  value is its literal; no rule targets autumn) and `e2e/seasons.spec.ts`
+  (a first visit computes autumn's exact night sky, strip, slider and paper).
+
+When you change anything seasonal, compare autumn against production before
+shipping. The quickest check is the computed colours of every element on
+every page, old build against new; they should not differ at all.
+
+## What each season changes
+
+| | Autumn | Winter | Spring | Summer |
+|---|---|---|---|---|
+| Paper | as today | `#EFE4D2` | `#F6EFE0` | `#F3E6CD` |
+| Accent | as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
+| Deep | as today | `#263832` | `#588B54` | `#3A6B35` |
+| Ink | as today | `#221D1A` | `#374636` | `#1E3320` |
+| Night sky and footer strip | plum, as today | `#151D21` | `#16261C` | `#0E1621` |
+| Nav bar | paper | `#F6FCFD` | paper | paper |
+| Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
+| Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
+| Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
+| At the foot of the page | leaf piles | a snowdrift | a flower bed | tall grass |
+| **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
+
+Festive pieces live **inside the landscape illustrations** (the hero and the
+"How we work" band), as if the trees were lit from behind. Nothing is hung
+from the nav or added to the footer.
+
+The landscapes themselves are autumn paintings. Until seasonal ones are
+drawn, the other seasons regrade them with a CSS filter (`grade` in the
+palette); see [Add your own artwork](#add-your-own-artwork).
+
+## Change a season's colours
+
+Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
+Everything else is derived from it.
+
+1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
+   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`.
+2. If you changed `night`, change `NIGHT_RGB` in `src/lib/season/season.ts`
+   to match (a test fails if they disagree). If you changed `paper`, change
+   `THEME_COLOR` there too: it is the browser's toolbar colour.
+3. Run `npm run season:tokens`. It rewrites `src/app/season-tokens.css`.
+4. Run `npm test`. It checks that paper is still light, ink still dark, and
+   text still readable (WCAG AA) on every ground in every season.
+
+**How one colour becomes another** (`mapColor`): each autumn colour keeps its
+*role* and its *contrast against the page*, and takes the season's hue.
+Papers and browns follow the season's paper-to-ink range; oranges and rusts
+follow its accent; purples follow its deep colour. Greys, black, white and
+Notion's own colours (`.n-c-*`, `.n-bg-*`, `.n-tag-*`) are left alone.
+
+Autumn is not in `PALETTES` and cannot be changed there.
+
+## Add your own artwork
+
+Everything seasonal that is drawn in code is a stand-in for artwork. Each
+piece below replaces one, with no other code to change.
+
+### The pile at the foot of the page
+
+Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
+`public/pile of leaves 2.png` (one). For a season:
+
+1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
+   with the pile sitting where autumn's does. Keep the originals in
+   `art/seasons/<season>/`.
+2. Save them in `public/seasons/<season>/` (WebP keeps them small).
+3. List them in `GROUND_ART` in `src/lib/season/ground.ts`. `main` may be one
+   picture or several, which the piles take in turn:
+
+   ```ts
+   export const GROUND_ART = {
+     spring: {
+       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
+       second: "/seasons/spring/pile-alt.webp",
+     },
+   };
+   ```
+
+Spring's piles are the owner's blossom piles. They are laid out exactly as the autumn piles are, and the drawn stand-in for
+that season disappears.
+
+### What falls
+
+Spring's blossom and petals are illustrations; winter's snowballs and
+summer's seeds are still drawn in code. To give a season its own:
+
+1. Put the artwork in `art/seasons/<season>/` as transparent PNGs. A sheet
+   may hold several separate pieces. Name a sheet of whole pieces
+   `blossom-….png`; anything else is treated as loose pieces.
+2. Cut them into sprites (192 px, WebP, into `public/seasons/<season>/`):
+
+   ```bash
+   python3 scripts/blossom-sprites.py spring /tmp/preview.png
+   ```
+
+   It needs `pillow`, `numpy` and `scipy`. Pieces too faint to see on paper
+   are left out; the preview shows what was kept.
+3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`.
+
+They are only downloaded when that season is showing, never in autumn.
+
+### A character's seasonal outfit
+
+The characters never change: each belongs to a project. A season may dress
+one differently.
+
+1. Draw the **same character, pose and canvas size** (see
+   `src/data/illustrations.ts` for each one's size), changing only what it
+   wears and the ground under its feet.
+2. Save it as `public/seasons/<season>/<character>.webp`.
+3. List it in `OUTFITS` in `src/data/illustrations.ts`:
+
+   ```ts
+   export const OUTFITS = {
+     winter: { witch: { src: "/seasons/winter/witch.webp", width: 864, height: 1184 } },
+   };
+   ```
+
+Any character not listed for a season shows as it is drawn today.
+
+### A landscape
+
+The hero and the band are regraded autumn paintings in other seasons. To
+replace one with a real seasonal painting, keep the **same composition and
+size (1536 x 1024)** so the tree tops stay where the Festive pieces expect
+them, then point that season's background at it in `src/app/seasons.css` and
+set its `grade` to `none`. If the trees have moved, regenerate the tree-top
+mask (below).
+
+### The tree-top mask
+
+Lights and blossom are only ever placed on foliage. Each landscape has a
+mask (64 x 43 cells) read from the picture's own pixels:
+
+```bash
+python3 scripts/foliage-mask.py public /tmp/preview
+```
+
+It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
+`src/lib/season/scenery.ts` and writes a preview of each picture with its
+mask laid over it. Paste the rows in and run `npm test`. The eyes' and
+fireflies' positions are in the same file, as fractions of the picture.
+
+## Change the words
+
+Every word is a Site Copy slot, edited in Notion like the rest of the site
+([site-copy.md](site-copy.md)). They all start with `nav.season.`: the
+seasons' names, "Festive", what Festive means in each season, and the
+bookmark's motto, questions and button. `{season}` in
+`nav.season.prompt.update.switch` is filled with the season's name.
+
+## How it works
+
+- **The server always renders autumn** (`<html data-season="autumn"
+  data-deco="off">`). Every page is static, so the season is worked out in
+  the browser.
+- **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
+  the remembered choice and sets `data-season` / `data-deco` before the first
+  paint, so a returning visitor never sees a flash of autumn.
+- **CSS does the switching.** `season-tokens.css` redefines the colour
+  tokens under `:root[data-season="winter"]` and so on; `seasons.css` shows
+  the right ground and regrades the landscapes.
+- **`useSeason()` / `useFestive()`** (`src/lib/season/store.ts`) are for the
+  few things that only exist in the browser: the picker, the bookmark, the
+  drifting pieces, the festive scenes, the book's characters.
+- **`setSeason(next)`** stores the choice, reports `season_changed`, and asks
+  `SeasonNight` to run dusk; the season is swapped at full dark.
+- **Festive placement** is responsive by construction: each piece is a
+  fraction of its illustration, mapped through the same cover-fit and focus
+  as the background (`coverMap`), so it stays on the tree tops from a phone
+  to a wide desktop.
+
+**What is remembered**, in `localStorage` only, never sent anywhere:
+
+| Key | Value |
+|---|---|
+| `denot-season` | `autumn`, `winter`, `spring` or `summer` |
+| `denot-decorations` | `on` while Festive is on |
+| `denot-season-asked` | `1` once the bookmark has been answered or closed |
+
+**Analytics** (only with consent): `season_changed` (`season`, `from`,
+`source`), `decorations_toggled` (`on`, `season`, `source`) and
+`season_prompt_shown` (`outside`). `source` is `picker` or `prompt`.
+
+## Where the code is
+
+| | |
+|---|---|
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
+| `src/lib/season/storage.ts` | The three `localStorage` keys |
+| `src/lib/season/boot.ts` | The pre-paint script |
+| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive` |
+| `src/lib/season/palette.ts` | The palettes and `mapColor` |
+| `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes and firefly zones |
+| `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
+| `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
+| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
+| `src/data/illustrations.ts` | Characters and their `OUTFITS` |
+
+## Tests
+
+- `npm test`: dates and hemispheres, the boot script against `resolve()`,
+  cover-fit maths, festive placement on the masks at four screen sizes, the
+  generated colours and their contrast, autumn's literals.
+- `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
+  with autumn's exact colours; the bookmark waits for the cookie banner,
+  names the right season (London and Sydney in December, October), switches,
+  and never returns; a stored season applies before paint even with scripts
+  blocked; the picker passes through night, persists and carries to Field
+  Notes; Festive in both landscapes and at four widths; the phone menu;
+  reduced motion; analytics only after consent.
+
+## Troubleshooting
+
+**`npm test` says `season-tokens.css` is out of date.** A colour token was
+added or a palette changed. Run `npm run season:tokens` and commit the file.
+
+**A new colour does not change with the season.** It was written as a
+literal. Write it as a token instead (`var(--k-8a3a05)`, or
+`rgb(var(--k-242-228-196) / 0.6)` for a see-through one) and run
+`npm run season:tokens`. The token's name *is* its autumn value.
+
+**The festive lights are off the trees.** The illustration changed, or its
+`background-position` did. Regenerate the mask, and check `focusX` /
+`focusY` in `scenery.ts` match the CSS.
+
+**The bookmark does not appear.** It shows once per browser. Clear
+`denot-season-asked` from the site's local storage (or use a private window);
+it also waits for the cookie banner to be answered.
+
+**A visitor is stuck on a season.** Clearing the site's data resets it; so
+does picking autumn.
