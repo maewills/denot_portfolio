@@ -53,7 +53,7 @@ from the nav. Their choice is remembered in their browser.
    from it as the links are from each other (on a phone, after Field Notes
    in the menu). The popper is short and open-mouthed, its burst fanning
    wide, so it never reads as a carrot. It is a switch with no words of its
-   own; its tooltip names what the season brings out ("Eyes in the trees").
+   own; its tooltip names what the season brings out (in autumn, "Eyes, pumpkins and a bat").
    Off, it is drawn in the nav's quiet ink. Turned on, it takes the season's
    colours (the cone in its deep ink, the burst in its accent), the
    sticker's stitching lights, and it pops with a puff of confetti (no pop

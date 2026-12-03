@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
@@ -321,7 +322,7 @@ test.describe("the picker", () => {
     await expect(festive).toBeVisible({ timeout: 15_000 });
     // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
     await expect(page.locator("nav").getByRole("switch", { name: "Festive", exact: true })).toHaveCount(1);
-    await expect(festive).toHaveAttribute("title", "Eyes in the trees");
+    await expect(festive).toHaveAttribute("title", DEFAULT_COPY["nav.season.festive.autumn"]);
     await expect(festive).toHaveText("");
     // After Field Notes, on its line, but its own item: as far from the link
     // as the links are from each other, on a paper sticker. Nothing left beside the picker.

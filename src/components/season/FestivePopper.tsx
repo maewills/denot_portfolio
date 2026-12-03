@@ -20,8 +20,8 @@ const CONFETTI = [
 /**
  * Festive, as an easter egg: a party popper on a little paper sticker, an
  * item of its own after Field Notes in the nav. It is a switch (Festive on
- * or off); its tooltip names what the season brings out ("Eyes in the
- * trees"). Off, it is drawn in the nav's quiet ink; on, in the season's
+ * or off); its tooltip names what the season brings out (in autumn, "Eyes,
+ * pumpkins and a bat"). Off, it is drawn in the nav's quiet ink; on, in the season's
  * colours, and turning it on pops it and a little confetti flies out, unless
  * motion is reduced. `id` keeps the nav's copy apart from the phone menu's.
  */
