@@ -14,18 +14,93 @@ export const GROUND_HEIGHT = 190;
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
  * takes the place of the autumn piles one for one: `main` wherever
  * "pile of leaves 3.png" is used and `second` for "pile of leaves 2.png"
- * (1024 x 1403, transparent, the pile sitting where autumn's does).
+ * (1024 x 1403, transparent).
  * `main` may list several pictures; the piles take them in turn.
- * `scale` shrinks every pile about its foot, for artwork heaped higher than
- * autumn's low drifts, so it stays clear of the words above it.
+ * Fit each picture to autumn's footprint with scripts/fit-pile.py, so the
+ * piles overlap and sit exactly as autumn's do. `solid`
+ * draws the piles fully opaque (every illustrated season so far), where
+ * autumn's leaves let a little of the page show through. `standing` adds single pieces rising from
+ * behind the piles. `front` adds a row of low pieces in front of the piles,
+ * along the very foot, where they overlap the footer strip (summer's tufts
+ * of grass): one list for a desktop, one for a phone.
  */
-export const GROUND_ART: Partial<
-  Record<Exclude<Season, "autumn">, { main: string | string[]; second: string; scale?: number }>
-> = {
+/** A single piece standing among the piles (a dandelion): where its foot is,
+ *  across the page and up from the bottom of the piles, and how tall it is,
+ *  as fractions of the pile strip. */
+export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean }
+
+/** A low piece in front of the piles: where its left edge is and how wide it
+ *  is, as fractions of the page, and how far its foot is above the bottom of
+ *  the pile strip, in px (negative reaches further down over the footer). */
+export interface Front { src: string; left: string; width: string; bottom: number; flip?: boolean }
+
+interface GroundArt {
+  main: string | string[];
+  second: string;
+  solid?: boolean;
+  standing?: Standing[];
+  front?: { desktop: Front[]; mobile: Front[] };
+}
+
+const THICK = "/seasons/summer/front-thick.webp";
+const SPARSE = "/seasons/summer/front-sparse.webp";
+
+export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> = {
   spring: {
-    main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
+    // the two heaps with a clean foot, taken in turn
+    main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-alt.webp"],
     second: "/seasons/spring/pile-alt.webp",
-    scale: 0.65,
+    // pale petals let the dark footer show through unless they are opaque
+    solid: true,
+  },
+  winter: {
+    main: ["/seasons/winter/pile-main-1.webp", "/seasons/winter/pile-main-2.webp"],
+    second: "/seasons/winter/pile-alt.webp",
+    solid: true,
+  },
+  summer: {
+    main: "/seasons/summer/pile-main-1.webp",
+    second: "/seasons/summer/pile-alt.webp",
+    solid: true,
+    standing: [
+      { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },
+      { src: "/seasons/summer/stem-2.webp", left: "46%", bottom: "20%", height: "62%", flip: true },
+      { src: "/seasons/summer/stem-1.webp", left: "71%", bottom: "22%", height: "66%", flip: true },
+    ],
+    // two rows of thick tufts edge to edge, overlapping, so the footer's edge
+    // never shows between them; a few loose blades over the joins
+    front: {
+      desktop: [
+        // a row set a little higher and half a tuft across, behind the front one
+        { src: THICK, left: "-14%", width: "24%", bottom: 16, flip: true },
+        { src: THICK, left: "4%", width: "24%", bottom: 20 },
+        { src: THICK, left: "22%", width: "24%", bottom: 16, flip: true },
+        { src: THICK, left: "40%", width: "24%", bottom: 20 },
+        { src: THICK, left: "58%", width: "24%", bottom: 16, flip: true },
+        { src: THICK, left: "76%", width: "24%", bottom: 20 },
+        { src: THICK, left: "93%", width: "24%", bottom: 16, flip: true },
+        { src: THICK, left: "-6%", width: "25%", bottom: -4 },
+        { src: THICK, left: "13%", width: "23%", bottom: 0, flip: true },
+        { src: THICK, left: "30%", width: "25%", bottom: -6 },
+        { src: THICK, left: "49%", width: "23%", bottom: -2, flip: true },
+        { src: THICK, left: "66%", width: "25%", bottom: -5 },
+        { src: THICK, left: "84%", width: "24%", bottom: 0, flip: true },
+        { src: SPARSE, left: "8%", width: "13%", bottom: -8 },
+        { src: SPARSE, left: "42%", width: "12%", bottom: -10, flip: true },
+        { src: SPARSE, left: "77%", width: "13%", bottom: -8 },
+      ],
+      mobile: [
+        { src: THICK, left: "-30%", width: "54%", bottom: 22, flip: true },
+        { src: THICK, left: "8%", width: "54%", bottom: 26 },
+        { src: THICK, left: "46%", width: "54%", bottom: 22, flip: true },
+        { src: THICK, left: "84%", width: "54%", bottom: 26 },
+        { src: THICK, left: "-12%", width: "56%", bottom: -4 },
+        { src: THICK, left: "28%", width: "52%", bottom: 0, flip: true },
+        { src: THICK, left: "62%", width: "56%", bottom: -4 },
+        { src: SPARSE, left: "18%", width: "28%", bottom: -8 },
+        { src: SPARSE, left: "58%", width: "26%", bottom: -8, flip: true },
+      ],
+    },
   },
 };
 

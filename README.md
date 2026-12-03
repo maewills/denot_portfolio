@@ -122,8 +122,8 @@ directly, so every study can be shared and found by search.
 
 The site always opens in autumn, exactly as it was drawn. A picker in the nav
 then lets a visitor switch to winter, spring or summer, and a **Festive**
-switch adds decorations inside the landscapes (eyes in the trees, Christmas
-lights, blossom, fireflies). On a first visit a vintage bookmark unrolls
+switch adds decorations inside the landscapes (eyes in the trees, pumpkins and a bat in autumn;
+Christmas lights, blossom, fireflies). On a first visit a vintage bookmark unrolls
 under the picker and offers both. The choice is kept in the visitor's browser
 (`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
 and never sent anywhere.

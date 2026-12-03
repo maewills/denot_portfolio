@@ -3,14 +3,14 @@
  * box the illustration fills. Pure and seeded: the same box always gives the
  * same scene, so a resize re-lays it out without the pieces jumping around.
  *
- *   autumn  small glowing eyes that open, glance about and close
+ *   autumn  small glowing eyes that open, glance about and close; pumpkins on the ground
  *   winter  loose Christmas lights, no strings
  *   spring  blossom
  *   summer  fireflies
  */
 
 import { coverMap, seeded } from "./cover";
-import { MASK_COLS, MASK_ROWS, type Landscape } from "./scenery";
+import { MASK_COLS, MASK_ROWS, PUMPKIN_ART, type Landscape } from "./scenery";
 import type { Season } from "./season";
 
 type Point = [number, number];
@@ -134,7 +134,23 @@ function autumn(id: string, land: Landscape, w: number, h: number): string {
     }
     body += "</g>";
   });
-  return svg(id, w, h, map.unit, body);
+  return svg(id, w, h, map.unit, body + pumpkins(land, map));
+}
+
+/** The owner's pumpkin, standing on the ground of the picture with a soft shadow under it. */
+function pumpkins(land: Landscape, map: ReturnType<typeof coverMap>): string {
+  let body = "";
+  // furthest back first, so a nearer one overlaps it
+  [...land.pumpkins].sort((a, b) => a[1] - b[1]).forEach(([fx, fy, size, flip]) => {
+    const height = map.y(fy) - map.y(fy - size);
+    const width = (height * PUMPKIN_ART.width) / PUMPKIN_ART.height;
+    const x = map.x(fx);
+    const base = map.y(fy);
+    const turn = flip ? ` transform="translate(${n(x * 2)} 0) scale(-1 1)"` : "";
+    body += `<g class="season-pumpkin"><ellipse cx="${n(x)}" cy="${n(base - height * 0.03)}" rx="${n(width * 0.5)}" ry="${n(height * 0.09)}" fill="#3a2410" fill-opacity=".28"/>`;
+    body += `<image href="${PUMPKIN_ART.src}" x="${n(x - width / 2)}" y="${n(base - height)}" width="${n(width)}" height="${n(height)}"${turn}/></g>`;
+  });
+  return body;
 }
 
 function summer(land: Landscape, w: number, h: number): string {

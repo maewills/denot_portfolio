@@ -102,7 +102,7 @@ const everyProject: Project[] = [
       desktop: { src: "/work/deadgoodclub-desktop.jpg", alt: "The Dead Good Club: the front page, headed \"Reclaim your brain. Stop the Rot\"", width: 1440, height: 900 },
       phone: { src: "/work/deadgoodclub-phone.jpg", alt: "The Dead Good Club: the front page on a phone", width: 780, height: 1688 },
     },
-    illustration: "skelington",
+    illustration: "ghost",
   },
   {
     id: "sea-buddies",
@@ -138,7 +138,7 @@ const everyProject: Project[] = [
       desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell and a treasure chest", width: 1440, height: 900 },
       phone: { src: "/work/sea-buddies-phone.jpg", alt: "Sea-Buddies on a phone: an empty tank under a starburst asking about AI and water, above the four numbered kit packets", width: 780, height: 1688 },
     },
-    illustration: "alien",
+    illustration: "diver",
   },
   {
     id: "how-to-puzzle-out-ai-writing",
@@ -173,7 +173,7 @@ const everyProject: Project[] = [
       desktop: { src: "/work/crossword-desktop.jpg", alt: "How to Puzzle Out AI Writing: the title, an Easy Eyes switch, and the essay beside examples of writing by generation", width: 1440, height: 900 },
       phone: { src: "/work/crossword-phone.jpg", alt: "How to Puzzle Out AI Writing on a phone", width: 780, height: 1688 },
     },
-    illustration: "cat",
+    illustration: "owl",
   },
   {
     id: "mobilefreemondays",
@@ -213,7 +213,7 @@ const everyProject: Project[] = [
       desktop: { src: "/work/mobilefreemondays-desktop.jpg", alt: "Mobile Free Mondays: the home page, headed \"One day a week without your phone\"", width: 1440, height: 900 },
       phone: { src: "/work/mobilefreemondays-phone.jpg", alt: "Mobile Free Mondays: the home page on a phone", width: 780, height: 1688 },
     },
-    illustration: "pumpkin",
+    illustration: "squirrel",
   },
   {
     id: "repothem",
@@ -256,7 +256,7 @@ const everyProject: Project[] = [
       desktop: { src: "/work/repothem-desktop.jpg", alt: "REPO THEM: the live demo, headed \"a notion-powered cms\"", width: 1440, height: 900 },
       phone: { src: "/work/repothem-phone.jpg", alt: "REPO THEM: the live demo on a phone", width: 780, height: 1688 },
     },
-    illustration: "ghost",
+    illustration: "car",
   },
   {
     id: "wagscouts",

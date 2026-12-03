@@ -68,12 +68,34 @@ every page, old build against new; they should not differ at all.
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
-| At the foot of the page | leaf piles | a snowdrift | a flower bed | tall grass |
-| **Festive** (off by default) | eyes in the trees | Christmas lights in the trees | blossom in the trees | fireflies |
+| At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
+| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | blossom in the trees | fireflies |
 
 Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.
+
+Autumn has two illustrated pieces as well as its eyes:
+
+- **Pumpkins** sit on the ground of each landscape. Their places are the
+  `pumpkins` list of each landscape in `src/lib/season/scenery.ts`:
+  `[x, y of the base, height, 1 to face the other way]`, all as fractions of
+  the picture, so they hold their spot on the grass at any screen size. Keep
+  them clear of the words and the stamps; a phone shows only the middle third
+  of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
+  pumpkins and seven pairs of eyes in the hero, two and six in the band.
+- **The bat** hangs from a branch that reaches in from the right edge of the
+  screen on the home page and stays there as the page scrolls
+  (`src/components/season/FestiveBat.tsx`, `.season-bat` in `seasons.css`). It
+  slides in after the opening scene, sways gently, takes no clicks, and holds
+  still under reduced motion.
+
+To replace either picture, save the new one as
+`art/seasons/autumn/pumpkin.png` or `bat.png` (transparent PNG) and run
+`python3 scripts/festive-sprites.py`, which keeps the largest piece on the
+sheet, trims it and writes the WebP to `public/seasons/autumn/`. If its
+proportions change, copy the printed size into `PUMPKIN_ART` or `BAT_ART`
+in `scenery.ts`.
 
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
@@ -121,34 +143,77 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    ```ts
    export const GROUND_ART = {
      spring: {
-       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
+       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-alt.webp"],
        second: "/seasons/spring/pile-alt.webp",
      },
    };
    ```
 
-Spring's piles are the owner's blossom piles. They are laid out exactly as the autumn piles are, and the drawn stand-in for
-that season disappears.
+Fit each picture to autumn's footprint first, so the piles overlap and sit
+exactly as autumn's do (same number, same places, same size):
+
+```bash
+python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
+```
+
+A picture that cannot be flattened without spoiling it (summer's grass with
+round dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
+out a little narrower than a leaf pile.
+
+`standing` lists single pieces that rise from behind the piles (summer's two
+dandelion stems), each with where its foot is and how tall it is, as fractions
+of the pile strip. `front` lists low pieces drawn in front of the piles along
+the very foot, overlapping the footer strip (summer's tufts of grass), with
+one list for a desktop and one for a phone; trim each with
+`python3 scripts/fit-pile.py --trim <original> <output.webp>`. Add
+`solid: true` to draw the piles fully opaque (all three do: pale petals and
+snow let the dark footer show through otherwise). Nothing is faded: every
+season's piles sit over the footer strip as autumn's do, so a picture needs
+a clean foot (spring's third heap, with a pale flat base, is not used).
+Spring's blossom piles, winter's snow piles and
+summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
+drawn stand-in for that season disappears.
 
 ### What falls
 
-Spring's blossom and petals are illustrations; winter's snowballs and
-summer's seeds are still drawn in code. To give a season its own:
+Spring's blossom and petals, winter's snowballs and snowflakes and summer's
+dandelion seed are all illustrations. To give a season its own:
 
 1. Put the artwork in `art/seasons/<season>/` as transparent PNGs. A sheet
-   may hold several separate pieces. Name a sheet of whole pieces
-   `blossom-….png`; anything else is treated as loose pieces.
+   may hold several separate pieces. Sprites are named after their sheet:
+   `snowflakes.png` gives `snowflake-1.webp`, `snowflake-2.webp` and so on.
+   Sheets named `pile…` are the footer piles and are skipped.
 2. Cut them into sprites (192 px, WebP, into `public/seasons/<season>/`):
 
    ```bash
-   python3 scripts/blossom-sprites.py spring /tmp/preview.png
+   python3 scripts/falling-sprites.py spring /tmp/preview.png
    ```
 
    It needs `pillow`, `numpy` and `scipy`. Pieces too faint to see on paper
-   are left out; the preview shows what was kept.
-3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`.
+   are left out; the preview shows what was kept. Artwork that is faint all
+   over (the dandelion seed) is listed in `GAIN` and `SHADE` at the top of
+   the script, which make it more opaque and darker so it reads on paper.
+3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`:
+   `large` for the main pieces (blossoms, snowballs), `small` for the rest.
 
 They are only downloaded when that season is showing, never in autumn.
+
+### The book's characters
+
+Each project in Selected Work has its own character, the same in every
+season: the witch (Starboard), the ghost (Dead Good Club), the diver
+(Sea-Buddies), the owl (How to Puzzle Out AI Writing), the squirrel (Mobile
+Free Mondays) and the car (REPO THEM); the dog (WagScouts) and the alien
+(Jungr.Dryas) wait with their hidden projects. Which project has which is the `illustration` of each project
+in `src/data/projects.ts`; the pictures are listed in
+`src/data/illustrations.ts`.
+
+To replace one, save the transparent original in `art/storybook/` under the
+character's name and run `python3 scripts/storybook-art.py`. It drops the
+haze and stray fragments around the cut-out and sets the character on the
+canvas the book expects (864 x 1184, standing on the same baseline as the
+others; a wide subject gets a landscape canvas). Copy the printed size into
+`ILLUSTRATIONS` if it changed.
 
 ### A character's seasonal outfit
 
@@ -243,7 +308,7 @@ bookmark's motto, questions and button. `{season}` in
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes and firefly zones |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins and firefly zones |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |

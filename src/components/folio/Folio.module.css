@@ -397,7 +397,7 @@ button.catch:hover {
   bottom: 0;
   height: 60%;
   width: auto;
-  /* A wide character (the ghost) is held to the corner it stands in. */
+  /* A wide character (the car) is held to the corner it stands in. */
   max-width: 44%;
   object-fit: contain;
   object-position: 0 100%;
