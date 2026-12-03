@@ -8,6 +8,8 @@ import { Handwritten, writingTimes } from "@/components/ornaments/Handwritten";
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { TitleFlight } from "@/components/TitleFlight";
 import { makeT, type Words } from "@/lib/copy/words";
+import { Decorations } from "@/components/season/Decorations";
+import { HERO_LANDSCAPE } from "@/lib/season/scenery";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Hero: Vintage Halloween storybook entrance                               */
@@ -255,7 +257,7 @@ export function Hero({ words }: { words: Words }) {
           backgroundImage: "url('/denot background transparent bottonm.png')",
           backgroundSize: "cover",
           backgroundPosition: "center 60%",
-          filter: "contrast(1.05) saturate(1.1)",
+          filter: "var(--hero-grade)",
         }}
         aria-hidden="true"
       />
@@ -270,7 +272,7 @@ export function Hero({ words }: { words: Words }) {
           backgroundImage: "url('/denot background transparent bottonm.png')",
           backgroundSize: "cover",
           backgroundPosition: "center 50%",
-          filter: "blur(3px) contrast(1.1) saturate(1.3)",
+          filter: "var(--hero-grade-soft)",
           opacity: 0.2,
         }}
         aria-hidden="true"
@@ -281,13 +283,16 @@ export function Hero({ words }: { words: Words }) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(242,228,196,0.74) 0%, rgba(232,212,160,0.68) 45%, rgba(232,210,155,0.82) 85%, rgba(242,228,196,0.4) 100%)",
+            "linear-gradient(180deg, rgb(var(--k-242-228-196) / 0.74) 0%, rgb(var(--k-232-212-160) / 0.68) 45%, rgb(var(--k-232-210-155) / 0.82) 85%, rgb(var(--k-242-228-196) / 0.4) 100%)",
           maskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
           bottom: "-30vh" // Extended into next section
         }}
         aria-hidden="true"
       />
+
+      {/* ── Festive: eyes, lights, blossom or fireflies in the trees (off by default) ── */}
+      <Decorations land={HERO_LANDSCAPE} id="hero-scene" />
 
       {/* ── Three.js WebGL atmospheric background ─────────────────────── */}
       <HauntedScene />
@@ -301,7 +306,7 @@ export function Hero({ words }: { words: Words }) {
         className="absolute inset-0 pointer-events-none hero-overlay"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(21,12,42,0.85) 0%, rgba(21,12,42,0.92) 100%)",
+            "radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%)",
           zIndex: 10,
         }}
         aria-hidden="true"

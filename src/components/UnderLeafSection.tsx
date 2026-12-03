@@ -55,7 +55,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       style={{
-        backgroundColor: "#4A3B32",
+        backgroundColor: "var(--strip)",
         paddingTop: "3rem",
         paddingBottom: "5rem",
         position: "relative",
@@ -116,13 +116,13 @@ export function UnderLeafSection({ words }: { words: Words }) {
 
         {/* Tech stack + copyright */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem" }}>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.stack")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.8rem", fontWeight: 500, textAlign: "center", margin: 0 }}>
             {t("footer.copyright")}
           </p>
-          <p style={{ color: "rgba(242,228,196,0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
+          <p style={{ color: "rgb(var(--k-242-228-196) / 0.65)", fontSize: "0.75rem", fontWeight: 500, textAlign: "center", margin: 0, display: "flex", gap: "0.6rem", alignItems: "center" }}>
             <Link href="/privacy" style={{ color: "inherit" }}>{t("footer.legal.privacy")}</Link>
             <span className="orn-fleuron footer-mark" aria-hidden="true" />
             <Link href="/terms" style={{ color: "inherit" }}>{t("footer.legal.terms")}</Link>

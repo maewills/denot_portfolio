@@ -20,9 +20,9 @@
   --H: clamp(600px, calc(var(--W) * 0.9), 820px);
   --u: calc(var(--W) / 100);
   --shade: 40, 20, 4;
-  --paper: #f4e7c6;
-  --paper-deep: #e6d2a2;
-  --card: #fffdf6;
+  --paper: var(--k-f4e7c6);
+  --paper-deep: var(--k-e6d2a2);
+  --card: var(--k-fffdf6);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -165,9 +165,9 @@
   font-family: var(--font-sans);
   letter-spacing: -0.01em;
   background:
-    radial-gradient(circle at 82% 12%, rgba(150, 96, 30, 0.1), transparent 9%),
-    radial-gradient(circle at 14% 78%, rgba(150, 96, 30, 0.08), transparent 12%),
-    radial-gradient(circle at 64% 91%, rgba(150, 96, 30, 0.07), transparent 7%),
+    radial-gradient(circle at 82% 12%, rgb(var(--k-150-96-30) / 0.1), transparent 9%),
+    radial-gradient(circle at 14% 78%, rgb(var(--k-150-96-30) / 0.08), transparent 12%),
+    radial-gradient(circle at 64% 91%, rgb(var(--k-150-96-30) / 0.07), transparent 7%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .05 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(160deg, var(--paper), var(--paper-deep));
 }
