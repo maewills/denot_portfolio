@@ -7,14 +7,22 @@ export interface Illustration {
   height: number;
 }
 
-/** The character drawn for each project, from /public. */
+/**
+ * The character drawn for each project, from /public. The same in every
+ * season. Those in /storybook are fitted to the book's canvas by
+ * scripts/storybook-art.py from the originals in art/storybook/.
+ */
 const ILLUSTRATIONS: Partial<Record<Project["illustration"], Illustration>> = {
   witch: { src: "/witch 3.png", width: 864, height: 1184 },
   doggo: { src: "/doggo 3.png", width: 864, height: 1184 },
   skelington: { src: "/skellington1.png", width: 864, height: 1184 },
   alien: { src: "/alien1.png", width: 864, height: 1184 },
   pumpkin: { src: "/pumpkin 1.png", width: 864, height: 1184 },
-  ghost: { src: "/ghost 1.png", width: 1184, height: 864 },
+  ghost: { src: "/storybook/ghost.webp", width: 864, height: 1184 },
+  diver: { src: "/storybook/diver.webp", width: 864, height: 1184 },
+  owl: { src: "/storybook/owl.webp", width: 864, height: 1184 },
+  squirrel: { src: "/storybook/squirrel.webp", width: 864, height: 1184 },
+  car: { src: "/storybook/car.webp", width: 1184, height: 547 },
 };
 
 /**

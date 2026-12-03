@@ -50,5 +50,7 @@ export interface Project {
   site?: ProjectSite;
   /** Real screenshots. Without them the frames say "Coming soon". */
   shots?: { desktop?: ProjectShot; phone?: ProjectShot };
-  illustration: "ghost" | "moon" | "cat" | "pumpkin" | "witch" | "doggo" | "skelington" | "alien";
+  illustration:
+    | "ghost" | "moon" | "cat" | "pumpkin" | "witch" | "doggo" | "skelington" | "alien"
+    | "diver" | "owl" | "squirrel" | "car";
 }

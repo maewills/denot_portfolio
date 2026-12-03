@@ -198,6 +198,23 @@ dandelion seed are all illustrations. To give a season its own:
 
 They are only downloaded when that season is showing, never in autumn.
 
+### The book's characters
+
+Each project in Selected Work has its own character, the same in every
+season: the witch (Starboard), the ghost (Dead Good Club), the diver
+(Sea-Buddies), the owl (How to Puzzle Out AI Writing), the squirrel (Mobile
+Free Mondays) and the car (REPO THEM); the dog (WagScouts) and the alien
+(Jungr.Dryas) wait with their hidden projects. Which project has which is the `illustration` of each project
+in `src/data/projects.ts`; the pictures are listed in
+`src/data/illustrations.ts`.
+
+To replace one, save the transparent original in `art/storybook/` under the
+character's name and run `python3 scripts/storybook-art.py`. It drops the
+haze and stray fragments around the cut-out and sets the character on the
+canvas the book expects (864 x 1184, standing on the same baseline as the
+others; a wide subject gets a landscape canvas). Copy the printed size into
+`ILLUSTRATIONS` if it changed.
+
 ### A character's seasonal outfit
 
 The characters never change: each belongs to a project. A season may dress
