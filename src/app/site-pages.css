@@ -45,11 +45,6 @@
   object-fit: cover;
   box-shadow: 0 18px 40px rgb(var(--k-26-15-2) / 0.18);
 }
-.pg-study-art {
-  width: clamp(8rem, 20vw, 16rem);
-  height: auto;
-  filter: drop-shadow(0 12px 22px rgb(var(--k-26-15-2) / 0.18));
-}
 
 /* ─── About, set as a book ───────────────────────────────────────────────
    The first screen is a title page: the name in spaced capitals, what she
@@ -668,10 +663,12 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing {
   justify-items: center;
 }
+/* a drawing is printed on the page, not stuck on it: no shadow, its white
+   the paper's own */
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-  filter: drop-shadow(0 12px 18px rgb(var(--k-26-15-2) / 0.2));
+  mix-blend-mode: multiply;
 }
 .pg-entry-visit {
   max-width: 100%;
