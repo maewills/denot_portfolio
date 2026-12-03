@@ -91,7 +91,7 @@ describe("drawScene", () => {
     for (const land of [HERO_LANDSCAPE, ABOUT_LANDSCAPE]) {
       const html = drawScene("autumn", land, "t", 1280, 800);
       expect(html.split(PUMPKIN_ART.src).length - 1).toBe(land.pumpkins.length);
-      expect(land.pumpkins.length).toBeGreaterThanOrEqual(3);
+      expect(land.pumpkins.length).toBeGreaterThanOrEqual(2);
       expect(land.pumpkins.length).toBeLessThanOrEqual(5);
       expect(drawScene("autumn", land, "t", 1280, 800)).toBe(html);
       for (const [x, y, size] of land.pumpkins) {
@@ -179,7 +179,8 @@ describe("falling artwork", () => {
 describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
-      for (const src of [art.main, art.second, ...(art.standing ?? []).map((piece) => piece.src)].flat()) {
+      const front = [...(art.front?.desktop ?? []), ...(art.front?.mobile ?? [])];
+      for (const src of [art.main, art.second, ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
     }
@@ -188,8 +189,23 @@ describe("ground artwork", () => {
   it("stands in for autumn's two pictures, taking several mains in turn", () => {
     expect(groundArtSrc("spring", "/pile of leaves 2.png", 5)).toBe("/seasons/spring/pile-alt.webp");
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 0)).toBe("/seasons/spring/pile-main-1.webp");
-    expect(groundArtSrc("spring", "/pile of leaves 3.png", 1)).toBe("/seasons/spring/pile-main-2.webp");
+    expect(groundArtSrc("spring", "/pile of leaves 3.png", 1)).toBe("/seasons/spring/pile-alt.webp");
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
+  });
+
+  it("summer's front grass runs from edge to edge on a desktop and a phone", () => {
+    for (const row of [GROUND_ART.summer!.front!.desktop, GROUND_ART.summer!.front!.mobile]) {
+      const spans = row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]);
+      spans.sort((a, b) => a[0] - b[0]);
+      expect(spans[0][0]).toBeLessThanOrEqual(0);
+      expect(spans[spans.length - 1][1]).toBeGreaterThanOrEqual(100);
+      // each tuft overlaps the next: no gap for the footer's edge to show through
+      for (let i = 1; i < spans.length; i++) expect(spans[i][0]).toBeLessThan(spans[i - 1][1]);
+    }
+  });
+
+  it("no pile is faded: they sit over the footer as autumn's do", () => {
+    for (const art of Object.values(GROUND_ART)) expect(art).not.toHaveProperty("blend");
   });
 
   it("has nothing for autumn, whose piles are untouched", () => {

@@ -515,18 +515,10 @@
   height: 100%;
   pointer-events: none;
 }
-/* The piles' own box reaches well above the strip, so a tall heap is inside
-   it (a mask cuts off whatever overflows its box). */
 .season-ground-piles {
   position: absolute;
-  inset: -400px 0 0 0;
+  inset: 0;
   z-index: 2;
-}
-/* Piles with a pale base fade out across the footer strip: solid down to the
-   panel's edge, gone by the bottom of the strip of piles. */
-.season-ground-blend {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ground-overlap, 40px) + 4px), transparent calc(100% - 4px));
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ground-overlap, 40px) + 4px), transparent calc(100% - 4px));
 }
 .season-ground svg {
   display: block;

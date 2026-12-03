@@ -17,6 +17,11 @@ until it is 400 px tall, and centred. It ends up narrower than a leaf pile,
 which the overlap between neighbouring piles absorbs.
 
   python3 scripts/fit-pile.py --whole art/seasons/summer/pile-grass.webp public/seasons/summer/pile-main-1.webp
+
+A piece that is placed by hand rather than as a pile (a tuft of grass along
+the front, GROUND_ART's `front`) only needs its empty margins cut off:
+
+  python3 scripts/fit-pile.py --trim art/seasons/summer/front-thick.png public/seasons/summer/front-thick.webp
 """
 import sys
 
@@ -70,6 +75,20 @@ def main(src, dst, keep_shape=False):
     print(f"{src}: width x{k:.2f}, height x{k * squash:.2f} -> {dst}")
 
 
+def trim(src, dst):
+    art = Image.open(src).convert("RGBA")
+    # rows and columns with real ink in them: a stray speck far from the piece does not count
+    alpha = np.asarray(art)[..., 3] > 60
+    rows = np.where(alpha.sum(axis=1) > 3)[0]
+    cols = np.where(alpha[rows.min():rows.max() + 1].sum(axis=0) > 1)[0]
+    art = art.crop((int(cols.min()), int(rows.min()), int(cols.max()) + 1, int(rows.max()) + 1))
+    art.save(dst, "WEBP", quality=88, method=6)
+    print(f"{src}: {art.width}x{art.height} -> {dst}")
+
+
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--whole"]
-    main(args[0], args[1], "--whole" in sys.argv)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--trim" in sys.argv:
+        trim(args[0], args[1])
+    else:
+        main(args[0], args[1], "--whole" in sys.argv)

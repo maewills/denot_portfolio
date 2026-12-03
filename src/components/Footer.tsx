@@ -207,11 +207,7 @@ export function Footer() {
                 }}
               />
             ))}
-            <div
-              className={GROUND_ART[season]!.blend ? "season-ground-piles season-ground-blend" : "season-ground-piles"}
-              // how much of the strip of piles lies over the footer, below the panel's edge
-              style={{ "--ground-overlap": `${pileH + pileTopOffset}px` } as React.CSSProperties}
-            >
+            <div className="season-ground-piles">
             {piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -232,6 +228,24 @@ export function Footer() {
               />
             ))}
             </div>
+            {(GROUND_ART[season]!.front?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`${season}-front-${i}`}
+                src={piece.src}
+                alt=""
+                loading="lazy"
+                style={{
+                  position: "absolute",
+                  left: piece.left,
+                  bottom: piece.bottom,
+                  width: piece.width,
+                  height: "auto",
+                  transform: piece.flip ? "scaleX(-1)" : undefined,
+                  zIndex: 4,
+                }}
+              />
+            ))}
           </div>
         ))}
         <SeasonGround />

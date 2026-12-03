@@ -82,7 +82,8 @@ Autumn has two illustrated pieces as well as its eyes:
   `[x, y of the base, height, 1 to face the other way]`, all as fractions of
   the picture, so they hold their spot on the grass at any screen size. Keep
   them clear of the words and the stamps; a phone shows only the middle third
-  of the hero (x from 0.33 to 0.67).
+  of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
+  pumpkins and seven pairs of eyes in the hero, two and six in the band.
 - **The bat** hangs from a branch that reaches in from the right edge of the
   screen on the home page and stays there as the page scrolls
   (`src/components/season/FestiveBat.tsx`, `.season-bat` in `seasons.css`). It
@@ -142,7 +143,7 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    ```ts
    export const GROUND_ART = {
      spring: {
-       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
+       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-alt.webp"],
        second: "/seasons/spring/pile-alt.webp",
      },
    };
@@ -161,10 +162,15 @@ out a little narrower than a leaf pile.
 
 `standing` lists single pieces that rise from behind the piles (summer's two
 dandelion stems), each with where its foot is and how tall it is, as fractions
-of the pile strip. Add `solid: true` to
-draw it fully opaque (snow), and `blend: true` to fade the foot of the piles
-into the footer strip (spring and summer, whose pale bases would otherwise
-sit on the dark strip as a hard edge). Spring's blossom piles, winter's snow piles and
+of the pile strip. `front` lists low pieces drawn in front of the piles along
+the very foot, overlapping the footer strip (summer's tufts of grass), with
+one list for a desktop and one for a phone; trim each with
+`python3 scripts/fit-pile.py --trim <original> <output.webp>`. Add
+`solid: true` to draw the piles fully opaque (all three do: pale petals and
+snow let the dark footer show through otherwise). Nothing is faded: every
+season's piles sit over the footer strip as autumn's do, so a picture needs
+a clean foot (spring's third heap, with a pale flat base, is not used).
+Spring's blossom piles, winter's snow piles and
 summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
 drawn stand-in for that season disappears.
 

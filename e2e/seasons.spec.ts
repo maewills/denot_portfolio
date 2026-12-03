@@ -214,6 +214,9 @@ test.describe("the picker", () => {
     await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
+    // tufts of grass along the front, over the footer; nothing is faded out with a mask
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/front-"]')).toHaveCount(16);
+    await expect(page.locator('[data-ground="summer"] .season-ground-piles')).toHaveCSS("mask-image", "none");
   });
 
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
@@ -227,11 +230,11 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(10);
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(9);
+    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(7);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(6);
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
-    await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(4);
-    await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
+    await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
+    await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
     const bat = page.locator('.season-bat img[src="/seasons/autumn/bat.webp"]');
     await expect(bat).toBeVisible();
     const width = page.viewportSize()!.width;
