@@ -16,7 +16,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(26, 15, 2, 0.62);
+  background: rgb(var(--k-26-15-2) / 0.62);
 }
 
 .panel {
@@ -26,7 +26,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-paper);
-  box-shadow: -30px 0 60px -30px rgba(40, 20, 4, 0.7);
+  box-shadow: -30px 0 60px -30px rgb(var(--k-40-20-4) / 0.7);
   animation: slideIn 0.45s var(--ease-out-expo) both;
 }
 
@@ -40,7 +40,7 @@
   gap: 16px;
   padding: 10px clamp(16px, 5vw, 48px);
   background: var(--color-paper);
-  box-shadow: 0 8px 16px -14px rgba(26, 15, 2, 0.5);
+  box-shadow: 0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5);
 }
 
 .back {
@@ -156,8 +156,8 @@
 .shots {
   --u: clamp(4px, 0.95vw, 7px);
   --shade: 40, 20, 4;
-  --paper-deep: #e6d2a2;
-  --card: #fffdf6;
+  --paper-deep: var(--k-e6d2a2);
+  --card: var(--k-fffdf6);
   position: relative;
   aspect-ratio: 16 / 10;
   margin: 8px 0;

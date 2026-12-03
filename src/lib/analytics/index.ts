@@ -43,6 +43,12 @@ export const EVENTS = {
   socialClicked: "social_clicked",
   /** A button on the link-in-bio page (/links) was clicked. */
   linkInBioClicked: "link_in_bio_clicked",
+  /** A season was chosen in the nav picker or the opening prompt (src/lib/season/store.ts). */
+  seasonChanged: "season_changed",
+  /** The Festive decorations switch was turned on or off. */
+  festiveToggled: "decorations_toggled",
+  /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
+  seasonPromptShown: "season_prompt_shown",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

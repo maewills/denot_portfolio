@@ -7,6 +7,8 @@ import Link from "next/link";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
 import { LibraryCard } from "@/components/LibraryCard";
+import { Decorations } from "@/components/season/Decorations";
+import { ABOUT_LANDSCAPE } from "@/lib/season/scenery";
 
 export function HowWeWork({ words }: { words: Words }) {
   const t = makeT(words);
@@ -66,9 +68,9 @@ export function HowWeWork({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="about"
-      className="section"
+      className="section season-band"
       style={{
-        backgroundColor: "#EBDAA9",
+        backgroundColor: "var(--k-ebdaa9)",
         backgroundImage: "url('/denot background var flipped.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -78,7 +80,13 @@ export function HowWeWork({ words }: { words: Words }) {
         paddingBottom: isMobile ? "4rem" : "var(--section-padding-y)"
       }}
     >
-      <div className="container container-tight content-left">
+      {/* Other seasons regrade the same picture on a layer of its own (hidden in
+          autumn, seasons.css); Festive pieces sit in its trees, under the words. */}
+      <div className="season-band-layer" aria-hidden="true">
+        <div className="season-band-bg" />
+        <Decorations land={ABOUT_LANDSCAPE} id="about-scene" fixed />
+      </div>
+      <div className="container container-tight content-left season-band-content">
         <div ref={contentRef} style={{ position: "relative" }}>
           {/* The ownership stamp: the one stamp on this screen */}
           <p className="stamp stamp-box stamp-purple stamp-owner about-stamp" aria-hidden="true">
@@ -154,7 +162,7 @@ export function HowWeWork({ words }: { words: Words }) {
             <p className="text-body" style={{ fontSize: "0.9rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1rem" }} data-track-location="home_about">
               <span>{fillIn(t("about.follow"), { handle: PERSON.handle })}</span>
               {PROFILES.filter((profile) => profile.primary).map((profile) => (
-                <a key={profile.id} href={profile.href} rel="me noopener" target="_blank" data-social={profile.id} style={{ color: "#8a3a05", textDecoration: "underline", textUnderlineOffset: "0.2em" }}>
+                <a key={profile.id} href={profile.href} rel="me noopener" target="_blank" data-social={profile.id} style={{ color: "var(--k-8a3a05)", textDecoration: "underline", textUnderlineOffset: "0.2em" }}>
                   {t(`profile.social.${profile.id}.label`)}
                 </a>
               ))}

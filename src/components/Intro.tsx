@@ -43,7 +43,7 @@ export function Intro({ words }: { words: Words }) {
       id="intro"
       className="section min-h-screen flex items-center justify-center relative overflow-hidden"
       style={{ 
-        background: "linear-gradient(180deg, #E9D5A6 0%, #EDDCA9 100%)",
+        background: "linear-gradient(180deg, var(--k-e9d5a6) 0%, var(--k-eddca9) 100%)",
         paddingBottom: "1rem"
       }}
     >

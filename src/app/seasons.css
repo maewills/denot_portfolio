@@ -1,0 +1,512 @@
+/* ─── Seasons ───────────────────────────────────────────────────────────────
+   The site opens in autumn and a visitor may change the season from the nav
+   (docs/seasons.md). Colours live in season-tokens.css; this file holds the
+   pieces seasons add: the picker, the Festive switch, the opening bookmark,
+   night between seasons, the festive scenes and the ground.
+
+   Nothing here changes autumn: every rule either belongs to a new element or
+   is scoped to another season.                                              */
+
+/* ── Picker and Festive switch ─────────────────────────────────────────── */
+
+.season-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.season-picker {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  min-inline-size: 0;
+}
+.season-picker label {
+  cursor: pointer;
+  position: relative;
+}
+.season-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.season-picker span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-ash);
+  transition: background-color 0.25s, color 0.25s;
+}
+.season-picker svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.season-picker input:checked + span {
+  background: var(--season-deep);
+  color: var(--color-paper);
+}
+.season-picker input:focus-visible + span {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.season-picker.season-ping {
+  animation: season-ping 1.1s ease-out 2;
+}
+@keyframes season-ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--season-accent) 80%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+
+.season-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 6px 2px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+  touch-action: manipulation;
+}
+.season-switch b { font-weight: inherit; }
+.season-switch i {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--color-rule);
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.season-switch i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-ash);
+  transition: transform 0.25s, background-color 0.25s;
+}
+.season-switch[aria-checked="true"] i {
+  background: var(--season-accent);
+  border-color: var(--season-accent);
+}
+.season-switch[aria-checked="true"] i::after {
+  transform: translateX(16px);
+  background: var(--color-paper);
+}
+.season-switch:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.season-switch:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* In the mobile menu: roomier targets (44 px) */
+[data-season-controls="menu"] {
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+}
+[data-season-controls="menu"] .season-picker span {
+  width: 44px;
+  height: 44px;
+}
+[data-season-controls="menu"] .season-switch {
+  min-height: 44px;
+}
+
+/* ── Night between seasons ─────────────────────────────────────────────── */
+
+.season-night {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(var(--season-night-rgb, 21 12 42) / 0.9) 0%,
+    rgb(var(--season-night-rgb, 21 12 42) / 0.97) 100%
+  );
+}
+/* The hero's moon, in the same place and light (MoonMinimal.tsx) */
+.season-night img {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  width: 160px;
+  height: 160px;
+  transform: translateX(-50%);
+  object-fit: contain;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 30px #fff) brightness(1.5) contrast(1.3) saturate(1.2);
+}
+
+/* ── The leaf that points at the picker ────────────────────────────────── */
+
+.season-guide {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: auto;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ── The opening bookmark ──────────────────────────────────────────────── */
+/* A vintage bookmark hanging from the nav: kraft card, a ribbon threaded
+   through a slot, a tag on the ribbon, a notched tail. */
+
+.season-bookmark {
+  --kraft: color-mix(in srgb, var(--color-paper) 52%, #b98f5a);
+  --kraft-lt: color-mix(in srgb, var(--color-paper) 74%, #b98f5a);
+  --kraft-edge: rgba(90, 60, 30, 0.5);
+  --kraft-ink: color-mix(in srgb, var(--color-charcoal) 72%, #000);
+  position: absolute;
+  top: 100%;
+  width: 236px;
+  z-index: 55;
+  color: var(--kraft-ink);
+  text-align: center;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 14px 14px rgba(30, 20, 10, 0.38));
+}
+.season-bookmark .bm-body {
+  position: relative;
+  padding-bottom: 70px;
+}
+.season-bookmark .bm-card {
+  position: relative;
+  z-index: 1;
+  padding: 16px 16px 22px;
+  border: 1px solid var(--kraft-edge);
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+  background:
+    radial-gradient(ellipse at 15% 82%, rgba(120, 80, 40, 0.2), transparent 42%),
+    radial-gradient(ellipse at 88% 8%, rgba(120, 80, 40, 0.16), transparent 36%),
+    radial-gradient(ellipse at 70% 60%, rgba(255, 240, 210, 0.18), transparent 50%),
+    var(--kraft);
+}
+.season-bookmark .bm-motto {
+  margin: 14px 0 8px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 2.15;
+  text-transform: uppercase;
+}
+.season-bookmark .bm-check {
+  display: inline-block;
+  width: 26px;
+  height: 16px;
+  fill: var(--kraft-ink);
+}
+.season-bookmark .bm-weave {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 5%, transparent 9% 91%, rgba(255, 255, 255, 0.4) 95%),
+    var(--season-accent);
+}
+.season-bookmark .bm-slot {
+  margin: 30px auto 0;
+  width: 98px;
+  height: 20px;
+  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--kraft-edge);
+}
+.season-bookmark .bm-ribbon {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  margin-left: -45px;
+  width: 90px;
+  top: 150px;
+  bottom: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
+}
+.season-bookmark .bm-tag {
+  position: relative;
+  z-index: 1;
+  width: 204px;
+  margin: 20px auto 0;
+  padding: 16px 14px 14px;
+  background: var(--kraft-lt);
+  box-shadow: 0 0 0 1px var(--kraft-edge), 0 0 0 6px var(--kraft), 0 0 0 7px var(--kraft-edge);
+}
+.season-bookmark .bm-ring {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  border: 1px solid var(--kraft-ink);
+  border-radius: 50%;
+}
+.season-bookmark .bm-loz {
+  position: relative;
+  display: inline-block;
+  margin: 6px 0 12px;
+  padding: 3px 16px 3px 19px;
+  background: var(--kraft-ink);
+  color: var(--kraft-lt);
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  clip-path: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%);
+}
+.season-bookmark .bm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  text-align: left;
+}
+.season-bookmark .bm-row + .bm-row {
+  border-top: 1px dashed color-mix(in srgb, var(--kraft-ink) 30%, transparent);
+}
+.season-bookmark .bm-row b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.season-bookmark .bm-row small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kraft-ink);
+}
+.season-bookmark .season-switch i {
+  width: 42px;
+  height: 22px;
+  border-color: var(--kraft-ink);
+}
+.season-bookmark .season-switch i::after {
+  width: 16px;
+  height: 16px;
+  background: var(--kraft-ink);
+}
+.season-bookmark .season-switch[aria-checked="true"] i::after {
+  transform: translateX(20px);
+  background: var(--kraft-lt);
+}
+.season-bookmark .season-switch:focus-visible,
+.season-bookmark .bm-done:focus-visible {
+  outline: 2px solid var(--kraft-ink);
+  outline-offset: 2px;
+}
+.season-bookmark .bm-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 18px;
+  border: 1px solid var(--kraft-ink);
+  background: var(--kraft-ink);
+  color: var(--kraft-lt);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.season-bookmark .bm-done i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--season-accent);
+}
+.season-bookmark .bm-roll {
+  position: absolute;
+  z-index: 3;
+  left: -5px;
+  right: -5px;
+  top: -9px;
+  height: 18px;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #7a5a34, #e6c999 32%, #c9a56d 58%, #6f5230);
+}
+
+/* ── Festive scenes: pieces in the trees of a landscape ────────────────── */
+
+.season-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.season-scene-box {
+  position: absolute;
+  inset: 0;
+}
+.season-scene[data-scene="spring"] { opacity: 0.88; }
+
+.season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
+@keyframes season-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.season-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: season-blink 8s infinite;
+}
+@keyframes season-blink {
+  0%, 8% { transform: scaleY(0); }
+  13%, 44% { transform: scaleY(1); }
+  47% { transform: scaleY(0.08); }
+  50%, 84% { transform: scaleY(1); }
+  91%, 100% { transform: scaleY(0); }
+}
+.season-pupil { animation: season-peer 8s infinite; }
+@keyframes season-peer {
+  0%, 18% { transform: translateX(0); }
+  26%, 42% { transform: translateX(-1.7px); }
+  54%, 72% { transform: translateX(1.7px); }
+  82%, 100% { transform: translateX(0); }
+}
+.season-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fffbd0;
+  box-shadow: 0 0 6px 2px rgba(255, 236, 140, 0.95), 0 0 20px 9px rgba(240, 190, 60, 0.55);
+  animation: season-firefly-blink var(--b) ease-in-out infinite, season-firefly-drift var(--d) ease-in-out infinite alternate;
+}
+@keyframes season-firefly-blink {
+  0%, 100% { opacity: 0; }
+  40%, 60% { opacity: 1; }
+}
+@keyframes season-firefly-drift {
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+/* ── The "How we work" band ────────────────────────────────────────────── */
+/* Its picture is a fixed background on desktop; this layer follows it, so a
+   season can regrade the picture and Festive pieces can sit in its trees. */
+
+.season-band { position: relative; }
+.season-band-content { position: relative; z-index: 1; }
+.season-band-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(0);
+}
+.season-band-bg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--k-ebdaa9) url("/denot background var flipped.png") center / cover no-repeat;
+  filter: var(--scene-grade);
+}
+:root[data-season="winter"] .season-band-bg,
+:root[data-season="spring"] .season-band-bg,
+:root[data-season="summer"] .season-band-bg {
+  display: block;
+}
+/* Pieces fade out under the words, which sit on the left */
+.season-band-layer .season-scene {
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
+}
+@media (min-width: 768px) {
+  .season-band-bg,
+  .season-band-layer .season-scene-box {
+    position: fixed;
+  }
+}
+@media (max-width: 767px) {
+  /* The words cover the whole picture on a phone */
+  .season-band-layer .season-scene {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.45;
+  }
+}
+
+/* ── Ground: where autumn keeps its leaf piles ─────────────────────────── */
+
+.season-autumn-ground { display: contents; }
+:root[data-season="winter"] .season-autumn-ground,
+:root[data-season="spring"] .season-autumn-ground,
+:root[data-season="summer"] .season-autumn-ground {
+  display: none;
+}
+.season-ground,
+.season-ground-art {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  pointer-events: none;
+}
+.season-ground svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-season="winter"] [data-ground="winter"],
+:root[data-season="spring"] [data-ground="spring"],
+:root[data-season="summer"] [data-ground="summer"] {
+  display: block;
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .season-twinkle,
+  .season-eyes,
+  .season-pupil,
+  .season-firefly,
+  .season-picker.season-ping {
+    animation: none;
+  }
+  .season-firefly { opacity: 0.9; }
+  .season-guide { display: none; }
+}

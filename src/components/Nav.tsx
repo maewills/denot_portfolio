@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
+import { SeasonControls } from "@/components/season/SeasonControls";
+import { SeasonPrompt } from "@/components/season/SeasonPrompt";
 
 export function Nav({ words }: { words: Words }) {
   const t = makeT(words);
@@ -15,6 +17,7 @@ export function Nav({ words }: { words: Words }) {
   const logoRef   = useRef<HTMLAnchorElement>(null);
   const linksRef  = useRef<HTMLDivElement>(null);
   const badgeRef  = useRef<HTMLDivElement>(null);
+  const seasonRef = useRef<HTMLDivElement>(null);
   const pathname  = usePathname();
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
@@ -54,6 +57,13 @@ export function Nav({ words }: { words: Words }) {
         });
       }
 
+      gsap.from(seasonRef.current, {
+        opacity: 0,
+        duration: 0.7,
+        delay: entranceDelay + 0.4,
+        ease: "power2.inOut",
+      });
+
       gsap.from(badgeRef.current, {
         opacity: 0,
         duration: 0.7,
@@ -73,8 +83,8 @@ export function Nav({ words }: { words: Words }) {
         ref={navRef}
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
         style={{
-          backgroundColor: scrolled ? "var(--color-paper)" : "transparent",
-          boxShadow: scrolled ? "0 8px 16px -14px rgba(26, 15, 2, 0.5)" : "none",
+          backgroundColor: scrolled ? "var(--nav-bg)" : "transparent",
+          boxShadow: scrolled ? "0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5)" : "none",
         }}
       >
         <div className="container h-16 flex items-center justify-between">
@@ -110,10 +120,15 @@ export function Nav({ words }: { words: Words }) {
 
           {/* Right side */}
           <div className="flex items-center gap-4">
-            {/* Available badge */}
+            {/* Season picker and Festive switch: desktop here, phones in the menu */}
+            <div ref={seasonRef} className="hidden md:flex">
+              <SeasonControls id="nav" />
+            </div>
+
+            {/* Available badge: gives way to the picker until there is room for both */}
             <div
               ref={badgeRef}
-              className="hidden md:flex items-center gap-2 text-display"
+              className="hidden xl:flex items-center gap-2 text-display"
               style={{ color: "var(--color-charcoal)", fontStyle: "italic", fontWeight: 500, fontSize: "1rem", letterSpacing: "0" }}
             >
               <span className="orn-fleuron" aria-hidden="true" />
@@ -148,6 +163,8 @@ export function Nav({ words }: { words: Words }) {
             </button>
           </div>
         </div>
+        {/* The opening bookmark: once per browser, home page only */}
+        {pathname === "/" && <SeasonPrompt />}
       </nav>
 
       {/* Mobile menu */}
@@ -159,7 +176,7 @@ export function Nav({ words }: { words: Words }) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
             className="fixed top-16 left-0 right-0 z-40"
-            style={{ backgroundColor: "var(--color-paper)", boxShadow: "0 10px 18px -14px rgba(26, 15, 2, 0.5)" }}
+            style={{ backgroundColor: "var(--nav-bg)", boxShadow: "0 10px 18px -14px rgb(var(--k-26-15-2) / 0.5)" }}
           >
             <div className="container py-6 pb-8 flex flex-col gap-5">
               {NAV_LINKS.map((link) => (
@@ -175,6 +192,8 @@ export function Nav({ words }: { words: Words }) {
                 </a>
               ))}
               <span className="orn-flourish" aria-hidden="true" style={{ width: "min(100%, 14rem)" }} />
+              {/* Choosing a season leaves the menu open, so the change can be seen */}
+              <SeasonControls id="menu" />
             </div>
           </motion.div>
         )}

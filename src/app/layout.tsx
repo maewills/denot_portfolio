@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./site-pages.css";
+import "./season-tokens.css";
+import "./seasons.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
@@ -10,6 +12,8 @@ import { siteMetadata, structuredData } from "@/lib/copy/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
 import { PROFILES } from "@/lib/site/person";
+import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
+import { SeasonNight } from "@/components/season/SeasonNight";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
  *  (src/lib/copy/metadata.ts). */
@@ -22,7 +26,6 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: '#ECDBA9',
   colorScheme: 'light',
 };
 
@@ -38,8 +41,13 @@ export default async function RootLayout({
   // for search engines; its words are Site Copy slots like any other.
   const { copy } = await getSiteContent();
   return (
-    <html lang="en">
+    // The season attributes are written before first paint by the boot script
+    // (src/lib/season/boot.ts), so <html> differs from the server's on purpose.
+    <html lang="en" data-season="autumn" data-deco="off" suppressHydrationWarning>
       <head>
+        {/* First in <head>: a returning visitor's season, before anything paints.
+            It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
@@ -66,6 +74,7 @@ export default async function RootLayout({
           {children}
           {modal}
         </SmoothScroll>
+        <SeasonNight />
         <AnalyticsProvider />
         <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>

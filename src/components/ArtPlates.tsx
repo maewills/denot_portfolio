@@ -6,9 +6,9 @@ import type { ArtSection } from "@/lib/site/art";
  * are ornament, hidden from screen readers, and are replaced as soon as a
  * section has `pictures` (src/lib/site/art.ts).
  */
-const INK = "#2c1d0a";
-const PUMPKIN = "#c4520a";
-const RULE = "#c8a868";
+const INK = "var(--k-2c1d0a)";
+const PUMPKIN = "var(--k-c4520a)";
+const RULE = "var(--k-c8a868)";
 
 function Stage() {
   return (
