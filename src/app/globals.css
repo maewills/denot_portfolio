@@ -1001,18 +1001,6 @@ h2.text-display,
   font-style: italic;
 }
 
-/* ─── Text Animation ───────────────────────────────────────────────────────── */
-
-.char {
-  animation: move 2535ms infinite alternate var(--delay, 0ms);
-}
-
-@keyframes move {
-  100% {
-    offset-distance: calc(var(--offset) + 24rem);
-  }
-}
-
 /* ─── Ex Libris ornaments ─────────────────────────────────────────────────── */
 /* The site as a thrifted library book. Three layers, each with one job:
      print   divides and decorates: the swash, the leaf block, its four-
