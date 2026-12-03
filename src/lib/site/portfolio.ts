@@ -103,6 +103,21 @@ export const ENTRIES: WorkEntry[] = [
     slug: "google-retail-training",
     theme: "learning-journeys",
     image: "/ghost 1.png",
+    shots: {
+      desktop: {
+        src: "/work/google-retail-training-desktop.jpg",
+        width: 854,
+        height: 534,
+        alt: "Google Retail Training's home page, with a Google Home Highlights banner and a row of new lessons headed \"What's new from Google\"",
+      },
+      phone: {
+        src: "/work/google-retail-training-phone.jpg",
+        width: 501,
+        height: 1021,
+        alt: "A Google Home Highlights lesson in Google Retail Training on a phone, with a Get Started button",
+      },
+    },
+    credit: "Images: Google",
     clientWork: true,
     name: "Google Retail Training",
     tagline: "A learning programme people come back to",
@@ -144,6 +159,21 @@ export const ENTRIES: WorkEntry[] = [
     slug: "learn-chromebook",
     theme: "learning-journeys",
     image: "/mummy.png",
+    shots: {
+      desktop: {
+        src: "/work/compute-with-google-desktop.jpg",
+        width: 1600,
+        height: 1000,
+        alt: "Compute with Google's log-in page, over a photo of staff helping a customer in a Google store",
+      },
+      phone: {
+        src: "/work/compute-with-google-phone.jpg",
+        width: 500,
+        height: 1050,
+        alt: "Compute with Google's Learn catalogue on a phone: New Content, with a lesson on Gemini on Chromebook",
+      },
+    },
+    credit: "Images: Google",
     clientWork: true,
     name: "Compute with Google",
     tagline: "The learner's journey, progress and comms",

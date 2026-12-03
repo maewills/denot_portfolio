@@ -4,10 +4,11 @@ import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/anal
 
 /**
  * Supporting the work (src/app/support), the ways to it from the rest of the
- * site, and no em dashes anywhere a reader looks. The stand-in Notion holds a
+ * site, and no em dashes in the site's own words. The stand-in Notion holds a
  * Ko-fi address in support.way.kofi's Link, a Buy Me a Coffee one on the wrong
- * site (never offered), and em dashes typed into a note, a caption, a code
- * block and the page's own title (e2e/support/fake-notion-data.mts).
+ * site (never offered), an em dash typed into the page's own title (site
+ * copy, so taken out) and em dashes in a note's words, a caption and a code
+ * block (writing, so kept) (e2e/support/fake-notion-data.mts).
  */
 
 const SPONSORED = ["Dead Good Club", "Sea-Buddies", "How to Puzzle Out AI Writing", "Mobile Free Mondays", "REPO THEM"];
@@ -131,7 +132,7 @@ test.describe("the ways to it", () => {
   });
 });
 
-test.describe("no em dashes", () => {
+test.describe("no em dashes in the site's own words", () => {
   const PATHS = [
     "/",
     "/about",
@@ -156,8 +157,8 @@ test.describe("no em dashes", () => {
       await page.goto(path);
       const seen = await page.evaluate(() => {
         const body = document.body.cloneNode(true) as HTMLElement;
-        // code is kept as written, dashes and all
-        body.querySelectorAll("pre, code, script, style").forEach((el) => el.remove());
+        // a note's own writing keeps its dashes, as does code; the rest is the site's
+        body.querySelectorAll(".fn-prose, pre, code, script, style").forEach((el) => el.remove());
         const meta = [...document.querySelectorAll("meta[content]")].map((m) => m.getAttribute("content") ?? "");
         const jsonLd = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent ?? "");
         const labels = [...document.querySelectorAll("[aria-label], [alt], [title]")].flatMap((el) =>
@@ -173,11 +174,11 @@ test.describe("no em dashes", () => {
     }
   });
 
-  test("one typed into a note becomes a comma, in its words and captions; its code keeps its own", async ({ page }) => {
+  test("a note keeps the dashes its author wrote, in its words, captions and code", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
     await page.goto("/field-notes/notes-on-the-merge-game");
-    await expect(page.getByText("Three pieces make a merge, five make two, and the map heals.")).toBeVisible();
-    await expect(page.getByText("The joiner, untouched")).toBeVisible();
+    await expect(page.getByText("Three pieces make a merge \u2014 five make two \u2014 and the map heals.")).toBeVisible();
+    await expect(page.getByText("The joiner \u2014 untouched")).toBeVisible();
     await expect(page.locator("pre code")).toContainText("const join = \" \u2014 \";");
   });
 });

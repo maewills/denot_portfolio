@@ -61,7 +61,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v3"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v4"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })
@@ -110,7 +110,7 @@ export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent(
  */
 export function getNoteBody(note: Pick<FieldNote, "id" | "lastEdited">): Promise<NBlock[]> {
   if (!notionConfigured()) return Promise.resolve([])
-  return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v2", note.id, note.lastEdited], {
+  return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v3", note.id, note.lastEdited], {
     revalidate: 600,
     tags: [BODIES_TAG, noteTag(note.id)],
   })()

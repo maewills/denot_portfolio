@@ -18,9 +18,9 @@
  * - a Kind = Page row, which is not a note;
  * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
  *   real, one on the wrong site, which the support page must ignore;
- * - em dashes, typed as an editor might, in a note's words, a caption, a code
- *   block and a page title (DASHED), which the site takes out of everything
- *   but the code.
+ * - em dashes, typed as an editor might: in a page title (a Site Copy row,
+ *   which the site takes them out of) and in a note's words, a caption and a
+ *   code block (writing, which keeps them).
  *
  * Plain Node (type stripping), so only erasable TypeScript here.
  */

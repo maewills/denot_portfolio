@@ -12,7 +12,8 @@
  *   The site's own author's row (Megan's, src/lib/site/author.ts) also gives
  *   the About page and /links their portrait, and signs notes with no Author.
  * - **Site Copy**: every word on the site, by slot (its Title is the slot's
- *   key, its Text the words; src/lib/copy/site-copy.ts lists them all); in
+ *   key, its Text the words, em dashes taken out; src/lib/copy/site-copy.ts
+ *   lists them all); in
  *   its Image property, the share pictures (`meta.<page>.image`); in its
  *   Link property, an address a slot's words point to (`support.way.<id>`).
  *
@@ -37,6 +38,7 @@ import {
   textOf,
   urlOf,
 } from "./properties"
+import { calmDashes } from "./dashes"
 import type { Icon, MediaRef, NotionRow, Tag } from "./types"
 
 /** The database's properties by name, as REPO THEM names them. The title
@@ -226,7 +228,8 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       const key = rowTitle(row)
       // the first ticked row for a slot wins, as in REPO THEM
       if (!key || key in copy) continue
-      copy[key] = plainText(rowProperty(row, PROPS.text)?.rich_text).trim()
+      // the site's own words: no em dashes (./dashes.ts)
+      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim())
       const picture = filesOf(row, PROPS.image)[0]
       if (picture) pictures[key] = picture
       const link = urlOf(row, PROPS.link)

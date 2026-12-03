@@ -126,11 +126,11 @@ readers who found it useful to support the work, linking to
 [/support](https://denot.app/support) (`field-notes.note.support` and
 `field-notes.note.supportLink` in Site Copy).
 
-**No em dashes.** The site uses none. One typed into a note, a title or a
-caption is taken out as the site reads it: a dash between words becomes a
-comma, and one at the start or end of a line goes. Code and equations are
-left as written. Writing a comma, a colon or a new sentence in the first place
-reads better than the comma the site puts in.
+**Dashes are yours.** A note is shown as written: its words, title,
+description, captions, quotes and code keep every em dash, as does an
+author's bio. The site's own words around a note (Site Copy, and this
+database's description, shown as the Field Notes intro) use none, and one
+typed there is taken out as it is read ([docs/site-copy.md](site-copy.md)).
 
 ## People
 
@@ -322,7 +322,7 @@ names the REPO THEM file it came from.
 
 | Path | What it does |
 |---|---|
-| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of what it reads (`dashes.ts`) |
+| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
 | `src/lib/site/author.ts` | Megan as an author: her Person row, portrait and where her name links |
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |

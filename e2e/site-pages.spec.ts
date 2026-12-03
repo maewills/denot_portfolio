@@ -83,17 +83,21 @@ test.describe("pages about Megan", () => {
       expect(await card.innerText(), slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
       expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
     }
-    // real pictures where there are some, a computer's and a phone's, with their
-    // words and whose they are; a drawing otherwise
-    const waymo = page.locator("#waymo-learning-journeys");
-    const desktop = waymo.getByRole("img", { name: /Waymo self-driving car/ });
-    const phone = waymo.getByRole("img", { name: /^Waymo's community page on a phone/ });
-    await expect(waymo.locator("figcaption")).toContainText("Images: Waymo");
-    for (const shot of [desktop, phone]) {
-      await shot.scrollIntoViewIfNeeded();
-      await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    // the client work in real pictures, a computer's and a phone's, each with its
+    // words and whose they are
+    const pictured = [
+      { slug: "waymo-learning-journeys", desktop: /Waymo self-driving car/, phone: /^Waymo's community page on a phone/, credit: "Images: Waymo" },
+      { slug: "google-retail-training", desktop: /^Google Retail Training's home page/, phone: /in Google Retail Training on a phone/, credit: "Images: Google" },
+      { slug: "learn-chromebook", desktop: /^Compute with Google's log-in page/, phone: /^Compute with Google's Learn catalogue on a phone/, credit: "Images: Google" },
+    ];
+    for (const { slug, desktop, phone, credit } of pictured) {
+      const card = page.locator(`#${slug}`);
+      await expect(card.locator("figcaption"), slug).toContainText(credit);
+      for (const shot of [card.getByRole("img", { name: desktop }), card.getByRole("img", { name: phone })]) {
+        await shot.scrollIntoViewIfNeeded();
+        await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth), slug).toBeGreaterThan(0);
+      }
     }
-    await expect(page.locator("#google-retail-training img")).toHaveAttribute("alt", "");
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
     // a piece of work that can be visited links out from its plate
     const oracle = page.locator("#oracle-cards");

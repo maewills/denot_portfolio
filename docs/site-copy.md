@@ -36,12 +36,18 @@ Copy, with one rule softened so the site can never go blank (see
 3. Edit the **Text**. Line breaks you type become line breaks on the site.
 4. Leave **Published** ticked.
 
-**No em dashes.** The site uses none, in its words or its page titles. Write
-a comma, a colon or a full stop instead, and a middle dot (` · `) between the
-parts of a title ("Field Notes · Denot"). One typed into Notion by habit is
-taken out as the site reads it, a comma in its place
-(`src/lib/notion/dashes.ts`), so it never shows; but the row still holds it,
-so it is better fixed there. A range of numbers keeps its en dash (2019–2024).
+**No em dashes.** The site's own words use none, in its copy or its page
+titles. Write a comma, a colon or a full stop instead, and a middle dot
+(` · `) between the parts of a title ("Field Notes · Denot"). One typed into a
+Site Copy row by habit is taken out as the site reads it, a comma in its
+place (`src/lib/notion/dashes.ts`), so it never shows; but the row still holds
+it, so it is better fixed there. A range of numbers keeps its en dash
+(2019–2024).
+
+This is for Site Copy rows (and the Field Notes intro, the database's
+description) only. A note is writing, not site copy: its words, title,
+description, captions and quotes keep every dash as written, as does an
+author's bio on their Person row.
 
 The database was seeded with all 501 slots, each ticked and holding exactly
 the words the site showed before, so nothing changed on the day it was
@@ -309,7 +315,7 @@ them out to the pixel as before.
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy, pictures |
 | `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links` |
-| `src/lib/notion/dashes.ts` | Takes em dashes out of everything read from Notion |
+| `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
 | `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
 

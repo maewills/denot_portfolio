@@ -46,10 +46,12 @@ Their words are Site Copy rows like every other (`profile.`, `cv.`,
 `src/lib/site/`. Megan's portrait, job title and bio are her **Person** row
 in Notion ([docs/field-notes.md](docs/field-notes.md#people)).
 
-**No em dashes**, anywhere: a test fails on one written in the code or the
-docs (`src/lib/no-em-dash.test.ts`), and one typed into Notion is taken out
-as it is read (`src/lib/notion/dashes.ts`). Titles use a middle dot:
-"Field Notes · Denot".
+**No em dashes in the site's own words**: a test fails on one written in the
+code or the docs (`src/lib/no-em-dash.test.ts`), and one typed into a Site
+Copy row is taken out as it is read (`src/lib/notion/dashes.ts`). Titles use
+a middle dot: "Field Notes · Denot". Writing is not site copy: a Field Note,
+its title, captions and quotes, and an author's bio keep every dash as
+written.
 
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)

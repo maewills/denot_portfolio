@@ -8,6 +8,7 @@ import { join } from "node:path";
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import robots, { AI_CRAWLERS } from "@/app/robots";
@@ -22,6 +23,7 @@ import {
   drawingsWithWords,
   entriesWithWords,
   pagesCopyDefaults,
+  shotAlt,
   personWithWords,
   profilesWithWords,
   themesWithWords,
@@ -214,13 +216,16 @@ describe("client work is low key", () => {
         expect(shot!.alt).not.toMatch(FIGURE);
       }
     }
-    // the work that has pictures has both screens
-    for (const slug of ["waymo-learning-journeys", "oracle-cards", "world-zombie-day-london"]) {
-      const shots = ENTRIES.find((entry) => entry.slug === slug)?.shots;
-      expect(shots?.desktop, slug).toBeTruthy();
-      expect(shots?.phone, slug).toBeTruthy();
+    // every piece has both screens, and client work says whose pictures they are
+    for (const entry of ENTRIES) {
+      expect(entry.shots?.desktop, entry.slug).toBeTruthy();
+      expect(entry.shots?.phone, entry.slug).toBeTruthy();
     }
-    expect(ENTRIES.find((entry) => entry.slug === "waymo-learning-journeys")?.credit).toBe("Images: Waymo");
+    expect(Object.fromEntries(client.map((entry) => [entry.slug, entry.credit]))).toEqual({
+      "google-retail-training": "Images: Google",
+      "waymo-learning-journeys": "Images: Waymo",
+      "learn-chromebook": "Images: Google",
+    });
     for (const project of projects) {
       expect(project.shots?.desktop, project.id).toBeTruthy();
       expect(project.shots?.phone, project.id).toBeTruthy();
@@ -228,11 +233,23 @@ describe("client work is low key", () => {
     }
   });
 
+  it("gives each picture its file's real size, so the page saves it room without a jump", async () => {
+    const shots = [...ENTRIES, ...projects].flatMap((item) => Object.values(item.shots ?? {}));
+    expect(shots.length).toBeGreaterThan(20);
+    for (const shot of shots) {
+      const { width, height } = await sharp(join(process.cwd(), "public", shot!.src)).metadata();
+      expect({ width, height }, shot!.src).toEqual({ width: shot!.width, height: shot!.height });
+    }
+  });
+
   it("gives every piece of work a row for each screen's picture, so one can be added from Notion", () => {
     const defaults = pagesCopyDefaults();
     for (const entry of ENTRIES)
       for (const device of ["desktop", "phone"]) expect(defaults[`portfolio.entry.${entry.slug}.shot.${device}` as PageKey], `${entry.slug} ${device}`).toBeTruthy();
-    expect(defaults["portfolio.entry.google-retail-training.shot.phone" as PageKey]).toBe("Google Retail Training, on a phone");
+    // a frame with a file carries its words; one without, words to fill when a picture is added
+    expect(defaults["portfolio.entry.google-retail-training.shot.phone" as PageKey]).toMatch(/^A Google Home Highlights lesson/);
+    expect(shotAlt("Google Retail Training", "phone")).toBe("Google Retail Training, on a phone");
+    expect(shotAlt("Compute with Google", "desktop")).toBe("Compute with Google, on a computer");
   });
 
   it("links an entry only to a live https address", () => {
