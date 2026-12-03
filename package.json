@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
-    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --"
+    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --",
+    "frames": "vite-node --config vitest.config.ts scripts/frames.ts --"
   },
   "dependencies": {
     "@notionhq/client": "5.31.1",

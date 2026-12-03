@@ -10,15 +10,12 @@ import { sitePageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
 import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
 import { artJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 
 /** Chapter numbers, as a book sets them. */
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-
-/** An eclectic wall: each picture in a frame of its own (site-pages.css, "The frames"). */
-const FRAMES = ["gilt", "walnut", "ebony", "oval", "painted", "silver", "tortoise", "gilt", "walnut", "ebony", "painted"] as const;
-const frameAt = (i: number) => FRAMES[i % FRAMES.length];
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -58,11 +55,12 @@ export default async function ArtPage() {
             </h2>
             <p className="pg-body">{t("art.ui.drawings.intro")}</p>
           </div>
+          {/* each in a carved wooden frame of its own (src/lib/frames/wall.ts) */}
           <ul className="pg-gallery">
             {drawingsWithWords(t).map((drawing, i) => (
               <li key={drawing.src} data-fn-reveal="" data-wide={drawing.width > drawing.height ? "" : undefined}>
                 <figure>
-                  <div className="pg-mount" data-frame={drawing.width > drawing.height && frameAt(i) === "oval" ? "silver" : frameAt(i)}>
+                  <div className="pg-mount" data-frame={frameFor(i, drawing.width > drawing.height)}>
                     <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes="(min-width: 900px) 30vw, 46vw" />
                   </div>
                   <figcaption>{drawing.caption}</figcaption>
@@ -96,7 +94,7 @@ export default async function ArtPage() {
                 <div className="pg-media">
                   {section.pictures.map((picture) => (
                     <figure key={picture.src}>
-                      <div className="pg-mount" data-frame={frameAt(i + 6)}>
+                      <div className="pg-mount" data-frame={frameFor(i + CHAPTER_OFFSET, picture.width > picture.height)}>
                         <Image src={picture.src} alt={picture.alt} width={picture.width} height={picture.height} sizes="(min-width: 900px) 34rem, 92vw" />
                       </div>
                       <figcaption>{picture.caption}</figcaption>
@@ -104,7 +102,7 @@ export default async function ArtPage() {
                   ))}
                 </div>
               ) : (
-                <div className="pg-mount" data-frame={["walnut", "gilt", "ebony"][i % 3]}>
+                <div className="pg-mount" data-frame={PLATE_FRAMES[i % PLATE_FRAMES.length]}>
                   <ArtPlate plate={section.plate} />
                 </div>
               )}

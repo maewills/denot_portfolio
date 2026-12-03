@@ -6,9 +6,10 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work and the pages about Megan (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work, the pages about Megan and the frames on Art (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
+npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
 npm run build
 ```
 
@@ -52,6 +53,12 @@ Copy row is taken out as it is read (`src/lib/notion/dashes.ts`). Titles use
 a middle dot: "Field Notes · Denot". Writing is not site copy: a Field Note,
 its title, captions and quotes, and an author's bio keep every dash as
 written.
+
+On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
+of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
+a walnut oval. They are drawn in code and rendered to pictures with
+`npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
+and adding one.
 
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)

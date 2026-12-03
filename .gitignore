@@ -44,3 +44,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# frame SVGs written by `npm run frames -- --svg`, to look at
+/public/frames/*.svg

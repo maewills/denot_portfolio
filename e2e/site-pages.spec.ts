@@ -179,6 +179,34 @@ test.describe("pages about Megan", () => {
   });
 });
 
+test.describe("the frames on the Art page", () => {
+  test("hang every picture in a carved wooden frame of its own, each picture of a frame loaded", async ({ page }) => {
+    const frames = new Map<string, number>();
+    page.on("response", (response) => {
+      const name = /\/frames\/(\w+)\.webp$/.exec(new URL(response.url()).pathname)?.[1];
+      if (name) frames.set(name, response.status());
+    });
+    await page.goto("/art");
+    const mounts = page.locator(".pg-mount");
+    expect(await mounts.count()).toBeGreaterThanOrEqual(9);
+    const hung = await mounts.evaluateAll((els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el);
+        return { frame: el.getAttribute("data-frame"), border: style.borderImageSource, background: style.backgroundImage };
+      }),
+    );
+    for (const { frame, border, background } of hung) {
+      // a rectangle hangs its carving as a border-image, the oval as its background
+      expect(frame === "oval" ? background : border, `${frame}`).toContain(`/frames/${frame}.webp`);
+    }
+    // no two neighbours alike in the album of drawings
+    const album = hung.slice(0, await page.locator(".pg-gallery .pg-mount").count()).map(({ frame }) => frame);
+    album.slice(1).forEach((frame, i) => expect(frame, `drawing ${i + 2}`).not.toBe(album[i]));
+    // every frame's picture is served
+    await expect.poll(() => [...new Set(hung.map(({ frame }) => frame))].every((frame) => frames.get(frame!) === 200)).toBe(true);
+  });
+});
+
 test.describe("the link-in-bio page on a phone", () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true });
 
