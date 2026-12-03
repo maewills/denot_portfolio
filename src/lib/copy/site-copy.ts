@@ -54,7 +54,7 @@ const WRITTEN = {
   "nav.season.spring": "Spring",
   "nav.season.summer": "Summer",
   "nav.season.festive": "Festive",
-  "nav.season.festive.autumn": "Eyes in the trees",
+  "nav.season.festive.autumn": "Eyes, pumpkins and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
   "nav.season.festive.spring": "Blossom in the trees",
   "nav.season.festive.summer": "Fireflies",

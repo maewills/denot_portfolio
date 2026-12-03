@@ -153,13 +153,22 @@ export function makeBlossom(seed: number, single: boolean): HTMLCanvasElement {
 
 /**
  * The owner's artwork for what falls, replacing the drawn stand-in for that
- * season: `large` for whole pieces (a blossom), `small` for loose ones (a
- * petal). Cut from the sheets in art/seasons/<season>/ by
- * scripts/blossom-sprites.py; see docs/seasons.md.
+ * season: `large` for the main pieces (a blossom, a snowball), `small` for
+ * the others (a petal, a snowflake). Cut from the sheets in
+ * art/seasons/<season>/ by scripts/falling-sprites.py; see docs/seasons.md.
  */
 export const FALLING_ART: Partial<Record<"winter" | "spring" | "summer", { large: string[]; small: string[] }>> = {
   spring: {
     large: [1, 2, 3].map((n) => `/seasons/spring/blossom-${n}.webp`),
     small: [1, 2, 3, 4, 5, 6, 7].map((n) => `/seasons/spring/petal-${n}.webp`),
+  },
+  winter: {
+    large: [1, 2, 3, 4].map((n) => `/seasons/winter/snowball-${n}.webp`),
+    small: [1, 2, 3, 4].map((n) => `/seasons/winter/snowflake-${n}.webp`),
+  },
+  // one picture: every seed that rises is the same seed
+  summer: {
+    large: ["/seasons/summer/seed-1.webp"],
+    small: ["/seasons/summer/seed-1.webp"],
   },
 };

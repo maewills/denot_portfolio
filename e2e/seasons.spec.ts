@@ -88,7 +88,7 @@ test.describe("a first visit", () => {
 
     await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
     await expect(bookmark(page)).toContainText("Switch from autumn to winter");
-    await expect(bookmark(page)).toContainText("Eyes in the trees");
+    await expect(bookmark(page)).toContainText("Eyes, pumpkins and a bat");
 
     // Winter starts the page again; the bookmark, not yet answered, unrolls
     // again after the opening, with winter on.
@@ -238,18 +238,64 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("autumn");
   });
 
+  test("winter brings the illustrated snow: piles at the foot, snowballs and snowflakes falling", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    const snow: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/seasons/winter/")) snow.push(request.url());
+    });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    await expect(page.locator('canvas[data-season-particles="winter"]')).toBeAttached();
+    await expect.poll(() => snow.some((url) => url.includes("snowball-")) && snow.some((url) => url.includes("snowflake-"))).toBe(true);
+    await expect(page.locator('[data-ground="winter"]')).toHaveCSS("display", "block");
+    await expect(page.locator('[data-ground="winter"] img[src*="/seasons/winter/pile-"]').first()).toBeAttached();
+    await expect(page.locator(".season-autumn-ground")).toHaveCSS("display", "none");
+  });
+
+  test("summer brings the illustrated grass, dandelions standing in it and seeds rising", async ({ page }) => {
+    await returning(page, { "denot-season": "summer" });
+    const art: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/seasons/summer/")) art.push(request.url());
+    });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "summer");
+    await expect(page.locator('canvas[data-season-particles="summer"]')).toBeAttached();
+    await expect.poll(() => art.some((url) => url.includes("seed-"))).toBe(true);
+    await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
+    // tufts of grass along the front, over the footer; nothing is faded out with a mask
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/front-"]')).toHaveCount(16);
+    await expect(page.locator('[data-ground="summer"] .season-ground-piles')).toHaveCSS("mask-image", "none");
+  });
+
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");
     const festive = popper(page);
     await expect(festive).toHaveAttribute("aria-checked", "false", { timeout: 15_000 });
     await expect(page.locator(".season-scene")).toHaveCount(0);
+    await expect(page.locator(".season-bat")).toHaveCount(0);
 
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(10);
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(9);
+    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(7);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(6);
+    // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
+    await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
+    await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
+    const bat = page.locator('.season-bat img[src="/seasons/autumn/bat.webp"]');
+    await expect(bat).toBeVisible();
+    const width = page.viewportSize()!.width;
+    // it slides in from the right, then stays: most of it on screen, the cut end of the branch off it
+    await expect.poll(async () => (await page.locator(".season-bat").boundingBox())!.x, { timeout: 15_000 }).toBeLessThan(width - 60);
+    const box = (await page.locator(".season-bat").boundingBox())!;
+    expect(box.x).toBeGreaterThan(width * 0.75);
+    expect(box.x + box.width).toBeGreaterThan(width);
+    expect(await page.locator(".season-bat").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
 
     await page.reload();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
@@ -260,6 +306,8 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(page.locator('#hero .season-scene[data-scene="summer"] .season-firefly')).toHaveCount(46, { timeout: 15_000 });
     await expect(page.locator(".season-eyes")).toHaveCount(0);
+    await expect(page.locator(".season-pumpkin")).toHaveCount(0);
+    await expect(page.locator(".season-bat")).toHaveCount(0);
 
     await festive.click();
     await expect(page.locator(".season-scene")).toHaveCount(0);

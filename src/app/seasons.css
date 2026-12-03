@@ -512,6 +512,36 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 .season-scene[data-scene="spring"] { opacity: 0.88; }
 
+/* Autumn: the bat on its branch, reaching in from the right edge of the screen.
+   The cut end of the branch stays off screen. */
+.season-bat {
+  position: fixed;
+  top: 21vh;
+  right: 0;
+  width: clamp(92px, 13vw, 190px);
+  z-index: 13;
+  pointer-events: none;
+  transform: translateX(14%);
+  animation: season-bat-in 1.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) 3.2s backwards;
+}
+.season-bat img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* it swings from where it grips the branch */
+  transform-origin: 43% 17%;
+  animation: season-bat-sway 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(40, 22, 8, 0.22));
+}
+@keyframes season-bat-in {
+  from { transform: translateX(115%); }
+  to { transform: translateX(14%); }
+}
+@keyframes season-bat-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(3deg); }
+}
+
 .season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
 @keyframes season-twinkle {
   0%, 100% { opacity: 1; }
@@ -617,6 +647,11 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   height: 100%;
   pointer-events: none;
 }
+.season-ground-piles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
 .season-ground svg {
   display: block;
   width: 100%;
@@ -636,6 +671,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   .season-eyes,
   .season-pupil,
   .season-firefly,
+  .season-bat,
+  .season-bat img,
   .season-picker.season-ping,
   .festive-popper[aria-checked="true"] svg {
     animation: none;
