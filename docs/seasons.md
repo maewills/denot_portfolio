@@ -141,7 +141,9 @@ out a little narrower than a leaf pile.
 `standing` lists single pieces that rise from behind the piles (summer's two
 dandelion stems), each with where its foot is and how tall it is, as fractions
 of the pile strip. Add `solid: true` to
-draw it fully opaque (snow). Spring's blossom piles, winter's snow piles and
+draw it fully opaque (snow), and `blend: true` to fade the foot of the piles
+into the footer strip (spring and summer, whose pale bases would otherwise
+sit on the dark strip as a hard edge). Spring's blossom piles, winter's snow piles and
 summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
 drawn stand-in for that season disappears.
 

@@ -19,7 +19,9 @@ export const GROUND_HEIGHT = 190;
  * Fit each picture to autumn's footprint with scripts/fit-pile.py, so the
  * piles overlap and sit exactly as autumn's do. `solid`
  * draws the piles fully opaque (snow), where autumn's leaves let a little
- * of the page show through. `standing` adds single pieces rising from
+ * of the page show through. `blend` fades the foot of the piles out across
+ * the footer strip, for artwork with a pale base that would otherwise sit
+ * on the dark strip as a hard edge. `standing` adds single pieces rising from
  * behind the piles.
  */
 /** A single piece standing among the piles (a dandelion): where its foot is,
@@ -28,11 +30,12 @@ export const GROUND_HEIGHT = 190;
 export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean }
 
 export const GROUND_ART: Partial<
-  Record<Exclude<Season, "autumn">, { main: string | string[]; second: string; solid?: boolean; standing?: Standing[] }>
+  Record<Exclude<Season, "autumn">, { main: string | string[]; second: string; solid?: boolean; blend?: boolean; standing?: Standing[] }>
 > = {
   spring: {
     main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
     second: "/seasons/spring/pile-alt.webp",
+    blend: true,
   },
   winter: {
     main: ["/seasons/winter/pile-main-1.webp", "/seasons/winter/pile-main-2.webp"],
@@ -42,6 +45,7 @@ export const GROUND_ART: Partial<
   summer: {
     main: "/seasons/summer/pile-main-1.webp",
     second: "/seasons/summer/pile-alt.webp",
+    blend: true,
     standing: [
       { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },
       { src: "/seasons/summer/stem-2.webp", left: "46%", bottom: "20%", height: "62%", flip: true },
