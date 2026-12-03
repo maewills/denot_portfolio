@@ -10,6 +10,7 @@ npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Sele
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
+npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
 npm run build
 ```
 
@@ -59,6 +60,14 @@ of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
 a walnut oval. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
+
+Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
+London**. It is also the favicon and the home-screen icon. The logo files
+are in `public/brand` (served at `denot.app/brand/`): SVG and 4096-pixel
+PNG, clean, inked and reversed, plus a profile picture. All of them are
+drawn from the stamp on the site with `npm run brand`;
+**[docs/brand.md](docs/brand.md)** covers what each file is for and how to
+change the stamp.
 
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)

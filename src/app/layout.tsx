@@ -49,7 +49,6 @@ export default async function RootLayout({
         {/* First in <head>: a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
           <link key={profile.id} rel="me" href={profile.href} />
