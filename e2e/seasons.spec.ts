@@ -165,9 +165,10 @@ test.describe("the picker", () => {
     await expect(page.locator('canvas[data-season-particles="spring"]')).toBeAttached();
     // What falls in spring is the illustrated blossom and petals.
     await expect.poll(() => blossoms.some((url) => url.includes("blossom-")) && blossoms.some((url) => url.includes("petal-"))).toBe(true);
-    // Autumn's leaf piles give way to the flower bed.
+    // Autumn's leaf piles give way to the illustrated blossom piles.
     await expect(page.locator(".season-autumn-ground")).toHaveCSS("display", "none");
     await expect(page.locator('[data-ground="spring"]')).toHaveCSS("display", "block");
+    await expect(page.locator('[data-ground="spring"] img[src*="/seasons/spring/pile-"]').first()).toBeAttached();
     await expect(page.locator('[data-ground="winter"]')).toHaveCSS("display", "none");
 
     await page.reload();

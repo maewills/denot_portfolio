@@ -19,7 +19,7 @@
 
 import { useState, useEffect } from "react";
 import { SeasonGround } from "@/components/season/SeasonGround";
-import { GROUND_ART } from "@/lib/season/ground";
+import { GROUND_ART, groundArtSrc } from "@/lib/season/ground";
 
 /* Desktop: 8 piles, each ~40-45 % of container width */
 const DESKTOP_PILES = [
@@ -189,7 +189,7 @@ export function Footer() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-${i}`}
-                src={pile.src.includes("2") ? GROUND_ART[season]!.alt : GROUND_ART[season]!.main}
+                src={groundArtSrc(season, pile.src, i)}
                 alt=""
                 loading="lazy"
                 style={{
@@ -199,7 +199,8 @@ export function Footer() {
                   width: pile.w,
                   height: "auto",
                   opacity: pile.op * 0.85,
-                  transform: pile.flip ? "scaleX(-1)" : undefined,
+                  transform: `scale(${GROUND_ART[season]!.scale ?? 1})${pile.flip ? " scaleX(-1)" : ""}`,
+                  transformOrigin: "50% 100%",
                   zIndex: 2 + (i % 2),
                 }}
               />

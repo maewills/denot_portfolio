@@ -111,18 +111,23 @@ piece below replaces one, with no other code to change.
 Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
 `public/pile of leaves 2.png` (one). For a season:
 
-1. Draw the two equivalents at the **same canvas size (1024 x 1403), PNG,
-   transparent**, with the pile sitting where autumn's does.
-2. Save them as `public/seasons/<season>/pile-main.png` and `pile-alt.png`.
-3. List them in `GROUND_ART` in `src/lib/season/ground.ts`:
+1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
+   with the pile sitting where autumn's does. Keep the originals in
+   `art/seasons/<season>/`.
+2. Save them in `public/seasons/<season>/` (WebP keeps them small).
+3. List them in `GROUND_ART` in `src/lib/season/ground.ts`. `main` may be one
+   picture or several, which the piles take in turn:
 
    ```ts
    export const GROUND_ART = {
-     winter: { main: "/seasons/winter/pile-main.png", alt: "/seasons/winter/pile-alt.png" },
+     spring: {
+       main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-main-2.webp"],
+       second: "/seasons/spring/pile-alt.webp",
+     },
    };
    ```
 
-They are laid out exactly as the autumn piles are, and the drawn stand-in for
+Spring's piles are the owner's blossom piles. They are laid out exactly as the autumn piles are, and the drawn stand-in for
 that season disappears.
 
 ### What falls

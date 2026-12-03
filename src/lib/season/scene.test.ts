@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
-import { drawGround } from "./ground";
+import { GROUND_ART, drawGround, groundArtSrc } from "./ground";
 import { drawScene, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, type Landscape } from "./scenery";
@@ -140,5 +140,26 @@ describe("falling artwork", () => {
 
   it("has nothing for autumn, whose leaves are untouched", () => {
     expect(Object.keys(FALLING_ART)).not.toContain("autumn");
+  });
+});
+
+describe("ground artwork", () => {
+  it("every listed pile is in public/", () => {
+    for (const art of Object.values(GROUND_ART)) {
+      for (const src of [art.main, art.second].flat()) {
+        expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
+      }
+    }
+  });
+
+  it("stands in for autumn's two pictures, taking several mains in turn", () => {
+    expect(groundArtSrc("spring", "/pile of leaves 2.png", 5)).toBe("/seasons/spring/pile-alt.webp");
+    expect(groundArtSrc("spring", "/pile of leaves 3.png", 0)).toBe("/seasons/spring/pile-main-1.webp");
+    expect(groundArtSrc("spring", "/pile of leaves 3.png", 1)).toBe("/seasons/spring/pile-main-2.webp");
+    expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
+  });
+
+  it("has nothing for autumn, whose piles are untouched", () => {
+    expect(Object.keys(GROUND_ART)).not.toContain("autumn");
   });
 });
