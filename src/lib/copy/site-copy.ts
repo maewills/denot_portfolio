@@ -164,6 +164,7 @@ const WRITTEN = {
 
   // Home: Experience Design (BeforeAfterSlider.tsx)
   "xd.handle.alt": "Slider handle",
+  "xd.handle.sign": "Slide",
   "xd.cat.alt": "Cat illustration",
   "xd.before.1": "BUILDING",
   "xd.before.2": "WORLDS",
