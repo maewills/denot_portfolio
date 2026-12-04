@@ -17,6 +17,7 @@ import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
 import { caseStudyUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/site/work-pictures";
+import { filedUnder } from "@/lib/site/work-words";
 import type { Project } from "@/types";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
@@ -142,11 +143,13 @@ function EntryPlate({ entry, plate, labels, study }: { entry: WorkEntry; plate: 
 
 export default async function WorkPage() {
   const content = await getSiteContent();
-  const { copy, workOrder } = content;
+  const { copy, workOrder, workWords } = content;
   const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  const entries = entriesWithWords(t, shots);
+  // the chapter a Work row in Notion files the work under, before the code's
+  const filed = filedUnder(workWords, copy);
+  const entries = entriesWithWords(t, shots, filed);
   // the case studies in the order set in Notion (src/lib/site/book.ts)
   const studies = projectsWithWords(t, studyOrder(workOrder), shots);
   const labels: Labels = {
@@ -163,7 +166,7 @@ export default async function WorkPage() {
   // The book: each theme a chapter, and under it its case studies and then its
   // client work, each a plate numbered through the whole page.
   let count = 0;
-  const chapters = themesWithWords(t).map((theme, i) => ({
+  const chapters = themesWithWords(t, filed).map((theme, i) => ({
     theme,
     label: fillIn(t("portfolio.ui.chapter"), { n: roman(i + 1) }),
     plates: [

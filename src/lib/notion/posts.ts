@@ -72,6 +72,11 @@ export const PROPS = {
   hidden: "Hidden",
   desktopImage: "Desktop Image",
   mobileImage: "Mobile Image",
+  workType: "Work Type",
+  theme: "Theme",
+  year: "Year",
+  role: "Role",
+  client: "Client",
 } as const
 
 /** The Kinds Field Notes reads. */
@@ -131,6 +136,24 @@ export type Person = {
  *  computer frame, and of its Mobile Image, for the phone's. */
 export type WorkPictures = { desktop?: MediaRef; phone?: MediaRef }
 
+/** A Work row's words, each left out when its field is empty
+ *  (src/lib/site/work-words.ts says where each shows). */
+export type WorkWords = {
+  /** the Title: the work's name */
+  name?: string
+  /** Work Type: what kind of thing it is */
+  workType?: string
+  /** Description: its line */
+  description?: string
+  year?: string
+  role?: string
+  client?: string
+  /** Link: the live work's address, as typed (checked where it is used) */
+  link?: string
+  /** Theme: the name of the Work page's chapter it is filed under */
+  theme?: string
+}
+
 /** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
  *  same place as a phone's version of it, and its words from the row's Text. */
 export type ArtPicture = {
@@ -163,6 +186,9 @@ export type FieldNotesContent = {
   /** Work rows' Desktop Image and Mobile Image: the work's Slug → its
    *  pictures; a row with neither is left out */
   workPictures: Record<string, WorkPictures>
+  /** Work rows' words (Title, Work Type, Description, Year, Role, Client,
+   *  Link, Theme): the work's Slug → them; a row with none is left out */
+  workWords: Record<string, WorkWords>
   /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
    *  with none is left out */
   artPictures: Record<string, ArtPicture[]>
@@ -251,6 +277,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const links: Record<string, string> = {}
   const workOrder: Record<string, number> = {}
   const workPictures: Record<string, WorkPictures> = {}
+  const workWords: Record<string, WorkWords> = {}
   const artPictures: Record<string, ArtPicture[]> = {}
   for (const row of rows) {
     const note = readPost(row)
@@ -287,12 +314,34 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       const desktop = filesOf(row, PROPS.desktopImage)[0]
       const phone = filesOf(row, PROPS.mobileImage)[0]
       if ((desktop || phone) && !(slug in workPictures)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
+      const words = readWorkWords(row)
+      if (Object.keys(words).length && !(slug in workWords)) workWords[slug] = words
     } else if (kind === KINDS.art && !(slug in artPictures)) {
       const art = readArtPictures(row)
       if (art.length) artPictures[slug] = art
     }
   }
-  return { notes, people, copy, pictures, links, workOrder, workPictures, artPictures }
+  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, artPictures }
+}
+
+/** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
+ *  Site Copy's are; an empty field is left out, so the site's own shows. */
+export function readWorkWords(row: NotionRow): WorkWords {
+  const words: WorkWords = {}
+  const put = (field: keyof WorkWords, value: string | undefined) => {
+    const calm = calmDashes((value ?? "").trim())
+    if (calm) words[field] = calm
+  }
+  put("name", rowTitle(row))
+  put("workType", textOf(row, PROPS.workType))
+  put("description", textOf(row, PROPS.description))
+  put("year", textOf(row, PROPS.year))
+  put("role", textOf(row, PROPS.role))
+  put("client", textOf(row, PROPS.client))
+  const link = urlOf(row, PROPS.link)
+  if (link) words.link = link
+  put("theme", selectOf(row, PROPS.theme)?.name)
+  return words
 }
 
 /**

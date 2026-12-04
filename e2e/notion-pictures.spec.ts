@@ -12,7 +12,11 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  *  its own). */
 const ART_WORDS = {
   dance: { caption: "Giselle, 2009", alt: "Four dancers mid-leap on a bare stage" },
-  drawings: { caption: "The moth", alt: "A moth with patterned wings, in coloured pencil" },
+  drawings: [
+    { caption: "The owl", alt: "An owl on a branch, in ink" },
+    { caption: "The moth", alt: "A moth with patterned wings, in coloured pencil" },
+    { caption: "The beetle", alt: "A beetle with a green shell, in gouache" },
+  ],
 };
 
 /** Where an image came from, once it has loaded: its address and its size. */
@@ -45,7 +49,7 @@ test.describe("pictures of the work set in Notion", () => {
     const oracle = page.locator("#oracle-cards");
     expect((await loaded(oracle.locator('[data-device="desktop"] img'))).src).toMatch(fromNotion("oracle-desktop.jpg"));
     expect((await loaded(oracle.locator('[data-device="phone"] img'))).src).toMatch(/^\/_next\/image\?url=%2Fwork%2F/);
-    // an entry with nothing in Notion keeps the code's files
+    // an entry with no pictures in Notion keeps the code's files
     expect((await loaded(page.locator('#world-zombie-day-london [data-device="desktop"] img'))).src).toMatch(/^\/_next\/image\?url=%2Fwork%2Fworld-zombie-day/);
   });
 
@@ -100,17 +104,24 @@ test.describe("pictures of the art set in Notion", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test("more image-making hangs after the drawings, framed as the landscape it is", async ({ page }) => {
+  test("Image-making's pictures in Notion take the drawings' place, each framed as the shape it is", async ({ page }) => {
     await page.goto("/art");
     const gallery = page.locator(".pg-gallery > li");
-    await expect(gallery).toHaveCount(10);
-    const moth = gallery.last();
-    await expect(moth).toHaveAttribute("data-wide", "");
-    await expect(moth.locator("figcaption")).toHaveText(ART_WORDS.drawings.caption);
-    await expect(moth.locator(".pg-mount")).not.toHaveAttribute("data-frame", "oval");
-    expect((await loaded(moth.getByRole("img", { name: ART_WORDS.drawings.alt }))).src).toMatch(fromNotion("moth.jpg"));
-    // and is told to search engines as her work
-    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(ld.join("\n")).toContain(`"name":"${ART_WORDS.drawings.caption}"`);
+    // Notion's three, in their order, and none of the code's drawings
+    await expect(gallery).toHaveCount(ART_WORDS.drawings.length);
+    await expect(gallery.locator("figcaption")).toHaveText(ART_WORDS.drawings.map(({ caption }) => caption));
+    await expect(page.getByRole("img", { name: "A black cat with yellow eyes, drawn in ink and coloured pencil" })).toHaveCount(0);
+    for (const [i, name] of ["owl.jpg", "moth.jpg", "beetle.jpg"].entries()) {
+      expect((await loaded(gallery.nth(i).getByRole("img", { name: ART_WORDS.drawings[i].alt }))).src).toMatch(fromNotion(name));
+    }
+    // the landscape is hung wide and kept out of the oval; the portraits are not
+    await expect(gallery.nth(1)).toHaveAttribute("data-wide", "");
+    await expect(gallery.nth(1).locator(".pg-mount")).not.toHaveAttribute("data-frame", "oval");
+    await expect(gallery.nth(0)).not.toHaveAttribute("data-wide", "");
+    await expect(gallery.nth(2)).not.toHaveAttribute("data-wide", "");
+    // and they are what search engines are told of her image-making
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
+    for (const { caption } of ART_WORDS.drawings) expect(ld).toContain(`"name":"${caption}"`);
+    expect(ld).not.toContain('"name":"The black cat"');
   });
 });

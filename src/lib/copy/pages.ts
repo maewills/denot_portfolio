@@ -19,6 +19,7 @@ import { BIO_LINKS, type BioLink } from "@/lib/site/links"
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person"
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
+import { siteOf } from "@/lib/site/work-site"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -102,7 +103,10 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     // still gets both rows, so a picture added from Notion alone has words.
     for (const device of DEVICES) out[k(`shot.${device}`)] = entry.shots?.[device]?.alt ?? shotAlt(entry.name, device)
     if (entry.credit) out[k("credit")] = entry.credit
-    if (entry.site) out[k("site")] = entry.site.label
+    if (entry.site) {
+      out[k("url")] = entry.site.url
+      out[k("site")] = entry.site.label
+    }
     list(path("portfolio", "entry", entry.slug, "did"), entry.did)
     list(path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes)
   }
@@ -196,19 +200,32 @@ export function cvWorkWithWords(t: Read) {
 
 export { shotAlt }
 
-/** The Work page's themes and entries, with their words from `t`. */
-export function themesWithWords(t: Read): WorkTheme[] {
-  return THEMES.map((theme) => ({ ...theme, title: t(`portfolio.theme.${theme.id}.title`), intro: t(`portfolio.theme.${theme.id}.intro`) }))
+/** Which chapter each piece of work is filed under, by its id, when a Work
+ *  row in Notion moves it (src/lib/site/work-words.ts, filedUnder). */
+export type Filing = Record<string, string>
+
+/** The Work page's themes, with their words from `t`; each case study under
+ *  the theme a Work row files it under (`filed`), else the code's. */
+export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
+  const ids = THEMES.flatMap((theme) => theme.projects)
+  const home = (id: string) => filed[id] ?? THEMES.find((theme) => theme.projects.includes(id))?.id
+  return THEMES.map((theme) => ({
+    ...theme,
+    title: t(`portfolio.theme.${theme.id}.title`),
+    intro: t(`portfolio.theme.${theme.id}.intro`),
+    projects: ids.filter((id) => home(id) === theme.id),
+  }))
 }
 
-/** The Work page's entries, with their words from `t` and their pictures:
- *  those set in Notion (`shots`, src/lib/site/work-pictures.ts) before the
- *  code's files. */
-export function entriesWithWords(t: Read, shots: WorkShots = {}): WorkEntry[] {
+/** The Work page's entries, with their words from `t`, their pictures (those
+ *  set in Notion, `shots`, src/lib/site/work-pictures.ts, before the code's
+ *  files) and their theme (a Work row's, `filed`, before the code's). */
+export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry[] {
   return ENTRIES.map((entry) => {
     const k = (field: string) => `portfolio.entry.${entry.slug}.${field}` as PageKey
     return {
       ...entry,
+      theme: filed[entry.slug] ?? entry.theme,
       name: t(k("name")),
       tagline: t(k("tagline")),
       kind: t(k("kind")),
@@ -217,7 +234,7 @@ export function entriesWithWords(t: Read, shots: WorkShots = {}): WorkEntry[] {
       summary: t(k("summary")),
       shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
       ...(entry.credit ? { credit: t(k("credit")) } : {}),
-      ...(entry.site ? { site: { ...entry.site, label: t(k("site")) } } : {}),
+      site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
       did: each(t, path("portfolio", "entry", entry.slug, "did"), entry.did),
       outcomes: each(t, path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
     }

@@ -230,7 +230,9 @@ test.describe("the frames on the Art page", () => {
     });
     await page.goto("/art");
     const mounts = page.locator(".pg-mount");
-    expect(await mounts.count()).toBeGreaterThanOrEqual(9);
+    // the album (Notion's pictures, or else the code's drawings) and a chapter's picture, at least
+    expect(await page.locator(".pg-gallery .pg-mount").count()).toBeGreaterThanOrEqual(3);
+    expect(await mounts.count()).toBeGreaterThan(await page.locator(".pg-gallery .pg-mount").count());
     const hung = await mounts.evaluateAll((els) =>
       els.map((el) => {
         const style = getComputedStyle(el);
@@ -241,9 +243,9 @@ test.describe("the frames on the Art page", () => {
       // a rectangle hangs its carving as a border-image, the oval as its background
       expect(frame === "oval" ? background : border, `${frame}`).toContain(`/frames/${frame}.webp`);
     }
-    // no two neighbours alike in the album of drawings
+    // no two neighbours alike in the album
     const album = hung.slice(0, await page.locator(".pg-gallery .pg-mount").count()).map(({ frame }) => frame);
-    album.slice(1).forEach((frame, i) => expect(frame, `drawing ${i + 2}`).not.toBe(album[i]));
+    album.slice(1).forEach((frame, i) => expect(frame, `picture ${i + 2}`).not.toBe(album[i]));
     // every frame's picture is served
     await expect.poll(() => [...new Set(hung.map(({ frame }) => frame))].every((frame) => frames.get(frame!) === 200)).toBe(true);
   });
@@ -646,16 +648,17 @@ test.describe("the phone menu", () => {
     for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);
     expect(Number.parseFloat(await chapters.first().locator(".nav-menu-title").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(28);
 
-    // At the foot, in reach of a thumb: the floral ornaments and the season picker, the whole of it on screen.
-    await expect(sheet(page).locator(".nav-menu-ornament .orn-fleuron")).toHaveCount(2);
-    await expect(sheet(page).locator(".nav-menu-ornament .orn-bullet")).toHaveCount(1);
+    // Labelled as the site labels its sections, a fleuron before the words; no swash.
+    await expect(sheet(page).locator(".nav-menu-head > .orn-fleuron")).toHaveCount(2);
     await expect(sheet(page).locator(".orn-flourish")).toHaveCount(0);
+    // Under the chapters, the season picker, the whole of it on screen.
+    const lastChapter = (await chapters.last().boundingBox())!;
     const picker = (await sheet(page).locator('[data-season-controls="menu"]').boundingBox())!;
+    expect(picker.y).toBeGreaterThan(lastChapter.y + lastChapter.height);
     expect(picker.y + picker.height).toBeLessThanOrEqual(844);
-    expect(picker.y).toBeGreaterThan(844 / 2);
   });
 
-  test("sets everything on one centre line, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+  test("sets everything to the left, in line with the logo, Season ruled off as Contents is, a floral sprig in each corner and nothing touching them", async ({ page }) => {
     // a tall phone, an everyday one, and the smallest still in use
     for (const [width, height] of [
       [390, 844],
@@ -670,20 +673,22 @@ test.describe("the phone menu", () => {
         const menu = document.getElementById("nav-menu")!;
         const sheetBox = menu.getBoundingClientRect();
         const box = (el: Element) => el.getBoundingClientRect();
-        // to the half pixel (and never -0)
-        const off = (el: Element) => Math.round(((box(el).left + box(el).right) / 2 - (sheetBox.left + sheetBox.right) / 2) * 2) / 2 || 0;
         const $ = (selector: string) => menu.querySelector(selector)!;
         const corners = [...menu.querySelectorAll(".nav-menu-corner")].map((el) => ({ name: el.className, ...box(el).toJSON() }));
         const parts = {
           heading: $("h2"),
           chapters: $("ol"),
-          ornament: $(".nav-menu-ornament"),
           season: $("p.nav-menu-head"),
           picker: $('[data-season-controls="menu"]'),
         };
         const touching = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const left = (el: Element) => Math.round(box(el).left);
         return {
-          offCentre: [...menu.querySelectorAll(".nav-menu-title"), ...Object.values(parts)].map(off),
+          logo: left(document.querySelector("[data-nav-logo]")!),
+          // every part, and every chapter's number, starts at the one left edge
+          lefts: [...Object.values(parts), ...menu.querySelectorAll("ol a")].map(left),
+          // and every chapter's title at a second one, past the numbers
+          titles: [...menu.querySelectorAll(".nav-menu-title")].map(left),
           corners: corners.map(({ name, left, top, right, bottom }) => ({
             name: name.replace("nav-menu-corner ", ""),
             left: Math.round(left - sheetBox.left),
@@ -697,7 +702,24 @@ test.describe("the phone menu", () => {
               .filter(([, el]) => touching(box(el), DOMRect.fromRect(corner)))
               .map(([part]) => `${corner.name} on ${part}`),
           ),
-          // the picker on screen without scrolling the sheet
+          // the Season section: how far under the chapters, and its rules
+          // beside Contents's (the solid one under its label, the dotted one
+          // closing a row)
+          season: (() => {
+            const [ol, h2, head, picker] = [$("ol"), $("h2"), $("p.nav-menu-head"), $('[data-season-controls="menu"]')];
+            const rule = (el: Element, side: "Top" | "Bottom") => {
+              const style = getComputedStyle(el);
+              return [style[`border${side}Width`], style[`border${side}Style`], style[`border${side}Color`]].join(" ");
+            };
+            return {
+              gap: Math.round(box(head).top - box(ol).bottom),
+              rules: [rule(ol, "Top"), rule(picker, "Top")],
+              under: [Math.round(box(ol).top - box(h2).bottom), Math.round(box(picker).top - box(head).bottom)],
+              widths: [Math.round(box(ol).width), Math.round(box(picker).width)],
+              closing: [rule(menu.querySelector("ol li")!, "Bottom"), rule(picker, "Bottom")],
+            };
+          })(),
+          // the whole page on screen without scrolling the sheet
           scrolls: menu.scrollHeight - menu.clientHeight,
           // the paper running on below the sheet, out of sight
           paper: getComputedStyle(menu).backgroundColor,
@@ -705,7 +727,9 @@ test.describe("the phone menu", () => {
         };
       });
       const size = `${width}x${height}`;
-      expect(at.offCentre, size).toEqual(Array(4 + 5).fill(0));
+      expect(at.lefts, size).toEqual(Array(4 + 4).fill(at.logo));
+      expect(new Set(at.titles).size, size).toBe(1);
+      expect(at.titles[0], size).toBeGreaterThan(at.logo + 24);
       expect(at.corners.map((c) => c.name), size).toEqual(["nav-menu-corner-tl", "nav-menu-corner-tr", "nav-menu-corner-br", "nav-menu-corner-bl"]);
       const [tl, tr, br, bl] = at.corners;
       for (const [corner, x, y] of [
@@ -715,9 +739,19 @@ test.describe("the phone menu", () => {
         [bl, bl.left, bl.bottom],
       ] as const) {
         expect(corner.painted, `${size} ${corner.name}`).toBe(true);
-        expect([x, y], `${size} ${corner.name}`).toEqual([12, 12]);
+        expect([x, y], `${size} ${corner.name}`).toEqual([10, 10]);
       }
       expect(at.touching, size).toEqual([]);
+      // Season a short way under the chapters, not pushed down to the foot of
+      // the screen (closer on a short phone), its label ruled off as Contents
+      // is, and its picker's row closed as a chapter's is
+      expect(at.season.gap, size).toBe(height > 600 ? 40 : 28);
+      expect(at.season.rules[0], size).toMatch(/^1(\.5)?px solid /);
+      expect(at.season.rules[1], size).toBe(at.season.rules[0]);
+      expect(at.season.under[1], size).toBe(at.season.under[0]);
+      expect(at.season.widths[1], size).toBe(at.season.widths[0]);
+      expect(at.season.closing[0], size).toMatch(/^1(\.5)?px dotted /);
+      expect(at.season.closing[1], size).toBe(at.season.closing[0]);
       expect(at.scrolls, size).toBe(0);
       const [, offset] = at.under.match(/\) 0px (\d+(?:\.\d+)?)px 0px/) ?? [];
       expect(at.under.startsWith(at.paper), size).toBe(true);

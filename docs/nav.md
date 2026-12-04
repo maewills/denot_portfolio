@@ -17,8 +17,8 @@ columns give way rather than overlap.
 ## On a phone: the menu
 
 The menu button opens one sheet with the bar above it, laid out as a book's
-contents page, everything on it on the one centre line (nothing set to the
-left):
+contents page, everything on it set to the left, in line with the logo (a
+phone's menus are, as a rule; nothing on it is centred):
 
 - **One sheet.** While it is open the bar takes the sheet's paper and loses
   its shadow, and the sheet runs from the bar to the foot of the screen, so
@@ -27,20 +27,22 @@ left):
   toolbar, below where a fixed sheet ends.
 - **Floral corners.** The site's corner sprig in each of the four corners,
   in the season's ink, as on the opening bookmark. Nothing on the page
-  touches them.
-- **Contents.** A small **Contents** heading between two fleurons, level
-  with the top sprigs, then the four links as chapters in a column down the
-  middle: each a small roman number (I to IV) over its title in Fraunces, a
-  dotted rule between them. The page the reader is on has its number in the
-  season's ink and its title underlined in pencil.
-- **At the foot,** where a thumb reaches it, between the bottom sprigs: the
-  site's floral ornaments (a fleuron either side of a four-petal bullet),
-  **Season**, and the season picker. Choosing a season leaves the menu
-  open, so the change can be seen (on the home page the page starts again,
-  as it always does).
+  touches them: the page starts below the top two and ends above the bottom
+  two.
+- **Contents.** A **Contents** label as the site labels its sections (a
+  fleuron, then the words), then the four links as chapters, in Fraunces,
+  numbered I to IV in a column of their own, a dotted rule between them.
+  The page the reader is on has its number in the season's ink and its
+  title underlined in pencil.
+- **Season,** a short way under the chapters (not pushed down to the foot
+  of the screen): a **Season** label in the same style, ruled off as
+  Contents is (the same solid rule, the same distance under it), then the
+  season picker, its row closed with a dotted rule as a chapter's is.
+  Choosing a season leaves the menu open, so the change can be seen (on the
+  home page the page starts again, as it always does).
 - It fits a phone's screen without scrolling, down to an iPhone SE (on a
-  short screen the chapters sit closer). On a phone held sideways the sheet
-  scrolls within itself.
+  short screen the chapters and the picker sit closer). On a phone held
+  sideways the sheet scrolls within itself.
 
 While it is open:
 
@@ -79,10 +81,11 @@ The words are Site Copy slots: `nav.links.*`, `nav.menu.open`,
 - `npm run test:e2e`: `e2e/site-pages.spec.ts`, "the nav" (the links at the
   centre from 1024 to 1920 px, nothing overlapping at 768 px) and "the
   phone menu" (one sheet with the bar, to the foot of the screen; the
-  chapters, their numbers and size; the picker in reach; at 390 x 844,
-  375 x 667 and 320 x 568, every part on the centre line, a sprig 12 px
-  into each corner and nothing touching them, no scrolling, the paper
-  running on below; the page held
-  still and out of reach, and given back where it was; Escape and Tab; the
+  chapters, their numbers and size; the picker under them, on screen; at
+  390 x 844, 375 x 667 and 320 x 568, every part on the logo's left edge,
+  Season 40 px under the chapters (28 px on a short phone) with the same
+  rules as Contents, a sprig 10 px into each corner and nothing touching
+  them, no scrolling, the paper running on below; the page held still and
+  out of reach, and given back where it was; Escape and Tab; the
   cookie pop-up; the home page's logo and its Intro link; closing at
   desktop width; a phone held sideways).

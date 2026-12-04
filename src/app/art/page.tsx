@@ -70,28 +70,30 @@ export default async function ArtPage() {
           </div>
           {/* each in a carved wooden frame of its own (src/lib/frames/wall.ts) */}
           <ul className="pg-gallery">
-            {drawings.map((drawing, i) => (
-              <li key={drawing.src} data-fn-reveal="" data-wide={drawing.width > drawing.height ? "" : undefined}>
-                <figure>
-                  <div className="pg-mount" data-frame={frameFor(i, drawing.width > drawing.height)}>
-                    <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes={GALLERY_SIZES} />
-                  </div>
-                  <figcaption>{drawing.caption}</figcaption>
-                </figure>
-              </li>
-            ))}
-            {/* more image-making, set in Notion, hung after the drawings; one whose
-                shape is not known is kept out of the oval, which only takes a portrait */}
-            {hung.map((art, i) => (
-              <li key={art.desktop.src} data-fn-reveal="" data-wide={art.shape === "wide" ? "" : undefined} data-from-notion="">
-                <figure>
-                  <div className="pg-mount" data-frame={frameFor(drawings.length + i, art.shape !== "tall")}>
-                    <ArtPicture art={art} sizes={GALLERY_SIZES} />
-                  </div>
-                  {art.caption ? <figcaption>{art.caption}</figcaption> : null}
-                </figure>
-              </li>
-            ))}
+            {hung.length
+              ? // the pictures set on the Image-making row in Notion, in place of
+                // the drawings; one whose shape is not known is kept out of the
+                // oval, which only takes a portrait
+                hung.map((art, i) => (
+                  <li key={art.desktop.src} data-fn-reveal="" data-wide={art.shape === "wide" ? "" : undefined} data-from-notion="">
+                    <figure>
+                      <div className="pg-mount" data-frame={frameFor(i, art.shape !== "tall")}>
+                        <ArtPicture art={art} sizes={GALLERY_SIZES} />
+                      </div>
+                      {art.caption ? <figcaption>{art.caption}</figcaption> : null}
+                    </figure>
+                  </li>
+                ))
+              : drawings.map((drawing, i) => (
+                  <li key={drawing.src} data-fn-reveal="" data-wide={drawing.width > drawing.height ? "" : undefined}>
+                    <figure>
+                      <div className="pg-mount" data-frame={frameFor(i, drawing.width > drawing.height)}>
+                        <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes={GALLERY_SIZES} />
+                      </div>
+                      <figcaption>{drawing.caption}</figcaption>
+                    </figure>
+                  </li>
+                ))}
           </ul>
           <p className="pg-credit" data-fn-reveal="">
             {t("art.credit")}

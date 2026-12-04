@@ -16,7 +16,7 @@ export function frameFor(i: number, wide = false): FrameName {
   return wide && at(i) === "oval" ? at(i + 1) : at(i);
 }
 
-/** Where a chapter's pictures start along the wall, after the drawings'. */
+/** Where a chapter's pictures start along the wall, after Image-making's. */
 export const CHAPTER_OFFSET = 6;
 
 /** The frames of the plates that stand in for a chapter's pictures, until it has some. */
