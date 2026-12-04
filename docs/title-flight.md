@@ -27,6 +27,11 @@ The attribute is not set on other pages, with "reduce motion" on, or with
 scripting off, so the logo is in the nav by default. The flight also waits for
 the intro to finish revealing the title.
 
+On other pages the nav's logo drops into place as the page opens. On the home
+page it has no entrance of its own (`Nav.tsx`): the title flying in is its
+entrance, and the flight needs it standing still. A logo still sliding in
+when the visitor scrolls would move the spot the title lands on.
+
 The words come from the existing `hero.title` slot; `nav.logo` should say the
 same word, since one becomes the other.
 

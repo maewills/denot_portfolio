@@ -26,6 +26,8 @@ export function Nav({ words }: { words: Words }) {
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
   const entranceDelay = pathname === "/" ? 2.0 : 0.1;
+  // The home page is where the title flies into the nav (TitleFlight).
+  const flightLands = pathname === "/";
 
   // Scroll detection
   useEffect(() => {
@@ -43,13 +45,19 @@ export function Nav({ words }: { words: Words }) {
       // The links, and the Festive popper after Field Notes
       const links = linksRef.current?.querySelectorAll("a, [data-festive-popper]");
 
-      gsap.from(logoRef.current, {
-        opacity: 0,
-        y: -12,
-        duration: 0.7,
-        delay: entranceDelay,
-        ease: "power3.out",
-      });
+      // On the home page the hero's title flies up and becomes the logo
+      // (TitleFlight), so the logo has no entrance of its own there: the
+      // flight aims at it, and a logo still sliding in would move the spot
+      // the title lands on.
+      if (!flightLands) {
+        gsap.from(logoRef.current, {
+          opacity: 0,
+          y: -12,
+          duration: 0.7,
+          delay: entranceDelay,
+          ease: "power3.out",
+        });
+      }
 
       if (links) {
         gsap.from(Array.from(links), {
@@ -78,7 +86,7 @@ export function Nav({ words }: { words: Words }) {
     }, navRef);
 
     return () => ctx.revert();
-  }, [entranceDelay]);
+  }, [entranceDelay, flightLands]);
 
   const handleLinkClick = () => setMenuOpen(false);
 
