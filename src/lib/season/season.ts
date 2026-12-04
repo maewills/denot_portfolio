@@ -98,8 +98,8 @@ export function seasonOutside(now: Date = new Date()): Season {
   return seasonForDate(now, hemisphereForTimeZone(timeZone));
 }
 
-/** The night sky each season's opening and season changes pass through, and
- *  the browser's theme colour (the paper). Mirrored in seasons.css. */
+/** The night sky each season's opening and season changes pass through.
+ *  Mirrored in seasons.css. */
 export const NIGHT_RGB: Record<Season, string> = {
   autumn: "21,12,42",
   winter: "21,29,33",
@@ -107,9 +107,11 @@ export const NIGHT_RGB: Record<Season, string> = {
   summer: "14,22,33",
 };
 
+/** The browser's own bars: the season's nav bar, so the browser, the nav and
+ *  a phone's system bar are one colour (autumn's is today's, as ever). */
 export const THEME_COLOR: Record<Season, string> = {
   autumn: "#ECDBA9",
-  winter: "#EFE4D2",
+  winter: "#F6FCFD",
   spring: "#F6EFE0",
   summer: "#F3E6CD",
 };

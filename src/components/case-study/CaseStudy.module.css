@@ -155,7 +155,7 @@
 /* The shots reuse the book's frames, sized here by their own --u. */
 .shots {
   --u: clamp(4px, 0.95vw, 7px);
-  --shade: 40, 20, 4;
+  --shade: var(--k-40-20-4);
   --paper-deep: var(--k-e6d2a2);
   --card: var(--k-fffdf6);
   position: relative;

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
@@ -433,6 +434,42 @@ test.describe("Selected Work on a phone", () => {
     await expectWork(page, 1);
     await drag(page, await point(book(page), 0.2, 0.4), await point(book(page), 0.8, 0.4));
     await expectWork(page, 0);
+  });
+
+  test("the characters keep their own colours: the ghost stays near white, not the paper's tan", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openBook(page);
+    // No filter or blend on any of them, which would darken each into the paper.
+    const looks = await folio(page).locator('img[class*="mascot"]').evaluateAll((all) => all.map((img) => [getComputedStyle(img).filter, getComputedStyle(img).mixBlendMode]));
+    expect(looks.length).toBeGreaterThan(0);
+    for (const look of looks) expect(look).toEqual(["none", "normal"]);
+
+    // Dead Good Club's ghost as it is on screen: drawn a pale, near-neutral
+    // grey-white, about a quarter of its box (multiplied into the paper, as it
+    // was, a sixteenth; the rest is the warm page around it).
+    for (let i = 1; i < WORKS.length; i++) {
+      await folio(page).press("ArrowRight");
+      await expectWork(page, i);
+    }
+    const ghost = folio(page).locator('img[class*="mascot"][src*="ghost"]').filter({ visible: true });
+    await expect.poll(() => ghost.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const { data, info } = await sharp(await ghost.screenshot()).raw().toBuffer({ resolveWithObject: true });
+    let pale = 0;
+    for (let at = 0; at < data.length; at += info.channels) {
+      const [lo, hi] = [Math.min(data[at], data[at + 1], data[at + 2]), Math.max(data[at], data[at + 1], data[at + 2])];
+      if (hi - lo <= 30 && (data[at] + data[at + 1] + data[at + 2]) / 3 >= 170) pale++;
+    }
+    expect(pale / (info.width * info.height)).toBeGreaterThan(0.15);
+
+    // The Work page's drawings (an entry with no screenshots) are not blended either.
+    await page.goto("/work");
+    const drawing = await page.evaluate(() => {
+      const figure = Object.assign(document.createElement("figure"), { className: "pg-folio-drawing" });
+      const img = figure.appendChild(document.createElement("img"));
+      document.body.append(figure);
+      return [getComputedStyle(img).filter, getComputedStyle(img).mixBlendMode];
+    });
+    expect(drawing).toEqual(["none", "normal"]);
   });
 
   test("every work fits the page, and the page never scrolls sideways", async ({ page }) => {

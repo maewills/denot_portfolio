@@ -30,7 +30,12 @@ function typeOf(el: HTMLElement): Type {
   };
 }
 
-/** The intro reveals the title letter by letter; the flight waits for the last one. */
+/**
+ * The intro reveals the title (letter by letter on a desktop, as a whole on a
+ * touch screen); the flight waits for it. Asked only until it is true: once
+ * flying, the heading is hidden (globals.css), which is not the intro
+ * hiding it again.
+ */
 function revealed(heading: HTMLElement): boolean {
   const letters = heading.querySelectorAll<HTMLElement>(".split-char");
   const last = letters.length ? letters[letters.length - 1] : heading;
@@ -60,11 +65,20 @@ export function TitleFlight({ text }: { text: string }) {
     if (!heading || !logo || !span) return;
 
     let queued = 0;
+    let shown = false;
     const place = () => {
       queued = 0;
-      let progress = flightProgress(window.scrollY, window.innerHeight);
-      // mid-intro there is no whole title to fly yet: it stays where it is
-      if (progress < 1 && !revealed(heading)) progress = 0;
+      // The screen's height without a phone's toolbars coming and going
+      // (the root's own height, not innerHeight, which grows as Safari's
+      // toolbar slides away mid-scroll and would throw the title back)
+      const screen = root.clientHeight || window.innerHeight;
+      let progress = flightProgress(window.scrollY, screen);
+      // mid-intro there is no whole title to fly yet: it stays where it is.
+      // Once shown it stays shown: the flight's own hiding of the heading
+      // is not the intro (asked again, it set the title flickering between
+      // the two on a touch screen, whose intro fades the heading as a whole)
+      if (!shown) shown = revealed(heading);
+      if (progress < 1 && !shown) progress = 0;
       const state = flightState(progress);
       if (state === "flying") {
         // it leaves from wherever the page has carried the heading, so it only

@@ -639,7 +639,7 @@
    sized here by their own --u as a case study does */
 .pg-folio-shots {
   --u: clamp(4px, 0.95vw, 7px);
-  --shade: 40, 20, 4;
+  --shade: var(--k-40-20-4);
   --paper-deep: var(--k-e6d2a2);
   --card: var(--k-fffdf6);
   position: relative;
@@ -663,12 +663,11 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing {
   justify-items: center;
 }
-/* a drawing is printed on the page, not stuck on it: no shadow, its white
-   the paper's own */
+/* a drawing sits on the page, not floating above it: no shadow, and in its
+   own colours, never tinted with the paper's */
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-  mix-blend-mode: multiply;
 }
 .pg-folio-credit {
   display: block;

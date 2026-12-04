@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { CIRCUITS } from "./lights";
 import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
@@ -79,15 +80,12 @@ describe("the landscapes", () => {
     expect(foliage).toBeLessThan(MASK_COLS * MASK_ROWS * 0.3);
     // No tree tops in the bottom third: that is ground, grass and water.
     expect(land.mask.slice(Math.floor(MASK_ROWS * 0.66) * MASK_COLS)).not.toContain("1");
-    for (const [x, y, radius, shape] of land.eyes) {
+    for (const [x, y, radius] of land.eyes) {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThanOrEqual(1);
       expect(y).toBeLessThan(0.6);
       expect(radius).toBeLessThanOrEqual(7);
-      expect([0, 1, 2, 3, 4]).toContain(shape);
     }
-    // Every eye shape is used, so they do not all glare the same way.
-    expect(new Set(land.eyes.map((eye) => eye[3])).size).toBe(5);
   });
 
   it.each(LANDS)("%s has one tree to flower in spring and grass for dew", (_name, land) => {
@@ -159,11 +157,24 @@ describe("drawScene", () => {
     expect(drawScene("winter", HERO_LANDSCAPE, "t", 0, 0)).toBe("");
   });
 
-  it("autumn: a pair of small glowing eyes per position, no bodies", () => {
-    const html = drawScene("autumn", HERO_LANDSCAPE, "t", 1280, 800);
-    expect(html.match(/class="season-eyes"/g)).toHaveLength(HERO_LANDSCAPE.eyes.length);
-    expect(html).toContain('class="season-pupil"');
-    expect(html).not.toMatch(/owl|wing|body/);
+  it("autumn: one pair of small glowing eyes, in the hero's trees, and none in the band", () => {
+    expect(HERO_LANDSCAPE.eyes).toEqual([[0.64, 0.2, 6]]);
+    expect(ABOUT_LANDSCAPE.eyes).toEqual([]);
+    for (const [w, h] of BOXES) {
+      const html = drawScene("autumn", HERO_LANDSCAPE, "t", w, h);
+      expect(html.match(/class="season-eyes"/g), `${w}x${h}`).toHaveLength(1);
+      // two almond eyes, each with a slit pupil that glances about
+      expect(html.match(/class="season-pupil"/g), `${w}x${h}`).toHaveLength(2);
+      expect(html.match(/<ellipse rx="[\d.]+" ry="[\d.]+" fill="#1a0f1f"\/>/g), `${w}x${h}`).toHaveLength(2);
+      expect(html).not.toMatch(/owl|wing|body/);
+      // on screen at every size: a phone shows only the middle of the picture
+      const map = coverMap(w, h, HERO_LANDSCAPE.width, HERO_LANDSCAPE.height, HERO_LANDSCAPE.focusX, HERO_LANDSCAPE.focusY);
+      const [fx, fy] = HERO_LANDSCAPE.eyes[0];
+      expect(map.x(fx), `${w}x${h}`).toBeGreaterThan(0);
+      expect(map.x(fx), `${w}x${h}`).toBeLessThan(w);
+      expect(map.y(fy), `${w}x${h}`).toBeGreaterThan(0);
+      expect(drawScene("autumn", ABOUT_LANDSCAPE, "t", w, h)).not.toContain("season-eyes");
+    }
   });
 
   it("autumn: a few pumpkins on the ground, below the trees, the same every time", () => {
@@ -255,9 +266,37 @@ describe("drawScene", () => {
 
   it("winter: lights only, no strings", () => {
     const html = drawScene("winter", HERO_LANDSCAPE, "t", 1280, 800);
-    expect(html.match(/class="season-twinkle"/g)!.length).toBeGreaterThan(20);
+    expect(html.match(/class="season-light"/g)!.length).toBeGreaterThan(20);
     // circles only: a wire would be a path or a line
     expect(html).not.toMatch(/<path|<line|<polyline/);
+  });
+
+  it.each(LANDS)("winter: in %s every bulb is wired to a circuit, each circuit's bulbs all over the trees", (_name, land) => {
+    for (const [w, h] of BOXES) {
+      const html = drawScene("winter", land, "t", w, h);
+      const bulbs = [...html.matchAll(/<g class="season-light"><circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" fill="(#[0-9a-f]{6})" fill-opacity="\.32"\/><circle [^>]+\/><g class="season-light-lit" data-circuit="(\d)"><circle [^>]+fill="(#[0-9a-f]{6})" fill-opacity="\.6" filter="url\(#t-halo\)"\/><circle [^>]+\/><circle [^>]+\/><\/g><\/g>/g)];
+      // every light is a bulb of glass, dim, with its light over it in the same colour
+      expect(bulbs.length, `${w}x${h}`).toBe(html.split('class="season-light"').length - 1);
+      expect(bulbs.length, `${w}x${h}`).toBeGreaterThan(w >= 1280 ? 20 : 4);
+      for (const bulb of bulbs) expect(bulb[5]).toBe(bulb[3]);
+      // wired in turn from left to right, so the circuits are even
+      const leftToRight = [...bulbs].sort((a, b) => Number(a[1]) - Number(b[1]));
+      leftToRight.forEach((bulb, i) => {
+        if (i > 0 && leftToRight[i - 1][1] === bulb[1]) return; // two at one x: either order
+        expect(Number(bulb[4]), `${w}x${h} bulb ${i}`).toBe(i % CIRCUITS);
+      });
+      if (bulbs.length < CIRCUITS * 4) continue;
+      // and every circuit has bulbs across the trees, not in one clump: some
+      // in the left quarter of the lights and some in the right quarter
+      const xs = leftToRight.map((bulb) => Number(bulb[1]));
+      const leftQuarter = xs[Math.floor(xs.length / 4)];
+      const rightQuarter = xs[Math.ceil((xs.length * 3) / 4) - 1];
+      for (let circuit = 0; circuit < CIRCUITS; circuit++) {
+        const own = bulbs.filter((bulb) => Number(bulb[4]) === circuit).map((bulb) => Number(bulb[1]));
+        expect(Math.min(...own), `${w}x${h} circuit ${circuit}`).toBeLessThanOrEqual(leftQuarter);
+        expect(Math.max(...own), `${w}x${h} circuit ${circuit}`).toBeGreaterThanOrEqual(rightQuarter);
+      }
+    }
   });
 
   it.each(LANDS)("spring: one tree in %s heavy with the owner's blossom, and none anywhere else", (_name, land) => {

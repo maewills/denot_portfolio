@@ -31,6 +31,13 @@ export interface SeasonPalette {
   /** The slider's background (right) and the panel on top of it (left). */
   sliderBefore: string;
   sliderAfter: string;
+  /**
+   * The words and ornaments on the slider's panel, for a panel too dark for
+   * dark words to read on. Leave it out to keep autumn's dark words. With
+   * it, the wash behind the words is the panel's colour deepened just
+   * enough for them to read (`sliderPanel`).
+   */
+  sliderInk?: string;
   /** How the autumn illustrations are graded until seasonal ones are drawn. */
   grade: string;
 }
@@ -39,11 +46,14 @@ export interface SeasonPalette {
 export const AUTUMN = { paper: "#f2e4c4", accent: "#f07820", deep: "#3d1d5c", ink: "#1a0f02" };
 
 export const PALETTES: Record<Exclude<Season, "autumn">, SeasonPalette> = {
+  // One cold family: paper, ink, nav and night share the night sky's blue-grey
+  // hue, so nothing on the page is aged or warm; the red and the evergreen
+  // are the only colours in it.
   winter: {
-    paper: "#EFE4D2", accent: "#C84B43", deep: "#263832", ink: "#221D1A",
+    paper: "#E9EEF0", accent: "#C84B43", deep: "#263832", ink: "#1C2428",
     night: "#151D21", strip: "#151D21", nav: "#F6FCFD",
-    sliderBefore: "#263832", sliderAfter: "#C84B43",
-    grade: "saturate(0.2) sepia(0.14) brightness(1.1) contrast(1.02)",
+    sliderBefore: "#263832", sliderAfter: "#C84B43", sliderInk: "#F6FCFD",
+    grade: "grayscale(0.85) sepia(0.2) hue-rotate(170deg) saturate(0.9) brightness(1.08) contrast(1.02)",
   },
   spring: {
     paper: "#F6EFE0", accent: "#E57A6D", deep: "#588B54", ink: "#374636",
@@ -73,7 +83,7 @@ export function rgbToHex([r, g, b]: Rgb): string {
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
-function rgbToLch(rgb: Rgb): Lch {
+export function rgbToLch(rgb: Rgb): Lch {
   const [r, g, b] = rgb.map((v) => toLinear(v / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -137,20 +147,22 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpHue = (a: number, b: number, t: number) => (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
+/** Lightness above which a colour is a ground (paper), not ink. */
+const GROUND = 0.62;
+
 type Role = "neutral" | "accent" | "deep" | "other";
 
 /** Which part of the palette an autumn colour plays. */
 export function roleOf(rgb: Rgb): Role {
-  const { c, h } = rgbToLch(rgb);
+  const { l, c, h } = rgbToLch(rgb);
+  // A warm white is paper (#fffdf6, #f1ece6): it would read aged on a cold page.
+  if (c >= 0.005 && c < 0.012 && l >= GROUND && h >= 35 && h <= 118) return "neutral";
   if (c < 0.012) return "other"; // greys, black, white
   if (h >= 265 && h <= 345) return "deep"; // the purples
   if (h >= 20 && h < 62 && c >= 0.09) return "accent"; // pumpkin and rust
   if (h >= 35 && h <= 118) return "neutral"; // paper, browns, golds
   return "other"; // Notion's greens, blues, reds: left as they are
 }
-
-/** Lightness above which a colour is a ground (paper), not ink. */
-const GROUND = 0.62;
 
 /**
  * An autumn colour in another season. Pure: the same input always gives the
@@ -184,6 +196,15 @@ export function mapColor(input: Rgb, season: Exclude<Season, "autumn">): Rgb {
     chroma = src.c * (b.c / a.c);
   }
 
+  if (src.l >= GROUND && role === "accent") {
+    // The oranges themselves, not text: as far from this season's accent as
+    // they were from autumn's, so autumn's accent becomes the season's own
+    // (#f07820 is winter's #C84B43, not a lighter, pinker red).
+    const a = rgbToLch(hexToRgb(AUTUMN.accent));
+    const b = rgbToLch(hexToRgb(to.accent));
+    return lchToRgb({ l: Math.min(0.97, Math.max(0.3, src.l + b.l - a.l)), c: chroma, h: hue });
+  }
+
   if (src.l >= GROUND) {
     // Grounds: as far below this season's paper as they were below autumn's.
     const t = (src.l - GROUND) / (paperA.l - GROUND);
@@ -198,6 +219,124 @@ export function mapColor(input: Rgb, season: Exclude<Season, "autumn">): Rgb {
   const wanted = ((luminance(input) + 0.05) * (yPaperS + 0.05)) / (yPaperA + 0.05) - 0.05;
   const floor = luminance(hexToRgb(to.ink));
   return withLuminance(hue, chroma, Math.max(floor, wanted));
+}
+
+/* ── the slider's panel ──────────────────────────────────────────────────── */
+
+/** How the slider's panel is painted (BeforeAfterSlider.tsx, `.xd-veil` in
+ *  globals.css): its colour as a fill and again as a gradient, each at 70%,
+ *  and the veil behind the words at 86% over that. */
+export const PANEL_ALPHA = 0.7;
+export const VEIL_ALPHA = 0.86;
+/** The small label over the words is drawn at 88%. */
+export const LABEL_ALPHA = 0.88;
+/** The least contrast the panel's words keep: WCAG AA for body text. */
+export const PANEL_CONTRAST = 4.5;
+
+/** `top` at `alpha` over `bottom`, blended in sRGB as browsers paint it. */
+export function over(top: Rgb, alpha: number, bottom: Rgb): Rgb {
+  return top.map((v, i) => v * alpha + bottom[i] * (1 - alpha)) as Rgb;
+}
+
+/** The lightest and darkest pages there can be behind the panel. */
+const PAGES: Rgb[] = [
+  [255, 255, 255],
+  [0, 0, 0],
+];
+
+/** The colour under the slider's words: the veil over the panel over the page. */
+export function underWords(panel: Rgb, veil: Rgb, page: Rgb = PAGES[0]): Rgb {
+  const filled = over(panel, PANEL_ALPHA, over(panel, PANEL_ALPHA, page));
+  return over(veil, VEIL_ALPHA, filled);
+}
+
+/** The contrast of `colour`, drawn at `alpha`, on the panel's wash over the
+ *  worst page behind it. */
+export function panelContrast(colour: Rgb, alpha: number, panel: Rgb, veil: Rgb): number {
+  return Math.min(
+    ...PAGES.map((page) => {
+      const under = underWords(panel, veil, page);
+      return contrast(over(colour, alpha, under), under);
+    }),
+  );
+}
+
+/** At least AA, with a little room for the rounding of the generated triplets. */
+const reads = (colour: Rgb, alpha: number, panel: Rgb, veil: Rgb) =>
+  panelContrast(colour, alpha, panel, veil) >= PANEL_CONTRAST + 0.05;
+
+/** `rgb` darkened, its hue and chroma kept, until it reads on the panel.
+ *  A colour that already reads comes back as it is. */
+function deepenedOn(rgb: Rgb, alpha: number, panel: Rgb, veil: Rgb): Rgb {
+  if (reads(rgb, alpha, panel, veil)) return rgb;
+  const base = rgbToLch(rgb);
+  for (let l = base.l; l > 0; l -= 0.002) {
+    const deeper = lchToRgb({ ...base, l });
+    if (reads(deeper, alpha, panel, veil)) return deeper;
+  }
+  throw new Error(`${rgbToHex(rgb)} cannot read on ${rgbToHex(panel)}`);
+}
+
+/**
+ * The wash behind the slider's words: the owner's panel colour itself, so
+ * the panel shows as that colour and not a lighter, pinker one. With
+ * `sliderInk` (light words) it is deepened, hue and chroma kept, just far
+ * enough for those words to read.
+ */
+export function sliderVeil(p: SeasonPalette): Rgb {
+  const panel = hexToRgb(p.sliderAfter);
+  if (!p.sliderInk) return panel;
+  const ink = hexToRgb(p.sliderInk);
+  const base = rgbToLch(panel);
+  for (let l = base.l; l > 0.05; l -= 0.002) {
+    const veil = lchToRgb({ ...base, l });
+    // the faintest words on it: the label, drawn at 88%
+    if (reads(ink, LABEL_ALPHA, panel, veil)) return veil;
+  }
+  throw new Error(`no veil under ${p.sliderInk} on ${p.sliderAfter} reads`);
+}
+
+/** Autumn's title and ornaments on the panel (BeforeAfterSlider.tsx). */
+const AUTUMN_TITLE: Rgb = [44, 24, 16];
+const AUTUMN_MARK: Rgb = [26, 15, 2];
+
+/** Everything on the slider's panel in a season, as the stylesheet sets it. */
+export interface SliderPanel {
+  /** The wash behind the words. */
+  veil: Rgb;
+  /** The words. */
+  ink: Rgb;
+  /** The large title words. */
+  title: Rgb;
+  /** The small label over the words and its fleuron, drawn at 88%. */
+  label: Rgb;
+  /** The flourishes and corner. */
+  mark: Rgb;
+}
+
+/**
+ * The slider's panel in a season other than autumn. The panel is the
+ * owner's colour and every word on it reads at AA over any page: autumn's
+ * dark words, with the title in the season's dark brown and the label in
+ * the slider's other colour, each darkened only as far as it needs; or,
+ * with `sliderInk`, every word and ornament in that colour on a deepened
+ * wash.
+ */
+export function sliderPanel(season: Exclude<Season, "autumn">): SliderPanel {
+  const p = PALETTES[season];
+  const panel = hexToRgb(p.sliderAfter);
+  const veil = sliderVeil(p);
+  if (p.sliderInk) {
+    const ink = hexToRgb(p.sliderInk);
+    return { veil, ink, title: ink, label: ink, mark: ink };
+  }
+  return {
+    veil,
+    ink: [0, 0, 0],
+    title: deepenedOn(mapColor(AUTUMN_TITLE, season), 1, panel, veil),
+    label: deepenedOn(hexToRgb(p.sliderBefore), LABEL_ALPHA, panel, veil),
+    mark: mapColor(AUTUMN_MARK, season),
+  };
 }
 
 /* ── tokens ──────────────────────────────────────────────────────────────── */

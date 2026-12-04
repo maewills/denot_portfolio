@@ -54,13 +54,24 @@ export function resolveCopy(copy: SiteCopy, prefixes: readonly string[]): Words 
   return out
 }
 
+/** A key with its list numbers set aside: `cv.job.#.summary.#`. */
+const shapeOf = (key: string) => key.replace(/\.[1-9]\d*(?=\.|$)/g, ".#")
+
+/** The shapes of every slot the code has, made when first asked for. */
+let shapes: Set<string> | undefined
+
 /** Whether a slot is an item of one of the code's lists past its last item
- *  (`book.project.starboard.decision.4` when the code has three): a Work
- *  row's body can make a list longer (src/lib/site/work-words.ts, `bodyCopy`). */
+ *  (`book.project.starboard.decision.4` when the code has three), or a field
+ *  of one (`cv.job.6.title` when the code has five jobs): a Work row's body
+ *  can make a list longer (src/lib/site/work-words.ts, `bodyCopy`), and so can
+ *  a Page row's (src/lib/site/page-words.ts). The slot is one the code has
+ *  for another item of the list: `cv.job.1.client` is one, as job 3 has a client. */
 export function extendsList(key: string): boolean {
   if (key in DEFAULT_COPY) return false
-  const at = /^(.+)\.(\d+)$/.exec(key)
-  return Boolean(at && `${at[1]}.1` in DEFAULT_COPY && Number(at[2]) > 1)
+  const shape = shapeOf(key)
+  if (shape === key) return false
+  shapes ??= new Set(Object.keys(DEFAULT_COPY).map(shapeOf))
+  return shapes.has(shape)
 }
 
 export { fillIn, makeT, type T } from "./words"

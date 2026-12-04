@@ -128,14 +128,29 @@
   opacity: 0.55;
 }
 
-/* In the mobile menu: roomier targets (44 px) */
-[data-season-controls="menu"] {
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
+/* On a phone it sits in the bar, just left of the menu button (Nav.tsx),
+   drawn as on a desktop. Each season is still a target a thumb can find,
+   44 px tall: its radio, which takes the tap, runs 6 px above and below the
+   pill, into the bar's empty paper. */
+@media (max-width: 767.98px) {
+  .season-picker input {
+    inset: -6px 0;
+  }
 }
-[data-season-controls="menu"] .season-picker span {
-  width: 44px;
-  height: 44px;
+/* On the narrowest phones (320 px, an iPhone SE's first size), a little
+   smaller, so the pill keeps clear of the logo; still 44 px tall to tap */
+@media (max-width: 359.98px) {
+  .season-picker span {
+    width: 28px;
+    height: 28px;
+  }
+  .season-picker svg {
+    width: 16px;
+    height: 16px;
+  }
+  .season-picker input {
+    inset: -8px 0;
+  }
 }
 
 /* ── Festive: a lightbulb in the corner ───────────────────────────────── */
@@ -617,11 +632,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   89% { opacity: 0.82; }
 }
 
-.season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
-@keyframes season-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
+/* Winter's Christmas lights blink in a pattern: their keyframes are
+   generated into season-lights.css (src/lib/season/lights.ts). */
 .season-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -785,7 +797,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 /* ── Reduced motion ────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .season-twinkle,
   .season-glitter,
   .season-lantern,
   .season-lantern-light,
