@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { entrancePlays } from "@/lib/motion/entrance";
 import { flightAt, flightProgress, flightState, type Type } from "@/lib/motion/title-flight";
 
 /**
@@ -10,8 +11,9 @@ import { flightAt, flightProgress, flightState, type Type } from "@/lib/motion/t
  * nav and becomes the logo. Neither the real heading nor the real logo moves;
  * this decorative copy does the flying, and `data-title` on <html> (resting,
  * flying, landed) tells globals.css which of the three to show. With reduced
- * motion, or with no scripting, the attribute is never set and the logo is
- * simply in the nav. See docs/title-flight.md.
+ * motion, with no scripting, or with script so late that the page has shown
+ * itself without it (docs/entrances.md), the attribute is never set and the
+ * logo is simply in the nav. See docs/title-flight.md.
  */
 
 function typeOf(el: HTMLElement): Type {
@@ -40,7 +42,11 @@ export function TitleFlight({ text }: { text: string }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The flight is the end of the opening. With reduced motion, or if script
+    // came so late that CSS has shown the nav already (globals.css,
+    // "Entrances"), there is no flight: the logo is simply in the nav.
+    const logo = document.querySelector("[data-nav-logo]");
+    if (!entrancePlays("motion", logo?.closest("[data-entrance]") ?? null)) return;
     const frame = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(frame);
   }, []);

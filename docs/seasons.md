@@ -71,13 +71,20 @@ from the nav. Their choice is remembered in their browser.
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
    the very top, in the new season, and the hero's opening (which starts in
-   the night) plays again as the day breaking. Everywhere else the season
+   the night) plays again as the day breaking. The reload cannot be seen:
+   the page's own pieces (its words, the nav, the lightbulb, the cookie
+   pop-up) go with the day, and the dusk falls to exactly the night the
+   page opens on, so the last frame before the reload and the first after
+   it are the same landscape under the same night ([entrances.md](entrances.md)).
+   Everywhere else the season
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
 
 With "reduce motion" switched on in their system, the bookmark simply
 appears, seasons swap at once (on the home page, the page starts again at
-once, with no night), and nothing drifts or blinks.
+once, with no night), and nothing drifts or blinks. The home page then
+opens in daylight, its words already there, with no night or moon over the
+hero to lift.
 
 Each season's night sky is near black (spring's is `#0B0C10`), never the
 colour of its leaves; a test holds every night dark and never green. The
@@ -458,7 +465,11 @@ bookmark's motto, questions and button. `{season}` in
   it starts the page again instead (`page.startAgain()`): the browser is
   told not to put the scroll back for that one reload (`history.scrollRestoration`),
   the night stays down until the page goes, and `SeasonNight` settles the
-  new page once loaded. `season_changed` is sent at once, by beacon, so it
+  new page once loaded. As it falls it takes the page's pieces with it
+  (`data-night="restart"` on `<html>`) and darkens only as far as the hero's
+  own night (`data-restart`, `seasons.css`); the new page draws those pieces
+  unseen from its first paint until its opening brings them in
+  ([entrances.md](entrances.md)). `season_changed` is sent at once, by beacon, so it
   leaves with the page.
 - **Festive placement** is responsive by construction: each piece is a
   fraction of its illustration, mapped through the same cover-fit and focus
@@ -500,6 +511,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
+| `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
@@ -534,7 +546,10 @@ season, and always `picker` for Festive (the lightbulb).
   usual height), every head showing above the grass;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
+  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  page starting again, frame by frame: the dusk's last frame holds none of
+  the page's pieces and is the very night the new page opens on, and no
+  piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going
   for good on a reload, another page and the back/forward cache.

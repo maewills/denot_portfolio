@@ -199,6 +199,16 @@ opens as one full-height sheet laid out as a book's contents page, set to
 the left, with a floral sprig in each corner and the season picker under the
 chapters, ruled off as they are. **[docs/nav.md](docs/nav.md)** covers both.
 
+## Entrances
+
+What script brings in (the home page's opening, the nav, the sections and
+pages whose words rise into view) is unseen from the very first paint, so
+nothing shows, goes and comes back: not on a first load, and not when the
+home page starts again in a new season. With reduced motion, with scripting
+off, or if script never arrives, the page is simply there.
+**[docs/entrances.md](docs/entrances.md)** covers how it works and how to
+add something that comes in by script.
+
 ## Type
 
 Three typefaces, all served from denot.app itself: **Fraunces** for display,

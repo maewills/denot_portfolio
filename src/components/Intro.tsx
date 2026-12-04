@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { entrancePlays } from "@/lib/motion/entrance";
 import { makeT, type Words } from "@/lib/copy/words";
 
 export function Intro({ words }: { words: Words }) {
@@ -10,18 +11,18 @@ export function Intro({ words }: { words: Words }) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-
     // On touch/mobile: skip GSAP ScrollTrigger animation: just show content
-    // ScrollTrigger can fail to fire on Samsung without Lenis driving updates
-    if (isTouch) return;
+    // ScrollTrigger can fail to fire on Samsung without Lenis driving updates.
+    // Skipped too with reduced motion. Where it plays, the pieces wait unseen
+    // from the first paint (globals.css, "Entrances").
+    if (!entrancePlays("desktop", sectionRef.current)) return;
 
     const ctx = gsap.context(() => {
       const elements = contentRef.current?.querySelectorAll(".intro-element");
       if (elements) {
-        gsap.from(elements, {
-          opacity: 0,
-          y: 30,
+        gsap.fromTo(elements, { opacity: 0, y: 30 }, {
+          opacity: 1,
+          y: 0,
           duration: 1,
           stagger: 0.2,
           ease: "power2.out",
@@ -41,6 +42,7 @@ export function Intro({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="intro"
+      data-entrance="desktop"
       className="section min-h-screen flex items-center justify-center relative overflow-hidden"
       style={{ 
         background: "linear-gradient(180deg, var(--k-e9d5a6) 0%, var(--k-eddca9) 100%)",
@@ -53,12 +55,12 @@ export function Intro({ words }: { words: Words }) {
       <div ref={contentRef} className="container relative z-10 w-full">
         <div className="space-y-12">
           {/* Section label */}
-          <div className="section-label intro-element">
+          <div className="section-label intro-element" data-enter="">
             {t("intro.label")}
           </div>
 
           {/* Main statement */}
-          <div className="intro-element">
+          <div className="intro-element" data-enter="">
             <div className="max-w-[100%] lg:max-w-[85%] pb-16">
               <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
                 color: "var(--color-ink)",
@@ -72,7 +74,7 @@ export function Intro({ words }: { words: Words }) {
             {/* Two-column layout */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
               {/* Left column - existing content */}
-              <div className="intro-element space-y-6 pt-8">
+              <div className="intro-element space-y-6 pt-8" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
                 </p>
@@ -92,7 +94,7 @@ export function Intro({ words }: { words: Words }) {
               </div>
 
               {/* Right column - new content block */}
-              <div className="content-block intro-element" style={{ marginTop: "0" }}>
+              <div className="content-block intro-element" data-enter="" style={{ marginTop: "0" }}>
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.card.1")}
                 </p>
