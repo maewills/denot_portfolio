@@ -11,6 +11,7 @@ npm run notion:fake  # a stand-in Notion with sample notes, for working on Field
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
 npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
+npm run links:scene  # cut the landscape behind /links into parallax layers (docs/links.md; needs Python with Pillow, NumPy, SciPy)
 npm run build
 ```
 
@@ -61,6 +62,14 @@ a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang there
 too, cut for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
+
+The link-in-bio page stands in the home page's opening landscape, cut into
+five layers that move in parallax with the mouse, an Android phone's tilt
+and the scroll, with the season's pieces drifting through it. Its buttons
+are slips of paper that deal in, lean towards the mouse, lift and catch the
+light; the first is a bookplate tooled in gold. With reduced motion it is the
+still painting. **[docs/links.md](docs/links.md)** covers what moves and how,
+and cutting the layers again with `npm run links:scene`.
 
 Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
 London**. It is also the favicon and the home-screen icon. The logo files
@@ -164,6 +173,12 @@ and never sent anywhere.
 
 [docs/seasons.md](docs/seasons.md) explains all of it.
 
+## The nav
+
+Four links at the centre of the page on a desktop; on a phone, a menu that
+opens as one full-height sheet laid out as a book's contents page, centred,
+with a floral sprig in each corner and the season picker at its foot. **[docs/nav.md](docs/nav.md)** covers both.
+
 ## Type
 
 Three typefaces, all served from denot.app itself: **Fraunces** for display,
@@ -224,7 +239,7 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
-| `decorations_toggled` | Festive turned on or off: the nav's party popper (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
+| `decorations_toggled` | Festive turned on or off: the party guest in the corner (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
 | `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |

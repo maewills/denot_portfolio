@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { banner } from "./support/analytics";
 
 /**
  * The pages about Megan, against a production build: what a search engine or
@@ -207,6 +209,31 @@ test.describe("the frames on the Art page", () => {
   });
 });
 
+/** Once the card's entrance has played: the buttons dealt in, the icons
+ *  popped up. Its loops (the ring's turn, the glint) never finish, and the
+ *  landscape behind it is not waited for. */
+const entered = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => {
+          const target = (animation.effect as KeyframeEffect | null)?.target;
+          return target?.closest(".bio-card") && animation.effect?.getComputedTiming().iterations !== Infinity;
+        })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+
+/** A visitor who has answered the cookie banner, so it covers nothing. */
+const answered = (page: Page) =>
+  page.addInitScript(() => {
+    try {
+      window.localStorage.setItem("analytics-consent", "false");
+      window.localStorage.setItem("cookie-consent", "essential");
+    } catch {}
+  });
+
 test.describe("the link-in-bio page on a phone", () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true });
 
@@ -215,6 +242,7 @@ test.describe("the link-in-bio page on a phone", () => {
 
   test("is one column of big buttons, with the newest note and her profiles", async ({ page }) => {
     await page.goto("/links");
+    await entered(page);
     expect(await noSidewaysScroll(page)).toBe(true);
     const buttons = page.locator(".bio-link");
     await expect(buttons.first()).toHaveText(/See my work/);
@@ -235,6 +263,31 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(page.locator("nav.fixed")).toHaveCount(0);
   });
 
+  test("stands in the landscape, which never takes a tap from a button", async ({ page }) => {
+    await answered(page);
+    const served = new Map<string, number>();
+    page.on("response", (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/links/")) served.set(path, response.status());
+    });
+    await page.goto("/links");
+    await entered(page);
+    const scene = page.locator("[data-bio-scene]");
+    await expect(scene).toHaveAttribute("aria-hidden", "true");
+    await expect(scene.locator(".bio-layer")).toHaveCount(5);
+    expect(await scene.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    // every layer's picture is served, and nothing of the scene sits over a button
+    await expect.poll(() => ["back", "right", "ground-far", "ground-near", "left"].every((name) => served.get(`/links/${name}.webp`) === 200)).toBe(true);
+    const button = page.locator(".bio-link").first();
+    const box = (await button.boundingBox())!;
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest(".bio-link") !== null, [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toBe(true);
+    // a press drops a ring of ink, which clears away
+    await button.dispatchEvent("pointerdown", { clientX: box.x + 20, clientY: box.y + 10, pointerType: "touch", button: 0 });
+    await expect(button.locator(".bio-ripple")).toHaveCount(1);
+    await expect(button.locator(".bio-ripple")).toHaveCount(0, { timeout: 3000 });
+  });
+
   test("the other new pages fit a phone too", async ({ page }) => {
     for (const path of ["/about", "/cv", "/work", "/art", "/support"]) {
       await page.goto(path);
@@ -242,6 +295,120 @@ test.describe("the link-in-bio page on a phone", () => {
       // the page clips what spills sideways, so look for words cut off at its edge
       expect(await wordsPastTheEdge(page), path).toEqual([]);
     }
+  });
+});
+
+test.describe("the nav", () => {
+  // The four links sit at the page's centre: the logo and the season picker
+  // and badge either side are in columns of equal width. Where the window is
+  // too narrow for that, the links give way rather than run into the picker.
+  const measure = (page: Page) =>
+    page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const links = [...document.querySelectorAll(".nav-links a")];
+      const first = box(links[0]);
+      const last = box(links[links.length - 1]);
+      const logo = box(document.querySelector("[data-nav-logo]")!);
+      const right = box(document.querySelector(".nav-links")!.nextElementSibling!);
+      return {
+        off: (first.left + last.right) / 2 - document.documentElement.clientWidth / 2,
+        clearOfLogo: first.left - logo.right,
+        clearOfRight: right.left - last.right,
+      };
+    });
+
+  for (const path of ["/", "/about"]) {
+    test(`centres its links on ${path}, with room either side`, async ({ page }) => {
+      for (const width of [1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        const at = await measure(page);
+        expect(Math.abs(at.off), `${width}px: off centre by`).toBeLessThanOrEqual(1);
+        expect(at.clearOfLogo, `${width}px`).toBeGreaterThan(24);
+        expect(at.clearOfRight, `${width}px`).toBeGreaterThan(24);
+      }
+      // too narrow to centre: the links give way, and still touch nothing
+      await page.setViewportSize({ width: 768, height: 800 });
+      await page.goto(path);
+      const tight = await measure(page);
+      expect(tight.clearOfLogo).toBeGreaterThanOrEqual(16);
+      expect(tight.clearOfRight).toBeGreaterThanOrEqual(16);
+    });
+  }
+});
+
+test.describe("the link-in-bio page's landscape on a desktop", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** How far each layer's picture is moved by the pointer, and its whole box by the scroll. */
+  const layers = (page: Page) =>
+    page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
+      Object.fromEntries(
+        els.map((el) => {
+          const art = new DOMMatrix(getComputedStyle(el.querySelector(".bio-layer-art")!).transform);
+          const box = new DOMMatrix(getComputedStyle(el).transform);
+          return [(el as HTMLElement).dataset.layer!, { x: art.m41, y: art.m42, rise: box.m42, scale: box.a }];
+        }),
+      ),
+    );
+
+  test.beforeEach(({ page }) => answered(page));
+
+  test("follows the mouse, the near tree swinging further than the far sky", async ({ page }) => {
+    await page.goto("/links");
+    await expect(page.locator("[data-bio-scene]")).toHaveAttribute("data-motion", "on");
+    await page.mouse.move(640, 400);
+    await page.mouse.move(1270, 790, { steps: 8 });
+    await expect.poll(async () => (await layers(page)).left.x, { timeout: 5000 }).toBeLessThan(-15);
+    const moved = await layers(page);
+    expect(moved.back.x).toBeLessThan(0);
+    expect(Math.abs(moved.left.x)).toBeGreaterThan(Math.abs(moved.back.x) * 4);
+    expect(moved.left.y).toBeLessThan(moved.back.y);
+  });
+
+  test("walks into the picture as the page scrolls, near layers rising most", async ({ page }) => {
+    await page.goto("/links");
+    const top = await layers(page);
+    expect(top.left.rise).toBeCloseTo(0, 0);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(async () => (await layers(page)).left.rise).toBeLessThan(-40);
+    const foot = await layers(page);
+    expect(foot.back.rise).toBeLessThan(0);
+    expect(foot.left.rise).toBeLessThan(foot["ground-far"].rise);
+    expect(foot["ground-far"].rise).toBeLessThan(foot.back.rise);
+    expect(foot["ground-far"].rise).toBeCloseTo(foot.right.rise, 1);
+    expect(foot.left.scale).toBeGreaterThan(foot.back.scale);
+  });
+
+  test("leans a button towards the mouse and settles it flat again", async ({ page }) => {
+    await page.goto("/links");
+    const button = page.locator(".bio-link").nth(1);
+    await button.scrollIntoViewIfNeeded();
+    await entered(page);
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 4 });
+    await expect.poll(() => button.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--tilt")))).toBeGreaterThan(3);
+    expect(await button.evaluate((el) => getComputedStyle(el).rotate)).not.toBe("none");
+    await page.mouse.move(4, 4, { steps: 4 });
+    await expect.poll(() => button.evaluate((el) => (el as HTMLElement).style.getPropertyValue("--tilt"))).toBe("0deg");
+  });
+});
+
+test.describe("the link-in-bio page with reduced motion", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+
+  test("is the still painting: nothing follows the mouse or the scroll, and nothing drifts", async ({ page }) => {
+    await page.goto("/links");
+    await page.mouse.move(1270, 790, { steps: 8 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(800);
+    await expect(page.locator("[data-bio-scene]")).not.toHaveAttribute("data-motion", "on");
+    const moved = await page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
+      els.flatMap((el) => [getComputedStyle(el).transform, getComputedStyle(el.querySelector(".bio-layer-art")!).transform]),
+    );
+    expect(new Set(moved)).toEqual(new Set(["none"]));
+    await expect(page.locator(".bio-drift")).toBeHidden();
+    await expect(page.locator(".bio-link").first()).toBeVisible();
   });
 });
 
@@ -373,5 +540,232 @@ test.describe("the fonts", () => {
     expect(
       await page.evaluate(() => [...document.fonts].some((face) => face.family === "Fraunces" && face.style === "italic" && face.status === "loaded")),
     ).toBe(true);
+  });
+});
+
+test.describe("the phone menu", () => {
+  // One sheet with the bar, from the bar to the foot of the screen, laid out
+  // as a book's contents page, over a page that holds still beneath it
+  // (Nav.tsx, src/lib/page-hold.ts).
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  const sheet = (page: Page) => page.locator("#nav-menu");
+  const openMenu = (page: Page) => page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
+  const close = (page: Page) => page.getByRole("button", { name: "Close menu" });
+
+  test.beforeEach(async ({ page }) => {
+    // a returning visitor: no bookmark, and they have answered the cookie pop-up
+    await page.addInitScript(() => {
+      try {
+        if (!sessionStorage.getItem("menu-test-seeded")) {
+          localStorage.setItem("denot-season-asked", "1");
+          localStorage.setItem("analytics-consent", "false");
+          localStorage.setItem("cookie-consent", "essential");
+          sessionStorage.setItem("menu-test-seeded", "1");
+        }
+      } catch {}
+    });
+  });
+
+  test("is one sheet with the bar, filling the screen, a contents page of the four chapters", async ({ page }) => {
+    await page.goto("/about");
+    await openMenu(page);
+    await expect(sheet(page)).toBeVisible();
+    const look = await page.evaluate(() => {
+      const nav = document.querySelector("nav")!;
+      const menu = document.getElementById("nav-menu")!;
+      const bar = nav.firstElementChild!.getBoundingClientRect();
+      const box = menu.getBoundingClientRect();
+      return {
+        barPaper: getComputedStyle(nav).backgroundColor,
+        barShadow: getComputedStyle(nav).boxShadow,
+        sheetPaper: getComputedStyle(menu).backgroundColor,
+        barBottom: bar.bottom,
+        top: box.top,
+        bottom: box.bottom,
+        left: box.left,
+        right: box.right,
+        // the page's width, less any room kept for a scroll bar
+        page: document.documentElement.clientWidth,
+      };
+    });
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector("nav")!).backgroundColor)).toBe(look.sheetPaper);
+    expect(look.barShadow).toBe("none");
+    expect(look.top).toBe(look.barBottom);
+    expect([look.left, look.right, look.bottom]).toEqual([0, look.page, 844]);
+    expect(look.page).toBeGreaterThanOrEqual(375);
+
+    await expect(sheet(page).getByRole("heading", { name: DEFAULT_COPY["nav.menu.contents"] })).toBeVisible();
+    const chapters = sheet(page).locator("ol > li > a");
+    await expect(chapters).toHaveText(["Intro", "Work", "About", "Field Notes"]);
+    // numbered in roman, the number drawn and not read out
+    const numbers = await chapters.evaluateAll((links) => links.map((a) => getComputedStyle(a, "::before").content));
+    expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill('counter(chapter, upper-roman)'));
+    await expect(chapters.nth(2)).toHaveAttribute("aria-current", "page");
+    // big enough to read and to tap
+    for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);
+    expect(Number.parseFloat(await chapters.first().locator(".nav-menu-title").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(28);
+
+    // At the foot, in reach of a thumb: the floral ornaments and the season picker, the whole of it on screen.
+    await expect(sheet(page).locator(".nav-menu-ornament .orn-fleuron")).toHaveCount(2);
+    await expect(sheet(page).locator(".nav-menu-ornament .orn-bullet")).toHaveCount(1);
+    await expect(sheet(page).locator(".orn-flourish")).toHaveCount(0);
+    const picker = (await sheet(page).locator('[data-season-controls="menu"]').boundingBox())!;
+    expect(picker.y + picker.height).toBeLessThanOrEqual(844);
+    expect(picker.y).toBeGreaterThan(844 / 2);
+  });
+
+  test("sets everything on one centre line, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+    // a tall phone, an everyday one, and the smallest still in use
+    for (const [width, height] of [
+      [390, 844],
+      [375, 667],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/about");
+      await openMenu(page);
+      await expect(sheet(page).locator("li").last()).toHaveCSS("opacity", "1");
+      const at = await page.evaluate(() => {
+        const menu = document.getElementById("nav-menu")!;
+        const sheetBox = menu.getBoundingClientRect();
+        const box = (el: Element) => el.getBoundingClientRect();
+        // to the half pixel (and never -0)
+        const off = (el: Element) => Math.round(((box(el).left + box(el).right) / 2 - (sheetBox.left + sheetBox.right) / 2) * 2) / 2 || 0;
+        const $ = (selector: string) => menu.querySelector(selector)!;
+        const corners = [...menu.querySelectorAll(".nav-menu-corner")].map((el) => ({ name: el.className, ...box(el).toJSON() }));
+        const parts = {
+          heading: $("h2"),
+          chapters: $("ol"),
+          ornament: $(".nav-menu-ornament"),
+          season: $("p.nav-menu-head"),
+          picker: $('[data-season-controls="menu"]'),
+        };
+        const touching = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return {
+          offCentre: [...menu.querySelectorAll(".nav-menu-title"), ...Object.values(parts)].map(off),
+          corners: corners.map(({ name, left, top, right, bottom }) => ({
+            name: name.replace("nav-menu-corner ", ""),
+            left: Math.round(left - sheetBox.left),
+            top: Math.round(top - sheetBox.top),
+            right: Math.round(sheetBox.right - right),
+            bottom: Math.round(sheetBox.bottom - bottom),
+            painted: getComputedStyle(document.querySelector(`.${name.split(" ")[1]}`)!).maskImage.includes("svg"),
+          })),
+          touching: corners.flatMap((corner) =>
+            Object.entries(parts)
+              .filter(([, el]) => touching(box(el), DOMRect.fromRect(corner)))
+              .map(([part]) => `${corner.name} on ${part}`),
+          ),
+          // the picker on screen without scrolling the sheet
+          scrolls: menu.scrollHeight - menu.clientHeight,
+          // the paper running on below the sheet, out of sight
+          paper: getComputedStyle(menu).backgroundColor,
+          under: getComputedStyle(menu).boxShadow,
+        };
+      });
+      const size = `${width}x${height}`;
+      expect(at.offCentre, size).toEqual(Array(4 + 5).fill(0));
+      expect(at.corners.map((c) => c.name), size).toEqual(["nav-menu-corner-tl", "nav-menu-corner-tr", "nav-menu-corner-br", "nav-menu-corner-bl"]);
+      const [tl, tr, br, bl] = at.corners;
+      for (const [corner, x, y] of [
+        [tl, tl.left, tl.top],
+        [tr, tr.right, tr.top],
+        [br, br.right, br.bottom],
+        [bl, bl.left, bl.bottom],
+      ] as const) {
+        expect(corner.painted, `${size} ${corner.name}`).toBe(true);
+        expect([x, y], `${size} ${corner.name}`).toEqual([12, 12]);
+      }
+      expect(at.touching, size).toEqual([]);
+      expect(at.scrolls, size).toBe(0);
+      const [, offset] = at.under.match(/\) 0px (\d+(?:\.\d+)?)px 0px/) ?? [];
+      expect(at.under.startsWith(at.paper), size).toBe(true);
+      expect(Number(offset), size).toBeGreaterThanOrEqual(height / 2 - 1);
+      await page.keyboard.press("Escape");
+    }
+  });
+
+  test("holds the page still and out of reach beneath it, and gives it back where it was", async ({ page }) => {
+    await page.goto("/about");
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+    await openMenu(page);
+    await expect(page.locator("html")).toHaveAttribute("data-menu", "open");
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
+    await expect(page.locator("main ~ footer, body > footer").first()).toHaveAttribute("inert", "");
+    await expect(page.locator("[data-festive-button]")).toHaveAttribute("inert", "");
+    // a swipe or a wheel over the sheet does not move the page
+    await page.mouse.move(200, 500);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+
+    await close(page).click();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-menu");
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+  });
+
+  test("closes with Escape, handing the keyboard back to its button", async ({ page }) => {
+    await page.goto("/about");
+    await openMenu(page);
+    await expect(sheet(page)).toBeVisible();
+    // Tab goes from the button into the menu, never behind it
+    await close(page).focus();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#nav-menu"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  });
+
+  test("waits for the cookie pop-up to be answered rather than lie under it", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.removeItem("analytics-consent");
+      localStorage.removeItem("cookie-consent");
+    });
+    await page.goto("/about");
+    await expect(banner(page)).toBeVisible({ timeout: 15_000 });
+    await openMenu(page);
+    await expect(banner(page)).toBeHidden();
+    await close(page).click();
+    await expect(banner(page)).toBeVisible();
+  });
+
+  test("on the home page has the logo in the bar, and Intro takes the reader there", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-title", "resting", { timeout: 15_000 });
+    await expect(page.locator("[data-nav-logo]")).toBeHidden();
+    await openMenu(page);
+    await expect(page.locator("[data-nav-logo]")).toBeVisible();
+    await sheet(page).getByRole("link", { name: "Intro" }).click();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/#intro$/);
+    await expect(page.locator("#intro")).toBeInViewport();
+    await expect(page.locator("html")).not.toHaveAttribute("data-menu");
+  });
+
+  test("closes when the window grows wide enough for the desktop nav", async ({ page }) => {
+    await page.goto("/about");
+    await openMenu(page);
+    await expect(sheet(page)).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-menu");
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+  });
+
+  test("on a phone held sideways, scrolls within itself to the season picker", async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto("/about");
+    await openMenu(page);
+    const picker = sheet(page).locator('[data-season-controls="menu"]');
+    await picker.scrollIntoViewIfNeeded();
+    await expect(picker).toBeInViewport();
+    await picker.getByRole("radio", { name: "Winter" }).click({ force: true });
+    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
   });
 });

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "@/lib/gsap";
+import { setSmoothScroll } from "@/lib/page-hold";
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -26,6 +27,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
     // Keep GSAP ScrollTrigger in sync with Lenis
     lenis.on("scroll", ScrollTrigger.update);
+    // a sheet over the page (the phone menu) stops it while it is open
+    setSmoothScroll(lenis);
 
     gsap.ticker.add((time) => {
       lenis.raf(time * 1000);
@@ -34,6 +37,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      setSmoothScroll(null);
       lenis.destroy();
     };
   }, []);

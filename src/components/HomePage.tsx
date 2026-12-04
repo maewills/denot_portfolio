@@ -48,16 +48,18 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
       <SeasonalParticles isMobile={isMobile} />
       <FestiveBat />
 
-      <Nav words={words} />
+      <Nav words={words} home />
       <main>
         <Hero words={words} />
         
         {/* INTRO Section */}
         <Intro words={words} />
         
-        {/* SELECTED WORKS: a book that fills the section (src/components/folio) */}
+        {/* SELECTED WORKS: a book that fills the section (src/components/folio).
+            Past it, the Festive guest in the corner pulses (FestiveButton.tsx). */}
         <section
           id="work"
+          data-festive-nudge=""
           className="relative overflow-hidden"
           style={{
             backgroundColor: "var(--k-eddba9)",

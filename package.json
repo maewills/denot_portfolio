@@ -13,7 +13,8 @@
     "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --",
     "frames": "vite-node --config vitest.config.ts scripts/frames.ts --",
     "season:tokens": "vite-node --config vitest.config.ts scripts/season-tokens.ts",
-    "brand": "vite-node --config vitest.config.ts scripts/brand.ts --"
+    "brand": "vite-node --config vitest.config.ts scripts/brand.ts --",
+    "links:scene": "python3 scripts/links-scene.py"
   },
   "dependencies": {
     "@notionhq/client": "5.31.1",

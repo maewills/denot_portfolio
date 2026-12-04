@@ -181,3 +181,51 @@ describe("Festive", () => {
     expect(startAgain).not.toHaveBeenCalled();
   });
 });
+
+describe("a page React has to draw again", () => {
+  // React owns <html>: drawing the page again in the browser (a hydration that
+  // fails) writes back the server's autumn and Festive off, over the visitor's
+  // choice. SeasonKeeper puts the stored choice back before the browser paints.
+  const redraw = () => {
+    document.documentElement.setAttribute("data-season", "autumn");
+    document.documentElement.setAttribute("data-deco", "off");
+    document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  };
+  const changes = () => {
+    const seen: string[] = [];
+    window.addEventListener(store.SEASON_CHANGE_EVENT, () => seen.push(season() ?? ""));
+    return seen;
+  };
+
+  it("keeps the visitor's season and Festive", async () => {
+    window.localStorage.setItem("denot-season", "winter");
+    window.localStorage.setItem("denot-decorations", "on");
+    redraw();
+    const seen = changes();
+    expect(store.restoreStoredSeason()).toBe(true);
+    expect(season()).toBe("winter");
+    expect(document.documentElement.getAttribute("data-deco")).toBe("on");
+    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content).toBe((await import("./season")).THEME_COLOR.winter);
+    // React's subscribers hear of it once
+    expect(seen).toEqual(["winter"]);
+    // and nothing is stored or tracked: it is the same choice
+    expect(stored()).toBe("winter");
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing when the page already shows the visitor's choice", () => {
+    window.localStorage.setItem("denot-season", "spring");
+    document.documentElement.setAttribute("data-season", "spring");
+    document.documentElement.setAttribute("data-deco", "off");
+    const seen = changes();
+    expect(store.restoreStoredSeason()).toBe(false);
+    expect(seen).toEqual([]);
+  });
+
+  it("leaves a first visit in autumn", () => {
+    redraw();
+    expect(store.restoreStoredSeason()).toBe(false);
+    expect(season()).toBe("autumn");
+    expect(document.documentElement.getAttribute("data-deco")).toBe("off");
+  });
+});
