@@ -296,7 +296,11 @@ test.describe("the picker", () => {
     // thick grass behind the wispy clumps, tufts along the front over the footer;
     // nothing is faded out with a mask
     await expect(page.locator('[data-ground="summer"] img.season-ground-behind')).toHaveCount(6);
-    await expect(page.locator('[data-ground="summer"] img.season-ground-front')).toHaveCount(16);
+    await expect(page.locator('[data-ground="summer"] img.season-ground-front')).toHaveCount(26);
+    // the owner's olive tufts among them, both pictures
+    const olive = await page.locator('[data-ground="summer"] img.season-ground-front[src*="/front-tuft-"]').evaluateAll((all) => all.map((img) => img.getAttribute("src")));
+    expect(olive).toHaveLength(10);
+    expect(new Set(olive)).toEqual(new Set(["/seasons/summer/front-tuft-1.webp", "/seasons/summer/front-tuft-2.webp"]));
     const layers = await page.locator('[data-ground="summer"]').evaluate((ground) => {
       const z = (selector: string) => Number(getComputedStyle(ground.querySelector(selector)!).zIndex);
       return { stems: z('img[src*="/stem-"]'), behind: z("img.season-ground-behind"), piles: z(".season-ground-piles"), front: z("img.season-ground-front") };

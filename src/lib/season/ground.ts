@@ -52,6 +52,9 @@ interface GroundArt {
 
 const THICK = "/seasons/summer/front-thick.webp";
 const SPARSE = "/seasons/summer/front-sparse.webp";
+// the owner's deeper, olive tufts with a solid foot, for the very front
+const TUFT_1 = "/seasons/summer/front-tuft-1.webp";
+const TUFT_2 = "/seasons/summer/front-tuft-2.webp";
 
 export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> = {
   spring: {
@@ -98,7 +101,9 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
       ],
     },
     // two rows of thick tufts edge to edge, overlapping, so the footer's edge
-    // never shows between them; a few loose blades over the joins
+    // never shows between them; between the two, a row of the deeper olive
+    // tufts, their feet hidden, their blades rising through for depth; a few
+    // loose blades over the joins
     front: {
       desktop: [
         // a row set a little higher and half a tuft across, behind the front one
@@ -109,6 +114,16 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
         { src: THICK, left: "58%", width: "24%", bottom: 16, flip: true },
         { src: THICK, left: "76%", width: "24%", bottom: 20 },
         { src: THICK, left: "93%", width: "24%", bottom: 16, flip: true },
+        { src: TUFT_1, left: "-5%", width: "14%", bottom: 8 },
+        { src: TUFT_2, left: "6%", width: "12%", bottom: 12, flip: true },
+        { src: TUFT_1, left: "16%", width: "13%", bottom: 6, flip: true },
+        { src: TUFT_2, left: "27%", width: "12%", bottom: 10 },
+        { src: TUFT_1, left: "37%", width: "14%", bottom: 7 },
+        { src: TUFT_2, left: "49%", width: "12%", bottom: 12, flip: true },
+        { src: TUFT_1, left: "59%", width: "13%", bottom: 6, flip: true },
+        { src: TUFT_2, left: "70%", width: "12%", bottom: 10 },
+        { src: TUFT_1, left: "80%", width: "14%", bottom: 8 },
+        { src: TUFT_2, left: "92%", width: "12%", bottom: 12, flip: true },
         { src: THICK, left: "-6%", width: "25%", bottom: -4 },
         { src: THICK, left: "13%", width: "23%", bottom: 0, flip: true },
         { src: THICK, left: "30%", width: "25%", bottom: -6 },
@@ -124,6 +139,11 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
         { src: THICK, left: "8%", width: "54%", bottom: 26 },
         { src: THICK, left: "46%", width: "54%", bottom: 22, flip: true },
         { src: THICK, left: "84%", width: "54%", bottom: 26 },
+        { src: TUFT_1, left: "-10%", width: "32%", bottom: 8 },
+        { src: TUFT_2, left: "14%", width: "28%", bottom: 12, flip: true },
+        { src: TUFT_1, left: "36%", width: "30%", bottom: 6, flip: true },
+        { src: TUFT_2, left: "60%", width: "28%", bottom: 10 },
+        { src: TUFT_1, left: "82%", width: "30%", bottom: 8 },
         { src: THICK, left: "-12%", width: "56%", bottom: -4 },
         { src: THICK, left: "28%", width: "52%", bottom: 0, flip: true },
         { src: THICK, left: "62%", width: "56%", bottom: -4 },

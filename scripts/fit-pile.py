@@ -22,6 +22,12 @@ A piece that is placed by hand rather than as a pile (a tuft of grass along
 the front, GROUND_ART's `front`) only needs its empty margins cut off:
 
   python3 scripts/fit-pile.py --trim art/seasons/summer/front-thick.png public/seasons/summer/front-thick.webp
+
+A large original can be scaled down as it is trimmed, to no wider than
+--max-width pixels (a tuft is drawn a few hundred pixels wide at most, so
+480 is sharp on a 2x desktop and a 3x phone):
+
+  python3 scripts/fit-pile.py --trim --max-width=480 art/seasons/summer/front-tuft-1.webp public/seasons/summer/front-tuft-1.webp
 """
 import sys
 
@@ -75,13 +81,15 @@ def main(src, dst, keep_shape=False):
     print(f"{src}: width x{k:.2f}, height x{k * squash:.2f} -> {dst}")
 
 
-def trim(src, dst):
+def trim(src, dst, max_width=None):
     art = Image.open(src).convert("RGBA")
     # rows and columns with real ink in them: a stray speck far from the piece does not count
     alpha = np.asarray(art)[..., 3] > 60
     rows = np.where(alpha.sum(axis=1) > 3)[0]
     cols = np.where(alpha[rows.min():rows.max() + 1].sum(axis=0) > 1)[0]
     art = art.crop((int(cols.min()), int(rows.min()), int(cols.max()) + 1, int(rows.max()) + 1))
+    if max_width and art.width > max_width:
+        art = art.resize((max_width, round(art.height * max_width / art.width)), Image.LANCZOS)
     art.save(dst, "WEBP", quality=88, method=6)
     print(f"{src}: {art.width}x{art.height} -> {dst}")
 
@@ -89,6 +97,7 @@ def trim(src, dst):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--trim" in sys.argv:
-        trim(args[0], args[1])
+        widths = [int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--max-width=")]
+        trim(args[0], args[1], widths[0] if widths else None)
     else:
         main(args[0], args[1], "--whole" in sys.argv)

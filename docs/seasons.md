@@ -229,9 +229,16 @@ wispy, so a row of thick tufts behind it keeps the page from showing between
 its blades while the dandelion clocks stand clear above. Its foot sits low
 enough that the front tufts hide it at any width (a unit test checks this at
 768 px and 320 px). `front` lists low pieces drawn in front of the piles along
-the very foot, overlapping the footer strip (summer's tufts of grass). Both
+the very foot, overlapping the footer strip (summer's tufts of grass: two
+rows of pale thick tufts and, between them, a row of the owner's deeper
+olive tufts, `art/seasons/summer/front-tuft-1.webp` and `front-tuft-2.png`,
+their feet hidden by the lower row and their blades rising through it for
+depth). Pieces are drawn in list order, so a later one covers an earlier
+one. Both
 have one list for a desktop (768 px and wider) and one for a phone; trim each with
-`python3 scripts/fit-pile.py --trim <original> <output.webp>`. Add
+`python3 scripts/fit-pile.py --trim <original> <output.webp>` (add
+`--max-width=480` for a large original: a tuft is drawn a few hundred pixels
+wide at most). Add
 `solid: true` to draw the piles fully opaque (all three do: pale petals and
 snow let the dark footer show through otherwise). Nothing is faded: every
 season's piles sit over the footer strip as autumn's do, so a picture needs

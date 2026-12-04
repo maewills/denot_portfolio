@@ -528,6 +528,36 @@ describe("ground artwork", () => {
     }
   });
 
+  it("summer's olive tufts run edge to edge between the two front rows, their feet hidden by the lower one", async () => {
+    const tuftAspect = async (src: string) => {
+      const { width, height } = await sharp(join(process.cwd(), "public", src)).metadata();
+      return height! / width!;
+    };
+    const thickAspect = await tuftAspect("/seasons/summer/front-thick.webp");
+    for (const [kind, narrowest] of [["desktop", 768], ["mobile", 320]] as const) {
+      const front = GROUND_ART.summer!.front![kind];
+      const olive = front.filter((piece) => piece.src.includes("front-tuft-"));
+      expect(new Set(olive.map((piece) => piece.src)), kind).toEqual(new Set(["/seasons/summer/front-tuft-1.webp", "/seasons/summer/front-tuft-2.webp"]));
+      edgeToEdge(olive.map((piece) => ({ ...piece, src: "thick" })));
+      const thick = front.filter((piece) => piece.src.includes("thick"));
+      const higher = thick.filter((piece) => piece.bottom > 0);
+      const lower = thick.filter((piece) => piece.bottom <= 0);
+      // drawn in that order: the higher row, the olive tufts, then the lower row over their feet
+      const at = (piece: Tuft) => front.indexOf(piece);
+      expect(Math.max(...higher.map(at)), kind).toBeLessThan(Math.min(...olive.map(at)));
+      expect(Math.max(...olive.map(at)), kind).toBeLessThan(Math.min(...lower.map(at)));
+      // each foot above the lower row's, inside the thick lower 60 % of it at its smallest
+      const lowerBody = Math.min(...lower.map((piece) => piece.bottom + 0.6 * (parseFloat(piece.width) / 100) * narrowest * thickAspect));
+      for (const piece of olive) {
+        expect(piece.bottom, kind).toBeGreaterThan(Math.max(...lower.map((tuft) => tuft.bottom)));
+        expect(piece.bottom, kind).toBeLessThan(lowerBody);
+        // and its blades rise above the lower row
+        const height = (parseFloat(piece.width) / 100) * narrowest * (await tuftAspect(piece.src));
+        expect(piece.bottom + height, kind).toBeGreaterThan(lowerBody / 0.6);
+      }
+    }
+  });
+
   it("no pile is faded: they sit over the footer as autumn's do", () => {
     for (const art of Object.values(GROUND_ART)) expect(art).not.toHaveProperty("blend");
   });
