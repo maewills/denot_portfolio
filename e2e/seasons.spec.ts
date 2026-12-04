@@ -393,6 +393,29 @@ test.describe("the picker", () => {
       await expect
         .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
         .toBe(true);
+      // and the clocks have come to rest: below 768 px the footer first draws
+      // the desktop's arrangement and swaps to the phone's once script has run
+      // (Footer.tsx, isMobile), so they are measured once two looks a quarter
+      // of a second apart agree, each clock's picture in
+      let last = "";
+      await expect
+        .poll(
+          async () => {
+            const now = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
+              JSON.stringify(
+                all.map((img) => {
+                  const box = img.getBoundingClientRect();
+                  return [(img as HTMLImageElement).naturalWidth > 0, ...[box.left, box.top, box.width, box.height].map(Math.round)];
+                }),
+              ),
+            );
+            const still = now === last && !now.includes("false");
+            last = now;
+            return still;
+          },
+          { intervals: [250] },
+        )
+        .toBe(true);
       // the top 30 % of each clock's box holds its head
       const heads = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
         all.map((img) => {
