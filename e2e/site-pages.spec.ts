@@ -179,6 +179,34 @@ test.describe("pages about Megan", () => {
   });
 });
 
+test.describe("the frames on the Art page", () => {
+  test("hang every picture in a carved wooden frame of its own, each picture of a frame loaded", async ({ page }) => {
+    const frames = new Map<string, number>();
+    page.on("response", (response) => {
+      const name = /\/frames\/(\w+)\.webp$/.exec(new URL(response.url()).pathname)?.[1];
+      if (name) frames.set(name, response.status());
+    });
+    await page.goto("/art");
+    const mounts = page.locator(".pg-mount");
+    expect(await mounts.count()).toBeGreaterThanOrEqual(9);
+    const hung = await mounts.evaluateAll((els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el);
+        return { frame: el.getAttribute("data-frame"), border: style.borderImageSource, background: style.backgroundImage };
+      }),
+    );
+    for (const { frame, border, background } of hung) {
+      // a rectangle hangs its carving as a border-image, the oval as its background
+      expect(frame === "oval" ? background : border, `${frame}`).toContain(`/frames/${frame}.webp`);
+    }
+    // no two neighbours alike in the album of drawings
+    const album = hung.slice(0, await page.locator(".pg-gallery .pg-mount").count()).map(({ frame }) => frame);
+    album.slice(1).forEach((frame, i) => expect(frame, `drawing ${i + 2}`).not.toBe(album[i]));
+    // every frame's picture is served
+    await expect.poll(() => [...new Set(hung.map(({ frame }) => frame))].every((frame) => frames.get(frame!) === 200)).toBe(true);
+  });
+});
+
 test.describe("the link-in-bio page on a phone", () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true });
 
@@ -213,6 +241,51 @@ test.describe("the link-in-bio page on a phone", () => {
       expect(await noSidewaysScroll(page), path).toBe(true);
       // the page clips what spills sideways, so look for words cut off at its edge
       expect(await wordsPastTheEdge(page), path).toEqual([]);
+    }
+  });
+});
+
+test.describe("Denot's mark", () => {
+  // The bookplate stamp as the favicon and home-screen icon (docs/brand.md).
+  test("every page links the stamp's icons, and the site serves each one", async ({ request }) => {
+    const html = await (await request.get("/about")).text();
+    const links = [...html.matchAll(/<link [^>]*rel="(?:icon|apple-touch-icon|manifest)"[^>]*\/>/g)].map((m) => m[0]);
+    const href = (rel: string, type?: string) =>
+      links.find((link) => link.includes(`rel="${rel}"`) && (!type || link.includes(`type="${type}"`)))?.match(/href="([^"]+)"/)?.[1];
+    // The SVG mark for browsers that take it; the .ico for the rest; the whole stamp for an iPhone.
+    const svg = href("icon", "image/svg+xml");
+    const ico = href("icon", "image/x-icon");
+    const apple = href("apple-touch-icon");
+    expect(svg).toMatch(/^\/icon\.svg/);
+    expect(ico).toMatch(/^\/favicon\.ico/);
+    expect(apple).toMatch(/^\/apple-icon\.png/);
+    expect(links.find((link) => link.includes('rel="apple-touch-icon"'))).toContain('sizes="180x180"');
+    // No .ico claiming every size, which Chrome would take over the SVG.
+    expect(links.filter((link) => link.includes("favicon.ico") && link.includes('sizes="any"'))).toEqual([]);
+    for (const [path, type] of [[svg, "image/svg+xml"], [ico, "image/x-icon"], [apple, "image/png"]] as const) {
+      const response = await request.get(path!);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toContain(type);
+    }
+    expect(await (await request.get(svg!)).text()).toContain("<title>From the library of Denot · London</title>");
+
+    const manifest = await request.get(href("manifest")!);
+    expect(manifest.status()).toBe(200);
+    const made = await manifest.json();
+    expect(made).toMatchObject({ name: "Denot", display: "browser" });
+    expect(made.icons.map((icon: { purpose: string }) => icon.purpose)).toEqual(["any", "any", "maskable"]);
+    for (const icon of made.icons as { src: string }[]) {
+      const response = await request.get(icon.src);
+      expect(response.status(), icon.src).toBe(200);
+      expect(response.headers()["content-type"], icon.src).toContain("image/png");
+    }
+  });
+
+  test("the logo files are there to download", async ({ request }) => {
+    for (const name of ["denot-stamp.svg", "denot-stamp-inked.svg", "denot-stamp-reversed.svg", "denot-stamp.png", "denot-stamp-inked.png", "denot-stamp-reversed.png", "denot-stamp-avatar.png"]) {
+      const response = await request.get(`/brand/${name}`);
+      expect(response.status(), name).toBe(200);
+      expect(response.headers()["content-type"], name).toContain(name.endsWith(".svg") ? "image/svg+xml" : "image/png");
     }
   });
 });

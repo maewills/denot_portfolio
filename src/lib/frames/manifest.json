@@ -1,0 +1,58 @@
+{
+  "chestnut": {
+    "hash": "41746b3968666faa",
+    "width": 360,
+    "height": 360,
+    "bytes": 34704,
+    "wood": "#644026"
+  },
+  "ebony": {
+    "hash": "5eb6e17ee1d8c5a1",
+    "width": 280,
+    "height": 280,
+    "bytes": 27428,
+    "wood": "#322c28"
+  },
+  "fruitwood": {
+    "hash": "acb86d12cea024d9",
+    "width": 300,
+    "height": 300,
+    "bytes": 18688,
+    "wood": "#70452f"
+  },
+  "mahogany": {
+    "hash": "f682cfc98b107e47",
+    "width": 300,
+    "height": 300,
+    "bytes": 28782,
+    "wood": "#522a1c"
+  },
+  "oak": {
+    "hash": "6c8184e2dd2b7fbb",
+    "width": 340,
+    "height": 340,
+    "bytes": 37838,
+    "wood": "#644f39"
+  },
+  "oval": {
+    "hash": "139fa838fe2ade4b",
+    "width": 600,
+    "height": 760,
+    "bytes": 122654,
+    "wood": "#513926"
+  },
+  "pine": {
+    "hash": "82932f15d95f1f78",
+    "width": 300,
+    "height": 300,
+    "bytes": 25688,
+    "wood": "#8f7454"
+  },
+  "walnut": {
+    "hash": "6b93440046e97ac6",
+    "width": 300,
+    "height": 300,
+    "bytes": 23290,
+    "wood": "#5c422d"
+  }
+}

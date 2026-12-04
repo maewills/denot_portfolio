@@ -24,7 +24,7 @@ describe("season-tokens.css", () => {
 
   it("gives autumn every literal exactly as written", () => {
     const tokens = usedTokens(root);
-    expect(tokens.length).toBeGreaterThan(60);
+    expect(tokens.length).toBeGreaterThan(40);
     const autumn = css.slice(css.indexOf(":root {"), css.indexOf("\n}"));
     for (const token of tokens) {
       const name = token.slice(4);

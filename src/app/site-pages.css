@@ -45,11 +45,6 @@
   object-fit: cover;
   box-shadow: 0 18px 40px rgb(var(--k-26-15-2) / 0.18);
 }
-.pg-study-art {
-  width: clamp(8rem, 20vw, 16rem);
-  height: auto;
-  filter: drop-shadow(0 12px 22px rgb(var(--k-26-15-2) / 0.18));
-}
 
 /* ─── About, set as a book ───────────────────────────────────────────────
    The first screen is a title page: the name in spaced capitals, what she
@@ -668,10 +663,12 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing {
   justify-items: center;
 }
+/* a drawing is printed on the page, not stuck on it: no shadow, its white
+   the paper's own */
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-  filter: drop-shadow(0 12px 18px rgb(var(--k-26-15-2) / 0.2));
+  mix-blend-mode: multiply;
 }
 .pg-entry-visit {
   max-width: 100%;
@@ -1240,20 +1237,32 @@ a.pg-folio-shots:hover {
 .pg-art-words .pg-facet-no {
   font-size: 0.8rem;
 }
-/* The frames: every picture hangs in a frame of its own, as on the wall of
-   an old house where nothing quite matches. Each frame is a moulding (the
-   border), its bevels (inset shadows) and a cream mat inside it. */
+/* The frames: every picture hangs in a carved wooden frame of its own, as on
+   the wall of an old house where nothing quite matches. The frames are
+   pictures, drawn in code and rendered by `npm run frames` (src/lib/frames,
+   docs/frames.md); each is hung here as a border-image, its moulding 100
+   pixels wide in the picture (the slice), its carving repeated round each
+   side. Inside it, the frame's shadow falls on a cream mat, which follows
+   the season like all paper. Under the carving lies the frame's own colour
+   (--wood, its picture's average), so no hairline of mat shows where the
+   browser joins the picture's pieces on a frame hung a touch off true. Wood
+   is wood in every season, as its picture is, so --wood is written out
+   rather than a season's token (docs/seasons.md). */
 .pg-mount {
   --mat: clamp(0.55rem, 1.5vw, 0.95rem);
+  --moulding: clamp(18px, 2.5vw, 32px);
+  --paper: var(--k-fbf3dc);
+  --wood: #5c422d;
   position: relative;
   padding: var(--mat);
-  background: var(--k-fbf3dc);
-  border: clamp(9px, 1.3vw, 15px) solid var(--k-9a6a2a);
+  background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--wood);
+  border: var(--moulding) solid var(--wood);
+  border-image: url("/frames/walnut.webp") 100 round;
   box-shadow:
-    inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.25),
-    inset 0 2px 6px rgb(var(--k-26-15-2) / 0.28),
-    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.55),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.18);
+    inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.3),
+    inset 0 3px 9px rgb(var(--k-26-15-2) / 0.34),
+    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.6),
+    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
 }
 .pg-mount > img,
 .pg-mount > .pg-plate {
@@ -1264,103 +1273,63 @@ a.pg-folio-shots:hover {
   box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.22);
 }
 
-/* Gilt: a gold moulding with a raised bead, catching light top-left */
-.pg-mount[data-frame="gilt"] {
-  border-width: clamp(12px, 1.7vw, 19px);
-  border-image: linear-gradient(135deg, var(--k-f3d27a) 0%, var(--k-b8862e) 22%, var(--k-f6dd8f) 40%, var(--k-8f6420) 62%, var(--k-e9c56a) 80%, var(--k-7a5418) 100%) 1;
-  box-shadow:
-    inset 0 0 0 2px var(--k-6e4a12),
-    inset 0 0 0 4px var(--k-e8c66c),
-    inset 0 0 0 5px rgb(var(--k-26-15-2) / 0.35),
-    inset 0 3px 8px rgb(var(--k-26-15-2) / 0.3),
-    0 0 0 1px var(--k-6e4a12),
-    0 20px 32px -16px rgb(var(--k-26-15-2) / 0.6),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
+/* Old oak: bead and reel, an acanthus scroll, pearls; acanthus over the corners */
+.pg-mount[data-frame="oak"] {
+  --wood: #644f39;
+  border-image-source: url("/frames/oak.webp");
 }
-/* Walnut: a broad, dark wood moulding with a fine gold slip */
+/* Dark walnut: rope twist, a plain frieze, leaf tips on a pale fruitwood slip */
 .pg-mount[data-frame="walnut"] {
-  border-width: clamp(13px, 1.9vw, 22px);
-  border-image: repeating-linear-gradient(115deg, var(--k-4a2c14) 0 3px, var(--k-5d3a1c) 3px 7px, var(--k-3e2410) 7px 9px, var(--k-6a4422) 9px 14px) 1;
-  box-shadow:
-    inset 0 0 0 2px var(--k-c9a24e),
-    inset 0 0 0 3px var(--k-3a210d),
-    inset 0 3px 8px rgb(var(--k-26-15-2) / 0.32),
-    0 0 0 1px var(--k-2a1606),
-    0 20px 32px -16px rgb(var(--k-26-15-2) / 0.6),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
+  --wood: #5c422d;
+  border-image-source: url("/frames/walnut.webp");
 }
-/* Ebony: a thin black lacquer frame with a wide mat, as a print is hung */
+/* Mahogany: bead and reel, egg and dart, a polished ogee */
+.pg-mount[data-frame="mahogany"] {
+  --wood: #522a1c;
+  border-image-source: url("/frames/mahogany.webp");
+}
+/* Ebonised: the rippled mouldings of 1600s Holland, narrower, with a wide mat as a print is hung */
 .pg-mount[data-frame="ebony"] {
-  --mat: clamp(1rem, 2.6vw, 1.6rem);
-  border-width: clamp(6px, 0.8vw, 9px);
-  border-color: var(--k-1a120b);
-  background: var(--k-fdf8ea);
-  box-shadow:
-    inset 0 0 0 1px #000,
-    inset 0 2px 5px rgb(var(--k-26-15-2) / 0.3),
-    0 0 0 1px #000,
-    0 20px 32px -16px rgb(var(--k-26-15-2) / 0.6),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
+  --wood: #322c28;
+  --mat: clamp(0.9rem, 2.4vw, 1.5rem);
+  --moulding: clamp(15px, 2vw, 26px);
+  --paper: var(--k-fdf8ea);
+  border-image-source: url("/frames/ebony.webp");
 }
-/* Painted: an old cream-painted frame, worn back to the wood at its edge */
-.pg-mount[data-frame="painted"] {
-  border-width: clamp(11px, 1.5vw, 17px);
-  border-image: linear-gradient(160deg, var(--k-efe2c0) 0%, var(--k-e2cf9f) 45%, var(--k-d8c18a) 70%, var(--k-b99a5c) 100%) 1;
-  box-shadow:
-    inset 0 0 0 1px var(--k-a8874a),
-    inset 0 0 0 4px var(--k-f6ecd0),
-    inset 0 0 0 5px var(--k-b38f4f),
-    inset 0 3px 7px rgb(var(--k-26-15-2) / 0.25),
-    0 0 0 1px var(--k-9c7b3f),
-    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.5),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.16);
+/* Chestnut: rococo C-scrolls and shells, the broadest of them */
+.pg-mount[data-frame="chestnut"] {
+  --wood: #644026;
+  --moulding: clamp(20px, 2.8vw, 36px);
+  border-image-source: url("/frames/chestnut.webp");
 }
-/* Silver: a narrow tarnished silver frame, ridged */
-.pg-mount[data-frame="silver"] {
-  border-width: clamp(9px, 1.2vw, 13px);
-  border-image: linear-gradient(135deg, var(--k-e9e6dc) 0%, var(--k-9c978a) 25%, var(--k-f2efe6) 45%, var(--k-7f7a6d) 70%, var(--k-cfcabd) 100%) 1;
-  box-shadow:
-    inset 0 0 0 2px var(--k-5f5a4f),
-    inset 0 0 0 3px var(--k-e6e2d6),
-    inset 0 3px 7px rgb(var(--k-26-15-2) / 0.28),
-    0 0 0 1px var(--k-4f4a40),
-    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.55),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.18);
+/* Cherry: a bobbin frame, a row of turned balls */
+.pg-mount[data-frame="fruitwood"] {
+  --wood: #70452f;
+  border-image-source: url("/frames/fruitwood.webp");
 }
-/* Tortoiseshell: mottled amber and brown, with a black inner lip */
-.pg-mount[data-frame="tortoise"] {
-  border-width: clamp(11px, 1.5vw, 16px);
-  border-image:
-    radial-gradient(circle at 20% 30%, var(--k-2a1404) 0 8%, transparent 9%),
-    radial-gradient(circle at 70% 60%, var(--k-3b1c06) 0 10%, transparent 11%),
-    linear-gradient(135deg, var(--k-b5651d) 0%, var(--k-6b3410) 30%, var(--k-d08a34) 50%, var(--k-4a220a) 72%, var(--k-a85a1a) 100%) 1;
-  box-shadow:
-    inset 0 0 0 2px var(--k-1a0d04),
-    inset 0 3px 7px rgb(var(--k-26-15-2) / 0.3),
-    0 0 0 1px var(--k-2a1404),
-    0 18px 30px -16px rgb(var(--k-26-15-2) / 0.55),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.18);
+/* Stripped pine: gadroons, reeds and leaf tips */
+.pg-mount[data-frame="pine"] {
+  --wood: #8f7454;
+  border-image-source: url("/frames/pine.webp");
 }
-/* Oval: a cameo frame, the picture behind an oval window */
+/* The walnut oval: a cameo frame, its picture behind an oval window. Its ring
+   is a tenth of its width all round (src/lib/frames/oval.ts), so the picture
+   sits in 80% of the width with a tenth either side, and above and below:
+   a margin in percent is of the width. */
 .pg-mount[data-frame="oval"] {
+  display: flow-root;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  padding: clamp(14px, 2vw, 22px);
-  background: linear-gradient(135deg, var(--k-f3d27a) 0%, var(--k-a8782a) 30%, var(--k-f6dd8f) 52%, var(--k-8a5e1c) 78%, var(--k-e2bd62) 100%);
-  box-shadow:
-    inset 0 0 0 2px var(--k-6e4a12),
-    inset 0 0 0 5px var(--k-f0d488),
-    inset 0 0 0 6px var(--k-6e4a12),
-    0 0 0 1px var(--k-6e4a12),
-    0 20px 32px -16px rgb(var(--k-26-15-2) / 0.6),
-    0 3px 6px rgb(var(--k-26-15-2) / 0.2);
+  border-image: none;
+  background: url("/frames/oval.webp") 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 12px rgb(var(--k-26-15-2) / 0.32)) drop-shadow(0 3px 3px rgb(var(--k-26-15-2) / 0.2));
 }
 .pg-mount[data-frame="oval"] > img {
+  width: 80%;
+  margin: 10%;
   border-radius: 50%;
-  box-shadow:
-    0 0 0 6px var(--k-fbf3dc),
-    0 0 0 7px rgb(var(--k-26-15-2) / 0.3),
-    inset 0 2px 8px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: inset 0 3px 10px rgb(var(--k-26-15-2) / 0.4);
 }
 /* hung a touch off true, as real frames are */
 .pg-gallery li:nth-child(3n + 1) .pg-mount {

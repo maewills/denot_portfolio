@@ -49,6 +49,10 @@ export const EVENTS = {
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
+  /** The opening bookmark was put away: answered (`how` done / escape) or
+   *  rolled up as the visitor went on browsing (clicked_away / scrolled /
+   *  tabbed_away / left_page). */
+  seasonPromptClosed: "season_prompt_closed",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, "sponsor", or "page" for a link to /support). */
   supportClicked: "support_clicked",
@@ -146,10 +150,20 @@ export function handleConsentStorageChange(event: StorageEvent): void {
   else stopAnalytics();
 }
 
+export type TrackOptions = {
+  /** The page goes straight after (it reloads): PostHog sends the event at
+   *  once, by beacon, instead of keeping it in its batch. GA4 needs nothing:
+   *  gtag sends what it has queued, by beacon, as the page is hidden. */
+  beforeUnload?: boolean;
+};
+
 /** Send a custom event to PostHog and GA4 (only with consent). */
-export function track(event: EventName, properties: EventProperties = {}): void {
+export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
-  if (posthog.__loaded) posthog.capture(event, properties);
+  if (posthog.__loaded) {
+    if (beforeUnload) posthog.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
+    else posthog.capture(event, properties);
+  }
   sendGAEvent(event, toGAParams(properties));
 }
 

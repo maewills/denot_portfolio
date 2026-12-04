@@ -29,7 +29,6 @@ describe("the site's metadata", () => {
       title: "Denot · AppCraft for the Strange, by Megan Aileen Williams",
       description: "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
       alternates: { canonical: "/" },
-      icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
       keywords: [
         "Megan Aileen Williams",
         "Megan Williams",

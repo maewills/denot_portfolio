@@ -47,7 +47,7 @@ export const PALETTES: Record<Exclude<Season, "autumn">, SeasonPalette> = {
   },
   spring: {
     paper: "#F6EFE0", accent: "#E57A6D", deep: "#588B54", ink: "#374636",
-    night: "#16261C", strip: "#16261C", nav: "#F6EFE0",
+    night: "#0B0C10", strip: "#16261C", nav: "#F6EFE0",
     sliderBefore: "#374636", sliderAfter: "#E57A6D",
     grade: "hue-rotate(48deg) saturate(0.8) brightness(1.05)",
   },

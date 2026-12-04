@@ -64,7 +64,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
       return (clientX - r.left) / r.width;
     };
 
-    // Opening: the page rests at 70% and the hand travels in to its edge
+    // Opening: the page rests at 70% and the sign travels in to its edge
     draw();
     if (!reduce) {
       const rest = beforeAfterWrap.getBoundingClientRect().width * 0.7 - 150;
@@ -237,7 +237,8 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             }}
           />
 
-          {/* Dragger - visual pointer only */}
+          {/* The sign at the page's edge: a painted wooden arrow, lettered
+              "Slide" (visual only; the drag area above is the control) */}
           <div
             ref={draggerRef}
             className="dragger"
@@ -256,16 +257,11 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               pointerEvents: 'none', // Disable pointer events on visual dragger
             }}
           >
-            <img 
-              src="/pointer flipped.png" 
-              alt=""
-              style={{
-                width: '120px',
-                height: '120px',
-                objectFit: 'contain',
-                pointerEvents: 'none'
-              }}
-            />
+            <div className="slide-sign" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small painted sign, drawn at its own size */}
+              <img src="/slide-sign.png" alt="" width={300} height={200} draggable={false} />
+              <span>{t("xd.handle.sign")}</span>
+            </div>
           </div>
 
           {/* Before Side - Purple Typography */}

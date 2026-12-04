@@ -1,57 +1,31 @@
 "use client";
 
 /**
- * FallingLeaves: 14 watercolour leaf PNGs, continuous fall + footer settle.
+ * FallingLeaves: 14 watercolour leaf PNGs, falling in two waves.
  *
- * Phase 1 (always): leaves drift through the full viewport, looping.
- *   Every leaf starts at a random angle: none are upright.
- *   Fall speed 7.5–8.5 s, pendulum sway 35–110 px, free tumble rotation.
- *
- * Phase 2 (on scroll): ScrollTrigger fires when the footer's BOTTOM edge
- *   reaches the viewport's bottom edge: i.e. the user is at the very end
- *   of the page and can see the real footer floor.  Every in-flight leaf
- *   then sweeps to its pile position at the viewport bottom (= footer floor).
- *   No more looping after that point.
+ * Leaves start over 5 s and drift down through the viewport: every leaf at a
+ * random angle (none upright), a 12 to 16 s fall, a pendulum sway of 35 to
+ * 110 px and a free tumble. Each leaf falls WAVES times (src/lib/season/
+ * drift.ts: the first wave and one more), then fades at the bottom and is
+ * gone, so the leaves are over in about 30 to 37 s. The container is then
+ * marked data-drift="over".
  */
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { WAVES } from "@/lib/season/drift";
 
 /* ── 14 individual leaf PNGs ─────────────────────────────────────────────── */
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
 
-/* ── Pile slot generator ──────────────────────────────────────────────────── */
-interface PileSlot { absX: number; rot: number; yOffset: number }
-
-function generatePilePositions(count: number, vw: number): PileSlot[] {
-  const center    = vw / 2;
-  const halfWidth = vw * 0.48;   // spans almost full width
-
-  const slots: PileSlot[] = Array.from({ length: count }, () => {
-    const absX      = center + (Math.random() - 0.5) * 2 * halfWidth;
-    const dist      = Math.abs(absX - center) / halfWidth;
-    const moundPeak = 15 + 120 * (dist * dist);  // dramatically edge-heavy: very tall at edges, very low at center
-    return {
-      absX,
-      rot:     Math.random() * 360 - 180,
-      yOffset: 5 + Math.random() * (moundPeak + 10),
-    };
-  });
-
-  for (let i = slots.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [slots[i], slots[j]] = [slots[j], slots[i]];
-  }
-  return slots;
-}
-
-/* ── Per-leaf continuous fall (loops until settled flag flips) ───────────── */
+/* ── One leaf's fall; it falls again until its waves are used up ────────── */
 function startFall(
-  el:        HTMLImageElement,
+  el:         HTMLImageElement,
   containerH: number,
-  delay       = 0,
-  settled:    { value: boolean },
-  isDesktop?: boolean,
+  delay:      number,
+  falls:      { left: number },
+  isDesktop:  boolean,
+  done:       () => void,
 ) {
   gsap.killTweensOf(el);
 
@@ -76,7 +50,19 @@ function startFall(
     delay,
     ease:       "none",
     onComplete: () => {
-      if (!settled.value) startFall(el, containerH, 0, settled, isDesktop);
+      falls.left -= 1;
+      if (falls.left > 0) return startFall(el, containerH, 0, falls, isDesktop, done);
+      // Its last fall: fade at the bottom and go.
+      gsap.to(el, {
+        opacity: 0,
+        duration: 0.5,
+        ease: "power1.out",
+        onComplete: () => {
+          gsap.killTweensOf(el);
+          el.remove();
+          done();
+        },
+      });
     },
   });
 
@@ -129,10 +115,13 @@ export function FallingLeaves({
     const containerH = isFixed
       ? window.innerHeight
       : (container.clientHeight || window.innerHeight);
-    const containerW = container.clientWidth || window.innerWidth;
-
-    const pileSlots = generatePilePositions(count, containerW);
-    const settled   = { value: false };
+    const isDesktop  = window.innerWidth >= 768;
+    // Once the last leaf has made its last fall, the leaves are over.
+    let falling = count;
+    const done = () => {
+      falling -= 1;
+      if (falling === 0) container.dataset.drift = "over";
+    };
 
     /* Distribute all 14 images evenly then shuffle */
     const imgAssignments = Array.from({ length: count }, (_, i) => i % LEAF_SRCS.length);
@@ -141,8 +130,7 @@ export function FallingLeaves({
       [imgAssignments[i], imgAssignments[j]] = [imgAssignments[j], imgAssignments[i]];
     }
 
-    interface LeafRec { el: HTMLImageElement; size: number; slot: PileSlot }
-    const records: LeafRec[] = [];
+    const leaves: HTMLImageElement[] = [];
 
     for (let i = 0; i < count; i++) {
       const t    = Math.pow(Math.random(), 1.5);
@@ -165,65 +153,20 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      const isDesktop = window.innerWidth >= 768;
-      startFall(img, containerH, (i / count) * 5, settled, isDesktop);
-      records.push({ el: img, size, slot: pileSlots[i] });
+      startFall(img, containerH, (i / count) * 5, { left: WAVES }, isDesktop, done);
+      leaves.push(img);
     }
 
-    /* ── Settle: fires when footer bottom hits viewport bottom ───────────── */
-    const triggerSettle = () => {
-      if (settled.value) return;
-      settled.value = true;
-
-      records.forEach(({ el }) => {
-        // Calculate remaining fall distance and time for consistent speed
-        const currentY = gsap.getProperty(el, "y") as number;
-        const isDesktop = window.innerWidth >= 768;
-        const finalY = containerH + (isDesktop ? 120 : 160);
-        const remainingFallDistance = finalY - currentY;
-        const settleBaseDur = 12 + Math.random() * 4.0;
-        const remainingFallTime = (remainingFallDistance / (containerH + 160)) * settleBaseDur;
-
-        // Only kill the vertical fall animation, preserve sway and rotation
-        gsap.killTweensOf(el, { y: true });
-        
-        // Continue the vertical fall with same slow speed
-        // Move pile up 40px on desktop (larger screens)
-        
-        gsap.to(el, {
-          y: finalY,
-          duration: remainingFallTime,
-          ease: "none",
-          overwrite: "auto",
-          onComplete: () => {
-            // Quick fade out at bottom
-            gsap.to(el, {
-              opacity: 0,
-              duration: 0.5,
-              ease: "power1.out",
-              onComplete: () => {
-                el.remove();
-              }
-            });
-          }
-        });
-      });
-    };
-
-    /* Auto-settle after 45 s: long enough that leaves are fully visible
-       on mobile even after the 10 s purple overlay fade completes.        */
-    const autoSettle = setTimeout(triggerSettle, 45000);
-
     return () => {
-      clearTimeout(autoSettle);
-      settled.value = true;
-      records.forEach(({ el }) => { gsap.killTweensOf(el); el.remove(); });
+      leaves.forEach((el) => { gsap.killTweensOf(el); el.remove(); });
+      delete container.dataset.drift;
     };
   }, [count, isFixed, minSize, maxSize]);
 
   return (
     <div
       ref={containerRef}
+      data-falling-leaves=""
       aria-hidden="true"
       style={{
         position:      isFixed ? "fixed" : "absolute",
