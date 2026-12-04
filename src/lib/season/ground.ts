@@ -15,22 +15,26 @@ export const GROUND_HEIGHT = 190;
  * takes the place of the autumn piles one for one: `main` wherever
  * "pile of leaves 3.png" is used and `second` for "pile of leaves 2.png"
  * (1024 x 1403, transparent); with no `second`, `main` stands in for both.
- * `main` may list several pictures; the piles take them in turn.
+ * `main` may list several pictures; the piles take them in turn. With no
+ * `main` the season has no piles: its tufts are its ground (summer).
  * Fit each picture to autumn's footprint with scripts/fit-pile.py, so the
  * piles overlap and sit exactly as autumn's do. `solid`
- * draws the piles fully opaque (every illustrated season so far), where
+ * draws the piles fully opaque (spring's and winter's), where
  * autumn's leaves let a little of the page show through. `standing` adds single pieces rising from
- * behind the piles. `behind` adds pieces placed by hand behind the piles, set
- * higher, to fill whatever the piles leave see-through (summer's thick grass
- * behind the wispy dandelion clumps). `front` adds low pieces in front of the
+ * behind the grass (summer's dandelion clocks). `behind` adds pieces placed by hand behind the piles, set
+ * higher, to fill whatever lies in front of them (summer's thick grass, a
+ * back row the clocks stand in). `front` adds low pieces in front of the
  * piles, along the very foot, where they overlap the footer strip (summer's
- * tufts of grass). `behind` and `front` each have one list for a desktop
+ * tufts of grass). `standing`, `behind` and `front` each have one list for a desktop
  * (768 px and wider) and one for a phone.
  */
-/** A single piece standing among the piles (a dandelion): where its foot is,
- *  across the page and up from the bottom of the piles, and how tall it is,
- *  as fractions of the pile strip. */
-export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean }
+/** A single piece standing in the grass (a dandelion clock): where its left
+ *  edge is, as a fraction of the page; how far its foot is above the bottom
+ *  of the pile strip; how tall it is, as any CSS length (a part in vw grows
+ *  it with the tufts, which are sized by the page's width, a part in px keeps
+ *  it from shrinking to nothing); whether it is mirrored; and how far it
+ *  leans, in degrees, about its foot. */
+export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean; tilt?: number }
 
 /** A piece placed by hand behind or in front of the piles (a tuft of grass):
  *  where its left edge is and how wide it is, as fractions of the page, and
@@ -42,10 +46,10 @@ export interface Tuft { src: string; left: string; width: string; bottom: number
 export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
 
 interface GroundArt {
-  main: string | string[];
+  main?: string | string[];
   second?: string;
   solid?: boolean;
-  standing?: Standing[];
+  standing?: { desktop: Standing[]; mobile: Standing[] };
   behind?: Tufts;
   front?: Tufts;
 }
@@ -55,6 +59,27 @@ const SPARSE = "/seasons/summer/front-sparse.webp";
 // the owner's deeper, olive tufts with a solid foot, for the very front
 const TUFT_1 = "/seasons/summer/front-tuft-1.webp";
 const TUFT_2 = "/seasons/summer/front-tuft-2.webp";
+// one whole dandelion clock, alone and with two seeds drifting off it (the
+// half-blown one, art/seasons/summer/stem-half.png, looked cut off)
+const CLOCK = "/seasons/summer/stem-1.webp";
+const SEEDS = "/seasons/summer/stem-seeds.webp";
+// How tall the clocks are, standing on the bottom of the pile strip. The
+// grass they stand in is sized by the page's width while the strip is a fixed
+// 160 px (100 px on a phone): the row behind reaches 30 px + 7.7vw above the
+// strip's foot on a desktop, 34 px + 14.8vw on a phone, its tips thinning to
+// nothing over the top fifth. A clock's head is its top quarter.
+// The closing words sit in a section as tall as the window, centred, so how
+// far down they come depends on the window: at 1024 x 600 they reach into the
+// grass itself. Under them (`nestled`) a clock never stands taller than the
+// grass, its head among the tips, so it covers nothing the grass does not, in
+// any window. Right of them the clocks stand a head or so clear.
+const CLOCK_HEIGHT = {
+  nestled: { bottom: "14%", height: "calc(6px + 7.6vw)" },
+  mid: { bottom: "16%", height: "calc(12px + 8.2vw)" },
+  tall: { bottom: "18%", height: "calc(16px + 8.8vw)" },
+  phoneNestled: { bottom: "22%", height: "calc(10px + 14.5vw)" },
+  phoneTall: { bottom: "26%", height: "calc(22px + 16vw)" },
+};
 
 export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> = {
   spring: {
@@ -70,20 +95,39 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     solid: true,
   },
   summer: {
-    // the one clump of grass and dandelion clocks, everywhere: the tufts
-    // behind and in front fill the rest
-    main: "/seasons/summer/pile-dandelions.webp",
-    solid: true,
-    // whole clocks only: the half-blown one (art/seasons/summer/stem-half.png)
-    // looked cut off among them
-    standing: [
-      { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },
-      { src: "/seasons/summer/stem-1.webp", left: "46%", bottom: "20%", height: "62%" },
-      { src: "/seasons/summer/stem-1.webp", left: "71%", bottom: "22%", height: "66%", flip: true },
-    ],
-    // the clumps' own grass is wispy: thick tufts behind them, edge to edge and
-    // set higher than the front rows, so the page never shows between the
-    // blades, while the dandelion clocks stand clear above
+    // No piles: the clump of grass and dandelion clocks packed four clocks
+    // into one spot and, overlapping, made the foot crowded. The tufts behind
+    // and in front are its ground, and single clocks stand sparsely in it
+    // across the whole width (CLOCK_HEIGHT).
+    standing: {
+      desktop: [
+        // under the words, which reach 38 % to 44 % across
+        { src: SEEDS, left: "2.5%", ...CLOCK_HEIGHT.nestled, tilt: -4 },
+        { src: CLOCK, left: "12%", ...CLOCK_HEIGHT.nestled, flip: true, tilt: 3 },
+        { src: CLOCK, left: "16.5%", ...CLOCK_HEIGHT.nestled, tilt: -7 },
+        { src: SEEDS, left: "26%", ...CLOCK_HEIGHT.nestled, tilt: 2 },
+        { src: CLOCK, left: "37.5%", ...CLOCK_HEIGHT.nestled, flip: true, tilt: -3 },
+        // over the picture
+        { src: CLOCK, left: "49%", ...CLOCK_HEIGHT.tall, tilt: 4 },
+        { src: SEEDS, left: "59%", ...CLOCK_HEIGHT.mid, flip: true, tilt: -2 },
+        { src: CLOCK, left: "67.5%", ...CLOCK_HEIGHT.mid, tilt: 6 },
+        { src: CLOCK, left: "72%", ...CLOCK_HEIGHT.tall, flip: true, tilt: -4 },
+        { src: CLOCK, left: "83%", ...CLOCK_HEIGHT.mid, tilt: 2 },
+        { src: SEEDS, left: "93%", ...CLOCK_HEIGHT.tall, flip: true, tilt: -5 },
+      ],
+      mobile: [
+        // under the words, which reach 51 % to 66 % across
+        { src: CLOCK, left: "4%", ...CLOCK_HEIGHT.phoneNestled, tilt: -3 },
+        { src: SEEDS, left: "25%", ...CLOCK_HEIGHT.phoneNestled, tilt: 3 },
+        { src: CLOCK, left: "46%", ...CLOCK_HEIGHT.phoneNestled, flip: true, tilt: -5 },
+        // over the picture
+        { src: CLOCK, left: "69%", ...CLOCK_HEIGHT.phoneTall, tilt: 4 },
+        { src: SEEDS, left: "87%", ...CLOCK_HEIGHT.phoneTall, flip: true, tilt: -2 },
+      ],
+    },
+    // thick tufts behind, edge to edge and set higher than the front rows, so
+    // the page never shows between the blades, while the clocks' heads stand
+    // clear above
     behind: {
       desktop: [
         { src: THICK, left: "-8%", width: "26%", bottom: 30 },
@@ -161,7 +205,7 @@ export function groundArtSrc(
   index: number,
 ): string | undefined {
   const art = GROUND_ART[season];
-  if (!art) return undefined;
+  if (!art?.main) return undefined;
   if (art.second && autumnSrc.includes("pile of leaves 2")) return art.second;
   const mains = Array.isArray(art.main) ? art.main : [art.main];
   return mains[index % mains.length];

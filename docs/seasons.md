@@ -216,10 +216,12 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    };
    ```
 
-Leave `second` out to use `main` for that one pile too: summer does, so its
-foot is one clump of grass and dandelion clocks throughout
-(`art/seasons/summer/pile-dandelions.png`), with tufts of thick grass behind
-and in front filling the rest.
+Leave `second` out to use `main` for that one pile too. Leave `main` out
+too and the season has no piles at all: summer, whose clump of grass and
+dandelion clocks (`art/seasons/summer/pile-dandelions.png`) packed four clocks
+into one spot and, overlapping in autumn's nine places, crowded the foot.
+Its tufts of grass are its ground, and single clocks stand sparsely in them
+across the whole width.
 
 Fit each picture to autumn's footprint first, so the piles overlap and sit
 exactly as autumn's do (same number, same places, same size):
@@ -228,17 +230,38 @@ exactly as autumn's do (same number, same places, same size):
 python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
 ```
 
-A picture that cannot be flattened without spoiling it (summer's grass with
-round dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
+A picture that cannot be flattened without spoiling it (grass with round
+dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
 out a little narrower than a leaf pile.
 
-`standing` lists single pieces that rise from behind the piles (summer's three
-whole dandelion clocks; its half-blown one, `art/seasons/summer/stem-half.png`,
-looked cut off among them and is not used), each with where its foot is and how tall it is, as fractions
-of the pile strip. `behind` lists pieces drawn behind the piles and set
-higher, to fill whatever a pile leaves see-through: the clump's own grass is
-wispy, so a row of thick tufts behind it keeps the page from showing between
-its blades while the dandelion clocks stand clear above. Its foot sits low
+`standing` lists single pieces standing in the grass: summer's dandelion
+clocks, eleven on a desktop and five on a phone, about a tenth of the width
+apart (a fifth on a phone) from one edge to the other, a pair here and there.
+They are one whole clock, `art/seasons/summer/stem-full.png`, alone
+(`stem-1.webp`) and with the two seeds drifting off it (`stem-seeds.webp`),
+each mirrored or not and leaning a few degrees its own way; the half-blown
+clock, `stem-half.png`, looked cut off and is not used. Each gives its left
+edge, as a share of the page, how far its foot is above the strip's, and its
+height as any CSS length: the grass is sized by the page's width while the
+strip is a fixed 160 px (100 px on a phone), so a clock's height is part px
+and part vw (`CLOCK_HEIGHT` in `ground.ts`) to keep its head, the top quarter
+of the picture, at the grass's tips at every width.
+
+The closing words above the foot ("Denot is where that kind of work gets
+built.") are centred in a section as tall as the window, so how far down they
+come depends on the window's height as well as its width: in a 1024 x 600
+window they reach into the grass itself. Under them (the left 38 % to 44 % of
+a desktop, 51 % to 66 % of a phone) a clock is `nestled`: never taller than
+the grass behind it, its head among the tips, so in any window it covers
+nothing of the words the grass does not already. Right of them, over the
+picture, the clocks stand a little clear. Unit tests work the sizes through
+from 320 px to 2560 px against the tufts' own pixels; e2e tests check them on
+the page in eleven windows, short and tall, and compare a screenshot of each
+head with one with the grass hidden, to see at least half of it shows.
+
+`behind` lists pieces drawn behind the piles and set higher, to fill whatever
+lies in front of them: summer's row of thick tufts the clocks stand in, which
+keeps the page from showing between the front rows' blades. Its foot sits low
 enough that the front tufts hide it at any width (a unit test checks this at
 768 px and 320 px). `front` lists low pieces drawn in front of the piles along
 the very foot, overlapping the footer strip (summer's tufts of grass: two
@@ -246,18 +269,19 @@ rows of pale thick tufts and, between them, a row of the owner's deeper
 olive tufts, `art/seasons/summer/front-tuft-1.webp` and `front-tuft-2.png`,
 their feet hidden by the lower row and their blades rising through it for
 depth). Pieces are drawn in list order, so a later one covers an earlier
-one. Both
-have one list for a desktop (768 px and wider) and one for a phone; trim each with
+one. `standing`, `behind` and `front`
+each have one list for a desktop (768 px and wider) and one for a phone; trim each piece with
 `python3 scripts/fit-pile.py --trim <original> <output.webp>` (add
 `--max-width=480` for a large original: a tuft is drawn a few hundred pixels
-wide at most). Add
-`solid: true` to draw the piles fully opaque (all three do: pale petals and
+wide at most; `--max-height` and `--largest`, which drops loose bits drawn
+beside the piece, made the two clocks). Add
+`solid: true` to draw the piles fully opaque (spring and winter do: pale petals and
 snow let the dark footer show through otherwise). Nothing is faded: every
 season's piles sit over the footer strip as autumn's do, so a picture needs
 a clean foot (spring's third heap, with a pale flat base, is not used).
 Spring's blossom piles, winter's snow piles and
-summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
-drawn stand-in for that season disappears.
+summer's grass and clocks are the owner's. Spring's and winter's are laid out exactly as the autumn piles are, and the
+drawn stand-in for a season with illustrations disappears.
 
 ### What falls
 
@@ -480,7 +504,10 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files), the
-  generated colours and their contrast, autumn's literals.
+  generated colours and their contrast, autumn's literals, and summer's
+  foot (the rows of tufts; its clocks whole, read from their pixels, the
+  half-blown one refused; sparse from edge to edge; and their sizes, worked
+  through at every width against the grass and the closing words).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), switches,
@@ -494,8 +521,10 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   see-through, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
   clouds), the band's tree and dew, held still with reduced motion and the
-  band's dew hidden on a phone; summer's one dandelion clump with thick grass
-  behind it and only whole clocks standing in it;
+  band's dew hidden on a phone; summer's grass with no piles and whole
+  dandelion clocks standing sparsely in it from edge to edge, never taller
+  than the grass under the closing words (and clear of them in a window of
+  usual height), every head showing above the grass;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's

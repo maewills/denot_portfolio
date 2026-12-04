@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
-import { GROUND_ART, drawGround, groundArtSrc, type Tuft } from "./ground";
+import { GROUND_ART, drawGround, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
@@ -516,11 +516,102 @@ describe("falling artwork", () => {
   });
 });
 
+/** A dandelion clock's head is the top quarter of its picture. */
+const CLOCK_HEAD = 0.25;
+
+/** A length as summer's clocks give theirs: "calc(Apx + Bvw)", or a share of the strip ("N%"). */
+function cssLength(value: string, vw: number, strip: number): number {
+  if (value.endsWith("%")) return (parseFloat(value) / 100) * strip;
+  const px = /(-?[\d.]+)px/.exec(value);
+  const viewport = /(-?[\d.]+)vw/.exec(value);
+  return (px ? parseFloat(px[1]) : 0) + (viewport ? (parseFloat(viewport[1]) / 100) * vw : 0);
+}
+
+/** How high a standing clock's top comes above the foot of the strip, and how tall it is, on a page `vw` wide. */
+function standingAt(clock: Standing, vw: number, strip: number) {
+  const height = cssLength(clock.height, vw, strip);
+  // leaning about its foot lowers its top a little
+  return { top: cssLength(clock.bottom, vw, strip) + height * Math.cos(((clock.tilt ?? 0) * Math.PI) / 180), height };
+}
+
+/**
+ * The round head of a dandelion clock picture: the largest piece of bright,
+ * near-neutral white in it (the pale green stem is not), its holes filled.
+ * Returns its width over its height, how much of its box it fills (a whole
+ * disc fills 0.785; the half-blown clock, 0.54), its height as a share of the
+ * drawing's, and its size in pixels.
+ */
+async function clockHead(file: string) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  let top = h;
+  let bottom = -1;
+  const bright = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 4;
+      if (data[at + 3] > 60) [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+      const lo = Math.min(data[at], data[at + 1], data[at + 2]);
+      const hi = Math.max(data[at], data[at + 1], data[at + 2]);
+      if (data[at + 3] > 150 && lo > 195 && hi - lo < 35) bright[y * w + x] = 1;
+    }
+  }
+  // grown by 2 px, so the head's fine strokes do not split it
+  const grown = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (!bright[i]) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h) grown[(y + dy) * w + x + dx] = 1;
+    }
+  }
+  // the largest connected piece
+  const seen = new Uint8Array(w * h);
+  let largest: number[] = [];
+  for (let start = 0; start < w * h; start++) {
+    if (!grown[start] || seen[start]) continue;
+    const piece = [start];
+    seen[start] = 1;
+    for (let k = 0; k < piece.length; k++) {
+      const i = piece[k];
+      const x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+        if (j >= 0 && j < w * h && grown[j] && !seen[j]) [seen[j], piece[piece.length]] = [1, j];
+      }
+    }
+    if (piece.length > largest.length) largest = piece;
+  }
+  const xs = largest.map((i) => i % w);
+  const ys = largest.map((i) => Math.floor(i / w));
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const [bw, bh] = [Math.max(...xs) - x0 + 1, Math.max(...ys) - y0 + 1];
+  // its holes filled: everything in its box but what is reached from the box's edge
+  const inside = new Uint8Array(bw * bh);
+  for (let k = 0; k < largest.length; k++) inside[(ys[k] - y0) * bw + xs[k] - x0] = 1;
+  const outside = new Uint8Array(bw * bh);
+  const queue: number[] = [];
+  for (let i = 0; i < bw * bh; i++) {
+    const x = i % bw;
+    const y = (i - x) / bw;
+    if ((x === 0 || y === 0 || x === bw - 1 || y === bh - 1) && !inside[i]) [outside[i], queue[queue.length]] = [1, i];
+  }
+  for (let k = 0; k < queue.length; k++) {
+    const i = queue[k];
+    const x = i % bw;
+    for (const j of [x > 0 ? i - 1 : -1, x < bw - 1 ? i + 1 : -1, i - bw, i + bw]) {
+      if (j >= 0 && j < bw * bh && !inside[j] && !outside[j]) [outside[j], queue[queue.length]] = [1, j];
+    }
+  }
+  return { aspect: bw / bh, fill: 1 - queue.length / (bw * bh), share: bh / (bottom - top + 1), width: bw, height: bh };
+}
+
 describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
       const front = [art.front, art.behind].flatMap((row) => [...(row?.desktop ?? []), ...(row?.mobile ?? [])]);
-      for (const src of [art.main, art.second ?? [], ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
+      const standing = [...(art.standing?.desktop ?? []), ...(art.standing?.mobile ?? [])];
+      for (const src of [art.main ?? [], art.second ?? [], ...standing.map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
     }
@@ -533,15 +624,98 @@ describe("ground artwork", () => {
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
   });
 
-  it("summer has one clump of grass and dandelions, standing in for both of autumn's pictures", () => {
+  it("summer has no piles: its tufts are its ground", () => {
     for (const [autumnSrc, index] of [["/pile of leaves 3.png", 0], ["/pile of leaves 3.png", 3], ["/pile of leaves 2.png", 6]] as const) {
-      expect(groundArtSrc("summer", autumnSrc, index)).toBe("/seasons/summer/pile-dandelions.webp");
+      expect(groundArtSrc("summer", autumnSrc, index)).toBeUndefined();
     }
+    expect(GROUND_ART.summer!.main).toBeUndefined();
     expect(GROUND_ART.summer!.second).toBeUndefined();
   });
 
-  it("summer's standing dandelions are whole clocks, none half blown (it looked cut off)", () => {
-    expect(new Set(GROUND_ART.summer!.standing!.map((piece) => piece.src))).toEqual(new Set(["/seasons/summer/stem-1.webp"]));
+  it("summer's clocks are whole, none half blown (it looked cut off), and both pictures are drawn alike", async () => {
+    const clocks = [...GROUND_ART.summer!.standing!.desktop, ...GROUND_ART.summer!.standing!.mobile];
+    const pictures = [...new Set(clocks.map((piece) => piece.src))];
+    expect(new Set(pictures)).toEqual(new Set(["/seasons/summer/stem-1.webp", "/seasons/summer/stem-seeds.webp"]));
+    const heads = await Promise.all(pictures.map((src) => clockHead(join(process.cwd(), "public", src))));
+    for (const [i, head] of heads.entries()) {
+      // round and full, as a disc is (it fills 0.785 of its box)
+      expect(head.aspect, pictures[i]).toBeGreaterThan(0.9);
+      expect(head.aspect, pictures[i]).toBeLessThan(1.1);
+      expect(head.fill, pictures[i]).toBeGreaterThan(0.7);
+      // a quarter of the picture, as summer's sizes assume
+      expect(head.share, pictures[i]).toBeCloseTo(CLOCK_HEAD, 1);
+      // sharp at three times the size a phone or a large desktop shows it
+      expect(head.height, pictures[i]).toBeGreaterThanOrEqual(90);
+    }
+    // the same clock at the same scale, with and without its seeds
+    expect(Math.abs(heads[0].width - heads[1].width)).toBeLessThanOrEqual(2);
+    // and the half-blown one would be refused
+    const half = await clockHead(join(process.cwd(), "art/seasons/summer/stem-half.png"));
+    expect(half.fill).toBeLessThan(0.6);
+  });
+
+  it("summer's clocks stand sparsely across the whole width, on a desktop and a phone, every one different", () => {
+    for (const [kind, count, widest, closest] of [["desktop", [8, 12], 13, 3], ["mobile", [4, 6], 25, 15]] as const) {
+      const clocks = GROUND_ART.summer!.standing![kind];
+      expect(clocks.length, kind).toBeGreaterThanOrEqual(count[0]);
+      expect(clocks.length, kind).toBeLessThanOrEqual(count[1]);
+      const lefts = clocks.map((piece) => parseFloat(piece.left)).sort((a, b) => a - b);
+      // from one edge to the other
+      expect(lefts[0], kind).toBeLessThanOrEqual(5);
+      expect(lefts[lefts.length - 1], kind).toBeGreaterThanOrEqual(85);
+      // no stretch without one, and none crowding the next
+      for (let i = 1; i < lefts.length; i++) {
+        expect(lefts[i] - lefts[i - 1], `${kind} ${lefts[i]}%`).toBeLessThanOrEqual(widest);
+        expect(lefts[i] - lefts[i - 1], `${kind} ${lefts[i]}%`).toBeGreaterThanOrEqual(closest);
+      }
+      // both pictures, mirrored and not, each leaning a little its own way
+      expect(new Set(clocks.map((piece) => piece.src)).size, kind).toBe(2);
+      expect(new Set(clocks.map((piece) => !!piece.flip)).size, kind).toBe(2);
+      for (const piece of clocks) expect(Math.abs(piece.tilt ?? 0), piece.left).toBeLessThanOrEqual(8);
+      for (let i = 1; i < clocks.length; i++) expect(clocks[i].tilt, clocks[i].left).not.toBe(clocks[i - 1].tilt);
+    }
+  });
+
+  it("under the closing words a summer clock is never taller than the grass, its head among the tips; right of them, its head stands clear", async () => {
+    const thick = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    // how far down the tuft, from its top, its blades fill 5 % and 15 % of a row
+    const filledFrom = (share: number) => {
+      const { data, info } = thick;
+      for (let y = 0; y < info.height; y++) {
+        let ink = 0;
+        for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 60) ink++;
+        if (ink >= share * info.width) return y / info.height;
+      }
+      return 1;
+    };
+    const aspect = thick.info.height / thick.info.width;
+    const [tips, mass] = [filledFrom(0.05), filledFrom(0.15)];
+    // the words reach 38 % to 44 % across a desktop and 51 % to 66 % across a
+    // phone (e2e/seasons.spec.ts measures them on the page)
+    for (const [kind, strip, reach, widths] of [
+      ["desktop", 160, 0.44, [768, 1024, 1280, 1440, 1920, 2560]],
+      ["mobile", 100, 0.66, [320, 360, 390, 430, 600, 767]],
+    ] as const) {
+      const behind = GROUND_ART.summer!.behind![kind];
+      for (const vw of widths) {
+        const tuft = (piece: Tuft) => (parseFloat(piece.width) / 100) * vw * aspect;
+        // the lowest the grass reaches, and the highest its tips and its mass come
+        const grassTop = Math.min(...behind.map((piece) => piece.bottom + tuft(piece)));
+        const tipsLine = Math.max(...behind.map((piece) => piece.bottom + (1 - tips) * tuft(piece)));
+        const massLine = Math.max(...behind.map((piece) => piece.bottom + (1 - mass) * tuft(piece)));
+        for (const clock of GROUND_ART.summer!.standing![kind]) {
+          const { top, height } = standingAt(clock, vw, strip);
+          const headCentre = top - (CLOCK_HEAD * height) / 2;
+          const where = `${kind} ${vw} px, clock at ${clock.left}`;
+          if (parseFloat(clock.left) / 100 < reach) {
+            expect(top, where).toBeLessThanOrEqual(grassTop);
+            expect(headCentre, where).toBeGreaterThan(massLine);
+          } else {
+            expect(headCentre, where).toBeGreaterThan(tipsLine);
+          }
+        }
+      }
+    }
   });
 
   // a row of tufts as [left, right] across the page, in order
@@ -560,7 +734,7 @@ describe("ground artwork", () => {
     edgeToEdge(GROUND_ART.summer!.front!.mobile);
   });
 
-  it("summer has thick grass behind the wispy clumps, edge to edge, its foot hidden by the front rows at any width", async () => {
+  it("summer has thick grass behind its clocks, edge to edge, its foot hidden by the front rows at any width", async () => {
     const { width, height } = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).metadata();
     const aspect = height! / width!;
     // narrowest page each list is drawn on (a desktop from 768 px, a phone from 320 px)

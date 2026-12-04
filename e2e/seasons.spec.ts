@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
 
@@ -285,15 +286,13 @@ test.describe("the picker", () => {
     await expect(page.locator('canvas[data-season-particles="summer"]')).toBeAttached();
     await expect.poll(() => art.some((url) => url.includes("seed-"))).toBe(true);
     await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
-    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
-    // one clump of grass and dandelion clocks throughout, the tufts behind and in front filling the rest
-    const piles = await page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').evaluateAll((all) => all.map((img) => img.getAttribute("src")));
-    expect(piles).toHaveLength(9);
-    expect(new Set(piles)).toEqual(new Set(["/seasons/summer/pile-dandelions.webp"]));
-    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
-    // whole clocks only: none half blown, which looked cut off
-    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]:not([src$="/stem-1.webp"])')).toHaveCount(0);
-    // thick grass behind the wispy clumps, tufts along the front over the footer;
+    // no piles: the tufts are the ground, single clocks standing sparsely in it
+    await expect(page.locator('[data-ground="summer"] .season-ground-piles img')).toHaveCount(0);
+    await expect(page.locator('[data-ground="summer"] img.season-ground-standing')).toHaveCount(11);
+    // whole clocks only, alone or with two seeds drifting off: none half blown, which looked cut off
+    const clocks = await page.locator('[data-ground="summer"] img.season-ground-standing').evaluateAll((all) => all.map((img) => img.getAttribute("src")));
+    expect(new Set(clocks)).toEqual(new Set(["/seasons/summer/stem-1.webp", "/seasons/summer/stem-seeds.webp"]));
+    // thick grass behind the clocks, tufts along the front over the footer;
     // nothing is faded out with a mask
     await expect(page.locator('[data-ground="summer"] img.season-ground-behind')).toHaveCount(6);
     await expect(page.locator('[data-ground="summer"] img.season-ground-front')).toHaveCount(26);
@@ -303,12 +302,104 @@ test.describe("the picker", () => {
     expect(new Set(olive)).toEqual(new Set(["/seasons/summer/front-tuft-1.webp", "/seasons/summer/front-tuft-2.webp"]));
     const layers = await page.locator('[data-ground="summer"]').evaluate((ground) => {
       const z = (selector: string) => Number(getComputedStyle(ground.querySelector(selector)!).zIndex);
-      return { stems: z('img[src*="/stem-"]'), behind: z("img.season-ground-behind"), piles: z(".season-ground-piles"), front: z("img.season-ground-front") };
+      return { stems: z("img.season-ground-standing"), behind: z("img.season-ground-behind"), piles: z(".season-ground-piles"), front: z("img.season-ground-front") };
     });
     expect(layers.behind).toBeLessThan(layers.piles);
     expect(layers.behind).toBeGreaterThanOrEqual(layers.stems);
     expect(layers.front).toBeGreaterThan(layers.piles);
     await expect(page.locator('[data-ground="summer"] .season-ground-piles')).toHaveCSS("mask-image", "none");
+  });
+
+  test("summer's dandelions stand sparsely across the whole width, never over the closing words", async ({ page }) => {
+    await returning(page, { "denot-season": "summer" });
+    // short windows and tall: the words are centred in a section as tall as the window
+    const windows = [[390, 664], [390, 844], [600, 900], [767, 600], [767, 1024], [1024, 600], [1024, 768], [1280, 800], [1440, 700], [1440, 900], [1920, 1080]];
+    for (const [width, height] of windows) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const ground = page.locator('[data-ground="summer"]');
+      await ground.scrollIntoViewIfNeeded();
+      await expect(ground.locator("img.season-ground-standing").first()).toBeVisible();
+      const seen = await page.evaluate(() => {
+        const box = (r: DOMRect) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        const closing = [...document.querySelectorAll("p")].find((p) => p.textContent!.includes("kind of work gets built"))!;
+        // every line of the words in that column, the closing line and those above it
+        const lines = [...closing.parentElement!.querySelectorAll("p")].flatMap((p) => {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          return [...range.getClientRects()].map((line) => ({ ...box(line), text: p.textContent!.slice(0, 30) }));
+        });
+        const ground = document.querySelector('[data-ground="summer"]')!;
+        return {
+          lines,
+          clocks: [...ground.querySelectorAll("img.season-ground-standing")].map((img) => box(img.getBoundingClientRect())),
+          // where the grass behind the clocks comes to, at its lowest
+          grassTop: Math.max(...[...ground.querySelectorAll("img.season-ground-behind")].map((img) => img.getBoundingClientRect().top)),
+        };
+      });
+      const where = `${width} x ${height}`;
+      expect(seen.clocks, where).toHaveLength(width < 768 ? 5 : 11);
+      // from one edge to the other, with no stretch bare of them
+      const centres = seen.clocks.map((clock) => (clock.left + clock.right) / 2 / width).sort((a, b) => a - b);
+      expect(centres[0], where).toBeLessThan(width < 768 ? 0.12 : 0.08);
+      expect(centres[centres.length - 1], where).toBeGreaterThan(width < 768 ? 0.85 : 0.9);
+      for (let i = 1; i < centres.length; i++) expect(centres[i] - centres[i - 1], where).toBeLessThan(width < 768 ? 0.27 : 0.15);
+      const wordsRight = Math.max(...seen.lines.map((line) => line.right));
+      for (const clock of seen.clocks) {
+        // under the words, never taller than the grass, in any window
+        if (clock.left < wordsRight) expect(clock.top, `${where}: a clock under the words`).toBeGreaterThanOrEqual(seen.grassTop - 1);
+        // and in a window of usual height, clear of every line of them
+        if (height < 768) continue;
+        for (const line of seen.lines) {
+          const over = clock.left < line.right && clock.right > line.left && clock.top < line.bottom && clock.bottom > line.top;
+          expect(over, `${where}: a clock over "${line.text}"`).toBe(false);
+        }
+      }
+    }
+  });
+
+  test("every summer clock shows its head above the grass, on a phone and a desktop", async ({ page }) => {
+    // the rising seeds hold still, so two pictures of the page differ only in the grass
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await returning(page, { "denot-season": "summer" });
+    for (const width of [390, 600, 767, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const ground = page.locator('[data-ground="summer"]');
+      await ground.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true);
+      // the top 30 % of each clock's box holds its head
+      const heads = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
+        all.map((img) => {
+          const box = img.getBoundingClientRect();
+          return { x: Math.round(box.left), y: Math.round(box.top), w: Math.round(box.width), h: Math.round(0.3 * box.height) };
+        }),
+      );
+      // the white of each head on screen: bright and near neutral, where grass and page are not
+      const white = async () => {
+        const { data, info } = await sharp(await page.screenshot()).raw().toBuffer({ resolveWithObject: true });
+        return heads.map(({ x, y, w, h }) => {
+          let count = 0;
+          for (let row = Math.max(0, y); row < Math.min(info.height, y + h); row++) {
+            for (let col = Math.max(0, x); col < Math.min(info.width, x + w); col++) {
+              const at = (row * info.width + col) * info.channels;
+              const [lo, hi] = [Math.min(data[at], data[at + 1], data[at + 2]), Math.max(data[at], data[at + 1], data[at + 2])];
+              if (lo >= 200 && hi - lo <= 30) count++;
+            }
+          }
+          return count;
+        });
+      };
+      const shown = await white();
+      await ground.locator("img.season-ground-behind, img.season-ground-front").evaluateAll((all) => all.forEach((img) => ((img as HTMLElement).style.visibility = "hidden")));
+      const whole = await white();
+      for (const [i, count] of whole.entries()) {
+        expect(count, `${width} px, clock ${i}: its head is on screen`).toBeGreaterThan(40);
+        expect(shown[i] / count, `${width} px, clock ${i}: how much of its head shows`).toBeGreaterThan(0.5);
+      }
+    }
   });
 
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {

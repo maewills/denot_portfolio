@@ -28,6 +28,14 @@ A large original can be scaled down as it is trimmed, to no wider than
 480 is sharp on a 2x desktop and a 3x phone):
 
   python3 scripts/fit-pile.py --trim --max-width=480 art/seasons/summer/front-tuft-1.webp public/seasons/summer/front-tuft-1.webp
+
+--max-height does the same by height. --largest keeps only the largest
+connected piece, dropping loose bits drawn beside it: summer's two dandelion
+clocks are one drawing, alone and with its two drifting seeds, both 400 px tall
+so they are drawn at the same scale and stay sharp on a 3x phone:
+
+  python3 scripts/fit-pile.py --trim --largest --max-height=400 art/seasons/summer/stem-full.png public/seasons/summer/stem-1.webp
+  python3 scripts/fit-pile.py --trim --max-height=400 art/seasons/summer/stem-full.png public/seasons/summer/stem-seeds.webp
 """
 import sys
 
@@ -81,8 +89,24 @@ def main(src, dst, keep_shape=False):
     print(f"{src}: width x{k:.2f}, height x{k * squash:.2f} -> {dst}")
 
 
-def trim(src, dst, max_width=None):
+def largest_piece(art):
+    """The image with everything but its largest connected piece made clear."""
+    from scipy import ndimage
+
+    rgba = np.asarray(art).copy()
+    labels, count = ndimage.label(rgba[..., 3] > 20)
+    if count > 1:
+        sizes = ndimage.sum(np.ones_like(labels), labels, range(1, count + 1))
+        # a few pixels round it, for its soft edge
+        keep = ndimage.binary_dilation(labels == 1 + int(np.argmax(sizes)), iterations=3)
+        rgba[..., 3] = np.where(keep, rgba[..., 3], 0)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def trim(src, dst, max_width=None, max_height=None, largest=False):
     art = Image.open(src).convert("RGBA")
+    if largest:
+        art = largest_piece(art)
     # rows and columns with real ink in them: a stray speck far from the piece does not count
     alpha = np.asarray(art)[..., 3] > 60
     rows = np.where(alpha.sum(axis=1) > 3)[0]
@@ -90,6 +114,8 @@ def trim(src, dst, max_width=None):
     art = art.crop((int(cols.min()), int(rows.min()), int(cols.max()) + 1, int(rows.max()) + 1))
     if max_width and art.width > max_width:
         art = art.resize((max_width, round(art.height * max_width / art.width)), Image.LANCZOS)
+    if max_height and art.height > max_height:
+        art = art.resize((round(art.width * max_height / art.height), max_height), Image.LANCZOS)
     art.save(dst, "WEBP", quality=88, method=6)
     print(f"{src}: {art.width}x{art.height} -> {dst}")
 
@@ -97,7 +123,9 @@ def trim(src, dst, max_width=None):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--trim" in sys.argv:
-        widths = [int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--max-width=")]
-        trim(args[0], args[1], widths[0] if widths else None)
+        def option(name):
+            values = [int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith(f"--{name}=")]
+            return values[0] if values else None
+        trim(args[0], args[1], option("max-width"), option("max-height"), "--largest" in sys.argv)
     else:
         main(args[0], args[1], "--whole" in sys.argv)

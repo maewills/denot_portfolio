@@ -189,10 +189,11 @@ export function Footer() {
             (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
         {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => (
           <div key={season} className="season-ground-art" data-ground={season}>
-            {(GROUND_ART[season]!.standing ?? []).map((piece, i) => (
+            {(GROUND_ART[season]!.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-standing-${i}`}
+                className="season-ground-standing"
                 src={piece.src}
                 alt=""
                 loading="lazy"
@@ -202,12 +203,14 @@ export function Footer() {
                   bottom: piece.bottom,
                   height: piece.height,
                   width: "auto",
-                  transform: piece.flip ? "scaleX(-1)" : undefined,
+                  // leaning about its foot, then mirrored
+                  transform: [piece.tilt && `rotate(${piece.tilt}deg)`, piece.flip && "scaleX(-1)"].filter(Boolean).join(" ") || undefined,
+                  transformOrigin: "50% 100%",
                   zIndex: 1,
                 }}
               />
             ))}
-            {/* Over the standing stems' feet, under the piles (which stack at 2). */}
+            {/* Over the standing clocks' feet, under the piles (which stack at 2). */}
             {(GROUND_ART[season]!.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -228,7 +231,8 @@ export function Footer() {
               />
             ))}
             <div className="season-ground-piles">
-            {piles.map((pile, i) => (
+            {/* A season with no pile pictures (summer) has its tufts for ground. */}
+            {GROUND_ART[season]!.main && piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-${i}`}
