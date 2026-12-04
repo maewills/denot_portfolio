@@ -112,7 +112,7 @@ describe("the phone menu", () => {
     expect(menu.querySelector("[data-festive-button]")).toBeNull();
   });
 
-  it("holds the page beneath it still and out of reach, the Festive guest too, until it closes", () => {
+  it("holds the page beneath it still and out of reach, the Festive lightbulb too, until it closes", () => {
     const { main, button } = open();
     expect(root.dataset.menu).toBe("open");
     expect(root.style.overflow).toBe("hidden");

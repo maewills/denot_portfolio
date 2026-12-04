@@ -499,12 +499,12 @@ describe("conversion link tracking", () => {
   it("tracks a way to support the work, and which project a sponsor backs", () => {
     document.body.innerHTML = `
       <main data-track-location="support">
-        <a href="https://buymeacoffee.com/maewills" data-support="buymeacoffee">Buy me a coffee</a>
-        <a href="/support#sea-buddies" data-support="sponsor" data-support-project="sea-buddies">Sponsor this project</a>
+        <a href="https://ko-fi.com/maewills" data-support="kofi">Ko-fi</a>
+        <a href="/sponsor#sea-buddies" data-support="sponsor" data-support-project="sea-buddies">Sponsor this project</a>
       </main>`;
     const [coffee, sponsor] = [...document.querySelectorAll("a")];
     click(coffee);
-    expect(ph.capture).toHaveBeenCalledWith("support_clicked", { method: "buymeacoffee", location: "support" });
+    expect(ph.capture).toHaveBeenCalledWith("support_clicked", { method: "kofi", location: "support" });
     click(sponsor);
     expect(ph.capture).toHaveBeenCalledWith("support_clicked", { method: "sponsor", project: "sea-buddies", location: "support" });
     expect(dataLayer().at(-1)).toEqual(["event", "support_clicked", { method: "sponsor", project: "sea-buddies", location: "support" }]);

@@ -8,8 +8,8 @@ const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notio
 
 /**
  * Field Notes against a production build reading the stand-in Notion
- * (e2e/support/fake-notion.mts): three live notes, a draft, a scheduled
- * note, an author, and Field Notes' own words in Site Copy.
+ * (e2e/support/fake-notion.mts): four live notes, a draft, two scheduled
+ * notes, an author, and Field Notes' own words in Site Copy.
  */
 
 /** Answer the cookie question, so the banner is out of the way. */
@@ -23,7 +23,7 @@ test.describe("Field Notes", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
     await expect(page.getByText(FAKE_INTRO)).toBeVisible();
     const titles = await page.locator(".fn-card-title").allTextContents();
-    expect(titles).toEqual(["Haunting the grid", "Notes on the merge game", "Small spells in CSS"]);
+    expect(titles).toEqual(["Haunting the grid", "Notes on the merge game", "Small spells in CSS", "Making complex training easier to navigate and manage"]);
     // a draft, a note dated 2099 and a page that is not a note never show
     await expect(page.getByText("Unfinished thoughts")).toHaveCount(0);
     await expect(page.getByText("From the future")).toHaveCount(0);
@@ -127,7 +127,7 @@ test.describe("Field Notes", () => {
   });
 
   test("a scheduled note, a draft, and a page that is not a note are not found", async ({ page }) => {
-    for (const slug of ["from-the-future", "unfinished-thoughts", "about"]) {
+    for (const slug of ["from-the-future", "awareness-to-ambassadorship-connected-learning-journey", "unfinished-thoughts", "about"]) {
       expect((await page.goto(`/field-notes/${slug}`))?.status(), slug).toBe(404);
     }
   });
@@ -136,7 +136,7 @@ test.describe("Field Notes", () => {
     const rss = await request.get("/field-notes/rss.xml");
     expect(rss.headers()["content-type"]).toContain("application/rss+xml");
     const xml = await rss.text();
-    expect(xml.match(/<item>/g)).toHaveLength(3);
+    expect(xml.match(/<item>/g)).toHaveLength(4);
     expect(xml).toContain("<link>https://denot.app/field-notes/haunting-the-grid</link>");
     expect(xml).not.toContain("From the future");
 

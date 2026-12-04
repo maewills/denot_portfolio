@@ -48,20 +48,22 @@ from the nav. Their choice is remembered in their browser.
    switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is at the foot of the menu ([nav.md](nav.md)).
-   **Festive** is an easter egg, and not in the nav: the owner's party guest
-   (a round face in a paper hat, blowing a horn, `public/festive/party.png`),
+   **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
+   bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
    small, in the bottom right-hand corner of every page, where a chat helper
-   usually sits (`FestiveButton.tsx`). It is a switch with no words of its
-   own; its tooltip names what the season brings out (in autumn, "Eyes,
-   pumpkins and a bat"). Turned on, a halo of the season's colour rings the
-   guest's face, and it pops and blows a puff of confetti out of its horn: a
-   gold, a violet and a blue, the same in every season, beside the season's
-   own colours. Once a visitor has **scrolled past the storybook** (the home
-   page's Selected Works book, marked `data-festive-nudge`), the guest
-   pulses twice, a ring of the season's colour going out from its face each
-   time: once a page, only while Festive is off. No pop, no confetti and no
-   pulse with reduced motion. While the phone menu is open the guest is
-   under it, out of reach.
+   usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
+   at least 96 px) to change the drawing; nothing else needs to change. It
+   is a switch with no words of its own; its tooltip names what the season
+   brings out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim.
+   Turned on, it flickers alight, a warm glow with the season's colour
+   round its edge comes up behind it, and it throws off eight four-point
+   sparkles, up and to the left: a gold, a pale gold and the season's
+   colour. Once a visitor has **scrolled past the storybook** (the home
+   page's Selected Works book, marked `data-festive-nudge`), the bulb
+   pulses twice, a ring of the season's colour going out from it each
+   time: once a page, only while Festive is off. No flicker, no sparkles
+   and no pulse with reduced motion. While the phone menu is open the bulb
+   is under it, out of reach.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -110,7 +112,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | blossom in the trees | fireflies |
+| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, sunbeams and sunlight glints | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -296,6 +298,36 @@ them, then point that season's background at it in `src/app/seasons.css` and
 set its `grade` to `none`. If the trees have moved, regenerate the tree-top
 mask (below).
 
+### Spring's tree in blossom and its sunlight
+
+With Festive on in spring, **one tree in each picture flowers**, heavily,
+rather than blossom being scattered over every tree top: in the hero, the
+lit crown right of the gap in the trees, over the path; in the "How we
+work" band, the round tree on the right bank of the river. The flowers are
+the owner's watercolour blossom (`BLOSSOM_ART`, the same pictures that
+fall): the out-of-focus one at the back, the sharp ones in front, each
+turned and sized at random, over a soft pink haze. They sit only on
+foliage cells inside the tree's ellipse (`blossomTree` in `scenery.ts`:
+the middle of the crown and its two radii, as fractions of the picture),
+thinning and getting smaller towards the edge so the crown reads round
+rather than blocky. They are sized to the picture, not the screen, so the
+crown is as full on a phone as on a wide desktop. On a phone the band's
+picture is cropped to the river, so its tree is off screen.
+
+**Sunlight glints** come with it: four soft beams fanning down from the
+sky (`sun`: where they start and the span they reach), slowly brightening
+and fading, and gold four-point glints that flare, turn and go out, each
+on its own beat: a few on the tree, where the sun catches the petals, and
+the rest where the landscape's `glints` boxes say the light catches (the
+grass under the trees, right of the hero's words; the river in the band).
+On a phone the band's glints are hidden, because the river is under the
+words there. With reduced motion the beams hold steady and the glints stay
+lit, still.
+
+To move the flowering tree, change `blossomTree`; `npm test` checks the
+ellipse holds enough foliage to be heavy, and that every flower and glint
+lands where it should at four screen sizes.
+
 ### The tree-top mask
 
 Lights and blossom are only ever placed on foliage. Each landscape has a
@@ -307,8 +339,9 @@ python3 scripts/foliage-mask.py public /tmp/preview
 
 It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
 `src/lib/season/scenery.ts` and writes a preview of each picture with its
-mask laid over it. Paste the rows in and run `npm test`. The eyes' and
-fireflies' positions are in the same file, as fractions of the picture.
+mask laid over it. Paste the rows in and run `npm test`. The eyes',
+fireflies', spring tree's, sun's and glints' positions are in the same
+file, as fractions of the picture.
 
 ## Change the words
 
@@ -383,18 +416,20 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins and firefly zones |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom, sun and glints; `BLOSSOM_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
-| `src/components/season/FestiveButton.tsx`, `public/festive/party.png` | The Festive guest in the corner, and its nudge past the storybook |
+| `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
 ## Tests
 
 - `npm test`: dates and hemispheres, the boot script against `resolve()`,
-  cover-fit maths, festive placement on the masks at four screen sizes, the
+  cover-fit maths, festive placement on the masks at four screen sizes
+  (spring's flowers and glints on their one tree, round and thinning at the
+  edge, and the blossom pictures' sizes read from the files), the
   generated colours and their contrast, autumn's literals.
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
@@ -402,12 +437,15 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   and never returns; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
-  and carries to Field Notes; the Festive guest in its corner, its halo,
-  confetti and keyboard, and its two pulses past the storybook (and none
-  before it, none when Festive is on, none with reduced motion); Festive in
+  and carries to Field Notes; the Festive lightbulb in its corner, its glow,
+  flicker, sparkles and keyboard, and its two pulses past the storybook (and none
+  before it, none when Festive is on, none with reduced motion); spring's
+  one tree in blossom right of the hero's words, its beams and glints, the
+  band's tree and river, held still with reduced motion and the band's
+  glints hidden on a phone; Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent. `FestiveButton.test.tsx` holds the guest's
-  nudge in isolation.
+  analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
+  sparkles and nudge in isolation.
 
 ## Troubleshooting
 

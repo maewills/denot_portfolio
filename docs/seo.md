@@ -17,10 +17,10 @@ covers what the site does, how to change it, and the part only Megan can do.
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
-| [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). |
+| [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
-| [`/support`](https://denot.app/support) | Buy her a coffee (Buy Me a Coffee, Ko-fi, GitHub Sponsors, each once its address is in Notion) or sponsor one of the free and open projects by email. Each sponsorable case study links to it. Clicks are counted as `support_clicked`. |
+| [`/sponsor`](https://denot.app/sponsor) | Buy her a coffee (Ko-fi or GitHub Sponsors, each once its address is in Notion; Ko-fi's own panel opens on the page when asked for), sponsor REPO THEM (on GitHub Sponsors; no button opens an email), or get involved with The Dead Good Club and Mobile Free Mondays on their own sites. REPO THEM's case study sends "Sponsor this project" to GitHub Sponsors; The Dead Good Club's and Mobile Free Mondays' studies say how to join in. Clicks are counted as `support_clicked`. It was `/support` until it was renamed, so it would not read as a helpdesk; `/support` still leads here. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
 
 Every page carries structured data (schema.org JSON-LD) naming the same
@@ -120,6 +120,13 @@ and `portfolio.ts` name. Reword the frame's alt text in its Site Copy row
 gets a page at `/work/<id>` and a place in the book. Then remove its entry
 from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
+
+**Linking work to a case study in Field Notes.** Work told on `/work` (an
+entry in `ENTRIES`) can link to a note that tells its story at length: set
+its `caseStudy` to the note's Slug. "Read the case study" then shows under
+its pictures for as long as the note is live. A note unticked, dated ahead or renamed shows no link rather than a
+dead one, so if a note's Slug changes in Notion, change `caseStudy` with it.
+Google Retail Training, Waymo and Compute with Google link to theirs.
 
 **The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
 Slug `drawings`, `dance`, `world-zombie-day` or `fiction`): **Desktop Image**,

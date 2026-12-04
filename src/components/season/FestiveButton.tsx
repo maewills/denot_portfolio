@@ -5,20 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
 
-/** The owner's drawing: a party guest in a paper hat, blowing a horn. */
-const GUEST = "/festive/party.png";
+/** The lightbulb: an Edison bulb, its filament alight. Replace the file to
+ *  change the drawing; nothing else needs to change. */
+const BULB = "/festive/lightbulb.png";
 
-/** The confetti that flies out when Festive goes on: where each piece lands
- *  (px from the horn), how it turns, its colour. */
-const CONFETTI = [
-  { x: -30, y: -20, turn: 220, ink: "var(--season-accent)" },
-  { x: -18, y: -34, turn: -160, ink: "var(--confetti-violet)" },
-  { x: -2, y: -40, turn: 300, ink: "var(--confetti-gold)" },
-  { x: -38, y: -4, turn: -240, ink: "var(--season-deep)" },
-  { x: 14, y: -36, turn: 180, ink: "var(--confetti-blue)" },
-  { x: -34, y: 10, turn: -200, ink: "var(--season-accent)" },
-  { x: -10, y: -28, turn: 260, ink: "var(--confetti-gold)" },
-  { x: -26, y: -42, turn: -280, ink: "var(--confetti-violet)" },
+/** The sparkles thrown off when the light goes on: where each lands (px from
+ *  the middle of the glass), how it turns, its colour. Up and to the left,
+ *  away from the corner of the screen. */
+const SPARKS = [
+  { x: -34, y: -22, turn: 90, ink: "var(--spark-gold)" },
+  { x: -18, y: -38, turn: -45, ink: "var(--season-accent)" },
+  { x: -2, y: -44, turn: 135, ink: "var(--spark-light)" },
+  { x: -42, y: -4, turn: -90, ink: "var(--spark-gold)" },
+  { x: 14, y: -38, turn: 45, ink: "var(--spark-light)" },
+  { x: -36, y: 14, turn: -135, ink: "var(--season-accent)" },
+  { x: -12, y: -28, turn: 180, ink: "var(--spark-gold)" },
+  { x: -28, y: -44, turn: -180, ink: "var(--spark-light)" },
 ] as const;
 
 /** Whether the visitor has scrolled past it: its bottom edge is above the top of the screen. */
@@ -27,15 +29,15 @@ export function scrolledPast(el: Element): boolean {
 }
 
 /**
- * Festive, as an easter egg: the owner's party guest, small, in the bottom
- * right-hand corner, where a chat helper usually sits. It is a switch
- * (Festive on or off) with no words of its own; its tooltip names what the
- * season brings out (in autumn, "Eyes, pumpkins and a bat"). On, a halo in
- * the season's colour rings the guest's face, and turning it on pops the
- * guest and blows a little confetti out of its horn.
+ * Festive, as an easter egg: a lightbulb, small, in the bottom right-hand
+ * corner, where a chat helper usually sits. It is a switch (Festive on or
+ * off) with no words of its own; its tooltip names what the season brings
+ * out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim. On, it
+ * flickers alight, glows warm with the season's colour round it, and throws
+ * off a few sparkles.
  *
  * Where a page marks a part of itself `data-festive-nudge` (the home page's
- * storybook), the guest pulses twice once the visitor has scrolled past
+ * storybook), the bulb pulses twice once the visitor has scrolled past
  * that part: once a page, only while Festive is off, and never with reduced
  * motion.
  */
@@ -43,7 +45,7 @@ export function FestiveButton({ words }: { words: Words }) {
   const t = makeT(words);
   const season = useSeason();
   const festive = useFestive();
-  // A new burst each time it goes on, so the confetti flies again.
+  // A new burst each time it goes on, so the sparkles fly again.
   const [bursts, setBursts] = useState(0);
   const [nudging, setNudging] = useState(false);
   // What the scroll watcher reads: whether Festive is on now
@@ -94,10 +96,10 @@ export function FestiveButton({ words }: { words: Words }) {
       }}
     >
       <span className="festive-ring" aria-hidden="true" />
-      <Image className="festive-guest" src={GUEST} alt="" width={48} height={48} draggable={false} />
+      <Image className="festive-bulb" src={BULB} alt="" width={48} height={48} draggable={false} />
       {bursts > 0 && (
-        <span key={bursts} className="festive-confetti" aria-hidden="true">
-          {CONFETTI.map((piece, i) => (
+        <span key={bursts} className="festive-sparks" aria-hidden="true">
+          {SPARKS.map((piece, i) => (
             <i
               key={i}
               style={{ "--x": `${piece.x}px`, "--y": `${piece.y}px`, "--turn": `${piece.turn}deg`, "--ink": piece.ink } as React.CSSProperties}

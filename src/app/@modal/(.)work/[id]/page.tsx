@@ -11,6 +11,7 @@ import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { findEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/site/work-pictures";
+import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
 import { filedUnder } from "@/lib/site/work-words";
 
 type Props = { params: Promise<{ id: string }> };
@@ -46,7 +47,7 @@ export default async function WorkPanel({ params }: Props) {
   const t = makeT(words);
   return (
     <CaseStudyOverlay name={t(`book.project.${project!.id}.name`)} titleId={TITLE_ID} backLabel={t("study.back")}>
-      <CaseStudyContent id={project!.id} words={words} surface="panel" titleId={TITLE_ID} sequence={sequence} shots={workShots(content)} />
+      <CaseStudyContent id={project!.id} words={words} surface="panel" titleId={TITLE_ID} sequence={sequence} shots={workShots(content)} sponsorUrl={githubSponsorsUrl(content.links)} involvedUrl={isInvolved(project!.id) ? involvedUrl(project!.id, content.links) : undefined} />
     </CaseStudyOverlay>
   );
 }

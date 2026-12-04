@@ -1,5 +1,5 @@
 /**
- * Festive's switch: the owner's party guest in the bottom right-hand corner,
+ * Festive's switch: a lightbulb in the bottom right-hand corner,
  * which pulses twice once the visitor has scrolled past the storybook.
  */
 import { act } from "react";
@@ -67,25 +67,25 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("the Festive guest", () => {
-  it("is a switch named Festive, the guest its only picture, its tooltip the season's", () => {
+describe("the Festive lightbulb", () => {
+  it("is a switch named Festive, the bulb its only picture, its tooltip the season's", () => {
     const button = render();
     expect(button.getAttribute("role")).toBe("switch");
     expect(button.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.festive"]);
     expect(button.title).toBe(DEFAULT_COPY["nav.season.festive.winter"]);
     expect(button.getAttribute("aria-checked")).toBe("false");
-    const guest = button.querySelector("img")!;
-    expect(guest.getAttribute("src")).toBe("/festive/party.png");
-    expect(guest.getAttribute("alt")).toBe("");
+    const bulb = button.querySelector("img")!;
+    expect(bulb.getAttribute("src")).toBe("/festive/lightbulb.png");
+    expect(bulb.getAttribute("alt")).toBe("");
     expect(button.textContent).toBe("");
   });
 
-  it("turns Festive on with a burst of confetti, and off again", () => {
+  it("turns Festive on with a burst of sparkles, and off again", () => {
     const button = render();
     act(() => button.click());
     expect(root.getAttribute("data-deco")).toBe("on");
     expect(button.getAttribute("aria-checked")).toBe("true");
-    expect(button.querySelectorAll(".festive-confetti i").length).toBeGreaterThan(4);
+    expect(button.querySelectorAll(".festive-sparks i").length).toBe(8);
     act(() => button.click());
     expect(root.getAttribute("data-deco")).toBe("off");
     expect(button.getAttribute("aria-checked")).toBe("false");

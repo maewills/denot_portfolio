@@ -37,7 +37,8 @@ import { artJsonLd, cvJsonLd, profilePageJsonLd, workIndexJsonLd } from "./jsonl
 import { BIO_LINKS } from "./links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "./person";
-import { CV_WORK, ENTRIES, THEMES, entryUrl } from "./portfolio";
+import type { FieldNote } from "@/lib/notion/posts";
+import { CV_WORK, ENTRIES, THEMES, caseStudyUrl, entryUrl } from "./portfolio";
 
 const root = process.cwd();
 const walk = (dir: string): string[] =>
@@ -252,6 +253,46 @@ describe("client work is low key", () => {
     expect(shotAlt("Compute with Google", "desktop")).toBe("Compute with Google, on a computer");
   });
 
+  it("links each piece of client work to its case study in Field Notes", () => {
+    expect(Object.fromEntries(client.map((entry) => [entry.slug, entry.caseStudy]))).toEqual({
+      "google-retail-training": "made-by-google-learning-ideas-working-experiences",
+      "waymo-learning-journeys": "waymou-connected-learning-journey",
+      "learn-chromebook": "awareness-to-ambassadorship-connected-learning-journey",
+    });
+    // each a note's address as Notion's Slug makes one, and no two alike
+    const studies = ENTRIES.flatMap((entry) => (entry.caseStudy ? [entry.caseStudy] : []));
+    for (const slug of studies) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect(new Set(studies).size).toBe(studies.length);
+  });
+
+  it("links to a case study only while its note is live, so a plate never leads to a missing page", () => {
+    const now = new Date("2026-12-04T12:00:00Z");
+    const note = (slug: string, over: Partial<FieldNote> = {}): FieldNote => ({
+      id: `id-${slug}`,
+      title: slug,
+      slug,
+      description: "",
+      created: "2026-09-01T09:00:00.000Z",
+      lastEdited: "2026-09-01T09:00:00.000Z",
+      tags: [],
+      featured: false,
+      font: "default",
+      fullWidth: false,
+      ...over,
+    });
+    const waymo = ENTRIES.find((entry) => entry.slug === "waymo-learning-journeys")!;
+    const oracle = ENTRIES.find((entry) => entry.slug === "oracle-cards")!;
+    expect(caseStudyUrl(waymo, [note("small-spells"), note("waymou-connected-learning-journey")], now)).toBe("/field-notes/waymou-connected-learning-journey");
+    // published today, it links; dated ahead, not until that day
+    expect(caseStudyUrl(waymo, [note("waymou-connected-learning-journey", { date: "2026-12-04" })], now)).toBe("/field-notes/waymou-connected-learning-journey");
+    expect(caseStudyUrl(waymo, [note("waymou-connected-learning-journey", { date: "2026-12-05" })], now)).toBeUndefined();
+    // no note at that address (unticked, renamed, or Notion unreachable): no link
+    expect(caseStudyUrl(waymo, [note("waymo")], now)).toBeUndefined();
+    expect(caseStudyUrl(waymo, [], now)).toBeUndefined();
+    // work with no case study links nowhere, whatever the notes
+    expect(caseStudyUrl(oracle, [note("oracle-cards")], now)).toBeUndefined();
+  });
+
   it("links an entry only to a live https address", () => {
     for (const entry of ENTRIES.filter((e) => e.site)) expect(entry.site!.url, entry.slug).toMatch(/^https:\/\//);
     expect(ENTRIES.find((entry) => entry.slug === "oracle-cards")?.site?.url).toBe("https://oracle.starboardmanifest.com/");
@@ -367,10 +408,10 @@ describe("AI search", () => {
 });
 
 describe("the link-in-bio page", () => {
-  it("features the work first and ends on hello, then support", () => {
+  it("features the work first and ends on hello, then the sponsor page", () => {
     expect(BIO_LINKS[0]).toMatchObject({ href: "/work", featured: true });
     expect(BIO_LINKS.at(-2)!.href).toBe("mailto:hello@denot.app");
-    expect(BIO_LINKS.at(-1)!.href).toBe("/support");
+    expect(BIO_LINKS.at(-1)!.href).toBe("/sponsor");
     expect(BIO_LINKS.filter((link) => link.featured)).toHaveLength(1);
     expect(BIO_LINKS.some((link) => link.href.includes("merge"))).toBe(false);
   });

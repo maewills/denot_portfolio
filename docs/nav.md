@@ -4,7 +4,7 @@ The bar along the top of every page but the link-in-bio page: the logo,
 four links (Intro, Work, About, Field Notes), and the season picker. On a
 phone the links and the picker are in a menu behind a button.
 
-Festive is not in the nav. It is the party guest in the bottom right-hand
+Festive is not in the nav. It is the lightbulb in the bottom right-hand
 corner ([seasons.md](seasons.md)).
 
 ## On a desktop

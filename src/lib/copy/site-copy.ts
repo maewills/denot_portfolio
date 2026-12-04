@@ -57,7 +57,7 @@ const WRITTEN = {
   "nav.season.festive": "Festive",
   "nav.season.festive.autumn": "Eyes, pumpkins and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
-  "nav.season.festive.spring": "Blossom in the trees",
+  "nav.season.festive.spring": "Blossom and sunlight glints",
   "nav.season.festive.summer": "Fireflies",
   "nav.season.prompt.motto.1": "Autumn",
   "nav.season.prompt.motto.2": "is where",
@@ -149,6 +149,7 @@ const WRITTEN = {
   "study.nextStudy": "Next study: {name}",
   "study.back": "Back to all work",
   "study.sponsor": "Sponsor this project",
+  "study.sponsor.label": "Sponsor this project on GitHub Sponsors (opens in a new tab)",
   "study.all": "All work",
 
   // Home: About (HowWeWork.tsx)
@@ -196,7 +197,7 @@ const WRITTEN = {
   "footer.links.art": "Art",
   "footer.links.fieldNotes": "Field Notes",
   "footer.links.links": "Links",
-  "footer.links.support": "Support",
+  "footer.links.support": "Sponsor",
   "footer.sigil": "MW",
   "footer.stack": "Built with Next.js · React · Three.js · GSAP · Tailwind · TypeScript · Notion",
   "footer.copyright": "© 2026 Megan Aileen Williams. Made with intention.",
@@ -382,7 +383,7 @@ const WRITTEN = {
   "field-notes.note.older": "Older note",
   "field-notes.note.all": "All field notes",
   "field-notes.note.support": "Found this useful? {link}.",
-  "field-notes.note.supportLink": "Support the work",
+  "field-notes.note.supportLink": "Sponsor the work",
   "field-notes.note.sigil": "MW",
   "field-notes.tag.label": "Tagged",
   "field-notes.tag.count.one": "{count} note filed under {tag}.",
@@ -430,7 +431,7 @@ const WRITTEN = {
   "jsonld.crumb.work": "Work",
   "jsonld.crumb.art": "Art",
   "jsonld.crumb.links": "Links",
-  "jsonld.crumb.support": "Support",
+  "jsonld.crumb.support": "Sponsor",
   "jsonld.cv.name": "CV · {name}",
   "jsonld.work.name": "Selected work by {name}",
   "jsonld.art.name": "Art by {name}",
@@ -492,6 +493,7 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
+  "portfolio.ui.note": "Read the full story in Field Notes",
   "portfolio.ui.client": "Client",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
@@ -501,28 +503,37 @@ const WRITTEN = {
   "art.ui.drawings.heading": "Image-making",
   "art.ui.drawings.intro": "The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.",
 
-  // Support (src/app/support, src/lib/site/support.ts): a coffee, or a sponsor
+  // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
   // is offered once its row's Link holds its address, an https link to that
   // site; with no Link it is not.
-  "meta.support.title": "Support · Megan Aileen Williams",
-  "meta.support.description": "Buy Megan Aileen Williams a coffee, or sponsor one of her free and open projects: The Dead Good Club, Sea-Buddies, Mobile Free Mondays and REPO THEM.",
-  "support.ui.label": "Support",
-  "support.ui.title": "Support the work",
+  "meta.support.title": "Sponsor · Megan Aileen Williams",
+  "meta.support.description": "Buy Megan Aileen Williams a coffee, sponsor REPO THEM, or join in with The Dead Good Club and Mobile Free Mondays.",
+  "support.ui.label": "Sponsor",
+  "support.ui.title": "Sponsor the work",
   "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM and these field notes. If any of it has been useful to you, you can help it carry on.",
   "support.ui.coffee.heading": "Buy me a coffee",
   "support.ui.coffee.intro": "A one-off thank you, of any size, or a small sum each month.",
-  "support.way.buymeacoffee": "Buy me a coffee",
   "support.way.kofi": "Ko-fi",
   "support.way.githubsponsors": "GitHub Sponsors",
   "support.ui.ways": "Ways to give",
+  // Ko-fi's own panel, opened on the page: the button, the line under it, and
+  // the panel's name for screen readers
+  "support.ui.kofi.open": "Give through Ko-fi, right here",
+  "support.ui.kofi.note": "Opens Ko-fi's own panel on this page. Nothing loads from Ko-fi until you press; once it does, Ko-fi sees your visit.",
+  "support.ui.kofi.title": "Ko-fi: give to Megan Aileen Williams",
   "support.ui.newTab": "{label} (opens in a new tab)",
   "support.ui.sponsor.heading": "Sponsor a project",
-  "support.ui.sponsor.intro": "Back one piece of work: its hosting and upkeep, a feature it is missing, or a version made for your school, group or company. Write to me and we will work out what helps.",
+  "support.ui.sponsor.intro": "Back REPO THEM through GitHub Sponsors: its hosting and upkeep, and the features it is still missing.",
   "support.ui.sponsor.button": "Sponsor {name}",
-  "support.ui.sponsor.subject": "Sponsoring {name}",
-  "support.ui.sponsor.body": "Hello Megan,\n\nI would like to sponsor {name}.",
   "support.ui.sponsor.more": "About {name}",
+  // Get involved: the projects that run on people joining in. Each button's
+  // words are support.involved.<id>; its row's Link can move where it goes,
+  // on the project's own site (src/lib/site/support.ts)
+  "support.ui.involved.heading": "Get involved",
+  "support.ui.involved.intro": "Two of the free projects grow by people joining in, not only by money.",
+  "support.involved.deadgoodclub": "Become a member, or donate",
+  "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
 
   // The link-in-bio page (src/app/links); its buttons are links.item.* (pages.ts)

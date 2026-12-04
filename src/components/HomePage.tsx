@@ -56,7 +56,7 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
         <Intro words={words} />
         
         {/* SELECTED WORKS: a book that fills the section (src/components/folio).
-            Past it, the Festive guest in the corner pulses (FestiveButton.tsx). */}
+            Past it, the Festive lightbulb in the corner pulses (FestiveButton.tsx). */}
         <section
           id="work"
           data-festive-nudge=""
