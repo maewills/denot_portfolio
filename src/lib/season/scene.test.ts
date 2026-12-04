@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, drawGround, groundArtSrc, type Tuft } from "./ground";
-import { GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
+import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
-import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
+import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
 const BOXES: [number, number][] = [[400, 800], [820, 1000], [1280, 800], [1920, 1000]];
@@ -182,6 +182,60 @@ describe("drawScene", () => {
         expect(size).toBeGreaterThan(0.03);
         expect(size).toBeLessThan(0.15);
       }
+    }
+  });
+
+  it("autumn: every pumpkin is a jack-o'-lantern, its candle flickering on its own", () => {
+    for (const land of [HERO_LANDSCAPE, ABOUT_LANDSCAPE]) {
+      const html = drawScene("autumn", land, "t", 1280, 800);
+      // each pumpkin's markup, up to the next one or the end of the scene
+      const pumpkins = html.split('<g class="season-pumpkin">').slice(1);
+      expect(pumpkins).toHaveLength(land.pumpkins.length);
+      const cycles: number[] = [];
+      for (const pumpkin of pumpkins) {
+        // the lit face laid exactly over the pumpkin, flipped with it
+        const box = (src: string) => pumpkin.match(new RegExp(`<image (?:class="[^"]+" )?href="${src}" ([^/]*?)(?: style="[^"]*")?/>`))![1];
+        expect(box(PUMPKIN_GLOW_ART.src)).toBe(box(PUMPKIN_ART.src));
+        // the face drawn over the pumpkin, the light it throws under it
+        expect(pumpkin.indexOf(PUMPKIN_GLOW_ART.src)).toBeGreaterThan(pumpkin.indexOf(PUMPKIN_ART.src));
+        expect(pumpkin.indexOf("season-lantern-light")).toBeLessThan(pumpkin.indexOf(PUMPKIN_ART.src));
+        expect(pumpkin).toMatch(/fill="url\(#t-lantern-halo\)"/);
+        expect(pumpkin).toMatch(/fill="url\(#t-lantern-pool\)"/);
+        // face and light on the one candle: the same flicker
+        const timings = [...pumpkin.matchAll(/class="season-lantern(?:-light)?"[^>]*style="(animation-duration:([\d.]+)s;animation-delay:[-\d.]+s)"/g)];
+        expect(timings).toHaveLength(2);
+        expect(timings[0][1]).toBe(timings[1][1]);
+        cycles.push(Number(timings[0][2]));
+      }
+      for (const cycle of cycles) {
+        expect(cycle).toBeGreaterThanOrEqual(CANDLE_CYCLE[0]);
+        expect(cycle).toBeLessThanOrEqual(CANDLE_CYCLE[1]);
+      }
+      // no two pumpkins flicker together
+      expect(new Set(cycles).size).toBe(cycles.length);
+    }
+  });
+
+  it("autumn: the candle flickers unevenly and never goes out", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const body = css.match(/@keyframes season-candle \{([\s\S]*?)\n\}/)![1];
+    const steps = [...body.matchAll(/([\d.]+)%(?:, [\d.]+%)? \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(steps.length).toBeGreaterThan(8);
+    for (const [, opacity] of steps) {
+      expect(opacity).toBeGreaterThan(0.7);
+      expect(opacity).toBeLessThanOrEqual(1);
+    }
+    // dips of different depths at uneven intervals, as a flame does
+    expect(new Set(steps.map(([, opacity]) => opacity)).size).toBeGreaterThan(6);
+    const gaps = steps.slice(1).map(([at], i) => at - steps[i][0]);
+    expect(new Set(gaps).size).toBeGreaterThan(3);
+  });
+
+  it("the lit face is in public/, the pumpkin's size, as the code states", () => {
+    expect(PUMPKIN_GLOW_ART.width).toBe(PUMPKIN_ART.width);
+    expect(PUMPKIN_GLOW_ART.height).toBe(PUMPKIN_ART.height);
+    for (const art of [PUMPKIN_ART, PUMPKIN_GLOW_ART]) {
+      expect(webpSize(join(process.cwd(), "public", art.src))).toEqual([art.width, art.height]);
     }
   });
 

@@ -32,7 +32,7 @@ export function scrolledPast(el: Element): boolean {
  * Festive, as an easter egg: a lightbulb, small, in the bottom right-hand
  * corner, where a chat helper usually sits. It is a switch (Festive on or
  * off) with no words of its own; its tooltip names what the season brings
- * out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim. On, it
+ * out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim. On, it
  * flickers alight, glows warm with the season's colour round it, and throws
  * off a few sparkles.
  *

@@ -42,6 +42,9 @@ export interface Landscape {
 
 /** Autumn's Festive artwork (scripts/festive-sprites.py). */
 export const PUMPKIN_ART = { src: "/seasons/autumn/pumpkin.webp", width: 310, height: 320 };
+/** The pumpkin lit as a jack-o'-lantern, the same size, laid over it: its
+ *  eyes, nose and smile burning with candlelight (scripts/festive-sprites.py). */
+export const PUMPKIN_GLOW_ART = { src: "/seasons/autumn/pumpkin-glow.webp", width: 310, height: 320 };
 export const BAT_ART = { src: "/seasons/autumn/bat.webp", width: 527, height: 560 };
 
 /** Spring's blossom in the tree: the owner's watercolour flowers, the same

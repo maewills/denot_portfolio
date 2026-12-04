@@ -54,7 +54,7 @@ from the nav. Their choice is remembered in their browser.
    usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
    at least 96 px) to change the drawing; nothing else needs to change. It
    is a switch with no words of its own; its tooltip names what the season
-   brings out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim.
+   brings out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim.
    Turned on, it flickers alight, a warm glow with the season's colour
    round its edge comes up behind it, and it throws off eight four-point
    sparkles, up and to the left: a gold, a pale gold and the season's
@@ -112,7 +112,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | eyes in the trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -139,6 +139,14 @@ Autumn has two illustrated pieces as well as its eyes:
   them clear of the words and the stamps; a phone shows only the middle third
   of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
   pumpkins and seven pairs of eyes in the hero, two and six in the band.
+  Each is a jack-o'-lantern, lit by a candle inside: its eyes, nose and
+  smile burn white-gold at the heart and orange at the edges with a soft
+  bloom round them (`pumpkin-glow.webp`, laid exactly over the pumpkin and
+  flipped with it), the air round it is warm and a pool of light lies on the
+  ground before it. Face and light flicker together as a flame does,
+  unevenly and never going out (`season-candle` in `seasons.css`), each
+  pumpkin on its own cycle (`CANDLE_CYCLE`, 2.6 to 4.4 seconds), so no two
+  flicker together. With reduced motion they stay lit, steady.
 - **The bat** hangs from a branch that reaches in from the right edge of the
   screen on the home page and stays there as the page scrolls
   (`src/components/season/FestiveBat.tsx`, `.season-bat` in `seasons.css`). It
@@ -148,9 +156,13 @@ Autumn has two illustrated pieces as well as its eyes:
 To replace either picture, save the new one as
 `art/seasons/autumn/pumpkin.png` or `bat.png` (transparent PNG) and run
 `python3 scripts/festive-sprites.py`, which keeps the largest piece on the
-sheet, trims it and writes the WebP to `public/seasons/autumn/`. If its
-proportions change, copy the printed size into `PUMPKIN_ART` or `BAT_ART`
-in `scenery.ts`.
+sheet, trims it and writes the WebP to `public/seasons/autumn/`. It then
+lights the pumpkin: it finds the eyes, nose and smile (the four dark marks
+of a modest size in the middle of the face; it stops if it finds any other
+number, so a new pumpkin with a different face needs that rule looked at)
+and writes `pumpkin-glow.webp` at the same size. If the proportions change,
+copy the printed size into `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` or `BAT_ART`
+in `scenery.ts`. It needs `numpy`, `Pillow` and `scipy`.
 
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
@@ -454,7 +466,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART` |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |

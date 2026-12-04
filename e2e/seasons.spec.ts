@@ -89,7 +89,7 @@ test.describe("a first visit", () => {
 
     await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
     await expect(bookmark(page)).toContainText("Switch from autumn to winter");
-    await expect(bookmark(page)).toContainText("Eyes, pumpkins and a bat");
+    await expect(bookmark(page)).toContainText(DEFAULT_COPY["nav.season.festive.autumn"]);
 
     // Winter starts the page again; the bookmark, not yet answered, unrolls
     // again after the opening, with winter on.
@@ -327,6 +327,11 @@ test.describe("the picker", () => {
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
     await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
     await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
+    // each a jack-o'-lantern: its face lit from inside, the light it throws, flickering as a candle
+    await expect(page.locator('#hero .season-pumpkin image.season-lantern[href="/seasons/autumn/pumpkin-glow.webp"]')).toHaveCount(3);
+    await expect(page.locator("#hero .season-pumpkin .season-lantern-light")).toHaveCount(3);
+    await expect(page.locator("#hero .season-lantern").first()).toHaveCSS("animation-name", "season-candle");
+    await expect(page.locator("#hero .season-lantern-light").first()).toHaveCSS("animation-name", "season-candle");
     const bat = page.locator('.season-bat img[src="/seasons/autumn/bat.webp"]');
     await expect(bat).toBeVisible();
     const width = page.viewportSize()!.width;
@@ -628,6 +633,17 @@ test.describe("reduced motion", () => {
 
 test.describe("the Festive lightbulb with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("autumn's jack-o'-lanterns stay lit, steady, with no candle flicker", async ({ page }) => {
+    await returning(page, { "denot-season": "autumn", "denot-decorations": "on" });
+    await page.goto("/");
+    const face = page.locator("#hero .season-lantern").first();
+    await expect(face).toBeAttached({ timeout: 15_000 });
+    for (const lit of [face, page.locator("#hero .season-lantern-light").first()]) {
+      await expect(lit).toHaveCSS("animation-name", "none");
+      await expect(lit).toHaveCSS("opacity", "1");
+    }
+  });
 
   test("turns Festive on with no flicker and no sparkles", async ({ page }) => {
     await returning(page);

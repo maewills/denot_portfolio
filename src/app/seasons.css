@@ -592,6 +592,28 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   100% { opacity: 0; transform: scale(0.2) rotate(20deg); }
 }
 
+/* Autumn: each pumpkin a jack-o'-lantern, its candle flickering as a flame
+   does, unevenly, never going out; the lit face and the light it throws
+   flicker together. Every lantern has its own cycle (scene.ts). */
+.season-lantern,
+.season-lantern-light {
+  animation: season-candle 3.4s linear infinite;
+}
+@keyframes season-candle {
+  0%, 100% { opacity: 1; }
+  7% { opacity: 0.84; }
+  12% { opacity: 0.97; }
+  20% { opacity: 0.76; }
+  26% { opacity: 1; }
+  38% { opacity: 0.9; }
+  44% { opacity: 0.97; }
+  55% { opacity: 0.79; }
+  61% { opacity: 1; }
+  73% { opacity: 0.86; }
+  80% { opacity: 0.98; }
+  89% { opacity: 0.82; }
+}
+
 .season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
 @keyframes season-twinkle {
   0%, 100% { opacity: 1; }
@@ -721,6 +743,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 @media (prefers-reduced-motion: reduce) {
   .season-twinkle,
   .season-glitter,
+  .season-lantern,
+  .season-lantern-light,
   .season-eyes,
   .season-pupil,
   .season-firefly,

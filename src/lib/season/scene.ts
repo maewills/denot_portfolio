@@ -3,14 +3,15 @@
  * box the illustration fills. Pure and seeded: the same box always gives the
  * same scene, so a resize re-lays it out without the pieces jumping around.
  *
- *   autumn  small glowing eyes that open, glance about and close; pumpkins on the ground
+ *   autumn  small glowing eyes that open, glance about and close; jack-o'-lanterns
+ *           on the ground, lit by a flickering candle
  *   winter  loose Christmas lights, no strings
  *   spring  one tree in heavy blossom; dew glittering, mostly in the grass
  *   summer  fireflies
  */
 
 import { coverMap, seeded } from "./cover";
-import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
+import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "./season";
 
 type Point = [number, number];
@@ -316,12 +317,27 @@ function autumn(id: string, land: Landscape, w: number, h: number): string {
     }
     body += "</g>";
   });
-  return svg(id, w, h, map.unit, body + pumpkins(land, map));
+  return svg(id, w, h, map.unit, body + pumpkins(id, land, map));
 }
 
-/** The owner's pumpkin, standing on the ground of the picture with a soft shadow under it. */
-function pumpkins(land: Landscape, map: ReturnType<typeof coverMap>): string {
-  let body = "";
+/** How long each lantern's candle takes to go round its flicker, in seconds:
+ *  each its own, so the pumpkins never flicker together. */
+export const CANDLE_CYCLE: [number, number] = [2.6, 4.4];
+
+/**
+ * The owner's pumpkins, standing on the ground of the picture, each a
+ * jack-o'-lantern: a candle inside lights its eyes, nose and smile, warms
+ * the air round it and throws a pool of light on the ground, all
+ * flickering together as a flame does. A soft shadow sits under it.
+ */
+function pumpkins(id: string, land: Landscape, map: ReturnType<typeof coverMap>): string {
+  const random = seeded(61);
+  const hundredths = (value: number) => Math.round(value * 100) / 100;
+  let body =
+    `<defs><radialGradient id="${id}-lantern-halo"><stop offset="0" stop-color="#ffb347" stop-opacity=".62"/>` +
+    `<stop offset=".45" stop-color="#ff8c1a" stop-opacity=".3"/><stop offset="1" stop-color="#ff7a10" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${id}-lantern-pool"><stop offset="0" stop-color="#ffc45c" stop-opacity=".55"/>` +
+    `<stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs>`;
   // furthest back first, so a nearer one overlaps it
   [...land.pumpkins].sort((a, b) => a[1] - b[1]).forEach(([fx, fy, size, flip]) => {
     const height = map.y(fy) - map.y(fy - size);
@@ -329,8 +345,18 @@ function pumpkins(land: Landscape, map: ReturnType<typeof coverMap>): string {
     const x = map.x(fx);
     const base = map.y(fy);
     const turn = flip ? ` transform="translate(${n(x * 2)} 0) scale(-1 1)"` : "";
-    body += `<g class="season-pumpkin"><ellipse cx="${n(x)}" cy="${n(base - height * 0.03)}" rx="${n(width * 0.5)}" ry="${n(height * 0.09)}" fill="#3a2410" fill-opacity=".28"/>`;
-    body += `<image href="${PUMPKIN_ART.src}" x="${n(x - width / 2)}" y="${n(base - height)}" width="${n(width)}" height="${n(height)}"${turn}/></g>`;
+    const box = `x="${n(x - width / 2)}" y="${n(base - height)}" width="${n(width)}" height="${n(height)}"${turn}`;
+    const cycle = CANDLE_CYCLE[0] + random() * (CANDLE_CYCLE[1] - CANDLE_CYCLE[0]);
+    const candle = `animation-duration:${hundredths(cycle)}s;animation-delay:${hundredths(-random() * cycle)}s`;
+    body +=
+      `<g class="season-pumpkin">` +
+      // the light it throws: warm air round it, a pool on the ground before it
+      `<g class="season-lantern-light" style="${candle}">` +
+      `<ellipse cx="${n(x)}" cy="${n(base - height * 0.42)}" rx="${n(width * 1.05)}" ry="${n(height * 0.95)}" fill="url(#${id}-lantern-halo)"/>` +
+      `<ellipse cx="${n(x)}" cy="${n(base + height * 0.02)}" rx="${n(width * 1.15)}" ry="${n(height * 0.24)}" fill="url(#${id}-lantern-pool)"/></g>` +
+      `<ellipse cx="${n(x)}" cy="${n(base - height * 0.03)}" rx="${n(width * 0.5)}" ry="${n(height * 0.09)}" fill="#3a2410" fill-opacity=".28"/>` +
+      `<image href="${PUMPKIN_ART.src}" ${box}/>` +
+      `<image class="season-lantern" href="${PUMPKIN_GLOW_ART.src}" ${box} style="${candle}"/></g>`;
   });
   return body;
 }
