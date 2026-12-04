@@ -79,10 +79,24 @@ describe("a change of season on a page without an opening", () => {
   });
 
   it("does nothing for the season already shown", () => {
+    const chosen = vi.fn();
+    window.addEventListener(store.SEASON_CHOSEN_EVENT, chosen);
     store.setSeason("autumn");
+    window.removeEventListener(store.SEASON_CHOSEN_EVENT, chosen);
     expect(nights).toHaveLength(0);
     expect(track).not.toHaveBeenCalled();
     expect(stored()).toBeNull();
+    expect(chosen).not.toHaveBeenCalled();
+  });
+
+  it("says a season was chosen at once, before dusk falls, with where it was chosen", () => {
+    const chosen: CustomEvent<import("./store").ChosenDetail>[] = [];
+    const onChosen = (event: Event) => chosen.push(event as CustomEvent<import("./store").ChosenDetail>);
+    window.addEventListener(store.SEASON_CHOSEN_EVENT, onChosen);
+    store.setSeason("winter", "prompt");
+    window.removeEventListener(store.SEASON_CHOSEN_EVENT, onChosen);
+    expect(chosen.map((event) => event.detail)).toEqual([{ season: "winter", source: "prompt" }]);
+    expect(season()).toBe("autumn"); // still before full dark
   });
 });
 

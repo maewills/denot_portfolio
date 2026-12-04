@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
 
@@ -24,6 +24,23 @@ const DASH = /[\u2014\u2015]/;
 
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
+/** Where an element comes to rest, once it has finished rising into place. */
+async function settled(element: Locator) {
+  await element.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  return element.boundingBox();
+}
+
+/** Ko-fi itself, stood in for: its panel and its page are a line of Ko-fi's.
+ *  Returns every address asked of it, so a test can see nothing was. */
+async function standInForKofi(page: Page): Promise<string[]> {
+  const asked: string[] = [];
+  await page.context().route(/^https:\/\/(www\.)?ko-fi\.com\//, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Ko-fi</title><p>Ko-fi panel</p>" });
+  });
+  return asked;
+}
+
 test.describe("the sponsor page", () => {
   test("offers the tipping pages set in Notion, GitHub Sponsors for REPO THEM, and no email", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
@@ -36,12 +53,19 @@ test.describe("the sponsor page", () => {
     // Coffee's address is on the wrong site, so it is not
     const ways = page.getByRole("list", { name: "Ways to give" }).getByRole("link");
     await expect(ways).toHaveText(["Ko-fi", "GitHub Sponsors"]);
+    // Ko-fi's button opens Ko-fi's panel in a popup; it is still a link to
+    // Ko-fi, for a new tab, and nothing of Ko-fi's is on the page itself
     const kofi = ways.first();
     await expect(kofi).toHaveAttribute("href", "https://ko-fi.com/denot-test");
     await expect(kofi).toHaveAttribute("target", "_blank");
-    await expect(kofi).toHaveAttribute("aria-label", "Ko-fi (opens in a new tab)");
+    await expect(kofi).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(kofi).not.toHaveAttribute("aria-label", /./);
+    await expect(kofi).toHaveAttribute("data-support", "kofi");
     await expect(kofi.locator("svg[data-icon='kofi']")).toHaveCount(1);
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(ways.last()).toHaveAttribute("href", "https://github.com/sponsors/denot-test");
+    await expect(ways.last()).toHaveAttribute("aria-label", "GitHub Sponsors (opens in a new tab)");
     await expect(page.locator('a[href*="buymeacoffee"]')).toHaveCount(0);
 
     // REPO THEM, the one project open to sponsors: straight to GitHub Sponsors
@@ -102,40 +126,124 @@ test.describe("the sponsor page", () => {
       els.filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth).map((el) => el.textContent?.slice(0, 40)),
     );
     expect(spill).toEqual([]);
-    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way, .pg-kofi-open").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
   });
 
-  test("opens Ko-fi's own panel on the page, and loads nothing from Ko-fi until asked", async ({ page }) => {
+  test("Ko-fi's button opens Ko-fi's own panel in a popup, and nothing loads from Ko-fi until it is pressed", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);
-    // Ko-fi itself is stood in for: the panel is a page of Ko-fi's
-    const kofi: string[] = [];
-    await page.route(/^https:\/\/(www\.)?ko-fi\.com\//, (route) => {
-      kofi.push(route.request().url());
-      return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Ko-fi</title><p>Ko-fi panel</p>" });
-    });
+    const kofi = await standInForKofi(page);
     await page.goto("/sponsor");
     await acceptAll(page);
-    const open = page.getByRole("button", { name: "Give through Ko-fi, right here" });
-    await expect(open).toBeVisible();
-    await expect(page.getByText("Nothing loads from Ko-fi until you press")).toBeVisible();
-    await expect(page.locator("iframe")).toHaveCount(0);
+    const button = page.getByRole("list", { name: "Ways to give" }).getByRole("link", { name: "Ko-fi", exact: true });
+    await expect(button).toBeVisible();
+    // the inline panel, its button and its note are gone
+    await expect(page.getByText("Give through Ko-fi, right here")).toHaveCount(0);
+    await expect(page.locator(".pg-kofi-note")).toHaveCount(0);
     expect(kofi).toEqual([]);
 
-    await open.click();
-    const panel = page.locator("iframe.pg-kofi-frame");
+    const tabs = page.context().pages().length;
+    await button.click();
+    const popup = page.getByRole("dialog", { name: "Ko-fi: give to Megan Aileen Williams" });
+    await expect(popup).toBeVisible();
+    const panel = popup.locator("iframe.pg-kofi-frame");
     await expect(panel).toHaveAttribute("src", "https://ko-fi.com/denot-test/?hidefeed=true&widget=true&embed=true&preview=true");
     await expect(panel).toHaveAttribute("title", "Ko-fi: give to Megan Aileen Williams");
-    await expect(panel).toBeFocused();
-    await expect(open).toHaveCount(0);
+    await expect(panel).toHaveAttribute("allow", "payment");
+    // the keyboard's focus on Close, and Tab on into Ko-fi's form
+    const close = popup.getByRole("button", { name: "Close" });
+    await expect(close).toBeFocused();
     await expect.poll(() => kofi.length).toBeGreaterThan(0);
     await expect(page.frameLocator("iframe.pg-kofi-frame").getByText("Ko-fi panel")).toBeVisible();
-    const box = (await panel.boundingBox())!;
-    expect(box.height).toBeGreaterThan(600);
+    await expect(panel).toHaveAttribute("data-ready", "");
+    await expect(panel).toHaveCSS("opacity", "1");
+    // the press stayed on the page: no tab opened, no page left
+    expect(page.context().pages()).toHaveLength(tabs);
+    await expect(page).toHaveURL(/\/sponsor$/);
+    // counted once, as the Ko-fi button always was
+    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "kofi", location: "support" });
+    expect(rec.posthog.filter((e) => e.event === "support_clicked")).toHaveLength(1);
+
+    // a card in the middle of the screen, the panel filling it under its bar
+    const viewport = page.viewportSize()!;
+    const card = (await settled(popup.locator(".pg-kofi-card")))!;
+    expect(card.width).toBeLessThanOrEqual(30 * 16 + 1);
+    expect(card.y).toBeGreaterThanOrEqual(15);
+    expect(card.y + card.height).toBeLessThanOrEqual(viewport.height - 15);
+    expect(Math.abs(card.x + card.width / 2 - viewport.width / 2)).toBeLessThan(2);
+    expect((await panel.boundingBox())!.height).toBeGreaterThan(560);
     expect(await noSidewaysScroll(page)).toBe(true);
-    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "kofi-panel", location: "support" });
+
+    // the page holds still beneath it
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(20, viewport.height / 2);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+
+    await page.keyboard.press("Tab");
+    await expect(panel).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(close).toBeFocused();
+    // Escape closes it, and the keyboard's focus is back on the button
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+
+    // opened again, Ko-fi's panel is the one already loaded
+    const loads = kofi.length;
+    await button.click();
+    await expect(popup).toBeVisible();
+    await expect(close).toBeFocused();
+    await expect(panel).toHaveAttribute("data-ready", "");
+    expect(kofi.length).toBe(loads);
+    // Close closes it
+    await close.click();
+    await expect(popup).toBeHidden();
+    await expect(button).toBeFocused();
+    // and so does a press on the shade around the card
+    await button.click();
+    await expect(popup).toBeVisible();
+    await page.mouse.click(8, viewport.height / 2);
+    await expect(popup).toBeHidden();
     expect(rec.failures).toEqual([]);
+  });
+
+  test("Ko-fi's button, pressed with Cmd or Ctrl, opens Ko-fi itself in a new tab", async ({ page }) => {
+    await AnalyticsRecorder.attach(page);
+    await standInForKofi(page);
+    await page.goto("/sponsor");
+    const button = page.getByRole("link", { name: "Ko-fi", exact: true });
+    const [tab] = await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
+    await tab.waitForLoadState();
+    expect(tab.url()).toBe("https://ko-fi.com/denot-test");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
+
+  test("on a phone, Ko-fi's popup is the whole screen, Close in reach", async ({ page }) => {
+    await AnalyticsRecorder.attach(page);
+    await standInForKofi(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/sponsor");
+    await page.getByRole("link", { name: "Ko-fi", exact: true }).click();
+    const popup = page.getByRole("dialog", { name: "Ko-fi: give to Megan Aileen Williams" });
+    await expect(popup).toBeVisible();
+    await expect(page.frameLocator("iframe.pg-kofi-frame").getByText("Ko-fi panel")).toBeVisible();
+    const card = (await settled(popup.locator(".pg-kofi-card")))!;
+    expect(card.x).toBe(0);
+    expect(card.y).toBeCloseTo(0, 1);
+    expect(card.width).toBeCloseTo(375, 1);
+    expect(card.height).toBeCloseTo(812, 1);
+    const close = (await popup.getByRole("button", { name: "Close" }).boundingBox())!;
+    expect(close.height).toBeGreaterThanOrEqual(44);
+    expect(close.x + close.width).toBeLessThanOrEqual(375);
+    expect((await popup.locator("iframe").boundingBox())!.height).toBeGreaterThan(700);
+    expect(await noSidewaysScroll(page)).toBe(true);
+    await popup.getByRole("button", { name: "Close" }).click();
+    await expect(popup).toBeHidden();
   });
 
   test("sponsoring REPO THEM is counted as support_clicked, with its project", async ({ page }) => {

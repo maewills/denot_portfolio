@@ -63,13 +63,10 @@ const WRITTEN = {
   "nav.season.prompt.motto.2": "is where",
   "nav.season.prompt.motto.3": ". Denot .",
   "nav.season.prompt.motto.4": "lives",
-  "nav.season.prompt.tag": "Seasons",
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   "nav.season.prompt.update.inSeason": "You're already in season",
-  "nav.season.prompt.festive": "Get festive?",
-  "nav.season.prompt.festive.label": "Get festive",
   "nav.season.prompt.done": "Done",
 
   // Home: the hero (Hero.tsx)
@@ -517,11 +514,10 @@ const WRITTEN = {
   "support.way.kofi": "Ko-fi",
   "support.way.githubsponsors": "GitHub Sponsors",
   "support.ui.ways": "Ways to give",
-  // Ko-fi's own panel, opened on the page: the button, the line under it, and
-  // the panel's name for screen readers
-  "support.ui.kofi.open": "Give through Ko-fi, right here",
-  "support.ui.kofi.note": "Opens Ko-fi's own panel on this page. Nothing loads from Ko-fi until you press; once it does, Ko-fi sees your visit.",
+  // Ko-fi's own panel, in a popup opened by the Ko-fi button: its name for
+  // screen readers, and the button that closes it
   "support.ui.kofi.title": "Ko-fi: give to Megan Aileen Williams",
+  "support.ui.kofi.close": "Close",
   "support.ui.newTab": "{label} (opens in a new tab)",
   "support.ui.sponsor.heading": "Sponsor a project",
   "support.ui.sponsor.intro": "Back REPO THEM through GitHub Sponsors: its hosting and upkeep, and the features it is still missing.",
@@ -563,4 +559,9 @@ export const DEFAULT_COPY: Record<SlotKey, string> = {
 export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5", "intro.card.2", "intro.card.3", "intro.card.4", "privacy.use.1", "privacy.use.2", "privacy.use.3", "privacy.use.4", "privacy.rights.1", "privacy.rights.2", "privacy.rights.3", "privacy.rights.4", "privacy.rights.5", "terms.responsibilities.1", "terms.responsibilities.2", "terms.responsibilities.3", "terms.responsibilities.4", "terms.responsibilities.5",
   // the lists on the pages about Megan: what she does, and her four roles
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^(cv\.do|profile\.role)\.\d+$/.test(key)),
+  // the lists in a piece of work's story: a Work row's body that has fewer
+  // items blanks the rest (src/lib/site/work-words.ts, bodyCopy), and so does
+  // a ticked Site Copy row left blank
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^portfolio\.entry\.[^.]+\.(did|outcome)\.\d+$/.test(key)),
+  ...Object.keys(projectCopyDefaults()).filter((key) => /^book\.project\.[^.]+\.((decision|outcome|note|stack)\.\d+|proof\.(figure|caption))$/.test(key)),
 ]

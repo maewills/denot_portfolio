@@ -7,6 +7,7 @@ import { workUrl } from "@/data/projects";
 import { fillIn, type T } from "@/lib/copy/words";
 import type { Project } from "@/types";
 import { roman } from "./flip-math";
+import { Paragraphs } from "@/components/case-study/Paragraphs";
 import { ProductShot } from "./ProductShot";
 import styles from "./Folio.module.css";
 
@@ -142,12 +143,14 @@ export function StoryPage({ project, index, next, t, interactive = true, onNext 
         <p className={styles.hook}>{project.hook}</p>
         <div>
           <p className={styles.lbl}>{t("book.problem.label")}</p>
-          <p className={styles.body}>{project.problem}</p>
+          <Paragraphs className={styles.body} text={project.problem} />
         </div>
-        <div className={styles.proof}>
-          <b>{project.proof.figure}</b>
-          <span>{project.proof.caption}</span>
-        </div>
+        {(project.proof.figure || project.proof.caption) && (
+          <div className={styles.proof}>
+            {project.proof.figure && <b>{project.proof.figure}</b>}
+            {project.proof.caption && <span>{project.proof.caption}</span>}
+          </div>
+        )}
         <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
       </div>
     </div>

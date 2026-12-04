@@ -41,10 +41,26 @@ export function copyText(copy: SiteCopy, key: SlotKey): string {
  *  (or is one of them), for a component to draw. */
 export function resolveCopy(copy: SiteCopy, prefixes: readonly string[]): Words {
   const out: Words = {}
+  const wanted = (key: string) => prefixes.some((p) => (p.endsWith(".") ? key.startsWith(p) : key === p))
   for (const key of Object.keys(DEFAULT_COPY) as SlotKey[]) {
-    if (prefixes.some((p) => (p.endsWith(".") ? key.startsWith(p) : key === p))) out[key] = copyText(copy, key)
+    if (wanted(key)) out[key] = copyText(copy, key)
+  }
+  // a list Notion makes longer than the code's: its items past the code's last
+  for (const key of Object.keys(copy) as SlotKey[]) {
+    if (key in out || !wanted(key) || !extendsList(key)) continue
+    const value = copy[key]?.trim()
+    if (value) out[key] = value
   }
   return out
+}
+
+/** Whether a slot is an item of one of the code's lists past its last item
+ *  (`book.project.starboard.decision.4` when the code has three): a Work
+ *  row's body can make a list longer (src/lib/site/work-words.ts, `bodyCopy`). */
+export function extendsList(key: string): boolean {
+  if (key in DEFAULT_COPY) return false
+  const at = /^(.+)\.(\d+)$/.exec(key)
+  return Boolean(at && `${at[1]}.1` in DEFAULT_COPY && Number(at[2]) > 1)
 }
 
 export { fillIn, makeT, type T } from "./words"

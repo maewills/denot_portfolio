@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
+import { Paragraphs } from "@/components/case-study/Paragraphs";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/data/projects";
@@ -48,7 +49,7 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
         <p className="pg-card-kind">{`${project.tagline} · ${project.year}`}</p>
         <h3 className="pg-card-name">{project.name}</h3>
         <p className="pg-card-tagline">{project.hook}</p>
-        <p className="pg-body">{project.description}</p>
+        <Paragraphs className="pg-body" text={project.description} />
         <Link href={workUrl(project)} className="btn btn-secondary btn-arrow">
           {labels.study}
         </Link>
@@ -99,7 +100,7 @@ function EntryPlate({ entry, plate, labels, note }: { entry: WorkEntry; plate: s
           {entry.name}
         </h3>
         <p className="pg-card-tagline">{entry.tagline}</p>
-        <p className="pg-body">{entry.summary}</p>
+        <Paragraphs className="pg-body" text={entry.summary} />
         {entry.client ? (
           <dl className="pg-entry-meta">
             <div>

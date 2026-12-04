@@ -167,3 +167,37 @@ describe("a Work row's Theme", () => {
     expect(publicChapter.slice(0, publicChapter.indexOf("\n### ", 4))).toContain("[Mobile Free Mondays, moved]");
   });
 });
+
+describe("a Work row's body", () => {
+  const body = (parts: Record<string, string[]>, intro: string[] = [], proof?: { figure?: string; caption: string }) => ({ intro, parts, ...(proof ? { proof } : {}) });
+
+  it("wins over the case study's slots: intro, paragraphs, lists longer and shorter than the code's, and the proof", () => {
+    const copy = withWorkWords(
+      { "book.project.sea-buddies.problem": "a Site Copy row" },
+      {},
+      { "sea-buddies": body({ problem: ["One.", "Two."], decisions: ["only one"], stack: ["a", "b", "c", "d", "e", "f", "g"] }, ["Intro one.", "Intro two."], { caption: "no figure" }) },
+    );
+    const t = reader(copy);
+    const project = projectsWithWords(t).find((p) => p.id === "sea-buddies")!;
+    expect(project.description).toBe("Intro one.\n\nIntro two.");
+    expect(project.problem).toBe("One.\n\nTwo.");
+    expect(project.decisions).toEqual(["only one"]);
+    expect(project.stack).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
+    expect(project.proof).toEqual({ figure: "", caption: "no figure" });
+  });
+
+  it("fills other work's summary, what she did and what came of it, and nothing it has no place for", () => {
+    const copy = withWorkWords({}, {}, { "learn-chromebook": body({ did: ["x", "y", "z", "w", "v", "u"], outcomes: ["A paragraph."], problem: ["no slot"] }, ["New intro."]) });
+    const entry = entriesWithWords(reader(copy)).find((e) => e.slug === "learn-chromebook")!;
+    expect(entry.summary).toBe("New intro.");
+    expect(entry.did).toEqual(["x", "y", "z", "w", "v", "u"]);
+    expect(entry.outcomes).toEqual(["A paragraph."]);
+    expect(Object.keys(copy).some((key) => key.includes("problem"))).toBe(false);
+  });
+
+  it("leaves a part it does not tell as the row and the code have it, and ignores work the site does not know", () => {
+    const copy = withWorkWords({ "book.project.sea-buddies.next": "from a row" }, {}, { "sea-buddies": body({ problem: ["p"] }), "no-such-work": body({}, ["x"]) });
+    expect(copy["book.project.sea-buddies.next"]).toBe("from a row");
+    expect(Object.keys(copy).some((key) => key.includes("no-such-work"))).toBe(false);
+  });
+});

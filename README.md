@@ -40,7 +40,7 @@ The site says who made it: [About](https://denot.app/about),
 [/links](https://denot.app/links) and a way to back the work at
 [/sponsor](https://denot.app/sponsor) (once `/support`, which still leads there): a coffee through Ko-fi
 or GitHub Sponsors (each shown once its address is in the Link of its
-`support.way.*` row, Ko-fi's own panel opening on the page when asked for), GitHub Sponsors to back
+`support.way.*` row, Ko-fi's button opening Ko-fi's own panel in a popup), GitHub Sponsors to back
 REPO THEM (no button opens an email), and a way to get involved with The Dead Good Club (become a member, or donate) and Mobile Free
 Mondays (take the pledge). They are written so that Google and AI
 assistants can recognise **Megan Aileen Williams** as a founder, builder,
@@ -131,7 +131,9 @@ directly, so every study can be shared and found by search.
   `book.project.<id>.` for each project, `study.` for a case study
   ([docs/site-copy.md](docs/site-copy.md)). A work's name, type, line, year,
   role, client, link and chapter are also on its own Work row (Title, Work
-  Type, Description, Year, Role, Client, Link, Theme), which wins
+  Type, Description, Year, Role, Client, Link, Theme), which wins, and the
+  row's page tells its story under headings (The problem, What I did, What
+  came of it…), which wins over all of them
   ([A piece of work's own row](docs/site-copy.md#a-piece-of-works-own-row)).
 - **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
   and its id in **Slug**. Give a case study a number in **Order** to put it in
@@ -175,7 +177,9 @@ The site always opens in autumn, exactly as it was drawn. A picker in the nav
 then lets a visitor switch to winter, spring or summer, and a **Festive**
 switch adds decorations inside the landscapes (eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
 Christmas lights; a tree in heavy blossom with glittering dew; fireflies). On a first visit a vintage bookmark unrolls
-under the picker and offers both. The choice is kept in the visitor's browser
+under the picker and offers today's season, once: changing season answers it,
+and a reload puts it away. Festive is not asked there; it is the lightbulb in
+the corner. The choice is kept in the visitor's browser
 (`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
 and never sent anywhere.
 
@@ -255,12 +259,12 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
-| `decorations_toggled` | Festive turned on or off: the lightbulb in the corner (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
+| `decorations_toggled` | Festive turned on or off with the lightbulb in the corner | `on`, `season`, `source` (`picker`) |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
-| `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `done` / `escape` / `switched`, a season chosen with its switch or the picker; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
-| `support_clicked` | A link with `data-support`: a tipping button on `/sponsor`, opening Ko-fi's panel there, "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `kofi-panel` / `githubsponsors` / `involved` / `page`), `project` (for GitHub Sponsors from a project, getting involved), `location` |
+| `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).

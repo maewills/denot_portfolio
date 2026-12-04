@@ -154,6 +154,9 @@ export type WorkWords = {
   theme?: string
 }
 
+/** A Work row's page: where its body is, and when it last changed. */
+export type WorkPage = { id: string; lastEdited: string }
+
 /** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
  *  same place as a phone's version of it, and its words from the row's Text. */
 export type ArtPicture = {
@@ -189,6 +192,9 @@ export type FieldNotesContent = {
   /** Work rows' words (Title, Work Type, Description, Year, Role, Client,
    *  Link, Theme): the work's Slug → them; a row with none is left out */
   workWords: Record<string, WorkWords>
+  /** Work rows themselves: the work's Slug → the row's page and its last
+   *  edit, to read its body by (src/lib/notion/work-body.ts) */
+  workPages: Record<string, WorkPage>
   /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
    *  with none is left out */
   artPictures: Record<string, ArtPicture[]>
@@ -278,6 +284,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const workOrder: Record<string, number> = {}
   const workPictures: Record<string, WorkPictures> = {}
   const workWords: Record<string, WorkWords> = {}
+  const workPages: Record<string, WorkPage> = {}
   const artPictures: Record<string, ArtPicture[]> = {}
   for (const row of rows) {
     const note = readPost(row)
@@ -316,12 +323,13 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       if ((desktop || phone) && !(slug in workPictures)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
       const words = readWorkWords(row)
       if (Object.keys(words).length && !(slug in workWords)) workWords[slug] = words
+      if (!(slug in workPages)) workPages[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     } else if (kind === KINDS.art && !(slug in artPictures)) {
       const art = readArtPictures(row)
       if (art.length) artPictures[slug] = art
     }
   }
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, artPictures }
+  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, artPictures }
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as

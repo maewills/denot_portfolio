@@ -12,9 +12,10 @@
  *   ticked, its Text the words on the button and its Link the address
  *   (https, on that site). With none set, the page
  *   offers sponsorship alone.
- * - Ko-fi's own panel can open on the page itself, from the Ko-fi address.
- *   Nothing loads from Ko-fi until the visitor presses for it (this site's
- *   browser contacts nobody else unasked: src/lib/field-notes/media.ts).
+ * - Ko-fi's button opens Ko-fi's own panel in a popup over the page, made
+ *   from the Ko-fi address (src/components/KofiPopup.tsx). Nothing loads
+ *   from Ko-fi until the visitor presses it (this site's browser contacts
+ *   nobody else unasked: src/lib/field-notes/media.ts).
  * - Sponsoring a project is through GitHub Sponsors: REPO THEM, the one
  *   project open to sponsors, has a button straight there. No button opens
  *   an email.
@@ -63,7 +64,8 @@ export function githubSponsorsUrl(links: Record<string, string> | undefined): st
 }
 
 /** Ko-fi's own panel for giving (its embed, without the feed of posts), for
- *  the Ko-fi page at `kofiUrl` (https://ko-fi.com/<name>). */
+ *  the Ko-fi page at `kofiUrl` (https://ko-fi.com/<name>): what the Ko-fi
+ *  button's popup shows. */
 export function kofiPanelUrl(kofiUrl: string): string | undefined {
   const url = wayUrl("kofi", kofiUrl);
   const name = url ? new URL(url).pathname.split("/").filter(Boolean)[0] : undefined;

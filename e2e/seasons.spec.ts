@@ -44,6 +44,25 @@ async function scrollDown(page: Page, by: number) {
   return last;
 }
 
+/**
+ * Records, on every page load, what of the bookmark animated: the leaf
+ * ("season-guide"), the unrolling ("bm-body", "bm-roll") and the sheet's
+ * swing ("season-bookmark"). A page where it does not drop records nothing.
+ */
+async function watchBookmark(page: Page) {
+  await page.addInitScript(() => {
+    const animated: string[] = [];
+    Object.assign(window, { __bookmarkAnimated: animated });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
+      const name = typeof this.className === "string" ? this.className.split(" ")[0] : "";
+      if (/^(season-guide|season-bookmark|bm-)/.test(name)) animated.push(name);
+      return animate.apply(this, args);
+    };
+  });
+}
+const bookmarkAnimated = (page: Page) => page.evaluate(() => (window as unknown as { __bookmarkAnimated: string[] }).__bookmarkAnimated);
+
 /** A visitor who has answered the cookie banner and the bookmark already. */
 async function returning(page: Page, stored: Record<string, string> = {}) {
   await page.addInitScript((entries) => {
@@ -80,6 +99,7 @@ test.describe("a first visit", () => {
   });
 
   test("in December the bookmark offers winter, once", async ({ page }) => {
+    await watchBookmark(page);
     await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
     await page.goto("/");
     // It waits for the cookie banner to be answered.
@@ -90,25 +110,24 @@ test.describe("a first visit", () => {
 
     await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
     await expect(bookmark(page)).toContainText("Switch from autumn to winter");
-    await expect(bookmark(page)).toContainText(DEFAULT_COPY["nav.season.festive.autumn"]);
+    // One question: Festive is the lightbulb in the corner, not asked here.
+    await expect(bookmark(page).getByRole("switch")).toHaveCount(1);
+    await expect(bookmark(page)).not.toContainText(/festive/i);
+    // It dropped: the leaf, then the unrolling.
+    expect(await bookmarkAnimated(page)).toEqual(expect.arrayContaining(["season-guide", "bm-body", "bm-roll"]));
 
-    // Winter starts the page again; the bookmark, not yet answered, unrolls
-    // again after the opening, with winter on.
+    // Winter answers it. The page starts again in winter, and the bookmark
+    // does not drop again: no leaf, no unrolling.
     await startsAgain(page, () => bookmark(page).getByRole("switch", { name: "Update season" }).click());
     await expect(html(page)).toHaveAttribute("data-season", "winter");
-    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
-    await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toHaveAttribute("aria-checked", "true");
-    await expect(bookmark(page)).toContainText("Christmas lights in the trees");
-    await bookmark(page).getByRole("switch", { name: "Get festive" }).click();
-    await expect(html(page)).toHaveAttribute("data-deco", "on");
-    await expect(page.locator('#hero .season-scene[data-scene="winter"] .season-twinkle').first()).toBeAttached();
-
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    expect(await page.evaluate(() => window.localStorage.getItem("denot-season-asked"))).toBe("1");
+    await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
+    expect(await bookmarkAnimated(page)).toEqual([]);
 
     await page.reload();
     await expect(html(page)).toHaveAttribute("data-season", "winter");
-    await expect(html(page)).toHaveAttribute("data-deco", "on");
+    await expect(html(page)).toHaveAttribute("data-deco", "off");
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
   });
@@ -1074,8 +1093,8 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its two switches and Done, then out.
-      for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+      // Its switch and Done, then out.
+      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
       await expect(bookmark(page).getByRole("button", { name: "Done" })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sheet(page)).toHaveCount(0);
@@ -1107,6 +1126,16 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "scrolled" });
     });
 
+    test("changing season from it starts the page again at once, without it", async ({ page }) => {
+      const rec = await bookmarkOut(page);
+      await startsAgain(page, () => bookmark(page).getByRole("switch", { name: "Update season" }).click());
+      await expect(html(page)).toHaveAttribute("data-season", "winter");
+      await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "switched" });
+      await page.waitForTimeout(3_000); // with reduced motion it would be out after 1.2 s
+      await expect(bookmark(page)).toHaveCount(0);
+    });
+
     test("Done gives the keyboard back to the picker", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await bookmark(page).getByRole("button", { name: "Done" }).click();
@@ -1132,6 +1161,48 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     // Back home, in the same visit, it does not come back.
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("a reload leaves it behind, put away for good: it does not drop again", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    await page.reload();
+    expect(await asked(page)).toBe("1");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page" });
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("changing season from it answers it: it rolls up as night falls, and the page starts again without it", async ({ page }) => {
+    await watchBookmark(page);
+    const rec = await bookmarkOut(page);
+    const toggle = bookmark(page).getByRole("switch", { name: "Update season" });
+    await startsAgain(page, async () => {
+      await toggle.click();
+      // Rolling up under the dusk, its switch showing the choice.
+      await expect(sheet(page)).toHaveAttribute("data-leaving", "true", { timeout: 400 });
+      await expect(toggle).toHaveAttribute("aria-checked", "true", { timeout: 400 });
+    });
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    expect(await asked(page)).toBe("1");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "switched" });
+    // It dropped once: shown once, put away once, and nothing drops on the page that started again.
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+    expect(await bookmarkAnimated(page)).toEqual([]);
+    expect(rec.posthog.filter((e) => e.event === "season_prompt_shown")).toHaveLength(1);
+    expect(rec.posthog.filter((e) => e.event === "season_prompt_closed")).toHaveLength(1);
+  });
+
+  test("so does changing season with the picker, its clasp", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    await startsAgain(page, () => pick(page, "Spring"));
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "switched" });
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
   });

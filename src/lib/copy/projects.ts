@@ -13,6 +13,7 @@
 import { projects } from "@/data/projects"
 import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 import { siteOf } from "@/lib/site/work-site"
+import { itemsOf } from "./words"
 import type { Project } from "@/types"
 
 type ProjectKey = `book.project.${string}`
@@ -55,10 +56,10 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
 /** The projects with their words from `t` and their pictures: those set in
  *  Notion (`shots`, src/lib/site/work-pictures.ts) before the data file's;
  *  everything else as the data file has it. */
-export function projectsWithWords(t: (key: ProjectKey) => string, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
+export function projectsWithWords(t: ((key: ProjectKey) => string) & { has?: (key: ProjectKey) => boolean }, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {
     const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey
-    const each = (items: readonly string[], field: string) => items.map((_, i) => t(k(`${field}.${i + 1}`))).filter(Boolean)
+    const each = (items: readonly string[], field: string) => itemsOf(t, k(field), items.length)
     return {
       ...p,
       name: t(k("name")),

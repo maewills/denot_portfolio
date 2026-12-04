@@ -10,7 +10,8 @@ import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots"
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
 import { entryUrl } from "./portfolio";
 
-const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
+/** A link line; its note on the one line, however many paragraphs it has. */
+const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note.replace(/\s+/g, " ").trim()}` : ""}`;
 
 /** `filed`: the chapter a Work row in Notion files each piece of work under
  *  (src/lib/site/work-words.ts, filedUnder). */
