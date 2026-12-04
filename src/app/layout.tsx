@@ -3,6 +3,7 @@ import "./globals.css";
 import "./site-pages.css";
 import "./season-tokens.css";
 import "./seasons.css";
+import { fontVariables } from "./fonts";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
@@ -44,7 +45,9 @@ export default async function RootLayout({
   return (
     // The season attributes are written before first paint by the boot script
     // (src/lib/season/boot.ts), so <html> differs from the server's on purpose.
-    <html lang="en" data-season="autumn" data-deco="off" suppressHydrationWarning>
+    // The font classes define the three typefaces' variables (src/app/fonts.ts):
+    // served from the site itself, so no page asks Google for anything.
+    <html lang="en" className={fontVariables} data-season="autumn" data-deco="off" suppressHydrationWarning>
       <head>
         {/* First in <head>: a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
@@ -54,16 +57,6 @@ export default async function RootLayout({
         {PROFILES.map((profile) => (
           <link key={profile.id} rel="me" href={profile.href} />
         ))}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Ysabeau+Office:ital,wght@0,300..700;1,300..700&family=Reenie+Beanie&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
         <script

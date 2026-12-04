@@ -29,14 +29,17 @@
   --color-seal-light: #f5eded;
 
   /* Typography */
-  /* Fraunces for display, Ysabeau Office for body and UI (loaded in layout.tsx).
+  /* Fraunces for display, Ysabeau Office for body and UI. Both are served from
+     the site itself: src/app/fonts.ts loads them with next/font and defines
+     --font-fraunces, --font-ysabeau-office and --font-reenie-beanie on <html>.
+     Each token names its variable first, then the family by name.
      The rules that set them: large headings -0.03em / 1.0, paragraphs -0.01em,
      small UI text at 500 or 600. Held by src/app/typography.test.ts. */
-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
-  --font-sans: "Ysabeau Office", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces, "Fraunces"), "Iowan Old Style", "Palatino Linotype", serif;
+  --font-sans: var(--font-ysabeau-office, "Ysabeau Office"), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-display);
   /* A previous reader's pencil: the name inside the cover and the signature, nothing else */
-  --font-hand: "Reenie Beanie", "Bradley Hand", cursive;
+  --font-hand: var(--font-reenie-beanie, "Reenie Beanie"), "Bradley Hand", cursive;
 
   /* Layout System */
   --container-max-width: 1400px;
