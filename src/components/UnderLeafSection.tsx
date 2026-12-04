@@ -20,7 +20,7 @@ const PAGES: FooterLink[] = [
   { slot: "footer.links.art", href: "/art" },
   { slot: "footer.links.fieldNotes", href: "/field-notes" },
   { slot: "footer.links.links", href: "/links" },
-  { slot: "footer.links.support", href: "/support" },
+  { slot: "footer.links.support", href: "/sponsor" },
   // Merge Mae game link, pending sign-off before going live:
   // { slot: "footer.links.merge", href: "/merge" },
 ];

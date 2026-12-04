@@ -5,7 +5,8 @@
  * the pieces hold their place on the tree tops at any screen size
  * (cover.ts). Lights and blossom are only ever placed on a cell of the
  * foliage mask, which scripts/foliage-mask.py reads from the picture itself:
- * replace an illustration and its mask must be regenerated.
+ * replace an illustration and its mask must be regenerated, and its spring
+ * tree, sun and glints checked against it.
  */
 
 export const MASK_COLS = 64;
@@ -29,11 +30,30 @@ export interface Landscape {
    *  fraction of the picture's height, 1 to face the other way]. Further back
    *  is smaller. */
   pumpkins: [number, number, number, number][];
+  /** Spring's one tree in flower: an ellipse [x, y of its middle, radius
+   *  across, radius down] round its crown. Blossom sits on the foliage cells
+   *  inside it, and nowhere else. */
+  blossomTree: [number, number, number, number];
+  /** Spring's sunlight: where the beams start [x, y] (above the picture is
+   *  fine) and the span they fan out to [x0, x1, y]. */
+  sun: { from: [number, number]; to: [number, number, number] };
+  /** Spring's sunlight glints, besides those on the tree in flower: boxes
+   *  [x0, x1, y0, y1] where light catches (water, a sunlit path), and how many each holds. */
+  glints: [number, number, number, number, number][];
 }
 
 /** Autumn's Festive artwork (scripts/festive-sprites.py). */
 export const PUMPKIN_ART = { src: "/seasons/autumn/pumpkin.webp", width: 310, height: 320 };
 export const BAT_ART = { src: "/seasons/autumn/bat.webp", width: 527, height: 560 };
+
+/** Spring's blossom in the tree: the owner's watercolour flowers, the same
+ *  pictures that fall (sprites.ts). `soft` is the one painted out of focus,
+ *  for the back of the crown. */
+export const BLOSSOM_ART = [
+  { src: "/seasons/spring/blossom-1.webp", width: 192, height: 162, soft: false },
+  { src: "/seasons/spring/blossom-2.webp", width: 175, height: 192, soft: true },
+  { src: "/seasons/spring/blossom-3.webp", width: 158, height: 192, soft: false },
+] as const;
 
 const HERO_MASK = [
     "0011000000100000000000000000000000001100000000000000000000000000",
@@ -146,6 +166,13 @@ export const HERO_LANDSCAPE: Landscape = {
   // one far off where the path meets the grass, two nearer; all clear of the
   // words and the library stamp
   pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1]],
+  // the lit crown right of the gap in the trees, over the path
+  blossomTree: [0.625, 0.205, 0.088, 0.115],
+  // from over the trees, falling across the path
+  sun: { from: [0.54, -0.14], to: [0.36, 0.84, 0.8] },
+  // the sunlit grass under the trees on the right, clear of the words on
+  // the left (on a phone it is off screen, and only the tree glints)
+  glints: [[0.66, 0.94, 0.32, 0.44, 6]],
 };
 
 /** "How we work": /denot background var flipped.png */
@@ -166,4 +193,10 @@ export const ABOUT_LANDSCAPE: Landscape = {
   ],
   // on the right bank, away from the words
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
+  // the round tree on the right bank, by the river
+  blossomTree: [0.722, 0.495, 0.064, 0.105],
+  // over the hills, falling on the river
+  sun: { from: [0.56, -0.1], to: [0.36, 0.86, 0.9] },
+  // on the river, from under the bridge down to the near bank
+  glints: [[0.3, 0.5, 0.63, 0.69, 4], [0.38, 0.6, 0.72, 0.77, 4], [0.54, 0.97, 0.8, 0.87, 7], [0.72, 0.97, 0.9, 0.97, 4]],
 };

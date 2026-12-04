@@ -7,7 +7,7 @@
  * src/lib/copy/pages.ts): a ticked row in Notion replaces them.
  */
 import { ABOUT_PATH, CV_PATH, PERSON, WORK_PATH } from "./person";
-import { SUPPORT_PATH } from "./support";
+import { SPONSOR_PATH } from "./support";
 
 export interface BioLink {
   href: string;
@@ -27,5 +27,5 @@ export const BIO_LINKS: BioLink[] = [
   { href: "https://deadgoodclub.com/", label: "The Dead Good Club", note: "AI ethics, media literacy, attention health" },
   { href: "/field-notes", label: "Field Notes", note: "What I’m writing" },
   { href: `mailto:${PERSON.email}`, label: "Say hello", note: PERSON.email },
-  { href: SUPPORT_PATH, label: "Support my work", note: "Buy me a coffee, or sponsor a project" },
+  { href: SPONSOR_PATH, label: "Sponsor my work", note: "Buy me a coffee, or sponsor a project" },
 ];

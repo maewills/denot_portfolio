@@ -22,8 +22,9 @@
  *   (SHOT_PICTURES), which take the place of the code's;
  * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
  *   phone's cut, one more for Image-making, and a hidden row's, never shown;
- * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
- *   real, one on the wrong site, which the support page must ignore;
+ * - the addresses of three tipping pages in their rows' Link (COPY_LINKS):
+ *   two real (Ko-fi, GitHub Sponsors), one on the wrong site, which the
+ *   support page must ignore;
  * - em dashes, typed as an editor might: in a page title (a Site Copy row,
  *   which the site takes them out of) and in a note's words, a caption and a
  *   code block (writing, which keeps them).
@@ -57,7 +58,7 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
   // an em dash typed into Notion never shows: the site reads it as a comma
-  "meta.support.title": { text: "Support \u2014 Megan Aileen Williams" },
+  "meta.support.title": { text: "Sponsor \u2014 Megan Aileen Williams" },
   // a frame's words, reworded for the picture uploaded to its Work row
   "portfolio.entry.google-retail-training.shot.phone": { text: "A certification pathway in Google Retail Training on a phone" },
 };
@@ -68,8 +69,10 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
  */
 export const COPY_LINKS: Record<string, string> = {
   "support.way.kofi": "https://ko-fi.com/denot-test",
-  // not Buy Me a Coffee's own site, so never offered
-  "support.way.buymeacoffee": "https://buymeacoffee.example.com/denot-test",
+  "support.way.githubsponsors": "https://github.com/sponsors/denot-test",
+  // Buy Me a Coffee is no longer one of the ways: never offered, even with
+  // a row in Notion at its real address
+  "support.way.buymeacoffee": "https://buymeacoffee.com/denot-test",
 };
 
 /** The em dash, written as an escape: no file in the repo holds one
@@ -314,6 +317,29 @@ function rows(base: string): Row[] {
       tags: [["Process", "orange"], ["Games", "green"]],
       cover: { type: "external", external: { url: `${base}/files/merge-cover.jpg` } },
       created: "2026-11-02T09:00:00.000Z",
+    },
+    // Case studies of client work on the Work page (`caseStudy` in
+    // src/lib/site/portfolio.ts): Waymo's is live, so its plate links to it;
+    // Compute with Google's is scheduled, so its plate does not yet; Google
+    // Retail Training's is not here at all, so its plate does not either.
+    {
+      id: fakeId("note:waymo"),
+      kind: "Post",
+      title: "Making complex training easier to navigate and manage",
+      published: true,
+      slug: "waymou-connected-learning-journey",
+      date: "2026-09-01",
+      description: "How research, platform design and lifecycle communications made operational training easier to navigate.",
+      created: "2026-09-01T09:00:00.000Z",
+    },
+    {
+      id: fakeId("note:chromebook"),
+      kind: "Post",
+      title: "Building a Learning Experience From Awareness to Ambassadorship",
+      published: true,
+      slug: "awareness-to-ambassadorship-connected-learning-journey",
+      date: "2099-06-01",
+      created: "2026-09-02T09:00:00.000Z",
     },
     { id: fakeId("note:draft"), kind: "Post", title: "Unfinished thoughts", published: false, date: "2026-11-01", created: "2026-11-03T09:00:00.000Z" },
     { id: fakeId("note:future"), kind: "Post", title: "From the future", published: true, date: "2099-01-01", created: "2026-11-04T09:00:00.000Z" },

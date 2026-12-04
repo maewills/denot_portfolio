@@ -169,11 +169,11 @@ describe("readContent", () => {
   it("takes em dashes out of the site's own words, never out of a note or a bio", () => {
     const EM = "\u2014"; // an escape: no file holds the dash itself
     const content = readContent([
-      row({ id: "a", kind: "Site Copy", title: "meta.support.title", text: `Support ${EM} Megan` }),
+      row({ id: "a", kind: "Site Copy", title: "meta.support.title", text: `Sponsor ${EM} Megan` }),
       row({ id: "b", title: `Trust ${EM} and the Bad Fan`, description: `"Quoted."${EM}Clive Thompson` }),
       row({ id: "c", kind: "Person", title: "Megan Williams", text: `Designer ${EM} and writer` }),
     ]);
-    expect(content.copy["meta.support.title"]).toBe("Support, Megan");
+    expect(content.copy["meta.support.title"]).toBe("Sponsor, Megan");
     expect(content.notes[0]).toMatchObject({ title: `Trust ${EM} and the Bad Fan`, description: `"Quoted."${EM}Clive Thompson` });
     expect(content.people[0].bio).toBe(`Designer ${EM} and writer`);
   });

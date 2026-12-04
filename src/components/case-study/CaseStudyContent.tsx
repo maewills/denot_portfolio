@@ -5,7 +5,7 @@ import { roman } from "@/components/folio/flip-math";
 import { workUrl } from "@/data/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
+import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
@@ -26,6 +26,12 @@ interface CaseStudyContentProps {
   sequence?: readonly string[];
   /** The pictures of the work set in Notion (src/lib/site/shots.ts). */
   shots?: WorkShots;
+  /** The GitHub Sponsors page (githubSponsorsUrl): where "Sponsor this
+   *  project" goes. GITHUB_SPONSORS when not given. */
+  sponsorUrl?: string;
+  /** Where to get involved with this project (involvedUrl), for the ones
+   *  that run on people joining in. */
+  involvedUrl?: string;
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
@@ -36,6 +42,8 @@ export function CaseStudyContent({
   titleId,
   sequence,
   shots,
+  sponsorUrl = GITHUB_SPONSORS,
+  involvedUrl,
 }: CaseStudyContentProps) {
   const t = makeT(words);
   const projects = projectsWithWords(t, projectsById(sequence), shots);
@@ -194,10 +202,32 @@ export function CaseStudyContent({
           </a>
         )}
         {isSponsored(project.id) && (
-          // Its slip on the support page, where a sponsor writes in
-          <a className={styles.sponsor} href={`${SUPPORT_PATH}#${project.id}`} data-support="sponsor" data-support-project={project.id}>
+          // Straight to GitHub Sponsors, the mark it wears
+          <a
+            className={styles.sponsor}
+            href={sponsorUrl}
+            target="_blank"
+            rel="noopener"
+            aria-label={t("study.sponsor.label")}
+            data-support="githubsponsors"
+            data-support-project={project.id}
+          >
             <SocialIcon name="githubsponsors" />
-            {t("study.sponsor")}
+            {t("study.sponsor")} ↗
+          </a>
+        )}
+        {involvedUrl && isInvolved(project.id) && (
+          // A project that runs on people joining in: its own page for it
+          <a
+            className={styles.sponsor}
+            href={involvedUrl}
+            target="_blank"
+            rel="noopener"
+            aria-label={fillIn(t("support.ui.newTab"), { label: t(`support.involved.${project.id}`) })}
+            data-support="involved"
+            data-support-project={project.id}
+          >
+            {t(`support.involved.${project.id}`)} ↗
           </a>
         )}
         {next && surface === "panel" && (

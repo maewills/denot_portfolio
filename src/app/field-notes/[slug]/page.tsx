@@ -33,7 +33,7 @@ import { getNoteBody } from "@/lib/content/store";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
-import { SUPPORT_PATH } from "@/lib/site/support";
+import { SPONSOR_PATH } from "@/lib/site/support";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -201,7 +201,7 @@ export default async function FieldNotePage(props: Props) {
           <p className="fn-support" data-track-location="field-note-support">
             {fillNodes(t("field-notes.note.support"), {
               link: (
-                <Link href={SUPPORT_PATH} data-support="page">
+                <Link href={SPONSOR_PATH} data-support="page">
                   {t("field-notes.note.supportLink")}
                 </Link>
               ),

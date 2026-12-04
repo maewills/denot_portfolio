@@ -3,81 +3,159 @@ import { expect, test, type Page } from "@playwright/test";
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
 
 /**
- * Supporting the work (src/app/support), the ways to it from the rest of the
+ * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
  * site, and no em dashes in the site's own words. The stand-in Notion holds a
- * Ko-fi address in support.way.kofi's Link, a Buy Me a Coffee one on the wrong
- * site (never offered), an em dash typed into the page's own title (site
+ * Ko-fi address in support.way.kofi's Link, a GitHub Sponsors one, a Buy Me a
+ * Coffee one on the wrong site (never offered), an em dash typed into the page's own title (site
  * copy, so taken out) and em dashes in a note's words, a caption and a code
  * block (writing, so kept) (e2e/support/fake-notion-data.mts).
  */
 
-const SPONSORED = ["Dead Good Club", "Sea-Buddies", "How to Puzzle Out AI Writing", "Mobile Free Mondays", "REPO THEM"];
+/** Open to sponsors: REPO THEM alone. The rest of the free work grows by
+ *  people joining in, each on its own site. */
+const SPONSORED = ["REPO THEM"];
+const INVOLVED = [
+  { name: "Dead Good Club", id: "deadgoodclub", words: "Become a member, or donate", url: "https://deadgoodclub.com/memberships" },
+  { name: "Mobile Free Mondays", id: "mobilefreemondays", words: "Take the pledge", url: "https://www.mobilefreemondays.com/pledge" },
+];
 
 /** The em dash and the horizontal bar, as escapes: no file holds one. */
 const DASH = /[\u2014\u2015]/;
 
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test.describe("the support page", () => {
-  test("offers the tipping pages set in Notion, and a letter for each free project", async ({ page }) => {
+test.describe("the sponsor page", () => {
+  test("offers the tipping pages set in Notion, GitHub Sponsors for REPO THEM, and no email", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
-    await page.goto("/support");
+    await page.goto("/sponsor");
     // the em dash typed into meta.support.title reads as a comma
-    await expect(page).toHaveTitle("Support, Megan Aileen Williams");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Support the work");
+    await expect(page).toHaveTitle("Sponsor, Megan Aileen Williams");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sponsor the work");
 
-    // Ko-fi, set in Notion, is offered; Buy Me a Coffee's address is on the
-    // wrong site, and GitHub Sponsors has none, so neither is
+    // Ko-fi and GitHub Sponsors, set in Notion, are offered; Buy Me a
+    // Coffee's address is on the wrong site, so it is not
     const ways = page.getByRole("list", { name: "Ways to give" }).getByRole("link");
-    await expect(ways).toHaveCount(1);
-    await expect(ways).toHaveText("Ko-fi");
-    await expect(ways).toHaveAttribute("href", "https://ko-fi.com/denot-test");
-    await expect(ways).toHaveAttribute("target", "_blank");
-    await expect(ways).toHaveAttribute("aria-label", "Ko-fi (opens in a new tab)");
-    await expect(ways.locator("svg[data-icon='kofi']")).toHaveCount(1);
+    await expect(ways).toHaveText(["Ko-fi", "GitHub Sponsors"]);
+    const kofi = ways.first();
+    await expect(kofi).toHaveAttribute("href", "https://ko-fi.com/denot-test");
+    await expect(kofi).toHaveAttribute("target", "_blank");
+    await expect(kofi).toHaveAttribute("aria-label", "Ko-fi (opens in a new tab)");
+    await expect(kofi.locator("svg[data-icon='kofi']")).toHaveCount(1);
+    await expect(ways.last()).toHaveAttribute("href", "https://github.com/sponsors/denot-test");
     await expect(page.locator('a[href*="buymeacoffee"]')).toHaveCount(0);
 
-    // one card per free project, each with a letter already begun
-    const cards = page.locator(".pg-sponsor");
-    await expect(cards.locator("h3")).toHaveText(SPONSORED);
-    for (const name of SPONSORED) {
-      const letter = page.getByRole("link", { name: `Sponsor ${name}`, exact: true });
-      const href = (await letter.getAttribute("href")) ?? "";
-      expect(href.startsWith("mailto:hello@denot.app?"), name).toBe(true);
-      const query = new URLSearchParams(href.split("?")[1]);
-      expect(query.get("subject")).toBe(`Sponsoring ${name}`);
-      expect(query.get("body")).toBe(`Hello Megan,\n\nI would like to sponsor ${name}.\n\n`);
+    // REPO THEM, the one project open to sponsors: straight to GitHub Sponsors
+    const sponsor = page.locator("section[aria-labelledby='sponsor']");
+    await expect(sponsor.locator(".pg-sponsor h3")).toHaveText(SPONSORED);
+    const github = sponsor.getByRole("link", { name: "Sponsor REPO THEM (opens in a new tab)", exact: true });
+    await expect(github).toHaveText("Sponsor REPO THEM");
+    await expect(github).toHaveAttribute("href", "https://github.com/sponsors/denot-test");
+    await expect(github).toHaveAttribute("target", "_blank");
+    await expect(github).toHaveAttribute("data-support", "githubsponsors");
+    await expect(github).toHaveAttribute("data-support-project", "repothem");
+    await expect(github.locator("svg[data-icon='githubsponsors']")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "About REPO THEM" })).toHaveAttribute("href", "/work/repothem");
+    // nothing else is offered to sponsors: not Sea-Buddies, not the crossword
+    await expect(page.getByRole("link", { name: /^Sponsor (?!REPO THEM)/ })).toHaveCount(0);
+    await expect(page.getByText(/Sea-Buddies|Puzzle Out AI Writing/)).toHaveCount(0);
+    // and no button on the page opens an email
+    await expect(page.locator("main a[href^='mailto:']")).toHaveCount(0);
+
+    // Get involved: The Dead Good Club and Mobile Free Mondays, each on its own site
+    const involved = page.locator("section[aria-labelledby='involved']");
+    await expect(involved.getByRole("heading", { level: 2 })).toHaveText("Get involved");
+    await expect(involved.locator(".pg-sponsor h3")).toHaveText(INVOLVED.map((item) => item.name));
+    for (const { name, id, words, url } of INVOLVED) {
+      const join = involved.getByRole("link", { name: `${name}: ${words} (opens in a new tab)` });
+      await expect(join).toHaveText(words);
+      await expect(join).toHaveAttribute("href", url);
+      await expect(join).toHaveAttribute("target", "_blank");
+      await expect(join).toHaveAttribute("data-support", "involved");
+      await expect(join).toHaveAttribute("data-support-project", id);
+      await expect(involved.getByRole("link", { name: `About ${name}` })).toHaveAttribute("href", `/work/${id}`);
     }
-    await expect(page.getByRole("link", { name: "About Sea-Buddies" })).toHaveAttribute("href", "/work/sea-buddies");
+    await expect(page.locator(".pg-sponsor h3", { hasText: "Sea-Buddies" })).toHaveCount(0);
 
     // a breadcrumb for search engines
     const crumbs = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/support"))).toBe(true);
+    expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/sponsor"))).toBe(true);
+  });
+
+  test("was /support until it was renamed, and old links still land on it", async ({ page, request }) => {
+    const moved = await request.get("/support", { maxRedirects: 0 });
+    expect(moved.status()).toBe(307);
+    expect(moved.headers().location).toBe("/sponsor");
+    // a shared link to a project's card keeps its place
+    await page.goto("/support#deadgoodclub");
+    await expect(page).toHaveURL(/\/sponsor#deadgoodclub$/);
+    await expect(page.locator("#deadgoodclub")).toBeInViewport();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sponsor the work");
   });
 
   test("fits a phone", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/support");
+    await page.goto("/sponsor");
     expect(await noSidewaysScroll(page)).toBe(true);
     // the page clips what spills sideways, so check each slip and its words fit
     const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-support-way").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth).map((el) => el.textContent?.slice(0, 40)),
     );
     expect(spill).toEqual([]);
-    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way, .pg-kofi-open").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
   });
 
-  test("a sponsor letter is counted as support_clicked, with its project", async ({ page }) => {
+  test("opens Ko-fi's own panel on the page, and loads nothing from Ko-fi until asked", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);
-    await page.goto("/support");
+    // Ko-fi itself is stood in for: the panel is a page of Ko-fi's
+    const kofi: string[] = [];
+    await page.route(/^https:\/\/(www\.)?ko-fi\.com\//, (route) => {
+      kofi.push(route.request().url());
+      return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Ko-fi</title><p>Ko-fi panel</p>" });
+    });
+    await page.goto("/sponsor");
+    await acceptAll(page);
+    const open = page.getByRole("button", { name: "Give through Ko-fi, right here" });
+    await expect(open).toBeVisible();
+    await expect(page.getByText("Nothing loads from Ko-fi until you press")).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    expect(kofi).toEqual([]);
+
+    await open.click();
+    const panel = page.locator("iframe.pg-kofi-frame");
+    await expect(panel).toHaveAttribute("src", "https://ko-fi.com/denot-test/?hidefeed=true&widget=true&embed=true&preview=true");
+    await expect(panel).toHaveAttribute("title", "Ko-fi: give to Megan Aileen Williams");
+    await expect(panel).toBeFocused();
+    await expect(open).toHaveCount(0);
+    await expect.poll(() => kofi.length).toBeGreaterThan(0);
+    await expect(page.frameLocator("iframe.pg-kofi-frame").getByText("Ko-fi panel")).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.height).toBeGreaterThan(600);
+    expect(await noSidewaysScroll(page)).toBe(true);
+    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "kofi-panel", location: "support" });
+    expect(rec.failures).toEqual([]);
+  });
+
+  test("sponsoring REPO THEM is counted as support_clicked, with its project", async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.goto("/sponsor");
     await acceptAll(page);
     await stopLinkNavigation(page);
-    await page.getByRole("link", { name: "Sponsor Sea-Buddies", exact: true }).click();
-    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "sponsor", project: "sea-buddies", location: "support" });
-    await expect.poll(() => rec.gaEvent("support_clicked")?.params.get("ep.project")).toBe("sea-buddies");
+    await page.getByRole("link", { name: "Sponsor REPO THEM (opens in a new tab)", exact: true }).click();
+    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "githubsponsors", project: "repothem", location: "support" });
+    await expect.poll(() => rec.gaEvent("support_clicked")?.params.get("ep.project")).toBe("repothem");
+    expect(rec.failures).toEqual([]);
+  });
+
+  test("getting involved is counted as support_clicked, with its project", async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.goto("/sponsor");
+    await acceptAll(page);
+    await stopLinkNavigation(page);
+    await page.getByRole("link", { name: "Mobile Free Mondays: Take the pledge (opens in a new tab)" }).click();
+    await expect.poll(() => rec.posthogEvent("support_clicked")?.properties).toMatchObject({ method: "involved", project: "mobilefreemondays", location: "support" });
     expect(rec.failures).toEqual([]);
   });
 });
@@ -87,29 +165,52 @@ test.describe("the ways to it", () => {
     await AnalyticsRecorder.attach(page);
   });
 
-  test("a free project's case study links to its own card; client and paid work do not", async ({ page }) => {
-    await page.goto("/work/sea-buddies");
-    const sponsor = page.getByRole("link", { name: "Sponsor this project" });
-    await expect(sponsor).toHaveAttribute("href", "/support#sea-buddies");
-    await sponsor.click();
-    await expect(page).toHaveURL(/\/support#sea-buddies$/);
-    await expect(page.locator("#sea-buddies")).toBeInViewport();
+  test("REPO THEM's case study goes straight to GitHub Sponsors, the mark it wears; no other study asks for a sponsor", async ({ page }) => {
+    await page.goto("/work/repothem");
+    const sponsor = page.getByRole("link", { name: "Sponsor this project on GitHub Sponsors (opens in a new tab)" });
+    await expect(sponsor).toHaveAttribute("href", "https://github.com/sponsors/denot-test");
+    await expect(sponsor).toHaveAttribute("target", "_blank");
+    await expect(sponsor).toHaveAttribute("data-support", "githubsponsors");
+    await expect(sponsor).toHaveAttribute("data-support-project", "repothem");
+    await expect(sponsor).toHaveText("Sponsor this project ↗");
+    await expect(sponsor.locator("svg[data-icon='githubsponsors']")).toHaveCount(1);
 
-    await page.goto("/work/starboard");
-    await expect(page.getByRole("link", { name: "Sponsor this project" })).toHaveCount(0);
+    for (const id of ["starboard", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub", "mobilefreemondays"]) {
+      await page.goto(`/work/${id}`);
+      await expect(page.getByRole("link", { name: /Sponsor this project/ }), id).toHaveCount(0);
+    }
   });
 
-  test("every note ends by asking for support", async ({ page }) => {
+  test("The Dead Good Club's and Mobile Free Mondays' case studies say how to get involved", async ({ page }) => {
+    for (const [id, words, url] of [
+      ["deadgoodclub", "Become a member, or donate", "https://deadgoodclub.com/memberships"],
+      ["mobilefreemondays", "Take the pledge", "https://www.mobilefreemondays.com/pledge"],
+    ]) {
+      await page.goto(`/work/${id}`);
+      const join = page.getByRole("link", { name: `${words} (opens in a new tab)` });
+      await expect(join).toHaveAttribute("href", url);
+      await expect(join).toHaveAttribute("target", "_blank");
+      await expect(join).toHaveText(`${words} ↗`);
+    }
+    for (const id of ["repothem", "sea-buddies", "starboard"]) {
+      await page.goto(`/work/${id}`);
+      await expect(page.locator('a[data-support="involved"]'), id).toHaveCount(0);
+    }
+  });
+
+  test("every note ends by asking for a sponsor", async ({ page }) => {
     await page.goto("/field-notes/haunting-the-grid");
     const line = page.locator(".fn-support");
-    await expect(line).toHaveText("Found this useful? Support the work.");
-    await expect(line.getByRole("link", { name: "Support the work" })).toHaveAttribute("href", "/support");
+    await expect(line).toHaveText("Found this useful? Sponsor the work.");
+    await expect(line.getByRole("link", { name: "Sponsor the work" })).toHaveAttribute("href", "/sponsor");
   });
 
-  test("the footer lists the pages, Support among them, then email and every profile by its icon", async ({ page }) => {
+  test("the footer lists the pages, Sponsor among them, then email and every profile by its icon", async ({ page }) => {
     await page.goto("/about");
     const footer = page.locator('[data-track-location="footer"]');
-    await expect(footer.getByRole("link", { name: "Support", exact: true })).toHaveAttribute("href", "/support");
+    await expect(footer.getByRole("link", { name: "Sponsor", exact: true })).toHaveAttribute("href", "/sponsor");
+    // nothing on the site calls it Support any more: that read as a helpdesk
+    await expect(page.getByRole("link", { name: /^Support/ })).toHaveCount(0);
     // the address is an icon now, not one of the words
     await expect(page.locator(".footer-links a[href^='mailto:']")).toHaveCount(0);
 
@@ -153,7 +254,7 @@ test.describe("no em dashes in the site's own words", () => {
     "/work/sea-buddies",
     "/art",
     "/links",
-    "/support",
+    "/sponsor",
     "/field-notes",
     "/field-notes/haunting-the-grid",
     "/field-notes/notes-on-the-merge-game",

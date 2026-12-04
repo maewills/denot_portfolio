@@ -99,7 +99,7 @@ Titles are `area.name`, so rows sort into groups:
 | `portfolio.ui.` | The Work page's own headings and labels |
 | `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)) |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
-| `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive guest in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
+| `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
@@ -184,14 +184,27 @@ A few slots hold an address as well as words. The address goes in the row's
 
 | Row | Text | Link |
 |---|---|---|
-| `support.way.buymeacoffee` | The button's words ("Buy me a coffee") | Your page, `https://buymeacoffee.com/<you>` |
 | `support.way.kofi` | "Ko-fi" | `https://ko-fi.com/<you>` |
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
+| `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
+| `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
 
-Each button shows on [/support](https://denot.app/support) once its Link is
-set, in the order above; with none set, the page offers sponsorship alone.
-An address that is not `https`, or not on that service's own site, is
+Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
+Link is set, in the order above; with none set, the page offers sponsorship
+alone. An address that is not `https`, or not on that service's own site, is
 ignored, so a slip never sends a supporter somewhere else.
+
+- **Ko-fi's Link** also gives the page Ko-fi's own panel for giving, opened
+  on the page by a button (`support.ui.kofi.open`, `.note`, `.title`).
+  Nothing loads from Ko-fi until a visitor presses it.
+- **GitHub Sponsors' Link** is also where "Sponsor REPO THEM" on the
+  Sponsor page and "Sponsor this project" on its case study go. Without a
+  good Link they go to `https://github.com/sponsors/maewills`
+  (`GITHUB_SPONSORS`), so they always work. No button opens an email.
+- **Get involved** (`support.involved.*`): The Dead Good Club and Mobile
+  Free Mondays, on the Sponsor page and on their case studies. Their pages
+  are in the code (`INVOLVED` in `src/lib/site/support.ts`); a Link moves
+  one, on the project's own site only.
 
 ## What stays in the code
 
@@ -433,7 +446,11 @@ has words; until they are written, they say "<name>, on a computer".
 
 `portfolio.entry.<slug>.credit` names whose pictures they are when they are
 not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
-words of the link to the live work. Crop anything personal (a learner's name,
+words of the link to the live work. Work with a case study in Field Notes
+(`caseStudy` in `src/lib/site/portfolio.ts`, the note's Slug) shows
+`portfolio.ui.note` ("Read the full story in Field Notes") under its
+pictures while the note is live; `portfolio.ui.study` ("Read the case
+study") leads to its own short study at `/work/<slug>`. Crop anything personal (a learner's name,
 a debug line) out of a screenshot before it goes in. A frame is cut to fit
 from the top, so a screenshot of a page's top shows as it was taken.
 

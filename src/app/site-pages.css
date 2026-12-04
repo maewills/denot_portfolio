@@ -616,7 +616,8 @@
   .pg-folio:nth-child(even) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
-  .pg-folio:nth-child(even) .pg-folio-figure {
+  .pg-folio:nth-child(even) > .pg-folio-figure,
+  .pg-folio:nth-child(even) > .pg-folio-side {
     order: 2;
   }
   .pg-folio.pg-entry {
@@ -634,6 +635,18 @@
 }
 .pg-folio-figure figcaption {
   text-align: center;
+}
+/* Work told on this page but written up in Field Notes: its pictures, and
+   under them the way to the case study, together in the plate's picture
+   column (work/page.tsx, EntryPlate) */
+.pg-folio-side {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  min-width: 0;
+}
+.pg-folio-side > .pg-folio-figure {
+  width: 100%;
 }
 /* The product's screens, in the book's own frames (folio/ProductShot.tsx),
    sized here by their own --u as a case study does */
@@ -669,6 +682,10 @@ a.pg-folio-shots:hover {
   width: min(100%, 11rem);
   height: auto;
   mix-blend-mode: multiply;
+}
+.pg-entry-note {
+  max-width: 100%;
+  white-space: normal;
 }
 .pg-folio-credit {
   display: block;
@@ -1423,7 +1440,7 @@ a.pg-folio-shots:hover {
 
 /* The link-in-bio page (/links) has a stylesheet of its own: src/app/links/links.css */
 
-/* ─── Support: a coffee, or a sponsor for one project ─────────────────── */
+/* ─── Sponsor: a coffee, or a sponsor for one project ─────────────────── */
 .pg-support-ways {
   display: flex;
   flex-wrap: wrap;
@@ -1439,6 +1456,42 @@ a.pg-folio-shots:hover {
   flex: none;
   width: 1.15rem;
   height: 1.15rem;
+}
+/* Ko-fi's own panel, opened on the page: a button and a line saying what it
+   loads, then the panel in their place, on a slip like the projects' */
+.pg-kofi {
+  margin: 1.5rem 0 0;
+}
+.pg-kofi-open {
+  gap: 0.65rem;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.pg-kofi-open svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.pg-kofi-note {
+  max-width: 34rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-charcoal);
+}
+.pg-kofi-frame {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: 712px;
+  padding: 4px;
+  background: #f9f9f9;
+  border: 1px solid var(--color-rule);
+}
+.pg-kofi-frame:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
 }
 /* The projects, as slips on the page: two to a row on a wide screen */
 .pg-sponsors {
