@@ -5,19 +5,21 @@
  */
 import { projects, workUrl } from "@/data/projects";
 import { listOf } from "@/lib/copy/metadata";
-import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
 import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
 import { entryUrl } from "./portfolio";
 
 const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
 
-export function llmsText(copy: SiteCopy, notes: { title: string; path: string; description?: string }[] = []): string {
+/** `filed`: the chapter a Work row in Notion files each piece of work under
+ *  (src/lib/site/work-words.ts, filedUnder). */
+export function llmsText(copy: SiteCopy, notes: { title: string; path: string; description?: string }[] = [], filed: Filing = {}): string {
   const t = (key: SlotKey) => copyText(copy, key);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const cv = cvWithWords(t);
-  const entries = entriesWithWords(t);
+  const entries = entriesWithWords(t, {}, filed);
   const lines = [
     `# ${name}`,
     "",
@@ -40,7 +42,7 @@ export function llmsText(copy: SiteCopy, notes: { title: string; path: string; d
     ...person.questions.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]),
     "## Work",
     "",
-    ...themesWithWords(t).flatMap((theme) => [
+    ...themesWithWords(t, filed).flatMap((theme) => [
       `### ${theme.title}`,
       "",
       ...theme.projects

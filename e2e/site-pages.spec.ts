@@ -190,7 +190,9 @@ test.describe("the frames on the Art page", () => {
     });
     await page.goto("/art");
     const mounts = page.locator(".pg-mount");
-    expect(await mounts.count()).toBeGreaterThanOrEqual(9);
+    // the album (Notion's pictures, or else the code's drawings) and a chapter's picture, at least
+    expect(await page.locator(".pg-gallery .pg-mount").count()).toBeGreaterThanOrEqual(3);
+    expect(await mounts.count()).toBeGreaterThan(await page.locator(".pg-gallery .pg-mount").count());
     const hung = await mounts.evaluateAll((els) =>
       els.map((el) => {
         const style = getComputedStyle(el);
@@ -201,9 +203,9 @@ test.describe("the frames on the Art page", () => {
       // a rectangle hangs its carving as a border-image, the oval as its background
       expect(frame === "oval" ? background : border, `${frame}`).toContain(`/frames/${frame}.webp`);
     }
-    // no two neighbours alike in the album of drawings
+    // no two neighbours alike in the album
     const album = hung.slice(0, await page.locator(".pg-gallery .pg-mount").count()).map(({ frame }) => frame);
-    album.slice(1).forEach((frame, i) => expect(frame, `drawing ${i + 2}`).not.toBe(album[i]));
+    album.slice(1).forEach((frame, i) => expect(frame, `picture ${i + 2}`).not.toBe(album[i]));
     // every frame's picture is served
     await expect.poll(() => [...new Set(hung.map(({ frame }) => frame))].every((frame) => frames.get(frame!) === 200)).toBe(true);
   });

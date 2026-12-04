@@ -5,8 +5,8 @@
  * chapter's id: `drawings` (Image-making), `dance`, `world-zombie-day` and
  * `fiction`. Its pictures (src/lib/notion/posts.ts, readArtPictures) are:
  *
- *  - in Image-making, more of her image-making, hung after the drawings the
- *    site is made of;
+ *  - in Image-making, her image-making, in place of the drawings the code
+ *    holds (DRAWINGS in ./art.ts), which show while the row has none;
  *  - in any other chapter, its pictures, in place of the drawn plate that
  *    stands in until it has some (src/components/ArtPlates.tsx).
  *

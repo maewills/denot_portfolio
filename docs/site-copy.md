@@ -21,6 +21,7 @@ Copy, with one rule softened so the site can never go blank (see
 - [Find a slot](#find-a-slot)
 - [Blanks in curly brackets](#blanks-in-curly-brackets)
 - [Share pictures](#share-pictures)
+- [A piece of work's own row](#a-piece-of-works-own-row)
 - [Pictures of the work and the art](#pictures-of-the-work-and-the-art)
 - [What stays in the code](#what-stays-in-the-code)
 - [Words to edit with care](#words-to-edit-with-care)
@@ -316,9 +317,10 @@ them out to the pixel as before.
 | `src/lib/copy/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
-| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy, pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures` |
+| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' words laid over it), pictures |
+| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords` |
 | `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
+| `src/lib/site/work-words.ts`, `src/lib/site/work-site.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
 | `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
 | `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
@@ -345,6 +347,46 @@ Notion off, and one reading every slot from the stand-in.
 | Text nodes | Every page | Identical |
 | `<head>` | Every page | Identical except one fix: `/privacy` and `/terms` now name themselves as canonical instead of the home page |
 | States reached by clicking | Case-study window, reopened cookie banner, phone menu, merge game in play | Identical |
+
+## A piece of work's own row
+
+Each piece of work has a row of its own in the **🎃 Denot content** database:
+**Kind** = Work, its **Slug** the work's id (`starboard`,
+`google-retail-training`). Its fields under **Work and art** are the work's
+words on the site, wherever it shows: the book, its case study, its plate on
+the Work page, the About page, share cards, structured data and `llms.txt`.
+
+| Field | A case study's slot | Other work's slot |
+|---|---|---|
+| **Title** | `book.project.<id>.name` | `portfolio.entry.<slug>.name` |
+| **Work Type** | `book.project.<id>.tagline` | `portfolio.entry.<slug>.kind` |
+| **Description** | `book.project.<id>.hook` | `portfolio.entry.<slug>.tagline` |
+| **Year** | `book.project.<id>.year` | (not shown) |
+| **Role** | `book.project.<id>.role` | `portfolio.entry.<slug>.role` |
+| **Client** | (not shown) | `portfolio.entry.<slug>.client`, for client work |
+| **Link** | `book.project.<id>.url` | `portfolio.entry.<slug>.url`, for work that links out |
+
+A filled field wins over the slot's own Site Copy row, which wins over the
+code's words, as for the pictures. An empty field leaves the slot as it was,
+so the row can't blank anything. A row is read when **Published** is ticked
+and **Hidden** is not, and changes show within a minute, with no deploy.
+
+**Link** is the live work's address, `https://` or `http://` only, for work
+that has a "Visit …" link (client work behind a log-in has none). Moved to
+another site, the link is named by the new host (`zombieday.example`) unless
+its `.site` Site Copy row has been reworded.
+
+**Theme** files the work under that chapter of the Work page, and of
+`llms.txt`, by the chapter's name in the code (Zero-to-one products) or as its
+`portfolio.theme.<id>.title` row renames it (Indie builds). A Theme that
+names no chapter leaves the work where the code files it.
+
+**Order** puts a case study in the book
+([README](../README.md#selected-work-the-book-on-the-homepage)); **Desktop
+Image** and **Mobile Image** are its pictures (below). **Case Study** only
+records which work has one: a case study's story and shape are in
+`src/data/projects.ts`. Every other word of a piece of work (its story, what
+she did, its outcomes) is its Site Copy slots (`src/lib/site/work-words.ts`).
 
 ## Pictures of the work and the art
 
@@ -397,8 +439,9 @@ Each chapter of the Art page has a row (Kind = Art), its **Slug** the
 chapter's: `drawings` (Image-making), `dance`, `world-zombie-day` and
 `fiction` (`src/lib/site/art-pictures.ts`).
 
-- In **Image-making** the pictures hang after the drawings the site is made
-  of, each in a carved frame of its own.
+- In **Image-making** they take the place of the drawings the code holds,
+  in their order, each in a carved frame of its own. The site's nine are
+  already there: replace one, reorder them, or add more.
 - In any other chapter they take the place of the drawn plate that stands in
   until the chapter has pictures.
 
@@ -421,4 +464,6 @@ Alt: A dancer stretching at the barre
 
 A picture with no `Alt:` line is described by its caption, or with neither
 by `art.picture.alt` ("Dance: picture 2"). A bare `Alt:` marks it as
-decoration. The drawings' own words stay in their slots (`art.drawing.<n>.`).
+decoration. The code's drawings keep their words in their slots
+(`art.drawing.<n>.`), which show only while the Image-making row has no
+pictures.

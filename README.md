@@ -58,8 +58,9 @@ written.
 
 On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
 of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang there
-too, cut for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
+a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang in
+place of the code's drawings (Image-making) or a chapter's drawn plate, cut
+for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
 
@@ -126,7 +127,10 @@ directly, so every study can be shared and found by search.
 
 - **Words.** Every word is a Site Copy row in Notion: `book.` for the book,
   `book.project.<id>.` for each project, `study.` for a case study
-  ([docs/site-copy.md](docs/site-copy.md)).
+  ([docs/site-copy.md](docs/site-copy.md)). A work's name, type, line, year,
+  role, client, link and chapter are also on its own Work row (Title, Work
+  Type, Description, Year, Role, Client, Link, Theme), which wins
+  ([A piece of work's own row](docs/site-copy.md#a-piece-of-works-own-row)).
 - **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
   and its id in **Slug**. Give a case study a number in **Order** to put it in
   the book, at that place; leave Order empty to leave it out. Either way it
@@ -147,7 +151,8 @@ directly, so every study can be shared and found by search.
   chapters, on their Art rows
   ([docs/site-copy.md](docs/site-copy.md#pictures-of-the-work-and-the-art)).
 - **Links out.** A project with a `site` gets a "Visit …" link under its
-  screenshots in the book, and at the top and end of its case study.
+  screenshots in the book, and at the top and end of its case study. Its
+  Work row's **Link** moves it.
 - **Placeholder copy.** The top of `projects.ts` says which projects were
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
