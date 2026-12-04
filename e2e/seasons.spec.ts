@@ -1200,8 +1200,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
     expect(await bookmarkAnimated(page)).toEqual([]);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_shown")).toHaveLength(1);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_closed")).toHaveLength(1);
+    // Answered as soon as it is out, "shown" can still be in PostHog's queue
+    // as the page goes, and leave with it: the stand-in PostHog hears that
+    // (live, the real one does, out of sight).
+    const sent = [...rec.posthog, ...(LIVE ? [] : await rec.sentAsPagesWent())];
+    const times = (name: string) => sent.filter((e) => e.event === name).length;
+    if (LIVE) expect(times("season_prompt_shown")).toBeLessThanOrEqual(1);
+    else expect(times("season_prompt_shown")).toBe(1);
+    expect(times("season_prompt_closed")).toBe(1);
   });
 
   test("so does changing season with the picker, its clasp", async ({ page }) => {
