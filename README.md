@@ -169,7 +169,9 @@ directly, so every study can be shared and found by search.
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
   page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
-  is the study; `src/app/@modal/` is what makes it open as a panel.
+  is the study (`study.tsx` loads one for both its page and its panel,
+  `parts.tsx` holds what the two kinds of study share); `src/app/@modal/` is
+  what makes it open as a panel.
 
 ## Seasons
 

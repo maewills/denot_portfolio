@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
@@ -18,219 +18,105 @@ export default async function PrivacyPolicy() {
   const { copy } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["legal.", "privacy.", "cookie.settings"]));
   return (
-    <div style={{
-      minHeight: '100vh',
-      backgroundColor: 'var(--color-paper)',
-      padding: 'clamp(40px, 8vw, 80px)',
-      fontFamily: 'var(--font-serif)',
-    }}>
-      <div style={{
-        maxWidth: '800px',
-        margin: '0 auto',
-      }}>
-        {/* Header */}
-        <Link 
-          href="/"
-          style={{
-            color: 'var(--color-ink)',
-            textDecoration: 'none',
-            fontSize: '1rem',
-            marginBottom: '2rem',
-            display: 'inline-block',
-            fontFamily: 'var(--font-sans)',
-          }}
-        >
-          {`← ${t("legal.back")}`}
-        </Link>
+    <LegalPage back={t("legal.back")} title={t("privacy.title")} footnote={t("privacy.footnote")}>
+      <LegalText>
+        <Labelled label={t("legal.updated.label")}>{t("privacy.updated")}</Labelled>
+      </LegalText>
 
-        <h1 style={{
-          fontSize: 'clamp(2.5rem, 6vw, 4rem)',
-          color: 'var(--color-ink)',
-          fontFamily: 'var(--font-display)',
-          letterSpacing: '-0.03em',
-          marginBottom: '2rem',
-          lineHeight: 1,
-        }}>
-          {t("privacy.title")}
-        </h1>
+      <LegalHeading>{t("privacy.collect.title")}</LegalHeading>
 
-        <div style={{
-          fontSize: '1.1rem',
-          lineHeight: 1.7,
-          color: 'var(--color-charcoal)',
-          fontFamily: 'var(--font-sans)',
-        }}>
-          <p style={{ marginBottom: '1.5rem' }}>
-            <strong>{t("legal.updated.label")}</strong>{` ${t("privacy.updated")}`}
-          </p>
+      <LegalText>
+        {t("privacy.collect.intro")}
+      </LegalText>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.collect.title")}
-          </h2>
-          
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.collect.intro")}
-          </p>
+      <LegalList>
+        <LegalItem>
+          <Labelled label={t("privacy.collect.logData.label")}>{t("privacy.collect.logData")}</Labelled>
+        </LegalItem>
+        <LegalItem>
+          <Labelled label={t("privacy.collect.cookies.label")}>{t("privacy.collect.cookies")}</Labelled>
+        </LegalItem>
+        <LegalItem>
+          <Labelled label={t("privacy.collect.analytics.label")}>{t("privacy.collect.analytics")}</Labelled>
+        </LegalItem>
+      </LegalList>
 
-          <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            <li style={{ marginBottom: '0.5rem' }}>
-              <strong>{t("privacy.collect.logData.label")}</strong>{` ${t("privacy.collect.logData")}`}
-            </li>
-            <li style={{ marginBottom: '0.5rem' }}>
-              <strong>{t("privacy.collect.cookies.label")}</strong>{` ${t("privacy.collect.cookies")}`}
-            </li>
-            <li style={{ marginBottom: '0.5rem' }}>
-              <strong>{t("privacy.collect.analytics.label")}</strong>{` ${t("privacy.collect.analytics")}`}
-            </li>
-          </ul>
+      <LegalHeading>{t("privacy.use.title")}</LegalHeading>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.use.title")}
-          </h2>
+      <LegalText>
+        {t("privacy.use.intro")}
+      </LegalText>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.use.intro")}
-          </p>
+      <LegalList>
+        {listOf(t, (n) => `privacy.use.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+      </LegalList>
 
-          <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            {listOf(t, (n) => `privacy.use.${n}`).map((item, i) => <li key={i} style={{ marginBottom: '0.5rem' }}>{item}</li>)}
-          </ul>
+      <LegalHeading>{t("privacy.cookies.title")}</LegalHeading>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.cookies.title")}
-          </h2>
+      <LegalText>
+        {t("privacy.cookies.intro")}
+      </LegalText>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.cookies.intro")}
-          </p>
+      <LegalText>
+        <Labelled label={t("privacy.cookies.essential.label")}>{t("privacy.cookies.essential")}</Labelled>
+      </LegalText>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            <strong>{t("privacy.cookies.essential.label")}</strong>{` ${t("privacy.cookies.essential")}`}
-          </p>
+      <LegalText>
+        <Labelled label={t("privacy.cookies.season.label")}>{t("privacy.cookies.season")}</Labelled>
+      </LegalText>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            <strong>{t("privacy.cookies.season.label")}</strong>{` ${t("privacy.cookies.season")}`}
-          </p>
-          
-          <p style={{ marginBottom: '1.5rem' }}>
-            <strong>{t("privacy.cookies.analytics.label")}</strong>{` ${t("privacy.cookies.analytics")}`}
-          </p>
+      <LegalText>
+        <Labelled label={t("privacy.cookies.analytics.label")}>{t("privacy.cookies.analytics")}</Labelled>
+      </LegalText>
 
-          <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            <li style={{ marginBottom: '0.5rem' }}>
-              <strong>{t("privacy.cookies.posthog.label")}</strong>
-              {fillNodes(` ${t("privacy.cookies.posthog")}`, { cookie: <code>ph_&lt;id&gt;_posthog</code> })}
-            </li>
-            <li style={{ marginBottom: '0.5rem' }}>
-              <strong>{t("privacy.cookies.ga.label")}</strong>
-              {fillNodes(` ${t("privacy.cookies.ga")}`, { cookie: <code>_ga</code>, cookie2: <code>_ga_&lt;id&gt;</code> })}
-            </li>
-          </ul>
+      <LegalList>
+        <LegalItem>
+          <strong>{t("privacy.cookies.posthog.label")}</strong>
+          {fillNodes(` ${t("privacy.cookies.posthog")}`, { cookie: <code>ph_&lt;id&gt;_posthog</code> })}
+        </LegalItem>
+        <LegalItem>
+          <strong>{t("privacy.cookies.ga.label")}</strong>
+          {fillNodes(` ${t("privacy.cookies.ga")}`, { cookie: <code>_ga</code>, cookie2: <code>_ga_&lt;id&gt;</code> })}
+        </LegalItem>
+      </LegalList>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {fillNodes(
-              t("privacy.cookies.choice"),
-              { button: <CookieSettingsButton style={{ color: 'var(--color-ink)', fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
-              { spaceApart: ["button"] },
-            )}
-          </p>
+      <LegalText>
+        {fillNodes(
+          t("privacy.cookies.choice"),
+          { button: <CookieSettingsButton style={{ color: 'var(--color-ink)', fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
+          { spaceApart: ["button"] },
+        )}
+      </LegalText>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.security.title")}
-          </h2>
+      <LegalHeading>{t("privacy.security.title")}</LegalHeading>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.security.body")}
-          </p>
+      <LegalText>
+        {t("privacy.security.body")}
+      </LegalText>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.thirdParty.title")}
-          </h2>
+      <LegalHeading>{t("privacy.thirdParty.title")}</LegalHeading>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.thirdParty.body")}
-          </p>
+      <LegalText>
+        {t("privacy.thirdParty.body")}
+      </LegalText>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.rights.title")}
-          </h2>
+      <LegalHeading>{t("privacy.rights.title")}</LegalHeading>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.rights.intro")}
-          </p>
+      <LegalText>
+        {t("privacy.rights.intro")}
+      </LegalText>
 
-          <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            {listOf(t, (n) => `privacy.rights.${n}`).map((item, i) => <li key={i} style={{ marginBottom: '0.5rem' }}>{item}</li>)}
-          </ul>
+      <LegalList>
+        {listOf(t, (n) => `privacy.rights.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+      </LegalList>
 
-          <h2 style={{
-            fontSize: '1.8rem',
-            fontFamily: 'var(--font-display)',
-            color: 'var(--color-ink)',
-            marginTop: '2.5rem',
-            marginBottom: '1rem',
-          }}>
-            {t("privacy.contact.title")}
-          </h2>
+      <LegalHeading>{t("privacy.contact.title")}</LegalHeading>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            {t("privacy.contact.intro")}
-          </p>
+      <LegalText>
+        {t("privacy.contact.intro")}
+      </LegalText>
 
-          <p style={{ marginBottom: '1.5rem' }}>
-            <strong>{t("legal.email.label")}</strong>{` ${t("privacy.contact.email")}`}<br />
-            <strong>{t("legal.website.label")}</strong> <a href="https://denot.app" style={{ color: 'var(--color-ink)' }}>{t("legal.website")}</a>
-          </p>
-
-          <span className="orn-flourish" aria-hidden="true" style={{ marginTop: '3rem', marginInline: 0 }} />
-          <div style={{
-            marginTop: '1.5rem',
-            fontSize: '0.9rem',
-            color: 'var(--color-ash)',
-            fontFamily: 'var(--font-sans)',
-          }}>
-            <p>
-              {t("privacy.footnote")}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      <LegalContact emailLabel={t("legal.email.label")} email={t("privacy.contact.email")} websiteLabel={t("legal.website.label")} website={t("legal.website")} />
+    </LegalPage>
   );
 }

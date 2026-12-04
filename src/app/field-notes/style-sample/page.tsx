@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
-import { Handwritten } from "@/components/ornaments/Handwritten";
+import { Signoff } from "@/components/field-notes/Signoff";
 import { blockLabels, makeContext } from "@/components/field-notes/context";
 import { getSiteContent } from "@/lib/content/store";
 import { fillIn } from "@/lib/copy/words";
@@ -60,11 +60,7 @@ export default async function StyleSamplePage() {
         <div className="container fn-article">
           <NotionBody blocks={blocks} ctx={ctx} font="default" />
 
-          <div className="fn-signoff" aria-hidden="true">
-            <span className="fn-signoff-line" />
-            <Handwritten text={t("field-notes.note.sigil")} className="fn-signoff-mark" />
-            <span className="fn-signoff-line" />
-          </div>
+          <Signoff mark={t("field-notes.note.sigil")} />
         </div>
       </article>
     </FieldNotesFrame>

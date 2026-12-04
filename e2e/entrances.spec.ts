@@ -1,6 +1,7 @@
 import { devices, expect, test, type Page } from "@playwright/test";
 
 import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS } from "../src/lib/motion/entrance";
+import { returning } from "./support/visitor";
 
 /**
  * Entrances (docs/entrances.md): what script brings in is unseen from the
@@ -23,19 +24,6 @@ const WATCH_MS = ENTER_ANYWAY_MS + ENTER_ANYWAY_FADE_MS + 700;
 
 type Frame = { t: number; seen: Record<number, number> };
 type Watched = { frames: Frame[]; names: string[] };
-
-async function returning(page: Page, stored: Record<string, string> = {}) {
-  await page.addInitScript((entries) => {
-    try {
-      if (window.sessionStorage.getItem("e2e-seeded")) return;
-      window.sessionStorage.setItem("e2e-seeded", "1");
-      window.localStorage.setItem("analytics-consent", "false");
-      window.localStorage.setItem("cookie-consent", "essential");
-      window.localStorage.setItem("denot-season-asked", "1");
-      for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
-    } catch {}
-  }, stored);
-}
 
 async function watch(page: Page, ms = WATCH_MS) {
   await page.addInitScript(

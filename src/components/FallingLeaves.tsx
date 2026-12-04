@@ -14,6 +14,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { WAVES } from "@/lib/season/drift";
+import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
 
 /* ── 14 individual leaf PNGs ─────────────────────────────────────────────── */
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
@@ -115,7 +116,7 @@ export function FallingLeaves({
     const containerH = isFixed
       ? window.innerHeight
       : (container.clientHeight || window.innerHeight);
-    const isDesktop  = window.innerWidth >= 768;
+    const isDesktop  = !isMobileWidth();
     // Once the last leaf has made its last fall, the leaves are over.
     let falling = count;
     const done = () => {

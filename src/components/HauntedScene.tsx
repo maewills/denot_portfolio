@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
+import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  HauntedScene: Three.js WebGL depth canvas                                */
@@ -47,7 +48,7 @@ export function HauntedScene() {
 
     if (!isWebGLAvailable) return; // Silently skip: CSS backgrounds handle the look
 
-    const isMobile = window.innerWidth < 768;
+    const isMobile = isMobileWidth();
 
     // ── Renderer ─────────────────────────────────────────────────────────
     let renderer: THREE.WebGLRenderer;

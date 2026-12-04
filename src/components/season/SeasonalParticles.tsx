@@ -39,6 +39,16 @@ interface Piece {
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
+/** Draws a piece of artwork about the origin in its own shape, its long side
+ *  `long` px. One still loading (no size yet) is skipped. */
+function drawArtwork(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement | HTMLImageElement, long: number) {
+  const iw = img.width;
+  const ih = img.height;
+  if (!iw || !ih) return;
+  const k = long / Math.max(iw, ih);
+  ctx.drawImage(img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
+}
+
 function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -157,12 +167,7 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
           ctx.rotate(p.rot);
           ctx.globalAlpha = p.alpha * opacity;
           if (art) {
-            const iw = p.img.width;
-            const ih = p.img.height;
-            if (iw && ih) {
-              const k = (p.size * 2) / Math.max(iw, ih);
-              ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
-            }
+            drawArtwork(ctx, p.img, p.size * 2);
           } else {
             const d = (p.size * 2 * 88) / 60;
             ctx.drawImage(p.img, -d / 2, -d / 2, d, d);
@@ -171,23 +176,12 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
           ctx.rotate(p.rot);
           ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
           ctx.globalAlpha = p.alpha * opacity;
-          // artwork keeps its own shape: the long side is p.size; one still loading is skipped
-          const iw = p.img.width;
-          const ih = p.img.height;
-          if (iw && ih) {
-            const k = p.size / Math.max(iw, ih);
-            ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
-          }
+          drawArtwork(ctx, p.img, p.size);
         } else if (kind === "seed" && p.img) {
           // the illustrated seed hangs from its hairs and rocks as it rises
           ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);
           ctx.globalAlpha = p.alpha * opacity;
-          const iw = p.img.width;
-          const ih = p.img.height;
-          if (iw && ih) {
-            const k = p.size / Math.max(iw, ih);
-            ctx.drawImage(p.img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
-          }
+          drawArtwork(ctx, p.img, p.size);
         } else {
           // a dandelion seed: a stalk, a fan of hairs, the seed itself
           ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);

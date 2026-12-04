@@ -7,6 +7,13 @@ import type { Item } from "./engine";
 
 const ROMAN = ["", "I", "II", "III", "IV"];
 
+/** The paper every card is drawn on. */
+const CARD_PAPER = {
+  background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
+  border: "3px double var(--color-ink)",
+  boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
+};
+
 export function ItemToken({
   item,
   keyed = false,
@@ -98,6 +105,19 @@ export function CardOverlay({
   );
 }
 
+/** The one button under a card, which puts it away. */
+function CardButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
+      style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function RegionCard({
   index,
   onClose,
@@ -110,11 +130,7 @@ export function RegionCard({
   return (
     <div
       className="mm-card w-full max-w-md overflow-hidden rounded-xl text-center"
-      style={{
-        background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
-        border: "3px double var(--color-ink)",
-        boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
-      }}
+      style={CARD_PAPER}
     >
       <div
         className="px-6 py-3"
@@ -142,13 +158,7 @@ export function RegionCard({
         >
           {region.intro}
         </p>
-        <button
-          onClick={onClose}
-          className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
-          style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-        >
-          {t("merge.card.continue")}
-        </button>
+        <CardButton onClick={onClose}>{t("merge.card.continue")}</CardButton>
       </div>
     </div>
   );
@@ -172,11 +182,7 @@ export function TierCard({
   return (
     <div
       className="mm-card w-full max-w-md overflow-hidden rounded-xl"
-      style={{
-        background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
-        border: "3px double var(--color-ink)",
-        boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
-      }}
+      style={CARD_PAPER}
     >
       <div
         className="px-6 py-3 text-center"
@@ -238,13 +244,7 @@ export function TierCard({
           </>
         )}
 
-        <button
-          onClick={onClose}
-          className="mt-5 rounded-full px-6 py-2 text-sm font-semibold"
-          style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}
-        >
-          {isNew ? t("merge.card.add") : t("merge.card.close")}
-        </button>
+        <CardButton onClick={onClose}>{isNew ? t("merge.card.add") : t("merge.card.close")}</CardButton>
       </div>
     </div>
   );

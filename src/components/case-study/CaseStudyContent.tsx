@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { ProductShot } from "@/components/folio/ProductShot";
 import { roman } from "@/components/folio/flip-math";
 import { workUrl } from "@/data/projects";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -11,6 +10,7 @@ import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import { Paragraphs } from "./Paragraphs";
+import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
 import styles from "./CaseStudy.module.css";
 
 interface CaseStudyContentProps {
@@ -57,15 +57,7 @@ export function CaseStudyContent({
   const Heading = surface === "page" ? "h2" : "h3";
   const soon = t("study.shot.soon");
   const site = project.site;
-  const visit = site && {
-    href: site.url,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    "aria-label": fillIn(t("study.visit.label"), { site: site.label }),
-  };
-  const visitWords = site
-    ? `${fillIn(t("study.visit"), { site: site.label })} ↗`
-    : "";
+  const visit = visitProps(t, site);
   const nextStudy = next
     ? `${fillIn(t("study.nextStudy"), { name: next.name })} →`
     : "";
@@ -87,11 +79,7 @@ export function CaseStudyContent({
         {project.name}
       </Title>
       <p className={styles.hook}>{project.hook}</p>
-      {visit && (
-        <a className={styles.visit} {...visit}>
-          {visitWords}
-        </a>
-      )}
+      <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card: a date-due slip in its pocket (globals.css, "Ex Libris ornaments") */}
       <div className={`pocket ${styles.card}`}>
         <dl className={`slip ${styles.ledger}`}>
@@ -121,29 +109,7 @@ export function CaseStudyContent({
         </div>
       </div>
 
-      {visit ? (
-        <a className={styles.shots} {...visit}>
-          <ProductShot shots={project.shots} soon={soon}
-            device="desktop"
-            sizes="(min-width: 920px) 760px, 90vw"
-          />
-          <ProductShot shots={project.shots} soon={soon}
-            device="phone"
-            sizes="(min-width: 920px) 220px, 28vw"
-          />
-        </a>
-      ) : (
-        <div className={styles.shots}>
-          <ProductShot shots={project.shots} soon={soon}
-            device="desktop"
-            sizes="(min-width: 920px) 760px, 90vw"
-          />
-          <ProductShot shots={project.shots} soon={soon}
-            device="phone"
-            sizes="(min-width: 920px) 220px, 28vw"
-          />
-        </div>
-      )}
+      <StudyShots shots={project.shots} soon={soon} visit={visit} />
 
       <Paragraphs text={project.description} />
 
@@ -199,11 +165,7 @@ export function CaseStudyContent({
       </div>
 
       <div className={styles.ends}>
-        {visit && (
-          <a className={styles.visit} {...visit}>
-            {visitWords}
-          </a>
-        )}
+        <VisitLink t={t} site={site} visit={visit} />
         {isSponsored(project.id) && (
           // Straight to GitHub Sponsors, the mark it wears
           <a
@@ -233,23 +195,10 @@ export function CaseStudyContent({
             {t(`support.involved.${project.id}`)} ↗
           </a>
         )}
-        {next && surface === "panel" && (
-          // The next study replaces this one, so Back still closes the panel.
-          <Link
-            className={styles.next}
-            href={workUrl(next)}
-            replace
-            scroll={false}
-          >
+        {next && (
+          <NextStudy href={workUrl(next)} surface={surface}>
             {nextStudy}
-          </Link>
-        )}
-        {next && surface === "page" && (
-          // A full page load on purpose: a link within the site would open the
-          // next study as a panel over this page (src/app/@modal).
-          <a className={styles.next} href={workUrl(next)}>
-            {nextStudy}
-          </a>
+          </NextStudy>
         )}
         {!next && surface === "page" && (
           <Link className={styles.next} href="/#work">

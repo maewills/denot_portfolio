@@ -52,8 +52,6 @@ export const WOODS = {
   pine: { base: "#b99a74", slip: "#9c7d58", grain: ["#5e3a1a", 0.75], dust: ["#33200f", 0.65], sheen: ["#fff1dc", 0.1, 6], relief: 7 },
 } satisfies Record<string, Wood>;
 
-export type WoodName = keyof typeof WOODS;
-
 /** The filter that lights, colours and ages a height map, over the area given, for a frame drawn at `scale` pixels to the unit. */
 export function woodFilter(id: string, wood: Wood, area: { x: number; y: number; width: number; height: number }, scale: number): string {
   const relief = (wood.relief * scale) / REFERENCE_SCALE;

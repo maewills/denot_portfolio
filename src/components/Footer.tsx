@@ -17,7 +17,8 @@
    tall enough to fill the container; on desktop 40-45 % is enough.
    ─────────────────────────────────────────────────────────────────────────── */
 
-import { useState, useEffect, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
 import { GROUND_ART, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
@@ -57,14 +58,7 @@ const SCATTERED_LEAVES = [
 ] as const;
 
 export function Footer() {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const isMobile = useIsMobile();
 
   const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
   const strip = PILE_STRIP[isMobile ? "mobile" : "desktop"];

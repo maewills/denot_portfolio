@@ -1,29 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { gsap } from "@/lib/gsap";
 import { EVENTS, track } from "@/lib/analytics";
 import { makeT, type Words } from "@/lib/copy/words";
+import { useIsMobile } from "@/lib/hooks/use-is-mobile";
+
+/** What every word over the "before" world shares. */
+const BEFORE_WORD: CSSProperties = {
+  color: 'var(--color-paper)',
+  textTransform: 'uppercase',
+  textAlign: 'left',
+  overflow: 'visible',
+};
+
+/** The last three words, set alike. */
+const BEFORE_CLOSING: CSSProperties = {
+  fontSize: 'clamp(5rem, 14vw, 10rem)',
+  letterSpacing: '-0.04em',
+  textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
+  lineHeight: '0.65',
+  transform: 'perspective(500px) rotateY(1deg)',
+  fontWeight: '800',
+};
+
+/** One of the great words shouted over the "before" world. */
+function BeforeWord({ style, children }: { style: CSSProperties; children: ReactNode }) {
+  return (
+    <p className="text-display font-black leading-none" style={{ ...BEFORE_WORD, ...style }}>
+      {children}
+    </p>
+  );
+}
 
 export function BeforeAfterSlider({ words }: { words: Words }) {
   const t = makeT(words);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
   const [isDragging, setIsDragging] = useState(false);
   const beforeAfterWrapRef = useRef<HTMLDivElement>(null);
   const afterImgWrapRef = useRef<HTMLDivElement>(null);
   const draggerRef = useRef<HTMLDivElement>(null);
   const draggableAreaRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   useEffect(() => {
     const beforeAfterWrap = beforeAfterWrapRef.current;
@@ -174,6 +192,18 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
     };
   }, []);
 
+  const title = (
+    <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
+      color: 'var(--slider-title)',
+      letterSpacing: "-0.03em",
+      textTransform: "uppercase",
+      lineHeight: 1,
+      fontSize: isMobile ? '2rem' : undefined
+    }}>
+      {t("xd.title")}
+    </p>
+  );
+
   return (
     <section
       id="experience-design"
@@ -280,112 +310,43 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               overflow: 'visible'
             }}
           >
-            <div className="text-left" style={{ width: isMobile ? 'calc(100% - 80px)' : 'calc(100% - 80px)', marginLeft: isMobile ? '40px' : '40px', paddingTop: '20px', textAlign: 'left', minWidth: isMobile ? '200px' : 'auto' }}>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: isMobile ? 'clamp(4.5rem, 12vw, 9rem)' : 'clamp(6rem, 16vw, 12rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.04em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 80px rgba(255,255,255,0.1)',
-                  lineHeight: '0.65',
-                  marginBottom: '0.5rem',
-                  transform: 'perspective(500px) rotateY(-2deg)',
-                  fontWeight: '900',
-                  textAlign: 'left',
-                  overflow: 'visible',
-                }}
-              >
+            <div className="text-left" style={{ width: 'calc(100% - 80px)', marginLeft: '40px', paddingTop: '20px', textAlign: 'left', minWidth: isMobile ? '200px' : 'auto' }}>
+              <BeforeWord style={{
+                fontSize: isMobile ? 'clamp(4.5rem, 12vw, 9rem)' : 'clamp(6rem, 16vw, 12rem)',
+                letterSpacing: '-0.04em',
+                textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 80px rgba(255,255,255,0.1)',
+                lineHeight: '0.65',
+                marginBottom: '0.5rem',
+                transform: 'perspective(500px) rotateY(-2deg)',
+                fontWeight: '900',
+              }}>
                 {t("xd.before.1")}
-              </p>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: isMobile ? 'clamp(5rem, 13vw, 10rem)' : 'clamp(7rem, 18vw, 14rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.05em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 120px rgba(255,255,255,0.15)',
-                  lineHeight: '0.55',
-                  marginBottom: '0.25rem',
-                  transform: 'perspective(500px) rotateY(2deg)',
-                  fontWeight: '900',
-                  textAlign: 'left',
-                  overflow: 'visible',
-                }}
-              >
+              </BeforeWord>
+              <BeforeWord style={{
+                fontSize: isMobile ? 'clamp(5rem, 13vw, 10rem)' : 'clamp(7rem, 18vw, 14rem)',
+                letterSpacing: '-0.05em',
+                textShadow: '0 8px 40px rgba(0,0,0,0.4), 0 0 120px rgba(255,255,255,0.15)',
+                lineHeight: '0.55',
+                marginBottom: '0.25rem',
+                transform: 'perspective(500px) rotateY(2deg)',
+                fontWeight: '900',
+              }}>
                 {t("xd.before.2")}
-              </p>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: 'clamp(4rem, 12vw, 8rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.03em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 6px 30px rgba(0,0,0,0.3)',
-                  lineHeight: '0.7',
-                  transform: 'perspective(500px) rotateY(-1deg)',
-                  fontWeight: '800',
-                  marginTop: '1rem',
-                  textAlign: 'left',
-                  overflow: 'visible'
-                }}
-              >
+              </BeforeWord>
+              <BeforeWord style={{
+                fontSize: 'clamp(4rem, 12vw, 8rem)',
+                letterSpacing: '-0.03em',
+                textShadow: '0 6px 30px rgba(0,0,0,0.3)',
+                lineHeight: '0.7',
+                transform: 'perspective(500px) rotateY(-1deg)',
+                fontWeight: '800',
+                marginTop: '1rem',
+              }}>
                 {t("xd.before.3")}
-              </p>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: 'clamp(5rem, 14vw, 10rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.04em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
-                  lineHeight: '0.65',
-                  transform: 'perspective(500px) rotateY(1deg)',
-                  fontWeight: '800',
-                  textAlign: 'left',
-                  overflow: 'visible'
-                }}
-              >
-                {t("xd.before.4")}
-              </p>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: 'clamp(5rem, 14vw, 10rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.04em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
-                  lineHeight: '0.65',
-                  transform: 'perspective(500px) rotateY(1deg)',
-                  fontWeight: '800',
-                  textAlign: 'left',
-                  overflow: 'visible'
-                }}
-              >
-                {t("xd.before.5")}
-              </p>
-              <p 
-                className="text-display font-black leading-none"
-                style={{
-                  fontSize: 'clamp(5rem, 14vw, 10rem)',
-                  color: 'var(--color-paper)',
-                  letterSpacing: '-0.04em',
-                  textTransform: 'uppercase',
-                  textShadow: '0 6px 30px rgba(0,0,0,0.3), 0 0 60px rgba(255,255,255,0.2)',
-                  lineHeight: '0.65',
-                  transform: 'perspective(500px) rotateY(1deg)',
-                  fontWeight: '800',
-                  textAlign: 'left',
-                  overflow: 'visible'
-                }}
-              >
-                {t("xd.before.6")}
-              </p>
+              </BeforeWord>
+              <BeforeWord style={BEFORE_CLOSING}>{t("xd.before.4")}</BeforeWord>
+              <BeforeWord style={BEFORE_CLOSING}>{t("xd.before.5")}</BeforeWord>
+              <BeforeWord style={BEFORE_CLOSING}>{t("xd.before.6")}</BeforeWord>
             </div>
           </div>
 
@@ -478,15 +439,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                     }}>
                       {t("xd.kicker")}
                     </div>
-                    <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: 'var(--slider-title)',
-                      letterSpacing: "-0.03em",
-                      textTransform: "uppercase",
-                      lineHeight: 1,
-                      fontSize: isMobile ? '2rem' : undefined
-                    }}>
-                      {t("xd.title")}
-                    </p>
+                    {title}
                   </>
                 ) : (
                   /* Desktop: block layout with DENOT above BUILDS */
@@ -497,15 +450,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                     }}>
                       {t("xd.kicker")}
                     </div>
-                    <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: 'var(--slider-title)',
-                      letterSpacing: "-0.03em",
-                      textTransform: "uppercase",
-                      lineHeight: 1,
-                      fontSize: isMobile ? '2rem' : undefined
-                    }}>
-                      {t("xd.title")}
-                    </p>
+                    {title}
                   </div>
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 

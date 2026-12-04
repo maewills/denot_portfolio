@@ -128,11 +128,15 @@ describe("the markup", () => {
   });
 
   it("asks entrancePlays, for its own kind, wherever script brings pieces in", () => {
+    // the home page's sections rise by one hook, which asks for them
+    const SECTION_HOOK = "src/lib/motion/use-scroll-entrance.ts";
     for (const { file, kind } of entrances) {
       // the lightbulb's entrance is played by the nav, which renders it
-      const owner = path.basename(file) === "FestiveButton.tsx" ? "src/components/Nav.tsx" : file;
+      const named = path.basename(file) === "FestiveButton.tsx" ? "src/components/Nav.tsx" : file;
+      const owner = kind === "desktop" && read(named).includes("useScrollEntrance(") ? SECTION_HOOK : named;
       expect(read(owner), file).toContain(`entrancePlays("${kind}"`);
     }
+    expect(read(SECTION_HOOK)).not.toMatch(/gsap\.from\(/);
   });
 });
 

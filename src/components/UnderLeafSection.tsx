@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
-import { gsap } from "@/lib/gsap";
-import { entrancePlays } from "@/lib/motion/entrance";
+import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
@@ -26,32 +25,14 @@ const PAGES: FooterLink[] = [
   // { slot: "footer.links.merge", href: "/merge" },
 ];
 
+const RISE: Rise = { y: 30, duration: 1.2, ease: "power3.out" };
+
 export function UnderLeafSection({ words }: { words: Words }) {
   const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Not on touch screens, nor with reduced motion. Where it plays, the
-    // words wait unseen from the first paint (globals.css, "Entrances").
-    if (!entrancePlays("desktop", sectionRef.current)) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(contentRef.current, { opacity: 0, y: 30 }, {
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useScrollEntrance(sectionRef, contentRef, RISE);
 
   return (
     <section
