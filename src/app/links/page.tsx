@@ -1,6 +1,10 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import "./links.css";
+import { BioMotion } from "@/components/links/BioMotion";
+import { BioScene } from "@/components/links/BioScene";
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
@@ -23,40 +27,64 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const isExternal = (href: string) => href.startsWith("http");
 
+type Vars = CSSProperties & Record<`--${string}`, string | number>;
+
+/** The bookplate's words round the portrait: "From the library of · Denot · London · ". */
+const RING_RADIUS = 76;
+const RING_PATH = `M100 ${100 - RING_RADIUS}a${RING_RADIUS} ${RING_RADIUS} 0 1 1 0 ${2 * RING_RADIUS}a${RING_RADIUS} ${RING_RADIUS} 0 1 1 0 ${-2 * RING_RADIUS}`;
+
 /**
  * The link-in-bio page: phone first, one narrow column, no nav and no leaf
  * pile, because it is opened inside social apps on mobile data. It reads in
- * full with no script.
+ * full with no script. Behind it, the home page's opening landscape moves in
+ * parallax (BioScene, BioMotion, links.css; docs/links.md).
  */
 export default async function LinksPage() {
   const { copy, notes, people } = await getSiteContent();
   const portrait = portraitOf(people);
-  const t = makeT(resolveCopy(copy, ["links.", "profile.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]));
+  const t = makeT(
+    resolveCopy(copy, ["links.", "profile.", "ex.bookplate.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]),
+  );
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const links: BioLink[] = bioLinksWithWords(t);
   const newest = liveNotes(notes)[0];
   // The latest note sits just under the featured button.
-  if (newest) links.splice(1, 0, { href: noteUrl(newest), label: newest.title, note: t("links.ui.latest") });
+  if (newest) links.splice(1, 0, { href: noteUrl(newest), label: newest.title, note: t("links.ui.latest"), latest: true });
+  const profiles = profilesWithWords(t);
   return (
     <main className="bio" data-track-location="links">
-      <div className="bio-card">
+      <BioScene />
+      <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">
-          {portrait ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className="bio-avatar"
-              {...picture(portrait.src, 96, { eager: true })}
-              alt={name}
-              width={96}
-              height={96}
-              style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
-            />
-          ) : (
-            <div className="bio-avatar bio-sigil" aria-hidden="true">
-              {t("links.ui.sigil")}
-            </div>
-          )}
+          <div className="bio-portrait">
+            <svg className="bio-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="bio-ring-path" d={RING_PATH} />
+              </defs>
+              <circle cx="100" cy="100" r={RING_RADIUS - 11} />
+              <text>
+                <textPath href="#bio-ring-path" textLength={Math.round(2 * Math.PI * RING_RADIUS)} lengthAdjust="spacing">
+                  {`${t("ex.bookplate.top")} · ${t("ex.bookplate.bottom")} · `}
+                </textPath>
+              </text>
+            </svg>
+            {portrait ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="bio-avatar"
+                {...picture(portrait.src, 96, { eager: true })}
+                alt={name}
+                width={96}
+                height={96}
+                style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
+              />
+            ) : (
+              <div className="bio-avatar bio-sigil" aria-hidden="true">
+                {t("links.ui.sigil")}
+              </div>
+            )}
+          </div>
           <h1 className="bio-name">{name}</h1>
           <p className="bio-handle">{PERSON.handle}</p>
           <p className="bio-roles">{person.roles.join(" · ")}</p>
@@ -72,10 +100,19 @@ export default async function LinksPage() {
                   className={link.featured ? "bio-link bio-link-featured" : "bio-link"}
                   data-bio-position={i + 1}
                   data-bio-label={link.label}
+                  data-bio-latest={link.latest ? "" : undefined}
+                  style={{ "--i": i } as Vars}
                   {...(isExternal(link.href) ? { target: "_blank", rel: "noopener" } : {})}
                 >
+                  {link.featured ? (
+                    <>
+                      <span className="bio-link-wipe" aria-hidden="true" />
+                      <span className="bio-link-gilt" aria-hidden="true" />
+                    </>
+                  ) : null}
                   <span className="bio-link-label">{link.label}</span>
                   {link.note ? <span className="bio-link-note">{link.note}</span> : null}
+                  <span className="bio-link-arrow" aria-hidden="true" />
                 </a>
               </li>
             ))}
@@ -84,8 +121,8 @@ export default async function LinksPage() {
 
         <nav aria-label={t("links.ui.social")}>
           <ul className="bio-social">
-            {profilesWithWords(t).map((profile) => (
-              <li key={profile.id}>
+            {profiles.map((profile, j) => (
+              <li key={profile.id} data-tip={profile.label} style={{ "--j": j } as Vars}>
                 <a
                   href={profile.href}
                   rel="me noopener"
@@ -107,6 +144,7 @@ export default async function LinksPage() {
         </p>
       </div>
       <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.links"), path: LINKS_PATH }])} />
+      <BioMotion />
     </main>
   );
 }

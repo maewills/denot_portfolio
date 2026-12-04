@@ -11,6 +11,7 @@ npm run notion:fake  # a stand-in Notion with sample notes, for working on Field
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
 npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
+npm run links:scene  # cut the landscape behind /links into parallax layers (docs/links.md; needs Python with Pillow, NumPy, SciPy)
 npm run build
 ```
 
@@ -60,6 +61,14 @@ of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
 a walnut oval. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
+
+The link-in-bio page stands in the home page's opening landscape, cut into
+five layers that move in parallax with the mouse, an Android phone's tilt
+and the scroll, with the season's pieces drifting through it. Its buttons
+are slips of paper that deal in, lean towards the mouse, lift and catch the
+light; the first is a bookplate tooled in gold. With reduced motion it is the
+still painting. **[docs/links.md](docs/links.md)** covers what moves and how,
+and cutting the layers again with `npm run links:scene`.
 
 Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
 London**. It is also the favicon and the home-screen icon. The logo files

@@ -13,6 +13,8 @@ export interface BioLink {
   href: string;
   /** The first button is drawn filled. */
   featured?: boolean;
+  /** The newest Field Note, which the page adds itself: marked with a live dot. */
+  latest?: boolean;
   label: string;
   note: string;
 }
