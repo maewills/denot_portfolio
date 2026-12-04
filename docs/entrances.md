@@ -1,0 +1,155 @@
+# Entrances
+
+Some of the site comes in by script: the home page's opening (the title
+letter by letter, the words under it, the buttons), the nav's links and its
+logo, the Festive lightbulb, the home page's sections rising as they scroll
+into view, and every Field Notes and inside page's `Reveal`. An entrance is
+how each of those pieces arrives.
+
+**The rule: a piece that script brings in is unseen from the very first
+paint.** It never shows, goes and comes back.
+
+That used to happen on every first load, and whenever the home page started
+again in a new season. The server drew every piece visible. The browser
+painted it. Script loaded a moment later, hid each piece so that it could
+bring it in, then brought it in. On the home page the words and the nav
+showed over the night for a quarter of a second, vanished, then rose again;
+on `/about` the whole page painted, went blank and came back.
+
+## What a visitor sees
+
+- **The home page, first load:** the night and the moon alone, then the
+  opening as it always was. The nav's links come in with it; the logo waits
+  for the title to fly up and become it ([title-flight.md](title-flight.md)).
+- **An inside page, with a mouse or trackpad:** the page's frame, then its
+  words rise into place as they come into view.
+- **On a phone or tablet:** the home page's opening plays as on a desktop.
+  Nothing rises into view on a touch screen, so the sections below it and
+  every inside page are simply there from the first paint.
+- **With "reduce motion" on:** nothing waits. The home page opens in
+  daylight, its words already there: no night, no moon. (Before, the night
+  was drawn and only the opening lifted it, so it stayed dark for good.)
+- **A change of season on the home page:** as dusk falls, the page's own
+  pieces (its words, the nav, the lightbulb, the cookie pop-up) go with the
+  day, and the dusk falls to exactly the night the page opens on. Under it
+  only the landscape and the moon are left, which is what the page that
+  starts again opens on, so the reload itself cannot be seen
+  ([seasons.md](seasons.md), "What a visitor sees", point 4).
+- **With scripting off:** everything is there at once. The home page's night
+  holds, then lifts, and the moon sets, as script would have done it.
+- **If script never arrives** (a failed download, a blocker): after 8
+  seconds the pieces fade in anyway, and the home page's night and moon lift.
+- **If script arrives late** (after those 8 seconds, on a very slow
+  connection): what CSS has already shown stays shown. Script does not hide
+  it to play an opening that is over, and the title does not fly (the logo
+  is simply in the nav).
+
+## How it works
+
+**Markup.** An element with `data-entrance` holds an entrance. Its value is
+its kind, which says when its pieces wait:
+
+| Kind | Waits | Used by |
+|---|---|---|
+| `motion` | wherever motion is welcome | the hero, the nav, the lightbulb |
+| `desktop` | with motion welcome, and a mouse or trackpad (not a touch screen) | `Reveal`, `Intro`, `HowWeWork`, `UnderLeafSection` |
+
+Each piece inside it carries `data-enter` (inside `Reveal`, its
+`data-fn-reveal` elements are the pieces). The home page's nav logo is
+`data-enter="flight"`: it waits until the title's flight has begun.
+
+**CSS hides** (`src/app/globals.css`, "Entrances"). Every piece is drawn at
+`opacity: var(--enter)`. `--enter` is a registered number, 1 by default;
+under its kind's conditions each `data-entrance` sets it to 0, so its pieces
+are drawn unseen from the first paint.
+
+**Script brings in.** A component asks `entrancePlays(kind, element)`
+(`src/lib/motion/entrance.ts`): are its kind's conditions met, and is
+`--enter` still 0? If so, it takes each piece over with an inline style
+(GSAP's `fromTo`, from 0 to 1), which wins over the stylesheet. If not, the
+pieces are already on show as they are, and it leaves them be. CSS and
+script read the same conditions (`ENTRANCE` in `entrance.ts`), and a test
+holds the stylesheet to them, so CSS never hides a piece that script will
+not bring in.
+
+**The clock.** Each `data-entrance` runs `enter-anyway`, an animation that
+turns `--enter` to 1 over 0.8 s, starting 8 s after it is drawn
+(`ENTER_ANYWAY_MS`, `ENTER_ANYWAY_FADE_MS`). Where script has taken a piece
+over, its inline style wins and the clock changes nothing. Where it never
+came, the piece fades in. The hero's night (`.hero-overlay`, at
+`1 - --enter`) and moon (`.hero-moon`) lift with the same clock. The
+lightbulb's nudge keeps the clock first in its `animation`, so the nudge
+does not stop it (`seasons.css`).
+
+**Scripting off.** `layout.tsx` puts `NO_SCRIPT_CSS` in a `<noscript>` at the
+top of every page: `--enter` is 1 everywhere, and the home page's night and
+moon run the opening's own timings in CSS.
+
+**Starting again.** `SeasonNight.tsx` sets `data-night="restart"` on `<html>`
+as the dusk begins, and `data-restart` on the night itself. `seasons.css`
+fades the pieces out with the dusk (0.5 s, the dusk's length) and draws the
+night as the hero's own overlay, gradient stop for stop. If the page is
+somehow still there after the grace, day breaks and the pieces come back.
+
+## Adding something that comes in by script
+
+1. Put `data-entrance="motion"` or `data-entrance="desktop"` on its section
+   (on the element itself if it is a single piece).
+2. Put `data-enter=""` on each piece.
+3. In its effect, return early unless
+   `entrancePlays("<kind>", sectionRef.current)`.
+4. Bring each piece in with `gsap.fromTo(el, { opacity: 0, ... }, { opacity: 1, ... })`.
+   Never `gsap.from`: it animates *to* the value it reads, and a waiting
+   piece reads 0, so it would animate from 0 to 0.
+
+`npm test` checks steps 1, 3 and 4 for every component (`entrance.test.ts`),
+and `e2e/entrances.spec.ts` checks that no piece is still waiting for the
+clock a second before it runs out.
+
+## Where the code is
+
+| | |
+|---|---|
+| `src/lib/motion/entrance.ts` | The kinds and their conditions, `entrancePlays`, the clock's timings, `NO_SCRIPT_CSS` |
+| `src/app/globals.css`, "Entrances" | `--enter`, the clock, the rules that hide each kind's pieces; the hero's night and moon with reduced motion |
+| `src/app/layout.tsx` | The `<noscript>` |
+| `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
+| `src/components/season/SeasonNight.tsx` | `data-night="restart"` and `data-restart` |
+| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `field-notes/Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
+
+## Tests
+
+- `src/lib/motion/entrance.test.ts` (`npm test`): the stylesheet hides each
+  kind under exactly `ENTRANCE`'s conditions; the clock, and the lightbulb
+  keeping it through its nudge; the night and moon lifting with it; no
+  inline clip on the line above the title that only script could undo; every
+  `data-entrance` names a known kind, and its component asks `entrancePlays`
+  for that kind and never uses `gsap.from`; the `<noscript>` and what it
+  holds; no night with reduced motion; the night the page starts again on
+  matching the hero's, and the pieces fading with the dusk; `entrancePlays`
+  itself.
+- `e2e/entrances.spec.ts` (`npm run test:e2e`) records, on every frame from
+  the first paint, how visible each piece is (its own opacity times every
+  ancestor's), and fails if any piece is visible on its first frame or ever
+  falls back after rising. It covers the home page and `/about` with a mouse
+  and on a phone, a page opened part way down, the home page starting again
+  in a new season (the dusk's last frame matches the new page's first, and
+  holds no pieces), reduced motion, script that never comes, script that
+  comes after the clock, and scripting off. Run against the code before
+  entrances, it fails on every first load with the flash it was written for
+  (`h2 "AppCraft for the strange" fell from 1 to 0`).
+
+## Troubleshooting
+
+**A piece shows, goes and comes back.** It is drawn visible: it has no
+`data-enter`, or its `data-entrance` kind is wrong for where it plays. The
+e2e test names it.
+
+**A piece only appears after 8 seconds.** CSS hid it and no script took it
+over: its effect does not call `entrancePlays` for the right element, or
+does not set the piece's opacity itself. The e2e test lists pieces still
+waiting for the clock.
+
+**A piece never animates in, but is there.** `entrancePlays` said no: motion
+is reduced, the kind is `desktop` on a touch screen, or script came after the
+clock. All three are meant.

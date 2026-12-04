@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
-import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/lights";
+import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -393,6 +394,29 @@ test.describe("the picker", () => {
       await expect
         .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
         .toBe(true);
+      // and the clocks have come to rest: below 768 px the footer first draws
+      // the desktop's arrangement and swaps to the phone's once script has run
+      // (Footer.tsx, isMobile), so they are measured once two looks a quarter
+      // of a second apart agree, each clock's picture in
+      let last = "";
+      await expect
+        .poll(
+          async () => {
+            const now = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
+              JSON.stringify(
+                all.map((img) => {
+                  const box = img.getBoundingClientRect();
+                  return [(img as HTMLImageElement).naturalWidth > 0, ...[box.left, box.top, box.width, box.height].map(Math.round)];
+                }),
+              ),
+            );
+            const still = now === last && !now.includes("false");
+            last = now;
+            return still;
+          },
+          { intervals: [250] },
+        )
+        .toBe(true);
       // the top 30 % of each clock's box holds its head
       const heads = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
         all.map((img) => {
@@ -436,8 +460,10 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(7);
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(6);
+    // One pair of eyes, in the hero's trees; none in the band.
+    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(1);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"]')).toBeAttached();
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(0);
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
     await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
     await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
@@ -473,9 +499,9 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
   });
 
-  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner and not in the nav", async ({ page }) => {
+  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner of the home page and not in the nav", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toBeVisible({ timeout: 15_000 });
     // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
@@ -525,6 +551,13 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "off");
 
     await expect(page.locator(".season-night")).toBeHidden();
+
+    // The home page only, where the Festive pieces are: no bulb on any other page.
+    for (const path of ["/about", "/work", "/field-notes"]) {
+      await page.goto(path);
+      await expect(page.locator("nav").first(), path).toBeVisible({ timeout: 15_000 });
+      await expect(bulb(page), path).toHaveCount(0);
+    }
   });
 
   test("the bulb pulses twice once the visitor has scrolled past the storybook, and not before", async ({ page }) => {
@@ -544,8 +577,10 @@ test.describe("the picker", () => {
       window.scrollBy({ top: book.getBoundingClientRect().bottom + 40, behavior: "instant" });
     });
     await expect(festive).toHaveAttribute("data-nudging", "");
-    await expect(festive).toHaveCSS("animation-name", "festive-nudge");
-    await expect(festive).toHaveCSS("animation-iteration-count", "2");
+    // the nudge, twice, after the bulb's entrance clock, which it keeps running
+    // (seasons.css; docs/entrances.md)
+    await expect(festive).toHaveCSS("animation-name", "enter-anyway, festive-nudge");
+    await expect(festive).toHaveCSS("animation-iteration-count", "1, 2");
     await expect(festive).not.toHaveAttribute("data-nudging", { timeout: 5_000 });
     // once a page: back up and past it again, it stays still
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -661,11 +696,12 @@ test.describe("the picker", () => {
     for (const [width, height] of [[390, 780], [820, 1000], [1280, 800], [1920, 1000]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
-      const lights = page.locator("#hero .season-twinkle");
+      const lights = page.locator("#hero .season-light");
       await expect(lights.first()).toBeAttached({ timeout: 15_000 });
       const inside = await page.evaluate(() => {
         const hero = document.querySelector("#hero")!.getBoundingClientRect();
-        return [...document.querySelectorAll("#hero .season-twinkle circle:nth-child(2)")].every((dot) => {
+        // each bulb's glass
+        return [...document.querySelectorAll("#hero .season-light > circle:first-child")].every((dot) => {
           const box = dot.getBoundingClientRect();
           // tree tops: the upper half of the hero, never over the lower text
           return box.left >= hero.left - 30 && box.right <= hero.right + 30 && box.top < hero.top + hero.height * 0.55;
@@ -678,21 +714,77 @@ test.describe("the picker", () => {
     }
   });
 
-  test("lives in the menu on a phone", async ({ page }) => {
+  test("winter's Christmas lights blink in a pattern: each circuit's bulbs in step, running the program", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    // every bulb wired to one of the circuits, and every circuit with bulbs
+    const wired = await lit.evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-circuit"))));
+    expect(wired.length).toBeGreaterThan(20);
+    expect(new Set(wired)).toEqual(new Set([...Array(CIRCUITS).keys()]));
+    // each bulb runs its circuit's part of the program, and every bulb keeps one clock
+    const clocks = await page.evaluate(() =>
+      document.getAnimations().flatMap((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (!target?.matches("#hero .season-light-lit")) return [];
+        return [[target.getAttribute("data-circuit"), (animation as CSSAnimation).animationName, Number(animation.currentTime), getComputedStyle(target).animationDuration]];
+      }),
+    );
+    expect(clocks).toHaveLength(wired.length);
+    for (const [circuit, name, , duration] of clocks) {
+      expect(name).toBe(lightAnimation(Number(circuit)));
+      expect(duration).toBe(`${LIGHT_CYCLE}s`);
+    }
+    const times = clocks.map(([, , time]) => Number(time));
+    expect(Math.max(...times) - Math.min(...times)).toBeLessThan(20);
+    // stopped at moments through the program, every bulb is as bright as its circuit should be:
+    // the flash both ways, the chase, the fill's first circuit, all lit, and the low glow
+    for (const seconds of [0.35, 1.05, 5.775, 8.65, 10.6, 12.9]) {
+      const seen = await page.evaluate((ms) => {
+        const els = [...document.querySelectorAll("#hero .season-light-lit")];
+        for (const animation of document.getAnimations()) {
+          if (!els.includes((animation.effect as KeyframeEffect | null)?.target as Element)) continue;
+          animation.pause();
+          animation.currentTime = ms;
+        }
+        return els.map((el) => [Number(el.getAttribute("data-circuit")), Number(getComputedStyle(el).opacity)]);
+      }, seconds * 1000);
+      for (const [circuit, opacity] of seen) expect(opacity, `circuit ${circuit} at ${seconds}s`).toBeCloseTo(levelAt(circuit, seconds), 2);
+      // the glass is always there, lit or not
+      await expect(page.locator("#hero .season-light > circle:first-child").first()).toHaveCSS("opacity", "1");
+    }
+  });
+
+  test("sits in the bar on a phone, just left of the menu button, and not in the menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await returning(page);
     await page.goto("/about");
-    await expect(navControls(page)).toBeHidden();
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
-    const menu = page.locator('[data-season-controls="menu"]');
-    await expect(menu).toBeVisible();
-    const size = await menu.locator(".season-picker span").first().boundingBox();
-    expect(size!.width).toBeGreaterThanOrEqual(44);
-    await menu.getByRole("radio", { name: "Winter" }).click({ force: true });
+    const controls = navControls(page);
+    await expect(controls).toBeVisible();
+    const [picker, button] = await Promise.all([controls.boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    expect(picker!.x + picker!.width).toBeLessThan(button!.x);
+    // each season 44 px tall to tap
+    const target = await controls.getByRole("radio", { name: "Winter" }).boundingBox();
+    expect(target!.height).toBeGreaterThanOrEqual(44);
+    // One tap, with no menu to open first.
+    await controls.getByRole("radio", { name: "Winter" }).click({ force: true });
     await expect(html(page)).toHaveAttribute("data-season", "winter");
-    // Away from the home page, choosing a season leaves the menu open.
-    await expect(menu).toBeVisible();
-    // Festive is not in the menu: the bulb stays in its corner, under the menu while it is open.
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
+    await expect(page.locator("#nav-menu [data-season-controls]")).toHaveCount(0);
+    // With the menu open it is still there, in the bar; away from the home
+    // page, choosing a season leaves the menu open.
+    await controls.getByRole("radio", { name: "Spring" }).click({ force: true });
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    await expect(page.locator("#nav-menu")).toBeVisible();
+    // Festive is not in the menu, and away from the home page there is no bulb at all.
+    await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
+    await expect(bulb(page)).toHaveCount(0);
+
+    // On the home page the bulb stays in its corner, under the menu while it is open.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
     await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
     await expect(bulb(page)).toHaveAttribute("inert", "");
     await page.getByRole("button", { name: "Close menu" }).click();
@@ -700,10 +792,8 @@ test.describe("the picker", () => {
     await bulb(page).click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
-    // On the home page it starts the page again, from the top.
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
-    await startsAgain(page, () => menu.getByRole("radio", { name: "Summer" }).click({ force: true }));
+    // There, choosing a season starts the page again, from the top.
+    await startsAgain(page, () => controls.getByRole("radio", { name: "Summer" }).click({ force: true }));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
   });
 });
@@ -721,7 +811,8 @@ test.describe("reduced motion", () => {
     // The bookmark simply appears.
     await expect(bookmark(page)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".season-guide")).toBeHidden();
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
+    await expect(bookmark(page)).toHaveCount(0);
 
     // On the home page: starts again at once, with no night.
     await startsAgain(page, async () => {
@@ -761,9 +852,19 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     }
   });
 
+  test("winter's Christmas lights stay lit, steady, with no blinking", async ({ page }) => {
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    const all = await lit.evaluateAll((els) => els.map((el) => [getComputedStyle(el).animationName, getComputedStyle(el).opacity]));
+    expect(all.length).toBeGreaterThan(8);
+    expect(new Set(all.map(([name, opacity]) => `${name} ${opacity}`))).toEqual(new Set(["none 1"]));
+  });
+
   test("turns Festive on with no flicker and no sparkles", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     await bulb(page).click({ timeout: 15_000 });
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(bulb(page).locator("img")).toHaveCSS("animation-name", "none");
@@ -819,8 +920,10 @@ test.describe("the bookmark and the keyboard", () => {
     await expect(track).toHaveCSS("outline-style", "solid");
     await expect(track).toHaveCSS("border-radius", "999px");
 
-    // Done is the site's bookplate button.
-    await expect(bookmark(page).getByRole("button", { name: "Done" })).toHaveClass(/\bbtn-primary\b/);
+    // Its switch is all there is to press: no button to put it away.
+    await expect(bookmark(page).getByRole("button")).toHaveCount(0);
+    await expect(bookmark(page).getByRole("switch")).toHaveCount(1);
+    await expect(bookmark(page)).not.toContainText(/\bdone\b/i);
 
     await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
@@ -876,23 +979,51 @@ test.describe("the bookmark hangs from the top of the page", () => {
     await expect(navControls(page).locator(".season-picker")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     // Once it is put away, the picker is a picker again.
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
     await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 
-  test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await firstVisit(page);
-    const at = await layout(page);
-    expect(at.picker).toBeNull(); // the picker is in the closed menu
-    expect(at.ribbon.top).toBe(0);
-    expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
-    // The whole sheet is on screen.
-    const sheet = await bookmark(page).boundingBox();
-    expect(sheet!.x).toBeGreaterThanOrEqual(0);
-    expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(390);
-  });
+  for (const width of [1440, 390]) {
+    test(`its question stands centred, its switch centred below it, clear of the corner sprigs, at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await firstVisit(page);
+      const at = await bookmark(page).evaluate((card) => {
+        const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+        const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+        const paper = box(".bm-paper");
+        const pieces = { question: box(".bm-row b"), line: box(".bm-row small"), switch: box('.bm-row [role="switch"]') };
+        const corners = [box(".bm-corner-bl"), box(".bm-corner-br")];
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return {
+          offCentre: Object.values(pieces).map((rect) => Math.abs(middle(rect) - middle(paper))),
+          textAlign: getComputedStyle(card.querySelector(".bm-row")!).textAlign,
+          switchBelow: pieces.switch.top - pieces.line.bottom,
+          onASprig: Object.entries(pieces).filter(([, rect]) => corners.some((corner) => meets(rect, corner))).map(([name]) => name),
+        };
+      });
+      for (const off of at.offCentre) expect(off).toBeLessThanOrEqual(1);
+      expect(at.textAlign).toBe("center");
+      expect(at.switchBelow).toBeGreaterThanOrEqual(8);
+      expect(at.onASprig).toEqual([]);
+    });
+  }
+
+  for (const width of [390, 320]) {
+    test(`on a phone ${width} px wide too, it is threaded through the picker in the bar, the whole sheet on screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await firstVisit(page);
+      const at = await layout(page);
+      expect(at.picker).not.toBeNull(); // in the bar, not in a menu
+      expect(Math.abs(at.ribbon.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(at.ribbon.top).toBe(0);
+      expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+      const sheet = await bookmark(page).boundingBox();
+      expect(sheet!.x).toBeGreaterThanOrEqual(0);
+      expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(width);
+    });
+  }
 });
 
 /** How many pixels of a season's drift canvas have anything drawn on them. */
@@ -1093,9 +1224,9 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its switch and Done, then out.
-      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
-      await expect(bookmark(page).getByRole("button", { name: "Done" })).toBeFocused();
+      // Its switch, then out.
+      await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sheet(page)).toHaveCount(0);
       expect(await asked(page)).toBe("1");
@@ -1136,13 +1267,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       await expect(bookmark(page)).toHaveCount(0);
     });
 
-    test("Done gives the keyboard back to the picker", async ({ page }) => {
+    test("Escape gives the keyboard back to the picker", async ({ page }) => {
       const rec = await bookmarkOut(page);
-      await bookmark(page).getByRole("button", { name: "Done" }).click();
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
       await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
       await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "done" });
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "escape" });
     });
   });
 
@@ -1169,8 +1301,13 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     const rec = await bookmarkOut(page);
     await page.reload();
     expect(await asked(page)).toBe("1");
-    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page" });
+    // Said as the page went, which Chromium sends past page.route: the
+    // stand-in PostHog hears it (live, the real one does, out of sight).
+    if (!LIVE) {
+      await expect
+        .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
+        .toMatchObject({ how: "left_page" });
+    }
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
   });
@@ -1193,8 +1330,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
     expect(await bookmarkAnimated(page)).toEqual([]);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_shown")).toHaveLength(1);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_closed")).toHaveLength(1);
+    // Answered as soon as it is out, "shown" can still be in PostHog's queue
+    // as the page goes, and leave with it: the stand-in PostHog hears that
+    // (live, the real one does, out of sight).
+    const sent = [...rec.posthog, ...(LIVE ? [] : await rec.sentAsPagesWent())];
+    const times = (name: string) => sent.filter((e) => e.event === name).length;
+    if (LIVE) expect(times("season_prompt_shown")).toBeLessThanOrEqual(1);
+    else expect(times("season_prompt_shown")).toBe(1);
+    expect(times("season_prompt_closed")).toBe(1);
   });
 
   test("so does changing season with the picker, its clasp", async ({ page }) => {
@@ -1246,7 +1389,9 @@ test.describe("analytics", () => {
     await expect.poll(() => rec.gaEvent("season_changed")).toBeTruthy();
     expect(rec.gaEvent("season_changed")!.params.get("ep.season")).toBe("winter");
 
-    await bulb(page).click();
+    // The bulb is on the home page.
+    await page.goto("/");
+    await bulb(page).click({ timeout: 15_000 });
     await expect.poll(() => rec.posthogEvent("decorations_toggled")).toBeTruthy();
     expect(rec.posthogEvent("decorations_toggled")!.properties).toMatchObject({ on: true, season: "winter" });
     expect(rec.failures).toEqual([]);

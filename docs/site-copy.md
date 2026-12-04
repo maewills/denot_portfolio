@@ -22,6 +22,7 @@ Copy, with one rule softened so the site can never go blank (see
 - [Blanks in curly brackets](#blanks-in-curly-brackets)
 - [Share pictures](#share-pictures)
 - [A piece of work's own row](#a-piece-of-works-own-row)
+- [A page's own row](#a-pages-own-row)
 - [Pictures of the work and the art](#pictures-of-the-work-and-the-art)
 - [What stays in the code](#what-stays-in-the-code)
 - [Words to edit with care](#words-to-edit-with-care)
@@ -77,6 +78,14 @@ These slots can be emptied to remove a line:
 - `privacy.use.1` to `4` and `privacy.rights.1` to `5`: list items on the
   privacy page.
 - `terms.responsibilities.1` to `5`: list items on the terms page.
+- `xd.if.1` to `xd.if.3`: the "If..." lines in the home page's Builds section.
+- On the Art page: each chapter's paragraphs (`art.section.*.body.*`).
+- On the CV: the opening paragraphs (`cv.intro.*`), what she does
+  (`cv.do.*`), a job's lines (`cv.job.*.summary.*`), and a job's client and a
+  qualification's place. Emptying a job's title, a skill's area or a
+  qualification's award leaves that one out.
+- On the About page: her roles (`profile.role.*`) and a facet's paragraphs
+  (`profile.facet.*.body.*`). Emptying a question leaves it out.
 
 Headings, buttons, links, labels read by screen readers and metadata always
 keep words. Emptying one of those shows the code's words instead of breaking
@@ -341,8 +350,10 @@ them out to the pixel as before.
 | `src/lib/copy/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
-| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' words laid over it), pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords` |
+| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' and Page rows' words laid over it), pictures |
+| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/notion/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
+| `src/lib/site/page-words.ts` | The Page rows' words laid over their page's slots |
 | `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
 | `src/lib/site/work-words.ts`, `src/lib/site/work-site.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
 | `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
@@ -441,6 +452,445 @@ The page wins over the row's fields, which win over the slots' own Site Copy
 rows, which win over the code (`src/lib/site/work-words.ts`). Edits show
 within a minute, with no deploy.
 
+## A page's own row
+
+Nine pages can each have a row of their own in the **🎃 Denot content**
+database: **Kind** = Page, its **Slug** the page's. They are the CV (`cv`),
+the About page (`about`), the Links page (`links`), Sponsor (`sponsor`),
+Privacy (`privacy`), Terms (`terms`), Art (`art`), Work (`work`) and the home
+page (`home`). The row's page itself holds the page's words, written as a
+document that reads as the page does. Edit the document and the page says the
+new words within a minute, with no deploy.
+
+**The page wins.** What the row's page says wins over the slots' own Site
+Copy rows, which win over the code (`src/lib/site/page-words.ts`), as a Work
+row's page does for its work. A row is read when **Published** is ticked and
+**Hidden** is not; its other fields are not read.
+
+So once a row's page tells a part of its page, that part's Site Copy rows
+(`cv.*`, `profile.*`, `links.item.*`, and the slots in the tables below) no
+longer change what the site says: edit the row's page instead. The rows stay as they are, and speak again for
+any part the page leaves out, or for the whole page if the row is unticked.
+
+### How the page is read
+
+The same rules hold on every page (`src/lib/notion/page-body.ts`):
+
+- **A Heading 1 or 2 starts a part of the page.** The site knows the part by
+  its name, in any case, with or without a colon at the end: the name the
+  page gives that part (its heading's slot, such as `cv.ui.heading.what`, as
+  the code words it or as its Site Copy row rewords it), or one of the other
+  names in the tables below.
+- **A Heading 3 starts an entry** in that part: a job, a qualification, a
+  facet, a question, a drawing.
+- **A line `Label: value` gives a field**, such as `Dates: 2021 to 2026` or
+  `Last updated: 28 November 2026`. Labels are read in any case. On the
+  six pages after Links below, a label in bold works too, with or without its
+  colon: **Last updated** 28 November 2026.
+- **A divider closes the page.** On Sponsor, Privacy and Terms, the words
+  after a divider are the page's closing words. On a page with no closing
+  words, a divider is only a line across the page and changes nothing.
+- **Every other paragraph, list item or quote is a line.** Bullets and
+  numbers count the same, except where a part below says otherwise.
+
+**What a heading does depends on the page.** On Sponsor, Privacy, Terms, Art
+and Work, a section's heading is its title: write a new heading and the page
+shows it. On the CV, the About page and the home page, the heading only names
+the part, and the page keeps its own heading: to reword it, edit its Site
+Copy row. Either way a heading is known by its name. A heading whose name
+matches no part is taken for the part at its own place on the page, unless
+that one is named elsewhere in the body, so renaming a section where it
+stands works. Keep the sections in the page's order when you rename one.
+
+Text is plain: italics and links are not kept, bold only where it marks a
+label (below), and em dashes are taken out, as in Site Copy. Placeholders in
+curly brackets, such as `{name}` or `{button}`, are kept as written: the page
+fills them in. The page's own buttons and labels are never in the page body:
+they stay Site Copy rows. So do eyebrow labels (`support.ui.label`,
+`intro.label`, `xd.kicker`…), the titles at the top of a page (`privacy.title`,
+`support.ui.title`, `art.ui.title`, `portfolio.ui.title`), link and button
+words, the alt text of the site's own pictures, `legal.*`, and decorations
+(`xd.before.*`, `ex.*`, `about.card.*`).
+
+**A bold label.** On Privacy, a line that opens with words in bold is one of
+the labelled items, such as **Log Data:** When you visit... The bold words
+become the label the page shows, as written, colon and all; the rest is the
+item's words. Each is matched to the page's by its label's name, so moving
+one keeps its words with it; a bold label that matches none is taken for the
+item at its own place. Without bold, a line that opens with the page's own
+label (`Log Data:`, with its colon) is that item too, and keeps the label.
+
+**Leaving something out changes nothing.** A part the body leaves out, or a
+field an entry leaves out, keeps the words its Site Copy row and the code give
+it, so a body can never blank a page by omission. Words under a heading the
+page does not know are not shown, so a part called "Notes" holds notes to
+yourself (on the CV, keep it above the closing: see below).
+
+**A list of words is the body's whole.** These are exactly what the body
+has, in its order, longer or shorter than the code's: the CV's opening
+paragraphs, what she does, each job's lines, her jobs, skills and
+qualifications; her roles, each facet's paragraphs and the questions on the
+About page; the lists on Privacy and Terms; each Art chapter's paragraphs.
+On the home page the design has a fixed number of places: "Denot builds:"
+takes up to five items and the "If..." lines up to three, so items past
+those are not shown, and fewer leave the rest out.
+
+**An entry that links somewhere keeps its link.** The CV's selected work
+(each links to its case study), the four facets and her profiles on the
+About page, and the Links page's buttons stay where the page has them, each
+with its own link. Each entry in the body is matched to the page's by its
+name, in any case, as the code or its Site Copy row has it, so moving one in
+the document, or leaving one out, never puts its words on another's link. An
+entry whose name matches none is taken for the one at its own place in the
+list (renamed where it stands), unless that one is named elsewhere in the
+body; otherwise, and past the page's last, it is not shown. Entries the body
+leaves out keep their words. Adding or removing one of these takes a change
+to the code, which holds where each links.
+
+In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
+`**words**` bold, `---` a divider and `>` a quote block.
+
+### The CV (`cv`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading), and **Profile** (or Intro, Introduction, About me) | The opening paragraphs | `cv.intro.1`… |
+| **What I do** (or What I can do, Services) | List items: what she does, one each. A paragraph: the line under them | `cv.do.1`…, `cv.range` |
+| **Selected work** (or Work, Projects) | A Heading 3 for each piece of work, its name; the paragraph under it, its summary. Matched by name | `cv.work.<n>.name`, `.summary` |
+| **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:` and `Dates:` lines and the job's own lines. A Heading 3 called **Earlier** (or Earlier in my career) holds the line about her earlier career | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…, and `cv.earlier` |
+| **Skills and tools** (or Skills, Tools) | Each line `Area: detail`, split at the first colon | `cv.skill.<n>.area`, `.detail` |
+| **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines | `cv.education.<n>.award`, `.school`, `.place` |
+| The last heading, one the CV does not know | The closing: its heading, and the paragraphs under it | `cv.closing.heading`, `cv.closing.body` |
+
+- The CV and the quote on the About page show the opening paragraphs from
+  the second on (a single paragraph is shown as it is). The first, the line
+  that introduces her by name, is kept with them.
+- **Dates** takes `2021 to 2026`, `2021–2026`, `2021 - 2026` or
+  `2026 to present`; one year alone is when the job began. **Organisation**
+  also reads Organization or Company.
+- **Client** and **Place** belong to that one entry: leave the line out and
+  the job names no client, the qualification no place. Leave out
+  `Organisation:`, `Dates:`, `School:` or a job's lines, and the entry keeps
+  the words the page had at that place in the list; write them for every
+  entry, as the starting body does.
+- **The closing** is the body's last heading when the CV does not know it and
+  it comes after the CV's own parts, so a part of notes at the very end would
+  become the closing.
+
+```
+## Profile
+I'm Megan Williams, a London-based product, experience, and web designer.
+I design digital experiences people can move through: websites, products, ...
+
+## What I do
+- Product and UX design
+- Web design and development
+I'm comfortable moving between strategy, research, interaction design, ...
+
+## Selected work
+### Google Retail Training
+I rebuilt the engagement architecture and certification pathways for Google Retail Training.
+
+## Experience
+### Digital Experience Designer and Enablement Lead
+Organisation: Quadmark
+Client: Google
+Dates: 2021 to 2026
+I worked across Waymo, Chromebook, Made by Google, and Google Retail Training.
+### Earlier
+Earlier in my career, I worked as a ballet dancer, dance teacher, and ...
+
+## Skills and tools
+- Product and UX design: User research, journey mapping, usability testing, ...
+
+## Education
+### BFA Dance
+School: Cornish College of the Arts
+Place: Seattle
+
+## Let's make something people want to move through
+If you're working on a digital product, learning experience, website, ...
+```
+
+### The About page (`about`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | The title page: a `Job title:` line, a `Roles:` line (the roles under her name, commas between), and the line under them | `profile.jobTitle`, `profile.role.1`…, `profile.tagline` |
+| **In short** (or Bio, Short bio) | Her one-sentence bio, in the third person | `profile.description` |
+| **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
+| **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
+| **Elsewhere** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`. Matched by label; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
+
+These words are who she is everywhere, not on the About page alone: her job
+title is in the CV's header, her roles and line on the Links page, and all of
+it in what search engines and `llms.txt` are told. Three things on the About
+page are not in its body: `profile.knowsAbout`, which no page shows, stays
+its Site Copy row; the quote under "In short" is the CV's opening paragraphs
+(the CV's row); and its Selected work list is each piece of work's own name
+and line (`book.project.*`, the Work rows').
+
+```
+Job title: Product, UX and Web Designer
+Roles: Founder, Builder, Designer, Artist
+Product, UX and web designer in London. Founder of Denot, Starboard Manifest and The Dead Good Club.
+
+## In short
+Megan Aileen Williams is a London-based product, UX and web designer, ...
+
+## Founder, builder, designer, artist
+### Founder
+Heading: Denot, Starboard Manifest and The Dead Good Club
+Megan founded Denot, her one-person London studio, ...
+She is founder and product designer of Starboard Manifest, ...
+Link: See the work
+
+## Questions
+### What is Denot?
+Denot is Megan Aileen Williams's one-person design and development studio in London. ...
+
+## Elsewhere
+- GitHub (maewills): Code, experiments and things built in the open
+- LinkedIn (in/maewills): Career, recommendations and longer posts
+```
+
+### The Links page (`links`)
+
+Each list item is a button, `Label: note`, matched to the page's by its
+label. They need no heading (under one called **Links** or **Buttons** works
+too), and a paragraph is a note to yourself. The buttons' order, and where
+each goes, stay in the code (`src/lib/site/links.ts`); the newest Field
+Note's button is the page's own. The roles and the line under her name are
+the About row's.
+
+```
+- See my work: Case studies, and the stories behind them
+- My CV: Experience, skills and education
+- Say hello: hello@denot.app
+```
+
+### Sponsor (`sponsor`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | The intro under the page's title | `support.ui.intro` |
+| **Buy me a coffee** (its title) | The section's title, and the line under it | `support.ui.coffee.heading`, `support.ui.coffee.intro` |
+| **Sponsor a project** (its title) | The same | `support.ui.sponsor.heading`, `support.ui.sponsor.intro` |
+| **Get involved** (its title) | The same | `support.ui.involved.heading`, `support.ui.involved.intro` |
+| A divider, or a heading **Thanks** (or Thank you) | The thank you that closes the page | `support.ui.thanks` |
+
+The buttons, the projects' cards and the words on them stay as they are: the
+ways to give are Site Copy rows with a Link (`support.way.*`), and each
+project's words are its own (`book.project.*`).
+
+```
+Denot is one person in London. Much of what I make is free to use: ...
+
+## Buy me a coffee
+A one-off thank you, of any size, or a small sum each month.
+
+## Sponsor a project
+Back REPO THEM through GitHub Sponsors: its hosting and upkeep, ...
+
+## Get involved
+Two of the free projects grow by people joining in, not only by money.
+
+---
+Thank you. Every coffee and every sponsor goes back into the work.
+```
+
+### Privacy (`privacy`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | A `Last updated:` line (or `Updated:`) | `privacy.updated` |
+| **Information We Collect** (its title) | The intro, then a bullet for each kind of information, its label in bold | `privacy.collect.title`, `.intro`, `.logData.label` and `.logData`, `.cookies.label` and `.cookies`, `.analytics.label` and `.analytics` |
+| **How We Use Information** (its title) | The intro, then the list: the whole list, a bullet each | `privacy.use.title`, `.intro`, `privacy.use.1`… |
+| **Cookies** (its title) | The intro; a paragraph for each kind of cookie, its label in bold; a bullet for each service, its name in bold; then the line about changing your choice | `privacy.cookies.title`, `.intro`, `.essential.label` and `.essential`, `.season.label` and `.season`, `.analytics.label` and `.analytics`, `.posthog.label` and `.posthog`, `.ga.label` and `.ga`, `.choice` |
+| **Data Security** (its title) | Its paragraph | `privacy.security.title`, `.body` |
+| **Third-Party Services** (its title) | Its paragraph | `privacy.thirdParty.title`, `.body` |
+| **Your Rights** (its title) | The intro, then the list: the whole list | `privacy.rights.title`, `.intro`, `privacy.rights.1`… |
+| **Contact Us** (its title) | The intro, then an `Email:` line | `privacy.contact.title`, `.intro`, `privacy.contact.email` |
+| A divider, or a heading **Footnote** | The small print at the end | `privacy.footnote` |
+
+The page's title (`privacy.title`), the labels `Last updated:`, `Email:` and
+`Website:` (`legal.*`) and the Cookie settings button stay Site Copy rows. In
+a part with a list, text before the bullets is the intro; in Cookies, text
+after the labelled lines is the line about changing your choice. Keep
+`{cookie}`, `{cookie2}` and `{button}` where the cookie names and the button
+go.
+
+```
+Last updated: 28 November 2026
+
+## Information We Collect
+We collect information to provide better services to all our users. ...
+- **Log Data:** When you visit our website, our servers may record ...
+- **Cookies:** We use cookies and similar technologies to enhance ...
+
+## How We Use Information
+We use the information we collect to:
+- Provide, maintain, and improve our services
+- Analyze and understand how our website is used
+
+## Cookies
+We use cookies to enhance your experience on our website. ...
+**Essential Cookies:** Required for the website to function properly.
+- **PostHog** (PostHog Inc., data hosted in the EU): cookie {cookie}, ...
+You can change your choice at any time: {button}. ...
+
+## Contact Us
+If you have any questions about this Privacy Policy, please contact us at:
+Email: privacy@denot.app
+
+---
+This privacy policy is subject to change without notice. ...
+```
+
+### Terms (`terms`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | A `Last updated:` line, and the welcome | `terms.updated`, `terms.welcome` |
+| **Services**, **Intellectual Property**, **Client Work**, **Limitation of Liability**, **Privacy**, **Termination**, **Changes to Terms** (each its title) | Its paragraph | `terms.<section>.title`, `.body` |
+| **User Responsibilities** (its title) | The intro, then the list: the whole list | `terms.responsibilities.title`, `.intro`, `terms.responsibilities.1`… |
+| **Contact Information** (its title) | The intro, then an `Email:` line | `terms.contact.title`, `.intro`, `terms.contact.email` |
+| A divider, or a heading **Footnote** | The small print at the end | `terms.footnote` |
+
+The sections are in the page's order: Services, User Responsibilities,
+Intellectual Property, Client Work, Limitation of Liability, Privacy,
+Termination, Changes to Terms, Contact Information.
+
+```
+Last updated: 11/30/2026
+Welcome to Denot. These Terms of Service govern your use of our website ...
+
+## Services
+Denot provides digital design, development, and consulting services. ...
+
+## User Responsibilities
+As a user of our services, you agree to:
+- Use our services for lawful purposes only
+- Respect intellectual property rights
+
+---
+These terms of service are subject to change without notice. ...
+```
+
+### Art (`art`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | The intro under the page's title | `art.ui.intro` |
+| **Image-making** (its title) | The line under it, a `Credit:` line, then a Heading 3 for each drawing: its caption, with an `Alt:` line (or `Alt text:`), its description for screen readers. Matched by caption | `art.ui.drawings.heading`, `art.ui.drawings.intro`, `art.credit`, `art.drawing.<n>.caption`, `.alt` |
+| **Dance**, **World Zombie Day: London**, **Fiction** (each its title) | The chapter's paragraphs: the whole list | `art.section.<id>.title`, `art.section.<id>.body.1`… |
+
+Keep `{name}` in the intro where her name, a link to the About page, goes.
+The drawings and chapters are the code's: adding one takes a change to the
+code (`src/lib/site/art.ts`). The pictures set on Art rows, and the words
+of the chapters' own pictures, stay with the Art rows and Site Copy.
+
+```
+{name} was a dancer before she was a designer. ...
+
+## Image-making
+The creatures and autumn scenes that live on this site: ...
+Credit: Art direction and image-making by Megan Aileen Williams, made with AI image tools.
+### The black cat
+Alt: A black cat with yellow eyes, drawn in ink and coloured pencil
+
+## Dance
+Megan trained as a dancer and holds a BFA in Dance from Cornish College of the Arts in Seattle.
+She worked as a ballet dancer, a dance teacher, and Assistant Director of a modern dance company: ...
+It is where her design work comes from. ...
+```
+
+### Work (`work`)
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| (the words before the first heading) | The intro under the page's title | `portfolio.ui.intro` |
+| Each theme, by its title: **Zero-to-one products**, **Learning journeys at scale**, **Small worlds and play**, **Public and community** | The theme's title, and the line under it | `portfolio.theme.<id>.title`, `.intro` |
+
+A Work row's **Theme** files its work under the chapter whose title it names,
+as the code has the title or as Notion has it now. So when you rename a theme
+here, change the **Theme** of its Work rows to the new title too, or they go
+back to the chapter the code files them under. The work itself is the Work
+rows' and their pages' ([A piece of work's own row](#a-piece-of-works-own-row)).
+
+```
+Digital experiences people can move through, by {name}.
+
+## Zero-to-one products
+From a blank page to something shipped: strategy, design, build and measurement.
+
+## Learning journeys at scale
+Journeys, dialogue and systems that help large groups of people learn, and keep going.
+```
+
+### The home page (`home`)
+
+The home page's headings only name its sections: the eyebrow labels
+(`intro.label`, `work.label`, `about.label`, `xd.label`) stay Site Copy rows.
+Each section's own title is a `Title:` line. The words before the first
+heading are not read.
+
+| Heading | What it holds | Slots |
+|---|---|---|
+| **Hero** | `Prehead:`, `Title:` and `Subtitle:` lines, then the paragraph under them | `hero.prehead`, `hero.title`, `hero.subtitle`, `hero.body` |
+| **Intro** (or its eyebrow label) | A `Title:` line and the paragraph under it; a Heading 3 **Denot builds:** (its words are the list's heading) with up to five bullets; a Heading 3 **Cards** with the card's four lines | `intro.title`, `intro.body`, `intro.builds.heading`, `intro.builds.1`… to `.5`, `intro.card.1` to `.4` |
+| **Selected work** (or Work, or its eyebrow label) | A `Title:` line | `work.title` |
+| **About** (or its eyebrow label) | A `Title:` line, then up to eight paragraphs, and a quote block: the pull quote | `about.title`, `about.body.1` to `.8`, `about.pullquote` |
+| **Builds** (or Experience design, or its eyebrow label) | A `Title:` line, the line under it, up to three bullets (the "If..." lines), then the closing line | `xd.title`, `xd.lead`, `xd.if.1` to `.3`, `xd.closing` |
+
+**Fixed places.** The home page is drawn to a design, so its sections have a
+set number of places. The card's lines and About's paragraphs fill their
+places in order: write fewer and the rest keep their words; past the last
+place, a line is not shown. The pull quote sits after the fifth paragraph
+wherever the quote block is. "Denot builds:" shows up to five bullets and the
+"If..." lines up to three: write fewer and only those show. The buttons, the
+scroll hint, the moon's alt text, the slider's words and the stamps stay Site
+Copy rows.
+
+```
+## Hero
+Prehead: MAKE A MARK
+Title: Denot
+Subtitle: AppCraft for the strange.
+A maker-minded studio for custom apps, story-led sites, and digital worlds.
+
+## Intro
+Title: Digital spaces today can often feel templated or temporary.
+Denot exists for the opposite instinct: ...
+### Denot builds:
+- Custom web applications and websites
+### Cards
+At Denot the job isn't simply to "build the thing."
+It's finding the shape of it.
+
+## About
+Title: A London based one-person studio
+Led by Megan Aileen Williams, working across concept, product design, ...
+> That sensibility shows up in the builds as tone, pacing, and detail.
+
+## Builds
+Title: Builds
+Digital spaces you can enter, explore, and remember.
+- If you're building something with a point of view.
+Denot is where that kind of work gets built.
+```
+
+### Starting a row
+
+`npm run notion:page-body` prints each page's body as Notion's blocks,
+written from the code's words, and the site reads it back to exactly those
+words. `-- cv` (or any page's Slug, such as `-- privacy`) prints one page;
+`-- --copy copy.json` lays a file of Site Copy's words (slot to words) over
+the code's first. It talks to nothing.
+
+Use it only to start a row whose page is empty. A page body already written
+is yours: nothing may write over it ([CLAUDE.md](../CLAUDE.md)).
+
 ## Pictures of the work and the art
 
 Pictures are set on the rows of the work and the art themselves, in the
@@ -482,10 +932,7 @@ has words; until they are written, they say "<name>, on a computer".
 
 `portfolio.entry.<slug>.credit` names whose pictures they are when they are
 not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
-words of the link to the live work. Work with a case study in Field Notes
-(`caseStudy` in `src/lib/site/portfolio.ts`, the note's Slug) shows
-`portfolio.ui.note` ("Read the full story in Field Notes") under its
-pictures while the note is live; `portfolio.ui.study` ("Read the case
+words of the link to the live work. `portfolio.ui.study` ("Read the case
 study") leads to its own short study at `/work/<slug>`. Crop anything personal (a learner's name,
 a debug line) out of a screenshot before it goes in. A frame is cut to fit
 from the top, so a screenshot of a page's top shows as it was taken.

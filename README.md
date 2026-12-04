@@ -175,11 +175,11 @@ directly, so every study can be shared and found by search.
 
 The site always opens in autumn, exactly as it was drawn. A picker in the nav
 then lets a visitor switch to winter, spring or summer, and a **Festive**
-switch adds decorations inside the landscapes (eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
-Christmas lights; a tree in heavy blossom with glittering dew; fireflies). On a first visit a vintage bookmark unrolls
+switch adds decorations inside the landscapes (a pair of eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
+Christmas lights blinking in a pattern; a tree in heavy blossom with glittering dew; fireflies). On a first visit a vintage bookmark unrolls
 under the picker and offers today's season, once: changing season answers it,
 and a reload puts it away. Festive is not asked there; it is the lightbulb in
-the corner. The choice is kept in the visitor's browser
+the home page's corner. The choice is kept in the visitor's browser
 (`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
 and never sent anywhere.
 
@@ -198,6 +198,16 @@ Four links at the centre of the page on a desktop; on a phone, a menu that
 opens as one full-height sheet laid out as a book's contents page, set to
 the left, with a floral sprig in each corner and the season picker under the
 chapters, ruled off as they are. **[docs/nav.md](docs/nav.md)** covers both.
+
+## Entrances
+
+What script brings in (the home page's opening, the nav, the sections and
+pages whose words rise into view) is unseen from the very first paint, so
+nothing shows, goes and comes back: not on a first load, and not when the
+home page starts again in a new season. With reduced motion, with scripting
+off, or if script never arrives, the page is simply there.
+**[docs/entrances.md](docs/entrances.md)** covers how it works and how to
+add something that comes in by script.
 
 ## Type
 
@@ -261,7 +271,7 @@ Everything lives in `src/lib/analytics/`:
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
 | `decorations_toggled` | Festive turned on or off with the lightbulb in the corner | `on`, `season`, `source` (`picker`) |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
-| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `done` / `escape` / `switched`, a season chosen with its switch or the picker; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
@@ -294,9 +304,10 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
   - Essential Only sends nothing;
   - withdrawing consent removes the cookies and PostHog's storage, and they stay gone (also after a reload);
   - withdrawing in one tab stops analytics in the site's other open tabs;
-  - accepting again works.
+  - accepting again works;
+  - what a page sends as it goes (a reload, a link out) reaches neither PostHog nor GA4.
 
-  By default, outgoing analytics data is intercepted and never delivered. Run `E2E_LIVE=1 npm run test:e2e` to send it to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
+  By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
 
 ## Retired components
 
@@ -309,6 +320,7 @@ went:
 | Philosophy, WhoWeWorkWith, MagicalModal, CurvedFlow, GrandFinale, MeanderingTimeline, WebGLShowcase, ConceptSection, HorizontalScroll, Skills, Closing | `git checkout d7cb801 -- src/components/<Name>.tsx` |
 | WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
 | LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
+| Contact | `git checkout c8a0965 -- src/components/Contact.tsx` |
 
 Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
 letters with `.char`; both rules went with them, and are still in

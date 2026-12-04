@@ -18,7 +18,6 @@ import { useFlip } from "./useFlip";
 import styles from "./Folio.module.css";
 
 const WORK_PATH = /^\/work\/([^/]+)/;
-
 /**
  * Selected Work as an open book that fills the section. Each work is a
  * spread (one page on a phone), and moving between works turns a page:

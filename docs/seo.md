@@ -121,13 +121,6 @@ gets a page at `/work/<id>` and a place in the book. Then remove its entry
 from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
 
-**Linking work to a case study in Field Notes.** Work told on `/work` (an
-entry in `ENTRIES`) can link to a note that tells its story at length: set
-its `caseStudy` to the note's Slug. "Read the case study" then shows under
-its pictures for as long as the note is live. A note unticked, dated ahead or renamed shows no link rather than a
-dead one, so if a note's Slug changes in Notion, change `caseStudy` with it.
-Google Retail Training, Waymo and Compute with Google link to theirs.
-
 **The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
 Slug `drawings`, `dance`, `world-zombie-day` or `fiction`): **Desktop Image**,
 and **Mobile Image** for a phone's cut, with their captions and `Alt:` lines

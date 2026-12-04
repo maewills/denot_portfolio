@@ -401,8 +401,8 @@ button.catch:hover {
   max-width: 44%;
   object-fit: contain;
   object-position: 0 100%;
-  /* In its own colours, with no shadow: no filter or blend, which would
-     darken it into the paper (the ghost's white turned the page's tan). */
+  /* on the page, not floating above it: no shadow, and in the character's
+     own colours, never tinted with the paper's (a white ghost stays white) */
   pointer-events: none;
   -webkit-user-drag: none;
 }

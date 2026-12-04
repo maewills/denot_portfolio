@@ -67,7 +67,6 @@ const WRITTEN = {
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   "nav.season.prompt.update.inSeason": "You're already in season",
-  "nav.season.prompt.done": "Done",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",
@@ -490,7 +489,6 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
-  "portfolio.ui.note": "Read the full story in Field Notes",
   "portfolio.ui.client": "Client",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
@@ -563,5 +561,22 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // items blanks the rest (src/lib/site/work-words.ts, bodyCopy), and so does
   // a ticked Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^portfolio\.entry\.[^.]+\.(did|outcome)\.\d+$/.test(key)),
+  // the CV's and the About page's lists a Page row's body gives whole: one
+  // with fewer items blanks the rest (src/lib/site/page-words.ts), and so does
+  // a ticked Site Copy row left blank. A job, a skill, a qualification or a
+  // question with no title, area, award or question is left out whole; a job
+  // or a qualification may go without its client or its place
+  ...Object.keys(pagesCopyDefaults()).filter((key) =>
+    /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
+  ),
   ...Object.keys(projectCopyDefaults()).filter((key) => /^book\.project\.[^.]+\.((decision|outcome|note|stack)\.\d+|proof\.(figure|caption))$/.test(key)),
+  // the lists a Page row's body gives whole on the other pages: an Art
+  // chapter's paragraphs, and the Experience Design section's "If..." lines
+  // (BeforeAfterSlider.tsx draws only those with words). One with fewer
+  // items blanks the rest (src/lib/site/page-words.ts), and so does a ticked
+  // Site Copy row left blank
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
+  "xd.if.1",
+  "xd.if.2",
+  "xd.if.3",
 ]

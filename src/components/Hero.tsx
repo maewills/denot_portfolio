@@ -10,6 +10,7 @@ import { TitleFlight } from "@/components/TitleFlight";
 import { makeT, type Words } from "@/lib/copy/words";
 import { Decorations } from "@/components/season/Decorations";
 import { HERO_LANDSCAPE } from "@/lib/season/scenery";
+import { entrancePlays } from "@/lib/motion/entrance";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Hero: Vintage Halloween storybook entrance                               */
@@ -18,6 +19,9 @@ import { HERO_LANDSCAPE } from "@/lib/season/scenery";
 
 /** When the pencilled name starts to be written, after the intro has cleared (ms). */
 const FLYLEAF_AT = 3200;
+
+/** On a touch screen, how long each part of the hero takes to fade up into place. */
+const REVEAL_MS = 1000;
 
 export function Hero({ words }: { words: Words }) {
   const t = makeT(words);
@@ -35,7 +39,10 @@ export function Hero({ words }: { words: Words }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The words wait, unseen from the first paint, for this opening to bring
+    // them in (globals.css, "Entrances"), unless motion is unwelcome or
+    // script came too late and CSS has shown them already.
+    const plays = entrancePlays("motion", sectionRef.current);
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
     // ── Guaranteed fallback: force-show all content ──────────────────────
@@ -61,14 +68,12 @@ export function Hero({ words }: { words: Words }) {
     // Safety net: if GSAP doesn't finish within 8s, reveal everything
     const safetyTimer = setTimeout(showAllContent, 8000);
 
-    if (prefersReduced) {
-      // Reduced-motion users: show everything immediately, no animation
+    if (!plays) {
+      // No opening: everything is simply there (with reduced motion the night
+      // is not drawn at all, globals.css)
       clearTimeout(safetyTimer);
-      const els = [headlineRef.current, subheadRef.current, preheadRef.current, bodyRef.current, ctasRef.current, scrollRef.current];
-      els.forEach((el) => {
-        if (el) { el.style.opacity = "1"; el.style.transform = "none"; el.style.clipPath = "none"; }
-      });
-      return () => clearTimeout(safetyTimer);
+      showAllContent();
+      return;
     }
 
     if (isTouch) {
@@ -98,18 +103,28 @@ export function Hero({ words }: { words: Words }) {
         el.style.transform = "translateY(16px)";
         el.style.clipPath = "none";
         (el.style as CSSStyleDeclaration & { webkitClipPath: string }).webkitClipPath = "none";
-        el.style.transition = "opacity 1s ease-out, transform 1s ease-out";
+        el.style.transition = `opacity ${REVEAL_MS}ms ease-out, transform ${REVEAL_MS}ms ease-out`;
       });
 
-      const timers = revealDelays.map((delay, i) =>
+      const timers = revealDelays.flatMap((delay, i) => [
         setTimeout(() => {
           const el = els[i];
           if (el) {
             el.style.opacity = "1";
             el.style.transform = "translateY(0)";
           }
-        }, delay)
-      );
+        }, delay),
+        // Revealed: the fade is the intro's alone. Left on, it would make the
+        // title's flight (TitleFlight.tsx), which hides the heading and
+        // clears the line above it as the page scrolls, trail a second behind.
+        setTimeout(() => {
+          const el = els[i];
+          if (el) {
+            el.style.transition = "";
+            el.style.transform = "";
+          }
+        }, delay + REVEAL_MS + 50),
+      ]);
 
       return () => {
         timers.forEach(clearTimeout);
@@ -136,6 +151,8 @@ export function Hero({ words }: { words: Words }) {
           });
 
           gsap.set(split.chars, { opacity: 0, y: "120%", rotateX: -80 });
+          // the letters are hidden now, so the heading itself can stop waiting
+          gsap.set(headlineRef.current, { opacity: 1 });
 
           // ── Master timeline ────────────────────────────────────────────
           const tl = gsap.timeline({
@@ -246,6 +263,8 @@ export function Hero({ words }: { words: Words }) {
       id="hero"
       // Opens on its own night: a change of season starts the page again (lib/season/store.ts).
       data-season-opening=""
+      // Its words are unseen from the first paint until the opening brings them in
+      data-entrance="motion"
       className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden hero-section"
       style={{ backgroundColor: "var(--color-paper)" }}
     >
@@ -330,8 +349,8 @@ export function Hero({ words }: { words: Words }) {
         {/* Pre-heading */}
         <div
           ref={preheadRef}
+          data-enter=""
           className="flex items-center gap-4 mb-12 hero-prehead"
-          style={{ clipPath: "inset(0 100% 0 0)" }}
         >
           <span className="orn-fleuron" aria-hidden="true" />
           <p
@@ -348,6 +367,7 @@ export function Hero({ words }: { words: Words }) {
           <h1
             ref={headlineRef}
             data-hero-title
+            data-enter=""
             className="text-display"
             style={{
               fontSize: "clamp(5rem, 12vw, 11rem)",
@@ -365,6 +385,7 @@ export function Hero({ words }: { words: Words }) {
         <div className="mt-8 mb-16">
           <h2
             ref={subheadRef}
+            data-enter=""
             className="text-display"
             style={{
               fontSize: "clamp(2rem, 4vw, 3.2rem)",
@@ -383,6 +404,7 @@ export function Hero({ words }: { words: Words }) {
           <div className="container-content">
             <p
               ref={bodyRef}
+              data-enter=""
               className="text-body text-lg lg:text-xl mb-12"
               style={{ lineHeight: "1.75" }}
             >
@@ -390,7 +412,7 @@ export function Hero({ words }: { words: Words }) {
             </p>
 
             {/* CTAs */}
-            <div ref={ctasRef} data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+            <div ref={ctasRef} data-enter="" data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
               <a
                 href="/portfolio"
                 target="_blank"
@@ -421,6 +443,7 @@ export function Hero({ words }: { words: Words }) {
       {/* ── Scroll indicator ───────────────────────────────────────────── */}
       <div
         ref={scrollRef}
+        data-enter=""
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         style={{ zIndex: 20 }}
         aria-hidden="true"

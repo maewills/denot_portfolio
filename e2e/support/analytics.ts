@@ -10,6 +10,13 @@ import { isPostHogStorageKey } from "../../src/lib/analytics/posthog-storage";
  */
 export const LIVE = process.env.E2E_LIVE === "1";
 
+/**
+ * The stand-in PostHog (e2e/support/fake-posthog.mts) the e2e build's
+ * /ingest goes to unless LIVE; playwright.config.ts starts it.
+ */
+export const FAKE_POSTHOG_PORT = 3198;
+export const FAKE_POSTHOG_URL = `http://127.0.0.1:${FAKE_POSTHOG_PORT}`;
+
 type PostHogEvent = { event: string; properties: Record<string, unknown> };
 type GAHit = { en: string; tid: string; params: URLSearchParams };
 
@@ -46,6 +53,40 @@ export class AnalyticsRecorder {
     });
 
     if (!LIVE) {
+      // What a page sends as it goes (a reload, a link out: sendBeacon and
+      // keepalive fetches) Chromium hands to the network past page.route.
+      // PostHog's reach the stand-in PostHog, through the build's /ingest
+      // rewrite (sentAsPagesWent). GA4's would reach Google, so once a page
+      // is going (from pagehide, which this hears first: Chromium fires it
+      // before the page turns hidden) it sends GA4 nothing. How many it did
+      // not send is kept in the page's sessionStorage, for the tests.
+      await page.addInitScript((key) => {
+        let going = false;
+        addEventListener("pagehide", () => (going = true), true);
+        addEventListener("pageshow", () => (going = false), true); // back from the back/forward cache
+        const isGA = (url: string) => {
+          try {
+            return /(^|\.)(google-analytics\.com|analytics\.google\.com|doubleclick\.net)$/.test(new URL(url, location.href).hostname);
+          } catch {
+            return false;
+          }
+        };
+        const dropped = (url: string) => {
+          if (!going || !isGA(url)) return false;
+          try {
+            sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? 0) + 1));
+          } catch {}
+          return true;
+        };
+        const sendBeacon = navigator.sendBeacon.bind(navigator);
+        navigator.sendBeacon = (url, data) => dropped(String(url)) || sendBeacon(url, data);
+        const fetch = window.fetch;
+        window.fetch = function (input, init) {
+          const url = input instanceof Request ? input.url : String(input);
+          return dropped(url) ? Promise.resolve(new Response(null, { status: 204 })) : fetch.call(this, input, init);
+        };
+      }, GA_DROPPED_KEY);
+
       // Scripts and remote config still load for real; everything that carries
       // visitor data (events, flags, session replay) is answered locally.
       await page.route(
@@ -90,7 +131,28 @@ export class AnalyticsRecorder {
   gaEvent(name: string) {
     return this.ga.find((hit) => hit.en === name);
   }
+
+  /**
+   * The PostHog events this visitor's pages sent as they went (a reload, a
+   * link out, the tab closed). Chromium sends those past page.route, so
+   * they are heard by the stand-in PostHog instead, which every test shares:
+   * this visitor's are told apart by their distinct_id, seen in what
+   * page.route recorded. None when LIVE: they went to the real PostHog.
+   */
+  async sentAsPagesWent(): Promise<PostHogEvent[]> {
+    if (LIVE) return [];
+    const visitors = new Set(this.posthog.map((e) => e.properties.distinct_id).filter(Boolean));
+    const heard = (await (await fetch(`${FAKE_POSTHOG_URL}/__requests`)).json()) as { url: string; body: string }[];
+    return heard
+      .map((request) => ({ url: new URL(`/ingest${request.url}`, FAKE_POSTHOG_URL), body: Buffer.from(request.body, "base64") }))
+      .filter(({ url }) => isPostHogCapture(url))
+      .flatMap(({ url, body }) => decodePostHog(url, body))
+      .filter((e) => visitors.has(e.properties.distinct_id));
+  }
 }
+
+/** sessionStorage: how many GA4 requests a going page did not send (unless LIVE). */
+export const GA_DROPPED_KEY = "e2e-ga4-dropped-as-page-went";
 
 function isAnalytics(url: URL) {
   return (

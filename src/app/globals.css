@@ -918,6 +918,69 @@ h2.text-display,
   /* easing is set on the animation property (ease-out): no intermediate
      stops needed; ease-out alone gives a smooth decelerated fade */
 }
+/* With reduced motion there is no night to open on: the hero is simply there,
+   in daylight, its words already shown (Hero.tsx). Script fades the night
+   only as part of the opening, so without this rule it never lifted. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay,
+  .hero-moon {
+    display: none;
+  }
+}
+
+/* ─── Entrances: unseen from the very first paint ────────────────────────── */
+/* What script brings in (the hero's opening, the nav, Reveal, the home page's
+   sections) is drawn unseen from the first paint. Drawn visible and hidden
+   once script had loaded, it showed, went and came back: a flash on every
+   first load, and when the home page starts again in a new season. Script
+   takes each piece over with inline styles, which win over these rules.
+
+   A `data-entrance` holds the clock: if no script has taken its pieces over
+   8 s after it is drawn, --enter turns and they fade in anyway, and the
+   hero's night and moon lift. Its kind says
+   when its pieces wait; the conditions are src/lib/motion/entrance.ts's, so
+   CSS hides exactly what script will bring in (entrance.test.ts). With
+   scripting off they are there at once (layout.tsx). docs/entrances.md. */
+@property --enter {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes enter-anyway {
+  to { --enter: 1; }
+}
+@keyframes hero-moon-set {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance] {
+    --enter: 0;
+    animation: enter-anyway 0.8s ease-out 8s forwards;
+  }
+  [data-entrance="motion"] [data-enter]:not([data-enter="flight"]),
+  [data-entrance="motion"][data-enter] {
+    opacity: var(--enter);
+  }
+  /* The home page's nav logo: the hero's title flies up and becomes it, so it
+     waits until the flight has begun (TitleFlight.tsx, data-title below) */
+  :root:not([data-title]) [data-entrance="motion"] [data-enter="flight"] {
+    opacity: var(--enter);
+  }
+  /* The hero's night and its moon: script lifts them as part of the opening
+     (Hero.tsx, MoonMinimal.tsx, each by inline style, which wins), so if it
+     never came they stayed for good. They go with the clock instead. */
+  [data-entrance="motion"] .hero-overlay {
+    opacity: calc(1 - var(--enter));
+  }
+  [data-entrance="motion"] .hero-moon {
+    animation: hero-moon-set 0.8s ease-out 8s forwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (not (pointer: coarse)) {
+  [data-entrance="desktop"] :is([data-enter], [data-fn-reveal]) {
+    opacity: var(--enter);
+  }
+}
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */
 
@@ -1258,7 +1321,7 @@ a:hover > .pencil-arrow::after,
 .nav-menu-corner-tr { top: 0.6rem; right: 0.6rem; transform: rotate(90deg); }
 .nav-menu-corner-br { right: 0.6rem; bottom: 0.6rem; transform: rotate(180deg); }
 .nav-menu-corner-bl { bottom: 0.6rem; left: 0.6rem; transform: rotate(270deg); }
-/* Its two labels, as the site labels its sections: a fleuron, then the words */
+/* Its label, as the site labels its sections: a fleuron, then the words */
 .nav-menu-head {
   display: flex;
   align-items: center;
@@ -1329,30 +1392,13 @@ a:hover > .pencil-arrow::after,
   outline: 2px solid var(--color-pumpkin);
   outline-offset: -2px;
 }
-/* The season picker, a second section a short way under the chapters (not
-   pushed down to the foot of the screen), its label ruled off as Contents's
-   is: the same rule, the same distance under it, and the picker the same
-   distance under the rule as a chapter's title */
-.nav-menu-season {
-  margin-top: 2.5rem;
-}
-.nav-menu-season > .season-controls {
-  margin-top: 1.1rem;
-  padding: 1.05rem 0 0.95rem;
-  border-top: 1.5px solid var(--color-slip-line);
-  border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
-}
-/* On a short phone (an iPhone SE), the chapters and the picker closer, so
-   the whole page is on screen without scrolling */
+/* (The season picker is not on the sheet: it stays in the bar, just left of
+   the menu button, at every width: Nav.tsx, seasons.css "Picker".) */
+/* On a short phone (an iPhone SE), the chapters closer, so the whole page
+   is on screen without scrolling */
 @media (max-height: 600px) and (orientation: portrait) {
   .nav-menu-link {
     min-height: 3.25rem;
-    padding-block: 0.65rem 0.55rem;
-  }
-  .nav-menu-season {
-    margin-top: 1.75rem;
-  }
-  .nav-menu-season > .season-controls {
     padding-block: 0.65rem 0.55rem;
   }
 }
@@ -1396,17 +1442,22 @@ html[data-menu="open"] .cookie-pocket {
 [data-title="flying"] .title-flight {
   display: block;
 }
+/* Hidden at once, whatever the intro left to fade (a touch screen's intro
+   fades the heading in): two titles never show together */
 [data-title="flying"] [data-hero-title] {
   opacity: 0 !important;
+  transition: none !important;
 }
 [data-title="resting"] [data-nav-logo],
 [data-title="flying"] [data-nav-logo] {
   visibility: hidden;
 }
-/* the line above the title is in its way, so it clears first */
+/* the line above the title is in its way, so it clears first, in step
+   with the scroll (never lagging behind it on a fade of the intro's) */
 [data-title="flying"] .hero-prehead,
 [data-title="landed"] .hero-prehead {
   opacity: calc(1 - var(--title-p, 0) * 3) !important;
+  transition: none !important;
 }
 
 .hero-late {

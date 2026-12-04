@@ -26,11 +26,12 @@ from the nav. Their choice is remembered in their browser.
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
-   and swings from the top as it settles. On a phone, where the picker is in
-   the menu, it hangs under the menu button. The sheet is printed like the
+   and swings from the top as it settles, on a phone as on a desktop (the
+   picker is in the bar at every width). The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
-   floral corners and swash in pumpkin, the bookplate button), and asks one
-   thing: **Update season?**, a switch to the season outside their window
+   floral corners and swash in pumpkin), and asks one
+   thing, centred under its swash: **Update season?**, and below it a
+   switch to the season outside their window
    (by their own clock, and their hemisphere from their time zone). It does
    not ask about Festive: that is the lightbulb in the corner, an easter egg
    (point 3).
@@ -38,7 +39,8 @@ from the nav. Their choice is remembered in their browser.
    **Changing season answers it**, with its switch or the picker (its
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
-   back. **Done** or Escape puts it away, and the keyboard goes back to the
+   back. It has no button to put it away: answering it or browsing on
+   does. Escape puts it away too, and the keyboard goes back to the
    picker. A visitor who goes on browsing instead of answering it does not
    have to: a click elsewhere, scrolling (more than 48 px either way) or
    Tab taking the focus out of it rolls it back up into the top of the
@@ -48,13 +50,16 @@ from the nav. Their choice is remembered in their browser.
    is put away for good: it is shown once per browser, on the home page
    only, and it never drops twice. It takes the keyboard's focus itself (so
    a screen reader reads it out); Tab then goes to its switch, whose focus
-   ring is the site's pumpkin ring drawn round the switch's track.
+   ring is the site's pumpkin ring drawn round the switch's track; one
+   more Tab takes the focus out, and it rolls up.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is at the foot of the menu ([nav.md](nav.md)).
+   phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
    bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
-   small, in the bottom right-hand corner of every page, where a chat helper
-   usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
+   small, in the bottom right-hand corner of the home page, where a chat helper
+   usually sits (`FestiveButton.tsx`). It is on the home page only, because
+   that is where the Festive pieces are; no other page has it (`Nav.tsx`
+   draws it when the home page says it is home). Replace the PNG (square, transparent,
    at least 96 px) to change the drawing; nothing else needs to change. It
    is a switch with no words of its own; its tooltip names what the season
    brings out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim.
@@ -71,13 +76,20 @@ from the nav. Their choice is remembered in their browser.
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
    the very top, in the new season, and the hero's opening (which starts in
-   the night) plays again as the day breaking. Everywhere else the season
+   the night) plays again as the day breaking. The reload cannot be seen:
+   the page's own pieces (its words, the nav, the lightbulb, the cookie
+   pop-up) go with the day, and the dusk falls to exactly the night the
+   page opens on, so the last frame before the reload and the first after
+   it are the same landscape under the same night ([entrances.md](entrances.md)).
+   Everywhere else the season
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
 
 With "reduce motion" switched on in their system, the bookmark simply
 appears, seasons swap at once (on the home page, the page starts again at
-once, with no night), and nothing drifts or blinks.
+once, with no night), and nothing drifts or blinks. The home page then
+opens in daylight, its words already there, with no night or moon over the
+hero to lift.
 
 Each season's night sky is near black (spring's is `#0B0C10`), never the
 colour of its leaves; a test holds every night dark and never green. The
@@ -115,7 +127,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -133,6 +145,12 @@ Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.
 
+Autumn's **eyes** are one pair, in the hero's trees just under the nav's
+Field Notes link: two slanted almonds with slit pupils that open, glance
+about, blink and close, in a warm glow. The band has none. Their place is
+the `eyes` list of each landscape in `src/lib/season/scenery.ts`
+(`[x, y, radius in px at desktop]`); add a pair there to bring more back.
+
 Autumn has two illustrated pieces as well as its eyes:
 
 - **Pumpkins** sit on the ground of each landscape. Their places are the
@@ -140,8 +158,8 @@ Autumn has two illustrated pieces as well as its eyes:
   `[x, y of the base, height, 1 to face the other way]`, all as fractions of
   the picture, so they hold their spot on the grass at any screen size. Keep
   them clear of the words and the stamps; a phone shows only the middle third
-  of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
-  pumpkins and seven pairs of eyes in the hero, two and six in the band.
+  of the hero (x from 0.33 to 0.67). Keep them few: three pumpkins in the
+  hero, two in the band.
   Each is a jack-o'-lantern, lit by a candle inside: its eyes, nose and
   smile burn white-gold at the heart and orange at the edges with a soft
   bloom round them (`pumpkin-glow.webp`, laid exactly over the pumpkin and
@@ -166,6 +184,40 @@ number, so a new pumpkin with a different face needs that rule looked at)
 and writes `pumpkin-glow.webp` at the same size. If the proportions change,
 copy the printed size into `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` or `BAT_ART`
 in `scenery.ts`. It needs `numpy`, `Pillow` and `scipy`.
+
+Winter's **Christmas lights** blink in a pattern, as a string of lights on
+a controller does. The bulbs are loose in the trees, with no wire, and each
+is wired to one of four circuits in turn from left to right, so every
+circuit has bulbs all over the trees. Every bulb on a circuit switches with
+the others, and one program runs the circuits, then goes round again (14.5
+seconds), the four steps of an old controller's "combination" setting:
+
+| Step | What the lights do | Time |
+|---|---|---|
+| Flash | Two halves of the lights take turns, four times round | 5.6 s |
+| Chase | One circuit out at a time, each in turn, twice round | 2.8 s |
+| Fill | One circuit lights, then two, three, all, and they hold | 2.9 s |
+| Glow | All of them fade almost out together, then back up | 3.2 s |
+
+A bulb is its glass, always there and dim when it is out, and its light: the
+bulb lit, a point of white on it and its glow in the leaves. It comes on and
+goes out over 0.07 seconds, as a filament warms and cools, never in a hard
+cut. Some bulbs are always lit, so the trees never go dark, and no bulb
+blinks more than about once a second (WCAG 2.3.1 allows three flashes). With
+reduced motion every bulb is lit, steady. The hero and the band run on one
+clock.
+
+The program is `LIGHT_PROGRAM` in `src/lib/season/lights.ts`: a list of
+steps, each how long it holds and how bright each circuit is (0 out, 1 lit),
+with `fade` for a step that eases there. The CSS is generated from it into
+`src/app/season-lights.css`. To change the pattern, edit the list, then:
+
+```bash
+npm run season:lights
+```
+
+`npm test` checks the file is up to date, and holds the program to the
+promises above (`lights.test.ts`).
 
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
@@ -458,7 +510,11 @@ bookmark's motto, questions and button. `{season}` in
   it starts the page again instead (`page.startAgain()`): the browser is
   told not to put the scroll back for that one reload (`history.scrollRestoration`),
   the night stays down until the page goes, and `SeasonNight` settles the
-  new page once loaded. `season_changed` is sent at once, by beacon, so it
+  new page once loaded. As it falls it takes the page's pieces with it
+  (`data-night="restart"` on `<html>`) and darkens only as far as the hero's
+  own night (`data-restart`, `seasons.css`); the new page draws those pieces
+  unseen from its first paint until its opening brings them in
+  ([entrances.md](entrances.md)). `season_changed` is sent at once, by beacon, so it
   leaves with the page.
 - **Festive placement** is responsive by construction: each piece is a
   fraction of its illustration, mapped through the same cover-fit and focus
@@ -479,8 +535,8 @@ while the home page that a change of season started again is loading.
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
-`done`, `escape` or `switched` (a season chosen with its switch or the
-picker) when answered; `clicked_away`, `scrolled`, `tabbed_away` or
+`switched` (a season chosen with its switch or the picker) or `escape`
+when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 `left_page` (another page, a reload, the tab closed) when the visitor went
 on browsing). `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
@@ -497,9 +553,11 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
+| `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
+| `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
@@ -508,7 +566,12 @@ season, and always `picker` for Festive (the lightbulb).
 - `npm test`: dates and hemispheres, the boot script against `resolve()`,
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
-  edge, and the blossom pictures' sizes read from the files), the
+  edge, and the blossom pictures' sizes read from the files; autumn's one
+  pair of eyes on screen at every size; winter's bulbs wired to their
+  circuits left to right, each circuit across the trees), the lights'
+  program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
+  as written, never dark, a filament's warm-up, no bulb blinking more than
+  once a second), the
   generated colours and their contrast, autumn's literals, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; and their sizes, worked
@@ -533,8 +596,13 @@ season, and always `picker` for Festive (the lightbulb).
   than the grass under the closing words (and clear of them in a window of
   usual height), every head showing above the grass;
   Festive in
-  both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
+  both landscapes and at four widths, and its bulb on the home page only;
+  winter's lights, every bulb on one clock and as bright as its circuit should
+  be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
+  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  page starting again, frame by frame: the dusk's last frame holds none of
+  the page's pieces and is the very night the new page opens on, and no
+  piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going
   for good on a reload, another page and the back/forward cache.
@@ -547,6 +615,9 @@ the server's `<html>`. `SeasonKeeper` puts the season back, but find the
 mismatch: compare the page with scripts off against the page after React has
 run. Anything that renders from `usePathname()`, the date, or storage on
 the server is the usual cause.
+
+**`npm test` says `season-lights.css` is out of date.** The lights'
+program changed. Run `npm run season:lights` and commit the file.
 
 **`npm test` says `season-tokens.css` is out of date.** A colour token was
 added or a palette changed. Run `npm run season:tokens` and commit the file.

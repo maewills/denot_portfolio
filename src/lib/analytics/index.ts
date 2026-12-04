@@ -49,8 +49,8 @@ export const EVENTS = {
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
-  /** The opening bookmark was put away: answered (`how` done / escape, or
-   *  switched: a season chosen with its switch or the picker) or put away
+  /** The opening bookmark was put away: answered (`how` switched: a season
+   *  chosen with its switch or the picker, or escape) or put away
    *  as the visitor went on browsing (clicked_away / scrolled / tabbed_away /
    *  left_page: another page, a reload, the tab closed). */
   seasonPromptClosed: "season_prompt_closed",
