@@ -91,6 +91,13 @@ test.describe("a first visit", () => {
       return ["--night-rgb", "--strip", "--slider-after-rgb", "--hero-grade", "--color-paper", "--color-ink"].map((name) => style.getPropertyValue(name).replace(/\s+/g, " ").trim());
     });
     expect(tokens).toEqual(["21 12 42", "#4a3b32", "255 146 69", "contrast(1.05)saturate(1.1)", "#f2e4c4", "#1a0f02"]);
+    // the canvas is the paper, as the body's was; the slider's wash, autumn's orange
+    const [canvas, veil] = await page.evaluate(() => [
+      getComputedStyle(document.documentElement).backgroundColor,
+      getComputedStyle(document.querySelector(".xd-veil")!).backgroundImage,
+    ]);
+    expect(canvas).toBe("rgb(242, 228, 196)");
+    expect(veil).toContain("rgba(246, 150, 84, 0.86)");
     await expect(page.locator("#hero > div").first()).toHaveCSS("filter", "contrast(1.05) saturate(1.1)");
     await expect(page.locator(".hero-overlay")).toHaveCSS("background-image", /rgba\(21, 12, 42, 0\.85\).*rgba\(21, 12, 42, 0\.92\)/);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ECDBA9");
@@ -188,9 +195,59 @@ test.describe("a returning visitor", () => {
       const style = getComputedStyle(document.documentElement);
       return ["--color-paper", "--night-rgb", "--strip"].map((name) => style.getPropertyValue(name).trim());
     });
-    expect([paper, night, strip]).toEqual(["#efe4d2", "21 29 33", "#151d21"]);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#EFE4D2");
+    expect([paper, night, strip]).toEqual(["#e9eef0", "21 29 33", "#151d21"]);
+    // the browser's bars take the nav bar's colour, not the paper's
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F6FCFD");
   });
+
+  test("in winter, the browser, the nav bar and a phone's system bar are one colour", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    // Chrome on Android paints its system bar from the canvas
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(246, 252, 253)");
+    await scrollDown(page, 900);
+    // the nav bar, once scrolled (it fades in over half a second)
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector("nav")!).backgroundColor)).toBe("rgb(246, 252, 253)");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F6FCFD");
+  });
+
+  test("in winter, the slider's panel is the owner's red, its words snow-white, never pink", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    await page.goto("/");
+    const panel = page.locator(".img-wrap.is-after");
+    await panel.scrollIntoViewIfNeeded();
+    const [fill, veil, words] = await panel.evaluate((el) => [
+      getComputedStyle(el).backgroundColor,
+      getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+      getComputedStyle(el.querySelector(".xd-words p")!).color,
+    ]);
+    expect(fill).toBe("rgba(200, 75, 67, 0.7)"); // #C84B43
+    expect(veil).toContain("rgba(179, 55, 50, 0.86)"); // the same red, deepened for the words
+    expect(words).toBe("rgb(246, 252, 253)");
+  });
+
+  for (const [season, panelRgb, title, label] of [
+    ["spring", "229, 122, 109", "rgb(37, 50, 33)", "rgba(24, 38, 24, 0.88)"], // #E57A6D
+    ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(19, 39, 21, 0.88)"], // #E47E2C
+  ] as const) {
+    test(`in ${season}, the slider's panel is the owner's colour, not a paler wash, and its label reads`, async ({ page }) => {
+      await returning(page, { "denot-season": season });
+      await page.goto("/");
+      const panel = page.locator(".img-wrap.is-after");
+      await panel.scrollIntoViewIfNeeded();
+      const [fill, veil, titleColor, labelColor] = await panel.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+        getComputedStyle(el.querySelector(".xd-words p")!).color,
+        getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
+      ]);
+      expect(fill).toBe(`rgba(${panelRgb}, 0.7)`);
+      expect(veil).toContain(`rgba(${panelRgb}, 0.86)`); // the wash is the panel's own colour
+      expect(titleColor).toBe(title);
+      expect(labelColor).toBe(label); // the slider's other colour, darkened to read
+    });
+  }
 
   test("an unknown stored value falls back to autumn", async ({ page }) => {
     await returning(page, { "denot-season": "monsoon" });

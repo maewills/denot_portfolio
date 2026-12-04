@@ -117,17 +117,43 @@ every page, old build against new; they should not differ at all.
 
 | | Autumn | Winter | Spring | Summer |
 |---|---|---|---|---|
-| Paper | as today | `#EFE4D2` | `#F6EFE0` | `#F3E6CD` |
+| Paper | as today | `#E9EEF0`, a cold paper | `#F6EFE0` | `#F3E6CD` |
 | Accent | as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Deep | as today | `#263832` | `#588B54` | `#3A6B35` |
-| Ink | as today | `#221D1A` | `#374636` | `#1E3320` |
+| Ink | as today | `#1C2428` | `#374636` | `#1E3320` |
 | Night sky and footer strip | plum, as today | `#151D21` | `#16261C` | `#0E1621` |
-| Nav bar | paper | `#F6FCFD` | paper | paper |
+| Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
+| The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
 | **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+
+**Winter is one cold family.** Its paper, ink, nav bar and night sky share
+the night's blue-grey hue, so nothing on the page reads aged or warm: every
+paper, brown and gold of autumn's comes out blue-grey (a test holds every one
+to it), and the pictures are graded cold. The red and the evergreen are the
+only colours in it. The browser's bars (`THEME_COLOR`) and the canvas round
+the page take the nav bar's colour, so on a phone the browser's toolbar, the
+nav bar and the system bar at the foot of the screen (which Chrome on Android
+paints from the canvas) are one colour.
+
+**The slider is the owner's colour.** Its panel is the season's
+`sliderAfter` exactly, and so is the wash behind its words (the veil that
+keeps the big letters behind faint), so the panel shows as that colour. Every
+word on it reads to WCAG AA (4.5:1) over any page, the big title included.
+In spring and summer the words stay dark, as in autumn; the title keeps the
+season's dark brown and the small label the slider's other colour, each
+darkened only as far as it needs (spring's label, its ink `#374636`, would
+read 3.1:1 on its coral). Winter's red is too dark for dark words (about
+3.5:1), so its slider sets every word and ornament in snow white
+(`sliderInk`), and its wash is the same red deepened just far enough for
+them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
+wash was autumn's light orange taken to the season's hue, a lighter cousin
+that turned winter's panel pink and spring's and summer's pale. All of it is
+`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -229,19 +255,35 @@ Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
 Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
-   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`.
+   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`, and, only for a
+   slider panel too dark for dark words, `sliderInk` (the words' colour).
+   The slider's wash and its words' colours are worked out from these
+   (`sliderPanel`).
 2. If you changed `night`, change `NIGHT_RGB` in `src/lib/season/season.ts`
-   to match (a test fails if they disagree). If you changed `paper`, change
-   `THEME_COLOR` there too: it is the browser's toolbar colour.
+   to match (a test fails if they disagree). If you changed `nav`, change
+   `THEME_COLOR` there too: it is the browser's toolbar colour, and matches
+   the nav bar (a test fails if they disagree).
 3. Run `npm run season:tokens`. It rewrites `src/app/season-tokens.css`.
 4. Run `npm test`. It checks that paper is still light, ink still dark, and
    text still readable (WCAG AA) on every ground in every season.
 
 **How one colour becomes another** (`mapColor`): each autumn colour keeps its
 *role* and its *contrast against the page*, and takes the season's hue.
-Papers and browns follow the season's paper-to-ink range; oranges and rusts
-follow its accent; purples follow its deep colour. Greys, black, white and
-Notion's own colours (`.n-c-*`, `.n-bg-*`, `.n-tag-*`) are left alone.
+Papers and browns follow the season's paper-to-ink range, and so do warm
+whites (`#fffdf6`, `#f1ece6`), which are paper; oranges and rusts follow its
+accent, so autumn's own accent becomes the season's own, exactly, and a
+lighter orange stays as much lighter than it; purples follow its deep colour.
+Greys, black, white and Notion's own colours (`.n-c-*`, `.n-bg-*`,
+`.n-tag-*`) are left alone.
+
+A colour written out as a literal (`#efe0bb`, `rgba(40, 20, 4, 0.5)`) never
+changes with the season: write it as its token (`var(--k-efe0bb)`,
+`rgb(var(--k-40-20-4) / 0.5)`) and run `npm run season:tokens`. Field Notes'
+code blocks do this through shiki (`SEASONED_CODE` in
+`src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
+season, and the syntax colours stay apart in every season. Left warm on
+purpose: the festive lights, the links page's sunlight, the wooden SLIDE
+sign's lettering and the merge game's board.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 
@@ -572,12 +614,21 @@ season, and always `picker` for Festive (the lightbulb).
   program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
   as written, never dark, a filament's warm-up, no bulb blinking more than
   once a second), the
-  generated colours and their contrast, autumn's literals, and summer's
+  generated colours and their contrast, autumn's literals, winter's one cold
+  family (every paper, brown and gold blue-grey), each season's accent
+  exactly the owner's, the slider's panel showing the owner's colour (its
+  wash that colour itself, or for winter's snow words the same red, deeper)
+  and every word on it to AA over any page, each darkened no further than it
+  needs, the browser's bars matching the nav bar,
+  Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; and their sizes, worked
   through at every width against the grass and the closing words).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
-  with autumn's exact colours; the bookmark waits for the cookie banner,
+  with autumn's exact colours; in winter the canvas (a phone's system bar),
+  the nav bar and the browser's theme colour are one, and the slider's panel
+  is `#C84B43` with snow-white words; in spring and summer the panel's wash
+  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by

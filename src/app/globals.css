@@ -159,6 +159,11 @@
 }
 
 html {
+  /* The canvas round the page takes the nav bar's colour: it is what a phone's
+     browser paints its own bars from (Chrome on Android, the system bar at
+     the foot of the screen) and what shows past either end of the page. In
+     every season but winter the nav bar is the paper, so nothing changes. */
+  background-color: var(--nav-bg);
   scroll-behavior: auto; /* Lenis handles this */
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
@@ -1693,7 +1698,10 @@ html[data-menu="open"] .cookie-pocket {
   position: absolute;
   inset: -4.5rem -12.5rem -4.5rem -2rem;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(var(--k-246-150-84) / 0.86) 0%, rgb(var(--k-246-150-84) / 0.86) 62%, rgb(var(--k-246-150-84) / 0) 100%);
+  /* --slider-veil-rgb is autumn's #f69654; in every other season it is the
+     panel's own colour, deepened just enough where a season gives the panel
+     light words (sliderPanel in src/lib/season/palette.ts) */
+  background: linear-gradient(90deg, rgb(var(--slider-veil-rgb) / 0.86) 0%, rgb(var(--slider-veil-rgb) / 0.86) 62%, rgb(var(--slider-veil-rgb) / 0) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
@@ -2607,7 +2615,7 @@ html[data-menu="open"] .cookie-pocket {
 .fn-prose .n-code {
   position: relative;
   margin: 1.75em 0;
-  background: #efe0bb;
+  background: var(--k-efe0bb); /* CODE_GROUND, in the visitor's season */
   border: 1px solid var(--color-rule);
   border-radius: 3px;
 }
