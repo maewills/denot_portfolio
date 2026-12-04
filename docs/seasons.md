@@ -40,21 +40,32 @@ from the nav. Their choice is remembered in their browser.
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
    back. It has no button to put it away: answering it or browsing on
-   does. Escape puts it away too, and the keyboard goes back to the
-   picker. A visitor who goes on browsing instead of answering it does not
-   have to: a click elsewhere, scrolling (more than 48 px either way) or
-   Tab taking the focus out of it rolls it back up into the top of the
-   page, the reverse of unrolling (if it is still unrolling it turns round
-   where it is), and the focus stays where they took it. Going to another
-   page, reloading or closing the tab leaves it behind. However it goes, it
+   does. Escape puts it away too, at once, and the keyboard goes back to
+   the picker. A visitor who goes on browsing instead of answering it does
+   not have to, but it is never snatched away: **it stays out for at least
+   8 s whatever they do** (`STAY_MS`), and after that **rolls back up on
+   their third action on the page** (`ROLL_UP_ON_ACTION`): a scroll (of
+   more than 48 px either way), a click elsewhere, or Tab taking the focus
+   out of it. What runs together is one action (no pause of 0.4 s,
+   `ACTION_GAP_MS`): a turn of the wheel and the glide it sets going, a
+   flick on a phone, a click and the focus or scroll it brings. A touch
+   that starts a swipe is the swipe, not a click. Actions taken before the
+   8 s are up count, but it waits for one after them, so **it never goes
+   by itself while the visitor keeps still**: they may be reading it, or
+   taking their time. Nothing done on the bookmark itself or on the picker
+   (its clasp) counts. It rolls up into the top of the page, the reverse of
+   unrolling (put away with Escape while still unrolling, it turns round
+   where it is), and the focus stays where they took it (see
+   [Why 8 seconds and three actions](#why-8-seconds-and-three-actions)).
+   Going to another page, reloading or closing the tab leaves it behind. However it goes, it
    is put away for good: it is shown once per browser, on the home page
    only. The one exception: if its page goes within 5 s of it coming out
    (`READ_MS`), before it can have been read, whatever took the page, it
    drops again on the next page load, once; taken away unread a second
    time, it is put away for good, so nothing can keep bringing it back. It takes the keyboard's focus itself (so
    a screen reader reads it out); Tab then goes to its switch, whose focus
-   ring is the site's pumpkin ring drawn round the switch's track; one
-   more Tab takes the focus out, and it rolls up.
+   ring is the site's pumpkin ring drawn round the switch's track; Tab on
+   out of it is an action like any other.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
@@ -87,6 +98,32 @@ from the nav. Their choice is remembered in their browser.
    Everywhere else the season
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
+
+### Why 8 seconds and three actions
+
+It had rolled up at the first scroll or click, which came too soon: in
+PostHog, of the bookmarks rolled up by scrolling (December 2026, a small
+sample), half went within 4.7 s of coming out and a quarter within 1.3 s,
+before the sheet had even finished unrolling. On a phone it was worse: the
+touch that starts a swipe counted as a click away.
+
+- **8 s** (`STAY_MS`): the sheet unrolls and settles in 2.7 s, which leaves
+  over five still seconds for its dozen words, two or three times what
+  they take to read. Longer only holds it over the page for a visitor who
+  is already scrolling on (on a phone it covers about 60% of the width);
+  one who keeps still is not affected by this number at all.
+- **The third action** (`ROLL_UP_ON_ACTION`): one or two can be a glance
+  at what it covers, or a nudge to see it better; three in a row is
+  browsing on.
+- **0.4 s** (`ACTION_GAP_MS`): what a hand does as one movement, a wheel's
+  notches or a flick and its glide, comes as many scroll events, so
+  counting events would reach three in a split second. A pause between
+  two scrolls, to read, is longer than that.
+
+All four numbers are in `src/lib/season/bookmark-stay.ts`. Every
+`season_prompt_closed` says how long it had been out (`out_ms`) and how
+many actions the visitor had taken (`actions`), so the numbers can be
+checked against how visitors really use it.
 
 With "reduce motion" switched on in their system, the bookmark simply
 appears, seasons swap at once (on the home page, the page starts again at
@@ -581,9 +618,11 @@ while the home page that a change of season started again is loading.
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
 `switched` (a season chosen with its switch or the picker) or `escape`
-when answered; `clicked_away`, `scrolled`, `tabbed_away` or
-`left_page` (another page, a reload, the tab closed) when the visitor went
-on browsing). With `left_page` it also says how the page went, as far as the
+when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
+that rolled it up, the third once `STAY_MS` was up) or `left_page`
+(another page, a reload, the tab closed) when the visitor went on
+browsing; always with `out_ms`, how long it had been out, and `actions`,
+the visitor's actions on the page meanwhile). With `left_page` it also says how the page went, as far as the
 page can tell (`src/lib/analytics/leaving.ts`, from the Navigation API's
 `navigate` event): `left_by` is `script` (the page's own code, with
 `left_from`: the calls that asked), `link`, `history` (Back or Forward
@@ -591,8 +630,7 @@ within the page), `browser` (no `navigate` event: the browser's reload
 button or keys, a trackpad's pull, the tab closed) or `unknown` (a browser
 without the Navigation API); `left_as` is the navigation (`reload`, `push`,
 `replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
-top in the moment before (a trackpad pull down); `out_ms` is how long the
-bookmark had been out; `drops_again` is true when that was under `READ_MS`
+top in the moment before (a trackpad pull down); `drops_again` is true when `out_ms` was under `READ_MS`
 and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
 
@@ -602,6 +640,7 @@ season, and always `picker` for Festive (the lightbulb).
 |---|---|
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
 | `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
@@ -644,7 +683,11 @@ season, and always `picker` for Festive (the lightbulb).
   is `#C84B43` with snow-white words; in spring and summer the panel's wash
   is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
-  nothing about Festive, is answered by changing season (it rolls up under
+  nothing about Festive, stays out `STAY_MS` however the visitor scrolls
+  (on a phone too, where a swipe is not a click away) and as long as they
+  keep still, then rolls up on the third scroll, click elsewhere or Tab
+  (not counting the picker, its clasp), turns round if put away while
+  still unrolling, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
   a reload (told as the browser's, or as the page's own with where it
   asked), stays put, with the page, when the visitor reaches up at the very
@@ -671,7 +714,12 @@ season, and always `picker` for Festive (the lightbulb).
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
-  bookmark's one question, its answer by changing season, and its going
+  bookmark's one question, its answer by changing season, its staying out
+  `STAY_MS` to the millisecond whatever the visitor does and for ever while
+  they keep still, its rolling up on the third action after that (a
+  scroll, a click elsewhere, Tab; one scroll's many events one action, a
+  nudge none, a click and what it brings one, a touch starting a swipe
+  not a click, the bookmark and its clasp nothing), and its going
   for good on a reload, another page and the back/forward cache, said with
   how the page went (`leaving.test.ts` holds that telling in isolation);
   and, taken away before it could be read, its dropping once more, up to
@@ -722,6 +770,11 @@ names the code that reloaded it in `left_from` (a `chrome-extension://`
 file there is an extension); `browser` is the reload button, the keys, a
 trackpad's pull (`pulled_down` true), or an extension reloading the tab
 from outside the page.
+
+**The bookmark stays out while I scroll.** As it should, for 8 s
+(`STAY_MS`); after that it rolls up on the third scroll, click elsewhere or
+Tab, and never while the page is left alone. Escape or changing season puts
+it away at once. See [Why 8 seconds and three actions](#why-8-seconds-and-three-actions).
 
 **The bookmark drops a second time.** Only if its page went within
 `READ_MS` of it coming out (`denot-season-asked` is `glimpsed`), and then

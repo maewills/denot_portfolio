@@ -1,9 +1,11 @@
 /**
  * The opening bookmark (SeasonPrompt.tsx, docs/seasons.md): it asks one
  * thing, "Update season?", and drops once per browser. Changing season
- * answers it; a reload, the tab closed or a link out with it out puts it
- * away for good, so it never flies in and unrolls a second time. Unless
- * the page went before it could be read: then it drops once more.
+ * answers it; going on browsing rolls it up, but only once it has been out
+ * for STAY_MS and only on the visitor's third action on the page, never
+ * while they keep still; a reload, the tab closed or a link out with it out
+ * puts it away for good, so it never flies in and unrolls a second time.
+ * Unless the page went before it could be read: then it drops once more.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -25,6 +27,7 @@ vi.mock("@/lib/analytics", () => ({
 import { track } from "@/lib/analytics";
 import { page, setSeason } from "@/lib/season/store";
 import { ASKED_KEY, GLIMPSED, READ_MS } from "@/lib/season/storage";
+import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
 import { PROMPT_AFTER_MS, SeasonPrompt } from "./SeasonPrompt";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -84,6 +87,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
   unmount();
   document.body.innerHTML = "";
   window.localStorage.clear();
@@ -141,7 +145,7 @@ describe("changing season while it is out answers it", () => {
     expect(bookmark()).toBeNull();
     expect(asked()).toBe("1");
     expect(calls("season_changed")).toEqual([["season_changed", { season: "winter", from: "autumn", source: "prompt" }, { beforeUnload: false }]]);
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
     // Nothing more is said as the page goes.
     pageHide();
     unmount();
@@ -167,7 +171,7 @@ describe("changing season while it is out answers it", () => {
     wait(PROMPT_AFTER_MS * 2);
     expect(bookmark()).toBeNull();
     expect(calls("season_prompt_shown")).toHaveLength(1);
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
   });
 
   it("with the picker, its clasp, too", () => {
@@ -175,7 +179,7 @@ describe("changing season while it is out answers it", () => {
     act(() => setSeason("spring", "picker"));
     expect(bookmark()).toBeNull();
     expect(asked()).toBe("1");
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
   });
 
   it("gives the keyboard back to the picker", () => {
@@ -199,7 +203,7 @@ describe("the page going with the bookmark out", () => {
     expect(calls("season_prompt_closed")).toEqual([
       [
         "season_prompt_closed",
-        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS, drops_again: false },
+        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS, actions: 0, drops_again: false },
         { beforeUnload: true },
       ],
     ]);
@@ -239,7 +243,7 @@ describe("the page going with the bookmark out", () => {
     expect(bookmark()).toBeNull();
     pageHide();
     unmount();
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape" }, { beforeUnload: false }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape", out_ms: 0, actions: 0 }, { beforeUnload: false }]]);
   });
 
   it("going to another page in the same visit leaves it behind, once", () => {
@@ -250,7 +254,7 @@ describe("the page going with the bookmark out", () => {
     expect(calls("season_prompt_closed")).toEqual([
       [
         "season_prompt_closed",
-        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS + 4_000, drops_again: false },
+        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS + 4_000, actions: 0, drops_again: false },
         { beforeUnload: false },
       ],
     ]);
@@ -271,7 +275,7 @@ describe("the page going before the bookmark could be read", () => {
     pageHide();
     expect(asked()).toBe(GLIMPSED);
     expect(calls("season_prompt_closed")).toEqual([
-      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 80, drops_again: true }, { beforeUnload: true }],
+      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 80, actions: 0, drops_again: true }, { beforeUnload: true }],
     ]);
 
     nextLoad();
@@ -356,7 +360,7 @@ describe("saying how the page went with the bookmark out", () => {
       window.dispatchEvent(new WheelEvent("wheel", { deltaY: -24 }));
     });
     pageHide();
-    expect(closed()).toEqual({ how: "left_page", left_by: "browser", pulled_down: true, out_ms: 80, drops_again: true });
+    expect(closed()).toEqual({ how: "left_page", left_by: "browser", pulled_down: true, out_ms: 80, actions: 0, drops_again: true });
   });
 
   it("the page's own code reloading it, with where it asked", () => {
@@ -371,7 +375,7 @@ describe("saying how the page went with the bookmark out", () => {
     out();
     navigate("push", true, true);
     unmount();
-    expect(closed()).toEqual({ how: "left_page", left_by: "link", left_as: "push", pulled_down: false, out_ms: 0, drops_again: true });
+    expect(closed()).toEqual({ how: "left_page", left_by: "link", left_as: "push", pulled_down: false, out_ms: 0, actions: 0, drops_again: true });
   });
 
   it("stops listening once it is put away", () => {
@@ -379,6 +383,233 @@ describe("saying how the page went with the bookmark out", () => {
     escape();
     navigate("reload");
     pageHide();
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape" }, { beforeUnload: false }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape", out_ms: 0, actions: 0 }, { beforeUnload: false }]]);
+  });
+});
+
+describe("going on browsing with it out", () => {
+  /** The page scrolled to y, as one movement: a scroll event every frame on the way (one event: a jump). */
+  function scrollTo(y: number, frames = 6) {
+    const start = window.scrollY;
+    for (let step = 1; step <= frames; step++) {
+      act(() => {
+        Object.defineProperty(window, "scrollY", { configurable: true, value: start + ((y - start) * step) / frames });
+        window.dispatchEvent(new Event("scroll"));
+        if (step < frames) vi.advanceTimersByTime(16);
+      });
+    }
+  }
+  /** One scroll down, then a pause long enough to make the next thing its own action. */
+  const scroll = (by = 300) => {
+    scrollTo(window.scrollY + by);
+    wait(ACTION_GAP_MS + 1);
+  };
+  /** Something on the page, outside the bookmark and the picker. */
+  const elsewhere = () => document.body.appendChild(Object.assign(document.createElement("button"), { textContent: "Elsewhere" }));
+  const click = (target: Element = document.body) =>
+    act(() => {
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+  const pause = () => wait(ACTION_GAP_MS + 1);
+  const closed = () => calls("season_prompt_closed");
+
+  it("asks for at least 8 seconds and the third action: not shorter", () => {
+    expect(STAY_MS).toBeGreaterThanOrEqual(8000);
+    expect(ROLL_UP_ON_ACTION).toBe(3);
+  });
+
+  it("keeps still and it stays, however long", () => {
+    out();
+    wait(10 * 60_000);
+    expect(bookmark()).not.toBeNull();
+    expect(asked()).toBeNull();
+    expect(closed()).toHaveLength(0);
+  });
+
+  it("stays for STAY_MS whatever the visitor does, to the millisecond: scrolling, clicking and tabbing on", () => {
+    out();
+    const shownAt = Date.now();
+    const button = elsewhere();
+    for (let i = 0; i < 4; i++) scroll();
+    click();
+    pause();
+    act(() => button.focus());
+    pause();
+    expect(bookmark()).not.toBeNull();
+    // A scroll that counts the very moment before STAY_MS is up: still out.
+    wait(shownAt + STAY_MS - 1 - Date.now());
+    scrollTo(window.scrollY + 300, 1);
+    expect(bookmark()).not.toBeNull();
+    expect(asked()).toBeNull();
+    expect(closed()).toHaveLength(0);
+    // The same scroll going on as STAY_MS is up: the visitor is browsing on, and it rolls up.
+    wait(1);
+    scrollTo(window.scrollY + 40, 1);
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "scrolled", out_ms: STAY_MS, actions: 7 });
+  });
+
+  it("then rolls up on the next action, for the visitor was already browsing on, and says so", () => {
+    out();
+    const shownAt = Date.now();
+    scroll();
+    scroll();
+    scroll();
+    wait(STAY_MS);
+    // Keeping still past STAY_MS, it does not go by itself.
+    expect(bookmark()).not.toBeNull();
+    const at = Date.now() - shownAt;
+    scroll();
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
+    expect(at).toBeGreaterThan(STAY_MS);
+    expect(closed()).toEqual([["season_prompt_closed", { how: "scrolled", out_ms: at, actions: 4 }, { beforeUnload: false }]]);
+  });
+
+  it("after STAY_MS, a visitor who had kept still takes three actions to roll it up: one or two leave it out", () => {
+    out();
+    wait(STAY_MS);
+    scroll();
+    expect(bookmark()).not.toBeNull();
+    click();
+    pause();
+    expect(bookmark()).not.toBeNull();
+    scroll();
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "scrolled", actions: 3 });
+  });
+
+  it("names the action that rolled it up: a click elsewhere", () => {
+    out();
+    wait(STAY_MS);
+    scroll();
+    scroll();
+    click();
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "clicked_away", actions: 3 });
+  });
+
+  it("names the action that rolled it up: Tab taking the focus out of it", () => {
+    out();
+    const [one, two, three] = [elsewhere(), elsewhere(), elsewhere()];
+    wait(STAY_MS);
+    act(() => one.focus());
+    pause();
+    act(() => two.focus());
+    pause();
+    expect(bookmark()).not.toBeNull();
+    act(() => three.focus());
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "tabbed_away", actions: 3 });
+  });
+
+  it("counts one scroll as one action, however many scroll events it fires and however far it goes", () => {
+    out();
+    wait(STAY_MS);
+    scrollTo(4000); // one long movement
+    scrollTo(9000); // and on, without a pause: the same scroll
+    expect(bookmark()).not.toBeNull();
+    pause();
+    scroll();
+    expect(bookmark()).not.toBeNull();
+    scroll();
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ actions: 3 });
+  });
+
+  it("does not count a nudge: a scroll of SCROLL_AWAY_PX or less", () => {
+    out();
+    wait(STAY_MS);
+    for (let i = 0; i < 6; i++) scroll(i % 2 ? -SCROLL_AWAY_PX : SCROLL_AWAY_PX);
+    expect(bookmark()).not.toBeNull();
+    expect(asked()).toBeNull();
+  });
+
+  it("counts a click and what it brings (focus, a scroll to where it leads) as one action", () => {
+    out();
+    const link = elsewhere();
+    wait(STAY_MS);
+    for (let i = 0; i < 2; i++) {
+      act(() => link.focus());
+      click(link);
+      scrollTo(window.scrollY + 600);
+      act(() => link.blur());
+      pause();
+    }
+    expect(bookmark()).not.toBeNull();
+    click(link);
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "clicked_away", actions: 3 });
+  });
+
+  it("does not take a touch starting a swipe for a click away", () => {
+    out();
+    wait(STAY_MS);
+    for (let i = 0; i < 6; i++) {
+      act(() => {
+        document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      });
+      pause();
+    }
+    expect(bookmark()).not.toBeNull();
+  });
+
+  it("does not count what is done on the bookmark itself or on the picker, its clasp", () => {
+    const picker = document.body.appendChild(document.createElement("div"));
+    picker.setAttribute("data-season-controls", "nav");
+    picker.innerHTML = '<fieldset class="season-picker"><input type="radio" name="s" checked></fieldset>';
+    out();
+    wait(STAY_MS);
+    for (let i = 0; i < 4; i++) {
+      click(bookmark()!.querySelector(".bm-paper")!);
+      pause();
+      click(picker.querySelector("fieldset")!);
+      pause();
+      act(() => seasonSwitch().focus());
+      pause();
+    }
+    expect(bookmark()).not.toBeNull();
+  });
+
+  it("Escape still puts it away at once, before STAY_MS", () => {
+    out();
+    wait(1_000);
+    escape();
+    expect(bookmark()).toBeNull();
+    expect(closed()).toEqual([["season_prompt_closed", { how: "escape", out_ms: 1_000, actions: 0 }, { beforeUnload: false }]]);
+  });
+
+  it("changing season still answers it at once, before STAY_MS", () => {
+    out();
+    scroll();
+    act(() => seasonSwitch().click());
+    expect(bookmark()).toBeNull();
+    expect(closed()[0][1]).toMatchObject({ how: "switched", actions: 1 });
+  });
+
+  it("says how many actions the visitor had taken when the page went with it out", () => {
+    out();
+    scroll();
+    click();
+    pause();
+    wait(READ_MS);
+    pageHide();
+    expect(closed()[0][1]).toMatchObject({ how: "left_page", actions: 2, drops_again: false });
+  });
+
+  it("with reduced motion, the same: it stays STAY_MS and goes on the third action", () => {
+    reduced = true;
+    render();
+    wait(1200);
+    expect(bookmark()).not.toBeNull();
+    scroll();
+    scroll();
+    scroll();
+    expect(bookmark()).not.toBeNull();
+    wait(STAY_MS);
+    expect(bookmark()).not.toBeNull();
+    click();
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
   });
 });
