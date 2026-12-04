@@ -76,6 +76,12 @@ describe("Folio", () => {
     expect(host.querySelector('[role="group"]')!.getAttribute("aria-label")).toBe(`${projects[0].name}, 1 of ${projects.length}`);
   });
 
+  it("draws each character in its own colours, with no filter to darken it into the paper", () => {
+    expect(host.querySelectorAll("img").length).toBeGreaterThan(0);
+    expect(host.querySelector("filter, feBlend, feFlood")).toBeNull();
+    for (const img of host.querySelectorAll<HTMLImageElement>("img")) expect(img.style.filter).toBe("");
+  });
+
   it("links each work to its case study", () => {
     const hrefs = [...host.querySelectorAll("a[data-study]")].map((a) => a.getAttribute("href"));
     expect(new Set(hrefs)).toEqual(new Set(["/work/starboard"]));
