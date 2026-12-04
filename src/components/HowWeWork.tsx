@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { entrancePlays } from "@/lib/motion/entrance";
 import Link from "next/link";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
@@ -15,7 +16,6 @@ export function HowWeWork({ words }: { words: Words }) {
   const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -28,13 +28,15 @@ export function HowWeWork({ words }: { words: Words }) {
   }, []);
 
   useEffect(() => {
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    if (isTouch) return; // Skip GSAP scroll animations on touch devices
+    // Skip GSAP scroll animations on touch devices and with reduced motion.
+    // Where it plays, the words wait unseen from the first paint (globals.css,
+    // "Entrances").
+    if (!entrancePlays("desktop", sectionRef.current)) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(contentRef.current, {
-        opacity: 0,
-        y: 40,
+      gsap.fromTo(contentRef.current, { opacity: 0, y: 40 }, {
+        opacity: 1,
+        y: 0,
         duration: 1.2,
         ease: "power3.out",
         scrollTrigger: {
@@ -43,22 +45,6 @@ export function HowWeWork({ words }: { words: Words }) {
           once: true,
         },
       });
-
-      const listItems = listRef.current?.querySelectorAll("li");
-      if (listItems) {
-        gsap.from(Array.from(listItems), {
-          opacity: 0,
-          x: -20,
-          stagger: 0.1,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: listRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -68,6 +54,7 @@ export function HowWeWork({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="about"
+      data-entrance="desktop"
       className="section season-band"
       style={{
         backgroundColor: "var(--k-ebdaa9)",
@@ -87,7 +74,7 @@ export function HowWeWork({ words }: { words: Words }) {
         <Decorations land={ABOUT_LANDSCAPE} id="about-scene" fixed />
       </div>
       <div className="container container-tight content-left season-band-content">
-        <div ref={contentRef} style={{ position: "relative" }}>
+        <div ref={contentRef} data-enter="" style={{ position: "relative" }}>
           {/* The ownership stamp: the one stamp on this screen */}
           <p className="stamp stamp-box stamp-purple stamp-owner about-stamp" aria-hidden="true">
             {t("ex.stamp.1")}

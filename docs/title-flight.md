@@ -30,9 +30,14 @@ hidden: the menu's sheet covers the hero.
 | `landed` | scrolled away | hidden | shown |
 | not set | shown | none | shown |
 
-The attribute is not set on other pages, with "reduce motion" on, or with
-scripting off, so the logo is in the nav by default. The flight also waits for
-the intro to finish revealing the title.
+The attribute is not set on other pages, with "reduce motion" on, with
+scripting off, or when script arrives so late that the page has already shown
+its pieces without it (docs/entrances.md), so the logo is in the nav by
+default. The flight also waits for the intro to finish revealing the title.
+
+Until script sets the attribute, the home page's logo is unseen from the very
+first paint (`data-enter="flight"`, globals.css, "Entrances"): the title is
+its entrance, so it is never drawn in the nav first and then taken away.
 
 On other pages the nav's logo drops into place as the page opens. On the home
 page it has no entrance of its own (`Nav.tsx`): the title flying in is its

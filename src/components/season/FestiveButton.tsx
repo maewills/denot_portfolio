@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
 
@@ -40,8 +40,11 @@ export function scrolledPast(el: Element): boolean {
  * storybook), the bulb pulses twice once the visitor has scrolled past
  * that part: once a page, only while Festive is off, and never with reduced
  * motion.
+ *
+ * It comes in with the nav's season picker (Nav.tsx, which holds `ref`):
+ * unseen from the first paint until then (globals.css, "Entrances").
  */
-export function FestiveButton({ words }: { words: Words }) {
+export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButtonElement> }) {
   const t = makeT(words);
   const season = useSeason();
   const festive = useFestive();
@@ -78,6 +81,7 @@ export function FestiveButton({ words }: { words: Words }) {
 
   return (
     <button
+      ref={ref}
       type="button"
       role="switch"
       aria-checked={festive}
@@ -85,6 +89,8 @@ export function FestiveButton({ words }: { words: Words }) {
       title={t(`nav.season.festive.${season}`)}
       className="festive-button"
       data-festive-button=""
+      data-entrance="motion"
+      data-enter=""
       data-nudging={nudging ? "" : undefined}
       onClick={() => {
         setNudging(false);
