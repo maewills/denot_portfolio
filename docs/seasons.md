@@ -57,7 +57,7 @@ from the nav. Their choice is remembered in their browser.
    usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
    at least 96 px) to change the drawing; nothing else needs to change. It
    is a switch with no words of its own; its tooltip names what the season
-   brings out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim.
+   brings out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim.
    Turned on, it flickers alight, a warm glow with the season's colour
    round its edge comes up behind it, and it throws off eight four-point
    sparkles, up and to the left: a gold, a pale gold and the season's
@@ -115,7 +115,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glistening on the leaves and in the grass | fireflies |
+| **Festive** (off by default) | eyes in the trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -142,6 +142,14 @@ Autumn has two illustrated pieces as well as its eyes:
   them clear of the words and the stamps; a phone shows only the middle third
   of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
   pumpkins and seven pairs of eyes in the hero, two and six in the band.
+  Each is a jack-o'-lantern, lit by a candle inside: its eyes, nose and
+  smile burn white-gold at the heart and orange at the edges with a soft
+  bloom round them (`pumpkin-glow.webp`, laid exactly over the pumpkin and
+  flipped with it), the air round it is warm and a pool of light lies on the
+  ground before it. Face and light flicker together as a flame does,
+  unevenly and never going out (`season-candle` in `seasons.css`), each
+  pumpkin on its own cycle (`CANDLE_CYCLE`, 2.6 to 4.4 seconds), so no two
+  flicker together. With reduced motion they stay lit, steady.
 - **The bat** hangs from a branch that reaches in from the right edge of the
   screen on the home page and stays there as the page scrolls
   (`src/components/season/FestiveBat.tsx`, `.season-bat` in `seasons.css`). It
@@ -151,9 +159,13 @@ Autumn has two illustrated pieces as well as its eyes:
 To replace either picture, save the new one as
 `art/seasons/autumn/pumpkin.png` or `bat.png` (transparent PNG) and run
 `python3 scripts/festive-sprites.py`, which keeps the largest piece on the
-sheet, trims it and writes the WebP to `public/seasons/autumn/`. If its
-proportions change, copy the printed size into `PUMPKIN_ART` or `BAT_ART`
-in `scenery.ts`.
+sheet, trims it and writes the WebP to `public/seasons/autumn/`. It then
+lights the pumpkin: it finds the eyes, nose and smile (the four dark marks
+of a modest size in the middle of the face; it stops if it finds any other
+number, so a new pumpkin with a different face needs that rule looked at)
+and writes `pumpkin-glow.webp` at the same size. If the proportions change,
+copy the printed size into `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` or `BAT_ART`
+in `scenery.ts`. It needs `numpy`, `Pillow` and `scipy`.
 
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
@@ -207,10 +219,12 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    };
    ```
 
-Leave `second` out to use `main` for that one pile too: summer does, so its
-foot is one clump of grass and dandelion clocks throughout
-(`art/seasons/summer/pile-dandelions.png`), with the tufts in front filling
-the rest.
+Leave `second` out to use `main` for that one pile too. Leave `main` out
+too and the season has no piles at all: summer, whose clump of grass and
+dandelion clocks (`art/seasons/summer/pile-dandelions.png`) packed four clocks
+into one spot and, overlapping in autumn's nine places, crowded the foot.
+Its tufts of grass are its ground, and single clocks stand sparsely in them
+across the whole width.
 
 Fit each picture to autumn's footprint first, so the piles overlap and sit
 exactly as autumn's do (same number, same places, same size):
@@ -219,23 +233,58 @@ exactly as autumn's do (same number, same places, same size):
 python3 scripts/fit-pile.py art/seasons/winter/pile-tall.png public/seasons/winter/pile-main-1.webp
 ```
 
-A picture that cannot be flattened without spoiling it (summer's grass with
-round dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
+A picture that cannot be flattened without spoiling it (grass with round
+dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
 out a little narrower than a leaf pile.
 
-`standing` lists single pieces that rise from behind the piles (summer's two
-dandelion stems), each with where its foot is and how tall it is, as fractions
-of the pile strip. `front` lists low pieces drawn in front of the piles along
-the very foot, overlapping the footer strip (summer's tufts of grass), with
-one list for a desktop and one for a phone; trim each with
-`python3 scripts/fit-pile.py --trim <original> <output.webp>`. Add
-`solid: true` to draw the piles fully opaque (all three do: pale petals and
+`standing` lists single pieces standing in the grass: summer's dandelion
+clocks, eleven on a desktop and five on a phone, about a tenth of the width
+apart (a fifth on a phone) from one edge to the other, a pair here and there.
+They are one whole clock, `art/seasons/summer/stem-full.png`, alone
+(`stem-1.webp`) and with the two seeds drifting off it (`stem-seeds.webp`),
+each mirrored or not and leaning a few degrees its own way; the half-blown
+clock, `stem-half.png`, looked cut off and is not used. Each gives its left
+edge, as a share of the page, how far its foot is above the strip's, and its
+height as any CSS length: the grass is sized by the page's width while the
+strip is a fixed 160 px (100 px on a phone), so a clock's height is part px
+and part vw (`CLOCK_HEIGHT` in `ground.ts`) to keep its head, the top quarter
+of the picture, at the grass's tips at every width.
+
+The closing words above the foot ("Denot is where that kind of work gets
+built.") are centred in a section as tall as the window, so how far down they
+come depends on the window's height as well as its width: in a 1024 x 600
+window they reach into the grass itself. Under them (the left 38 % to 44 % of
+a desktop, 51 % to 66 % of a phone) a clock is `nestled`: never taller than
+the grass behind it, its head among the tips, so in any window it covers
+nothing of the words the grass does not already. Right of them, over the
+picture, the clocks stand a little clear. Unit tests work the sizes through
+from 320 px to 2560 px against the tufts' own pixels; e2e tests check them on
+the page in eleven windows, short and tall, and compare a screenshot of each
+head with one with the grass hidden, to see at least half of it shows.
+
+`behind` lists pieces drawn behind the piles and set higher, to fill whatever
+lies in front of them: summer's row of thick tufts the clocks stand in, which
+keeps the page from showing between the front rows' blades. Its foot sits low
+enough that the front tufts hide it at any width (a unit test checks this at
+768 px and 320 px). `front` lists low pieces drawn in front of the piles along
+the very foot, overlapping the footer strip (summer's tufts of grass: two
+rows of pale thick tufts and, between them, a row of the owner's deeper
+olive tufts, `art/seasons/summer/front-tuft-1.webp` and `front-tuft-2.png`,
+their feet hidden by the lower row and their blades rising through it for
+depth). Pieces are drawn in list order, so a later one covers an earlier
+one. `standing`, `behind` and `front`
+each have one list for a desktop (768 px and wider) and one for a phone; trim each piece with
+`python3 scripts/fit-pile.py --trim <original> <output.webp>` (add
+`--max-width=480` for a large original: a tuft is drawn a few hundred pixels
+wide at most; `--max-height` and `--largest`, which drops loose bits drawn
+beside the piece, made the two clocks). Add
+`solid: true` to draw the piles fully opaque (spring and winter do: pale petals and
 snow let the dark footer show through otherwise). Nothing is faded: every
 season's piles sit over the footer strip as autumn's do, so a picture needs
 a clean foot (spring's third heap, with a pale flat base, is not used).
 Spring's blossom piles, winter's snow piles and
-summer's grass are the owner's. They are laid out exactly as the autumn piles are, and the
-drawn stand-in for that season disappears.
+summer's grass and clocks are the owner's. Spring's and winter's are laid out exactly as the autumn piles are, and the
+drawn stand-in for a season with illustrations disappears.
 
 ### What falls
 
@@ -329,16 +378,28 @@ On a phone the band's picture is cropped to the river, so its tree is off
 screen.
 
 **Dew** comes with it, as the low morning sun catches it: small clear beads,
-each with a dark rim, a little shadow and a point of white light. On the
-leaves and the blossom they glisten as a breeze goes through, in a wave
-that crosses the picture from left to right (three breezes, out of step,
-so the same drops don't catch the light every time); in the grass, where
-the landscape's `dew` boxes say (the grass under the trees right of the
-hero's words; the banks of the river in the band), each glistens on its own
-slow beat. Nothing is added to the sky, and nothing has rays or a glow, so
+each with a dark rim, a little shadow and a steady point of white light.
+Most of it is in the grass, where the landscape's `dew` boxes say (the
+meadow right of the hero's words, round the library stamp and along the
+foot of the picture; the banks of the river in the band), smaller further
+off and larger near the foot; a little sits on the leaves and the blossom
+(about one drop on the leaves for every five or six in the grass). Each
+drop glitters at its own random moments, as the light hits it just so: a
+white sparkle flashes out of it (most drops an eight-pointed one, long
+points up, down and to the sides and shorter ones between; the rest a
+smaller four-pointed one; each a little tilted, with a fine line round it
+so it holds its shape against a pale meadow), turning a little and held
+for a blink, there and gone in a fraction of a second, then dark again.
+The two sparkles are drawn once (`sparkle()` in `scene.ts`) and each drop
+uses one at its own size. Every drop has
+its own cycle (`GLITTER_CYCLE`, 5.5 to 13 seconds, to the hundredth) and
+starts somewhere in it, and has two sparks in it at uneven points (one of
+two patterns, `season-glitter` or `season-glitter-alt`), so no two drops
+keep time and none keeps a steady beat, and nothing sweeps across the
+picture. Nothing is added to the sky and there is no glow round a drop, so
 the dew never reads as fireflies. On a phone the band's dew is hidden,
 because the picture is under the words there. With reduced motion the
-drops stay, catching the light, but do not glisten.
+drops stay, with their point of light, but never glitter.
 
 To move the flowering tree, change `blossomTree`; `npm test` checks the
 ellipse holds enough foliage to be heavy, and that every flower and drop
@@ -434,7 +495,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART` |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
@@ -448,7 +509,10 @@ season, and always `picker` for Festive (the lightbulb).
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files), the
-  generated colours and their contrast, autumn's literals.
+  generated colours and their contrast, autumn's literals, and summer's
+  foot (the rows of tufts; its clocks whole, read from their pixels, the
+  half-blown one refused; sparse from edge to edge; and their sizes, worked
+  through at every width against the grass and the closing words).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
@@ -461,9 +525,13 @@ season, and always `picker` for Festive (the lightbulb).
   flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
   one tree in blossom right of the hero's words, soft and a little
-  see-through, and its dew glistening on the leaves and in the grass (no
-  beams, rays or clouds), the band's tree and dew, held still with reduced
-  motion and the band's dew hidden on a phone; summer's one dandelion clump;
+  see-through, and its dew, mostly in the grass, glittering at random (each
+  drop on its own cycle, lit at its spark and dark just after; no beams or
+  clouds), the band's tree and dew, held still with reduced motion and the
+  band's dew hidden on a phone; summer's grass with no piles and whole
+  dandelion clocks standing sparsely in it from edge to edge, never taller
+  than the grass under the closing words (and clear of them in a window of
+  usual height), every head showing above the grass;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's

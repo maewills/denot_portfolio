@@ -2,10 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
-import { GROUND_ART, drawGround, groundArtSrc } from "./ground";
-import { drawScene, ellipseDistance, spreadOnFoliage } from "./scene";
+import sharp from "sharp";
+import { GROUND_ART, drawGround, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
-import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
+import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
 const BOXES: [number, number][] = [[400, 800], [820, 1000], [1280, 800], [1920, 1000]];
@@ -48,10 +49,13 @@ function blossomIn(html: string): [string, number, number, number, number][] {
   );
 }
 
-/** Drops of dew: where each sits, whether on a leaf or in the grass, and its glisten's beat and delay in seconds. */
-function dewIn(html: string): { x: number; y: number; kind: string; beat: number; delay: number }[] {
-  const drop = /<g class="season-dewdrop" transform="translate\(([-\d.]+) ([-\d.]+)\)">.*?<g class="season-glisten season-glisten-(\w+)" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s">/g;
-  return [...html.matchAll(drop)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), kind: m[3], beat: Number(m[4]), delay: Number(m[5]) }));
+/** Drops of dew: where each sits, whether on a leaf or in the grass, and its
+ *  glitter: which of the two patterns, its cycle and its delay in seconds. */
+function dewIn(html: string): { x: number; y: number; kind: string; alt: boolean; cycle: number; delay: number }[] {
+  const drop = /<g class="season-dewdrop" data-on="(\w+)" transform="translate\(([-\d.]+) ([-\d.]+)\)">.*?<g class="season-glitter( season-glitter-alt)?" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s">/g;
+  return [...html.matchAll(drop)].map((m) => ({
+    x: Number(m[2]), y: Number(m[3]), kind: m[1], alt: Boolean(m[4]), cycle: Number(m[5]), delay: Number(m[6]),
+  }));
 }
 
 /** A WebP's width and height, from its header (VP8X, VP8L or VP8). */
@@ -181,6 +185,60 @@ describe("drawScene", () => {
     }
   });
 
+  it("autumn: every pumpkin is a jack-o'-lantern, its candle flickering on its own", () => {
+    for (const land of [HERO_LANDSCAPE, ABOUT_LANDSCAPE]) {
+      const html = drawScene("autumn", land, "t", 1280, 800);
+      // each pumpkin's markup, up to the next one or the end of the scene
+      const pumpkins = html.split('<g class="season-pumpkin">').slice(1);
+      expect(pumpkins).toHaveLength(land.pumpkins.length);
+      const cycles: number[] = [];
+      for (const pumpkin of pumpkins) {
+        // the lit face laid exactly over the pumpkin, flipped with it
+        const box = (src: string) => pumpkin.match(new RegExp(`<image (?:class="[^"]+" )?href="${src}" ([^/]*?)(?: style="[^"]*")?/>`))![1];
+        expect(box(PUMPKIN_GLOW_ART.src)).toBe(box(PUMPKIN_ART.src));
+        // the face drawn over the pumpkin, the light it throws under it
+        expect(pumpkin.indexOf(PUMPKIN_GLOW_ART.src)).toBeGreaterThan(pumpkin.indexOf(PUMPKIN_ART.src));
+        expect(pumpkin.indexOf("season-lantern-light")).toBeLessThan(pumpkin.indexOf(PUMPKIN_ART.src));
+        expect(pumpkin).toMatch(/fill="url\(#t-lantern-halo\)"/);
+        expect(pumpkin).toMatch(/fill="url\(#t-lantern-pool\)"/);
+        // face and light on the one candle: the same flicker
+        const timings = [...pumpkin.matchAll(/class="season-lantern(?:-light)?"[^>]*style="(animation-duration:([\d.]+)s;animation-delay:[-\d.]+s)"/g)];
+        expect(timings).toHaveLength(2);
+        expect(timings[0][1]).toBe(timings[1][1]);
+        cycles.push(Number(timings[0][2]));
+      }
+      for (const cycle of cycles) {
+        expect(cycle).toBeGreaterThanOrEqual(CANDLE_CYCLE[0]);
+        expect(cycle).toBeLessThanOrEqual(CANDLE_CYCLE[1]);
+      }
+      // no two pumpkins flicker together
+      expect(new Set(cycles).size).toBe(cycles.length);
+    }
+  });
+
+  it("autumn: the candle flickers unevenly and never goes out", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const body = css.match(/@keyframes season-candle \{([\s\S]*?)\n\}/)![1];
+    const steps = [...body.matchAll(/([\d.]+)%(?:, [\d.]+%)? \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(steps.length).toBeGreaterThan(8);
+    for (const [, opacity] of steps) {
+      expect(opacity).toBeGreaterThan(0.7);
+      expect(opacity).toBeLessThanOrEqual(1);
+    }
+    // dips of different depths at uneven intervals, as a flame does
+    expect(new Set(steps.map(([, opacity]) => opacity)).size).toBeGreaterThan(6);
+    const gaps = steps.slice(1).map(([at], i) => at - steps[i][0]);
+    expect(new Set(gaps).size).toBeGreaterThan(3);
+  });
+
+  it("the lit face is in public/, the pumpkin's size, as the code states", () => {
+    expect(PUMPKIN_GLOW_ART.width).toBe(PUMPKIN_ART.width);
+    expect(PUMPKIN_GLOW_ART.height).toBe(PUMPKIN_ART.height);
+    for (const art of [PUMPKIN_ART, PUMPKIN_GLOW_ART]) {
+      expect(webpSize(join(process.cwd(), "public", art.src))).toEqual([art.width, art.height]);
+    }
+  });
+
   it("pumpkins belong to autumn only", () => {
     for (const season of ["winter", "spring", "summer"] as const) {
       expect(drawScene(season, HERO_LANDSCAPE, "t", 1280, 800)).not.toContain(PUMPKIN_ART.src);
@@ -270,17 +328,23 @@ describe("drawScene", () => {
     for (const m of html.matchAll(/<image [^>]*opacity="([\d.]+)"/g)) expect(Number(m[1])).toBeLessThanOrEqual(0.9);
   });
 
-  it("spring: dew on the leaves and in the grass, and nothing else: no beams, no rays, no clouds", () => {
+  it("spring: dew, mostly in the grass and a little on the leaves, and nothing else: no beams, no clouds", () => {
     for (const [, land] of LANDS) {
       const html = drawScene("spring", land, "t", 1280, 800);
       expect(drawScene("spring", land, "t", 1280, 800)).toBe(html);
-      // drops are beads, not stars: no drawn shape with points anywhere
-      expect(html).not.toMatch(/<path|season-beam|season-cloud|season-glint|season-sparkle/);
+      // drops are beads that flash into sparkles: the only shapes are the two
+      // sparkles, drawn once among the definitions; nothing in the sky
+      expect(html.replace(/<defs>[\s\S]*?<\/defs>/g, "")).not.toMatch(/<path|season-beam|season-cloud|season-glint|season-sparkle|season-glisten/);
+      expect(html.match(/<path id="t-spark[48]"/g)).toHaveLength(2);
+      expect(html.match(/<use href="#t-spark[48]"/g)).toHaveLength(dewIn(html).length);
       const dew = dewIn(html);
       const leaves = dew.filter((drop) => drop.kind === "leaf");
       const grass = dew.filter((drop) => drop.kind === "grass");
       expect(leaves.length + grass.length).toBe(dew.length);
-      expect(leaves.length).toBeGreaterThan(20);
+      expect(html.match(/class="season-dewdrop"/g)).toHaveLength(dew.length);
+      // a little on the leaves; at least two and a half times as much in the grass
+      expect(leaves.length).toBeGreaterThan(3);
+      expect(grass.length).toBeGreaterThan(leaves.length * 2.5);
       for (const { x, y } of leaves) expect(onFoliage(land, 1280, 800, x, y), `${x},${y}`).toBe(true);
       for (const { x, y } of grass) {
         const [fx, fy] = toPicture(land, 1280, 800, x, y);
@@ -297,21 +361,109 @@ describe("drawScene", () => {
     );
   });
 
-  it("spring: a breeze crosses the trees from left to right, setting the leaves' dew glistening as it goes", () => {
-    const w = 1440;
-    const leaves = dewIn(drawScene("spring", HERO_LANDSCAPE, "t", w, 900)).filter((drop) => drop.kind === "leaf");
-    const beats = [...new Set(leaves.map((drop) => drop.beat))];
-    // a few breezes, out of step with each other
-    expect(beats.length).toBe(3);
-    for (const beat of beats) {
-      const breeze = leaves.filter((drop) => drop.beat === beat).sort((a, b) => a.x - b.x);
-      expect(breeze.length).toBeGreaterThan(5);
-      // when the breeze reaches each drop: later the further right it is
-      const reached = (drop: (typeof breeze)[number]) => ((drop.delay % beat) + beat) % beat;
-      const quarter = Math.max(1, Math.floor(breeze.length / 4));
-      const mean = (list: typeof breeze) => list.reduce((sum, drop) => sum + reached(drop), 0) / list.length;
-      expect(mean(breeze.slice(-quarter)) - mean(breeze.slice(0, quarter)), `beat ${beat}`).toBeGreaterThan(1.2);
+  it("spring: each drop glitters at its own random moments, never in step", () => {
+    for (const [name, land] of LANDS) {
+      for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]]) {
+        const dew = dewIn(drawScene("spring", land, "t", w, h));
+        if (dew.length < 8) continue;
+        const label = `${name} ${w}`;
+        // every drop on its own cycle, across the whole range
+        expect(new Set(dew.map((drop) => drop.cycle)).size, label).toBeGreaterThan(dew.length * 0.8);
+        for (const drop of dew) {
+          expect(drop.cycle).toBeGreaterThanOrEqual(GLITTER_CYCLE[0]);
+          expect(drop.cycle).toBeLessThanOrEqual(GLITTER_CYCLE[1]);
+          // started somewhere in its cycle already
+          expect(drop.delay).toBeLessThanOrEqual(0);
+          expect(drop.delay).toBeGreaterThanOrEqual(-drop.cycle);
+        }
+        // both patterns of spark, in a fair mix
+        const alt = dew.filter((drop) => drop.alt).length;
+        expect(alt, label).toBeGreaterThan(dew.length * 0.2);
+        expect(alt, label).toBeLessThan(dew.length * 0.8);
+        // no wave across the picture: when a drop sparks has nothing to do with
+        // where it is (measured where there are drops enough to tell)
+        if (dew.length < 25) continue;
+        const phase = dew.map((drop) => -drop.delay / drop.cycle);
+        const xs = dew.map((drop) => drop.x);
+        const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length;
+        const [mx, mp] = [mean(xs), mean(phase)];
+        const cov = xs.reduce((sum, x, i) => sum + (x - mx) * (phase[i] - mp), 0);
+        const spread = Math.sqrt(xs.reduce((sum, x) => sum + (x - mx) ** 2, 0) * phase.reduce((sum, p) => sum + (p - mp) ** 2, 0));
+        expect(Math.abs(cov / spread), label).toBeLessThan(0.4);
+      }
     }
+  });
+
+  it("spring: a drop flashes into a sparkle: eight points, long and short by turns, or four on a small one", () => {
+    // the tips of a sparkle path, from its middle: the ends of each curve
+    const tips = (d: string) => [...d.matchAll(/(?:M|Q[-\d.]+ [-\d.]+ )([-\d.]+) ([-\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2])));
+    const waists = (d: string) => [...d.matchAll(/Q([-\d.]+) ([-\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2])));
+    const eight = tips(sparkle(8)).slice(0, 8);
+    expect(eight).toHaveLength(8);
+    eight.forEach((radius, k) => expect(radius, `point ${k}`).toBeCloseTo(k % 2 === 0 ? 1 : 0.56, 2));
+    const four = tips(sparkle(4)).slice(0, 4);
+    expect(four).toHaveLength(4);
+    for (const radius of four) expect(radius).toBeCloseTo(1, 2);
+    // the sides curve in close to the middle: fine points, a solid middle
+    for (const radius of [...waists(sparkle(8)), ...waists(sparkle(4))]) expect(radius).toBeLessThan(0.2);
+    // the long points up, down and to the sides
+    expect(sparkle(8).startsWith("M0 -1")).toBe(true);
+
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    const uses = [...html.matchAll(/<use href="#t-spark(\d)" transform="translate\([^)]+\) rotate\(([-\d.]+)\) scale\(([\d.]+)\)"/g)];
+    const big = uses.filter((m) => m[1] === "8");
+    // most drops flash the eight-pointed one, the rest the four
+    expect(big.length).toBeGreaterThan(uses.length * 0.5);
+    expect(big.length).toBeLessThan(uses.length * 0.85);
+    // of many sizes and tilts, never all alike
+    expect(new Set(uses.map((m) => m[3])).size).toBeGreaterThan(uses.length * 0.5);
+    expect(new Set(uses.map((m) => m[2])).size).toBeGreaterThan(uses.length * 0.5);
+    for (const m of uses) expect(Math.abs(Number(m[2]))).toBeLessThanOrEqual(12);
+  });
+
+  it("spring: the glitter is a brief spark, two to a cycle, unevenly spaced, and dark the rest of the time", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const sparksIn = (name: string) => {
+      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))![1];
+      const steps = [...body.matchAll(/([\d.]+)% \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      // each spark: a run of lit steps between two dark ones
+      const sparks: { from: number; to: number; peak: number; at: number }[] = [];
+      steps.forEach(([when, opacity], i) => {
+        if (opacity === 0) return;
+        const last = sparks[sparks.length - 1];
+        if (last && steps[i - 1][1] > 0) {
+          if (opacity > last.peak) Object.assign(last, { peak: opacity, at: when });
+          return;
+        }
+        sparks.push({ from: steps[i - 1][0], to: steps.slice(i).find(([, o]) => o === 0)![0], peak: opacity, at: when });
+      });
+      return sparks;
+    };
+    for (const name of ["season-glitter", "season-glitter-alt"]) {
+      const sparks = sparksIn(name);
+      expect(sparks, name).toHaveLength(2);
+      // from dark to dark within 4 % of the cycle: a blink, long enough to see its shape
+      for (const spark of sparks) {
+        expect(spark.to - spark.from, `${name} ${spark.at}%`).toBeLessThanOrEqual(4);
+        expect(spark.to - spark.from, `${name} ${spark.at}%`).toBeGreaterThanOrEqual(3);
+      }
+      // the second spark is not halfway: the gaps between sparks differ
+      expect(Math.abs(sparks[1].from - sparks[0].from - 50), name).toBeGreaterThan(5);
+      expect(Math.max(...sparks.map((spark) => spark.peak)), name).toBe(1);
+    }
+    // the two patterns space their sparks differently
+    expect(Math.abs(sparksIn("season-glitter")[1].from - sparksIn("season-glitter-alt")[1].from)).toBeGreaterThan(10);
+  });
+
+  it("spring: grass dew is smaller further off, up the picture, and larger near the foot", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    const drops = [...html.matchAll(/<g class="season-dewdrop" data-on="grass" transform="translate\([-\d.]+ ([-\d.]+)\)">.*?<ellipse rx="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const far = drops.filter(([y]) => y < 450).map(([, r]) => r);
+    const near = drops.filter(([y]) => y > 700).map(([, r]) => r);
+    const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length;
+    expect(far.length).toBeGreaterThan(5);
+    expect(near.length).toBeGreaterThan(5);
+    expect(mean(near)).toBeGreaterThan(mean(far) * 1.3);
   });
 
   it("spring's blossom pictures are in public/ at the size the code states", () => {
@@ -364,11 +516,102 @@ describe("falling artwork", () => {
   });
 });
 
+/** A dandelion clock's head is the top quarter of its picture. */
+const CLOCK_HEAD = 0.25;
+
+/** A length as summer's clocks give theirs: "calc(Apx + Bvw)", or a share of the strip ("N%"). */
+function cssLength(value: string, vw: number, strip: number): number {
+  if (value.endsWith("%")) return (parseFloat(value) / 100) * strip;
+  const px = /(-?[\d.]+)px/.exec(value);
+  const viewport = /(-?[\d.]+)vw/.exec(value);
+  return (px ? parseFloat(px[1]) : 0) + (viewport ? (parseFloat(viewport[1]) / 100) * vw : 0);
+}
+
+/** How high a standing clock's top comes above the foot of the strip, and how tall it is, on a page `vw` wide. */
+function standingAt(clock: Standing, vw: number, strip: number) {
+  const height = cssLength(clock.height, vw, strip);
+  // leaning about its foot lowers its top a little
+  return { top: cssLength(clock.bottom, vw, strip) + height * Math.cos(((clock.tilt ?? 0) * Math.PI) / 180), height };
+}
+
+/**
+ * The round head of a dandelion clock picture: the largest piece of bright,
+ * near-neutral white in it (the pale green stem is not), its holes filled.
+ * Returns its width over its height, how much of its box it fills (a whole
+ * disc fills 0.785; the half-blown clock, 0.54), its height as a share of the
+ * drawing's, and its size in pixels.
+ */
+async function clockHead(file: string) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  let top = h;
+  let bottom = -1;
+  const bright = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 4;
+      if (data[at + 3] > 60) [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+      const lo = Math.min(data[at], data[at + 1], data[at + 2]);
+      const hi = Math.max(data[at], data[at + 1], data[at + 2]);
+      if (data[at + 3] > 150 && lo > 195 && hi - lo < 35) bright[y * w + x] = 1;
+    }
+  }
+  // grown by 2 px, so the head's fine strokes do not split it
+  const grown = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (!bright[i]) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h) grown[(y + dy) * w + x + dx] = 1;
+    }
+  }
+  // the largest connected piece
+  const seen = new Uint8Array(w * h);
+  let largest: number[] = [];
+  for (let start = 0; start < w * h; start++) {
+    if (!grown[start] || seen[start]) continue;
+    const piece = [start];
+    seen[start] = 1;
+    for (let k = 0; k < piece.length; k++) {
+      const i = piece[k];
+      const x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+        if (j >= 0 && j < w * h && grown[j] && !seen[j]) [seen[j], piece[piece.length]] = [1, j];
+      }
+    }
+    if (piece.length > largest.length) largest = piece;
+  }
+  const xs = largest.map((i) => i % w);
+  const ys = largest.map((i) => Math.floor(i / w));
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const [bw, bh] = [Math.max(...xs) - x0 + 1, Math.max(...ys) - y0 + 1];
+  // its holes filled: everything in its box but what is reached from the box's edge
+  const inside = new Uint8Array(bw * bh);
+  for (let k = 0; k < largest.length; k++) inside[(ys[k] - y0) * bw + xs[k] - x0] = 1;
+  const outside = new Uint8Array(bw * bh);
+  const queue: number[] = [];
+  for (let i = 0; i < bw * bh; i++) {
+    const x = i % bw;
+    const y = (i - x) / bw;
+    if ((x === 0 || y === 0 || x === bw - 1 || y === bh - 1) && !inside[i]) [outside[i], queue[queue.length]] = [1, i];
+  }
+  for (let k = 0; k < queue.length; k++) {
+    const i = queue[k];
+    const x = i % bw;
+    for (const j of [x > 0 ? i - 1 : -1, x < bw - 1 ? i + 1 : -1, i - bw, i + bw]) {
+      if (j >= 0 && j < bw * bh && !inside[j] && !outside[j]) [outside[j], queue[queue.length]] = [1, j];
+    }
+  }
+  return { aspect: bw / bh, fill: 1 - queue.length / (bw * bh), share: bh / (bottom - top + 1), width: bw, height: bh };
+}
+
 describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
-      const front = [...(art.front?.desktop ?? []), ...(art.front?.mobile ?? [])];
-      for (const src of [art.main, art.second ?? [], ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
+      const front = [art.front, art.behind].flatMap((row) => [...(row?.desktop ?? []), ...(row?.mobile ?? [])]);
+      const standing = [...(art.standing?.desktop ?? []), ...(art.standing?.mobile ?? [])];
+      for (const src of [art.main ?? [], art.second ?? [], ...standing.map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
     }
@@ -381,21 +624,165 @@ describe("ground artwork", () => {
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
   });
 
-  it("summer has one clump of grass and dandelions, standing in for both of autumn's pictures", () => {
+  it("summer has no piles: its tufts are its ground", () => {
     for (const [autumnSrc, index] of [["/pile of leaves 3.png", 0], ["/pile of leaves 3.png", 3], ["/pile of leaves 2.png", 6]] as const) {
-      expect(groundArtSrc("summer", autumnSrc, index)).toBe("/seasons/summer/pile-dandelions.webp");
+      expect(groundArtSrc("summer", autumnSrc, index)).toBeUndefined();
     }
+    expect(GROUND_ART.summer!.main).toBeUndefined();
     expect(GROUND_ART.summer!.second).toBeUndefined();
   });
 
+  it("summer's clocks are whole, none half blown (it looked cut off), and both pictures are drawn alike", async () => {
+    const clocks = [...GROUND_ART.summer!.standing!.desktop, ...GROUND_ART.summer!.standing!.mobile];
+    const pictures = [...new Set(clocks.map((piece) => piece.src))];
+    expect(new Set(pictures)).toEqual(new Set(["/seasons/summer/stem-1.webp", "/seasons/summer/stem-seeds.webp"]));
+    const heads = await Promise.all(pictures.map((src) => clockHead(join(process.cwd(), "public", src))));
+    for (const [i, head] of heads.entries()) {
+      // round and full, as a disc is (it fills 0.785 of its box)
+      expect(head.aspect, pictures[i]).toBeGreaterThan(0.9);
+      expect(head.aspect, pictures[i]).toBeLessThan(1.1);
+      expect(head.fill, pictures[i]).toBeGreaterThan(0.7);
+      // a quarter of the picture, as summer's sizes assume
+      expect(head.share, pictures[i]).toBeCloseTo(CLOCK_HEAD, 1);
+      // sharp at three times the size a phone or a large desktop shows it
+      expect(head.height, pictures[i]).toBeGreaterThanOrEqual(90);
+    }
+    // the same clock at the same scale, with and without its seeds
+    expect(Math.abs(heads[0].width - heads[1].width)).toBeLessThanOrEqual(2);
+    // and the half-blown one would be refused
+    const half = await clockHead(join(process.cwd(), "art/seasons/summer/stem-half.png"));
+    expect(half.fill).toBeLessThan(0.6);
+  });
+
+  it("summer's clocks stand sparsely across the whole width, on a desktop and a phone, every one different", () => {
+    for (const [kind, count, widest, closest] of [["desktop", [8, 12], 13, 3], ["mobile", [4, 6], 25, 15]] as const) {
+      const clocks = GROUND_ART.summer!.standing![kind];
+      expect(clocks.length, kind).toBeGreaterThanOrEqual(count[0]);
+      expect(clocks.length, kind).toBeLessThanOrEqual(count[1]);
+      const lefts = clocks.map((piece) => parseFloat(piece.left)).sort((a, b) => a - b);
+      // from one edge to the other
+      expect(lefts[0], kind).toBeLessThanOrEqual(5);
+      expect(lefts[lefts.length - 1], kind).toBeGreaterThanOrEqual(85);
+      // no stretch without one, and none crowding the next
+      for (let i = 1; i < lefts.length; i++) {
+        expect(lefts[i] - lefts[i - 1], `${kind} ${lefts[i]}%`).toBeLessThanOrEqual(widest);
+        expect(lefts[i] - lefts[i - 1], `${kind} ${lefts[i]}%`).toBeGreaterThanOrEqual(closest);
+      }
+      // both pictures, mirrored and not, each leaning a little its own way
+      expect(new Set(clocks.map((piece) => piece.src)).size, kind).toBe(2);
+      expect(new Set(clocks.map((piece) => !!piece.flip)).size, kind).toBe(2);
+      for (const piece of clocks) expect(Math.abs(piece.tilt ?? 0), piece.left).toBeLessThanOrEqual(8);
+      for (let i = 1; i < clocks.length; i++) expect(clocks[i].tilt, clocks[i].left).not.toBe(clocks[i - 1].tilt);
+    }
+  });
+
+  it("under the closing words a summer clock is never taller than the grass, its head among the tips; right of them, its head stands clear", async () => {
+    const thick = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    // how far down the tuft, from its top, its blades fill 5 % and 15 % of a row
+    const filledFrom = (share: number) => {
+      const { data, info } = thick;
+      for (let y = 0; y < info.height; y++) {
+        let ink = 0;
+        for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 60) ink++;
+        if (ink >= share * info.width) return y / info.height;
+      }
+      return 1;
+    };
+    const aspect = thick.info.height / thick.info.width;
+    const [tips, mass] = [filledFrom(0.05), filledFrom(0.15)];
+    // the words reach 38 % to 44 % across a desktop and 51 % to 66 % across a
+    // phone (e2e/seasons.spec.ts measures them on the page)
+    for (const [kind, strip, reach, widths] of [
+      ["desktop", 160, 0.44, [768, 1024, 1280, 1440, 1920, 2560]],
+      ["mobile", 100, 0.66, [320, 360, 390, 430, 600, 767]],
+    ] as const) {
+      const behind = GROUND_ART.summer!.behind![kind];
+      for (const vw of widths) {
+        const tuft = (piece: Tuft) => (parseFloat(piece.width) / 100) * vw * aspect;
+        // the lowest the grass reaches, and the highest its tips and its mass come
+        const grassTop = Math.min(...behind.map((piece) => piece.bottom + tuft(piece)));
+        const tipsLine = Math.max(...behind.map((piece) => piece.bottom + (1 - tips) * tuft(piece)));
+        const massLine = Math.max(...behind.map((piece) => piece.bottom + (1 - mass) * tuft(piece)));
+        for (const clock of GROUND_ART.summer!.standing![kind]) {
+          const { top, height } = standingAt(clock, vw, strip);
+          const headCentre = top - (CLOCK_HEAD * height) / 2;
+          const where = `${kind} ${vw} px, clock at ${clock.left}`;
+          if (parseFloat(clock.left) / 100 < reach) {
+            expect(top, where).toBeLessThanOrEqual(grassTop);
+            expect(headCentre, where).toBeGreaterThan(massLine);
+          } else {
+            expect(headCentre, where).toBeGreaterThan(tipsLine);
+          }
+        }
+      }
+    }
+  });
+
+  // a row of tufts as [left, right] across the page, in order
+  const spans = (row: Tuft[]) =>
+    row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]).sort((a, b) => a[0] - b[0]);
+  const edgeToEdge = (row: Tuft[]) => {
+    const across = spans(row);
+    expect(across[0][0]).toBeLessThanOrEqual(0);
+    expect(across[across.length - 1][1]).toBeGreaterThanOrEqual(100);
+    // each tuft overlaps the next: no gap for the page to show through
+    for (let i = 1; i < across.length; i++) expect(across[i][0]).toBeLessThan(across[i - 1][1]);
+  };
+
   it("summer's front grass runs from edge to edge on a desktop and a phone", () => {
-    for (const row of [GROUND_ART.summer!.front!.desktop, GROUND_ART.summer!.front!.mobile]) {
-      const spans = row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]);
-      spans.sort((a, b) => a[0] - b[0]);
-      expect(spans[0][0]).toBeLessThanOrEqual(0);
-      expect(spans[spans.length - 1][1]).toBeGreaterThanOrEqual(100);
-      // each tuft overlaps the next: no gap for the footer's edge to show through
-      for (let i = 1; i < spans.length; i++) expect(spans[i][0]).toBeLessThan(spans[i - 1][1]);
+    edgeToEdge(GROUND_ART.summer!.front!.desktop);
+    edgeToEdge(GROUND_ART.summer!.front!.mobile);
+  });
+
+  it("summer has thick grass behind its clocks, edge to edge, its foot hidden by the front rows at any width", async () => {
+    const { width, height } = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).metadata();
+    const aspect = height! / width!;
+    // narrowest page each list is drawn on (a desktop from 768 px, a phone from 320 px)
+    for (const [kind, narrowest] of [["desktop", 768], ["mobile", 320]] as const) {
+      const behind = GROUND_ART.summer!.behind![kind];
+      const front = GROUND_ART.summer!.front![kind].filter((piece) => piece.src.includes("thick"));
+      // the higher of the two front rows, itself edge to edge
+      const higher = front.filter((piece) => piece.bottom > 0);
+      edgeToEdge(higher);
+      edgeToEdge(behind);
+      // the thick lower 60 % of that row's tufts at their smallest
+      const frontBody = Math.min(...higher.map((piece) => piece.bottom + 0.6 * (parseFloat(piece.width) / 100) * narrowest * aspect));
+      for (const piece of behind) {
+        // set higher than every front tuft, so it fills above them
+        expect(piece.bottom, kind).toBeGreaterThan(Math.max(...front.map((tuft) => tuft.bottom)));
+        // but low enough that its ragged foot never shows as a seam
+        expect(piece.bottom, kind).toBeLessThan(frontBody);
+      }
+    }
+  });
+
+  it("summer's olive tufts run edge to edge between the two front rows, their feet hidden by the lower one", async () => {
+    const tuftAspect = async (src: string) => {
+      const { width, height } = await sharp(join(process.cwd(), "public", src)).metadata();
+      return height! / width!;
+    };
+    const thickAspect = await tuftAspect("/seasons/summer/front-thick.webp");
+    for (const [kind, narrowest] of [["desktop", 768], ["mobile", 320]] as const) {
+      const front = GROUND_ART.summer!.front![kind];
+      const olive = front.filter((piece) => piece.src.includes("front-tuft-"));
+      expect(new Set(olive.map((piece) => piece.src)), kind).toEqual(new Set(["/seasons/summer/front-tuft-1.webp", "/seasons/summer/front-tuft-2.webp"]));
+      edgeToEdge(olive.map((piece) => ({ ...piece, src: "thick" })));
+      const thick = front.filter((piece) => piece.src.includes("thick"));
+      const higher = thick.filter((piece) => piece.bottom > 0);
+      const lower = thick.filter((piece) => piece.bottom <= 0);
+      // drawn in that order: the higher row, the olive tufts, then the lower row over their feet
+      const at = (piece: Tuft) => front.indexOf(piece);
+      expect(Math.max(...higher.map(at)), kind).toBeLessThan(Math.min(...olive.map(at)));
+      expect(Math.max(...olive.map(at)), kind).toBeLessThan(Math.min(...lower.map(at)));
+      // each foot above the lower row's, inside the thick lower 60 % of it at its smallest
+      const lowerBody = Math.min(...lower.map((piece) => piece.bottom + 0.6 * (parseFloat(piece.width) / 100) * narrowest * thickAspect));
+      for (const piece of olive) {
+        expect(piece.bottom, kind).toBeGreaterThan(Math.max(...lower.map((tuft) => tuft.bottom)));
+        expect(piece.bottom, kind).toBeLessThan(lowerBody);
+        // and its blades rise above the lower row
+        const height = (parseFloat(piece.width) / 100) * narrowest * (await tuftAspect(piece.src));
+        expect(piece.bottom + height, kind).toBeGreaterThan(lowerBody / 0.6);
+      }
     }
   });
 
