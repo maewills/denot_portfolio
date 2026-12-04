@@ -69,6 +69,12 @@ drawn from the stamp on the site with `npm run brand`;
 **[docs/brand.md](docs/brand.md)** covers what each file is for and how to
 change the stamp.
 
+**No picture the code names is missing**: a test reads every path a
+component or stylesheet names (`src="/slide-sign.png"`, `url("/moon.png")`)
+and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
+Before deleting a file from `public/`, search for its name; if the test still
+passes once it is gone, nothing drew it.
+
 **[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
 rules the site keeps (one public email address, no figures for client work)
 and the steps only Megan can take.
