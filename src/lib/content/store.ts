@@ -58,10 +58,12 @@ export type SiteContent = {
   workWords: Record<string, WorkWords>
   /** Art rows' pictures by the chapter's id (src/lib/site/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
+  /** The Art page's chapters an unticked Art row takes off it, by id (src/lib/site/art.ts) */
+  artOff: string[]
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] }
 
 let warnedUnconfigured = false
 
@@ -119,7 +121,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v10"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

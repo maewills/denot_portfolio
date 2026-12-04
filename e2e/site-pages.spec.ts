@@ -201,17 +201,18 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note and the Etsy shop are chapters V and VI, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+  test("Midori Note and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
     const youtube = chapter(page, "youtube");
     const etsy = chapter(page, "etsy");
     await expect(youtube.getByRole("heading", { level: 2 })).toHaveText("Midori Note");
-    await expect(youtube.locator(".pg-facet-no")).toHaveText("V");
+    // IV and V: the stand-in's unticked Art row takes World Zombie Day: London off the page
+    await expect(youtube.locator(".pg-facet-no")).toHaveText("IV");
     await expect(youtube).toContainText("a sanctuary of trippy 80s fantasy animation");
     await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
-    await expect(etsy.locator(".pg-facet-no")).toHaveText("VI");
+    await expect(etsy.locator(".pg-facet-no")).toHaveText("V");
     // the Etsy shop's frame holds its drawn plate, a decoration
     await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
 
@@ -277,8 +278,10 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
         const button = (await section.locator(".pg-art-place").boundingBox())!;
         const paragraph = (await section.locator(".pg-art-words .pg-body").first().boundingBox())!;
         if (width >= 900) {
-          // V has its words on the left, VI on the right, as the chapters alternate
-          if (id === "youtube") expect(words.x + words.width, `${width} ${id}`).toBeLessThanOrEqual(mount.x);
+          // the chapters alternate sides, counting whichever are on the page:
+          // an odd one has its words on the left, an even one on the right
+          const nth = await section.evaluate((el) => [...el.parentElement!.children].filter((c) => c.tagName === "SECTION").indexOf(el) + 1);
+          if (nth % 2) expect(words.x + words.width, `${width} ${id}`).toBeLessThanOrEqual(mount.x);
           else expect(mount.x + mount.width, `${width} ${id}`).toBeLessThanOrEqual(words.x);
         }
         expect(Math.abs(button.x - paragraph.x), `${width} ${id}: flush`).toBeLessThan(6);

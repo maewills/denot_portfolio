@@ -90,7 +90,7 @@ test.describe("pictures of the art set in Notion", () => {
     // in a carved frame, as every picture on the page
     await expect(dance(page).locator(".pg-mount picture")).toHaveCount(1);
     // a chapter with nothing in Notion keeps its plate, and a hidden row's picture shows nowhere
-    await expect(page.locator('section[aria-labelledby="world-zombie-day"] .pg-plate')).toHaveCount(1);
+    await expect(page.locator('section[aria-labelledby="etsy"] .pg-plate')).toHaveCount(1);
     await expect(page.locator('section[aria-labelledby="fiction"] .pg-plate')).toHaveCount(1);
   });
 
@@ -123,5 +123,22 @@ test.describe("pictures of the art set in Notion", () => {
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
     for (const { caption } of ART_WORDS.drawings) expect(ld).toContain(`"name":"${caption}"`);
     expect(ld).not.toContain('"name":"The black cat"');
+  });
+});
+
+test.describe("a chapter Notion takes off the Art page", () => {
+  test("an unticked Art row takes its chapter off, the rest renumbered, and llms.txt follows", async ({ page, request }) => {
+    await page.goto("/art");
+    // the stand-in's World Zombie Day: London row is unticked: gone, picture and all
+    await expect(page.locator("#world-zombie-day")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "World Zombie Day: London" })).toHaveCount(0);
+    const chapters = page.locator("section.pg-chapter");
+    await expect(chapters.getByRole("heading", { level: 2 })).toHaveText(["Image-making", "Dance", "Fiction", "Midori Note", "The Etsy shop"]);
+    await expect(chapters.locator(".pg-facet-no")).toHaveText(["I", "II", "III", "IV", "V"]);
+    const art = await (await request.get("/llms.txt")).text();
+    expect(art).not.toContain("(https://denot.app/art#world-zombie-day)");
+    expect(art).toContain("(https://denot.app/art#fiction)");
+    // the piece of work keeps its own page: only the Art chapter is off
+    expect(art).toContain("(https://denot.app/work/world-zombie-day-london)");
   });
 });

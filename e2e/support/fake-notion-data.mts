@@ -478,8 +478,9 @@ export const ART_WORDS = {
 /**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
  * for a phone, with its words; three pictures for Image-making, which take
- * the drawings' place (two portraits around a landscape); and a hidden row's
- * picture, which no page shows.
+ * the drawings' place (two portraits around a landscape); a hidden row's
+ * picture, which no page shows; and World Zombie Day: London's row,
+ * unticked, which takes that chapter off the Art page, picture and all.
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -507,6 +508,15 @@ function artRows(base: string): Row[] {
       created: "2026-09-04T09:00:00.000Z",
     },
     { id: fakeId("art:fiction"), kind: "Art", title: "Fiction", slug: "fiction", published: true, hidden: true, desktopImage: uploaded(base, "dance-wide.jpg"), created: "2026-09-04T09:00:00.000Z" },
+    {
+      id: fakeId("art:world-zombie-day"),
+      kind: "Art",
+      title: "World Zombie Day: London",
+      slug: "world-zombie-day",
+      published: false,
+      desktopImage: uploaded(base, "dance-wide.jpg"),
+      created: "2026-09-04T09:00:00.000Z",
+    },
   ];
 }
 

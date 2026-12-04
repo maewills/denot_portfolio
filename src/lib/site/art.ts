@@ -22,6 +22,10 @@
  * drawings' place; in another chapter the film or the plate gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
+ *
+ * To take a chapter off the page, untick Published on its Art row; tick it
+ * to put the chapter back (`chaptersOn`). The chapters after it close up and
+ * renumber; each keeps its own frame.
  */
 import type { IconName } from "@/components/SocialIcon";
 import { videoFor } from "@/lib/field-notes/embeds";
@@ -209,4 +213,20 @@ export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: R
  *  (elsewhereUrl): what search engines and llms.txt are told of. */
 export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: Record<string, string> | undefined): string[] {
   return sections.flatMap((section) => (section.place ? [elsewhereUrl(section.place, links)] : []));
+}
+
+/** Image-making's id: the drawings' chapter, the page's first. */
+export const DRAWINGS_CHAPTER = "drawings";
+
+/** Whether a chapter is on the Art page: it is, unless an unticked Art row
+ *  in Notion takes it off (`off`: src/lib/notion/posts.ts, artOff). */
+export function isChapterOn(id: string, off: readonly string[] | undefined): boolean {
+  return !(off ?? []).includes(id);
+}
+
+/** The chapters after Image-making that are on the page, in its order, each
+ *  with `at`, its place among them all, which keeps its frame wherever the
+ *  others are (src/lib/frames/wall.ts). */
+export function chaptersOn<T extends Pick<ArtSection, "id">>(sections: readonly T[], off: readonly string[] | undefined): (T & { at: number })[] {
+  return sections.flatMap((section, at) => (isChapterOn(section.id, off) ? [{ ...section, at }] : []));
 }
