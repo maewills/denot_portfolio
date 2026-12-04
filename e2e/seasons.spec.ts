@@ -578,7 +578,9 @@ test.describe("the picker", () => {
     expect(Number(await page.locator("#hero .season-blossom-tree").getAttribute("opacity"))).toBeLessThan(1);
 
     // Dew, mostly in the grass and a little on the leaves; nothing in the sky, no beams.
-    await expect(page.locator("#hero .season-beam, #hero .season-cloud, #hero .season-glint, #hero .season-glisten, #hero .season-scene path")).toHaveCount(0);
+    // (the two sparkle shapes, kept in <defs> for the drops to use, draw nothing themselves)
+    await expect(page.locator("#hero .season-beam, #hero .season-cloud, #hero .season-glint, #hero .season-glisten, #hero .season-scene path:not(defs path)")).toHaveCount(0);
+    await expect(page.locator("#hero .season-scene defs path")).toHaveCount(2);
     const inGrass = await page.locator('#hero .season-dewdrop[data-on="grass"]').count();
     const onLeaves = await page.locator('#hero .season-dewdrop[data-on="leaf"]').count();
     expect(onLeaves).toBeGreaterThan(0);
