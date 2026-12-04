@@ -310,6 +310,29 @@ function rows(base: string): Row[] {
       cover: { type: "external", external: { url: `${base}/files/merge-cover.jpg` } },
       created: "2026-11-02T09:00:00.000Z",
     },
+    // Case studies of client work on the Work page (`caseStudy` in
+    // src/lib/site/portfolio.ts): Waymo's is live, so its plate links to it;
+    // Compute with Google's is scheduled, so its plate does not yet; Google
+    // Retail Training's is not here at all, so its plate does not either.
+    {
+      id: fakeId("note:waymo"),
+      kind: "Post",
+      title: "Making complex training easier to navigate and manage",
+      published: true,
+      slug: "waymou-connected-learning-journey",
+      date: "2026-09-01",
+      description: "How research, platform design and lifecycle communications made operational training easier to navigate.",
+      created: "2026-09-01T09:00:00.000Z",
+    },
+    {
+      id: fakeId("note:chromebook"),
+      kind: "Post",
+      title: "Building a Learning Experience From Awareness to Ambassadorship",
+      published: true,
+      slug: "awareness-to-ambassadorship-connected-learning-journey",
+      date: "2099-06-01",
+      created: "2026-09-02T09:00:00.000Z",
+    },
     { id: fakeId("note:draft"), kind: "Post", title: "Unfinished thoughts", published: false, date: "2026-11-01", created: "2026-11-03T09:00:00.000Z" },
     { id: fakeId("note:future"), kind: "Post", title: "From the future", published: true, date: "2099-01-01", created: "2026-11-04T09:00:00.000Z" },
     { id: fakeId("page:about"), kind: "Page", title: "About", published: true, slug: "about", created: "2026-11-05T09:00:00.000Z" },

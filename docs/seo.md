@@ -17,7 +17,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
-| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
+| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study page (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`; the client work links to its case study in Field Notes under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
 | [`/support`](https://denot.app/support) | Buy her a coffee (Buy Me a Coffee, Ko-fi, GitHub Sponsors, each once its address is in Notion) or sponsor one of the free and open projects by email. Each sponsorable case study links to it. Clicks are counted as `support_clicked`. |
@@ -114,6 +114,13 @@ and `portfolio.ts` name. Reword the frame's alt text in its Site Copy row
 gets a page at `/work/<id>` and a place in the book. Then remove its entry
 from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
+
+**Linking work to a case study in Field Notes.** Work told on `/work` (an
+entry in `ENTRIES`) can link to a note that tells its story at length: set
+its `caseStudy` to the note's Slug. "Read the case study" then shows under
+its pictures for as long as the note is live. A note unticked, dated ahead or renamed shows no link rather than a
+dead one, so if a note's Slug changes in Notion, change `caseStudy` with it.
+Google Retail Training, Waymo and Compute with Google link to theirs.
 
 **The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
 Slug `drawings`, `dance`, `world-zombie-day` or `fiction`): **Desktop Image**,

@@ -15,7 +15,7 @@ import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
-import type { WorkEntry } from "@/lib/site/portfolio";
+import { caseStudyUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/site/work-pictures";
 import type { Project } from "@/types";
 
@@ -56,24 +56,37 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
   );
 }
 
-/** Work with no case study yet, as a plate: told in full, here. Its
+/** Work with no page of its own, as a plate: told in full, here. Its
  *  pictures sit in the same browser and phone frames as a case study's; work
- *  with no pictures at all keeps its drawing. */
-function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
+ *  with no pictures at all keeps its drawing. Work written up in Field Notes
+ *  (`study`, its live note's address) links to it under its pictures, where
+ *  there is room: the text beside them is long enough already. The pictures
+ *  themselves stay pictures, so their words still reach a screen reader. */
+function EntryPlate({ entry, plate, labels, study }: { entry: WorkEntry; plate: string; labels: Labels; study?: string }) {
   const pictured = Boolean(entry.shots?.desktop || entry.shots?.phone);
+  const figure = (
+    <figure className="pg-folio-figure">
+      <div className="pg-folio-shots">
+        <ProductShot shots={entry.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
+        <ProductShot shots={entry.shots} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
+      </div>
+      <figcaption>
+        {plate}
+        {entry.credit ? <span className="pg-folio-credit">{entry.credit}</span> : null}
+      </figcaption>
+    </figure>
+  );
   return (
     <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
-      {pictured ? (
-        <figure className="pg-folio-figure">
-          <div className="pg-folio-shots">
-            <ProductShot shots={entry.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
-            <ProductShot shots={entry.shots} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
-          </div>
-          <figcaption>
-            {plate}
-            {entry.credit ? <span className="pg-folio-credit">{entry.credit}</span> : null}
-          </figcaption>
-        </figure>
+      {pictured && study ? (
+        <div className="pg-folio-side">
+          {figure}
+          <Link href={study} className="btn btn-secondary btn-arrow pg-entry-study" aria-describedby={`${entry.slug}-name`}>
+            {labels.study}
+          </Link>
+        </div>
+      ) : pictured ? (
+        figure
       ) : (
         <figure className="pg-folio-figure pg-folio-drawing">
           <Image src={entry.image} alt="" width={220} height={220} sizes="176px" />
@@ -82,7 +95,9 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
       )}
       <div className="pg-folio-text">
         <p className="pg-card-kind">{entry.kind}</p>
-        <h3 className="pg-card-name">{entry.name}</h3>
+        <h3 className="pg-card-name" id={`${entry.slug}-name`}>
+          {entry.name}
+        </h3>
         <p className="pg-card-tagline">{entry.tagline}</p>
         <p className="pg-body">{entry.summary}</p>
         <dl className="pg-entry-meta">
@@ -215,7 +230,7 @@ export default async function WorkPage() {
               item.project ? (
                 <StudyPlate key={item.id} project={item.project} plate={item.plate} labels={labels} />
               ) : item.entry ? (
-                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} />
+                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} study={caseStudyUrl(item.entry, content.notes)} />
               ) : null,
             )}
           </div>

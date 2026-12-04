@@ -387,7 +387,10 @@ has words; until they are written, they say "<name>, on a computer".
 
 `portfolio.entry.<slug>.credit` names whose pictures they are when they are
 not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
-words of the link to the live work. Crop anything personal (a learner's name,
+words of the link to the live work. Work with a case study in Field Notes
+(`caseStudy` in `src/lib/site/portfolio.ts`, the note's Slug) shows
+`portfolio.ui.study` ("Read the case study") under its pictures while the
+note is live. Crop anything personal (a learner's name,
 a debug line) out of a screenshot before it goes in. A frame is cut to fit
 from the top, so a screenshot of a page's top shows as it was taken.
 

@@ -4,8 +4,9 @@
  * Two kinds of thing appear on it:
  *  - the Selected Work case studies (src/data/projects.ts), each with a page
  *    of its own at /work/<id>, screenshots and the full story;
- *  - the entries below: work from her CV that has no case study yet. Each is
- *    shown in full on the Work page, at /work#<slug>.
+ *  - the entries below: work from her CV with no page of its own. Each is
+ *    shown in full on the Work page, at /work#<slug>, and links to its case
+ *    study in Field Notes where it has one (`caseStudy`).
  *
  * Every word is the fallback for a Site Copy slot (`portfolio.*`,
  * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
@@ -22,6 +23,8 @@ export interface WorkTheme {
   projects: string[];
 }
 
+import { findNote, noteUrl } from "@/lib/field-notes/select";
+import type { FieldNote } from "@/lib/notion/posts";
 import type { ProjectShot } from "@/types";
 import type { Device } from "./shots";
 
@@ -55,6 +58,13 @@ export interface WorkEntry {
   credit?: string;
   /** The live work, linked from its plate. */
   site?: WorkSite;
+  /**
+   * Its case study, written up as a Field Note: the note's Slug in Notion.
+   * The plate links to it under its pictures while the note is live
+   * (caseStudyUrl): a note unticked or dated ahead leaves no dead link. If
+   * the note's Slug changes in Notion, change it here too.
+   */
+  caseStudy?: string;
   clientWork?: boolean;
   name: string;
   tagline: string;
@@ -118,6 +128,7 @@ export const ENTRIES: WorkEntry[] = [
       },
     },
     credit: "Images: Google",
+    caseStudy: "made-by-google-learning-ideas-working-experiences",
     clientWork: true,
     name: "Google Retail Training",
     tagline: "A learning programme people come back to",
@@ -140,6 +151,7 @@ export const ENTRIES: WorkEntry[] = [
       phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners and Impact" },
     },
     credit: "Images: Waymo",
+    caseStudy: "waymou-connected-learning-journey",
     clientWork: true,
     name: "Waymo learning journeys",
     tagline: "Training that answers back",
@@ -174,6 +186,7 @@ export const ENTRIES: WorkEntry[] = [
       },
     },
     credit: "Images: Google",
+    caseStudy: "awareness-to-ambassadorship-connected-learning-journey",
     clientWork: true,
     name: "Compute with Google",
     tagline: "The learner's journey, progress and comms",
@@ -230,6 +243,13 @@ export const ENTRIES: WorkEntry[] = [
 
 /** An entry's address: its place on the Work page. */
 export const entryUrl = (entry: Pick<WorkEntry, "slug">) => `/work#${entry.slug}`;
+
+/** The address of an entry's case study, while its Field Note is live; else
+ *  nothing, so the plate never links to a missing page. */
+export function caseStudyUrl(entry: Pick<WorkEntry, "caseStudy">, notes: FieldNote[], now: Date = new Date()): string | undefined {
+  const note = entry.caseStudy ? findNote(notes, entry.caseStudy, now) : undefined;
+  return note ? noteUrl(note) : undefined;
+}
 
 /**
  * The CV's "Selected work", in her order: a case study by its project id, or

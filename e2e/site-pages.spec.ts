@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
-import { banner } from "./support/analytics";
+import { banner, essentialOnly } from "./support/analytics";
 
 /**
  * The pages about Megan, against a production build: what a search engine or
@@ -104,6 +104,46 @@ test.describe("pages about Megan", () => {
     // a piece of work that can be visited links out from its plate
     const oracle = page.locator("#oracle-cards");
     await expect(oracle.getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" })).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
+  });
+
+  test("client work written up in Field Notes links to its case study under its pictures, while the note is live", async ({ page }) => {
+    const href = "/field-notes/waymou-connected-learning-journey";
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/work");
+      const waymo = page.locator("#waymo-learning-journeys");
+      const link = waymo.getByRole("link", { name: "Read the case study" });
+      await expect(link).toHaveAttribute("href", href);
+      // which case study, for a screen reader reading the links out of context
+      await expect(link).toHaveAccessibleDescription("Waymo learning journeys");
+      // under the pictures and their caption, in their column: not at the
+      // foot of the long text beside them
+      await link.scrollIntoViewIfNeeded();
+      const [shots, caption, button, text] = await Promise.all(
+        [waymo.locator(".pg-folio-shots"), waymo.locator("figcaption"), link, waymo.locator(".pg-folio-text")].map(async (el) => (await el.boundingBox())!),
+      );
+      const where = `${viewport.width}px`;
+      expect(button.y, where).toBeGreaterThan(caption.y + caption.height - 1);
+      expect(button.x, where).toBeGreaterThanOrEqual(shots.x - 1);
+      expect(button.x + button.width, where).toBeLessThanOrEqual(shots.x + shots.width + 1);
+      // a phone: before the text; a computer: beside it, never in its column
+      if (viewport.width < 900) expect(button.y + button.height, where).toBeLessThanOrEqual(text.y + 1);
+      else expect(button.x + button.width <= text.x + 1 || button.x >= text.x + text.width - 1, where).toBe(true);
+      // the one link: the pictures stay pictures, their words read out
+      await expect(waymo.getByRole("link"), where).toHaveCount(1);
+      await expect(waymo.getByRole("img", { name: /Waymo self-driving car/ }), where).toBeVisible();
+      // a note dated ahead (Compute with Google's), or not there at all
+      // (Google Retail Training's), leaves no link
+      for (const slug of ["learn-chromebook", "google-retail-training"]) {
+        await expect(page.locator(`#${slug} a`), slug).toHaveCount(0);
+        await expect(page.locator(`#${slug} .pg-folio-shots img`).first(), slug).toBeVisible();
+      }
+    }
+    // the link opens the note
+    if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+    await page.locator("#waymo-learning-journeys").getByRole("link", { name: "Read the case study" }).click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Making complex training easier to navigate and manage" })).toBeVisible();
   });
 
   test("the work page opens on a contents page whose every entry leads to a chapter or a plate", async ({ page }) => {
