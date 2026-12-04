@@ -45,13 +45,14 @@ export const EVENTS = {
   linkInBioClicked: "link_in_bio_clicked",
   /** A season was chosen in the nav picker or the opening prompt (src/lib/season/store.ts). */
   seasonChanged: "season_changed",
-  /** The Festive decorations switch was turned on or off. */
+  /** Festive was turned on or off, with the lightbulb in the corner (FestiveButton.tsx). */
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
-  /** The opening bookmark was put away: answered (`how` done / escape) or
-   *  rolled up as the visitor went on browsing (clicked_away / scrolled /
-   *  tabbed_away / left_page). */
+  /** The opening bookmark was put away: answered (`how` done / escape, or
+   *  switched: a season chosen with its switch or the picker) or put away
+   *  as the visitor went on browsing (clicked_away / scrolled / tabbed_away /
+   *  left_page: another page, a reload, the tab closed). */
   seasonPromptClosed: "season_prompt_closed",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, "kofi-panel" for opening Ko-fi's panel on /sponsor,

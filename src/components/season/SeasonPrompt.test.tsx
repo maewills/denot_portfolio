@@ -1,0 +1,226 @@
+/**
+ * The opening bookmark (SeasonPrompt.tsx, docs/seasons.md): it asks one
+ * thing, "Update season?", and drops once per browser. Changing season
+ * answers it; a reload, the tab closed or a link out with it out puts it
+ * away for good, so it never flies in and unrolls a second time.
+ */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+
+vi.mock("@/lib/analytics", () => ({
+  EVENTS: {
+    seasonChanged: "season_changed",
+    festiveToggled: "decorations_toggled",
+    seasonPromptShown: "season_prompt_shown",
+    seasonPromptClosed: "season_prompt_closed",
+  },
+  readConsent: () => "denied",
+  track: vi.fn(),
+}));
+
+import { track } from "@/lib/analytics";
+import { page, setSeason } from "@/lib/season/store";
+import { ASKED_KEY } from "@/lib/season/storage";
+import { PROMPT_AFTER_MS, SeasonPrompt } from "./SeasonPrompt";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let reduced = false;
+let mounted: Root | null = null;
+
+function render() {
+  const nav = document.body.appendChild(document.createElement("nav"));
+  mounted = createRoot(nav);
+  act(() => mounted!.render(<SeasonPrompt words={DEFAULT_COPY} />));
+}
+
+const unmount = () => {
+  act(() => mounted?.unmount());
+  mounted = null;
+};
+
+const bookmark = () => document.querySelector<HTMLElement>(".season-bookmark");
+const seasonSwitch = () => bookmark()!.querySelector<HTMLButtonElement>('[role="switch"]')!;
+const asked = () => window.localStorage.getItem(ASKED_KEY);
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const calls = (name: string) => vi.mocked(track).mock.calls.filter(([event]) => event === name);
+
+/** The page going: a reload, the tab closed, a link out (or into the back/forward cache). */
+function pageHide(persisted = false) {
+  act(() => {
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted }));
+  });
+}
+
+/** A first visit in December, the opening played: the bookmark out. */
+function out() {
+  render();
+  wait(PROMPT_AFTER_MS);
+  expect(bookmark()).not.toBeNull();
+}
+
+/** Unrolled, and rolling up takes time: the sheet stays while it rolls (its roll-up never ends here). */
+function rollingUpNeverEnds() {
+  (Element.prototype as Element).animate = () =>
+    ({ cancel: vi.fn(), finished: new Promise(() => {}), playState: "finished", effect: null }) as unknown as Animation;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-10T10:00:00Z"));
+  reduced = false;
+  document.documentElement.setAttribute("data-season", "autumn");
+  document.documentElement.setAttribute("data-deco", "off");
+  window.matchMedia = ((query: string) => ({ matches: reduced && query.includes("reduce"), media: query })) as typeof window.matchMedia;
+  vi.mocked(track).mockClear();
+});
+
+afterEach(() => {
+  unmount();
+  document.body.innerHTML = "";
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  vi.useRealTimers();
+  delete (Element.prototype as Partial<Element>).animate;
+});
+
+describe("a first visit", () => {
+  it("brings the bookmark out once the opening has played, and says so", () => {
+    render();
+    wait(PROMPT_AFTER_MS - 1);
+    expect(bookmark()).toBeNull();
+    wait(1);
+    expect(bookmark()).not.toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(1);
+    expect(asked()).toBeNull();
+  });
+
+  it("asks one thing, Update season?, under its motto and swash: no Get festive?, no Seasons label", () => {
+    out();
+    expect(bookmark()!.querySelector(".bm-label")).toBeNull();
+    expect(bookmark()!.querySelector(".bm-flourish")!.nextElementSibling!.className).toBe("bm-row");
+    expect(bookmark()!.querySelectorAll('[role="switch"]')).toHaveLength(1);
+    expect(seasonSwitch().getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.prompt.update.label"]);
+    expect(bookmark()!.querySelectorAll(".bm-row")).toHaveLength(1);
+    expect(bookmark()!.textContent).toContain(DEFAULT_COPY["nav.season.prompt.update"]);
+    expect(bookmark()!.textContent).not.toMatch(/festive/i);
+    expect(bookmark()!.textContent).not.toContain(DEFAULT_COPY["nav.season.festive.autumn"]);
+  });
+
+  it("does not bring it out once it has been put away", () => {
+    window.localStorage.setItem(ASKED_KEY, "1");
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(0);
+  });
+});
+
+describe("changing season while it is out answers it", () => {
+  it("with its switch: put away for good, said by beacon before the page goes", () => {
+    out();
+    act(() => seasonSwitch().click());
+    expect(document.documentElement.getAttribute("data-season")).toBe("winter");
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
+    expect(calls("season_changed")).toEqual([["season_changed", { season: "winter", from: "autumn", source: "prompt" }, { beforeUnload: false }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+    // Nothing more is said as the page goes.
+    pageHide();
+    unmount();
+    expect(calls("season_prompt_closed")).toHaveLength(1);
+  });
+
+  it("on the home page it rolls up as night falls, its switch showing the choice, and the page starts again without it", () => {
+    document.body.appendChild(document.createElement("section")).setAttribute("data-season-opening", "");
+    const startAgain = vi.spyOn(page, "startAgain").mockImplementation(() => {});
+    rollingUpNeverEnds();
+    out();
+    act(() => seasonSwitch().click());
+    expect(startAgain).toHaveBeenCalledOnce();
+    // The page has not the new season yet (it is starting again), but the switch has.
+    expect(document.documentElement.getAttribute("data-season")).toBe("autumn");
+    expect(bookmark()!.hasAttribute("data-leaving")).toBe(true);
+    expect(seasonSwitch().getAttribute("aria-checked")).toBe("true");
+    expect(asked()).toBe("1");
+
+    // The page that loads next does not bring it out again.
+    unmount();
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(1);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+  });
+
+  it("with the picker, its clasp, too", () => {
+    out();
+    act(() => setSeason("spring", "picker"));
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched" }, { beforeUnload: true }]]);
+  });
+
+  it("gives the keyboard back to the picker", () => {
+    const picker = document.body.appendChild(document.createElement("div"));
+    picker.setAttribute("data-season-controls", "nav");
+    picker.innerHTML = '<fieldset class="season-picker"><input type="radio" name="s" checked></fieldset>';
+    out();
+    seasonSwitch().focus();
+    act(() => seasonSwitch().click());
+    expect(document.activeElement).toBe(picker.querySelector("input"));
+  });
+});
+
+describe("the page going with the bookmark out", () => {
+  it("a reload puts it away for good, so it does not drop again", () => {
+    out();
+    pageHide();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "left_page" }, { beforeUnload: true }]]);
+
+    // The page that loads next does not bring it out again.
+    unmount();
+    expect(calls("season_prompt_closed")).toHaveLength(1); // said once, not again as React lets go
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(1);
+  });
+
+  it("back from the back/forward cache, it is no longer hanging there", () => {
+    out();
+    pageHide(true);
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
+  });
+
+  it("before it has come out, leaves it to come next time", () => {
+    render();
+    wait(PROMPT_AFTER_MS - 1);
+    pageHide();
+    expect(asked()).toBeNull();
+    expect(calls("season_prompt_closed")).toHaveLength(0);
+  });
+
+  it("once it has been answered, says nothing more", () => {
+    reduced = true;
+    render();
+    wait(1200);
+    act(() => bookmark()!.querySelector<HTMLButtonElement>(".bm-done")!.click());
+    expect(bookmark()).toBeNull();
+    pageHide();
+    unmount();
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "done" }, { beforeUnload: false }]]);
+  });
+
+  it("going to another page in the same visit leaves it behind, once", () => {
+    out();
+    unmount();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "left_page" }, { beforeUnload: false }]]);
+  });
+});
