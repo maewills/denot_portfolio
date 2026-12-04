@@ -46,3 +46,18 @@ export function itemsOf<K extends string>(t: Reader<K>, prefix: string, count: n
   for (let i = 1; i <= count || Boolean(t.has?.(`${prefix}.${i}` as K)); i++) out.push(t(`${prefix}.${i}` as K))
   return out.filter(Boolean)
 }
+
+/**
+ * A whole list's items, however many the reader was given: the `key` of item
+ * 1, 2… while it has the next (the code's, and any more a Page row's body or a
+ * Site Copy row adds, src/lib/copy/slots.ts `extendsList`). An item left
+ * blank drops out. For a page that draws a list from however many items it
+ * has: `listOf(t, (n) => \`privacy.use.${n}\`)`.
+ */
+export function listOf<K extends string>(t: Reader<K>, key: (n: number) => string): string[] {
+  const out: string[] = []
+  const at = (n: number) => key(n) as K
+  // a reader with no `has` (a plain one) is asked for the words themselves
+  for (let n = 1; t.has ? t.has(at(n)) : Boolean(t(at(n))); n++) out.push(t(at(n)))
+  return out.filter(Boolean)
+}

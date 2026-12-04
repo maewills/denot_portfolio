@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/copy/metadata";
 import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { listOf } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -94,11 +95,7 @@ export default async function TermsOfService() {
           </p>
 
           <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            {t("terms.responsibilities.1") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.1")}</li> : null}
-            {t("terms.responsibilities.2") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.2")}</li> : null}
-            {t("terms.responsibilities.3") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.3")}</li> : null}
-            {t("terms.responsibilities.4") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.4")}</li> : null}
-            {t("terms.responsibilities.5") ? <li style={{ marginBottom: '0.5rem' }}>{t("terms.responsibilities.5")}</li> : null}
+            {listOf(t, (n) => `terms.responsibilities.${n}`).map((item, i) => <li key={i} style={{ marginBottom: '0.5rem' }}>{item}</li>)}
           </ul>
 
           <h2 style={{

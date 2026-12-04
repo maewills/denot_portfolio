@@ -1,11 +1,12 @@
 /**
  * A Page row's page body, read as that page's words.
  *
- * Each of the pages about Megan can have a row of its own in the database:
- * Kind = Page, its Slug the page's (`cv`, `about`, `links`). The page itself
- * holds the page's words, written as a document that reads as the page does:
- * the words before the first heading, then a heading for each part of the
- * page. The site lays them over the page's Site Copy slots
+ * Each of the pages with words of their own can have a row of its own in the
+ * database: Kind = Page, its Slug the page's (`PAGE_SLUGS`: `cv`, `about`,
+ * `links`, `sponsor`, `privacy`, `terms`, `art`, `work`, `home`). The page
+ * itself holds the page's words, written as a document that reads as the
+ * page does: the words before the first heading, then a heading for each part
+ * of the page. The site lays them over the page's Site Copy slots
  * (src/lib/site/page-words.ts), so the body wins over a slot's Site Copy row,
  * which wins over the code, as a Work row's body does for its work
  * (./work-body.ts). docs/site-copy.md, "A page's own row", says what each
@@ -15,24 +16,30 @@
  *
  *  - a Heading 1 or 2 starts a part of the page, known by its name whatever
  *    its case, closing colon or apostrophes (`named`): the name the page gives
- *    that part (its `cv.ui.heading.*` or `profile.ui.*` slot, as the code words
- *    it or as its Site Copy row rewords it), or one of a few other names for
- *    it. The heading only names the part: the page's own headings stay their
- *    slots;
+ *    that part (its `cv.ui.heading.*` or `profile.ui.*` slot, its title, as
+ *    the code words it or as its Site Copy row rewords it), or one of a few
+ *    other names for it. On the CV, About and the home page the heading only
+ *    names the part; on the others a section's heading is its title;
  *  - a Heading 3 starts an entry in that part: a job, a question, a facet;
  *  - a line `Label: value` gives one of an entry's fields (`Dates: 2021 to 2026`);
- *  - every other paragraph or list item is a line.
+ *  - a divider closes the page: the words after it are its closing words;
+ *  - every other paragraph, list item or quote is a line.
  *
  * A part or a field the body leaves out leaves its slots as they were, so a
  * body never blanks a page by leaving something out. Words under a heading the
  * page does not know are not shown, but for the CV's closing (`cvWords`).
- * Lines are plain text with no em dashes (./dashes.ts).
+ * Lines are plain text with no em dashes (./dashes.ts); a line keeps the bold
+ * words it opens with (`lead`), a label on the pages read by outline.
  *
  * Entries the site links somewhere (a piece of work's case study, a button's
  * address, a facet's page, a profile) are matched to the site's by name
  * (`matchByName`), so moving or removing one in Notion never sends its words
  * to another's link. Lists of words alone (what she does, a job's lines) are
  * the body's whole: the site blanks the code's items past the body's last.
+ *
+ * The CV, About and Links have readers of their own, below. The other pages
+ * are read by outline: their parts declared as data (./page-outlines.ts),
+ * with one reader and one writer for all of them (./page-outline.ts).
  *
  * `readPageBody` keeps what the body says as written, so it can be cached by
  * the row's last edit; `pageWords` reads it as slots against Site Copy as it
@@ -43,25 +50,47 @@ import { CV_WORK } from "@/lib/site/portfolio"
 import { BIO_LINKS } from "@/lib/site/links"
 import { PERSON, PROFILES } from "@/lib/site/person"
 import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages"
-import { DEFAULT_COPY } from "@/lib/copy/site-copy"
 import type { SiteCopy, SlotKey, T } from "@/lib/copy/slots"
 import { calmDashes } from "./dashes"
+import {
+  foldRules,
+  gather,
+  h2,
+  h3,
+  li,
+  linesOf,
+  matchByName,
+  namesOf,
+  outlineSlots,
+  p,
+  paragraphs,
+  path,
+  readOutline,
+  writeOutline,
+  type NotionBlock,
+} from "./page-outline"
+import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines"
 import type { RichRun } from "./types"
 import { named } from "./work-body"
 
-/** The pages that have a row of their own, by its Slug. */
-export const PAGE_SLUGS = ["cv", "about", "links"] as const
+export { matchByName, type NotionBlock }
+
+/** The pages that have a row of their own, by its Slug: three with readers
+ *  of their own, then those read by outline. */
+export const PAGE_SLUGS = ["cv", "about", "links", ...OUTLINED_SLUGS] as const
 export type PageSlug = (typeof PAGE_SLUGS)[number]
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug)
 
-/** A line of a body: a paragraph's or a list item's words. */
-export type PageLine = { text: string; item: boolean }
+/** A line of a body: a paragraph's, a list item's or a quote's words; the
+ *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
+export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean }
 
 /** An entry: a Heading 3's words, and the lines under it. */
 export type PageEntry = { name: string; lines: PageLine[] }
 
-/** A part of the body: a Heading 1 or 2's words, its lines, then its entries. */
-export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[] }
+/** A part of the body: a Heading 1 or 2's words, its lines, then its entries.
+ *  A divider starts a part with no name (`rule`): the page's closing words. */
+export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean }
 
 /** What a Page row's body says, as written: its opening (the words before
  *  the first heading, with no name) and each part after it, in order. */
@@ -77,23 +106,35 @@ const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", 
 /** Lines that are list items. */
 const ITEMS = new Set(["bulleted_list_item", "numbered_list_item", "to_do"])
 
-/** A block's words: plain, spaces collapsed, no em dashes. Notion gives a
+/** Runs' words: plain, spaces collapsed, no em dashes. Notion gives a
  *  run's `plain_text`; a block written to be sent has only its `text`. */
-function wordsOf(block: BodyBlock): string {
-  const runs = (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []
-  return calmDashes(
+const plainOf = (runs: readonly RichRun[]) =>
+  calmDashes(
     runs
       .map((run) => run.plain_text ?? run.text?.content ?? "")
       .join("")
       .replace(/\s+/g, " ")
       .trim(),
   )
+
+const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []
+
+/** A block's words. */
+const wordsOf = (block: BodyBlock) => plainOf(runsOf(block))
+
+/** The bold words a block's text opens with: its leading bold runs. */
+function leadOf(block: BodyBlock): string {
+  const runs = runsOf(block)
+  const bold = runs.findIndex((run) => !run.annotations?.bold)
+  return plainOf(bold < 0 ? runs : runs.slice(0, bold))
 }
 
 /**
  * A Page row's body (its blocks, as ./blocks.ts fetches them) as written:
  * its parts, entries and lines. A toggle heading's own children are what it
- * holds. Other blocks (pictures, dividers, code) are not words of the page.
+ * holds. A divider starts a part with no name, the page's closing words
+ * (`rule`), when anything follows it. Other blocks (pictures, code) are not
+ * words of the page.
  */
 export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
   const opening: PageSection = { name: "", lines: [], entries: [] }
@@ -115,12 +156,22 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
         walk(block.children ?? [])
         continue
       }
+      if (block.type === "divider") {
+        section = { name: "", lines: [], entries: [], rule: true }
+        body.sections.push(section)
+        entry = undefined
+        continue
+      }
       if (!LINES.has(block.type)) continue
       const text = wordsOf(block)
-      if (text) (entry ?? section).lines.push({ text, item: ITEMS.has(block.type) })
+      if (!text) continue
+      const lead = leadOf(block)
+      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) })
     }
   }
   walk(blocks)
+  // a divider with nothing after it says nothing
+  body.sections = body.sections.filter((part) => !part.rule || part.lines.length > 0 || part.entries.length > 0)
   return body
 }
 
@@ -136,45 +187,36 @@ export const saysAnything = (body: PageBody) =>
  *  list's items past those (src/lib/site/page-words.ts). */
 export type PageWords = { slots: Record<string, string>; lists: Record<string, number> }
 
-/** A list's key without its number (`cv.do` for cv.do.1, cv.do.2…). */
-const path = (...parts: (string | number)[]) => parts.join(".")
-
 /** A part of a page a body can tell: the slot the page names it by, and other names for it. */
 type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
-
-/** The words a slot has now: the code's, and its Site Copy row's. */
-const namesOf = (copy: SiteCopy, key: string): string[] => [DEFAULT_COPY[key as SlotKey], copy[key]].filter((name): name is string => Boolean(name?.trim()))
-
-/** A section's lines, its entries' included, for a part that has no entries. */
-const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : [])
-
-/** Lines as a paragraph slot holds them: a blank line between each. */
-const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => line.text).join("\n\n")
 
 /**
  * The body's parts, sorted into the page's by name: first by the name the
  * page gives a part (as the code or Site Copy words it), then by its other
- * names. A part written twice is read as one. `closing` is the last part when
- * the page does not know it and it comes after one the page does.
+ * names. A part written twice is read as one. `closing` is the last named
+ * part when the page does not know it and it comes after one the page does: a
+ * divider's words are never a closing here (`pageWords` folds them into the
+ * part they follow, as these pages always read them).
  */
 function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: SiteCopy) {
+  const sections = body.sections.filter((section) => !section.rule)
   const which = (section: PageSection): P | undefined => {
     const name = named(section.name)
     if (!name) return undefined
     const own = parts.find(({ slot }) => namesOf(copy, slot).map(named).includes(name))
     return (own ?? parts.find(({ also }) => also.map(named).includes(name)))?.part
   }
-  const at = body.sections.map(which)
+  const at = sections.map(which)
   const known: Partial<Record<P, PageSection>> = {}
-  body.sections.forEach((section, i) => {
+  sections.forEach((section, i) => {
     const part = at[i]
     if (!part) return
     const into = (known[part] ??= { name: section.name, lines: [], entries: [] })
     into.lines.push(...section.lines)
     into.entries.push(...section.entries)
   })
-  const last = body.sections.length - 1
-  const closing = last > 0 && at[last] === undefined && at.slice(0, last).some(Boolean) ? body.sections[last] : undefined
+  const last = sections.length - 1
+  const closing = last > 0 && at[last] === undefined && at.slice(0, last).some(Boolean) ? sections[last] : undefined
   return { known, closing }
 }
 
@@ -191,48 +233,6 @@ function fieldOf<F extends string>(text: string, labels: Readonly<Record<string,
 function splitAt(text: string): [string, string] {
   const at = text.indexOf(": ")
   return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()]
-}
-
-/**
- * Which of the site's entries each of the body's is, by its name whatever
- * its case: as the code has it or as its Site Copy row rewords it (`names`,
- * one list for each entry the site has, in its order). An entry no name
- * matches is taken for the site's entry at its own place in the list (renamed
- * in place), unless that one is matched by name; past the site's last entry,
- * or with its place taken, it is left out, its words having nowhere to go.
- * The site's entries the body does not name keep their words.
- */
-export function matchByName(written: readonly string[], names: readonly (readonly string[])[]): (number | undefined)[] {
-  const keys = names.map((list) => new Set(list.map(named)))
-  const taken = new Set<number>()
-  const byName = written.map((name) => {
-    const key = named(name)
-    const at = key ? keys.findIndex((set, i) => !taken.has(i) && set.has(key)) : -1
-    if (at < 0) return undefined
-    taken.add(at)
-    return at
-  })
-  return byName.map((at, i) => {
-    if (at !== undefined || i >= names.length || taken.has(i)) return at
-    taken.add(i)
-    return i
-  })
-}
-
-/** What a body fills, gathered: a slot is filled only with words. */
-function gather() {
-  const words: PageWords = { slots: {}, lists: {} }
-  const put = (key: string, value: string | undefined) => {
-    if (value) words.slots[key] = value
-  }
-  /** A list the body gives whole: its items, counted from 1. */
-  const list = (key: string, items: readonly string[]) => {
-    const kept = items.filter(Boolean)
-    if (!kept.length) return
-    kept.forEach((item, i) => (words.slots[path(key, i + 1)] = item))
-    words.lists[key] = kept.length
-  }
-  return { words, put, list }
 }
 
 /** A label's names, `named` as a line's label is, for `fieldOf`. */
@@ -509,29 +509,15 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
  * entries are known as well as by the code's words).
  */
 export function pageWords(slug: PageSlug, body: PageBody, copy: SiteCopy = {}): PageWords {
-  if (slug === "cv") return cvWords(body, copy)
-  if (slug === "about") return aboutWords(body, copy)
-  return linksWords(body, copy)
+  // the CV, About and Links read a divider as they always have: as nothing
+  if (slug === "cv") return cvWords(foldRules(body), copy)
+  if (slug === "about") return aboutWords(foldRules(body), copy)
+  if (slug === "links") return linksWords(foldRules(body), copy)
+  return readOutline(OUTLINES[slug], body, copy)
 }
 
 // ---------------------------------------------------------------- writing
 
-/** Notion's longest run of text. */
-const RUN = 2000
-
-/** A block as Notion's API takes it, to be added to a page. */
-export type NotionBlock = { object: "block"; type: string; [payload: string]: unknown }
-
-function block(type: string, text: string): NotionBlock {
-  const runs = []
-  for (let at = 0; at < text.length; at += RUN) runs.push({ type: "text", text: { content: text.slice(at, at + RUN) } })
-  return { object: "block", type, [type]: { rich_text: runs } }
-}
-
-const h2 = (text: string) => block("heading_2", text)
-const h3 = (text: string) => block("heading_3", text)
-const p = (text: string) => block("paragraph", text)
-const li = (text: string) => block("bulleted_list_item", text)
 const field = (label: string, value: string) => p(`${label}: ${value}`)
 
 function cvBlocks(t: T): NotionBlock[] {
@@ -592,8 +578,13 @@ const linksBlocks = (t: T): NotionBlock[] => bioLinksWithWords(t).map((link) => 
 export function pageBodyBlocks(slug: PageSlug, t: T): NotionBlock[] {
   if (slug === "cv") return cvBlocks(t)
   if (slug === "about") return aboutBlocks(t)
-  return linksBlocks(t)
+  if (slug === "links") return linksBlocks(t)
+  return writeOutline(OUTLINES[slug], t)
 }
 
-/** The slots a page's body is written from, by prefix, to resolve for `pageBodyBlocks`. */
-export const pageSlots = (slug: PageSlug): string[] => (slug === "links" ? ["links."] : ["cv.", "profile."])
+/** The slots a page's body is written from (a key, or a prefix), to resolve for `pageBodyBlocks`. */
+export function pageSlots(slug: PageSlug): string[] {
+  if (slug === "links") return ["links."]
+  if (slug === "cv" || slug === "about") return ["cv.", "profile."]
+  return outlineSlots(OUTLINES[slug])
+}

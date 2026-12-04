@@ -572,4 +572,13 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
     /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
   ),
   ...Object.keys(projectCopyDefaults()).filter((key) => /^book\.project\.[^.]+\.((decision|outcome|note|stack)\.\d+|proof\.(figure|caption))$/.test(key)),
+  // the lists a Page row's body gives whole on the other pages: an Art
+  // chapter's paragraphs, and the Experience Design section's "If..." lines
+  // (BeforeAfterSlider.tsx draws only those with words). One with fewer
+  // items blanks the rest (src/lib/site/page-words.ts), and so does a ticked
+  // Site Copy row left blank
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
+  "xd.if.1",
+  "xd.if.2",
+  "xd.if.3",
 ]

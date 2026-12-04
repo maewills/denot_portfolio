@@ -65,7 +65,7 @@ describe("getSiteContent", () => {
       row("c", "Site Copy", "cv.range", "From Site Copy."),
       row("c2", "Site Copy", "cv.earlier", "Earlier, from Site Copy."),
       row("p1", "Page", "CV", "", "cv"),
-      row("p2", "Page", "Home", "", "home"),
+      row("p2", "Page", "Pricing", "", "pricing"),
     ]);
     client.listChildren.mockImplementation(async (id: string) => ({
       results: id === "p1" ? [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this"), child("b3", "paragraph", "From the body.")] : [],

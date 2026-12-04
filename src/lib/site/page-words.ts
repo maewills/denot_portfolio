@@ -1,28 +1,32 @@
 /**
  * What a Page row in Notion says on its page.
  *
- * Each of the pages about Megan (the CV, About, Links) can have a row in
- * Notion: Kind = Page, its Slug the page's (`cv`, `about`, `links`). The
- * row's page body is the page's words, written as the page reads
- * (src/lib/notion/page-body.ts says how), and they fill the page's Site Copy
- * slots: `cv.*` for the CV; `profile.*` for About, which the CV's header, the
- * Links page and every page's structured data read too; `links.item.*` for
- * Links. The pages' own headings, buttons and labels (`*.ui.*`) stay their
- * Site Copy rows.
+ * Each page with words of its own (the CV, About, Links, Sponsor, Privacy,
+ * Terms, Art, Work and the home page) can have a row in Notion: Kind = Page,
+ * its Slug the page's (`cv`, `about`, `links`, `sponsor`, `privacy`, `terms`,
+ * `art`, `work`, `home`). The row's page body is the page's words, written as
+ * the page reads (src/lib/notion/page-body.ts says how), and they fill the
+ * page's Site Copy slots: `cv.*` for the CV; `profile.*` for About, which the
+ * CV's header, the Links page and every page's structured data read too;
+ * `links.item.*` for Links; and for the others the slots their outline names
+ * (src/lib/notion/page-outlines.ts). The pages' own buttons, labels and
+ * decorations (`*.ui.*` but a section's title, `legal.*`) stay their Site Copy
+ * rows.
  *
  * The body wins over a slot's own Site Copy row, which wins over the code's
  * words, as a Work row's body does for its work (./work-words.ts). A part of
  * the page the body leaves out stays as the rows and the code have it.
  *
  * A list of words alone (the CV's opening paragraphs, what she does, a job's
- * lines, her roles, a facet's paragraphs) and the CV's jobs, skills and
- * qualifications and About's questions are the body's whole: the code's
- * items past the body's last are left blank, so hidden
- * (src/lib/copy/site-copy.ts, HIDEABLE), and the body may have more than the
- * code (src/lib/copy/slots.ts, `extendsList`). A list whose entries link
- * somewhere (the CV's selected work, About's facets and profiles, the Links
- * buttons) is matched to the code's by name and never blanked: an entry the
- * body leaves out keeps its words.
+ * lines, her roles, a facet's paragraphs, the privacy and terms pages' lists,
+ * an Art chapter's paragraphs, the home page's "Denot builds:" and "If..."
+ * lines) and the CV's jobs, skills and qualifications and About's questions
+ * are the body's whole: the code's items past the body's last are left blank,
+ * so hidden (src/lib/copy/site-copy.ts, HIDEABLE), and the body may have more
+ * than the code (src/lib/copy/slots.ts, `extendsList`) where the page has room
+ * for more. A list whose entries link somewhere (the CV's selected work,
+ * About's facets and profiles, the Links buttons) is matched to the code's by
+ * name and never blanked: an entry the body leaves out keeps its words.
  */
 import { isPageSlug, pageWords, type PageBody } from "@/lib/notion/page-body"
 import type { SiteCopy } from "@/lib/copy/slots"

@@ -88,7 +88,7 @@ async function workBodies(pages: Record<string, WorkPage>): Promise<Record<strin
  * each time the rows are (src/lib/site/page-words.ts).
  */
 function getPageBody(page: RowPage): Promise<PageBody> {
-  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v1", page.id, page.lastEdited], {
+  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
   })()
@@ -119,7 +119,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v9"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v10"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

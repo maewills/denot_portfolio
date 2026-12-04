@@ -16,10 +16,13 @@
  *   edits and pictures out, as the database is the day it is seeded, so the
  *   site says and shows exactly what its code does;
  * - a Kind = Page row, which is not a note; and, with the edits, Page rows
- *   whose bodies are the CV's, About's and the Links page's words
- *   (PAGE_BODIES): a shorter What I do, a job added to the code's, a new
- *   closing, a new bio and a button's new note; an unticked CV row and a
- *   row for a page the site does not have, which it must never read;
+ *   whose bodies are the CV's, About's, the Links page's, Privacy's and the
+ *   home page's words (PAGE_BODIES): a shorter What I do, a job added to the
+ *   code's, a new closing, a new bio, a button's new note, a privacy
+ *   section renamed with a bold label of its own, a whole list and a new
+ *   footnote, and the home page's subtitle and About's first paragraph; an
+ *   unticked CV row and a row for a page the site does not have, which it
+ *   must never read;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
  *   Free Mondays left out of it, and numbers the site must not take; and
  *   pictures uploaded to them (WORK_PICTURES), and to a frame's Site Copy row
@@ -369,14 +372,16 @@ function rows(base: string): Row[] {
 
 // ------------------------------------------------------------ Page rows
 
-/** Page rows beside the About row: the CV's and the Links page's, whose
- *  bodies are those pages' words (src/lib/notion/page-body.ts); an unticked
- *  CV row, never fetched; and a row for a page the site does not have,
- *  never read. */
+/** Page rows beside the About row: the CV's, the Links page's, Privacy's
+ *  and the home page's, whose bodies are those pages' words
+ *  (src/lib/notion/page-body.ts); an unticked CV row, never fetched; and a
+ *  row for a page the site does not have, never read. */
 const PAGE_ROWS: Row[] = [
   { id: fakeId("page:cv"), kind: "Page", title: "CV", published: true, slug: "cv", created: "2026-11-05T09:00:00.000Z" },
   { id: fakeId("page:cv-draft"), kind: "Page", title: "CV (draft)", published: false, slug: "cv", created: "2026-11-04T09:00:00.000Z" },
   { id: fakeId("page:links"), kind: "Page", title: "Links", published: true, slug: "links", created: "2026-11-05T09:00:00.000Z" },
+  { id: fakeId("page:privacy"), kind: "Page", title: "Privacy", published: true, slug: "privacy", created: "2026-11-05T09:00:00.000Z" },
+  { id: fakeId("page:home"), kind: "Page", title: "Home", published: true, slug: "home", created: "2026-11-05T09:00:00.000Z" },
   { id: fakeId("page:pricing"), kind: "Page", title: "Pricing", published: true, slug: "pricing", created: "2026-11-05T09:00:00.000Z" },
 ];
 
@@ -414,6 +419,24 @@ function pageBodies(): Record<string, Spec[]> {
     ],
     [fakeId("page:about")]: [h(2, "In short"), p(t("Megan Aileen Williams makes lanterns for haunted houses, in London."))],
     [fakeId("page:links")]: [li("See my work: Every piece, with the story behind it"), p(t("Paragraphs here are notes to myself, never shown."))],
+    // a section renamed where it stands, its first label in bold and its
+    // own; Your Rights, a list given whole; and a footnote under a divider
+    [fakeId("page:privacy")]: [
+      h(2, "What We Keep"),
+      b("bulleted_list_item", { rich_text: [t("Server logs:", { bold: true }), t(" Our host keeps a short record of each visit, and nothing more.")], color: "default" }),
+      h(2, "Your Rights"),
+      li("Ask what we hold about you"),
+      li("Ask us to delete it"),
+      b("divider"),
+      p(t("Written by lantern light, and read again each autumn.")),
+    ],
+    // the hero's subtitle, as a field; About's first paragraph, the rest kept
+    [fakeId("page:home")]: [
+      h(2, "Hero"),
+      p(t("Subtitle: Lanterns for the strange.")),
+      h(2, "About"),
+      p(t("Led by Megan Aileen Williams, who still trims every wick herself.")),
+    ],
     [fakeId("page:cv-draft")]: [h(2, "What I do"), li("Never shown")],
     [fakeId("page:pricing")]: [li("See my work: Never read")],
   };

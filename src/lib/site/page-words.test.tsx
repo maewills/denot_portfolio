@@ -136,7 +136,7 @@ describe("a Page row's body", () => {
   });
 
   it("passes over a row for a page the site does not have", () => {
-    expect(pageCopy({ home: body(p("Words for a page with no row of its own")) })).toEqual({});
+    expect(pageCopy({ pricing: body(p("Words for a page with no row of its own")) })).toEqual({});
   });
 });
 

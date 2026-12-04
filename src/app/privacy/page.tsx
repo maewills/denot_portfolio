@@ -5,6 +5,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { listOf } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -104,10 +105,7 @@ export default async function PrivacyPolicy() {
           </p>
 
           <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            {t("privacy.use.1") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.use.1")}</li> : null}
-            {t("privacy.use.2") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.use.2")}</li> : null}
-            {t("privacy.use.3") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.use.3")}</li> : null}
-            {t("privacy.use.4") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.use.4")}</li> : null}
+            {listOf(t, (n) => `privacy.use.${n}`).map((item, i) => <li key={i} style={{ marginBottom: '0.5rem' }}>{item}</li>)}
           </ul>
 
           <h2 style={{
@@ -198,11 +196,7 @@ export default async function PrivacyPolicy() {
           </p>
 
           <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-            {t("privacy.rights.1") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.rights.1")}</li> : null}
-            {t("privacy.rights.2") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.rights.2")}</li> : null}
-            {t("privacy.rights.3") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.rights.3")}</li> : null}
-            {t("privacy.rights.4") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.rights.4")}</li> : null}
-            {t("privacy.rights.5") ? <li style={{ marginBottom: '0.5rem' }}>{t("privacy.rights.5")}</li> : null}
+            {listOf(t, (n) => `privacy.rights.${n}`).map((item, i) => <li key={i} style={{ marginBottom: '0.5rem' }}>{item}</li>)}
           </ul>
 
           <h2 style={{

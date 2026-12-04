@@ -106,9 +106,10 @@ ones:
   are the chapter's pictures, and its **Text** their words.
 
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
-- **Page**: one of the pages about Megan, by its **Slug** (`cv`, `about`,
-  `links`). The row's page itself holds that page's words, and wins over
-  their Site Copy rows ([A page's own row](site-copy.md#a-pages-own-row)).
+- **Page**: one of the site's pages, by its **Slug** (`cv`, `about`,
+  `links`, `sponsor`, `privacy`, `terms`, `art`, `work`, `home`). The row's
+  page itself holds that page's words, and wins over their Site Copy rows
+  ([A page's own row](site-copy.md#a-pages-own-row)).
 
 Nothing else in the database is fetched: no other pages, products or plans.
 
@@ -330,10 +331,10 @@ Its content is in [`e2e/support/fake-notion-data.mts`](../e2e/support/fake-notio
   end-to-end tests write one), a Site Copy row for every slot, a few edits and
   two share pictures. `FAKE_NOTION_COPY_EDITS=0` leaves out the edits and
   pictures;
-- with the edits, Page rows whose pages are the CV's, About's and the Links
-  page's words, an unticked CV row, and a row for a page the site does not
-  have (`e2e/notion-pages.spec.ts` checks what each shows, or that it never
-  does).
+- with the edits, Page rows whose pages are the CV's, About's, the Links
+  page's, the privacy page's and the home page's words, an unticked CV row,
+  and a row for a page the site does not have (`e2e/notion-pages.spec.ts`
+  checks what each shows, or that it never does).
 
 ## Where the code is
 

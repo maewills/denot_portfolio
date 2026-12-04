@@ -66,7 +66,7 @@ describe("readPageBody", () => {
       { text: "a bullet", item: true },
       { text: "a number", item: true },
       { text: "a to-do", item: true },
-      { text: "a quote", item: false },
+      { text: "a quote", item: false, quote: true },
       { text: "a callout", item: false },
     ]);
     expect(body.sections).toEqual([]);
@@ -95,11 +95,41 @@ describe("readPageBody", () => {
     expect(body.opening.lines.map((line) => line.text)).toEqual(["Made by hand, slowly.", "Written to be sent"]);
   });
 
+  it("keeps the bold words a line opens with, and marks a quote", () => {
+    const body = readPageBody([
+      block("bulleted_list_item", [{ plain_text: "Log ", annotations: { bold: true } }, { plain_text: "Data:", annotations: { bold: true } }, { plain_text: " what servers keep." }]),
+      block("paragraph", [{ plain_text: "Not " }, { plain_text: "bold first", annotations: { bold: true } }]),
+      block("paragraph", [{ plain_text: `All bold ${EM} here`, annotations: { bold: true } }]),
+      block("quote", plain("A pull quote.")),
+    ]);
+    expect(body.opening.lines).toEqual([
+      { text: "Log Data: what servers keep.", item: true, lead: "Log Data:" },
+      { text: "Not bold first", item: false },
+      { text: "All bold, here", item: false, lead: "All bold, here" },
+      { text: "A pull quote.", item: false, quote: true },
+    ]);
+  });
+
+  it("starts a part with no name at a divider, the page's closing words, when anything follows it", () => {
+    const body = readPageBody([h2("Contact"), p("Write to us."), block("divider", []), p("Subject to change."), h2("After"), block("divider", [])]);
+    expect(body.sections).toEqual([
+      { name: "Contact", lines: [{ text: "Write to us.", item: false }], entries: [] },
+      { name: "", lines: [{ text: "Subject to change.", item: false }], entries: [], rule: true },
+      { name: "After", lines: [], entries: [] },
+    ]);
+  });
+
   it("says whether a body says anything", () => {
     expect(saysAnything(readPageBody([]))).toBe(false);
     expect(saysAnything(readPageBody([p(""), block("divider", [])]))).toBe(false);
     expect(saysAnything(readPageBody([h2("Profile")]))).toBe(true);
     expect(saysAnything(readPageBody([p("words")]))).toBe(true);
+  });
+});
+
+describe("PAGE_SLUGS", () => {
+  it("names the nine pages with a row of their own", () => {
+    expect(PAGE_SLUGS).toEqual(["cv", "about", "links", "sponsor", "privacy", "terms", "art", "work", "home"]);
   });
 });
 
@@ -305,6 +335,16 @@ describe("a CV body", () => {
     });
   });
 
+  it("reads a divider as nothing: the words after it are the part's and the entry's they follow, and the closing is as without it", () => {
+    const blocks = [h2("Experience"), h3("Lead"), p("Organisation: Somewhere"), p("A line."), h2("Skills"), li("A: b"), h2("Let's talk"), p("Write to me.")];
+    const ruled = [h2("Experience"), h3("Lead"), p("Organisation: Somewhere"), block("divider", []), p("A line."), h2("Skills"), li("A: b"), h2("Let's talk"), p("Write to me."), block("divider", []), p("P.S.")];
+    const words = read("cv", ruled);
+    expect(words.slots).toMatchObject({ "cv.job.1.summary.1": "A line.", "cv.closing.heading": "Let's talk", "cv.closing.body": "Write to me.\n\nP.S." });
+    expect(read("cv", ruled.slice(0, -2))).toEqual(read("cv", blocks));
+    // a divider at the very end, after the closing, changes nothing
+    expect(read("cv", [...blocks, block("divider", [])])).toEqual(read("cv", blocks));
+  });
+
   it("takes em dashes out of every slot it fills", () => {
     const words = read("cv", [p(`Plain ${EM} words`), h2("Experience"), h3(`Lead ${EM} designer`), p(`Organisation: Here ${EM} and there`), h2(`Thanks ${EM} truly`), p("Bye.")]);
     expect(JSON.stringify(words)).not.toContain(EM);
@@ -402,15 +442,18 @@ const codeCount = (list: string) =>
   ).size;
 
 describe("pageBodyBlocks", () => {
+  /** The pages with readers of their own (the others are read by outline: ./page-outline.test.ts). */
+  const OWN = ["cv", "about", "links"] as const satisfies readonly PageSlug[];
+
   /** Every slot of the page the body is written from: its words, not its headings and labels. */
-  const covered: Record<PageSlug, (key: string) => boolean> = {
+  const covered: Record<(typeof OWN)[number], (key: string) => boolean> = {
     cv: (key) => key.startsWith("cv.") && !key.startsWith("cv.ui."),
     // knowsAbout is not on the About page: it stays its Site Copy row
     about: (key) => key.startsWith("profile.") && !key.startsWith("profile.ui.") && key !== "profile.knowsAbout",
     links: (key) => key.startsWith("links.") && !key.startsWith("links.ui."),
   };
 
-  it.each(PAGE_SLUGS)("writes %s's words as its body, which reads back to exactly the code's words", (slug) => {
+  it.each(OWN)("writes %s's words as its body, which reads back to exactly the code's words", (slug) => {
     const { slots, lists } = pageWords(slug, readPageBody(pageBodyBlocks(slug, makeT(DEFAULT_COPY))));
     for (const [key, value] of Object.entries(slots)) expect(value, key).toBe(code(key) ?? "");
     const missing = Object.keys(DEFAULT_COPY).filter((key) => covered[slug](key) && !(key in slots));
@@ -420,7 +463,7 @@ describe("pageBodyBlocks", () => {
   });
 
   it("writes blocks as Notion's API takes them: headings, paragraphs and bullets of plain text, no em dashes", () => {
-    for (const slug of PAGE_SLUGS) {
+    for (const slug of OWN) {
       const blocks = pageBodyBlocks(slug, makeT(DEFAULT_COPY));
       expect(blocks.length, slug).toBeGreaterThan(5);
       for (const b of blocks) {

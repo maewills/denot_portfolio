@@ -23,9 +23,10 @@
  * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
  *   Mobile Image are the chapter's pictures, the second the first as a phone
  *   shows it, and its Text their words (src/lib/site/art-pictures.ts).
- * - **Page**: one of the pages about Megan, by its Slug (`cv`, `about`,
- *   `links`): the row's page body is that page's words, laid over its Site
- *   Copy slots (./page-body.ts, src/lib/site/page-words.ts).
+ * - **Page**: one of the site's pages, by its Slug (`cv`, `about`, `links`,
+ *   `sponsor`, `privacy`, `terms`, `art`, `work`, `home`): the row's page
+ *   body is that page's words, laid over its Site Copy slots (./page-body.ts,
+ *   src/lib/site/page-words.ts).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
