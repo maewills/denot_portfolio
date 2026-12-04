@@ -320,6 +320,10 @@ test.describe("the picker", () => {
       const ground = page.locator('[data-ground="summer"]');
       await ground.scrollIntoViewIfNeeded();
       await expect(ground.locator("img.season-ground-standing").first()).toBeVisible();
+      // every piece loaded (they are lazy): one not yet in is no height at all
+      await expect
+        .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true);
       const seen = await page.evaluate(() => {
         const box = (r: DOMRect) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
         const closing = [...document.querySelectorAll("p")].find((p) => p.textContent!.includes("kind of work gets built"))!;
