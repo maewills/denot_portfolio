@@ -55,6 +55,15 @@ describe("the nav, as served", () => {
     where.path = "/field-notes/haunting-the-grid";
     expect(served(false).current).toEqual(["Field Notes"]);
   });
+
+  it("puts the Festive lightbulb on the home page only, where the Festive pieces are", () => {
+    const bulb = (home: boolean) => renderToStaticMarkup(<Nav words={DEFAULT_COPY} home={home} />).includes("data-festive-button");
+    expect(bulb(true)).toBe(true);
+    for (const path of ["/about", "/work", "/field-notes", "/field-notes/haunting-the-grid"]) {
+      where.path = path;
+      expect(bulb(false), path).toBe(false);
+    }
+  });
 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,9 +72,9 @@ describe("the phone menu", () => {
   let mounted: Root | null = null;
   const root = document.documentElement;
 
-  /** The nav on About, with the page beneath it. */
-  function open() {
-    where.path = "/about";
+  /** The nav on About (or the home page), with the page beneath it. */
+  function open(home = false) {
+    where.path = home ? "/" : "/about";
     window.matchMedia = ((query: string) => ({
       matches: false,
       media: query,
@@ -75,7 +84,7 @@ describe("the phone menu", () => {
     const host = document.body.appendChild(document.createElement("div"));
     const main = document.body.appendChild(document.createElement("main"));
     mounted = createRoot(host);
-    act(() => mounted!.render(<Nav words={DEFAULT_COPY} />));
+    act(() => mounted!.render(<Nav words={DEFAULT_COPY} home={home} />));
     const button = host.querySelector<HTMLButtonElement>('button[aria-controls="nav-menu"]')!;
     act(() => button.click());
     return { host, main, button };
@@ -112,8 +121,8 @@ describe("the phone menu", () => {
     expect(menu.querySelector("[data-festive-button]")).toBeNull();
   });
 
-  it("holds the page beneath it still and out of reach, the Festive lightbulb too, until it closes", () => {
-    const { main, button } = open();
+  it("holds the page beneath it still and out of reach, the home page's Festive lightbulb too, until it closes", () => {
+    const { main, button } = open(true);
     expect(root.dataset.menu).toBe("open");
     expect(root.style.overflow).toBe("hidden");
     expect(main.hasAttribute("inert")).toBe(true);

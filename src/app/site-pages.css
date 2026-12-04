@@ -676,12 +676,11 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing {
   justify-items: center;
 }
-/* a drawing is printed on the page, not stuck on it: no shadow, its white
-   the paper's own */
+/* a drawing sits on the page, not floating above it: no shadow, and in its
+   own colours, never tinted with the paper's */
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-  mix-blend-mode: multiply;
 }
 .pg-entry-note {
   max-width: 100%;

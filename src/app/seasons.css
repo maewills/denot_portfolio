@@ -596,11 +596,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   89% { opacity: 0.82; }
 }
 
-.season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
-@keyframes season-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
+/* Winter's Christmas lights blink in a pattern: their keyframes are
+   generated into season-lights.css (src/lib/season/lights.ts). */
 .season-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -723,7 +720,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 /* ── Reduced motion ────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .season-twinkle,
   .season-glitter,
   .season-lantern,
   .season-lantern-light,

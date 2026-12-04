@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/lights";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
@@ -436,8 +437,10 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(7);
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(6);
+    // One pair of eyes, in the hero's trees; none in the band.
+    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(1);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"]')).toBeAttached();
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(0);
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
     await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
     await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
@@ -473,9 +476,9 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
   });
 
-  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner and not in the nav", async ({ page }) => {
+  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner of the home page and not in the nav", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toBeVisible({ timeout: 15_000 });
     // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
@@ -525,6 +528,13 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "off");
 
     await expect(page.locator(".season-night")).toBeHidden();
+
+    // The home page only, where the Festive pieces are: no bulb on any other page.
+    for (const path of ["/about", "/work", "/field-notes"]) {
+      await page.goto(path);
+      await expect(page.locator("nav").first(), path).toBeVisible({ timeout: 15_000 });
+      await expect(bulb(page), path).toHaveCount(0);
+    }
   });
 
   test("the bulb pulses twice once the visitor has scrolled past the storybook, and not before", async ({ page }) => {
@@ -661,11 +671,12 @@ test.describe("the picker", () => {
     for (const [width, height] of [[390, 780], [820, 1000], [1280, 800], [1920, 1000]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
-      const lights = page.locator("#hero .season-twinkle");
+      const lights = page.locator("#hero .season-light");
       await expect(lights.first()).toBeAttached({ timeout: 15_000 });
       const inside = await page.evaluate(() => {
         const hero = document.querySelector("#hero")!.getBoundingClientRect();
-        return [...document.querySelectorAll("#hero .season-twinkle circle:nth-child(2)")].every((dot) => {
+        // each bulb's glass
+        return [...document.querySelectorAll("#hero .season-light > circle:first-child")].every((dot) => {
           const box = dot.getBoundingClientRect();
           // tree tops: the upper half of the hero, never over the lower text
           return box.left >= hero.left - 30 && box.right <= hero.right + 30 && box.top < hero.top + hero.height * 0.55;
@@ -675,6 +686,49 @@ test.describe("the picker", () => {
       expect(await lights.count(), `${width}px`).toBeGreaterThan(8);
       // nothing pushes the page sideways
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+
+  test("winter's Christmas lights blink in a pattern: each circuit's bulbs in step, running the program", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    // every bulb wired to one of the circuits, and every circuit with bulbs
+    const wired = await lit.evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-circuit"))));
+    expect(wired.length).toBeGreaterThan(20);
+    expect(new Set(wired)).toEqual(new Set([...Array(CIRCUITS).keys()]));
+    // each bulb runs its circuit's part of the program, and every bulb keeps one clock
+    const clocks = await page.evaluate(() =>
+      document.getAnimations().flatMap((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (!target?.matches("#hero .season-light-lit")) return [];
+        return [[target.getAttribute("data-circuit"), (animation as CSSAnimation).animationName, Number(animation.currentTime), getComputedStyle(target).animationDuration]];
+      }),
+    );
+    expect(clocks).toHaveLength(wired.length);
+    for (const [circuit, name, , duration] of clocks) {
+      expect(name).toBe(lightAnimation(Number(circuit)));
+      expect(duration).toBe(`${LIGHT_CYCLE}s`);
+    }
+    const times = clocks.map(([, , time]) => Number(time));
+    expect(Math.max(...times) - Math.min(...times)).toBeLessThan(20);
+    // stopped at moments through the program, every bulb is as bright as its circuit should be:
+    // the flash both ways, the chase, the fill's first circuit, all lit, and the low glow
+    for (const seconds of [0.35, 1.05, 5.775, 8.65, 10.6, 12.9]) {
+      const seen = await page.evaluate((ms) => {
+        const els = [...document.querySelectorAll("#hero .season-light-lit")];
+        for (const animation of document.getAnimations()) {
+          if (!els.includes((animation.effect as KeyframeEffect | null)?.target as Element)) continue;
+          animation.pause();
+          animation.currentTime = ms;
+        }
+        return els.map((el) => [Number(el.getAttribute("data-circuit")), Number(getComputedStyle(el).opacity)]);
+      }, seconds * 1000);
+      for (const [circuit, opacity] of seen) expect(opacity, `circuit ${circuit} at ${seconds}s`).toBeCloseTo(levelAt(circuit, seconds), 2);
+      // the glass is always there, lit or not
+      await expect(page.locator("#hero .season-light > circle:first-child").first()).toHaveCSS("opacity", "1");
     }
   });
 
@@ -692,7 +746,13 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     // Away from the home page, choosing a season leaves the menu open.
     await expect(menu).toBeVisible();
-    // Festive is not in the menu: the bulb stays in its corner, under the menu while it is open.
+    // Festive is not in the menu, and away from the home page there is no bulb at all.
+    await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
+    await expect(bulb(page)).toHaveCount(0);
+
+    // On the home page the bulb stays in its corner, under the menu while it is open.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
     await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
     await expect(bulb(page)).toHaveAttribute("inert", "");
     await page.getByRole("button", { name: "Close menu" }).click();
@@ -700,9 +760,8 @@ test.describe("the picker", () => {
     await bulb(page).click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
-    // On the home page it starts the page again, from the top.
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
+    // There, choosing a season starts the page again, from the top.
+    await page.getByRole("button", { name: "Open menu" }).click();
     await startsAgain(page, () => menu.getByRole("radio", { name: "Summer" }).click({ force: true }));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
   });
@@ -761,9 +820,19 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     }
   });
 
+  test("winter's Christmas lights stay lit, steady, with no blinking", async ({ page }) => {
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    const all = await lit.evaluateAll((els) => els.map((el) => [getComputedStyle(el).animationName, getComputedStyle(el).opacity]));
+    expect(all.length).toBeGreaterThan(8);
+    expect(new Set(all.map(([name, opacity]) => `${name} ${opacity}`))).toEqual(new Set(["none 1"]));
+  });
+
   test("turns Festive on with no flicker and no sparkles", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     await bulb(page).click({ timeout: 15_000 });
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(bulb(page).locator("img")).toHaveCSS("animation-name", "none");
@@ -1251,7 +1320,9 @@ test.describe("analytics", () => {
     await expect.poll(() => rec.gaEvent("season_changed")).toBeTruthy();
     expect(rec.gaEvent("season_changed")!.params.get("ep.season")).toBe("winter");
 
-    await bulb(page).click();
+    // The bulb is on the home page.
+    await page.goto("/");
+    await bulb(page).click({ timeout: 15_000 });
     await expect.poll(() => rec.posthogEvent("decorations_toggled")).toBeTruthy();
     expect(rec.posthogEvent("decorations_toggled")!.properties).toMatchObject({ on: true, season: "winter" });
     expect(rec.failures).toEqual([]);

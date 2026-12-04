@@ -3,6 +3,7 @@ import "./globals.css";
 import "./site-pages.css";
 import "./season-tokens.css";
 import "./seasons.css";
+import "./season-lights.css";
 import { fontVariables } from "./fonts";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";

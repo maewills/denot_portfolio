@@ -772,7 +772,6 @@ test.describe("the phone menu", () => {
     await expect(page.locator("html")).toHaveAttribute("data-menu", "open");
     await expect(page.locator("main")).toHaveAttribute("inert", "");
     await expect(page.locator("main ~ footer, body > footer").first()).toHaveAttribute("inert", "");
-    await expect(page.locator("[data-festive-button]")).toHaveAttribute("inert", "");
     // a swipe or a wheel over the sheet does not move the page
     await page.mouse.move(200, 500);
     await page.mouse.wheel(0, 800);

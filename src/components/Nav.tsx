@@ -298,8 +298,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
         {home && <SeasonPrompt words={words} />}
       </nav>
 
-      {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner */}
-      <FestiveButton words={words} />
+      {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner,
+          home page only, where the Festive pieces are */}
+      {home && <FestiveButton words={words} />}
     </>
   );
 }
