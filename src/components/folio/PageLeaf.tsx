@@ -33,8 +33,8 @@ interface PageLeafProps {
 
 /** Strips overlap by a hair so no seam shows between them. */
 const OVERLAP = 0.8;
-const INK = "40, 20, 4";
-const shadeStop = (value: number) => `rgba(${INK}, ${value.toFixed(3)})`;
+/** The page's shadow: autumn's dark brown, in the visitor's season (season-tokens.css). */
+const shadeStop = (value: number) => `rgb(var(--k-40-20-4) / ${value.toFixed(3)})`;
 
 /**
  * The page in mid-turn. It is cut into strips nested hinge-first, each showing

@@ -139,6 +139,22 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
 /** A list's words; a line a ticked row leaves blank drops out. */
 const each = (t: Read, prefix: string, items: readonly unknown[]) => itemsOf(t, prefix, items.length)
 
+/** A slot's words, or "" when the reader was not given it: a field only some
+ *  entries have (a job's client), or one of an entry past the code's last. */
+const read = (t: Read, key: PageKey): string => (t.has && !t.has(key) ? "" : (t(key) ?? ""))
+
+/**
+ * The numbers of a list of entries (`cv.job.<n>`): the code's, then on as long
+ * as the reader was given the next one's `first` field, so a Page row's body
+ * can add a job (src/lib/site/page-words.ts). A reader with no `has` (a plain
+ * one, over Site Copy) is asked for the words themselves.
+ */
+function entries(t: Read, codeCount: number, first: (n: number) => PageKey): number[] {
+  let count = codeCount
+  while (t.has ? t.has(first(count + 1)) : Boolean(t(first(count + 1)))) count++
+  return Array.from({ length: count }, (_, i) => i + 1)
+}
+
 /** Who she is, with her words from `t`. */
 export function personWithWords(t: Read): PersonWords {
   return {
@@ -154,7 +170,10 @@ export function personWithWords(t: Read): PersonWords {
       more: t(`profile.facet.${i + 1}.more`),
       body: each(t, path("profile", "facet", i + 1, "body"), facet.body),
     })),
-    questions: PERSON.questions.map((_, i) => ({ q: t(`profile.question.${i + 1}.q`), a: t(`profile.question.${i + 1}.a`) })),
+    // a question with no words is left out: a Page row's body that has fewer blanks the rest
+    questions: entries(t, PERSON.questions.length, (n) => `profile.question.${n}.q`)
+      .map((n) => ({ q: read(t, `profile.question.${n}.q`), a: read(t, `profile.question.${n}.a`) }))
+      .filter((question) => question.q),
   }
 }
 
@@ -168,31 +187,52 @@ export function profilesWithWords(t: Read): Profile[] {
   }))
 }
 
-/** The CV, with its words from `t`. */
+/**
+ * The CV, with its words from `t`. Its jobs, skills and qualifications are as
+ * many as the reader has (a Page row's body can add or remove them,
+ * src/lib/site/page-words.ts); one whose title, area or award is blank is
+ * left out whole, and a job or a qualification shows a client or a place only
+ * when it has one.
+ */
 export function cvWithWords(t: Read): CvWords {
   return {
     intro: each(t, path("cv", "intro"), CV.intro),
     whatIDo: each(t, path("cv", "do"), CV.whatIDo),
     range: t("cv.range"),
-    experience: CV.experience.map((job, i) => ({
-      ...job,
-      title: t(`cv.job.${i + 1}.title`),
-      organisation: t(`cv.job.${i + 1}.organisation`),
-      ...(job.client ? { client: t(`cv.job.${i + 1}.client`) } : {}),
-      from: t(`cv.job.${i + 1}.from`),
-      to: t(`cv.job.${i + 1}.to`),
-      summary: each(t, path("cv", "job", i + 1, "summary"), job.summary),
-    })),
+    experience: entries(t, CV.experience.length, (n) => `cv.job.${n}.title`).flatMap((n) => {
+      const k = (field: string) => `cv.job.${n}.${field}` as PageKey
+      const title = read(t, k("title"))
+      if (!title) return []
+      const client = read(t, k("client"))
+      return [
+        {
+          title,
+          organisation: read(t, k("organisation")),
+          ...(client ? { client } : {}),
+          from: read(t, k("from")),
+          to: read(t, k("to")),
+          summary: itemsOf(t, path("cv", "job", n, "summary"), CV.experience[n - 1]?.summary.length ?? 0),
+          // her own venture, as the code's job at this place in the list is
+          ...(CV.experience[n - 1]?.founded ? { founded: true } : {}),
+        },
+      ]
+    }),
     earlier: t("cv.earlier"),
-    skills: CV.skills.map((_, i) => ({ area: t(`cv.skill.${i + 1}.area`), detail: t(`cv.skill.${i + 1}.detail`) })),
-    education: CV.education.map((q, i) => ({
-      award: t(`cv.education.${i + 1}.award`),
-      school: t(`cv.education.${i + 1}.school`),
-      ...(q.place ? { place: t(`cv.education.${i + 1}.place`) } : {}),
-    })),
+    skills: entries(t, CV.skills.length, (n) => `cv.skill.${n}.area`)
+      .map((n) => ({ area: read(t, `cv.skill.${n}.area`), detail: read(t, `cv.skill.${n}.detail`) }))
+      .filter((skill) => skill.area),
+    education: entries(t, CV.education.length, (n) => `cv.education.${n}.award`).flatMap((n) => {
+      const award = read(t, `cv.education.${n}.award`)
+      const place = read(t, `cv.education.${n}.place`)
+      return award ? [{ award, school: read(t, `cv.education.${n}.school`), ...(place ? { place } : {}) }] : []
+    }),
     closing: { heading: t("cv.closing.heading"), body: t("cv.closing.body") },
   }
 }
+
+/** The CV's opening paragraphs as the CV and About pages show them: from the
+ *  second on, as they always have; a single paragraph is shown as it is. */
+export const introShown = (intro: readonly string[]): string[] => (intro.length > 1 ? intro.slice(1) : [...intro])
 
 /** The CV's "Selected work", with its words from `t`. */
 export function cvWorkWithWords(t: Read) {

@@ -13,6 +13,16 @@ describe("highlight", () => {
     expect(html).toContain('tabindex="0"'); // a scrolling block a keyboard can reach
   });
 
+  it("draws the block's paper, ink and comments in the visitor's season, and never touches the code", async () => {
+    const html = (await highlight('a { color: #efe0bb; } /* #6b4f2c */', "css")) ?? "";
+    expect(html).toContain("background-color:var(--k-efe0bb);color:var(--k-1a0f02)");
+    expect(html).toContain("color:var(--k-6b4f2c);font-style:italic"); // the comment
+    // the hex in her stylesheet is her code: it stays as she wrote it
+    expect(html).toContain("#efe0bb");
+    expect(html).toContain("#6b4f2c");
+    expect(html).not.toMatch(/style="[^"]*#(efe0bb|1a0f02|6b4f2c)/i);
+  });
+
   it("escapes the code, so a note's code can never be markup", async () => {
     const html = (await highlight("const a = b < c && '<script>'", "javascript")) ?? "";
     expect(html).not.toContain("<script>");

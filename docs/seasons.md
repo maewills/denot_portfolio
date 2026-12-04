@@ -26,8 +26,8 @@ from the nav. Their choice is remembered in their browser.
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
-   and swings from the top as it settles. On a phone, where the picker is in
-   the menu, it hangs under the menu button. The sheet is printed like the
+   and swings from the top as it settles, on a phone as on a desktop (the
+   picker is in the bar at every width). The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
    floral corners and swash in pumpkin), and asks one
    thing, centred under its swash: **Update season?**, and below it a
@@ -56,11 +56,13 @@ from the nav. Their choice is remembered in their browser.
    ring is the site's pumpkin ring drawn round the switch's track; one
    more Tab takes the focus out, and it rolls up.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is at the foot of the menu ([nav.md](nav.md)).
+   phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
    bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
-   small, in the bottom right-hand corner of every page, where a chat helper
-   usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
+   small, in the bottom right-hand corner of the home page, where a chat helper
+   usually sits (`FestiveButton.tsx`). It is on the home page only, because
+   that is where the Festive pieces are; no other page has it (`Nav.tsx`
+   draws it when the home page says it is home). Replace the PNG (square, transparent,
    at least 96 px) to change the drawing; nothing else needs to change. It
    is a switch with no words of its own; its tooltip names what the season
    brings out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim.
@@ -118,17 +120,43 @@ every page, old build against new; they should not differ at all.
 
 | | Autumn | Winter | Spring | Summer |
 |---|---|---|---|---|
-| Paper | as today | `#EFE4D2` | `#F6EFE0` | `#F3E6CD` |
+| Paper | as today | `#E9EEF0`, a cold paper | `#F6EFE0` | `#F3E6CD` |
 | Accent | as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Deep | as today | `#263832` | `#588B54` | `#3A6B35` |
-| Ink | as today | `#221D1A` | `#374636` | `#1E3320` |
+| Ink | as today | `#1C2428` | `#374636` | `#1E3320` |
 | Night sky and footer strip | plum, as today | `#151D21` | `#16261C` | `#0E1621` |
-| Nav bar | paper | `#F6FCFD` | paper | paper |
+| Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
+| The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+
+**Winter is one cold family.** Its paper, ink, nav bar and night sky share
+the night's blue-grey hue, so nothing on the page reads aged or warm: every
+paper, brown and gold of autumn's comes out blue-grey (a test holds every one
+to it), and the pictures are graded cold. The red and the evergreen are the
+only colours in it. The browser's bars (`THEME_COLOR`) and the canvas round
+the page take the nav bar's colour, so on a phone the browser's toolbar, the
+nav bar and the system bar at the foot of the screen (which Chrome on Android
+paints from the canvas) are one colour.
+
+**The slider is the owner's colour.** Its panel is the season's
+`sliderAfter` exactly, and so is the wash behind its words (the veil that
+keeps the big letters behind faint), so the panel shows as that colour. Every
+word on it reads to WCAG AA (4.5:1) over any page, the big title included.
+In spring and summer the words stay dark, as in autumn; the title keeps the
+season's dark brown and the small label the slider's other colour, each
+darkened only as far as it needs (spring's label, its ink `#374636`, would
+read 3.1:1 on its coral). Winter's red is too dark for dark words (about
+3.5:1), so its slider sets every word and ornament in snow white
+(`sliderInk`), and its wash is the same red deepened just far enough for
+them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
+wash was autumn's light orange taken to the season's hue, a lighter cousin
+that turned winter's panel pink and spring's and summer's pale. All of it is
+`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -146,6 +174,12 @@ Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.
 
+Autumn's **eyes** are one pair, in the hero's trees just under the nav's
+Field Notes link: two slanted almonds with slit pupils that open, glance
+about, blink and close, in a warm glow. The band has none. Their place is
+the `eyes` list of each landscape in `src/lib/season/scenery.ts`
+(`[x, y, radius in px at desktop]`); add a pair there to bring more back.
+
 Autumn has two illustrated pieces as well as its eyes:
 
 - **Pumpkins** sit on the ground of each landscape. Their places are the
@@ -153,8 +187,8 @@ Autumn has two illustrated pieces as well as its eyes:
   `[x, y of the base, height, 1 to face the other way]`, all as fractions of
   the picture, so they hold their spot on the grass at any screen size. Keep
   them clear of the words and the stamps; a phone shows only the middle third
-  of the hero (x from 0.33 to 0.67). Keep both pumpkins and eyes few: three
-  pumpkins and seven pairs of eyes in the hero, two and six in the band.
+  of the hero (x from 0.33 to 0.67). Keep them few: three pumpkins in the
+  hero, two in the band.
   Each is a jack-o'-lantern, lit by a candle inside: its eyes, nose and
   smile burn white-gold at the heart and orange at the edges with a soft
   bloom round them (`pumpkin-glow.webp`, laid exactly over the pumpkin and
@@ -180,6 +214,40 @@ and writes `pumpkin-glow.webp` at the same size. If the proportions change,
 copy the printed size into `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` or `BAT_ART`
 in `scenery.ts`. It needs `numpy`, `Pillow` and `scipy`.
 
+Winter's **Christmas lights** blink in a pattern, as a string of lights on
+a controller does. The bulbs are loose in the trees, with no wire, and each
+is wired to one of four circuits in turn from left to right, so every
+circuit has bulbs all over the trees. Every bulb on a circuit switches with
+the others, and one program runs the circuits, then goes round again (14.5
+seconds), the four steps of an old controller's "combination" setting:
+
+| Step | What the lights do | Time |
+|---|---|---|
+| Flash | Two halves of the lights take turns, four times round | 5.6 s |
+| Chase | One circuit out at a time, each in turn, twice round | 2.8 s |
+| Fill | One circuit lights, then two, three, all, and they hold | 2.9 s |
+| Glow | All of them fade almost out together, then back up | 3.2 s |
+
+A bulb is its glass, always there and dim when it is out, and its light: the
+bulb lit, a point of white on it and its glow in the leaves. It comes on and
+goes out over 0.07 seconds, as a filament warms and cools, never in a hard
+cut. Some bulbs are always lit, so the trees never go dark, and no bulb
+blinks more than about once a second (WCAG 2.3.1 allows three flashes). With
+reduced motion every bulb is lit, steady. The hero and the band run on one
+clock.
+
+The program is `LIGHT_PROGRAM` in `src/lib/season/lights.ts`: a list of
+steps, each how long it holds and how bright each circuit is (0 out, 1 lit),
+with `fade` for a step that eases there. The CSS is generated from it into
+`src/app/season-lights.css`. To change the pattern, edit the list, then:
+
+```bash
+npm run season:lights
+```
+
+`npm test` checks the file is up to date, and holds the program to the
+promises above (`lights.test.ts`).
+
 The landscapes themselves are autumn paintings. Until seasonal ones are
 drawn, the other seasons regrade them with a CSS filter (`grade` in the
 palette); see [Add your own artwork](#add-your-own-artwork).
@@ -190,19 +258,35 @@ Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
 Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
-   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`.
+   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`, and, only for a
+   slider panel too dark for dark words, `sliderInk` (the words' colour).
+   The slider's wash and its words' colours are worked out from these
+   (`sliderPanel`).
 2. If you changed `night`, change `NIGHT_RGB` in `src/lib/season/season.ts`
-   to match (a test fails if they disagree). If you changed `paper`, change
-   `THEME_COLOR` there too: it is the browser's toolbar colour.
+   to match (a test fails if they disagree). If you changed `nav`, change
+   `THEME_COLOR` there too: it is the browser's toolbar colour, and matches
+   the nav bar (a test fails if they disagree).
 3. Run `npm run season:tokens`. It rewrites `src/app/season-tokens.css`.
 4. Run `npm test`. It checks that paper is still light, ink still dark, and
    text still readable (WCAG AA) on every ground in every season.
 
 **How one colour becomes another** (`mapColor`): each autumn colour keeps its
 *role* and its *contrast against the page*, and takes the season's hue.
-Papers and browns follow the season's paper-to-ink range; oranges and rusts
-follow its accent; purples follow its deep colour. Greys, black, white and
-Notion's own colours (`.n-c-*`, `.n-bg-*`, `.n-tag-*`) are left alone.
+Papers and browns follow the season's paper-to-ink range, and so do warm
+whites (`#fffdf6`, `#f1ece6`), which are paper; oranges and rusts follow its
+accent, so autumn's own accent becomes the season's own, exactly, and a
+lighter orange stays as much lighter than it; purples follow its deep colour.
+Greys, black, white and Notion's own colours (`.n-c-*`, `.n-bg-*`,
+`.n-tag-*`) are left alone.
+
+A colour written out as a literal (`#efe0bb`, `rgba(40, 20, 4, 0.5)`) never
+changes with the season: write it as its token (`var(--k-efe0bb)`,
+`rgb(var(--k-40-20-4) / 0.5)`) and run `npm run season:tokens`. Field Notes'
+code blocks do this through shiki (`SEASONED_CODE` in
+`src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
+season, and the syntax colours stay apart in every season. Left warm on
+purpose: the festive lights, the links page's sunlight, the wooden SLIDE
+sign's lettering and the merge game's board.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 
@@ -524,6 +608,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
+| `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
 | `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
@@ -537,13 +622,27 @@ season, and always `picker` for Festive (the lightbulb).
 - `npm test`: dates and hemispheres, the boot script against `resolve()`,
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
-  edge, and the blossom pictures' sizes read from the files), the
-  generated colours and their contrast, autumn's literals, and summer's
+  edge, and the blossom pictures' sizes read from the files; autumn's one
+  pair of eyes on screen at every size; winter's bulbs wired to their
+  circuits left to right, each circuit across the trees), the lights'
+  program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
+  as written, never dark, a filament's warm-up, no bulb blinking more than
+  once a second), the
+  generated colours and their contrast, autumn's literals, winter's one cold
+  family (every paper, brown and gold blue-grey), each season's accent
+  exactly the owner's, the slider's panel showing the owner's colour (its
+  wash that colour itself, or for winter's snow words the same red, deeper)
+  and every word on it to AA over any page, each darkened no further than it
+  needs, the browser's bars matching the nav bar,
+  Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; and their sizes, worked
   through at every width against the grass and the closing words).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
-  with autumn's exact colours; the bookmark waits for the cookie banner,
+  with autumn's exact colours; in winter the canvas (a phone's system bar),
+  the nav bar and the browser's theme colour are one, and the slider's panel
+  is `#C84B43` with snow-white words; in spring and summer the panel's wash
+  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
@@ -564,7 +663,9 @@ season, and always `picker` for Festive (the lightbulb).
   than the grass under the closing words (and clear of them in a window of
   usual height), every head showing above the grass;
   Festive in
-  both landscapes and at four widths; the phone menu; reduced motion;
+  both landscapes and at four widths, and its bulb on the home page only;
+  winter's lights, every bulb on one clock and as bright as its circuit should
+  be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
   analytics only after consent. `e2e/entrances.spec.ts` films the home
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
@@ -586,6 +687,9 @@ the server's `<html>`. `SeasonKeeper` puts the season back, but find the
 mismatch: compare the page with scripts off against the page after React has
 run. Anything that renders from `usePathname()`, the date, or storage on
 the server is the usual cause.
+
+**`npm test` says `season-lights.css` is out of date.** The lights'
+program changed. Run `npm run season:lights` and commit the file.
 
 **`npm test` says `season-tokens.css` is out of date.** A colour token was
 added or a palette changed. Run `npm run season:tokens` and commit the file.

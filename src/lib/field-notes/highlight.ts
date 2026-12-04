@@ -90,6 +90,20 @@ export const FIELD_NOTES_CODE: ThemeRegistrationRaw = {
   ],
 }
 
+/**
+ * The code block's paper, its ink and its comments as their season tokens
+ * (src/app/season-tokens.css), so code takes the visitor's season like the
+ * rest of the page; in autumn each is the hex above, exactly. The syntax
+ * colours stay as they are in every season, so they stay apart. shiki swaps
+ * them as it colours the code, so the code's own text (a hex in a stylesheet,
+ * say) is never touched.
+ */
+export const SEASONED_CODE: Record<string, string> = {
+  "#efe0bb": "var(--k-efe0bb)",
+  "#1a0f02": "var(--k-1a0f02)",
+  "#6b4f2c": "var(--k-6b4f2c)",
+}
+
 let highlighter: Promise<HighlighterCore> | null = null
 const loaded = new Set<string>()
 
@@ -112,7 +126,7 @@ export async function highlight(code: string, language: string): Promise<string 
       await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0])
       loaded.add(lang)
     }
-    return h.codeToHtml(code, { lang, theme: "field-notes" })
+    return h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE })
   } catch (error) {
     console.warn(`[field-notes] could not highlight ${language}:`, error instanceof Error ? error.message : error)
     return null

@@ -122,7 +122,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
       cleanups.forEach((cleanup) => cleanup());
     };
 
-    /** Hangs it under the picker; on a phone the picker is in the menu, so under the nav's right edge. */
+    /** Hangs it under the picker, in the bar at every width; were the picker ever hidden, under the nav's right edge. */
     const place = () => {
       const picker = document.querySelector<HTMLElement>(PICKER);
       const rect = picker?.getBoundingClientRect();

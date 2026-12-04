@@ -8,7 +8,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { CODE_GROUND, FIELD_NOTES_CODE } from "./highlight";
+import { SEASONS } from "../season/season";
+import { seasonValue } from "../season/tokens-css";
+import { CODE_GROUND, FIELD_NOTES_CODE, SEASONED_CODE } from "./highlight";
 import { NOTION_COLOR_CLASSES } from "./notion-colors";
 
 const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
@@ -70,10 +72,22 @@ describe("Field Notes' styles", () => {
     }
   });
 
-  it("keep every colour in the code theme readable on the code block", () => {
+  it("keep every colour in the code theme readable on the code block, in every season", () => {
     const colours = (FIELD_NOTES_CODE.settings ?? []).map((s) => s.settings?.foreground).filter((c): c is string => Boolean(c));
     expect(colours.length).toBeGreaterThan(5);
     for (const fg of colours) expect(contrast(fg, CODE_GROUND), fg).toBeGreaterThanOrEqual(5);
-    expect(fieldNotes).toContain(`background: ${CODE_GROUND};`);
+    // the block's paper is the ground's season token; its autumn value is CODE_GROUND
+    expect(SEASONED_CODE[CODE_GROUND]).toBe("var(--k-efe0bb)");
+    expect(fieldNotes).toContain(`background: ${SEASONED_CODE[CODE_GROUND]};`);
+    // in each season: the seasoned paper, ink and comments, and the syntax colours as they are
+    const hex = ([r, g, b]: number[]) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+    for (const season of SEASONS) {
+      const inSeason = (c: string) => {
+        const token = SEASONED_CODE[c.toLowerCase()];
+        return token ? hex(seasonValue(process.cwd(), token.slice(4, -1), season)) : c;
+      };
+      const ground = inSeason(CODE_GROUND);
+      for (const fg of colours) expect(contrast(inSeason(fg), ground), `${season} ${fg}`).toBeGreaterThanOrEqual(5);
+    }
   });
 });

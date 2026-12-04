@@ -78,7 +78,7 @@ and set **Published Date** in the future. It goes live on its own that day, or
 at that minute if you include a time. Nothing in Notion needs to change when it
 does.
 
-The site reads only four kinds of row from the database, and only ticked
+The site reads only six kinds of row from the database, and only ticked
 ones:
 
 - **Post**: a note.
@@ -106,8 +106,12 @@ ones:
   are the chapter's pictures, and its **Text** their words.
 
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
+- **Page**: one of the site's pages, by its **Slug** (`cv`, `about`,
+  `links`, `sponsor`, `privacy`, `terms`, `art`, `work`, `home`). The row's
+  page itself holds that page's words, and wins over their Site Copy rows
+  ([A page's own row](site-copy.md#a-pages-own-row)).
 
-Nothing else in the database is fetched: no pages, products or plans.
+Nothing else in the database is fetched: no other pages, products or plans.
 
 There is a guide in the database itself, **How to write a Field Note**, which
 shows every block type. It stays unticked, so it never reaches the site.
@@ -326,7 +330,11 @@ Its content is in [`e2e/support/fake-notion-data.mts`](../e2e/support/fake-notio
 - with `FAKE_NOTION_SITE_COPY` pointing at a JSON file of slots (the
   end-to-end tests write one), a Site Copy row for every slot, a few edits and
   two share pictures. `FAKE_NOTION_COPY_EDITS=0` leaves out the edits and
-  pictures.
+  pictures;
+- with the edits, Page rows whose pages are the CV's, About's, the Links
+  page's, the privacy page's and the home page's words, an unticked CV row,
+  and a row for a page the site does not have (`e2e/notion-pages.spec.ts`
+  checks what each shows, or that it never does).
 
 ## Where the code is
 

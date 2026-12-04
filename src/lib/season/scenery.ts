@@ -24,8 +24,8 @@ export interface Landscape {
   mask: string;
   /** Canopy and trunk-side zones for fireflies: [x0, x1, y0, y1]. */
   zones: [number, number, number, number][];
-  /** Pairs of eyes: [x, y, radius in px at desktop, shape 0..4]. */
-  eyes: [number, number, number, number][];
+  /** Autumn's pairs of glowing eyes in the trees: [x, y, radius in px at desktop]. */
+  eyes: [number, number, number][];
   /** Autumn's pumpkins, sitting on the ground: [x, y of the base, height as a
    *  fraction of the picture's height, 1 to face the other way]. Further back
    *  is smaller. */
@@ -171,10 +171,8 @@ export const HERO_LANDSCAPE: Landscape = {
     [0.56, 0.74, 0.1, 0.28], [0.7, 0.9, 0.09, 0.3], [0.86, 1, 0.1, 0.34], [0, 0.28, 0.1, 0.34],
     [0.6, 1, 0.3, 0.46], [0, 0.14, 0.3, 0.52],
   ],
-  eyes: [
-    [0.64, 0.2, 6, 0], [0.755, 0.13, 4, 1], [0.04, 0.22, 6, 4],
-    [0.13, 0.115, 4, 3], [0.895, 0.36, 5, 1], [0.725, 0.225, 5.5, 2], [0.975, 0.29, 4, 4],
-  ],
+  // one pair, in the trees under the nav's Field Notes
+  eyes: [[0.64, 0.2, 6]],
   // one far off where the path meets the grass, two nearer; all clear of the
   // words and the library stamp
   pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1]],
@@ -202,10 +200,8 @@ export const ABOUT_LANDSCAPE: Landscape = {
     [0, 0.18, 0.3, 0.52], [0.15, 0.4, 0.3, 0.56], [0.66, 0.8, 0.42, 0.6], [0.78, 1, 0.3, 0.56], [0.55, 0.68, 0.38, 0.56],
     [0.1, 0.4, 0.55, 0.62], [0.7, 1, 0.55, 0.64],
   ],
-  eyes: [
-    [0.085, 0.4, 6, 0], [0.2, 0.38, 5, 1], [0.74, 0.5, 5, 2], [0.87, 0.42, 6, 4],
-    [0.95, 0.36, 4.5, 1], [0.33, 0.34, 5, 3],
-  ],
+  // none: the hero's one pair is the only eyes on the site
+  eyes: [],
   // on the right bank, away from the words
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river

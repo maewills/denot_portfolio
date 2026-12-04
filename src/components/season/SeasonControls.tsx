@@ -48,8 +48,9 @@ export function Switch({ on, label, onChange, className = "" }: { on: boolean; l
 }
 
 /**
- * The season picker. `id` keeps the radio group of the nav's copy apart from
- * the mobile menu's. (Festive is the lightbulb in the bottom right-hand
+ * The season picker, in the nav's bar at every width. `id` names its radio
+ * group, and marks it for the opening bookmark, whose clasp it is
+ * (SeasonPrompt.tsx). (Festive is the lightbulb in the bottom right-hand
  * corner: FestiveButton.tsx.)
  */
 export function SeasonControls({ id, words }: { id: string; words: Words }) {
