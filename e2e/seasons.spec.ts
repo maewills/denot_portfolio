@@ -1225,13 +1225,59 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     expect(await asked(page)).toBe("1");
     // Said as the page went, which Chromium sends past page.route: the
     // stand-in PostHog hears it (live, the real one does, out of sight).
+    // The browser's own reload (its button, its keys, a trackpad's pull)
+    // fires no navigate event: left_by says it was the browser.
     if (!LIVE) {
       await expect
         .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
-        .toMatchObject({ how: "left_page" });
+        .toMatchObject({ how: "left_page", left_by: "browser", pulled_down: false, out_ms: expect.any(Number) });
     }
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("a reload the page's own code asks for is told apart from the browser's, with where it asked", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    const loaded = page.waitForEvent("load", { timeout: 20_000 });
+    // Asked from a function of the page's, after this evaluate has returned.
+    await page.evaluate(() => {
+      function reloadsThePage() {
+        location.reload();
+      }
+      setTimeout(reloadsThePage, 0);
+    });
+    await loaded;
+    expect(await asked(page)).toBe("1");
+    if (!LIVE) {
+      await expect
+        .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
+        .toMatchObject({ how: "left_page", left_by: "script", left_as: "reload", left_from: expect.stringContaining("reloadsThePage") });
+    }
+  });
+
+  test("reaching up at the very top with it out leaves the page, and it, where they are", async ({ page }) => {
+    // A trackpad pull down there reloads the page on macOS 27 (src/lib/top-edge.ts):
+    // the page cancels the gesture, and says it has no use for the browser's pull.
+    await bookmarkOut(page);
+    await page.evaluate(() => {
+      const pulls: boolean[] = [];
+      Object.assign(window, { __sameVisit: true, __pulls: pulls });
+      addEventListener("wheel", (event) => pulls.push(event.defaultPrevented));
+    });
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe("none");
+    await page.mouse.move(400, 500);
+    await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(800);
+    const after = await page.evaluate(() => ({
+      sameVisit: "__sameVisit" in window,
+      top: window.scrollY,
+      pulls: (window as unknown as { __pulls: boolean[] }).__pulls,
+    }));
+    expect(after.sameVisit).toBe(true);
+    expect(after.top).toBe(0);
+    expect(after.pulls.length).toBeGreaterThan(0);
+    expect(after.pulls.every(Boolean)).toBe(true);
+    await expect(sheet(page)).toBeVisible();
   });
 
   test("changing season from it answers it: it rolls up as night falls, and the page starts again without it", async ({ page }) => {

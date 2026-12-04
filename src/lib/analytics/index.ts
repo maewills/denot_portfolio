@@ -52,7 +52,9 @@ export const EVENTS = {
   /** The opening bookmark was put away: answered (`how` switched: a season
    *  chosen with its switch or the picker, or escape) or put away
    *  as the visitor went on browsing (clicked_away / scrolled / tabbed_away /
-   *  left_page: another page, a reload, the tab closed). */
+   *  left_page: another page, a reload, the tab closed, said with how the
+   *  page went: left_by, left_as, left_from, pulled_down, out_ms, from
+   *  src/lib/analytics/leaving.ts). */
   seasonPromptClosed: "season_prompt_closed",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, Ko-fi's being the button that opens its panel in a popup on

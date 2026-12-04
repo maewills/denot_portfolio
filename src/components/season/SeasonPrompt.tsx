@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { flushSync } from "react-dom";
 import { EVENTS, readConsent, track } from "@/lib/analytics";
 import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
+import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/leaving";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
@@ -34,10 +35,22 @@ const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Left behind with its page: put away for good, with nothing to roll up. */
-function leftBehind(beforeUnload: boolean): void {
+/**
+ * Left behind with its page: put away for good, with nothing to roll up.
+ * Said with how the page went, as far as it can tell (leaving.ts), and how
+ * long the bookmark had been out (`out_ms`): a page the browser takes away
+ * moments after it drops (a trackpad's pull down at the top reloads it on
+ * macOS 27) shows as `left_by` browser, `pulled_down` true, a small `out_ms`.
+ */
+function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number): void {
+  watch?.stop();
   markAsked();
-  track(EVENTS.seasonPromptClosed, { how: "left_page" satisfies PutAway }, { beforeUnload });
+  const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
+  track(
+    EVENTS.seasonPromptClosed,
+    { how: "left_page" satisfies PutAway, ...leaving, out_ms: Date.now() - shownAt },
+    { beforeUnload: going === "page" },
+  );
 }
 
 /**
@@ -81,6 +94,17 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const leavingRef = useRef(false);
   /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
   const outRef = useRef(false);
+  /** While it is out: how the page might go, and when it came out (Date.now()). */
+  const watchRef = useRef<LeavingWatch | null>(null);
+  const shownAtRef = useRef(0);
+  /** Its page went with it out: put away for good, said with how the page went. */
+  const leaveBehind = useCallback((going: Going) => {
+    if (!outRef.current) return;
+    outRef.current = false;
+    const watch = watchRef.current;
+    watchRef.current = null;
+    leftBehind(going, watch, shownAtRef.current);
+  }, []);
 
   // Wait for the opening, then for the cookie banner, then send the leaf.
   useEffect(() => {
@@ -113,6 +137,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
       const reveal = () => {
         if (cancelled) return;
         outRef.current = true;
+        watchRef.current = watchLeaving();
+        shownAtRef.current = Date.now();
         setOpen(true);
         track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
       };
@@ -160,6 +186,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const close = useCallback((how: PutAway) => {
     if (!outRef.current || leavingRef.current) return;
     outRef.current = false;
+    watchRef.current?.stop();
+    watchRef.current = null;
     markAsked();
     // Answered by changing season, the home page starts again straight after.
     track(EVENTS.seasonPromptClosed, { how }, { beforeUnload: how === "switched" });
@@ -298,14 +326,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // Going to another page with it still out (a link reached by keyboard,
   // Back) leaves it behind with the page: put away for good all the same.
   // Every page has its own nav, so there is no bookmark left to roll up.
-  useEffect(
-    () => () => {
-      if (!outRef.current) return;
-      outRef.current = false;
-      leftBehind(false);
-    },
-    [],
-  );
+  useEffect(() => () => leaveBehind("route"), [leaveBehind]);
 
   // So does the page going altogether: a reload, the tab closed, a link out
   // of the site. React has no say as a page unloads, so this listens for it;
@@ -313,14 +334,13 @@ export function SeasonPrompt({ words }: { words: Words }) {
   useEffect(() => {
     const onHide = (event: PageTransitionEvent) => {
       if (!outRef.current) return;
-      outRef.current = false;
-      leftBehind(true);
+      leaveBehind("page");
       // Back from the back/forward cache, it is not still hanging there.
       if (event.persisted) flushSync(() => setOpen(false));
     };
     window.addEventListener("pagehide", onHide);
     return () => window.removeEventListener("pagehide", onHide);
-  }, []);
+  }, [leaveBehind]);
 
   const inSeason = outside === "autumn";
   const shown = chosen ?? season;

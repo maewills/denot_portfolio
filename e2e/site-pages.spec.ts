@@ -819,3 +819,76 @@ test.describe("the phone menu", () => {
     await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
   });
 });
+
+test.describe("the top edge of the page", () => {
+  // On a Mac trackpad, two fingers drawn down at the top of a page reload it
+  // (macOS 27's pull to refresh). On a desktop the page holds its top edge:
+  // globals.css tells the browser it has no use for its pull there, and
+  // src/lib/top-edge.ts cancels a wheel turned upwards at the very top,
+  // including what Lenis lets through. Phones keep their pull to refresh.
+
+  test.beforeEach(async ({ page }) => {
+    // a returning visitor: no bookmark, and they have answered the cookie pop-up
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem("denot-season-asked", "1");
+        localStorage.setItem("analytics-consent", "false");
+        localStorage.setItem("cookie-consent", "essential");
+      } catch {}
+    });
+  });
+
+  /** A wheel event the page is handed (as a gesture's first, which has not moved yet): whether it was cancelled. */
+  const stillWheel = (page: Page) =>
+    page.evaluate(() => {
+      const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaX: 0, deltaY: 0 });
+      document.body.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+
+  test("on a desktop, a pull down at the very top is cancelled; scrolling down, and up from further down, are not", async ({ page }) => {
+    await page.goto("/about");
+    const behaviour = await page.evaluate(() => [document.documentElement, document.body].map((el) => getComputedStyle(el).overscrollBehaviorY));
+    expect(behaviour).toEqual(["none", "none"]);
+    // Lenis lets a gesture's first, unmoved wheel event through to the
+    // browser, and Chrome lets nothing after it be cancelled: the top edge
+    // holds it (once the page has hydrated).
+    await expect.poll(() => stillWheel(page), { timeout: 15_000 }).toBe(true);
+
+    // A real pull down at the top: cancelled, and the page stays put.
+    await page.evaluate(() => {
+      const seen: boolean[] = [];
+      Object.assign(window, { __sameVisit: true, __pulls: seen });
+      addEventListener("wheel", (event) => seen.push(event.defaultPrevented));
+    });
+    await page.mouse.move(400, 400);
+    await page.mouse.wheel(0, -240);
+    await page.waitForTimeout(500);
+    const pulled = await page.evaluate(() => ({
+      sameVisit: "__sameVisit" in window,
+      top: window.scrollY,
+      pulls: (window as unknown as { __pulls: boolean[] }).__pulls,
+    }));
+    expect(pulled).toMatchObject({ sameVisit: true, top: 0 });
+    expect(pulled.pulls.length).toBeGreaterThan(0);
+
+    // Down the page it scrolls as ever, and from there the unmoved wheel is left alone.
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    expect(await stillWheel(page)).toBe(false);
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("keeps its pull to refresh: the page leaves the top edge to the browser", async ({ page }) => {
+      await page.goto("/about");
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+      const behaviour = await page.evaluate(() => [document.documentElement, document.body].map((el) => getComputedStyle(el).overscrollBehaviorY));
+      expect(behaviour).toEqual(["auto", "auto"]);
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(1_000); // hydrated, with nothing holding the edge
+      expect(await stillWheel(page)).toBe(false);
+    });
+  });
+});

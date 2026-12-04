@@ -187,9 +187,13 @@ describe("changing season while it is out answers it", () => {
 describe("the page going with the bookmark out", () => {
   it("a reload puts it away for good, so it does not drop again", () => {
     out();
+    wait(2_500);
     pageHide();
     expect(asked()).toBe("1");
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "left_page" }, { beforeUnload: true }]]);
+    // jsdom has no Navigation API, so how the page went is not known here.
+    expect(calls("season_prompt_closed")).toEqual([
+      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 2_500 }, { beforeUnload: true }],
+    ]);
 
     // The page that loads next does not bring it out again.
     unmount();
@@ -232,6 +236,61 @@ describe("the page going with the bookmark out", () => {
     out();
     unmount();
     expect(asked()).toBe("1");
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "left_page" }, { beforeUnload: false }]]);
+    expect(calls("season_prompt_closed")).toEqual([
+      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 0 }, { beforeUnload: false }],
+    ]);
+  });
+});
+
+describe("saying how the page went with the bookmark out", () => {
+  /** A stand-in for the Navigation API (jsdom has none): navigate is fired for what the page itself starts. */
+  let navigation: EventTarget;
+  beforeEach(() => {
+    navigation = new EventTarget();
+    Object.defineProperty(window, "navigation", { configurable: true, value: navigation });
+  });
+  afterEach(() => {
+    delete (window as { navigation?: unknown }).navigation;
+  });
+
+  const navigate = (type: string, user = false, same = false) =>
+    navigation.dispatchEvent(
+      Object.assign(new Event("navigate"), { navigationType: type, userInitiated: user, destination: { sameDocument: same }, downloadRequest: null }),
+    );
+  const closed = () => calls("season_prompt_closed")[0][1]!;
+
+  it("the browser reloading it moments after it dropped, as a trackpad pull down at the top does", () => {
+    out();
+    wait(80);
+    act(() => {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY: -24 }));
+    });
+    pageHide();
+    expect(closed()).toEqual({ how: "left_page", left_by: "browser", pulled_down: true, out_ms: 80 });
+  });
+
+  it("the page's own code reloading it, with where it asked", () => {
+    out();
+    navigate("reload");
+    pageHide();
+    expect(closed()).toMatchObject({ how: "left_page", left_by: "script", left_as: "reload", pulled_down: false });
+    expect(closed().left_from).toEqual(expect.any(String));
+  });
+
+  it("a link followed to another page of the site", () => {
+    out();
+    navigate("push", true, true);
+    unmount();
+    expect(closed()).toEqual({ how: "left_page", left_by: "link", left_as: "push", pulled_down: false, out_ms: 0 });
+  });
+
+  it("stops listening once it is put away", () => {
+    out();
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    navigate("reload");
+    pageHide();
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape" }, { beforeUnload: false }]]);
   });
 });

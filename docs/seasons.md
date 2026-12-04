@@ -496,7 +496,16 @@ while the home page that a change of season started again is loading.
 `switched` (a season chosen with its switch or the picker) or `escape`
 when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 `left_page` (another page, a reload, the tab closed) when the visitor went
-on browsing). `source` is `picker` or `prompt` (the bookmark's switch) for a
+on browsing). With `left_page` it also says how the page went, as far as the
+page can tell (`src/lib/analytics/leaving.ts`, from the Navigation API's
+`navigate` event): `left_by` is `script` (the page's own code, with
+`left_from`: the calls that asked), `link`, `history` (Back or Forward
+within the page), `browser` (no `navigate` event: the browser's reload
+button or keys, a trackpad's pull, the tab closed) or `unknown` (a browser
+without the Navigation API); `left_as` is the navigation (`reload`, `push`,
+`replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
+top in the moment before (a trackpad pull down); `out_ms` is how long the
+bookmark had been out. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
 
 ## Where the code is
@@ -513,6 +522,8 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
+| `src/lib/top-edge.ts` | The desktop's top edge: a trackpad pull down there does not reload the page |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
@@ -533,7 +544,9 @@ season, and always `picker` for Festive (the lightbulb).
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
-  a reload, and never drops twice; a stored season applies before paint even with scripts
+  a reload (told as the browser's, or as the page's own with where it
+  asked), stays put, with the page, when the visitor reaches up at the very
+  top, and never drops twice; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
   and carries to Field Notes; the Festive lightbulb in its corner, its glow,
@@ -555,7 +568,12 @@ season, and always `picker` for Festive (the lightbulb).
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going
-  for good on a reload, another page and the back/forward cache.
+  for good on a reload, another page and the back/forward cache, said with
+  how the page went (`leaving.test.ts` holds that telling in isolation).
+  `src/lib/top-edge.test.ts` holds the top edge: a pull down at the very top
+  cancelled, scrolling, sideways, pinch zoom and a panel's own scrolling
+  left alone; `e2e/site-pages.spec.ts` checks it on a desktop and that a
+  phone keeps its pull to refresh.
 
 ## Troubleshooting
 
@@ -582,6 +600,19 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 `denot-season-asked` from the site's local storage (or use a private window);
 it also waits for the cookie banner to be answered. A reload with it out
 puts it away too, as going to another page does.
+
+**The bookmark goes the moment it comes, and the page reloads.** On a Mac
+with macOS 27, two fingers drawn down a trackpad at the top of a page reload
+it (pull to refresh), and the bookmark drops in at the top, just where a
+visitor reaches up for it. On a desktop the page holds its top edge:
+`overscroll-behavior-y: none` in `globals.css`, and `holdTopEdge()`
+(`src/lib/top-edge.ts`, started by `SmoothScroll.tsx`) cancels a wheel
+turned upwards at the very top, which Lenis alone does not always do. Phones
+keep their pull to refresh. If it happens again, look at that visit's
+`season_prompt_closed`: `left_by` `browser` with `pulled_down` true is the
+pull getting through; `script` names the code that reloaded it in
+`left_from`; `browser` without a pull is the reload button, the keys or an
+extension.
 
 **The bookmark drops a second time.** It should not: a reload puts it away
 (`pagehide` in `SeasonPrompt.tsx`), and so does a change of season (it
