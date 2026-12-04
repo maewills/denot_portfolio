@@ -278,10 +278,10 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                       </motion.li>
                     ))}
                   </motion.ol>
-                  {/* At the foot, in reach of a thumb: the season picker, under
-                      its label. Choosing a season leaves the menu open, so
-                      the change can be seen. */}
-                  <div className="nav-menu-foot">
+                  {/* Then the season picker, under its own label, ruled off
+                      as Contents is. Choosing a season leaves the menu
+                      open, so the change can be seen. */}
+                  <div className="nav-menu-season">
                     <p className="nav-menu-head" aria-hidden="true">
                       <span className="orn-fleuron" />
                       {t("nav.season.label")}

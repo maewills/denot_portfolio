@@ -34,13 +34,15 @@ phone's menus are, as a rule; nothing on it is centred):
   numbered I to IV in a column of their own, a dotted rule between them.
   The page the reader is on has its number in the season's ink and its
   title underlined in pencil.
-- **At the foot,** where a thumb reaches it: a **Season** label in the same
-  style, and the season picker. Choosing a season leaves the menu open, so
-  the change can be seen (on the home page the page starts again, as it
-  always does).
+- **Season,** a short way under the chapters (not pushed down to the foot
+  of the screen): a **Season** label in the same style, ruled off as
+  Contents is (the same solid rule, the same distance under it), then the
+  season picker, its row closed with a dotted rule as a chapter's is.
+  Choosing a season leaves the menu open, so the change can be seen (on the
+  home page the page starts again, as it always does).
 - It fits a phone's screen without scrolling, down to an iPhone SE (on a
-  short screen the chapters sit closer). On a phone held sideways the sheet
-  scrolls within itself.
+  short screen the chapters and the picker sit closer). On a phone held
+  sideways the sheet scrolls within itself.
 
 While it is open:
 
@@ -79,10 +81,11 @@ The words are Site Copy slots: `nav.links.*`, `nav.menu.open`,
 - `npm run test:e2e`: `e2e/site-pages.spec.ts`, "the nav" (the links at the
   centre from 1024 to 1920 px, nothing overlapping at 768 px) and "the
   phone menu" (one sheet with the bar, to the foot of the screen; the
-  chapters, their numbers and size; the picker in reach; at 390 x 844,
-  375 x 667 and 320 x 568, every part on the logo's left edge, a sprig 10 px
-  into each corner and nothing touching them, no scrolling, the paper
-  running on below; the page held
-  still and out of reach, and given back where it was; Escape and Tab; the
+  chapters, their numbers and size; the picker under them, on screen; at
+  390 x 844, 375 x 667 and 320 x 568, every part on the logo's left edge,
+  Season 40 px under the chapters (28 px on a short phone) with the same
+  rules as Contents, a sprig 10 px into each corner and nothing touching
+  them, no scrolling, the paper running on below; the page held still and
+  out of reach, and given back where it was; Escape and Tab; the
   cookie pop-up; the home page's logo and its Intro link; closing at
   desktop width; a phone held sideways).
