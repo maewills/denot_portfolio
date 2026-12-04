@@ -48,7 +48,10 @@ from the nav. Their choice is remembered in their browser.
    where it is), and the focus stays where they took it. Going to another
    page, reloading or closing the tab leaves it behind. However it goes, it
    is put away for good: it is shown once per browser, on the home page
-   only, and it never drops twice. It takes the keyboard's focus itself (so
+   only. The one exception: if its page goes within 5 s of it coming out
+   (`READ_MS`), before it can have been read, whatever took the page, it
+   drops again on the next page load, once; taken away unread a second
+   time, it is put away for good, so nothing can keep bringing it back. It takes the keyboard's focus itself (so
    a screen reader reads it out); Tab then goes to its switch, whose focus
    ring is the site's pumpkin ring drawn round the switch's track; one
    more Tab takes the focus out, and it rolls up.
@@ -609,7 +612,7 @@ bookmark's motto, questions and button. `{season}` in
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind |
+| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
@@ -620,7 +623,17 @@ while the home page that a change of season started again is loading.
 `switched` (a season chosen with its switch or the picker) or `escape`
 when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 `left_page` (another page, a reload, the tab closed) when the visitor went
-on browsing). `source` is `picker` or `prompt` (the bookmark's switch) for a
+on browsing). With `left_page` it also says how the page went, as far as the
+page can tell (`src/lib/analytics/leaving.ts`, from the Navigation API's
+`navigate` event): `left_by` is `script` (the page's own code, with
+`left_from`: the calls that asked), `link`, `history` (Back or Forward
+within the page), `browser` (no `navigate` event: the browser's reload
+button or keys, a trackpad's pull, the tab closed) or `unknown` (a browser
+without the Navigation API); `left_as` is the navigation (`reload`, `push`,
+`replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
+top in the moment before (a trackpad pull down); `out_ms` is how long the
+bookmark had been out; `drops_again` is true when that was under `READ_MS`
+and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
 
 ## Where the code is
@@ -628,7 +641,7 @@ season, and always `picker` for Festive (the lightbulb).
 | | |
 |---|---|
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
-| `src/lib/season/storage.ts` | The three `localStorage` keys |
+| `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
@@ -638,6 +651,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
+| `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
@@ -679,7 +693,9 @@ season, and always `picker` for Festive (the lightbulb).
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
-  a reload, and never drops twice; a stored season applies before paint even with scripts
+  a reload (told as the browser's, or as the page's own with where it
+  asked), stays put, with the page, when the visitor reaches up at the very
+  top, and never drops twice; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
   and carries to Field Notes; the Festive lightbulb in its corner, its glow,
@@ -710,7 +726,12 @@ season, and always `picker` for Festive (the lightbulb).
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going
-  for good on a reload, another page and the back/forward cache.
+  for good on a reload, another page and the back/forward cache, said with
+  how the page went (`leaving.test.ts` holds that telling in isolation);
+  and, taken away before it could be read, its dropping once more, up to
+  `READ_MS` and no further, and never a third time. `e2e/seasons.spec.ts`
+  reloads it the moment it drops, as seen live, and sees it drop again on
+  the page that loads and stay there.
 
 ## Troubleshooting
 
@@ -739,11 +760,28 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 **The bookmark does not appear.** It shows once per browser. Clear
 `denot-season-asked` from the site's local storage (or use a private window);
 it also waits for the cookie banner to be answered. A reload with it out
-puts it away too, as going to another page does.
+puts it away too, as going to another page does, once it has been out
+for `READ_MS`.
 
-**The bookmark drops a second time.** It should not: a reload puts it away
-(`pagehide` in `SeasonPrompt.tsx`), and so does a change of season (it
-listens for `SEASON_CHOSEN_EVENT`). If it flies in again after the home
+**The bookmark goes the moment it comes, and the page reloads.** Seen live
+in December 2026, on a Mac in Chrome, on every first visit after "Accept
+All": the page reloaded once, 3 to 13 s after the choice, with nothing
+pressed, scrolled or swiped, and the reloaded page never did it again.
+Nothing in the site's code, PostHog or GA4 reloads a page there (the only
+`location.reload()` is a change of season, which sends `season_changed`
+first). Whatever reloads it, the bookmark is not lost to it: gone within
+`READ_MS` of coming out, it drops again on the next load. To name the
+cause, look at that visit's `season_prompt_closed`: `left_by` `script`
+names the code that reloaded it in `left_from` (a `chrome-extension://`
+file there is an extension); `browser` is the reload button, the keys, a
+trackpad's pull (`pulled_down` true), or an extension reloading the tab
+from outside the page.
+
+**The bookmark drops a second time.** Only if its page went within
+`READ_MS` of it coming out (`denot-season-asked` is `glimpsed`), and then
+only once. Otherwise it should not: a reload puts it away (`pagehide` in
+`SeasonPrompt.tsx`), and so does a change of season (it listens for
+`SEASON_CHOSEN_EVENT`). If it flies in again after the home
 page starts again, the change did not come through `setSeason`, which
 sends that event.
 
