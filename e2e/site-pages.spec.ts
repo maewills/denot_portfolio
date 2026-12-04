@@ -245,6 +245,47 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 });
 
+test.describe("the nav", () => {
+  // The four links sit at the page's centre: the logo and the season picker
+  // and badge either side are in columns of equal width, and the popper after
+  // Field Notes is matched by a blank before Intro. Where the window is too
+  // narrow for that, the links give way rather than run into the picker.
+  const measure = (page: Page) =>
+    page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const links = [...document.querySelectorAll(".nav-links a")];
+      const first = box(links[0]);
+      const last = box(links[links.length - 1]);
+      const popper = box(document.querySelector('[data-festive-popper="nav"]')!);
+      const logo = box(document.querySelector("[data-nav-logo]")!);
+      const right = box(document.querySelector(".nav-links")!.nextElementSibling!);
+      return {
+        off: (first.left + last.right) / 2 - document.documentElement.clientWidth / 2,
+        clearOfLogo: first.left - logo.right,
+        clearOfRight: right.left - popper.right,
+      };
+    });
+
+  for (const path of ["/", "/about"]) {
+    test(`centres its links on ${path}, with room either side`, async ({ page }) => {
+      for (const width of [1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        const at = await measure(page);
+        expect(Math.abs(at.off), `${width}px: off centre by`).toBeLessThanOrEqual(1);
+        expect(at.clearOfLogo, `${width}px`).toBeGreaterThan(24);
+        expect(at.clearOfRight, `${width}px`).toBeGreaterThan(24);
+      }
+      // too narrow to centre: the links give way, and still touch nothing
+      await page.setViewportSize({ width: 768, height: 800 });
+      await page.goto(path);
+      const tight = await measure(page);
+      expect(tight.clearOfLogo).toBeGreaterThanOrEqual(16);
+      expect(tight.clearOfRight).toBeGreaterThanOrEqual(16);
+    });
+  }
+});
+
 test.describe("Denot's mark", () => {
   // The bookplate stamp as the favicon and home-screen icon (docs/brand.md).
   test("every page links the stamp's icons, and the site serves each one", async ({ request }) => {

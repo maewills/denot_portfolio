@@ -109,14 +109,17 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           boxShadow: scrolled ? "0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5)" : "none",
         }}
       >
-        <div className="container h-16 flex items-center justify-between">
+        {/* On a desktop, three columns, the outer two of equal width, so the
+            links sit at the very centre of the page (the outer columns give
+            way, rather than overlap, where the window is too narrow) */}
+        <div className="container h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
           {/* Logo */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
             ref={logoRef}
             data-nav-logo
             href="/"
-            className="text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
+            className="justify-self-start text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
             style={{
               letterSpacing: "0.04em",
               color: "var(--color-ink)",
@@ -125,8 +128,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
             {t("nav.logo")}
           </a>
 
-          {/* Desktop links */}
-          <div ref={linksRef} className="hidden md:flex items-center gap-8">
+          {/* Desktop links, centred: the popper after Field Notes is matched
+              by a blank of its width before Intro (nav-links in seasons.css) */}
+          <div ref={linksRef} className="nav-links hidden md:flex items-center gap-8">
             {NAV_LINKS.map((link) => {
               const anchor = (
                 <a
@@ -152,7 +156,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           </div>
 
           {/* Right side */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 justify-self-end">
             {/* Season picker: desktop here, phones in the menu */}
             <div ref={seasonRef} className="season-slot hidden md:flex">
               <SeasonControls id="nav" words={words} />

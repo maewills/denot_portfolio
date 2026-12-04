@@ -141,7 +141,13 @@
 /* ── Festive: a party popper on a paper sticker, after Field Notes ─────── */
 
 /* An item of its own: as far from Field Notes as the nav's links are from
-   each other (gap-8), on a sticker, so it reads as its own thing. */
+   each other (gap-8), on a sticker, so it reads as its own thing. A blank as
+   wide as the sticker opens the nav's links, so the links themselves, not
+   the links and the sticker, are centred in the nav. */
+.nav-links::before {
+  content: "";
+  width: var(--festive-size);
+}
 .festive-beside {
   display: inline-flex;
   align-items: center;
@@ -151,12 +157,15 @@
 .festive-beside > a {
   align-self: center;
 }
+:root {
+  --festive-size: 36px;
+}
 .festive-popper {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--festive-size);
+  height: var(--festive-size);
   margin: -6px 0;
   padding: 0;
   border: 0;
