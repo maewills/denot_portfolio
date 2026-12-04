@@ -544,8 +544,10 @@ test.describe("the picker", () => {
       window.scrollBy({ top: book.getBoundingClientRect().bottom + 40, behavior: "instant" });
     });
     await expect(festive).toHaveAttribute("data-nudging", "");
-    await expect(festive).toHaveCSS("animation-name", "festive-nudge");
-    await expect(festive).toHaveCSS("animation-iteration-count", "2");
+    // the nudge, twice, after the bulb's entrance clock, which it keeps running
+    // (seasons.css; docs/entrances.md)
+    await expect(festive).toHaveCSS("animation-name", "enter-anyway, festive-nudge");
+    await expect(festive).toHaveCSS("animation-iteration-count", "1, 2");
     await expect(festive).not.toHaveAttribute("data-nudging", { timeout: 5_000 });
     // once a page: back up and past it again, it stays still
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
