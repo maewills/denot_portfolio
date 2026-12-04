@@ -206,8 +206,8 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
 
 Leave `second` out to use `main` for that one pile too: summer does, so its
 foot is one clump of grass and dandelion clocks throughout
-(`art/seasons/summer/pile-dandelions.png`), with the tufts in front filling
-the rest.
+(`art/seasons/summer/pile-dandelions.png`), with tufts of thick grass behind
+and in front filling the rest.
 
 Fit each picture to autumn's footprint first, so the piles overlap and sit
 exactly as autumn's do (same number, same places, same size):
@@ -222,9 +222,14 @@ out a little narrower than a leaf pile.
 
 `standing` lists single pieces that rise from behind the piles (summer's two
 dandelion stems), each with where its foot is and how tall it is, as fractions
-of the pile strip. `front` lists low pieces drawn in front of the piles along
-the very foot, overlapping the footer strip (summer's tufts of grass), with
-one list for a desktop and one for a phone; trim each with
+of the pile strip. `behind` lists pieces drawn behind the piles and set
+higher, to fill whatever a pile leaves see-through: the clump's own grass is
+wispy, so a row of thick tufts behind it keeps the page from showing between
+its blades while the dandelion clocks stand clear above. Its foot sits low
+enough that the front tufts hide it at any width (a unit test checks this at
+768 px and 320 px). `front` lists low pieces drawn in front of the piles along
+the very foot, overlapping the footer strip (summer's tufts of grass). Both
+have one list for a desktop (768 px and wider) and one for a phone; trim each with
 `python3 scripts/fit-pile.py --trim <original> <output.webp>`. Add
 `solid: true` to draw the piles fully opaque (all three do: pale petals and
 snow let the dark footer show through otherwise). Nothing is faded: every

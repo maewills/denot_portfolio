@@ -286,13 +286,22 @@ test.describe("the picker", () => {
     await expect.poll(() => art.some((url) => url.includes("seed-"))).toBe(true);
     await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
-    // one clump of grass and dandelion clocks throughout, the tufts in front filling the rest
+    // one clump of grass and dandelion clocks throughout, the tufts behind and in front filling the rest
     const piles = await page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').evaluateAll((all) => all.map((img) => img.getAttribute("src")));
     expect(piles).toHaveLength(9);
     expect(new Set(piles)).toEqual(new Set(["/seasons/summer/pile-dandelions.webp"]));
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
-    // tufts of grass along the front, over the footer; nothing is faded out with a mask
-    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/front-"]')).toHaveCount(16);
+    // thick grass behind the wispy clumps, tufts along the front over the footer;
+    // nothing is faded out with a mask
+    await expect(page.locator('[data-ground="summer"] img.season-ground-behind')).toHaveCount(6);
+    await expect(page.locator('[data-ground="summer"] img.season-ground-front')).toHaveCount(16);
+    const layers = await page.locator('[data-ground="summer"]').evaluate((ground) => {
+      const z = (selector: string) => Number(getComputedStyle(ground.querySelector(selector)!).zIndex);
+      return { stems: z('img[src*="/stem-"]'), behind: z("img.season-ground-behind"), piles: z(".season-ground-piles"), front: z("img.season-ground-front") };
+    });
+    expect(layers.behind).toBeLessThan(layers.piles);
+    expect(layers.behind).toBeGreaterThanOrEqual(layers.stems);
+    expect(layers.front).toBeGreaterThan(layers.piles);
     await expect(page.locator('[data-ground="summer"] .season-ground-piles')).toHaveCSS("mask-image", "none");
   });
 

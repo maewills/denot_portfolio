@@ -20,26 +20,34 @@ export const GROUND_HEIGHT = 190;
  * piles overlap and sit exactly as autumn's do. `solid`
  * draws the piles fully opaque (every illustrated season so far), where
  * autumn's leaves let a little of the page show through. `standing` adds single pieces rising from
- * behind the piles. `front` adds a row of low pieces in front of the piles,
- * along the very foot, where they overlap the footer strip (summer's tufts
- * of grass): one list for a desktop, one for a phone.
+ * behind the piles. `behind` adds pieces placed by hand behind the piles, set
+ * higher, to fill whatever the piles leave see-through (summer's thick grass
+ * behind the wispy dandelion clumps). `front` adds low pieces in front of the
+ * piles, along the very foot, where they overlap the footer strip (summer's
+ * tufts of grass). `behind` and `front` each have one list for a desktop
+ * (768 px and wider) and one for a phone.
  */
 /** A single piece standing among the piles (a dandelion): where its foot is,
  *  across the page and up from the bottom of the piles, and how tall it is,
  *  as fractions of the pile strip. */
 export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean }
 
-/** A low piece in front of the piles: where its left edge is and how wide it
- *  is, as fractions of the page, and how far its foot is above the bottom of
- *  the pile strip, in px (negative reaches further down over the footer). */
-export interface Front { src: string; left: string; width: string; bottom: number; flip?: boolean }
+/** A piece placed by hand behind or in front of the piles (a tuft of grass):
+ *  where its left edge is and how wide it is, as fractions of the page, and
+ *  how far its foot is above the bottom of the pile strip, in px (negative
+ *  reaches further down over the footer). */
+export interface Tuft { src: string; left: string; width: string; bottom: number; flip?: boolean }
+
+/** One row of pieces for a desktop, one for a phone. */
+export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
 
 interface GroundArt {
   main: string | string[];
   second?: string;
   solid?: boolean;
   standing?: Standing[];
-  front?: { desktop: Front[]; mobile: Front[] };
+  behind?: Tufts;
+  front?: Tufts;
 }
 
 const THICK = "/seasons/summer/front-thick.webp";
@@ -59,8 +67,8 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     solid: true,
   },
   summer: {
-    // the one clump of grass and dandelion clocks, everywhere: the tufts in
-    // front fill the rest
+    // the one clump of grass and dandelion clocks, everywhere: the tufts
+    // behind and in front fill the rest
     main: "/seasons/summer/pile-dandelions.webp",
     solid: true,
     standing: [
@@ -68,6 +76,25 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
       { src: "/seasons/summer/stem-2.webp", left: "46%", bottom: "20%", height: "62%", flip: true },
       { src: "/seasons/summer/stem-1.webp", left: "71%", bottom: "22%", height: "66%", flip: true },
     ],
+    // the clumps' own grass is wispy: thick tufts behind them, edge to edge and
+    // set higher than the front rows, so the page never shows between the
+    // blades, while the dandelion clocks stand clear above
+    behind: {
+      desktop: [
+        { src: THICK, left: "-8%", width: "26%", bottom: 30 },
+        { src: THICK, left: "12%", width: "26%", bottom: 36, flip: true },
+        { src: THICK, left: "32%", width: "26%", bottom: 30 },
+        { src: THICK, left: "52%", width: "26%", bottom: 36, flip: true },
+        { src: THICK, left: "72%", width: "26%", bottom: 30 },
+        { src: THICK, left: "92%", width: "26%", bottom: 36, flip: true },
+      ],
+      mobile: [
+        { src: THICK, left: "-24%", width: "50%", bottom: 34 },
+        { src: THICK, left: "8%", width: "50%", bottom: 38, flip: true },
+        { src: THICK, left: "40%", width: "50%", bottom: 34 },
+        { src: THICK, left: "72%", width: "50%", bottom: 38, flip: true },
+      ],
+    },
     // two rows of thick tufts edge to edge, overlapping, so the footer's edge
     // never shows between them; a few loose blades over the joins
     front: {

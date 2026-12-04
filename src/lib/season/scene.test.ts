@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
-import { GROUND_ART, drawGround, groundArtSrc } from "./ground";
+import sharp from "sharp";
+import { GROUND_ART, drawGround, groundArtSrc, type Tuft } from "./ground";
 import { drawScene, ellipseDistance, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
@@ -367,7 +368,7 @@ describe("falling artwork", () => {
 describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
-      const front = [...(art.front?.desktop ?? []), ...(art.front?.mobile ?? [])];
+      const front = [art.front, art.behind].flatMap((row) => [...(row?.desktop ?? []), ...(row?.mobile ?? [])]);
       for (const src of [art.main, art.second ?? [], ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
@@ -388,14 +389,41 @@ describe("ground artwork", () => {
     expect(GROUND_ART.summer!.second).toBeUndefined();
   });
 
+  // a row of tufts as [left, right] across the page, in order
+  const spans = (row: Tuft[]) =>
+    row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]).sort((a, b) => a[0] - b[0]);
+  const edgeToEdge = (row: Tuft[]) => {
+    const across = spans(row);
+    expect(across[0][0]).toBeLessThanOrEqual(0);
+    expect(across[across.length - 1][1]).toBeGreaterThanOrEqual(100);
+    // each tuft overlaps the next: no gap for the page to show through
+    for (let i = 1; i < across.length; i++) expect(across[i][0]).toBeLessThan(across[i - 1][1]);
+  };
+
   it("summer's front grass runs from edge to edge on a desktop and a phone", () => {
-    for (const row of [GROUND_ART.summer!.front!.desktop, GROUND_ART.summer!.front!.mobile]) {
-      const spans = row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]);
-      spans.sort((a, b) => a[0] - b[0]);
-      expect(spans[0][0]).toBeLessThanOrEqual(0);
-      expect(spans[spans.length - 1][1]).toBeGreaterThanOrEqual(100);
-      // each tuft overlaps the next: no gap for the footer's edge to show through
-      for (let i = 1; i < spans.length; i++) expect(spans[i][0]).toBeLessThan(spans[i - 1][1]);
+    edgeToEdge(GROUND_ART.summer!.front!.desktop);
+    edgeToEdge(GROUND_ART.summer!.front!.mobile);
+  });
+
+  it("summer has thick grass behind the wispy clumps, edge to edge, its foot hidden by the front rows at any width", async () => {
+    const { width, height } = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).metadata();
+    const aspect = height! / width!;
+    // narrowest page each list is drawn on (a desktop from 768 px, a phone from 320 px)
+    for (const [kind, narrowest] of [["desktop", 768], ["mobile", 320]] as const) {
+      const behind = GROUND_ART.summer!.behind![kind];
+      const front = GROUND_ART.summer!.front![kind].filter((piece) => piece.src.includes("thick"));
+      // the higher of the two front rows, itself edge to edge
+      const higher = front.filter((piece) => piece.bottom > 0);
+      edgeToEdge(higher);
+      edgeToEdge(behind);
+      // the thick lower 60 % of that row's tufts at their smallest
+      const frontBody = Math.min(...higher.map((piece) => piece.bottom + 0.6 * (parseFloat(piece.width) / 100) * narrowest * aspect));
+      for (const piece of behind) {
+        // set higher than every front tuft, so it fills above them
+        expect(piece.bottom, kind).toBeGreaterThan(Math.max(...front.map((tuft) => tuft.bottom)));
+        // but low enough that its ragged foot never shows as a seam
+        expect(piece.bottom, kind).toBeLessThan(frontBody);
+      }
     }
   });
 

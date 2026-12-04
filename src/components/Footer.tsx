@@ -207,6 +207,26 @@ export function Footer() {
                 }}
               />
             ))}
+            {/* Over the standing stems' feet, under the piles (which stack at 2). */}
+            {(GROUND_ART[season]!.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`${season}-behind-${i}`}
+                className="season-ground-behind"
+                src={piece.src}
+                alt=""
+                loading="lazy"
+                style={{
+                  position: "absolute",
+                  left: piece.left,
+                  bottom: piece.bottom,
+                  width: piece.width,
+                  height: "auto",
+                  transform: piece.flip ? "scaleX(-1)" : undefined,
+                  zIndex: 1,
+                }}
+              />
+            ))}
             <div className="season-ground-piles">
             {piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -232,6 +252,7 @@ export function Footer() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-front-${i}`}
+                className="season-ground-front"
                 src={piece.src}
                 alt=""
                 loading="lazy"
