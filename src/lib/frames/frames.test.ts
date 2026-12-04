@@ -56,10 +56,11 @@ describe("the frames fit the CSS", () => {
   it("makes the oval's window 3 by 4, its ring a tenth of its width, as the CSS hangs it", () => {
     const window = { width: OVAL_W * (1 - 2 * OVAL_RING), height: OVAL_H - 2 * OVAL_W * OVAL_RING };
     expect(window.width / window.height).toBeCloseTo(3 / 4, 6);
-    const rule = css.match(/\.pg-mount\[data-frame="oval"\] > img \{([^}]*)\}/)?.[1] ?? "";
+    // a picture set in Notion hangs the same, its <img> inside a <picture>
+    const rule = css.match(/\.pg-mount\[data-frame="oval"\] > img,\s*\.pg-mount\[data-frame="oval"\] > picture > img \{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain(`width: ${100 * (1 - 2 * OVAL_RING)}%;`);
     expect(rule).toContain(`margin: ${100 * OVAL_RING}%;`);
-    expect(css).toMatch(/\.pg-gallery \.pg-mount > img \{[^}]*aspect-ratio: 3 \/ 4;/);
+    expect(css).toMatch(/\.pg-gallery \.pg-mount > img,\s*\.pg-gallery \.pg-mount > picture > img \{[^}]*aspect-ratio: 3 \/ 4;/);
   });
 });
 

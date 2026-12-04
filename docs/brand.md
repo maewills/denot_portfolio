@@ -93,7 +93,11 @@ Ysabeau Office at the stamp's weight from Google Fonts (or takes
 `--font path/to/YsabeauOffice-Bold.ttf`), sets the words with HarfBuzz
 (kerning on, ligatures off, as a browser does with tracking), and writes
 each arc's outlines to `src/lib/brand/lettering.json`. The test says when
-the lettering no longer matches the stamp.
+the lettering no longer matches the stamp. The site serves its own copy of
+the family (`src/app/fonts.ts`, which next/font takes from Google Fonts at
+build time); the script still fetches the TTF from Google Fonts, the same
+family at the same weight, so the logo and the stamp are set from the same
+outlines.
 
 The logo carries the stamp's words as they ship in the code. Words
 changed in Notion change the stamp on the site, not the logo: put them in

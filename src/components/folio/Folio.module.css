@@ -545,6 +545,14 @@ a.visit:hover::after {
   object-position: 50% 0;
 }
 
+/* A picture from Notion fills its screen as next/image's `fill` does. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* A frame with no screenshot yet says so. */
 .soon {
   display: flex;

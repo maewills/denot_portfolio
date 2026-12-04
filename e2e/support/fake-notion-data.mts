@@ -17,7 +17,11 @@
  *   site says and shows exactly what its code does;
  * - a Kind = Page row, which is not a note;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
- *   Free Mondays left out of it, and numbers the site must not take;
+ *   Free Mondays left out of it, and numbers the site must not take; and
+ *   pictures uploaded to them (WORK_PICTURES), and to a frame's Site Copy row
+ *   (SHOT_PICTURES), which take the place of the code's;
+ * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
+ *   phone's cut, one more for Image-making, and a hidden row's, never shown;
  * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
  *   real, one on the wrong site, which the support page must ignore;
  * - em dashes, typed as an editor might: in a page title (a Site Copy row,
@@ -54,6 +58,8 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
   "study.next": { text: "Where it goes from here" },
   // an em dash typed into Notion never shows: the site reads it as a comma
   "meta.support.title": { text: "Support \u2014 Megan Aileen Williams" },
+  // a frame's words, reworded for the picture uploaded to its Work row
+  "portfolio.entry.google-retail-training.shot.phone": { text: "A certification pathway in Google Retail Training on a phone" },
 };
 
 /**
@@ -74,6 +80,19 @@ const EM = "\u2014";
 export const SHARE_PICTURES: Record<string, string> = {
   "meta.site.image": "share-site.jpg",
   "meta.merge.image": "share-merge.jpg",
+};
+
+/** Pictures uploaded to a frame's Site Copy row, by slot: the way pictures of
+ *  the work were first set (src/lib/site/shots.ts). */
+export const SHOT_PICTURES: Record<string, string> = {
+  "portfolio.entry.oracle-cards.shot.desktop": "oracle-desktop.jpg",
+};
+
+/** Pictures uploaded to Work rows, by the work's Slug: a case study in the
+ *  book, and work told on the Work page. */
+export const WORK_PICTURES: Record<string, { desktop?: string; mobile?: string }> = {
+  "sea-buddies": { mobile: "work-phone.jpg" },
+  "google-retail-training": { desktop: "work-desktop.jpg", mobile: "work-phone.jpg" },
 };
 
 /** Every slot's words, as the real database holds them once seeded. */
@@ -242,6 +261,8 @@ type Row = {
   link?: string;
   cover?: Record<string, unknown> | null;
   image?: Record<string, unknown>[];
+  desktopImage?: Record<string, unknown>[];
+  mobileImage?: Record<string, unknown>[];
   icon?: Record<string, unknown> | null;
   order?: number;
   hidden?: boolean;
@@ -304,8 +325,54 @@ function rows(base: string): Row[] {
     },
     { id: fakeId("copy:intro"), kind: "Site Copy", title: "field-notes.intro", published: true, text: FAKE_INTRO, created: "2026-09-01T09:00:00.000Z" },
     { id: fakeId("copy:unknown"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not a slot the site has", created: "2026-09-01T09:00:00.000Z" },
-    ...WORK_ROWS,
+    ...workRows(base),
+    ...(editsOn() ? artRows(base) : []),
     ...copyRows(base),
+  ];
+}
+
+/** A file as a Files property holds it, by its name. */
+const uploaded = (base: string, name: string | undefined) => (name ? [{ name, ...hosted(base, name) }] : []);
+
+/** The Work rows, with their pictures when the stand-in holds edits. */
+function workRows(base: string): Row[] {
+  const extra: Row[] = editsOn()
+    ? Object.keys(WORK_PICTURES).filter((slug) => !WORK_ROWS.some((row) => row.slug === slug))
+        .map((slug) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: slug, slug, published: true, created: "2026-09-03T09:00:00.000Z" }))
+    : [];
+  return [...WORK_ROWS, ...extra].map((row) => {
+    const pictures = editsOn() && !row.hidden && row.published ? WORK_PICTURES[row.slug ?? ""] : undefined;
+    return pictures ? { ...row, desktopImage: uploaded(base, pictures.desktop), mobileImage: uploaded(base, pictures.mobile) } : row;
+  });
+}
+
+/** The words of the Art rows' pictures (e2e/notion-pictures.spec.ts holds a copy). */
+export const ART_WORDS = {
+  dance: { caption: "Giselle, 2009", alt: "Four dancers mid-leap on a bare stage" },
+  drawings: { caption: "The moth", alt: "A moth with patterned wings, in coloured pencil" },
+};
+
+/**
+ * The Art rows: the Dance chapter's picture, cut once for a computer and once
+ * for a phone, with its words; one more picture for Image-making, hung after
+ * the drawings; and a hidden row's picture, which no page shows.
+ */
+function artRows(base: string): Row[] {
+  const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
+  return [
+    {
+      id: fakeId("art:dance"),
+      kind: "Art",
+      title: "Dance",
+      slug: "dance",
+      published: true,
+      desktopImage: uploaded(base, "dance-wide.jpg"),
+      mobileImage: uploaded(base, "dance-tall.jpg"),
+      text: words(ART_WORDS.dance),
+      created: "2026-09-04T09:00:00.000Z",
+    },
+    { id: fakeId("art:drawings"), kind: "Art", title: "Image-making", slug: "drawings", published: true, desktopImage: uploaded(base, "moth.jpg"), text: words(ART_WORDS.drawings), created: "2026-09-04T09:00:00.000Z" },
+    { id: fakeId("art:fiction"), kind: "Art", title: "Fiction", slug: "fiction", published: true, hidden: true, desktopImage: uploaded(base, "dance-wide.jpg"), created: "2026-09-04T09:00:00.000Z" },
   ];
 }
 
@@ -330,7 +397,7 @@ function copyRows(base: string): Row[] {
   for (const [key, words] of Object.entries(siteCopy())) {
     if (key === "field-notes.intro") continue;
     const edit = editsOn() ? COPY_EDITS[key] : undefined;
-    const picture = editsOn() ? SHARE_PICTURES[key] : undefined;
+    const picture = editsOn() ? (SHARE_PICTURES[key] ?? SHOT_PICTURES[key]) : undefined;
     out.push({
       id: fakeId(`copy:${key}`),
       kind: "Site Copy",
@@ -367,6 +434,8 @@ const SCHEMA: Record<string, string> = {
   "Full width": "checkbox",
   Order: "number",
   Hidden: "checkbox",
+  "Desktop Image": "files",
+  "Mobile Image": "files",
 };
 
 function pageOf(row: Row): FakePage {
@@ -402,6 +471,8 @@ function pageOf(row: Row): FakePage {
       "Full width": { type: "checkbox", checkbox: false },
       Order: { type: "number", number: row.order ?? null },
       Hidden: { type: "checkbox", checkbox: Boolean(row.hidden) },
+      "Desktop Image": { type: "files", files: row.desktopImage ?? [] },
+      "Mobile Image": { type: "files", files: row.mobileImage ?? [] },
     },
   };
 }
@@ -481,6 +552,38 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     w: 1200,
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${150 + i * 240}" y="${h / 2 - 80}" width="160" height="160" rx="24" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515"][i]}"/>`).join("")}</svg>`,
+  },
+  // the pictures of the work and the art uploaded to Work and Art rows: each
+  // a size no code file has, so a page that shows one shows Notion's
+  "work-desktop.jpg": {
+    w: 1440,
+    h: 900,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#f2e4c4"/><rect width="100%" height="${h * 0.12}" fill="#3d1d5c"/><rect x="${w * 0.08}" y="${h * 0.25}" width="${w * 0.5}" height="${h * 0.1}" fill="#8b1515"/><rect x="${w * 0.08}" y="${h * 0.45}" width="${w * 0.84}" height="${h * 0.4}" fill="#c4520a" opacity="0.7"/></svg>`,
+  },
+  "work-phone.jpg": {
+    w: 500,
+    h: 1000,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/><rect width="100%" height="${h * 0.08}" fill="#3d1d5c"/><circle cx="${w / 2}" cy="${h * 0.4}" r="${w * 0.3}" fill="#4a5420"/></svg>`,
+  },
+  "oracle-desktop.jpg": {
+    w: 1280,
+    h: 800,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#150c2a"/>${Array.from({ length: 5 }, (_, i) => `<rect x="${120 + i * 220}" y="${h * 0.3}" width="160" height="240" rx="12" fill="#d4b860"/>`).join("")}</svg>`,
+  },
+  "dance-wide.jpg": {
+    w: 1600,
+    h: 1000,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#1a0f02"/><ellipse cx="${w / 2}" cy="${h * 0.85}" rx="${w * 0.45}" ry="${h * 0.1}" fill="#6b5030"/>${Array.from({ length: 4 }, (_, i) => `<circle cx="${w * (0.2 + i * 0.2)}" cy="${h * 0.45}" r="${h * 0.08}" fill="#f2e4c4"/>`).join("")}</svg>`,
+  },
+  "dance-tall.jpg": {
+    w: 800,
+    h: 1200,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#1a0f02"/><circle cx="${w / 2}" cy="${h * 0.4}" r="${w * 0.15}" fill="#f2e4c4"/></svg>`,
+  },
+  "moth.jpg": {
+    w: 900,
+    h: 600,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#fbf3dc"/><ellipse cx="${w * 0.35}" cy="${h / 2}" rx="${w * 0.15}" ry="${h * 0.3}" fill="#7a5c38"/><ellipse cx="${w * 0.65}" cy="${h / 2}" rx="${w * 0.15}" ry="${h * 0.3}" fill="#7a5c38"/></svg>`,
   },
   "megan.jpg": {
     w: 400,

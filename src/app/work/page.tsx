@@ -11,14 +11,13 @@ import { sitePageMetadata } from "@/lib/copy/metadata";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
-import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
-import type { MediaRef } from "@/lib/notion/types";
-import { mediaUrl } from "@/lib/field-notes/media";
-import { DEVICES, type WorkEntry } from "@/lib/site/portfolio";
-import type { Project, ProjectShot } from "@/types";
+import type { WorkEntry } from "@/lib/site/portfolio";
+import { workShots } from "@/lib/site/work-pictures";
+import type { Project } from "@/types";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -126,28 +125,15 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
   );
 }
 
-/**
- * An entry's pictures: each screen's file, unless a picture has been uploaded
- * to that screen's Site Copy row in Notion, which takes its place (or fills a
- * frame the code has no file for). The row's Text is the picture's alt text.
- */
-function withNotionShots(entry: WorkEntry, pictures: Record<string, MediaRef>, alt: (device: (typeof DEVICES)[number]) => string): WorkEntry {
-  const shots: Partial<Record<(typeof DEVICES)[number], ProjectShot>> = { ...entry.shots };
-  for (const device of DEVICES) {
-    const uploaded = pictures[`portfolio.entry.${entry.slug}.shot.${device}`];
-    if (uploaded) shots[device] = { src: mediaUrl(uploaded, `${entry.slug}-${device}`), alt: alt(device), width: 0, height: 0, remote: true };
-  }
-  return Object.keys(shots).length ? { ...entry, shots } : entry;
-}
-
 export default async function WorkPage() {
-  const { copy, pictures, workOrder } = await getSiteContent();
+  const content = await getSiteContent();
+  const { copy, workOrder } = content;
   const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
-  const entries = entriesWithWords(t).map((entry) =>
-    withNotionShots(entry, pictures, (device) => t(`portfolio.entry.${entry.slug}.shot.${device}` as SlotKey)),
-  );
+  // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
+  const shots = workShots(content);
+  const entries = entriesWithWords(t, shots);
   // the case studies in the order set in Notion (src/lib/site/book.ts)
-  const studies = projectsWithWords(t, studyOrder(workOrder));
+  const studies = projectsWithWords(t, studyOrder(workOrder), shots);
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     role: t("portfolio.ui.role"),

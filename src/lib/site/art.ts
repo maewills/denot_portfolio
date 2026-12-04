@@ -9,8 +9,13 @@
  * Every word is the fallback for a Site Copy slot (`art.*`,
  * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
  *
- * To add a real picture: put the file in public/art/ and add it to the
- * section's `pictures` with alt text and a caption. The plate then gives way.
+ * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
+ * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
+ * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`), with
+ * its words in the row's Text (src/lib/site/art-pictures.ts). In Image-making
+ * it hangs after the drawings; in another chapter the plate gives way. Or,
+ * in the code: put the file in public/art/ and add it to the section's
+ * `pictures` with alt text and a caption.
  */
 export interface Picture {
   src: string;
@@ -19,6 +24,10 @@ export interface Picture {
   width: number;
   height: number;
 }
+
+/** What a picture set in Notion shows, when its row gives it no words:
+ *  `{chapter}`, the chapter's title, and `{n}`, its place in the chapter. */
+export const ART_PICTURE_ALT = "{chapter}: picture {n}";
 
 export const DRAWINGS_CREDIT =
   "Art direction and image-making by Megan Aileen Williams, made with AI image tools.";

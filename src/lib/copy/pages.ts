@@ -13,11 +13,12 @@
  *
  * Lists count from 1. Imports nothing that reaches the server alone.
  */
-import { DRAWINGS, DRAWINGS_CREDIT, SECTIONS, type ArtSection, type Picture } from "@/lib/site/art"
+import { ART_PICTURE_ALT, DRAWINGS, DRAWINGS_CREDIT, SECTIONS, type ArtSection, type Picture } from "@/lib/site/art"
 import { CV, type CvWords } from "@/lib/site/cv"
 import { BIO_LINKS, type BioLink } from "@/lib/site/links"
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person"
-import { CV_WORK, DEVICES, ENTRIES, THEMES, type Device, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
+import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
+import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -96,9 +97,9 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     out[k("role")] = entry.role
     if (entry.client) out[k("client")] = entry.client
     out[k("summary")] = entry.summary
-    // Each screen's picture: its alt text, and the row a picture can be
-    // uploaded to (src/app/work/page.tsx). Work with no file of its own
-    // still gets both rows, so a picture can be added from Notion alone.
+    // Each screen's picture: its alt text, and a row a picture can be
+    // uploaded to (src/lib/site/shots.ts). Work with no file of its own
+    // still gets both rows, so a picture added from Notion alone has words.
     for (const device of DEVICES) out[k(`shot.${device}`)] = entry.shots?.[device]?.alt ?? shotAlt(entry.name, device)
     if (entry.credit) out[k("credit")] = entry.credit
     if (entry.site) out[k("site")] = entry.site.label
@@ -108,6 +109,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
 
   // The Art page (src/lib/site/art.ts)
   out["art.credit"] = DRAWINGS_CREDIT
+  out["art.picture.alt"] = ART_PICTURE_ALT
   DRAWINGS.forEach((drawing, i) => {
     out[`art.drawing.${i + 1}.alt`] = drawing.alt
     out[`art.drawing.${i + 1}.caption`] = drawing.caption
@@ -192,16 +194,17 @@ export function cvWorkWithWords(t: Read) {
   return CV_WORK.map((work, i) => ({ ...work, name: t(`cv.work.${i + 1}.name`), summary: t(`cv.work.${i + 1}.summary`) }))
 }
 
-/** The alt text of a screen's picture that the code has no file for: a
- *  picture uploaded in Notion, described until its row says more. */
-export const shotAlt = (name: string, device: Device): string => `${name}, on ${device === "desktop" ? "a computer" : "a phone"}`
+export { shotAlt }
 
 /** The Work page's themes and entries, with their words from `t`. */
 export function themesWithWords(t: Read): WorkTheme[] {
   return THEMES.map((theme) => ({ ...theme, title: t(`portfolio.theme.${theme.id}.title`), intro: t(`portfolio.theme.${theme.id}.intro`) }))
 }
 
-export function entriesWithWords(t: Read): WorkEntry[] {
+/** The Work page's entries, with their words from `t` and their pictures:
+ *  those set in Notion (`shots`, src/lib/site/work-pictures.ts) before the
+ *  code's files. */
+export function entriesWithWords(t: Read, shots: WorkShots = {}): WorkEntry[] {
   return ENTRIES.map((entry) => {
     const k = (field: string) => `portfolio.entry.${entry.slug}.${field}` as PageKey
     return {
@@ -212,16 +215,7 @@ export function entriesWithWords(t: Read): WorkEntry[] {
       role: t(k("role")),
       ...(entry.client ? { client: t(k("client")) } : {}),
       summary: t(k("summary")),
-      ...(entry.shots
-        ? {
-            shots: Object.fromEntries(
-              DEVICES.flatMap((device) => {
-                const shot = entry.shots?.[device]
-                return shot ? [[device, { ...shot, alt: t(k(`shot.${device}`)) }]] : []
-              }),
-            ),
-          }
-        : {}),
+      shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
       ...(entry.credit ? { credit: t(k("credit")) } : {}),
       ...(entry.site ? { site: { ...entry.site, label: t(k("site")) } } : {}),
       did: each(t, path("portfolio", "entry", entry.slug, "did"), entry.did),

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { ArtPicture } from "@/components/ArtPicture";
 import { ArtPlate } from "@/components/ArtPlates";
 import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/field-notes/JsonLd";
@@ -9,8 +10,9 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
+import { chapterPictures } from "@/lib/site/art-pictures";
 import { artJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 
@@ -24,9 +26,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "art", ART_PATH);
 }
 
+/** How wide a drawing hangs, and a chapter's picture. */
+const GALLERY_SIZES = "(min-width: 900px) 30vw, 46vw";
+const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
+
 export default async function ArtPage() {
-  const { copy } = await getSiteContent();
+  const { copy, artPictures } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["art.", "meta.site.author"]));
+  // the pictures set in Notion, each chapter's from its row (src/lib/site/art-pictures.ts)
+  const described = (chapter: string) => (n: number) => fillIn(t("art.picture.alt"), { chapter, n });
+  const drawings = drawingsWithWords(t);
+  const hung = await chapterPictures(artPictures, "drawings", described(t("art.ui.drawings.heading")));
+  const sections = await Promise.all(
+    artSectionsWithWords(t).map(async (section) => ({ ...section, uploaded: await chapterPictures(artPictures, section.id, described(section.title)) })),
+  );
   return (
     <PageFrame location="art">
       <div className="pg-art">
@@ -57,13 +70,25 @@ export default async function ArtPage() {
           </div>
           {/* each in a carved wooden frame of its own (src/lib/frames/wall.ts) */}
           <ul className="pg-gallery">
-            {drawingsWithWords(t).map((drawing, i) => (
+            {drawings.map((drawing, i) => (
               <li key={drawing.src} data-fn-reveal="" data-wide={drawing.width > drawing.height ? "" : undefined}>
                 <figure>
                   <div className="pg-mount" data-frame={frameFor(i, drawing.width > drawing.height)}>
-                    <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes="(min-width: 900px) 30vw, 46vw" />
+                    <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes={GALLERY_SIZES} />
                   </div>
                   <figcaption>{drawing.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+            {/* more image-making, set in Notion, hung after the drawings; one whose
+                shape is not known is kept out of the oval, which only takes a portrait */}
+            {hung.map((art, i) => (
+              <li key={art.desktop.src} data-fn-reveal="" data-wide={art.shape === "wide" ? "" : undefined} data-from-notion="">
+                <figure>
+                  <div className="pg-mount" data-frame={frameFor(drawings.length + i, art.shape !== "tall")}>
+                    <ArtPicture art={art} sizes={GALLERY_SIZES} />
+                  </div>
+                  {art.caption ? <figcaption>{art.caption}</figcaption> : null}
                 </figure>
               </li>
             ))}
@@ -73,7 +98,7 @@ export default async function ArtPage() {
           </p>
         </section>
 
-        {artSectionsWithWords(t).map((section, i) => (
+        {sections.map((section, i) => (
           <section key={section.id} className="container pg-section pg-chapter pg-art-row" aria-labelledby={section.id}>
             <span className="orn-flourish" aria-hidden="true" />
             <div className="pg-art-words" data-fn-reveal="">
@@ -90,12 +115,24 @@ export default async function ArtPage() {
               ))}
             </div>
             <div data-fn-reveal="">
-              {section.pictures.length ? (
+              {section.uploaded.length ? (
+                // the chapter's pictures, set in Notion
+                <div className="pg-media" data-from-notion="">
+                  {section.uploaded.map((art) => (
+                    <figure key={art.desktop.src}>
+                      <div className="pg-mount" data-frame={frameFor(i + CHAPTER_OFFSET, art.shape !== "tall")}>
+                        <ArtPicture art={art} sizes={CHAPTER_SIZES} />
+                      </div>
+                      {art.caption ? <figcaption>{art.caption}</figcaption> : null}
+                    </figure>
+                  ))}
+                </div>
+              ) : section.pictures.length ? (
                 <div className="pg-media">
                   {section.pictures.map((picture) => (
                     <figure key={picture.src}>
                       <div className="pg-mount" data-frame={frameFor(i + CHAPTER_OFFSET, picture.width > picture.height)}>
-                        <Image src={picture.src} alt={picture.alt} width={picture.width} height={picture.height} sizes="(min-width: 900px) 34rem, 92vw" />
+                        <Image src={picture.src} alt={picture.alt} width={picture.width} height={picture.height} sizes={CHAPTER_SIZES} />
                       </div>
                       <figcaption>{picture.caption}</figcaption>
                     </figure>
@@ -110,7 +147,7 @@ export default async function ArtPage() {
           </section>
         ))}
       </div>
-      <JsonLd data={artJsonLd(copy)} />
+      <JsonLd data={artJsonLd(copy, hung)} />
     </PageFrame>
   );
 }

@@ -21,6 +21,7 @@ Copy, with one rule softened so the site can never go blank (see
 - [Find a slot](#find-a-slot)
 - [Blanks in curly brackets](#blanks-in-curly-brackets)
 - [Share pictures](#share-pictures)
+- [Pictures of the work and the art](#pictures-of-the-work-and-the-art)
 - [What stays in the code](#what-stays-in-the-code)
 - [Words to edit with care](#words-to-edit-with-care)
 - [Seeding the database](#seeding-the-database)
@@ -95,14 +96,14 @@ Titles are `area.name`, so rows sort into groups:
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work that has no case study yet (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`… |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)) |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive guest in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
 | `book.` | The Selected Work book: its page labels, buttons, hints and screen-reader labels |
-| `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, `site` (what the link to the live work calls it, after "Visit"), and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it) |
+| `book.project.<project>.` | Each project, in the book and in its case study: `name`, `tagline`, `hook`, `description`, `year`, `role`, `problem`, `approach`, `decision.1`…, `proof.figure`, `proof.caption`, `outcome.1`…, `note.1`… (field notes), `next`, `shotCaption`, `stack.1`…, `site` (what the link to the live work calls it, after "Visit"), and `shot.desktop` / `shot.phone` (what each screenshot shows, for people who can't see it, whether the code's file or a picture set in Notion) |
 | `study.` | A case study's own words: its headings, the labels beside Kind, Year, Role and Built with, and its buttons |
 | `meta.work.` | The title and description of every `/work/<project>` page |
 | `about.` | The About section, paragraph by paragraph, and the library card that closes it (its title and the pocket's label) |
@@ -316,7 +317,9 @@ them out to the pixel as before.
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy, pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links` |
+| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures` |
+| `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
+| `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
 | `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
 | `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
@@ -343,21 +346,79 @@ Notion off, and one reading every slot from the stand-in.
 | `<head>` | Every page | Identical except one fix: `/privacy` and `/terms` now name themselves as canonical instead of the home page |
 | States reached by clicking | Case-study window, reopened cookie banner, phone menu, merge game in play | Identical |
 
-## Pictures of client work
+## Pictures of the work and the art
 
-Every Work-page entry (`ENTRIES` in `src/lib/site/portfolio.ts`) is shown on
-two screens, a computer's and a phone's, and shows a site drawing until it has
-a real picture for each. There are two ways to give it one:
+Pictures are set on the rows of the work and the art themselves, in the
+**🎃 Denot content** database, in two properties under **Work and art**:
 
-- **In Notion, no code:** upload the picture to the **Image** of the row
-  `portfolio.entry.<slug>.shot.desktop` or `portfolio.entry.<slug>.shot.phone`.
-  The row's **Text** is the picture's alt text. A case study's are
-  `book.project.<id>.shot.desktop` and `.phone`.
-- **In the code:** put the file under `public/work/` and add it to the entry's
-  `shots` (`src`, `width`, `height`, `alt`). A picture in Notion takes its
-  place.
+| Property | On a **Work** row | On an **Art** row |
+|---|---|---|
+| **Desktop Image** | The picture in the computer's frame | The chapter's pictures, one a file, as a computer shows them |
+| **Mobile Image** | The picture in the phone's frame | The same pictures cut for a phone: the file at the same place in the list. Empty: the Desktop Image on every screen |
+
+A row is read when **Published** is ticked and **Hidden** is not, and is tied
+to its work or chapter by its **Slug**. Changes show within a minute, with no
+deploy. Upload pictures as large as you like: the site sends each at the
+width it is shown, as WebP.
+
+### Work
+
+A piece of work is shown on two screens, a computer's and a phone's: in the
+book on the home page, in its case study (`/work/<id>`) and on its plate on
+the Work page. Each frame's picture is the first of these that has one
+(`src/lib/site/shots.ts`):
+
+1. the work's row (Kind = Work, its **Slug** the work's id): the first file
+   of **Desktop Image** or **Mobile Image**;
+2. the **Image** of the frame's Site Copy row: `book.project.<id>.shot.desktop`
+   or `.phone` for a case study, `portfolio.entry.<slug>.shot.desktop` or
+   `.phone` for other work (the way pictures were first set from Notion);
+3. the file the code names under `shots` (`src/data/projects.ts`,
+   `src/lib/site/portfolio.ts`), a file under `public/work/`.
+
+A frame with none says "Coming soon"; a Work-page entry with no picture at
+all keeps its drawing.
+
+**Alt text.** Whichever picture shows, the frame's Site Copy row
+(`book.project.<id>.shot.desktop`, `portfolio.entry.<slug>.shot.phone`…)
+holds what it shows, for people who can't see it. Upload a new picture,
+reword its row. Every frame has a row, so a picture added from Notion alone
+has words; until they are written, they say "<name>, on a computer".
 
 `portfolio.entry.<slug>.credit` names whose pictures they are when they are
 not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
 words of the link to the live work. Crop anything personal (a learner's name,
-a debug line) out of a screenshot before it goes in.
+a debug line) out of a screenshot before it goes in. A frame is cut to fit
+from the top, so a screenshot of a page's top shows as it was taken.
+
+### Art
+
+Each chapter of the Art page has a row (Kind = Art), its **Slug** the
+chapter's: `drawings` (Image-making), `dance`, `world-zombie-day` and
+`fiction` (`src/lib/site/art-pictures.ts`).
+
+- In **Image-making** the pictures hang after the drawings the site is made
+  of, each in a carved frame of its own.
+- In any other chapter they take the place of the drawn plate that stands in
+  until the chapter has pictures.
+
+On a phone (a screen under 768 pixels wide), each picture's **Mobile Image**
+shows instead of its Desktop Image: crop a wide photograph tall for it, or
+leave it out. Each is framed as a landscape or a portrait by its own shape.
+
+**Words.** The row's **Text** gives the pictures' words, a paragraph each,
+in the same order as the files, with a blank line between (Shift+Enter in
+Notion). Its lines are the caption; a line starting `Alt:` is what the
+picture shows, read to screen readers and not shown, as in a note's caption:
+
+```
+Giselle, Seattle, 2009
+Alt: Four dancers mid-leap on a bare stage under a blue light
+
+Rehearsal
+Alt: A dancer stretching at the barre
+```
+
+A picture with no `Alt:` line is described by its caption, or with neither
+by `art.picture.alt` ("Dance: picture 2"). A bare `Alt:` marks it as
+decoration. The drawings' own words stay in their slots (`art.drawing.<n>.`).

@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
-import { authorOf, contentQuery, personNamed, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
+import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readPost, schemaOf, type Person } from "./posts";
 import { noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
 
 const text = (s: string): RichRun[] => (s ? [{ type: "text", plain_text: s, text: { content: s } }] : []);
+
+type FileItem = { type: string; name?: string; file?: { url: string }; external?: { url: string } };
+
+/** A file uploaded to Notion, as a query gives it: an address that expires. */
+const upload = (name: string): FileItem => ({ type: "file", name, file: { url: `https://s3.example/${name}?X-Amz-Signature=sig` } });
 
 /** A row of a REPO THEM database, as a query returns it. */
 function row(props: {
@@ -22,7 +27,9 @@ function row(props: {
   featured?: boolean;
   author?: string;
   cover?: NotionRow["cover"];
-  image?: { type: string; name?: string; file?: { url: string }; external?: { url: string } }[];
+  image?: FileItem[];
+  desktopImage?: FileItem[];
+  mobileImage?: FileItem[];
   font?: string;
   text?: string;
   link?: string;
@@ -41,6 +48,8 @@ function row(props: {
     Featured: { type: "checkbox", checkbox: props.featured ?? false },
     Author: { type: "rich_text", rich_text: text(props.author ?? "") },
     Image: { type: "files", files: props.image ?? [] },
+    "Desktop Image": { type: "files", files: props.desktopImage ?? [] },
+    "Mobile Image": { type: "files", files: props.mobileImage ?? [] },
     Font: { type: "select", select: props.font ? { name: props.font } : null },
     Text: { type: "rich_text", rich_text: text(props.text ?? "") },
     Link: { type: "url", url: props.link ?? null },
@@ -182,6 +191,65 @@ describe("readContent", () => {
     expect(readContent([row({ kind: null, title: "A note", order: 1 })]).workOrder).toEqual({});
   });
 
+  it("reads a Work row's Desktop Image and Mobile Image as its computer and phone pictures, by its Slug", () => {
+    const work = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Work", title: slug, slug, ...more });
+    const content = readContent([
+      work("w1", "google-retail-training", { desktopImage: [upload("home.png"), upload("second.png")], mobileImage: [upload("lesson.png")] }),
+      work("w2", "starboard", { desktopImage: [{ type: "external", external: { url: "https://example.com/board.png" } }] }),
+      work("w3", "oracle-cards", { mobileImage: [upload("card.png")] }),
+      work("w4", "sea-buddies"), // no pictures: the code's
+      work("w5", "deadgoodclub", { desktopImage: [upload("x.png")], hidden: true }), // hidden
+      work("w6", "repothem", { desktopImage: [upload("x.png")], published: false }), // unticked
+      work("w7", "google-retail-training", { desktopImage: [upload("late.png")] }), // a second row: the first wins
+      work("w8", "", { desktopImage: [upload("x.png")] }), // no Slug
+      row({ id: "c1", kind: "Site Copy", title: "starboard", desktopImage: [upload("x.png")] }), // not a Work row
+    ]);
+    expect(Object.keys(content.workPictures)).toEqual(["google-retail-training", "starboard", "oracle-cards"]);
+    // the first file of each: one picture a frame
+    expect(content.workPictures["google-retail-training"].desktop).toMatchObject({ owner: "page", id: "w1", field: "prop", prop: "Desktop Image", index: 0, name: "home.png" });
+    expect(content.workPictures["google-retail-training"].phone).toMatchObject({ id: "w1", prop: "Mobile Image", index: 0, name: "lesson.png" });
+    expect(content.workPictures.starboard).toEqual({ desktop: expect.objectContaining({ external: "https://example.com/board.png" }) });
+    expect(content.workPictures["oracle-cards"]).toEqual({ phone: expect.objectContaining({ prop: "Mobile Image" }) });
+    // never Notion's address, which expires within the hour
+    expect(JSON.stringify(content)).not.toContain("s3.example");
+  });
+
+  it("reads an Art row's pictures in order, each with its phone version and its words", () => {
+    const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: slug, slug, ...more });
+    const content = readContent([
+      art("a1", "dance", {
+        desktopImage: [upload("stage-wide.jpg"), upload("rehearsal.jpg"), upload("bow.jpg")],
+        mobileImage: [upload("stage-tall.jpg")],
+        text: "Giselle, 2009\nAlt: Four dancers mid-leap on a bare stage\n\nRehearsal \u2014 Seattle\n\nAlt:",
+      }),
+      art("a2", "fiction", { mobileImage: [upload("chart.jpg")] }),
+      art("a3", "world-zombie-day"), // no pictures: the drawn plate stays
+      art("a4", "drawings", { desktopImage: [upload("x.jpg")], hidden: true }),
+      art("a5", "dance", { desktopImage: [upload("late.jpg")] }), // a second row: the first wins
+    ]);
+    expect(Object.keys(content.artPictures)).toEqual(["dance", "fiction"]);
+    const [stage, rehearsal, bow] = content.artPictures.dance;
+    expect(stage.desktop).toMatchObject({ id: "a1", prop: "Desktop Image", index: 0 });
+    expect(stage.mobile).toMatchObject({ id: "a1", prop: "Mobile Image", index: 0 });
+    expect(stage).toMatchObject({ caption: "Giselle, 2009", alt: "Four dancers mid-leap on a bare stage" });
+    // no Mobile Image at its place: the one picture on every screen; no em dash in the site's words
+    expect(rehearsal).toMatchObject({ desktop: { index: 1 }, caption: "Rehearsal, Seattle", alt: null });
+    expect(rehearsal).not.toHaveProperty("mobile");
+    // a bare Alt: marks it as decoration
+    expect(bow).toMatchObject({ caption: "", alt: "" });
+    // a Mobile Image alone is shown on every screen
+    expect(content.artPictures.fiction).toEqual([{ desktop: expect.objectContaining({ prop: "Mobile Image", index: 0 }), caption: "", alt: null }]);
+  });
+
+  it("reads pictures' words a paragraph each: the caption, and an Alt: line", () => {
+    expect(pictureWords("")).toEqual([]);
+    expect(pictureWords("One\r\n\r\nTwo\nmore\n  \nalt text: Three's alt")).toEqual([
+      { caption: "One", alt: null },
+      { caption: "Two more", alt: null },
+      { caption: "", alt: "Three's alt" },
+    ]);
+  });
+
   it("reads a Site Copy row's Image as that slot's picture, never Notion's file address", () => {
     const content = readContent([
       row({ id: "a", kind: "Site Copy", title: "meta.site.image", text: "Denot", image: [{ type: "file", name: "share.png", file: { url: "https://s3.example/share.png?sig" } }] }),
@@ -256,8 +324,8 @@ describe("the query", () => {
     const ticked = { property: "Published", checkbox: { equals: true } };
     const kind = (name: string) => ({ and: [ticked, { property: "Kind", select: { equals: name } }] });
     // every slot, not only Field Notes': all the site's words are Site Copy rows
-    // and the Work rows, for their Order: the book's order
-    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work")] });
+    // and the Work and Art rows, for the book's order and their pictures
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), kind("Art")] });
     expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 
