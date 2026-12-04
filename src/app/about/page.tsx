@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { projects, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
-import { cvWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { picture } from "@/lib/field-notes/media-sizes";
 import { portraitOf } from "@/lib/site/author";
@@ -105,11 +105,9 @@ export default async function AboutPage() {
             {person.description}
           </p>
           <blockquote className="pg-quote" data-fn-reveal="">
-            {cvWithWords(t)
-              .intro.slice(1)
-              .map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+            {introShown(cvWithWords(t).intro).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
             <footer>{t("profile.ui.quoteBy")}</footer>
           </blockquote>
           <p className="pg-actions" data-fn-reveal="">

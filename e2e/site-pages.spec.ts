@@ -570,6 +570,7 @@ test.describe("the phone menu", () => {
   const sheet = (page: Page) => page.locator("#nav-menu");
   const openMenu = (page: Page) => page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
   const close = (page: Page) => page.getByRole("button", { name: "Close menu" });
+  const picker = (page: Page) => page.locator('nav [data-season-controls="nav"]');
 
   test.beforeEach(async ({ page }) => {
     // a returning visitor: no bookmark, and they have answered the cookie pop-up
@@ -625,16 +626,73 @@ test.describe("the phone menu", () => {
     expect(Number.parseFloat(await chapters.first().locator(".nav-menu-title").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(28);
 
     // Labelled as the site labels its sections, a fleuron before the words; no swash.
-    await expect(sheet(page).locator(".nav-menu-head > .orn-fleuron")).toHaveCount(2);
+    await expect(sheet(page).locator(".nav-menu-head > .orn-fleuron")).toHaveCount(1);
     await expect(sheet(page).locator(".orn-flourish")).toHaveCount(0);
-    // Under the chapters, the season picker, the whole of it on screen.
-    const lastChapter = (await chapters.last().boundingBox())!;
-    const picker = (await sheet(page).locator('[data-season-controls="menu"]').boundingBox())!;
-    expect(picker.y).toBeGreaterThan(lastChapter.y + lastChapter.height);
-    expect(picker.y + picker.height).toBeLessThanOrEqual(844);
+    // The season picker is not on the sheet: it stays in the bar above it.
+    await expect(sheet(page).locator("[data-season-controls]")).toHaveCount(0);
+    await expect(page.locator('nav [data-season-controls="nav"]')).toBeVisible();
   });
 
-  test("sets everything to the left, in line with the logo, Season ruled off as Contents is, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+  test("keeps the season picker in the bar, just left of the menu button, clear of the logo, a thumb's target each", async ({ page }) => {
+    // a tall phone, an everyday one, the smallest still in use, and one held sideways
+    for (const [width, height] of [
+      [390, 844],
+      [375, 667],
+      [320, 568],
+      [740, 360],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/about");
+      const size = `${width}x${height}`;
+      await expect(picker(page), size).toBeVisible();
+      const at = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const pill = box('[data-season-controls="nav"] .season-picker');
+        return {
+          bar: box("nav > div"),
+          logo: box("[data-nav-logo]"),
+          pill,
+          button: box(".nav-menu-button"),
+          lines: box(".nav-menu-button > span"),
+          targets: [...document.querySelectorAll('[data-season-controls="nav"] input')].map((el) => el.getBoundingClientRect().toJSON()),
+          scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      const middle = (b: { top: number; height: number }) => b.top + b.height / 2;
+      // in the bar, on its middle line with the menu button
+      expect(at.pill.top, size).toBeGreaterThanOrEqual(at.bar.top);
+      expect(at.pill.bottom, size).toBeLessThanOrEqual(at.bar.bottom);
+      expect(Math.abs(middle(at.pill) - middle(at.button)), size).toBeLessThanOrEqual(1);
+      // just left of the menu button: a short way from its lines, never on them
+      const gap = at.lines.left - at.pill.right;
+      expect(gap, size).toBeGreaterThanOrEqual(16);
+      expect(gap, size).toBeLessThanOrEqual(40);
+      // clear of the logo, and nothing wider than the page
+      expect(at.pill.left - at.logo.right, size).toBeGreaterThanOrEqual(16);
+      expect(at.scroll, size).toBe(0);
+      // each season a target a thumb can find: 44 px tall, side by side, none overlapping
+      expect(at.targets, size).toHaveLength(4);
+      for (const target of at.targets) {
+        expect(target.height, size).toBeGreaterThanOrEqual(44);
+        expect(target.width, size).toBeGreaterThanOrEqual(28);
+      }
+      for (let i = 1; i < at.targets.length; i++) expect(at.targets[i].left, size).toBeGreaterThanOrEqual(at.targets[i - 1].right);
+    }
+
+    // A tap changes the season, with the menu closed...
+    await picker(page).getByRole("radio", { name: "Winter" }).click({ force: true });
+    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+    // ...and with it open: the picker stays in the bar over the sheet, and
+    // choosing a season leaves the menu open, so the change can be seen
+    await openMenu(page);
+    await expect(sheet(page)).toBeVisible();
+    await expect(picker(page)).toBeVisible();
+    await picker(page).getByRole("radio", { name: "Spring" }).click({ force: true });
+    await expect(page.locator("html")).toHaveAttribute("data-season", "spring");
+    await expect(sheet(page)).toBeVisible();
+  });
+
+  test("sets everything to the left, in line with the logo, a floral sprig in each corner and nothing touching them", async ({ page }) => {
     // a tall phone, an everyday one, and the smallest still in use
     for (const [width, height] of [
       [390, 844],
@@ -654,8 +712,6 @@ test.describe("the phone menu", () => {
         const parts = {
           heading: $("h2"),
           chapters: $("ol"),
-          season: $("p.nav-menu-head"),
-          picker: $('[data-season-controls="menu"]'),
         };
         const touching = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         const left = (el: Element) => Math.round(box(el).left);
@@ -678,23 +734,8 @@ test.describe("the phone menu", () => {
               .filter(([, el]) => touching(box(el), DOMRect.fromRect(corner)))
               .map(([part]) => `${corner.name} on ${part}`),
           ),
-          // the Season section: how far under the chapters, and its rules
-          // beside Contents's (the solid one under its label, the dotted one
-          // closing a row)
-          season: (() => {
-            const [ol, h2, head, picker] = [$("ol"), $("h2"), $("p.nav-menu-head"), $('[data-season-controls="menu"]')];
-            const rule = (el: Element, side: "Top" | "Bottom") => {
-              const style = getComputedStyle(el);
-              return [style[`border${side}Width`], style[`border${side}Style`], style[`border${side}Color`]].join(" ");
-            };
-            return {
-              gap: Math.round(box(head).top - box(ol).bottom),
-              rules: [rule(ol, "Top"), rule(picker, "Top")],
-              under: [Math.round(box(ol).top - box(h2).bottom), Math.round(box(picker).top - box(head).bottom)],
-              widths: [Math.round(box(ol).width), Math.round(box(picker).width)],
-              closing: [rule(menu.querySelector("ol li")!, "Bottom"), rule(picker, "Bottom")],
-            };
-          })(),
+          // Contents's rules: the solid one under its label, the dotted one closing each chapter
+          rules: [getComputedStyle($("ol")).borderTop, getComputedStyle($("ol li")).borderBottom],
           // the whole page on screen without scrolling the sheet
           scrolls: menu.scrollHeight - menu.clientHeight,
           // the paper running on below the sheet, out of sight
@@ -703,7 +744,7 @@ test.describe("the phone menu", () => {
         };
       });
       const size = `${width}x${height}`;
-      expect(at.lefts, size).toEqual(Array(4 + 4).fill(at.logo));
+      expect(at.lefts, size).toEqual(Array(2 + 4).fill(at.logo));
       expect(new Set(at.titles).size, size).toBe(1);
       expect(at.titles[0], size).toBeGreaterThan(at.logo + 24);
       expect(at.corners.map((c) => c.name), size).toEqual(["nav-menu-corner-tl", "nav-menu-corner-tr", "nav-menu-corner-br", "nav-menu-corner-bl"]);
@@ -718,16 +759,8 @@ test.describe("the phone menu", () => {
         expect([x, y], `${size} ${corner.name}`).toEqual([10, 10]);
       }
       expect(at.touching, size).toEqual([]);
-      // Season a short way under the chapters, not pushed down to the foot of
-      // the screen (closer on a short phone), its label ruled off as Contents
-      // is, and its picker's row closed as a chapter's is
-      expect(at.season.gap, size).toBe(height > 600 ? 40 : 28);
-      expect(at.season.rules[0], size).toMatch(/^1(\.5)?px solid /);
-      expect(at.season.rules[1], size).toBe(at.season.rules[0]);
-      expect(at.season.under[1], size).toBe(at.season.under[0]);
-      expect(at.season.widths[1], size).toBe(at.season.widths[0]);
-      expect(at.season.closing[0], size).toMatch(/^1(\.5)?px dotted /);
-      expect(at.season.closing[1], size).toBe(at.season.closing[0]);
+      expect(at.rules[0], size).toMatch(/^1(\.5)?px solid /);
+      expect(at.rules[1], size).toMatch(/^1(\.5)?px dotted /);
       expect(at.scrolls, size).toBe(0);
       const [, offset] = at.under.match(/\) 0px (\d+(?:\.\d+)?)px 0px/) ?? [];
       expect(at.under.startsWith(at.paper), size).toBe(true);
@@ -743,7 +776,6 @@ test.describe("the phone menu", () => {
     await expect(page.locator("html")).toHaveAttribute("data-menu", "open");
     await expect(page.locator("main")).toHaveAttribute("inert", "");
     await expect(page.locator("main ~ footer, body > footer").first()).toHaveAttribute("inert", "");
-    await expect(page.locator("[data-festive-button]")).toHaveAttribute("inert", "");
     // a swipe or a wheel over the sheet does not move the page
     await page.mouse.move(200, 500);
     await page.mouse.wheel(0, 800);
@@ -808,14 +840,14 @@ test.describe("the phone menu", () => {
     await expect(page.locator("main")).not.toHaveAttribute("inert");
   });
 
-  test("on a phone held sideways, scrolls within itself to the season picker", async ({ page }) => {
+  test("on a phone held sideways, scrolls within itself to its last chapter", async ({ page }) => {
     await page.setViewportSize({ width: 740, height: 360 });
     await page.goto("/about");
     await openMenu(page);
-    const picker = sheet(page).locator('[data-season-controls="menu"]');
-    await picker.scrollIntoViewIfNeeded();
-    await expect(picker).toBeInViewport();
-    await picker.getByRole("radio", { name: "Winter" }).click({ force: true });
-    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+    const last = sheet(page).getByRole("link", { name: "Field Notes" });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    // the bar, and its season picker, stay put above the sheet
+    await expect(page.locator('nav [data-season-controls="nav"]')).toBeInViewport();
   });
 });

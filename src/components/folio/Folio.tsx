@@ -18,9 +18,6 @@ import { useFlip } from "./useFlip";
 import styles from "./Folio.module.css";
 
 const WORK_PATH = /^\/work\/([^/]+)/;
-/** The filter that prints a character on the page; Folio.module.css names it in .mascot. One book to a page. */
-export const PRINT_FILTER = "folio-print";
-
 /**
  * Selected Work as an open book that fills the section. Each work is a
  * spread (one page on a phone), and moving between works turns a page:
@@ -197,20 +194,6 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         <p className={styles.sr} aria-live="polite">
           {position(index)}
         </p>
-
-        {/*
-          The characters are printed on the page, not stuck on top of it: this
-          multiplies each into the colour of the paper, so its white is the
-          page's cream and it casts no shadow (Folio.module.css, .mascot). It
-          stays whole where a character stands in front of a screenshot.
-        */}
-        <svg className={styles.defs} aria-hidden="true" focusable="false">
-          <filter id={PRINT_FILTER} colorInterpolationFilters="sRGB">
-            <feFlood className={styles.printPaper} result="paper" />
-            <feBlend in="SourceGraphic" in2="paper" mode="multiply" result="printed" />
-            <feComposite in="printed" in2="SourceAlpha" operator="in" />
-          </filter>
-        </svg>
 
         {/* Every character is fetched up front, so a page never turns to a blank one. */}
         <div className={styles.preload} aria-hidden="true">

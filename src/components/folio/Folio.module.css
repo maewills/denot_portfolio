@@ -401,24 +401,10 @@ button.catch:hover {
   max-width: 44%;
   object-fit: contain;
   object-position: 0 100%;
-  /* printed on the page, not stuck on it: multiplied into the paper's colour,
-     with no shadow (the filter is in Folio.tsx, PRINT_FILTER) */
-  filter: url(#folio-print);
+  /* on the page, not floating above it: no shadow, and in the character's
+     own colours, never tinted with the paper's (a white ghost stays white) */
   pointer-events: none;
   -webkit-user-drag: none;
-}
-
-/* The print filter's defs take no room. Its paper is the page's colour where
-   the characters stand, low on the page: two parts cream to three of the
-   deeper tone the page shades to (.page). */
-.defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-.printPaper {
-  flood-color: color-mix(in srgb, var(--k-f4e7c6) 40%, var(--k-e6d2a2));
 }
 
 /* Under the shots: the link to the live work, then the figure's caption. */

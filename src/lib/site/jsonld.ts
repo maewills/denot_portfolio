@@ -84,7 +84,7 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
           ...(portrait ? { image: portrait } : {}),
           worksFor: [
             { "@id": ORGANIZATION_ID },
-            ...cv.experience.filter((job) => !isYear(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),
+            ...cv.experience.filter((job) => job.organisation && !isYear(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),
           ],
           hasOccupation: cv.experience.map((job) => ({
             "@type": "Role",
@@ -92,7 +92,7 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
             startDate: job.from,
             ...(isYear(job.to) ? { endDate: job.to } : {}),
             hasOccupation: { "@type": "Occupation", name: job.title },
-            memberOf: { "@type": "Organization", name: job.organisation },
+            ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
           })),
           alumniOf: cv.education.map((q) => ({ "@type": "CollegeOrUniversity", name: q.school })),
           hasCredential: cv.education.map((q) => ({

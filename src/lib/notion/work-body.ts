@@ -38,8 +38,9 @@ export type WorkBody = {
   proof?: { figure?: string; caption: string }
 }
 
-/** A heading's words, to match by: no case, plain apostrophes, no closing colon. */
-const named = (text: string) =>
+/** A heading's words, to match by: no case, plain apostrophes, no closing colon.
+ *  A Page row's body names its parts the same way (./page-body.ts). */
+export const named = (text: string) =>
   text
     .replace(/[‘’]/g, "'")
     .trim()
