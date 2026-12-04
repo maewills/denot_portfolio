@@ -746,7 +746,8 @@ test.describe("reduced motion", () => {
     // The bookmark simply appears.
     await expect(bookmark(page)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".season-guide")).toBeHidden();
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
+    await expect(bookmark(page)).toHaveCount(0);
 
     // On the home page: starts again at once, with no night.
     await startsAgain(page, async () => {
@@ -844,8 +845,10 @@ test.describe("the bookmark and the keyboard", () => {
     await expect(track).toHaveCSS("outline-style", "solid");
     await expect(track).toHaveCSS("border-radius", "999px");
 
-    // Done is the site's bookplate button.
-    await expect(bookmark(page).getByRole("button", { name: "Done" })).toHaveClass(/\bbtn-primary\b/);
+    // Its switch is all there is to press: no button to put it away.
+    await expect(bookmark(page).getByRole("button")).toHaveCount(0);
+    await expect(bookmark(page).getByRole("switch")).toHaveCount(1);
+    await expect(bookmark(page)).not.toContainText(/\bdone\b/i);
 
     await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
@@ -901,10 +904,35 @@ test.describe("the bookmark hangs from the top of the page", () => {
     await expect(navControls(page).locator(".season-picker")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     // Once it is put away, the picker is a picker again.
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
     await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
+
+  for (const width of [1440, 390]) {
+    test(`its question stands centred, its switch centred below it, clear of the corner sprigs, at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await firstVisit(page);
+      const at = await bookmark(page).evaluate((card) => {
+        const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+        const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+        const paper = box(".bm-paper");
+        const pieces = { question: box(".bm-row b"), line: box(".bm-row small"), switch: box('.bm-row [role="switch"]') };
+        const corners = [box(".bm-corner-bl"), box(".bm-corner-br")];
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return {
+          offCentre: Object.values(pieces).map((rect) => Math.abs(middle(rect) - middle(paper))),
+          textAlign: getComputedStyle(card.querySelector(".bm-row")!).textAlign,
+          switchBelow: pieces.switch.top - pieces.line.bottom,
+          onASprig: Object.entries(pieces).filter(([, rect]) => corners.some((corner) => meets(rect, corner))).map(([name]) => name),
+        };
+      });
+      for (const off of at.offCentre) expect(off).toBeLessThanOrEqual(1);
+      expect(at.textAlign).toBe("center");
+      expect(at.switchBelow).toBeGreaterThanOrEqual(8);
+      expect(at.onASprig).toEqual([]);
+    });
+  }
 
   test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1118,9 +1146,9 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its switch and Done, then out.
-      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
-      await expect(bookmark(page).getByRole("button", { name: "Done" })).toBeFocused();
+      // Its switch, then out.
+      await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sheet(page)).toHaveCount(0);
       expect(await asked(page)).toBe("1");
@@ -1161,13 +1189,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       await expect(bookmark(page)).toHaveCount(0);
     });
 
-    test("Done gives the keyboard back to the picker", async ({ page }) => {
+    test("Escape gives the keyboard back to the picker", async ({ page }) => {
       const rec = await bookmarkOut(page);
-      await bookmark(page).getByRole("button", { name: "Done" }).click();
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
       await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
       await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "done" });
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "escape" });
     });
   });
 

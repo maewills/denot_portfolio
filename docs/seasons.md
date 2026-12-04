@@ -29,8 +29,9 @@ from the nav. Their choice is remembered in their browser.
    and swings from the top as it settles. On a phone, where the picker is in
    the menu, it hangs under the menu button. The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
-   floral corners and swash in pumpkin, the bookplate button), and asks one
-   thing: **Update season?**, a switch to the season outside their window
+   floral corners and swash in pumpkin), and asks one
+   thing, centred under its swash: **Update season?**, and below it a
+   switch to the season outside their window
    (by their own clock, and their hemisphere from their time zone). It does
    not ask about Festive: that is the lightbulb in the corner, an easter egg
    (point 3).
@@ -38,7 +39,8 @@ from the nav. Their choice is remembered in their browser.
    **Changing season answers it**, with its switch or the picker (its
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
-   back. **Done** or Escape puts it away, and the keyboard goes back to the
+   back. It has no button to put it away: answering it or browsing on
+   does. Escape puts it away too, and the keyboard goes back to the
    picker. A visitor who goes on browsing instead of answering it does not
    have to: a click elsewhere, scrolling (more than 48 px either way) or
    Tab taking the focus out of it rolls it back up into the top of the
@@ -48,7 +50,8 @@ from the nav. Their choice is remembered in their browser.
    is put away for good: it is shown once per browser, on the home page
    only, and it never drops twice. It takes the keyboard's focus itself (so
    a screen reader reads it out); Tab then goes to its switch, whose focus
-   ring is the site's pumpkin ring drawn round the switch's track.
+   ring is the site's pumpkin ring drawn round the switch's track; one
+   more Tab takes the focus out, and it rolls up.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is at the foot of the menu ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
@@ -490,8 +493,8 @@ while the home page that a change of season started again is loading.
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
-`done`, `escape` or `switched` (a season chosen with its switch or the
-picker) when answered; `clicked_away`, `scrolled`, `tabbed_away` or
+`switched` (a season chosen with its switch or the picker) or `escape`
+when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 `left_page` (another page, a reload, the tab closed) when the visitor went
 on browsing). `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).

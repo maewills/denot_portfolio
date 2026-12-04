@@ -67,7 +67,6 @@ const WRITTEN = {
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   "nav.season.prompt.update.inSeason": "You're already in season",
-  "nav.season.prompt.done": "Done",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",

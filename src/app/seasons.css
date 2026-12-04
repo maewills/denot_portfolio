@@ -355,8 +355,7 @@
 /* ── The opening bookmark ──────────────────────────────────────────────── */
 /* A paper bookmark hanging from the nav: one matte sheet of the slip paper
    the cookie pop-up is printed on, a double rule and the site's floral
-   corners and swash in pumpkin, the site's switch and bookplate button,
-   and its woven ribbon. The paper does not shine: no sheen, no bevel. */
+   corners and swash in pumpkin, the site's switch, and its woven ribbon. The paper does not shine: no sheen, no bevel. */
 
 /* It hangs from the top of the page, inside the nav but behind the nav's
    own controls (z-index -1 in the nav's stacking context): the ribbon passes
@@ -423,13 +422,16 @@
   width: 9.5rem;
   margin-block: 4px 6px;
 }
+/* The question, centred like the motto above it, and its switch centred
+   below it: the sheet's last line, standing between the corner sprigs as
+   the motto's first line does between the top ones (e2e/seasons.spec.ts). */
 .season-bookmark .bm-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 11px 0;
-  text-align: left;
+  text-align: center;
 }
 .season-bookmark .bm-row b {
   display: block;
@@ -452,10 +454,6 @@
 }
 .season-bookmark .season-switch {
   flex: none;
-}
-.season-bookmark .bm-done {
-  margin: 10px auto 18px;
-  min-width: 8rem;
 }
 /* The ribbon: the original woven ribbon (90 px of the season's accent, its
    threads, its pale selvedges, a 28 px swallowtail), sewn in at the top
