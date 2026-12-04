@@ -126,6 +126,8 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
       out[path("art", "section", section.id, "picture", i + 1, "alt") as PageKey] = picture.alt
       out[path("art", "section", section.id, "picture", i + 1, "caption") as PageKey] = picture.caption
     })
+    // a film in the chapter's frame: its caption (the row's Link can change the film)
+    if (section.video) out[`art.section.${section.id}.video`] = section.video.caption
   }
 
   // The link-in-bio page (src/lib/site/links.ts)
@@ -297,6 +299,7 @@ export function artSectionsWithWords(t: Read): ArtSection[] {
       alt: t(path("art", "section", section.id, "picture", i + 1, "alt") as PageKey),
       caption: t(path("art", "section", section.id, "picture", i + 1, "caption") as PageKey),
     })),
+    ...(section.video ? { video: { ...section.video, caption: t(`art.section.${section.id}.video`) } } : {}),
   }))
 }
 

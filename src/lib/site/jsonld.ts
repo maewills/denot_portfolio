@@ -138,7 +138,14 @@ export function workIndexJsonLd(copy: SiteCopy) {
  * on the Image-making row in Notion when it has some (src/lib/site/art-pictures.ts),
  * else the site's own drawings. The drawn plates are ornament and claim nothing.
  */
-export function artJsonLd(copy: SiteCopy, uploaded: readonly { desktop: { src: string }; caption: string; alt: string }[] = []) {
+/** The Art page as a collection of her artworks. `elsewhere`: the addresses of
+ *  her art off this site (her YouTube, her Etsy shop: src/lib/site/art.ts),
+ *  given as the page's related links. */
+export function artJsonLd(
+  copy: SiteCopy,
+  uploaded: readonly { desktop: { src: string }; caption: string; alt: string }[] = [],
+  elsewhere: readonly string[] = [],
+) {
   const t = reader(copy);
   const url = `${SITE_URL}${ART_PATH}`;
   const works = uploaded.length
@@ -154,6 +161,7 @@ export function artJsonLd(copy: SiteCopy, uploaded: readonly { desktop: { src: s
       inLanguage: "en",
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": PERSON_ID },
+      ...(elsewhere.length ? { relatedLink: [...elsewhere] } : {}),
       hasPart: works.map((work) => ({
         "@type": "VisualArtwork",
         ...work,

@@ -72,7 +72,9 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
 
 /**
  * The Link of a Site Copy row: where a tipping page's button goes
- * (src/lib/site/support.ts). e2e/support-page.spec.ts checks each.
+ * (src/lib/site/support.ts), and where her art elsewhere is
+ * (src/lib/site/art.ts). e2e/support-page.spec.ts and e2e/site-pages.spec.ts
+ * check each.
  */
 export const COPY_LINKS: Record<string, string> = {
   "support.way.kofi": "https://ko-fi.com/denot-test",
@@ -80,6 +82,10 @@ export const COPY_LINKS: Record<string, string> = {
   // Buy Me a Coffee is no longer one of the ways: never offered, even with
   // a row in Notion at its real address
   "support.way.buymeacoffee": "https://buymeacoffee.com/denot-test",
+  // her YouTube moved, pasted with its share tag; Etsy's on the wrong site,
+  // so the code's address stands
+  "art.link.youtube": "https://www.youtube.com/@denot-test?si=AbCdEf123456",
+  "art.link.etsy": "https://etsy.com.evil.example/shop/denot-test",
 };
 
 /** The em dash, written as an escape: no file in the repo holds one

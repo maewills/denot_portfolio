@@ -15,7 +15,8 @@
  *   key, its Text the words, em dashes taken out; src/lib/copy/site-copy.ts
  *   lists them all); in
  *   its Image property, the share pictures (`meta.<page>.image`); in its
- *   Link property, an address a slot's words point to (`support.way.<id>`).
+ *   Link property, an address a slot's words point to (`support.way.<id>`,
+ *   `art.link.<id>`).
  * - **Work**: a piece of work, by its Slug: its Order, the place of its case
  *   study in the Selected Work book (src/lib/site/book.ts), and its Desktop
  *   Image and Mobile Image, the pictures in its computer and phone frames

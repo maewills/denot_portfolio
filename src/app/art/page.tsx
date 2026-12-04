@@ -4,7 +4,9 @@ import Link from "next/link";
 
 import { ArtPicture } from "@/components/ArtPicture";
 import { ArtPlate } from "@/components/ArtPlates";
+import { ArtVideo } from "@/components/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
+import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
@@ -12,6 +14,7 @@ import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
+import { chapterVideo, elsewhereUrl, placesOf, SECTIONS } from "@/lib/site/art";
 import { chapterPictures } from "@/lib/site/art-pictures";
 import { artJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
@@ -19,7 +22,8 @@ import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 /** Chapter numbers, as a book sets them. */
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
-/** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
+/** The words, the pictures, and the addresses of her art elsewhere come from
+ *  Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,14 +35,20 @@ const GALLERY_SIZES = "(min-width: 900px) 30vw, 46vw";
 const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
 
 export default async function ArtPage() {
-  const { copy, artPictures } = await getSiteContent();
+  const { copy, links, artPictures } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["art.", "meta.site.author"]));
   // the pictures set in Notion, each chapter's from its row (src/lib/site/art-pictures.ts)
   const described = (chapter: string) => (n: number) => fillIn(t("art.picture.alt"), { chapter, n });
   const drawings = drawingsWithWords(t);
   const hung = await chapterPictures(artPictures, "drawings", described(t("art.ui.drawings.heading")));
   const sections = await Promise.all(
-    artSectionsWithWords(t).map(async (section) => ({ ...section, uploaded: await chapterPictures(artPictures, section.id, described(section.title)) })),
+    artSectionsWithWords(t).map(async (section) => ({
+      ...section,
+      uploaded: await chapterPictures(artPictures, section.id, described(section.title)),
+      // a film in its frame, and where its art is off this site, each as Notion moves it (src/lib/site/art.ts)
+      film: chapterVideo(section, links),
+      elsewhere: section.place ? { id: section.place, url: elsewhereUrl(section.place, links), label: t(`art.link.${section.place}`) } : undefined,
+    })),
   );
   return (
     <PageFrame location="art">
@@ -115,6 +125,22 @@ export default async function ArtPage() {
                   {paragraph}
                 </p>
               ))}
+              {section.elsewhere ? (
+                // her art there; a click is counted as social_clicked
+                <p className="pg-art-place-line">
+                  <a
+                    href={section.elsewhere.url}
+                    target="_blank"
+                    rel="me noopener"
+                    data-social={section.elsewhere.id}
+                    className="btn btn-secondary pg-art-place"
+                    aria-label={fillIn(t("art.ui.newTab"), { label: section.elsewhere.label })}
+                  >
+                    <SocialIcon name={section.elsewhere.id} />
+                    <span>{section.elsewhere.label}</span>
+                  </a>
+                </p>
+              ) : null}
             </div>
             <div data-fn-reveal="">
               {section.uploaded.length ? (
@@ -128,6 +154,22 @@ export default async function ArtPage() {
                       {art.caption ? <figcaption>{art.caption}</figcaption> : null}
                     </figure>
                   ))}
+                </div>
+              ) : section.film ? (
+                // a film in the frame, played from YouTube only when pressed
+                <div className="pg-media" data-film="">
+                  <figure>
+                    <div className="pg-mount" data-frame={frameFor(i + CHAPTER_OFFSET, true)}>
+                      <ArtVideo
+                        embedUrl={section.film.embedUrl}
+                        title={section.film.caption}
+                        label={fillIn(t("art.video.play"), { title: section.film.caption, provider: section.film.provider })}
+                        poster={section.film.poster}
+                        sizes={CHAPTER_SIZES}
+                      />
+                    </div>
+                    <figcaption>{section.film.caption}</figcaption>
+                  </figure>
                 </div>
               ) : section.pictures.length ? (
                 <div className="pg-media">
@@ -149,7 +191,7 @@ export default async function ArtPage() {
           </section>
         ))}
       </div>
-      <JsonLd data={artJsonLd(copy, hung)} />
+      <JsonLd data={artJsonLd(copy, hung, placesOf(SECTIONS, links))} />
     </PageFrame>
   );
 }

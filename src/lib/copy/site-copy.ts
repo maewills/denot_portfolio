@@ -416,7 +416,7 @@ const WRITTEN = {
   "meta.portfolio.title": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, and a work of historical nautical fiction.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
   "meta.share.alt": "{name}: {roles}",
@@ -497,6 +497,13 @@ const WRITTEN = {
   "art.ui.intro": "{name} was a dancer before she was a designer. Symbolism, voice and atmosphere are still her working materials.",
   "art.ui.drawings.heading": "Image-making",
   "art.ui.drawings.intro": "The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.",
+  // Her art elsewhere, a button under its chapter's words (ELSEWHERE in src/lib/site/art.ts):
+  // art.link.<id> is its words, and the row's Link can move it, on that site only
+  "art.ui.newTab": "{label} (opens in a new tab)",
+  "art.link.youtube": "Watch on YouTube",
+  "art.link.etsy": "Shop on Etsy",
+  // A film in a chapter's frame (src/components/ArtVideo.tsx): what its play button is called
+  "art.video.play": "Play {title} (plays from {provider})",
 
   // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)

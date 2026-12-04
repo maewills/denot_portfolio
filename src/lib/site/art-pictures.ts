@@ -2,13 +2,15 @@
  * The Art page's pictures set in Notion, ready to draw (src/app/art).
  *
  * Each chapter of the page has a row in Notion (Kind = Art), its Slug the
- * chapter's id: `drawings` (Image-making), `dance`, `world-zombie-day` and
- * `fiction`. Its pictures (src/lib/notion/posts.ts, readArtPictures) are:
+ * chapter's id: `drawings` (Image-making), `dance`, `world-zombie-day`,
+ * `fiction`, `youtube` (Midori Note) and `etsy` (The Etsy shop). Its
+ * pictures (src/lib/notion/posts.ts, readArtPictures) are:
  *
  *  - in Image-making, her image-making, in place of the drawings the code
  *    holds (DRAWINGS in ./art.ts), which show while the row has none;
- *  - in any other chapter, its pictures, in place of the drawn plate that
- *    stands in until it has some (src/components/ArtPlates.tsx).
+ *  - in any other chapter, its pictures, in place of the film in its frame
+ *    (Midori Note's) or the drawn plate that stands in until it has some
+ *    (src/components/ArtPlates.tsx).
  *
  * Each has a Desktop Image and, when it should be cut differently for a
  * phone, a Mobile Image (src/components/ArtPicture.tsx). Its words come from

@@ -5,8 +5,9 @@
  */
 import { projects, workUrl } from "@/data/projects";
 import { listOf } from "@/lib/copy/metadata";
-import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
+import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
 import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { elsewhereUrl } from "./art";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
 import { entryUrl } from "./portfolio";
 
@@ -14,8 +15,15 @@ import { entryUrl } from "./portfolio";
 const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note.replace(/\s+/g, " ").trim()}` : ""}`;
 
 /** `filed`: the chapter a Work row in Notion files each piece of work under
- *  (src/lib/site/work-words.ts, filedUnder). */
-export function llmsText(copy: SiteCopy, notes: { title: string; path: string; description?: string }[] = [], filed: Filing = {}): string {
+ *  (src/lib/site/work-words.ts, filedUnder). `links`: the Site Copy rows'
+ *  Links, where Notion has moved her art elsewhere (src/lib/site/art.ts):
+ *  a chapter whose art is off this site links there. */
+export function llmsText(
+  copy: SiteCopy,
+  notes: { title: string; path: string; description?: string }[] = [],
+  filed: Filing = {},
+  links: Record<string, string> = {},
+): string {
   const t = (key: SlotKey) => copyText(copy, key);
   const name = t("meta.site.author");
   const person = personWithWords(t);
@@ -68,6 +76,15 @@ export function llmsText(copy: SiteCopy, notes: { title: string; path: string; d
     "## Profiles",
     "",
     ...profilesWithWords(t).map((profile) => `- [${profile.label}](${profile.href})`),
+    "",
+    `## ${t("art.ui.title")}`,
+    "",
+    link(t("art.ui.drawings.heading"), `${ART_PATH}#drawings`, t("art.ui.drawings.intro")),
+    ...artSectionsWithWords(t).map((section) =>
+      section.place
+        ? `- [${section.title}](${elsewhereUrl(section.place, links)}): ${section.body.join(" ").replace(/\s+/g, " ").trim()}`
+        : link(section.title, `${ART_PATH}#${section.id}`, section.body.join(" ")),
+    ),
     "",
   ];
   if (notes.length) {

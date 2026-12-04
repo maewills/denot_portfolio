@@ -111,7 +111,7 @@ Titles are `area.name`, so rows sort into groups:
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)) |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note) and `etsy` (The Etsy shop): `link.youtube` and `link.etsy`, the words on each chapter's button (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
@@ -202,6 +202,9 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
 | `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
 | `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
+| `art.link.youtube` | "Watch on YouTube" | Optional: moves Midori Note's button from `https://www.youtube.com/@MidoriNoteDreamwave`, on YouTube only (`youtube.com` or `youtu.be`) |
+| `art.link.etsy` | "Shop on Etsy" | Optional: moves The Etsy shop's button from `https://www.etsy.com/shop/ilfuoco`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
+| `art.section.youtube.video` | "Serendipity Stream", the film's caption | Optional: changes the film in Midori Note's frame from `https://www.youtube.com/watch?v=UqOwXgdIz-o` to another YouTube or Vimeo film |
 
 Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
 Link is set, in the order above; with none set, the page offers sponsorship
@@ -223,6 +226,22 @@ ignored, so a slip never sends a supporter somewhere else.
   Free Mondays, on the Sponsor page and on their case studies. Their pages
   are in the code (`INVOLVED` in `src/lib/site/support.ts`); a Link moves
   one, on the project's own site only.
+- **Her art elsewhere** (`art.link.*`): her YouTube channel, Midori Note,
+  and her Etsy shop, each a chapter of the Art page (V and VI) with a button
+  under its paragraphs, given as the page's `relatedLink` in its structured
+  data and listed in `llms.txt`. Their addresses are in the code
+  (`ELSEWHERE` in `src/lib/site/art.ts`); a Link moves one, on that site
+  only. YouTube's share tag (`?si=…`, on a link copied from its Share
+  button) is left off.
+- **Midori Note's film** (`art.section.youtube.video`): it hangs in the
+  chapter's frame, its still (`public/art/serendipity-stream.jpg`) and a
+  play button until pressed; nothing loads from YouTube until then, and
+  then it plays in the frame from YouTube's privacy-enhanced player
+  (`youtube-nocookie.com`). A Link with another film's address, YouTube or
+  Vimeo (`youtu.be/…`, `youtube.com/watch?v=…`, `vimeo.com/…`), plays that
+  one instead, on the frame's paper until pressed, since its still would be
+  YouTube's. Anything else in the Link is ignored. Pictures set on the
+  chapter's Art row (Slug `youtube`) take the film's place.
 
 ## What stays in the code
 
@@ -783,7 +802,7 @@ These terms of service are subject to change without notice. ...
 |---|---|---|
 | (the words before the first heading) | The intro under the page's title | `art.ui.intro` |
 | **Image-making** (its title) | The line under it, a `Credit:` line, then a Heading 3 for each drawing: its caption, with an `Alt:` line (or `Alt text:`), its description for screen readers. Matched by caption | `art.ui.drawings.heading`, `art.ui.drawings.intro`, `art.credit`, `art.drawing.<n>.caption`, `.alt` |
-| **Dance**, **World Zombie Day: London**, **Fiction** (each its title) | The chapter's paragraphs: the whole list | `art.section.<id>.title`, `art.section.<id>.body.1`… |
+| **Dance**, **World Zombie Day: London**, **Fiction**, **Midori Note**, **The Etsy shop** (each its title) | The chapter's paragraphs: the whole list | `art.section.<id>.title`, `art.section.<id>.body.1`… |
 
 Keep `{name}` in the intro where her name, a link to the About page, goes.
 The drawings and chapters are the code's: adding one takes a change to the
@@ -940,8 +959,9 @@ from the top, so a screenshot of a page's top shows as it was taken.
 ### Art
 
 Each chapter of the Art page has a row (Kind = Art), its **Slug** the
-chapter's: `drawings` (Image-making), `dance`, `world-zombie-day` and
-`fiction` (`src/lib/site/art-pictures.ts`).
+chapter's: `drawings` (Image-making), `dance`, `world-zombie-day`,
+`fiction`, `youtube` (Midori Note) and `etsy` (The Etsy shop)
+(`src/lib/site/art-pictures.ts`).
 
 - In **Image-making** they take the place of the drawings the code holds,
   in their order, each in a carved frame of its own. The site's nine are

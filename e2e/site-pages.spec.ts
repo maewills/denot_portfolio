@@ -197,6 +197,100 @@ test.describe("pages about Megan", () => {
   });
 });
 
+test.describe("her art elsewhere, as chapters of the Art page", () => {
+  const SHOP = "https://www.etsy.com/shop/ilfuoco";
+  const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
+
+  test("Midori Note and the Etsy shop are chapters V and VI, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+    await page.goto("/art");
+    // nothing under the title now: the places are chapters
+    await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
+    const youtube = chapter(page, "youtube");
+    const etsy = chapter(page, "etsy");
+    await expect(youtube.getByRole("heading", { level: 2 })).toHaveText("Midori Note");
+    await expect(youtube.locator(".pg-facet-no")).toHaveText("V");
+    await expect(youtube).toContainText("a sanctuary of trippy 80s fantasy animation");
+    await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
+    await expect(etsy.locator(".pg-facet-no")).toHaveText("VI");
+    // the Etsy shop's frame holds its drawn plate, a decoration
+    await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
+
+    const watch = youtube.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
+    const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
+    // YouTube's row in the stand-in moves it, its share tag left off
+    await expect(watch).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
+    // Etsy's row points off Etsy, so the shop's own address stands
+    await expect(shop).toHaveAttribute("href", SHOP);
+    for (const [link, id] of [[watch, "youtube"], [shop, "etsy"]] as const) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "me noopener");
+      await expect(link).toHaveAttribute("data-social", id);
+      await expect(link.locator(`svg[data-icon='${id}']`)).toHaveCount(1);
+    }
+    // and search engines are told the page links to them
+    const data = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", SHOP]);
+  });
+
+  test("Midori Note's frame holds its film: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
+    const youtube: string[] = [];
+    await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com|ytimg\.com|youtu\.be|googlevideo\.com)\//, (route) => {
+      youtube.push(route.request().url());
+      return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Player</title><p>YouTube player</p>" });
+    });
+    await page.goto("/art");
+    const frame = chapter(page, "youtube").locator(".pg-mount");
+    await expect(frame).toHaveAttribute("data-frame", /\w+/);
+    const play = frame.getByRole("button", { name: "Play Serendipity Stream (plays from YouTube)" });
+    await play.scrollIntoViewIfNeeded();
+    const still = play.locator("img");
+    await expect(still).toHaveAttribute("src", /%2Fart%2Fserendipity-stream\.jpg/);
+    await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(chapter(page, "youtube").locator("figcaption")).toHaveText("Serendipity Stream");
+    // hung at 16:9, and nothing asked of YouTube yet
+    const box = (await frame.locator(".pg-video").boundingBox())!;
+    expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+    await page.waitForTimeout(500);
+    expect(youtube).toEqual([]);
+
+    await play.click();
+    const player = frame.locator("iframe");
+    await expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/UqOwXgdIz-o?autoplay=1&rel=0");
+    await expect(player).toHaveAttribute("title", "Serendipity Stream");
+    await expect(player).toBeFocused();
+    await expect.poll(() => youtube.some((url) => url.startsWith("https://www.youtube-nocookie.com/embed/UqOwXgdIz-o"))).toBe(true);
+    const playing = (await player.boundingBox())!;
+    expect(Math.abs(playing.width - box.width)).toBeLessThan(2);
+    expect(Math.abs(playing.height - box.height)).toBeLessThan(2);
+  });
+
+  test("sit as the chapters before them do: words beside the frame on a wide screen, the button flush with the words, nothing spilling on a phone", async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/art");
+      for (const id of ["youtube", "etsy"]) {
+        const section = chapter(page, id);
+        await section.scrollIntoViewIfNeeded();
+        const words = (await section.locator(".pg-art-words").boundingBox())!;
+        const mount = (await section.locator(".pg-mount").boundingBox())!;
+        const button = (await section.locator(".pg-art-place").boundingBox())!;
+        const paragraph = (await section.locator(".pg-art-words .pg-body").first().boundingBox())!;
+        if (width >= 900) {
+          // V has its words on the left, VI on the right, as the chapters alternate
+          if (id === "youtube") expect(words.x + words.width, `${width} ${id}`).toBeLessThanOrEqual(mount.x);
+          else expect(mount.x + mount.width, `${width} ${id}`).toBeLessThanOrEqual(words.x);
+        }
+        expect(Math.abs(button.x - paragraph.x), `${width} ${id}: flush`).toBeLessThan(6);
+        expect(button.height, `${width} ${id}: a target a thumb can find`).toBeGreaterThanOrEqual(44);
+        expect(button.x + button.width, `${width} ${id}`).toBeLessThanOrEqual(width);
+        expect(mount.x + mount.width, `${width} ${id}`).toBeLessThanOrEqual(width);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+    }
+  });
+});
+
 test.describe("the frames on the Art page", () => {
   test("hang every picture in a carved wooden frame of its own, each picture of a frame loaded", async ({ page }) => {
     const frames = new Map<string, number>();
