@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { picture } from "@/lib/field-notes/media-sizes";
 import type { ProjectShot } from "@/types";
 import styles from "./Folio.module.css";
 
@@ -17,12 +18,14 @@ interface ProductShotProps {
 /**
  * A product screenshot in a browser or phone frame. Work without one keeps the
  * frame, which says the screenshot is coming. A picture uploaded in Notion
- * (`remote`) is served by the site's media route, already sized, so it is
- * drawn as it is.
+ * (`remote`) comes through the site's media route, which sends it at the width
+ * the frame is shown (src/lib/field-notes/media-sizes.ts), so a screenshot
+ * uploaded at full size is not downloaded at full size into a phone's frame.
  */
-export function ProductShot({ shots, device, soon, eager = false, sizes }: ProductShotProps) {
+export function ProductShot({ shots, device, soon, eager = false, sizes: shown }: ProductShotProps) {
   const shot = shots?.[device];
   const phone = device === "phone";
+  const sizes = shown ?? (phone ? "(min-width: 900px) 12vw, 30vw" : "(min-width: 900px) 40vw, 80vw");
   return (
     <div className={`${styles.shot} ${phone ? styles.phoneShot : ""}`} data-device={device} data-soon={shot ? undefined : ""}>
       <div className={styles.bar} aria-hidden="true">
@@ -30,17 +33,14 @@ export function ProductShot({ shots, device, soon, eager = false, sizes }: Produ
         <i />
         <i />
       </div>
-      {shot ? (
+      {shot?.remote ? (
         <div className={styles.screen}>
-          <Image
-            src={shot.src}
-            alt={shot.alt}
-            fill
-            sizes={sizes ?? (phone ? "(min-width: 900px) 12vw, 30vw" : "(min-width: 900px) 40vw, 80vw")}
-            loading={eager ? "eager" : "lazy"}
-            unoptimized={shot.remote}
-            draggable={false}
-          />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the media route sizes it, not next/image */}
+          <img {...picture(shot.src, sizes)} loading={eager ? "eager" : "lazy"} alt={shot.alt} className={styles.fill} draggable={false} />
+        </div>
+      ) : shot ? (
+        <div className={styles.screen}>
+          <Image src={shot.src} alt={shot.alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} draggable={false} />
         </div>
       ) : (
         // Said once per pair of frames: the phone's copy is for the eye only.

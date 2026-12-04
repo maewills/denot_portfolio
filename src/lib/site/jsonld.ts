@@ -8,6 +8,7 @@ import { personJsonLd } from "@/lib/copy/metadata";
 import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/pages";
 import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, SITE_URL, WEBSITE_ID, WORK_PATH } from "./person";
+import { sizedMedia } from "@/lib/field-notes/media-sizes";
 import { entryUrl } from "./portfolio";
 
 const reader = (copy: SiteCopy) => (key: SlotKey) => copyText(copy, key);
@@ -133,7 +134,7 @@ export function workIndexJsonLd(copy: SiteCopy) {
 }
 
 /** The Art page: the drawings as artworks by her. The drawn plates are ornament and claim nothing. */
-export function artJsonLd(copy: SiteCopy) {
+export function artJsonLd(copy: SiteCopy, more: readonly { desktop: { src: string }; caption: string; alt: string }[] = []) {
   const t = reader(copy);
   const url = `${SITE_URL}${ART_PATH}`;
   return [
@@ -154,7 +155,18 @@ export function artJsonLd(copy: SiteCopy) {
         artform: t("jsonld.art.form"),
         artMedium: t("jsonld.art.medium"),
         creator: { "@id": PERSON_ID },
-      })),
+      })).concat(
+        // more image-making, set in Notion (src/lib/site/art-pictures.ts)
+        more.map((art) => ({
+          "@type": "VisualArtwork",
+          name: art.caption || art.alt,
+          description: art.alt,
+          image: `${SITE_URL}${sizedMedia(art.desktop.src, 1280)}`,
+          artform: t("jsonld.art.form"),
+          artMedium: t("jsonld.art.medium"),
+          creator: { "@id": PERSON_ID },
+        })),
+      ),
     },
     breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.art"), path: ART_PATH }]),
   ];

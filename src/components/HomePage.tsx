@@ -14,11 +14,13 @@ import { FestiveBat } from "@/components/season/FestiveBat";
 import { SeasonalParticles } from "@/components/season/SeasonalParticles";
 import { TwinklingStars } from "@/components/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
+import type { WorkShots } from "@/lib/site/shots";
 
 /** The home page, as it was drawn before its words came from Notion: every
  *  section is a client component, handed its words by the server page, and
- *  the book its case studies, in order (src/lib/site/book.ts). */
-export function HomePage({ words, book }: { words: Words; book?: readonly string[] }) {
+ *  the book its case studies, in order (src/lib/site/book.ts), and their
+ *  pictures set in Notion (src/lib/site/shots.ts). */
+export function HomePage({ words, book, shots }: { words: Words; book?: readonly string[]; shots?: WorkShots }) {
   const t = makeT(words);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -74,7 +76,7 @@ export function HomePage({ words, book }: { words: Words; book?: readonly string
           </div>
 
           <div className="relative z-10">
-            <Folio words={words} ids={book} />
+            <Folio words={words} ids={book} shots={shots} />
           </div>
 
           <p className="relative z-10" style={{ textAlign: "center", paddingTop: isMobile ? "1.5rem" : "2.5rem" }}>

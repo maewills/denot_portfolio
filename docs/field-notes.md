@@ -93,9 +93,16 @@ ones:
 
   Edit a row's **Text** to reword it. Untick one, and the site's own wording
   is used instead.
-- **Work**: a piece of work, by its **Slug**. Only its **Order** is read: the
-  place of its case study in the Selected Work book (empty: not in the book).
-  See "Order, set in Notion" in the [README](../README.md#selected-work-the-book-on-the-homepage).
+- **Work**: a piece of work, by its **Slug**. Its **Order** is the place of
+  its case study in the Selected Work book (empty: not in the book; see
+  "Order, set in Notion" in the [README](../README.md#selected-work-the-book-on-the-homepage)),
+  and its **Desktop Image** and **Mobile Image** are the pictures in its
+  computer and phone frames wherever it is shown.
+- **Art**: a chapter of the Art page, by its **Slug** (`drawings`, `dance`,
+  `world-zombie-day`, `fiction`): its **Desktop Image** and **Mobile Image**
+  are the chapter's pictures, and its **Text** their words.
+
+  Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 
 Nothing else in the database is fetched: no pages, products or plans.
 

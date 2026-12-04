@@ -119,6 +119,33 @@ describe("Folio", () => {
     expect(host.querySelector('[data-device="desktop"] img')?.getAttribute("alt")).toBe("A tank");
   });
 
+  it("shows a picture set in Notion in place of the code's file, described by its slot, at the width it is shown", async () => {
+    const at_ = projects.findIndex((p) => p.id === "sea-buddies");
+    const shots = { "sea-buddies": { phone: "/media/token.sig/tank-on-a-phone.png" } };
+    await render(<Folio words={{ ...WORDS, "book.project.sea-buddies.shot.phone": "A tank, new" }} shots={shots} />);
+    await click(button(projects[at_].name));
+    const phones = [...host.querySelectorAll<HTMLImageElement>('[data-device="phone"] img')].filter((img) => img.alt === "A tank, new");
+    expect(phones.length).toBeGreaterThan(0);
+    for (const img of phones) {
+      // through the media route, at the widths it is shown, never the upload as it is
+      expect(img.getAttribute("src")).toBe("/media/token.sig/tank-on-a-phone.png?w=1280");
+      expect(img.getAttribute("srcset")).toContain("/media/token.sig/tank-on-a-phone.png?w=256 256w");
+      expect(img.getAttribute("sizes")).toBeTruthy();
+    }
+    // the computer's frame keeps the code's file
+    const desktops = [...host.querySelectorAll<HTMLImageElement>('[data-device="desktop"] img')].map((img) => img.getAttribute("src"));
+    expect(desktops).toContain(projects[at_].shots?.desktop?.src);
+  });
+
+  it("shows both of a case study's pictures from Notion when both are set there", async () => {
+    await render(<Folio words={WORDS} ids={["starboard", "repothem"]} shots={{ starboard: { desktop: "/media/a.sig/board.png", phone: "/media/b.sig/board-phone.png" } }} />);
+    const srcs = (device: string) => [...host.querySelectorAll(`[data-device="${device}"] img`)].map((img) => img.getAttribute("src"));
+    expect(srcs("desktop")).toContain("/media/a.sig/board.png?w=1280");
+    expect(srcs("phone")).toContain("/media/b.sig/board-phone.png?w=1280");
+    expect(srcs("desktop").some((src) => src?.startsWith("/work/starboard"))).toBe(false);
+    expect(host.textContent).toContain("Fig. I: Starboard Manifest, the home screen on web and phone");
+  });
+
   it("turns with the arrows under the book, which stop at each end", async () => {
     expect(button("Previous page").disabled).toBe(true);
     await click(button("Next page"));

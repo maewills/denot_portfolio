@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {} }) }));
+vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, artPictures: {} }) }));
 
 import manifestRoute from "@/app/manifest";
 import { Bookplate } from "@/components/ornaments/Ornaments";
@@ -74,7 +74,8 @@ describe("the lettering", () => {
 
   it("is set as the stamp sets it: Ysabeau Office Bold, its size and tracking", () => {
     expect(rule).toContain("font-family: var(--font-sans)");
-    expect(css).toMatch(/--font-sans: "Ysabeau Office"/);
+    // the site serves its own copy of the family (src/app/fonts.ts), named after its variable
+    expect(css).toMatch(/--font-sans: var\(--font-ysabeau-office, "Ysabeau Office"\)/);
     expect(rule).toContain("font-weight: 700");
     expect(lettering.font).toBe("Ysabeau Office Bold");
     expect(rule, RERUN_LETTERING).toContain(`font-size: ${lettering.size}px`);

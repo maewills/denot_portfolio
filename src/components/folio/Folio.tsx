@@ -9,6 +9,7 @@ import { illustrationFor } from "@/data/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { projectsById } from "@/lib/site/book";
+import type { WorkShots } from "@/lib/site/shots";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { PageLeaf } from "./PageLeaf";
@@ -28,11 +29,12 @@ export const PRINT_FILTER = "folio-print";
  * Its words are Site Copy slots (`book.`), and each project's are
  * `book.project.<id>.`, handed in by the home page. Which case studies it
  * holds, and in what order, is set in Notion (`ids`, src/lib/site/book.ts);
- * without them it holds every one, as the data file has them.
+ * without them it holds every one, as the data file has them. So can their
+ * pictures be (`shots`, src/lib/site/shots.ts).
  */
-export function Folio({ words, ids }: { words: Words; ids?: readonly string[] }) {
+export function Folio({ words, ids, shots }: { words: Words; ids?: readonly string[]; shots?: WorkShots }) {
   const t = useMemo(() => makeT(words), [words]);
-  const projects = useMemo(() => projectsWithWords(t, projectsById(ids)), [t, ids]);
+  const projects = useMemo(() => projectsWithWords(t, projectsById(ids), shots), [t, ids, shots]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion() ?? false;

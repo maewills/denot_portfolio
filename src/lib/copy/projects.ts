@@ -3,17 +3,16 @@
  * slots: `book.project.<id>.<field>`. The data file keeps each project's
  * shape, id, picture and screenshots; every word a reader sees, in the book
  * and in its case study, comes from Notion, with the data file's words as the
- * fallback.
+ * fallback, and so can its screenshots (src/lib/site/shots.ts).
  *
  * Imports nothing that reaches the server alone, so the book (a client
  * component) and the registry share it.
  */
 import { projects } from "@/data/projects"
-import type { Project, ProjectShot } from "@/types"
+import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
+import type { Project } from "@/types"
 
 type ProjectKey = `book.project.${string}`
-
-const DEVICES = ["desktop", "phone"] as const
 
 /** Every project slot with the data file's words. */
 export function projectCopyDefaults(list: readonly Project[] = projects): Record<ProjectKey, string> {
@@ -38,24 +37,21 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
     p.stack.forEach((s, i) => (out[k(`stack.${i + 1}`)] = s))
     // How the link to the live work names it, for a project that has one.
     if (p.site) out[k("site")] = p.site.label
-    // A screenshot's description, for a project that has screenshots.
-    for (const device of DEVICES) {
-      const shot = p.shots?.[device]
-      if (shot) out[k(`shot.${device}`)] = shot.alt
-    }
+    // What each screen's picture shows: the file's, or, for a screen the
+    // code has no file for, words to stand until a picture uploaded in
+    // Notion is described (src/lib/site/shots.ts).
+    for (const device of DEVICES) out[k(`shot.${device}`)] = p.shots?.[device]?.alt ?? shotAlt(p.name, device)
   }
   return out
 }
 
-/** The projects with their words from `t`; everything else as the data file has it. */
-export function projectsWithWords(t: (key: ProjectKey) => string, list: readonly Project[] = projects): Project[] {
+/** The projects with their words from `t` and their pictures: those set in
+ *  Notion (`shots`, src/lib/site/work-pictures.ts) before the data file's;
+ *  everything else as the data file has it. */
+export function projectsWithWords(t: (key: ProjectKey) => string, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {
     const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey
     const each = (items: readonly string[], field: string) => items.map((_, i) => t(k(`${field}.${i + 1}`))).filter(Boolean)
-    const shot = (device: (typeof DEVICES)[number]): ProjectShot | undefined => {
-      const from = p.shots?.[device]
-      return from && { ...from, alt: t(k(`shot.${device}`)) }
-    }
     return {
       ...p,
       name: t(k("name")),
@@ -74,7 +70,7 @@ export function projectsWithWords(t: (key: ProjectKey) => string, list: readonly
       shotCaption: t(k("shotCaption")),
       stack: each(p.stack, "stack"),
       ...(p.site ? { site: { ...p.site, label: t(k("site")) } } : {}),
-      ...(p.shots ? { shots: { ...(p.shots.desktop ? { desktop: shot("desktop") } : {}), ...(p.shots.phone ? { phone: shot("phone") } : {}) } } : {}),
+      shots: shotsFor(p.shots, shots[p.id], (device) => t(k(`shot.${device}`))),
     }
   })
 }

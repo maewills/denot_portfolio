@@ -102,17 +102,25 @@ Notes and the `image` in every page's structured data. Use the same photo as
 on LinkedIn. (`PERSON.image` in `person.ts`, a file under `public/`, is used
 only while the row has none.)
 
-**A case study's screenshots** are in `public/work`, listed in
-`src/data/projects.ts` (README, Selected Work). The desktop screenshot is
-also the project's picture on `/work`.
+**Pictures of the work.** Upload them to the work's row in Notion (Kind:
+Work): **Desktop Image** for the computer's frame, **Mobile Image** for the
+phone's. They show in the book, the case study and on `/work` within a
+minute, in place of the files in `public/work` that `src/data/projects.ts`
+and `portfolio.ts` name. Reword the frame's alt text in its Site Copy row
+(`book.project.<id>.shot.desktop`…). See
+[Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 
 **Giving more work a case study.** Add it to `src/data/projects.ts` and it
 gets a page at `/work/<id>` and a place in the book. Then remove its entry
 from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
 
-**The Art page.** Put files in `public/art/` and add them to a section's
-`pictures` in `art.ts`. The drawn plate for that section then gives way.
+**The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
+Slug `drawings`, `dance`, `world-zombie-day` or `fiction`): **Desktop Image**,
+and **Mobile Image** for a phone's cut, with their captions and `Alt:` lines
+in its **Text**. In Image-making they hang after the drawings; in another
+chapter the drawn plate gives way. (Or put files in `public/art/` and add them
+to a section's `pictures` in `art.ts`.)
 
 ## Rules the site keeps
 

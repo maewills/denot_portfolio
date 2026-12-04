@@ -23,10 +23,9 @@ export interface WorkTheme {
 }
 
 import type { ProjectShot } from "@/types";
+import type { Device } from "./shots";
 
-/** The two screens every piece of work is shown on. */
-export const DEVICES = ["desktop", "phone"] as const;
-export type Device = (typeof DEVICES)[number];
+export { DEVICES, type Device } from "./shots";
 
 /** Where a piece of work lives, when it can be visited. */
 export interface WorkSite {
@@ -46,9 +45,10 @@ export interface WorkEntry {
   /**
    * Real pictures of the work, a file under public/ for each screen: shown in
    * the book's browser and phone frames, as a case study's are. A picture
-   * uploaded to the slot's Site Copy row in Notion
-   * (`portfolio.entry.<slug>.shot.desktop` or `.phone`, in its Image) takes
-   * the place of the file, or fills a frame that has none.
+   * uploaded to the work's row in Notion (Desktop Image, Mobile Image), or to
+   * the Image of the screen's Site Copy row
+   * (`portfolio.entry.<slug>.shot.desktop` or `.phone`), takes the place of
+   * the file, or fills a frame that has none (./shots.ts).
    */
   shots?: Partial<Record<Device, ProjectShot>>;
   /** Whose pictures they are, when they are not hers ("Image: Waymo"). */

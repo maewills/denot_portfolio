@@ -1,6 +1,7 @@
 /**
  * Everything the site reads from Notion (the notes, their authors, every
- * Site Copy slot's words, the share pictures and the support links) in one query, cached so
+ * Site Copy slot's words, the share pictures, the support links, and the
+ * Work and Art rows' order and pictures) in one query, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
@@ -15,10 +16,10 @@ import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { readContent, type FieldNote, type Person } from "@/lib/notion/posts"
+import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPictures } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
 
-export type { FieldNote, NBlock, Person }
+export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures }
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
 export const SITE_TAG = "notion"
@@ -42,10 +43,15 @@ export type SiteContent = {
   links: Record<string, string>
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>
+  /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
+   *  in its computer and phone frames (src/lib/site/work-pictures.ts) */
+  workPictures: Record<string, WorkPictures>
+  /** Art rows' pictures by the chapter's id (src/lib/site/art-pictures.ts) */
+  artPictures: Record<string, ArtPicture[]>
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, artPictures: {} }
 
 let warnedUnconfigured = false
 
@@ -63,7 +69,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v5"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v6"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

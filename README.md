@@ -57,7 +57,8 @@ written.
 
 On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
 of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. They are drawn in code and rendered to pictures with
+a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang there
+too, cut for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
 
@@ -130,8 +131,12 @@ directly, so every study can be shared and found by search.
 - **Adding a project.** Add it to `src/data/projects.ts` (the fields are
   described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
-- **Screenshots.** Put images in `public/work/` and name them under `shots`.
-  A project without them shows "Coming soon" in the same frames.
+- **Screenshots.** Upload them to the work's row in Notion, **Desktop Image**
+  and **Mobile Image**: within a minute they are in the book, the case study
+  and on `/work`, in place of the files in `public/work/` named under `shots`.
+  A frame with neither shows "Coming soon". The same goes for the Art page's
+  chapters, on their Art rows
+  ([docs/site-copy.md](docs/site-copy.md#pictures-of-the-work-and-the-art)).
 - **Links out.** A project with a `site` gets a "Visit …" link under its
   screenshots in the book, and at the top and end of its case study.
 - **Placeholder copy.** The top of `projects.ts` says which projects were

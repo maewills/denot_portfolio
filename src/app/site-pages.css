@@ -1264,7 +1264,13 @@ a.pg-folio-shots:hover {
     0 18px 30px -16px rgb(var(--k-26-15-2) / 0.6),
     0 3px 6px rgb(var(--k-26-15-2) / 0.2);
 }
+/* a picture set in Notion comes in a <picture> (its phone's cut beside it):
+   the frame holds its <img> as it holds any other */
+.pg-mount > picture {
+  display: contents;
+}
 .pg-mount > img,
+.pg-mount > picture > img,
 .pg-mount > .pg-plate {
   display: block;
   width: 100%;
@@ -1325,7 +1331,8 @@ a.pg-folio-shots:hover {
   box-shadow: none;
   filter: drop-shadow(0 12px 12px rgb(var(--k-26-15-2) / 0.32)) drop-shadow(0 3px 3px rgb(var(--k-26-15-2) / 0.2));
 }
-.pg-mount[data-frame="oval"] > img {
+.pg-mount[data-frame="oval"] > img,
+.pg-mount[data-frame="oval"] > picture > img {
   width: 80%;
   margin: 10%;
   border-radius: 50%;
@@ -1380,12 +1387,14 @@ a.pg-folio-shots:hover {
 .pg-gallery li:hover .pg-mount {
   transform: translateY(-4px);
 }
-.pg-gallery .pg-mount > img {
+.pg-gallery .pg-mount > img,
+.pg-gallery .pg-mount > picture > img {
   aspect-ratio: 3 / 4;
   object-fit: contain;
   padding: 0.5rem;
 }
-.pg-gallery li[data-wide] .pg-mount > img {
+.pg-gallery li[data-wide] .pg-mount > img,
+.pg-gallery li[data-wide] .pg-mount > picture > img {
   aspect-ratio: 3 / 2;
 }
 .pg-art .pg-gallery figcaption,

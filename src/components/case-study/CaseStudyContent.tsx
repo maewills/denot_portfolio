@@ -8,6 +8,7 @@ import { projectsWithWords } from "@/lib/copy/projects";
 import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
+import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import styles from "./CaseStudy.module.css";
 
@@ -23,6 +24,8 @@ interface CaseStudyContentProps {
   /** Every case study's id in reading order, set in Notion
    *  (src/lib/site/book.ts): its place ("II of VI") and its next study. */
   sequence?: readonly string[];
+  /** The pictures of the work set in Notion (src/lib/site/shots.ts). */
+  shots?: WorkShots;
 }
 
 /** The body of a case study. The same content serves the panel and the page. */
@@ -32,9 +35,10 @@ export function CaseStudyContent({
   surface,
   titleId,
   sequence,
+  shots,
 }: CaseStudyContentProps) {
   const t = makeT(words);
-  const projects = projectsWithWords(t, projectsById(sequence));
+  const projects = projectsWithWords(t, projectsById(sequence), shots);
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   if (!project) return null;

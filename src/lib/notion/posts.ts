@@ -16,8 +16,13 @@
  *   lists them all); in
  *   its Image property, the share pictures (`meta.<page>.image`); in its
  *   Link property, an address a slot's words point to (`support.way.<id>`).
- * - **Work**: a piece of work, by its Slug. Only its Order is read: the
- *   place of its case study in the Selected Work book (src/lib/site/book.ts).
+ * - **Work**: a piece of work, by its Slug: its Order, the place of its case
+ *   study in the Selected Work book (src/lib/site/book.ts), and its Desktop
+ *   Image and Mobile Image, the pictures in its computer and phone frames
+ *   wherever it is shown (src/lib/site/work-pictures.ts).
+ * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
+ *   Mobile Image are the chapter's pictures, the second the first as a phone
+ *   shows it, and its Text their words (src/lib/site/art-pictures.ts).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -65,10 +70,12 @@ export const PROPS = {
   fullWidth: "Full width",
   order: "Order",
   hidden: "Hidden",
+  desktopImage: "Desktop Image",
+  mobileImage: "Mobile Image",
 } as const
 
 /** The Kinds Field Notes reads. */
-export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work" } as const
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work", art: "Art" } as const
 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
@@ -120,6 +127,22 @@ export type Person = {
   link?: string
 }
 
+/** A Work row's pictures: the first file of its Desktop Image, for the
+ *  computer frame, and of its Mobile Image, for the phone's. */
+export type WorkPictures = { desktop?: MediaRef; phone?: MediaRef }
+
+/** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
+ *  same place as a phone's version of it, and its words from the row's Text. */
+export type ArtPicture = {
+  desktop: MediaRef
+  mobile?: MediaRef
+  /** shown under it ("" for none) */
+  caption: string
+  /** what it shows, for people who can't see it: "" marks it as decoration,
+   *  null is no Alt line (the page then says what it can) */
+  alt: string | null
+}
+
 /** A Link worth printing: a path on this site, or an https address. */
 const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined)
 
@@ -137,6 +160,12 @@ export type FieldNotesContent = {
   /** Work rows' Order: the work's Slug → its place in the book
    *  (src/lib/site/book.ts); a row with no number is left out */
   workOrder: Record<string, number>
+  /** Work rows' Desktop Image and Mobile Image: the work's Slug → its
+   *  pictures; a row with neither is left out */
+  workPictures: Record<string, WorkPictures>
+  /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
+   *  with none is left out */
+  artPictures: Record<string, ArtPicture[]>
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -221,6 +250,8 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const pictures: Record<string, MediaRef> = {}
   const links: Record<string, string> = {}
   const workOrder: Record<string, number> = {}
+  const workPictures: Record<string, WorkPictures> = {}
+  const artPictures: Record<string, ArtPicture[]> = {}
   for (const row of rows) {
     const note = readPost(row)
     if (note) {
@@ -244,14 +275,70 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       if (link) links[key] = link
       continue
     }
-    if (usable(row) && checkboxOf(row, PROPS.published) && !checkboxOf(row, PROPS.hidden) && kindOf(row) === KINDS.work) {
-      const slug = textOf(row, PROPS.slug).trim()
+    // Work and Art: a ticked row that is not Hidden, tied to its work or
+    // chapter by its Slug; the first such row wins, as for Site Copy
+    if (!usable(row) || !checkboxOf(row, PROPS.published) || checkboxOf(row, PROPS.hidden)) continue
+    const slug = textOf(row, PROPS.slug).trim()
+    if (!slug) continue
+    const kind = kindOf(row)
+    if (kind === KINDS.work) {
       const order = numberOf(row, PROPS.order)
-      // the first ticked row for a piece of work wins, as for Site Copy
-      if (slug && order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
+      if (order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
+      const desktop = filesOf(row, PROPS.desktopImage)[0]
+      const phone = filesOf(row, PROPS.mobileImage)[0]
+      if ((desktop || phone) && !(slug in workPictures)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
+    } else if (kind === KINDS.art && !(slug in artPictures)) {
+      const art = readArtPictures(row)
+      if (art.length) artPictures[slug] = art
     }
   }
-  return { notes, people, copy, pictures, links, workOrder }
+  return { notes, people, copy, pictures, links, workOrder, workPictures, artPictures }
+}
+
+/**
+ * An Art row's pictures. Each file in Desktop Image is one picture; the file
+ * at the same place in Mobile Image is that picture as a phone shows it (a
+ * Mobile Image with nothing above it is shown on every screen). The row's
+ * Text gives their words, a paragraph each, in the same order: its lines are
+ * the caption, but for one starting "Alt:" (or "Alt text:"), which says what
+ * the picture shows, as an image's caption in a note does (./alt-text.ts); a
+ * bare "Alt:" marks a picture as decoration.
+ */
+export function readArtPictures(row: NotionRow): ArtPicture[] {
+  const desktop = filesOf(row, PROPS.desktopImage)
+  const mobile = filesOf(row, PROPS.mobileImage)
+  const words = pictureWords(plainText(rowProperty(row, PROPS.text)?.rich_text))
+  return Array.from({ length: Math.max(desktop.length, mobile.length) }, (_, i) => {
+    const wide = desktop[i]
+    const narrow = mobile[i]
+    return {
+      desktop: (wide ?? narrow) as MediaRef,
+      ...(wide && narrow ? { mobile: narrow } : {}),
+      caption: words[i]?.caption ?? "",
+      alt: words[i]?.alt ?? null,
+    }
+  })
+}
+
+/** A line that starts with "Alt:" or "Alt text:", in any case. */
+const ALT_LINE = /^alt(?:\s+text)?\s*:/i
+
+/** A Text's paragraphs (split by a blank line) as pictures' words: each
+ *  line its caption, but an "Alt:" line, its alt text. No em dashes: these
+ *  are the site's own words (./dashes.ts). */
+export function pictureWords(text: string): { caption: string; alt: string | null }[] {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.split("\n").map((line) => line.trim()).filter(Boolean))
+    .filter((lines) => lines.length)
+    .map((lines) => {
+      const altLine = lines.find((line) => ALT_LINE.test(line))
+      return {
+        caption: calmDashes(lines.filter((line) => line !== altLine).join(" ")),
+        alt: altLine === undefined ? null : calmDashes(altLine.replace(ALT_LINE, "").trim()),
+      }
+    })
 }
 
 /** A name as it is compared: its case and spacing set aside. */
@@ -281,7 +368,7 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 
 /**
  * The body of a data-source query for what the site reads, a page at a time.
- * In a REPO THEM database: ticked posts, people, Site Copy and Work rows;
+ * In a REPO THEM database: ticked posts, people, Site Copy, Work and Art rows;
  * anything else in the database (pages, products, plans) is never fetched. An unticked
  * Site Copy row isn't either: its slot shows the code's words. In a
  * notes-only database: every ticked row.
@@ -296,6 +383,7 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.person)] },
           { and: [published, kind(KINDS.copy)] },
           { and: [published, kind(KINDS.work)] },
+          { and: [published, kind(KINDS.art)] },
         ],
       }
     : published
