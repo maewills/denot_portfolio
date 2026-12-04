@@ -13,7 +13,8 @@
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
  * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`), with
  * its words in the row's Text (src/lib/site/art-pictures.ts). In Image-making
- * it hangs after the drawings; in another chapter the plate gives way. Or,
+ * Notion's pictures take the drawings' place; in another chapter the plate
+ * gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  */

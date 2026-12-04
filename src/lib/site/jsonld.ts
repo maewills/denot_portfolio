@@ -133,10 +133,17 @@ export function workIndexJsonLd(copy: SiteCopy) {
   ];
 }
 
-/** The Art page: the drawings as artworks by her. The drawn plates are ornament and claim nothing. */
-export function artJsonLd(copy: SiteCopy, more: readonly { desktop: { src: string }; caption: string; alt: string }[] = []) {
+/**
+ * The Art page: the image-making as artworks by her. That is the pictures set
+ * on the Image-making row in Notion when it has some (src/lib/site/art-pictures.ts),
+ * else the site's own drawings. The drawn plates are ornament and claim nothing.
+ */
+export function artJsonLd(copy: SiteCopy, uploaded: readonly { desktop: { src: string }; caption: string; alt: string }[] = []) {
   const t = reader(copy);
   const url = `${SITE_URL}${ART_PATH}`;
+  const works = uploaded.length
+    ? uploaded.map((art) => ({ name: art.caption || art.alt, description: art.alt, image: `${SITE_URL}${sizedMedia(art.desktop.src, 1280)}` }))
+    : drawingsWithWords(t).map((drawing) => ({ name: drawing.caption, description: drawing.alt, image: `${SITE_URL}${encodeURI(drawing.src)}` }));
   return [
     {
       "@context": "https://schema.org",
@@ -147,26 +154,13 @@ export function artJsonLd(copy: SiteCopy, more: readonly { desktop: { src: strin
       inLanguage: "en",
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": PERSON_ID },
-      hasPart: drawingsWithWords(t).map((drawing) => ({
+      hasPart: works.map((work) => ({
         "@type": "VisualArtwork",
-        name: drawing.caption,
-        description: drawing.alt,
-        image: `${SITE_URL}${encodeURI(drawing.src)}`,
+        ...work,
         artform: t("jsonld.art.form"),
         artMedium: t("jsonld.art.medium"),
         creator: { "@id": PERSON_ID },
-      })).concat(
-        // more image-making, set in Notion (src/lib/site/art-pictures.ts)
-        more.map((art) => ({
-          "@type": "VisualArtwork",
-          name: art.caption || art.alt,
-          description: art.alt,
-          image: `${SITE_URL}${sizedMedia(art.desktop.src, 1280)}`,
-          artform: t("jsonld.art.form"),
-          artMedium: t("jsonld.art.medium"),
-          creator: { "@id": PERSON_ID },
-        })),
-      ),
+      })),
     },
     breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.art"), path: ART_PATH }]),
   ];

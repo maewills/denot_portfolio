@@ -266,6 +266,11 @@ type Row = {
   icon?: Record<string, unknown> | null;
   order?: number;
   hidden?: boolean;
+  workType?: string;
+  year?: string;
+  role?: string;
+  client?: string;
+  theme?: string;
   created: string;
 };
 
@@ -337,25 +342,33 @@ const uploaded = (base: string, name: string | undefined) => (name ? [{ name, ..
 /** The Work rows, with their pictures when the stand-in holds edits. */
 function workRows(base: string): Row[] {
   const extra: Row[] = editsOn()
-    ? Object.keys(WORK_PICTURES).filter((slug) => !WORK_ROWS.some((row) => row.slug === slug))
-        .map((slug) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: slug, slug, published: true, created: "2026-09-03T09:00:00.000Z" }))
+    ? [...new Set([...Object.keys(WORK_PICTURES), ...Object.keys(WORK_WORDS)])]
+        .filter((slug) => !WORK_ROWS.some((row) => row.slug === slug))
+        .map((slug) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: WORK_NAMES[slug] ?? slug, slug, published: true, created: "2026-09-03T09:00:00.000Z" }))
     : [];
   return [...WORK_ROWS, ...extra].map((row) => {
-    const pictures = editsOn() && !row.hidden && row.published ? WORK_PICTURES[row.slug ?? ""] : undefined;
-    return pictures ? { ...row, desktopImage: uploaded(base, pictures.desktop), mobileImage: uploaded(base, pictures.mobile) } : row;
+    const live = editsOn() && !row.hidden && row.published;
+    const pictures = live ? WORK_PICTURES[row.slug ?? ""] : undefined;
+    const words = live ? WORK_WORDS[row.slug ?? ""] : undefined;
+    return { ...row, ...words, ...(pictures ? { desktopImage: uploaded(base, pictures.desktop), mobileImage: uploaded(base, pictures.mobile) } : {}) };
   });
 }
 
 /** The words of the Art rows' pictures (e2e/notion-pictures.spec.ts holds a copy). */
 export const ART_WORDS = {
   dance: { caption: "Giselle, 2009", alt: "Four dancers mid-leap on a bare stage" },
-  drawings: { caption: "The moth", alt: "A moth with patterned wings, in coloured pencil" },
+  drawings: [
+    { caption: "The owl", alt: "An owl on a branch, in ink" },
+    { caption: "The moth", alt: "A moth with patterned wings, in coloured pencil" },
+    { caption: "The beetle", alt: "A beetle with a green shell, in gouache" },
+  ],
 };
 
 /**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
- * for a phone, with its words; one more picture for Image-making, hung after
- * the drawings; and a hidden row's picture, which no page shows.
+ * for a phone, with its words; three pictures for Image-making, which take
+ * the drawings' place (two portraits around a landscape); and a hidden row's
+ * picture, which no page shows.
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -371,7 +384,17 @@ function artRows(base: string): Row[] {
       text: words(ART_WORDS.dance),
       created: "2026-09-04T09:00:00.000Z",
     },
-    { id: fakeId("art:drawings"), kind: "Art", title: "Image-making", slug: "drawings", published: true, desktopImage: uploaded(base, "moth.jpg"), text: words(ART_WORDS.drawings), created: "2026-09-04T09:00:00.000Z" },
+    {
+      id: fakeId("art:drawings"),
+      kind: "Art",
+      title: "Image-making",
+      slug: "drawings",
+      published: true,
+      desktopImage: ["owl.jpg", "moth.jpg", "beetle.jpg"].flatMap((name) => uploaded(base, name)),
+      // a paragraph a picture, its caption then its Alt: line
+      text: ART_WORDS.drawings.map(words).join("\n\n"),
+      created: "2026-09-04T09:00:00.000Z",
+    },
     { id: fakeId("art:fiction"), kind: "Art", title: "Fiction", slug: "fiction", published: true, hidden: true, desktopImage: uploaded(base, "dance-wide.jpg"), created: "2026-09-04T09:00:00.000Z" },
   ];
 }
@@ -383,8 +406,40 @@ function artRows(base: string): Row[] {
  * work with no case study.
  */
 export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
+
+/** Each Work row's Title: the work's name, as the site already has it, so a
+ *  row that changes nothing else changes nothing (src/lib/site/work-words.ts). */
+const WORK_NAMES: Record<string, string> = {
+  starboard: "Starboard Manifest",
+  repothem: "REPO THEM",
+  "sea-buddies": "Sea-Buddies",
+  "how-to-puzzle-out-ai-writing": "How to Puzzle Out AI Writing",
+  deadgoodclub: "Dead Good Club",
+  mobilefreemondays: "Mobile Free Mondays",
+  "google-retail-training": "Google Retail Training",
+  "oracle-cards": "The Sailor's Oracle",
+  "world-zombie-day-london": "World Zombie Day: London",
+};
+
+/**
+ * The Work rows' words, when the stand-in holds edits: a case study given a
+ * new Work Type, Year and Role and filed under another chapter, and an entry
+ * renamed, redescribed, relinked and moved (e2e/notion-work.spec.ts holds a
+ * copy). Every other row's words are the site's own.
+ */
+export const WORK_WORDS: Record<string, Partial<Row>> = {
+  mobilefreemondays: { workType: "A phone-free day, every week", year: "2025", role: "Campaign design and build", theme: "Small worlds and play" },
+  "world-zombie-day-london": {
+    title: "Zombie Day London",
+    workType: "Charity walk website",
+    description: "A website for London\u2019s charity zombie walk, every October",
+    role: "Web design and build",
+    theme: "Small worlds and play",
+    link: "https://london.zombieday.example/walk",
+  },
+};
 const WORK_ROWS: Row[] = [
-  ...BOOK_ORDER.map((slug, i) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: slug, slug, published: true, order: i + 1, created: "2026-09-03T09:00:00.000Z" })),
+  ...BOOK_ORDER.map((slug, i) => ({ id: fakeId(`work:${slug}`), kind: "Work", title: WORK_NAMES[slug], slug, published: true, order: i + 1, created: "2026-09-03T09:00:00.000Z" })),
   { id: fakeId("work:mobilefreemondays"), kind: "Work", title: "Mobile Free Mondays", slug: "mobilefreemondays", published: true, created: "2026-09-03T09:00:00.000Z" },
   { id: fakeId("work:hidden"), kind: "Work", title: "Hidden", slug: "mobilefreemondays", published: true, hidden: true, order: 0, created: "2026-09-03T08:00:00.000Z" },
   { id: fakeId("work:unticked"), kind: "Work", title: "Unticked", slug: "mobilefreemondays", published: false, order: 0, created: "2026-09-03T08:00:00.000Z" },
@@ -473,6 +528,11 @@ function pageOf(row: Row): FakePage {
       Hidden: { type: "checkbox", checkbox: Boolean(row.hidden) },
       "Desktop Image": { type: "files", files: row.desktopImage ?? [] },
       "Mobile Image": { type: "files", files: row.mobileImage ?? [] },
+      "Work Type": rich(row.workType),
+      Year: rich(row.year),
+      Role: rich(row.role),
+      Client: rich(row.client),
+      Theme: { type: "select", select: row.theme ? { name: row.theme, color: "orange" } : null },
     },
   };
 }
@@ -584,6 +644,16 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     w: 900,
     h: 600,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#fbf3dc"/><ellipse cx="${w * 0.35}" cy="${h / 2}" rx="${w * 0.15}" ry="${h * 0.3}" fill="#7a5c38"/><ellipse cx="${w * 0.65}" cy="${h / 2}" rx="${w * 0.15}" ry="${h * 0.3}" fill="#7a5c38"/></svg>`,
+  },
+  "owl.jpg": {
+    w: 600,
+    h: 900,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#f4ead2"/><ellipse cx="${w / 2}" cy="${h * 0.5}" rx="${w * 0.25}" ry="${h * 0.28}" fill="#5c4630"/><circle cx="${w * 0.42}" cy="${h * 0.4}" r="${w * 0.06}" fill="#e8c040"/><circle cx="${w * 0.58}" cy="${h * 0.4}" r="${w * 0.06}" fill="#e8c040"/></svg>`,
+  },
+  "beetle.jpg": {
+    w: 700,
+    h: 1000,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#efe6cc"/><ellipse cx="${w / 2}" cy="${h * 0.55}" rx="${w * 0.22}" ry="${h * 0.25}" fill="#2f6b3a"/><circle cx="${w / 2}" cy="${h * 0.26}" r="${w * 0.1}" fill="#1c2a1c"/></svg>`,
   },
   "megan.jpg": {
     w: 400,

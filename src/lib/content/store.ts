@@ -1,7 +1,7 @@
 /**
  * Everything the site reads from Notion (the notes, their authors, every
  * Site Copy slot's words, the share pictures, the support links, and the
- * Work and Art rows' order and pictures) in one query, cached so
+ * Work and Art rows' order, pictures and words) in one query, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
@@ -16,10 +16,11 @@ import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPictures } from "@/lib/notion/posts"
+import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
+import { withWorkWords } from "@/lib/site/work-words"
 
-export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures }
+export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords }
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
 export const SITE_TAG = "notion"
@@ -35,7 +36,8 @@ export type SiteContent = {
   notes: FieldNote[]
   /** the authors notes can name */
   people: Person[]
-  /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts) */
+  /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
+   *  with the Work rows' words laid over their work's slots (src/lib/site/work-words.ts) */
   copy: SiteCopy
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>
@@ -46,12 +48,15 @@ export type SiteContent = {
   /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
    *  in its computer and phone frames (src/lib/site/work-pictures.ts) */
   workPictures: Record<string, WorkPictures>
+  /** Work rows' words by the work's id; already in `copy`, and their Theme
+   *  files the work on the Work page (src/lib/site/work-words.ts, filedUnder) */
+  workWords: Record<string, WorkWords>
   /** Art rows' pictures by the chapter's id (src/lib/site/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, artPictures: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} }
 
 let warnedUnconfigured = false
 
@@ -60,7 +65,8 @@ async function fetchSiteContent(): Promise<SiteContent> {
   const content = readContent(await queryContent(schema))
   // a notes-only database has no Site Copy: its own description is Field Notes' intro
   if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
-  return content
+  // a Work row's words fill its work's slots, over their Site Copy rows'
+  return { ...content, copy: withWorkWords(content.copy, content.workWords) }
 }
 
 /**
@@ -69,7 +75,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v6"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v7"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

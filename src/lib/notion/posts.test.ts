@@ -35,6 +35,11 @@ function row(props: {
   link?: string;
   order?: number | null;
   hidden?: boolean;
+  workType?: string;
+  year?: string;
+  role?: string;
+  client?: string;
+  theme?: string;
   in_trash?: boolean;
 }): NotionRow {
   const p: NonNullable<NotionRow["properties"]> = {
@@ -55,6 +60,11 @@ function row(props: {
     Link: { type: "url", url: props.link ?? null },
     Order: { type: "number", number: props.order ?? null },
     Hidden: { type: "checkbox", checkbox: props.hidden ?? false },
+    "Work Type": { type: "rich_text", rich_text: text(props.workType ?? "") },
+    Year: { type: "rich_text", rich_text: text(props.year ?? "") },
+    Role: { type: "rich_text", rich_text: text(props.role ?? "") },
+    Client: { type: "rich_text", rich_text: text(props.client ?? "") },
+    Theme: { type: "select", select: props.theme ? { name: props.theme, color: "orange" } : null },
   };
   if (props.kind !== null) p.Kind = { type: "select", select: { name: props.kind ?? "Post" } };
   return {
@@ -212,6 +222,45 @@ describe("readContent", () => {
     expect(content.workPictures["oracle-cards"]).toEqual({ phone: expect.objectContaining({ prop: "Mobile Image" }) });
     // never Notion's address, which expires within the hour
     expect(JSON.stringify(content)).not.toContain("s3.example");
+  });
+
+  it("reads a Work row's words by its Slug, each field trimmed and calmed, and an empty one left out", () => {
+    const work = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Work", slug, ...more });
+    const content = readContent([
+      work("w1", "google-retail-training", {
+        title: " Google Retail Training ",
+        workType: "Learning programme",
+        description: "A programme people come back to \u2014 again",
+        year: "2024",
+        role: "Digital Experience Designer",
+        client: "Google, via Quadmark",
+        link: " https://example.com/retail ",
+        theme: "Learning journeys at scale",
+      }),
+      work("w2", "starboard", { title: "Starboard Manifest" }), // its Title alone
+      work("w3", "oracle-cards", { title: "", order: 2 }), // no words at all: left out
+      work("w4", "deadgoodclub", { title: "Hidden", hidden: true }),
+      work("w5", "repothem", { title: "Unticked", published: false }),
+      work("w6", "google-retail-training", { title: "A second row" }), // the first wins
+      row({ id: "c1", kind: "Site Copy", title: "book.project.starboard.name", text: "Not a Work row" }),
+    ]);
+    expect(content.workWords).toEqual({
+      "google-retail-training": {
+        name: "Google Retail Training",
+        workType: "Learning programme",
+        // no em dash on the site, as in Site Copy (./dashes.ts)
+        description: expect.not.stringContaining("\u2014"),
+        year: "2024",
+        role: "Digital Experience Designer",
+        client: "Google, via Quadmark",
+        link: "https://example.com/retail",
+        theme: "Learning journeys at scale",
+      },
+      starboard: { name: "Starboard Manifest" },
+    });
+    expect(content.workWords["google-retail-training"].description).toMatch(/^A programme people come back to\W+again$/);
+    // the words never become Site Copy here: the site lays them over it (src/lib/site/work-words.ts)
+    expect(content.copy).toEqual({ "book.project.starboard.name": "Not a Work row" });
   });
 
   it("reads an Art row's pictures in order, each with its phone version and its words", () => {

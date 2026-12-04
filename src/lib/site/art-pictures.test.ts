@@ -138,10 +138,19 @@ describe("a chapter's pictures set in Notion", () => {
     expect(await chapterPictures(art, "fiction", () => "")).toEqual([]);
   });
 
-  it("are told to search engines, after the drawings, when they hang among them", () => {
-    const [collection] = artJsonLd({}, [{ desktop: { src: "/media/t.s/moth.png" }, caption: "The moth", alt: "A moth in coloured pencil" }]) as unknown as [{ hasPart: { name: string; image: string; description: string }[] }];
-    const last = collection.hasPart.at(-1)!;
-    expect(last).toMatchObject({ name: "The moth", description: "A moth in coloured pencil", image: "https://denot.app/media/t.s/moth.png?w=1280" });
-    expect(collection.hasPart.length).toBeGreaterThan(1);
+  it("are told to search engines in place of the drawings, as they hang in their place", () => {
+    type Collection = { hasPart: { "@type": string; name: string; image: string; description: string }[] };
+    const [collection] = artJsonLd({}, [
+      { desktop: { src: "/media/t.s/moth.png" }, caption: "The moth", alt: "A moth in coloured pencil" },
+      { desktop: { src: "/media/u.v/owl.png" }, caption: "", alt: "An owl in ink" },
+    ]) as unknown as [Collection];
+    expect(collection.hasPart).toHaveLength(2);
+    expect(collection.hasPart[0]).toMatchObject({ "@type": "VisualArtwork", name: "The moth", description: "A moth in coloured pencil", image: "https://denot.app/media/t.s/moth.png?w=1280" });
+    // a picture with no caption is named by its alt text
+    expect(collection.hasPart[1]).toMatchObject({ name: "An owl in ink", description: "An owl in ink" });
+    // with none in Notion, the drawings are told
+    const [drawings] = artJsonLd({}) as unknown as [Collection];
+    expect(drawings.hasPart).toHaveLength(9);
+    expect(drawings.hasPart[0].name).toBe("The black cat");
   });
 });

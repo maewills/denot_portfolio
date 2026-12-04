@@ -370,12 +370,17 @@ test.describe("Selected Work on a wide screen", () => {
     await page.goto("/work");
     await expect(page.locator("#mobilefreemondays")).toBeVisible();
     // and each chapter reads in the same order: numbered first, the rest after
-    const chapter = page.getByRole("navigation", { name: "Themes" }).locator(".pg-toc-chapter").filter({ hasText: "Zero-to-one products" });
-    const names = await chapter.locator("li").allInnerTexts();
-    const at = (name: string) => names.findIndex((text) => text.includes(name));
-    expect(at("Starboard Manifest")).toBeLessThan(at("REPO THEM"));
-    expect(at("REPO THEM")).toBeLessThan(at("Dead Good Club"));
-    expect(at("Dead Good Club")).toBeLessThan(at("Mobile Free Mondays"));
+    // (its Work row's Theme files Mobile Free Mondays under Small worlds and play)
+    const names = (title: string) =>
+      page.getByRole("navigation", { name: "Themes" }).locator(".pg-toc-chapter").filter({ hasText: title }).locator("li").allInnerTexts();
+    const order = async (title: string, ...works: string[]) => {
+      const listed = await names(title);
+      const at = works.map((name) => listed.findIndex((text) => text.includes(name)));
+      expect(at, title).not.toContain(-1);
+      expect(at, title).toEqual([...at].sort((a, b) => a - b));
+    };
+    await order("Zero-to-one products", "Starboard Manifest", "REPO THEM", "Dead Good Club");
+    await order("Small worlds and play", "Sea-Buddies", "How to Puzzle Out AI Writing", "Mobile Free Mondays");
   });
 
   test("turning a page and opening a study are tracked", async ({ page }) => {
