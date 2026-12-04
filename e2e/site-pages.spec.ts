@@ -606,16 +606,16 @@ test.describe("the phone menu", () => {
     for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);
     expect(Number.parseFloat(await chapters.first().locator(".nav-menu-title").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(28);
 
-    // At the foot, in reach of a thumb: the floral ornaments and the season picker, the whole of it on screen.
-    await expect(sheet(page).locator(".nav-menu-ornament .orn-fleuron")).toHaveCount(2);
-    await expect(sheet(page).locator(".nav-menu-ornament .orn-bullet")).toHaveCount(1);
+    // Labelled as the site labels its sections, a fleuron before the words; no swash.
+    await expect(sheet(page).locator(".nav-menu-head > .orn-fleuron")).toHaveCount(2);
     await expect(sheet(page).locator(".orn-flourish")).toHaveCount(0);
+    // At the foot, in reach of a thumb: the season picker, the whole of it on screen.
     const picker = (await sheet(page).locator('[data-season-controls="menu"]').boundingBox())!;
     expect(picker.y + picker.height).toBeLessThanOrEqual(844);
     expect(picker.y).toBeGreaterThan(844 / 2);
   });
 
-  test("sets everything on one centre line, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+  test("sets everything to the left, in line with the logo, a floral sprig in each corner and nothing touching them", async ({ page }) => {
     // a tall phone, an everyday one, and the smallest still in use
     for (const [width, height] of [
       [390, 844],
@@ -630,20 +630,22 @@ test.describe("the phone menu", () => {
         const menu = document.getElementById("nav-menu")!;
         const sheetBox = menu.getBoundingClientRect();
         const box = (el: Element) => el.getBoundingClientRect();
-        // to the half pixel (and never -0)
-        const off = (el: Element) => Math.round(((box(el).left + box(el).right) / 2 - (sheetBox.left + sheetBox.right) / 2) * 2) / 2 || 0;
         const $ = (selector: string) => menu.querySelector(selector)!;
         const corners = [...menu.querySelectorAll(".nav-menu-corner")].map((el) => ({ name: el.className, ...box(el).toJSON() }));
         const parts = {
           heading: $("h2"),
           chapters: $("ol"),
-          ornament: $(".nav-menu-ornament"),
           season: $("p.nav-menu-head"),
           picker: $('[data-season-controls="menu"]'),
         };
         const touching = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const left = (el: Element) => Math.round(box(el).left);
         return {
-          offCentre: [...menu.querySelectorAll(".nav-menu-title"), ...Object.values(parts)].map(off),
+          logo: left(document.querySelector("[data-nav-logo]")!),
+          // every part, and every chapter's number, starts at the one left edge
+          lefts: [...Object.values(parts), ...menu.querySelectorAll("ol a")].map(left),
+          // and every chapter's title at a second one, past the numbers
+          titles: [...menu.querySelectorAll(".nav-menu-title")].map(left),
           corners: corners.map(({ name, left, top, right, bottom }) => ({
             name: name.replace("nav-menu-corner ", ""),
             left: Math.round(left - sheetBox.left),
@@ -665,7 +667,9 @@ test.describe("the phone menu", () => {
         };
       });
       const size = `${width}x${height}`;
-      expect(at.offCentre, size).toEqual(Array(4 + 5).fill(0));
+      expect(at.lefts, size).toEqual(Array(4 + 4).fill(at.logo));
+      expect(new Set(at.titles).size, size).toBe(1);
+      expect(at.titles[0], size).toBeGreaterThan(at.logo + 24);
       expect(at.corners.map((c) => c.name), size).toEqual(["nav-menu-corner-tl", "nav-menu-corner-tr", "nav-menu-corner-br", "nav-menu-corner-bl"]);
       const [tl, tr, br, bl] = at.corners;
       for (const [corner, x, y] of [
@@ -675,7 +679,7 @@ test.describe("the phone menu", () => {
         [bl, bl.left, bl.bottom],
       ] as const) {
         expect(corner.painted, `${size} ${corner.name}`).toBe(true);
-        expect([x, y], `${size} ${corner.name}`).toEqual([12, 12]);
+        expect([x, y], `${size} ${corner.name}`).toEqual([10, 10]);
       }
       expect(at.touching, size).toEqual([]);
       expect(at.scrolls, size).toBe(0);

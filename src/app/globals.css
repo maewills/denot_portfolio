@@ -1216,10 +1216,10 @@ a:hover > .pencil-arrow::after,
    the sheet's paper and loses its shadow, and the sheet runs from the bar to
    the foot of the screen, so no part of the page shows round it. The page
    holds still beneath it (src/lib/page-hold.ts). It is laid out as a book's
-   contents page, everything on the one centre line: a floral sprig in each
-   corner, the chapters numbered in roman, a dotted rule between them, and
-   the season picker at the foot, under the site's floral ornaments, where a
-   thumb reaches it. */
+   contents page, everything set to the left, in line with the logo: a
+   floral sprig in each corner, the chapters numbered in roman, a dotted
+   rule between them, and the season picker at the foot, where a thumb
+   reaches it. */
 .nav-menu {
   position: fixed;
   inset: 4rem 0 0;
@@ -1239,33 +1239,29 @@ a:hover > .pencil-arrow::after,
 .nav-menu-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  /* (the container's own width, as wide as the page on a phone) */
   flex: 1;
-  /* the heading level with the top corners' sprigs, the picker between the
-     bottom ones */
-  padding-top: 1.75rem;
-  padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
-  text-align: center;
+  /* clear of the corners' sprigs, above and below */
+  padding-top: 3.25rem;
+  padding-bottom: max(3.25rem, calc(env(safe-area-inset-bottom) + 1.5rem));
 }
 /* A floral sprig in each corner of the page, as on the opening bookmark */
 .nav-menu-corner {
   position: absolute;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   pointer-events: none;
   background: var(--color-pumpkin);
   -webkit-mask: var(--orn-corner) center / contain no-repeat;
   mask: var(--orn-corner) center / contain no-repeat;
 }
-.nav-menu-corner-tl { top: 0.75rem; left: 0.75rem; }
-.nav-menu-corner-tr { top: 0.75rem; right: 0.75rem; transform: rotate(90deg); }
-.nav-menu-corner-br { right: 0.75rem; bottom: 0.75rem; transform: rotate(180deg); }
-.nav-menu-corner-bl { bottom: 0.75rem; left: 0.75rem; transform: rotate(270deg); }
+.nav-menu-corner-tl { top: 0.6rem; left: 0.6rem; }
+.nav-menu-corner-tr { top: 0.6rem; right: 0.6rem; transform: rotate(90deg); }
+.nav-menu-corner-br { right: 0.6rem; bottom: 0.6rem; transform: rotate(180deg); }
+.nav-menu-corner-bl { bottom: 0.6rem; left: 0.6rem; transform: rotate(270deg); }
+/* Its two labels, as the site labels its sections: a fleuron, then the words */
 .nav-menu-head {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.7rem;
   margin: 0;
   font: 700 0.75rem/1 var(--font-sans);
@@ -1273,16 +1269,12 @@ a:hover > .pencil-arrow::after,
   text-transform: uppercase;
   color: var(--color-charcoal);
 }
-/* the tracking after the last letter, given back so the words sit centred */
-.nav-menu-words {
-  margin-right: -0.24em;
+.nav-menu-head .orn-fleuron {
+  font-size: 0.95rem;
 }
-/* The chapters: a column down the middle of the page, its rules clear of the
-   corners' sprigs */
 .nav-menu-contents {
   counter-reset: chapter;
-  width: min(100%, 17.5rem);
-  margin: 1.25rem 0 0;
+  margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
   border-top: 1.5px solid var(--color-slip-line);
@@ -1291,14 +1283,13 @@ a:hover > .pencil-arrow::after,
   counter-increment: chapter;
   border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
 }
-/* Each chapter as a book sets one: its number small above its title */
+/* Each chapter: its number in a column of its own, then its title */
 .nav-menu-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 3.5rem;
-  padding: 0.7rem 0.25rem 0.65rem;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-items: baseline;
+  min-height: 4.25rem;
+  padding: 1.05rem 0.25rem 0.95rem 0;
   color: var(--color-charcoal);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -1307,13 +1298,12 @@ a:hover > .pencil-arrow::after,
 .nav-menu-link::before {
   content: counter(chapter, upper-roman);
   content: counter(chapter, upper-roman) / "";
-  /* the tracking after the last numeral, given back so it sits centred */
-  margin-right: -0.16em;
-  font: 500 0.75rem/1 var(--font-display);
-  letter-spacing: 0.16em;
+  font: 500 0.85rem/1 var(--font-display);
+  letter-spacing: 0.08em;
   color: var(--color-ash);
 }
 .nav-menu-title {
+  justify-self: start;
   font: 300 1.875rem/1.1 var(--font-display);
   letter-spacing: -0.02em;
   transition: color 0.2s;
@@ -1343,31 +1333,16 @@ a:hover > .pencil-arrow::after,
    screen without scrolling */
 @media (max-height: 600px) and (orientation: portrait) {
   .nav-menu-link {
-    min-height: 3rem;
-    padding-block: 0.45rem 0.4rem;
-  }
-  .nav-menu-title {
-    font-size: 1.75rem;
+    min-height: 3.25rem;
+    padding-block: 0.65rem 0.55rem;
   }
 }
 .nav-menu-foot {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 1rem;
   margin-top: auto;
-  padding-top: 1.75rem;
-}
-/* A fleuron either side of a four-petal bullet */
-.nav-menu-ornament {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 0.35rem;
-  font-size: 1.05rem;
-}
-.nav-menu-ornament .orn-bullet {
-  width: 0.7rem;
-  height: 0.7rem;
+  padding-top: 2rem;
 }
 /* The menu button: a target a thumb can find (44 px), its lines where they were */
 .nav-menu-button {

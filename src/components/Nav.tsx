@@ -251,8 +251,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                 <div className="container nav-menu-body">
                   <h2 className="nav-menu-head">
                     <span className="orn-fleuron" aria-hidden="true" />
-                    <span className="nav-menu-words">{t("nav.menu.contents")}</span>
-                    <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
+                    {t("nav.menu.contents")}
                   </h2>
                   <motion.ol
                     className="nav-menu-contents"
@@ -280,16 +279,12 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                     ))}
                   </motion.ol>
                   {/* At the foot, in reach of a thumb: the season picker, under
-                      the site's floral ornaments. Choosing a season leaves the
-                      menu open, so the change can be seen. */}
+                      its label. Choosing a season leaves the menu open, so
+                      the change can be seen. */}
                   <div className="nav-menu-foot">
-                    <span className="nav-menu-ornament" aria-hidden="true">
-                      <span className="orn-fleuron" />
-                      <span className="orn-bullet" />
-                      <span className="orn-fleuron orn-fleuron-flip" />
-                    </span>
                     <p className="nav-menu-head" aria-hidden="true">
-                      <span className="nav-menu-words">{t("nav.season.label")}</span>
+                      <span className="orn-fleuron" />
+                      {t("nav.season.label")}
                     </p>
                     <SeasonControls id="menu" words={words} />
                   </div>
