@@ -129,10 +129,14 @@ const WRITTEN = {
   // A case study, as a panel over the book or at /work/<id> (src/components/case-study)
   "meta.work.title": "{name}: case study - Denot",
   "meta.work.description": "{hook}",
+  // client work's case study: a title that names no client (src/lib/site/portfolio.ts)
+  "meta.work.client.title": "{kind}: case study - Denot",
   "study.kicker": "Case study {n} of {count}",
+  "study.entry.kicker": "Case study · {chapter}",
   "study.kind": "Kind",
   "study.year": "Year",
   "study.role": "Role",
+  "study.client": "Client",
   "study.stack": "Built with",
   "study.problem": "The problem",
   "study.did": "What I did",
@@ -489,10 +493,8 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
-  "portfolio.ui.role": "Role",
+  "portfolio.ui.note": "Read the full story in Field Notes",
   "portfolio.ui.client": "Client",
-  "portfolio.ui.did": "What I did",
-  "portfolio.ui.outcomes": "What came of it",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
   "art.ui.label": "Art",

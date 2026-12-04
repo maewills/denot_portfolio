@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import robots, { AI_CRAWLERS } from "@/app/robots";
 import { hasIcon } from "@/components/SocialIcon";
 import { projects } from "@/data/projects";
-import { personJsonLd, sitePageMetadata, structuredData } from "@/lib/copy/metadata";
+import { entryMetadata, personJsonLd, sitePageMetadata, structuredData } from "@/lib/copy/metadata";
 import {
   artSectionsWithWords,
   bioLinksWithWords,
@@ -38,7 +38,7 @@ import { BIO_LINKS } from "./links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "./person";
 import type { FieldNote } from "@/lib/notion/posts";
-import { CV_WORK, ENTRIES, THEMES, caseStudyUrl } from "./portfolio";
+import { CV_WORK, ENTRIES, THEMES, caseStudyUrl, entryUrl } from "./portfolio";
 
 const root = process.cwd();
 const walk = (dir: string): string[] =>
@@ -306,9 +306,23 @@ describe("client work is low key", () => {
     for (const work of CV_WORK.filter((w) => client.some((entry) => entry.slug === w.ref))) expect(work.summary, work.ref).not.toMatch(FIGURE);
   });
 
-  it("has no page of its own, so no title or share card carries a client's name", () => {
+  it("has a case study of its own, kept low key: no title or share card names a client, and search engines leave it out", () => {
     const ids = projects.map((project) => project.id);
     for (const entry of client) expect(ids).not.toContain(entry.slug);
+    for (const entry of entriesWithWords(defaults).filter((e) => e.clientWork)) {
+      const meta = entryMetadata(EMPTY, entry, entryUrl(entry));
+      const shown = JSON.stringify({ title: meta.title, description: meta.description, openGraph: meta.openGraph, twitter: meta.twitter });
+      expect(shown, entry.slug).not.toMatch(/Google|Waymo|Chromebook|Quadmark/);
+      expect(meta.title, entry.slug).toBe(`${entry.kind}: case study - Denot`);
+      expect(meta.robots, entry.slug).toEqual({ index: false, follow: true, googleBot: { index: false, follow: true } });
+    }
+    // the rest of the work's case studies are found like any other
+    const oracle = entriesWithWords(defaults).find((entry) => entry.slug === "oracle-cards")!;
+    const meta = entryMetadata(EMPTY, oracle, entryUrl(oracle));
+    expect(meta.title).toBe("The Sailor's Oracle: case study - Denot");
+    expect(meta.description).toBe("Sixteen cards from sailor tattoo lore");
+    expect(meta.alternates).toEqual({ canonical: "/work/oracle-cards" });
+    expect(meta.robots).toBeUndefined();
     for (const page of ["about", "cv", "portfolio", "art", "links"] as const) {
       expect(String(sitePageMetadata(EMPTY, page, "/").title)).not.toMatch(/Google|Waymo|Chromebook|Quadmark/);
     }
@@ -327,7 +341,7 @@ describe("the Work page", () => {
     expect([...filed].sort()).toEqual(projects.map((project) => project.id).sort());
     expect(new Set(filed).size).toBe(filed.length);
     for (const entry of ENTRIES) expect(THEMES.some((theme) => theme.id === entry.theme), entry.slug).toBe(true);
-    // an entry's address is its place on the page: it must never collide with a case study's id
+    // an entry's case study shares the case studies' address (/work/<id>): its slug must never be one of theirs
     const ids = new Set(projects.map((project) => project.id));
     for (const entry of ENTRIES) {
       expect(entry.slug).toMatch(/^[a-z0-9-]+$/);
@@ -349,7 +363,7 @@ describe("the Work page", () => {
     const items = (collection.mainEntity as { itemListElement: { url: string }[] }).itemListElement.map((item) => item.url);
     expect(items).toHaveLength(projects.length + ENTRIES.length);
     expect(items).toContain("https://denot.app/work/starboard");
-    expect(items).toContain("https://denot.app/work#google-retail-training");
+    expect(items).toContain("https://denot.app/work/google-retail-training");
   });
 });
 
@@ -386,7 +400,7 @@ describe("AI search", () => {
       expect(text).toContain(`(https://denot.app${page})`);
     }
     for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
-    for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work#${entry.slug})`);
+    for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work/${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
     expect(text).not.toContain("/merge");
     expect(llmsText({ "profile.description": "A bio, from Notion." })).toContain("> A bio, from Notion.");

@@ -139,13 +139,21 @@ directly, so every study can be shared and found by search.
   keeps its `/work/<id>` page and its plate on the Work page. "Next study"
   and each Work-page chapter follow the same numbers, the unnumbered after.
   An unticked or **Hidden** row counts as no number, and a number on work
-  with no case study (Google Retail Training, The Sailor's Oracle) does
-  nothing. With no numbers at all, the book holds every case study in the
-  order of `src/data/projects.ts`. Changes show within a minute, with no
+  outside the six Selected Work studies (Google Retail Training, The
+  Sailor's Oracle) does nothing: the book holds only those six. That work
+  has a case study all the same, shorter, at `/work/<slug>`
+  (`EntryStudyContent`), read in the Work page's order. With no numbers at
+  all, the book holds every Selected Work study in the order of
+  `src/data/projects.ts`. Changes show within a minute, with no
   deploy (`src/lib/site/book.ts`).
 - **Adding a project.** Add it to `src/data/projects.ts` (the fields are
   described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
+- **Adding other work.** Add it to `ENTRIES` in `src/lib/site/portfolio.ts`,
+  then run `npm run notion:seed-copy`. Its plate on the Work page, its case
+  study at `/work/<slug>` and its line in llms.txt follow; so does the
+  sitemap, unless it is client work (`clientWork: true`), which stays low
+  key ([docs/seo.md](docs/seo.md), rule 2).
 - **Screenshots.** Upload them to the work's row in Notion, **Desktop Image**
   and **Mobile Image**: within a minute they are in the book, the case study
   and on `/work`, in place of the files in `public/work/` named under `shots`.
@@ -243,7 +251,7 @@ Everything lives in `src/lib/analytics/`:
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
 | `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
-| `case_study_opened` | A case study was shown, as a panel over the book or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`) |
+| `case_study_opened` | A case study was shown, as a panel over the book or the Work page, or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`), `kind` (`study`: a Selected Work study; `entry`: the rest of the work) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |

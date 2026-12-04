@@ -13,8 +13,9 @@
  *    case studies within each chapter of the Work page, follow the same
  *    numbers; those with none come after, in the data file's order.
  *
- * A number on work that has no case study (Google Retail Training, The
- * Sailor's Oracle) changes nothing: it has no page in the book to take.
+ * A number on work outside the Selected Work studies (Google Retail
+ * Training, The Sailor's Oracle) changes nothing: the book holds only those.
+ * That work's own case study follows the Work page's order instead.
  * An unticked (Published) or Hidden row is read as having no number. Equal
  * numbers keep the data file's order between them.
  *
@@ -52,7 +53,7 @@ export function bookOrder(order: WorkOrder, list: readonly Project[] = projects)
   return book.length ? book : [...list]
 }
 
-/** The case studies with these ids, in this order; an id with no case study
+/** The Selected Work studies with these ids, in this order; any other id
  *  is passed over. With no ids, every case study as the data file has them. */
 export function projectsById(ids: readonly string[] | undefined, list: readonly Project[] = projects): Project[] {
   if (!ids) return [...list]

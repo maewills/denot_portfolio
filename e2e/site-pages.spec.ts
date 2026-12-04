@@ -73,17 +73,18 @@ test.describe("pages about Megan", () => {
     await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
   });
 
-  test("the work page shows the case studies and tells the client work in full, with no figures", async ({ page, request }) => {
+  test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
     await page.goto("/work");
     // a case study is a way in to its own page
     await expect(page.locator("#starboard a").first()).toHaveAttribute("href", "/work/starboard");
     await expect(page.locator("#starboard img").first()).toHaveAttribute("alt", /Starboard Manifest/);
-    // client work has no page of its own: it is told here, low key
+    // client work has a case study too (e2e/work-case-studies.spec.ts), and its plate stays low key
     for (const slug of ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]) {
       const card = page.locator(`#${slug}`);
       await expect(card).toContainText("via Quadmark");
       expect(await card.innerText(), slug).not.toMatch(/\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/);
-      expect((await request.get(`/work/${slug}`)).status(), slug).toBe(404);
+      await expect(card.getByRole("link", { name: "Read the case study" }), slug).toHaveAttribute("href", `/work/${slug}`);
+      expect((await request.get(`/work/${slug}`)).status(), slug).toBe(200);
     }
     // the client work in real pictures, a computer's and a phone's, each with its
     // words and whose they are
@@ -95,26 +96,30 @@ test.describe("pages about Megan", () => {
     for (const { slug, desktop, phone, credit } of pictured) {
       const card = page.locator(`#${slug}`);
       await expect(card.locator("figcaption"), slug).toContainText(credit);
-      for (const shot of [card.getByRole("img", { name: desktop }), card.getByRole("img", { name: phone })]) {
+      // the plate's pictures repeat its case study's, so they are hidden from
+      // assistive technology there (aria-hidden) and found here by their frame
+      for (const [device, alt] of [["desktop", desktop], ["phone", phone]] as const) {
+        const shot = card.locator(`[data-device="${device}"] img`);
+        await expect(shot, slug).toHaveAttribute("alt", alt);
         await shot.scrollIntoViewIfNeeded();
         await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth), slug).toBeGreaterThan(0);
       }
     }
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
-    // a piece of work that can be visited links out from its plate
-    const oracle = page.locator("#oracle-cards");
-    await expect(oracle.getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" })).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
+    // a piece of work that can be visited links out from its case study
+    await page.goto("/work/oracle-cards");
+    await expect(page.getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
   });
 
-  test("client work written up in Field Notes links to its case study under its pictures, while the note is live", async ({ page }) => {
+  test("client work written up in Field Notes links to that note under its pictures, while the note is live", async ({ page }) => {
     const href = "/field-notes/waymou-connected-learning-journey";
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
       await page.goto("/work");
       const waymo = page.locator("#waymo-learning-journeys");
-      const link = waymo.getByRole("link", { name: "Read the case study" });
+      const link = waymo.getByRole("link", { name: "Read the full story in Field Notes" });
       await expect(link).toHaveAttribute("href", href);
-      // which case study, for a screen reader reading the links out of context
+      // which work's story, for a screen reader reading the links out of context
       await expect(link).toHaveAccessibleDescription("Waymo learning journeys");
       // under the pictures and their caption, in their column: not at the
       // foot of the long text beside them
@@ -129,19 +134,19 @@ test.describe("pages about Megan", () => {
       // a phone: before the text; a computer: beside it, never in its column
       if (viewport.width < 900) expect(button.y + button.height, where).toBeLessThanOrEqual(text.y + 1);
       else expect(button.x + button.width <= text.x + 1 || button.x >= text.x + text.width - 1, where).toBe(true);
-      // the one link: the pictures stay pictures, their words read out
-      await expect(waymo.getByRole("link"), where).toHaveCount(1);
-      await expect(waymo.getByRole("img", { name: /Waymo self-driving car/ }), where).toBeVisible();
+      // beside it, the way in to its own short study, as every plate has
+      await expect(waymo.getByRole("link"), where).toHaveText(["Read the full story in Field Notes", "Read the case study"]);
+      await expect(waymo.getByRole("link", { name: "Read the case study" }), where).toHaveAttribute("href", "/work/waymo-learning-journeys");
       // a note dated ahead (Compute with Google's), or not there at all
-      // (Google Retail Training's), leaves no link
+      // (Google Retail Training's), leaves no link to Field Notes
       for (const slug of ["learn-chromebook", "google-retail-training"]) {
-        await expect(page.locator(`#${slug} a`), slug).toHaveCount(0);
+        await expect(page.locator(`#${slug} a[href^="/field-notes/"]`), slug).toHaveCount(0);
         await expect(page.locator(`#${slug} .pg-folio-shots img`).first(), slug).toBeVisible();
       }
     }
     // the link opens the note
     if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    await page.locator("#waymo-learning-journeys").getByRole("link", { name: "Read the case study" }).click();
+    await page.locator("#waymo-learning-journeys").getByRole("link", { name: "Read the full story in Field Notes" }).click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.getByRole("heading", { level: 1, name: "Making complex training easier to navigate and manage" })).toBeVisible();
   });
@@ -185,7 +190,7 @@ test.describe("pages about Megan", () => {
     expect(robots).toContain("Sitemap: https://denot.app/sitemap.xml");
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/about", "/cv", "/work", "/work/starboard", "/art", "/links"]) {
+    for (const path of ["/about", "/cv", "/work", "/work/starboard", "/work/oracle-cards", "/art", "/links"]) {
       expect(sitemap).toContain(`<loc>https://denot.app${path}</loc>`);
     }
 
@@ -194,7 +199,7 @@ test.describe("pages about Megan", () => {
     const text = await llms.text();
     expect(text).toMatch(/^# Megan Aileen Williams/);
     expect(text).toContain("https://denot.app/work/deadgoodclub");
-    expect(text).toContain("https://denot.app/work#google-retail-training");
+    expect(text).toContain("https://denot.app/work/google-retail-training");
     expect(text).toContain("Haunting the grid"); // the stand-in Notion's newest note
     expect(text).not.toMatch(personalMail);
   });
