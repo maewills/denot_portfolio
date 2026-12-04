@@ -361,9 +361,9 @@ Any character not listed for a season shows as it is drawn today.
 The hero and the band are regraded autumn paintings in other seasons. To
 replace one with a real seasonal painting, keep the **same composition and
 size (1536 x 1024)** so the tree tops stay where the Festive pieces expect
-them, then point that season's background at it in `src/app/seasons.css` and
-set its `grade` to `none`. If the trees have moved, regenerate the tree-top
-mask (below).
+them, then point that season's background at it in `src/app/seasons.css` (the
+band's is `.season-band-bg`) and set its `grade` to `none`. If the trees have
+moved, regenerate the tree-top mask (below).
 
 ### Spring's tree in blossom and its dew
 
@@ -478,6 +478,22 @@ bookmark's motto, questions and button. `{season}` in
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
   to a wide desktop.
+- **The "How we work" band's picture** is one layer, `.season-band-bg`,
+  fixed to the screen and clipped to the band, in every season (autumn's
+  grade is `none`) and at every width: the band is a window onto a still
+  landscape, as `background-attachment: fixed` made it on a desktop (phones
+  ignore that, or repaint it on every scroll). The picture **covers the
+  screen, never the band**. On a phone the band is several screens tall, and
+  a picture covering all of it was blown up five to twelve times and looked
+  low resolution; covering the screen it is drawn at the size it is on a
+  desktop. On a phone it is as tall as the screen with the browser's bars
+  tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
+  The band's Festive pieces are laid out against the same fixed box. Its
+  paper colour is part of the layer, since the picture's left half fades
+  into it and the season's grade tints both. It is clipped twice: `clip-path`
+  and `clip`, which snaps the band's edges to whole pixels as the band's own
+  background once did, and which iOS Safari has always honoured for a fixed
+  child.
 
 **What is remembered**, in `localStorage` only, never sent anywhere:
 
@@ -543,7 +559,10 @@ season, and always `picker` for Festive (the lightbulb).
   see-through, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
   clouds), the band's tree and dew, held still with reduced motion and the
-  band's dew hidden on a phone; summer's grass with no piles and whole
+  band's dew hidden on a phone; the band's picture covering the screen, not
+  the band, on a phone and a desktop in autumn and spring, holding still as
+  the words scroll over it and showing nowhere past the band's edges;
+  summer's grass with no piles and whole
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
   usual height), every head showing above the grass;

@@ -282,6 +282,25 @@ body::before {
   }
 }
 
+/* Selected Works: its spacing is set here, not by script after the page has
+   loaded, so on a phone the page does not jump 116 px as it loads */
+.work-section {
+  padding-top: 4rem;
+  padding-bottom: 3.5rem;
+}
+.work-head { padding-bottom: 2rem; }
+.work-title { margin-top: 1.5rem; }
+.work-all { padding-top: 2.5rem; }
+@media (max-width: 767px) {
+  .work-section {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+  .work-head { padding-bottom: 1rem; }
+  .work-title { margin-top: 0.5rem; }
+  .work-all { padding-top: 1.5rem; }
+}
+
 .section-compact {
   padding-top: calc(var(--section-padding-y) * 0.6);
   padding-bottom: calc(var(--section-padding-y) * 0.6);
