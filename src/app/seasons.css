@@ -138,17 +138,17 @@
   height: 44px;
 }
 
-/* ── Festive: a party guest in the corner ──────────────────────────────── */
+/* ── Festive: a lightbulb in the corner ───────────────────────────────── */
 
 /* An easter egg in the bottom right-hand corner, where a chat helper
-   usually sits: the owner's party guest (public/festive/party.png), small,
-   standing off the page on a soft shadow. FestiveButton.tsx. The guest's
-   face is round, a little below and left of the picture's middle (its hat
-   and streamers fill the rest): the halo, the nudge and the tilt are centred
-   on it. */
+   usually sits: a lightbulb (public/festive/lightbulb.png), small, standing
+   off the page on a soft shadow. FestiveButton.tsx. Off, the bulb is dim;
+   on, it is alight. The glow, the nudge and the sparkles are centred on the
+   glass, a little above the picture's middle; the bulb tilts from its
+   base. */
 .festive-button {
-  --face-x: 47.5%;
-  --face-y: 64%;
+  --glass-x: 50%;
+  --glass-y: 42%;
   position: fixed;
   right: max(0.85rem, env(safe-area-inset-right));
   bottom: max(0.85rem, env(safe-area-inset-bottom));
@@ -166,11 +166,11 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: translate 0.25s;
-  /* Confetti is every colour in every season: a gold, a violet and a blue
-     fly beside the season's own colours. */
-  --confetti-gold: #d9a521;
-  --confetti-violet: #7a4aaf;
-  --confetti-blue: #3f7fae;
+  /* the sparkles are lamplight in every season: a gold and a warm white fly
+     beside the season's own colour */
+  --spark-gold: #e3ae3f;
+  --spark-light: #fff1b8;
+  --lamp: 255 206 110;
 }
 @media (min-width: 768px) {
   .festive-button {
@@ -180,54 +180,67 @@
     height: 56px;
   }
 }
-.festive-guest {
+.festive-bulb {
   position: relative;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 1px 1.5px rgb(var(--k-26-15-2) / 0.35)) drop-shadow(0 5px 8px rgb(var(--k-26-15-2) / 0.22));
-  transform-origin: var(--face-x) var(--face-y);
+  /* off: the bulb unlit, its colour and its light turned down */
+  filter: saturate(0.45) brightness(0.9) drop-shadow(0 1px 1.5px rgb(var(--k-26-15-2) / 0.35))
+    drop-shadow(0 5px 8px rgb(var(--k-26-15-2) / 0.22));
+  transform-origin: 50% 96%;
   pointer-events: none;
   user-select: none;
-  transition: rotate 0.25s;
+  transition:
+    rotate 0.25s,
+    filter 0.4s;
 }
 .festive-button:hover {
   translate: 0 -2px;
 }
-.festive-button:hover .festive-guest {
+.festive-button:hover .festive-bulb {
   rotate: -8deg;
 }
 .festive-button:focus-visible {
   outline: 2px solid var(--color-pumpkin);
   outline-offset: 2px;
 }
-/* The halo round the face: lit in the season's colour while Festive is on */
+/* The light round the glass: warm lamplight, edged with the season's
+   colour, while Festive is on */
 .festive-ring {
   position: absolute;
-  left: var(--face-x);
-  top: var(--face-y);
-  width: 64%;
-  height: 64%;
+  left: var(--glass-x);
+  top: var(--glass-y);
+  width: 62%;
+  height: 62%;
   border-radius: 50%;
   translate: -50% -50%;
   pointer-events: none;
-  transition: box-shadow 0.3s;
+  transition:
+    box-shadow 0.3s,
+    background-color 0.3s;
 }
 .festive-button[aria-checked="true"] .festive-ring {
+  background-color: rgb(var(--lamp) / 0.32);
   box-shadow:
-    0 0 0 2px var(--season-accent),
-    0 0 14px 3px color-mix(in srgb, var(--season-accent) 45%, transparent);
+    0 0 12px 5px rgb(var(--lamp) / 0.55),
+    0 0 26px 10px color-mix(in srgb, var(--season-accent) 38%, transparent);
 }
-/* and a pop as it goes on */
-.festive-button[aria-checked="true"] .festive-guest {
-  animation: festive-pop 0.5s cubic-bezier(.3,1.6,.5,1);
+.festive-button[aria-checked="true"] .festive-bulb {
+  filter: saturate(1.05) brightness(1.04) drop-shadow(0 0 6px rgb(var(--lamp) / 0.85))
+    drop-shadow(0 5px 8px rgb(var(--k-26-15-2) / 0.2));
+  /* and as it goes on, a flicker, as a filament catches */
+  animation: festive-flicker 0.7s ease-out;
 }
-@keyframes festive-pop {
-  0% { transform: scale(1) rotate(0); }
-  40% { transform: scale(1.18) rotate(-12deg); }
-  100% { transform: scale(1) rotate(0); }
+@keyframes festive-flicker {
+  0% { opacity: 0.55; scale: 1; }
+  12% { opacity: 1; scale: 1.12; }
+  22% { opacity: 0.6; }
+  34% { opacity: 1; scale: 1.06; }
+  46% { opacity: 0.8; }
+  100% { opacity: 1; scale: 1; }
 }
-/* The nudge, past the storybook: the guest swells twice, each time with a
-   ring of the season's colour going out from its face */
+/* The nudge, past the storybook: the bulb swells twice, each time with a
+   ring of the season's colour going out from its glass */
 .festive-button[data-nudging] {
   animation: festive-nudge 1.1s ease-in-out 2;
 }
@@ -244,32 +257,35 @@
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--season-accent) 65%, transparent); }
   100% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--season-accent) 0%, transparent); }
 }
-/* The confetti: out of the horn, turning, then gone */
-.festive-confetti {
+/* The sparkles: four-pointed stars, as in the drawing, thrown off the
+   glass, turning, then gone */
+.festive-sparks {
   position: absolute;
-  left: 30%;
-  top: 85%;
+  left: var(--glass-x);
+  top: var(--glass-y);
   pointer-events: none;
 }
-.festive-confetti i {
+.festive-sparks i {
   position: absolute;
-  width: 4px;
-  height: 7px;
-  margin: -3.5px 0 0 -2px;
-  border-radius: 1px;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
   background: var(--ink);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  /* a warm edge, so the palest still shows on paper */
+  filter: drop-shadow(0 0 1.5px rgb(190 128 30 / 0.9));
   opacity: 0;
-  animation: festive-confetti 0.9s cubic-bezier(.2,.7,.3,1) forwards;
+  animation: festive-spark 0.9s cubic-bezier(.2,.7,.3,1) forwards;
 }
-.festive-confetti i:nth-child(odd) {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+.festive-sparks i:nth-child(odd) {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
 }
-@keyframes festive-confetti {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.6); }
-  70% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1); }
+@keyframes festive-spark {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1.1); }
 }
 
 /* ── Night between seasons ─────────────────────────────────────────────── */
@@ -673,17 +689,17 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   .season-bat,
   .season-bat img,
   .season-picker.season-ping,
-  .festive-button[aria-checked="true"] .festive-guest,
+  .festive-button[aria-checked="true"] .festive-bulb,
   .festive-button[data-nudging],
   .festive-button[data-nudging] .festive-ring {
     animation: none;
   }
   .festive-button,
-  .festive-guest,
+  .festive-bulb,
   .festive-ring {
     transition: none;
   }
-  .festive-confetti {
+  .festive-sparks {
     display: none;
   }
   .season-firefly { opacity: 0.9; }

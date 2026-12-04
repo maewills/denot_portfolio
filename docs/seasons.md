@@ -48,20 +48,22 @@ from the nav. Their choice is remembered in their browser.
    switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is at the foot of the menu ([nav.md](nav.md)).
-   **Festive** is an easter egg, and not in the nav: the owner's party guest
-   (a round face in a paper hat, blowing a horn, `public/festive/party.png`),
+   **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
+   bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
    small, in the bottom right-hand corner of every page, where a chat helper
-   usually sits (`FestiveButton.tsx`). It is a switch with no words of its
-   own; its tooltip names what the season brings out (in autumn, "Eyes,
-   pumpkins and a bat"). Turned on, a halo of the season's colour rings the
-   guest's face, and it pops and blows a puff of confetti out of its horn: a
-   gold, a violet and a blue, the same in every season, beside the season's
-   own colours. Once a visitor has **scrolled past the storybook** (the home
-   page's Selected Works book, marked `data-festive-nudge`), the guest
-   pulses twice, a ring of the season's colour going out from its face each
-   time: once a page, only while Festive is off. No pop, no confetti and no
-   pulse with reduced motion. While the phone menu is open the guest is
-   under it, out of reach.
+   usually sits (`FestiveButton.tsx`). Replace the PNG (square, transparent,
+   at least 96 px) to change the drawing; nothing else needs to change. It
+   is a switch with no words of its own; its tooltip names what the season
+   brings out (in autumn, "Eyes, pumpkins and a bat"). Off, the bulb is dim.
+   Turned on, it flickers alight, a warm glow with the season's colour
+   round its edge comes up behind it, and it throws off eight four-point
+   sparkles, up and to the left: a gold, a pale gold and the season's
+   colour. Once a visitor has **scrolled past the storybook** (the home
+   page's Selected Works book, marked `data-festive-nudge`), the bulb
+   pulses twice, a ring of the season's colour going out from it each
+   time: once a page, only while Festive is off. No flicker, no sparkles
+   and no pulse with reduced motion. While the phone menu is open the bulb
+   is under it, out of reach.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -387,7 +389,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
-| `src/components/season/FestiveButton.tsx`, `public/festive/party.png` | The Festive guest in the corner, and its nudge past the storybook |
+| `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
@@ -402,12 +404,12 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   and never returns; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
-  and carries to Field Notes; the Festive guest in its corner, its halo,
-  confetti and keyboard, and its two pulses past the storybook (and none
+  and carries to Field Notes; the Festive lightbulb in its corner, its glow,
+  flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent. `FestiveButton.test.tsx` holds the guest's
-  nudge in isolation.
+  analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
+  sparkles and nudge in isolation.
 
 ## Troubleshooting
 
