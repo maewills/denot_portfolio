@@ -310,6 +310,7 @@ went:
 | Philosophy, WhoWeWorkWith, MagicalModal, CurvedFlow, GrandFinale, MeanderingTimeline, WebGLShowcase, ConceptSection, HorizontalScroll, Skills, Closing | `git checkout d7cb801 -- src/components/<Name>.tsx` |
 | WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
 | LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
+| Contact | `git checkout c8a0965 -- src/components/Contact.tsx` |
 
 Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
 letters with `.char`; both rules went with them, and are still in
