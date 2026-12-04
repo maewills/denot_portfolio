@@ -11,7 +11,7 @@ const client = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/notion/client", () => client);
 
-const row = (id: string, kind: string, title: string, text = "") => ({
+const row = (id: string, kind: string, title: string, text = "", slug = "") => ({
   object: "page",
   id,
   created_time: "2026-10-01T00:00:00.000Z",
@@ -21,8 +21,12 @@ const row = (id: string, kind: string, title: string, text = "") => ({
     Kind: { type: "select", select: { name: kind } },
     Published: { type: "checkbox", checkbox: true },
     Text: { type: "rich_text", rich_text: text ? [{ plain_text: text }] : [] },
+    Slug: { type: "rich_text", rich_text: slug ? [{ plain_text: slug }] : [] },
   },
 });
+
+/** A block of a row's page body, as Notion lists it. */
+const child = (id: string, type: string, text: string) => ({ object: "block", id, type, has_children: false, [type]: { rich_text: [{ plain_text: text }] } });
 
 async function load() {
   vi.resetModules();
@@ -54,6 +58,29 @@ describe("getSiteContent", () => {
     expect(data.notes.map((n) => n.title)).toEqual(["A note"]);
     expect(data.copy).toEqual({ "field-notes.intro": "From Notion." });
     expect(await getSiteCopy()).toEqual({ "field-notes.intro": "From Notion." });
+  });
+
+  it("lays a Page row's body over its page's slots, over their Site Copy rows, and never reads a row for a page the site lacks", async () => {
+    client.queryContent.mockResolvedValue([
+      row("c", "Site Copy", "cv.range", "From Site Copy."),
+      row("c2", "Site Copy", "cv.earlier", "Earlier, from Site Copy."),
+      row("p1", "Page", "CV", "", "cv"),
+      row("p2", "Page", "Home", "", "home"),
+    ]);
+    client.listChildren.mockImplementation(async (id: string) => ({
+      results: id === "p1" ? [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this"), child("b3", "paragraph", "From the body.")] : [],
+      has_more: false,
+      next_cursor: null,
+    }));
+    const { getSiteContent } = await load();
+    const { copy } = await getSiteContent();
+    expect(copy["cv.range"]).toBe("From the body.");
+    expect(copy["cv.do.1"]).toBe("Only this");
+    // the code's items past the body's last are blanked
+    expect(copy["cv.do.2"]).toBe("");
+    // a slot the body does not tell keeps its Site Copy row's words
+    expect(copy["cv.earlier"]).toBe("Earlier, from Site Copy.");
+    expect(client.listChildren.mock.calls.map(([id]) => id)).toEqual(["p1"]);
   });
 
   it("uses a notes-only database's description as Field Notes' intro", async () => {

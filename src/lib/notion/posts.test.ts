@@ -263,6 +263,32 @@ describe("readContent", () => {
     expect(content.copy).toEqual({ "book.project.starboard.name": "Not a Work row" });
   });
 
+  it("reads each ticked Page row by its Slug: where its body is, and when it last changed", () => {
+    const page = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Page", title: slug.toUpperCase(), slug, ...more });
+    const content = readContent([
+      page("p1", "cv"),
+      page("p2", " about "), // spaces around a Slug
+      page("p3", "links", { published: false }), // unticked
+      page("p4", "links", { hidden: true }), // hidden
+      page("p5", ""), // no Slug to tie it to
+      page("p6", "cv"), // a second row for the same page: the first wins
+      page("p7", "home"), // a page the site has no row for: kept, and passed over where it is read
+      page("p8", "links", { in_trash: true }), // in the bin
+      row({ id: "w1", kind: "Work", title: "cv", slug: "cv" }), // a Work row is not a Page row
+      row({ id: "c1", kind: "Site Copy", title: "cv.range", text: "Site Copy" }),
+    ]);
+    expect(content.pageRows).toEqual({
+      cv: { id: "p1", lastEdited: "2026-11-27T10:00:00.000Z" },
+      about: { id: "p2", lastEdited: "2026-11-27T10:00:00.000Z" },
+      home: { id: "p7", lastEdited: "2026-11-27T10:00:00.000Z" },
+    });
+    // a Page row's own properties never become words: its body does (src/lib/site/page-words.ts)
+    expect(content.copy).toEqual({ "cv.range": "Site Copy" });
+    expect(content.notes).toEqual([]);
+    expect(content.workPages).toEqual({ cv: { id: "w1", lastEdited: "2026-11-27T10:00:00.000Z" } });
+    expect(readContent([row({ kind: null, title: "A note", slug: "cv" })]).pageRows).toEqual({});
+  });
+
   it("reads an Art row's pictures in order, each with its phone version and its words", () => {
     const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: slug, slug, ...more });
     const content = readContent([
@@ -373,8 +399,8 @@ describe("the query", () => {
     const ticked = { property: "Published", checkbox: { equals: true } };
     const kind = (name: string) => ({ and: [ticked, { property: "Kind", select: { equals: name } }] });
     // every slot, not only Field Notes': all the site's words are Site Copy rows
-    // and the Work and Art rows, for the book's order and their pictures
-    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), kind("Art")] });
+    // and the Work and Art rows, for the book's order and their pictures, and the Page rows, for their bodies
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), kind("Art"), kind("Page")] });
     expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 

@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
     "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --",
+    "notion:page-body": "vite-node --config vitest.config.ts scripts/notion-page-body.ts --",
     "frames": "vite-node --config vitest.config.ts scripts/frames.ts --",
     "season:tokens": "vite-node --config vitest.config.ts scripts/season-tokens.ts",
     "season:lights": "vite-node --config vitest.config.ts scripts/season-lights.ts",

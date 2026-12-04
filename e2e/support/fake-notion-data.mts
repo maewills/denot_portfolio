@@ -15,7 +15,11 @@
  *   site doesn't have, which it ignores. FAKE_NOTION_COPY_EDITS=0 leaves the
  *   edits and pictures out, as the database is the day it is seeded, so the
  *   site says and shows exactly what its code does;
- * - a Kind = Page row, which is not a note;
+ * - a Kind = Page row, which is not a note; and, with the edits, Page rows
+ *   whose bodies are the CV's, About's and the Links page's words
+ *   (PAGE_BODIES): a shorter What I do, a job added to the code's, a new
+ *   closing, a new bio and a button's new note; an unticked CV row and a
+ *   row for a page the site does not have, which it must never read;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
  *   Free Mondays left out of it, and numbers the site must not take; and
  *   pictures uploaded to them (WORK_PICTURES), and to a frame's Site Copy row
@@ -344,6 +348,7 @@ function rows(base: string): Row[] {
     { id: fakeId("note:draft"), kind: "Post", title: "Unfinished thoughts", published: false, date: "2026-11-01", created: "2026-11-03T09:00:00.000Z" },
     { id: fakeId("note:future"), kind: "Post", title: "From the future", published: true, date: "2099-01-01", created: "2026-11-04T09:00:00.000Z" },
     { id: fakeId("page:about"), kind: "Page", title: "About", published: true, slug: "about", created: "2026-11-05T09:00:00.000Z" },
+    ...(editsOn() ? PAGE_ROWS : []),
     {
       id: fakeId("person:megan"),
       kind: "Person",
@@ -360,6 +365,58 @@ function rows(base: string): Row[] {
     ...(editsOn() ? artRows(base) : []),
     ...copyRows(base),
   ];
+}
+
+// ------------------------------------------------------------ Page rows
+
+/** Page rows beside the About row: the CV's and the Links page's, whose
+ *  bodies are those pages' words (src/lib/notion/page-body.ts); an unticked
+ *  CV row, never fetched; and a row for a page the site does not have,
+ *  never read. */
+const PAGE_ROWS: Row[] = [
+  { id: fakeId("page:cv"), kind: "Page", title: "CV", published: true, slug: "cv", created: "2026-11-05T09:00:00.000Z" },
+  { id: fakeId("page:cv-draft"), kind: "Page", title: "CV (draft)", published: false, slug: "cv", created: "2026-11-04T09:00:00.000Z" },
+  { id: fakeId("page:links"), kind: "Page", title: "Links", published: true, slug: "links", created: "2026-11-05T09:00:00.000Z" },
+  { id: fakeId("page:pricing"), kind: "Page", title: "Pricing", published: true, slug: "pricing", created: "2026-11-05T09:00:00.000Z" },
+];
+
+/** The code's jobs, written as a Page row's body writes a job: its title, an
+ *  Organisation, a Client and a Dates line, then its lines. */
+function codeJobs(copy: Record<string, string>): Spec[] {
+  const out: Spec[] = [];
+  for (let n = 1; copy[`cv.job.${n}.title`]; n++) {
+    const of = (field: string) => copy[`cv.job.${n}.${field}`];
+    out.push(h(3, of("title")), p(t(`Organisation: ${of("organisation")}`)));
+    if (of("client")) out.push(p(t(`Client: ${of("client")}`)));
+    out.push(p(t(`Dates: ${of("from")} to ${of("to")}`)));
+    for (let i = 1; of(`summary.${i}`); i++) out.push(p(t(of(`summary.${i}`))));
+  }
+  return out;
+}
+
+/** The Page rows' bodies, with the edits (e2e/notion-pages.spec.ts holds
+ *  their words too: Playwright can't load this file). */
+function pageBodies(): Record<string, Spec[]> {
+  if (!editsOn()) return {};
+  return {
+    [fakeId("page:cv")]: [
+      h(2, "What I do"),
+      li("Haunted house tours"),
+      li("Lantern repair"),
+      h(2, "Experience"),
+      h(3, "Head of Small Hauntings"),
+      p(t("Organisation: The Lantern Works")),
+      p(t("Dates: 2026 to present")),
+      p(t("Keeps every lantern lit through October.")),
+      ...codeJobs(siteCopy()),
+      h(2, "Come and find me by lantern light"),
+      p(t("The door is always open after dark.")),
+    ],
+    [fakeId("page:about")]: [h(2, "In short"), p(t("Megan Aileen Williams makes lanterns for haunted houses, in London."))],
+    [fakeId("page:links")]: [li("See my work: Every piece, with the story behind it"), p(t("Paragraphs here are notes to myself, never shown."))],
+    [fakeId("page:cv-draft")]: [h(2, "What I do"), li("Never shown")],
+    [fakeId("page:pricing")]: [li("See my work: Never read")],
+  };
 }
 
 /** A file as a Files property holds it, by its name. */
@@ -590,6 +647,7 @@ export function fixture(base: string) {
     });
   };
   for (const [id, specs] of Object.entries(bodies(base, { spells: NOTE_SPELLS }))) add(id, specs, id);
+  for (const [id, specs] of Object.entries(pageBodies())) add(id, specs, id);
   for (const page of pages) children[bare(page.id)] ??= [];
   const schema = Object.fromEntries(Object.entries(SCHEMA).map(([name, type]) => [name, { id: name, name, type, [type]: {} }]));
   return { pages, blocks, children, schema };

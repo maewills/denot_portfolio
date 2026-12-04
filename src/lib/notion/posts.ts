@@ -23,6 +23,9 @@
  * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
  *   Mobile Image are the chapter's pictures, the second the first as a phone
  *   shows it, and its Text their words (src/lib/site/art-pictures.ts).
+ * - **Page**: one of the pages about Megan, by its Slug (`cv`, `about`,
+ *   `links`): the row's page body is that page's words, laid over its Site
+ *   Copy slots (./page-body.ts, src/lib/site/page-words.ts).
  *
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
@@ -80,7 +83,7 @@ export const PROPS = {
 } as const
 
 /** The Kinds Field Notes reads. */
-export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work", art: "Art" } as const
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work", art: "Art", page: "Page" } as const
 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
@@ -154,8 +157,11 @@ export type WorkWords = {
   theme?: string
 }
 
+/** A row's own page: where its body is, and when it last changed. */
+export type RowPage = { id: string; lastEdited: string }
+
 /** A Work row's page: where its body is, and when it last changed. */
-export type WorkPage = { id: string; lastEdited: string }
+export type WorkPage = RowPage
 
 /** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
  *  same place as a phone's version of it, and its words from the row's Text. */
@@ -195,6 +201,9 @@ export type FieldNotesContent = {
   /** Work rows themselves: the work's Slug → the row's page and its last
    *  edit, to read its body by (src/lib/notion/work-body.ts) */
   workPages: Record<string, WorkPage>
+  /** Page rows themselves: the page's Slug (`cv`) → the row's page and its
+   *  last edit, to read its body by (src/lib/notion/page-body.ts) */
+  pageRows: Record<string, RowPage>
   /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
    *  with none is left out */
   artPictures: Record<string, ArtPicture[]>
@@ -285,6 +294,7 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const workPictures: Record<string, WorkPictures> = {}
   const workWords: Record<string, WorkWords> = {}
   const workPages: Record<string, WorkPage> = {}
+  const pageRows: Record<string, RowPage> = {}
   const artPictures: Record<string, ArtPicture[]> = {}
   for (const row of rows) {
     const note = readPost(row)
@@ -309,8 +319,8 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       if (link) links[key] = link
       continue
     }
-    // Work and Art: a ticked row that is not Hidden, tied to its work or
-    // chapter by its Slug; the first such row wins, as for Site Copy
+    // Work, Art and Page: a ticked row that is not Hidden, tied to its work,
+    // chapter or page by its Slug; the first such row wins, as for Site Copy
     if (!usable(row) || !checkboxOf(row, PROPS.published) || checkboxOf(row, PROPS.hidden)) continue
     const slug = textOf(row, PROPS.slug).trim()
     if (!slug) continue
@@ -327,9 +337,11 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
     } else if (kind === KINDS.art && !(slug in artPictures)) {
       const art = readArtPictures(row)
       if (art.length) artPictures[slug] = art
+    } else if (kind === KINDS.page && !(slug in pageRows)) {
+      pageRows[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     }
   }
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, artPictures }
+  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures }
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
@@ -425,7 +437,7 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 
 /**
  * The body of a data-source query for what the site reads, a page at a time.
- * In a REPO THEM database: ticked posts, people, Site Copy, Work and Art rows;
+ * In a REPO THEM database: ticked posts, people, Site Copy, Work, Art and Page rows;
  * anything else in the database (pages, products, plans) is never fetched. An unticked
  * Site Copy row isn't either: its slot shows the code's words. In a
  * notes-only database: every ticked row.
@@ -441,6 +453,7 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.copy)] },
           { and: [published, kind(KINDS.work)] },
           { and: [published, kind(KINDS.art)] },
+          { and: [published, kind(KINDS.page)] },
         ],
       }
     : published
