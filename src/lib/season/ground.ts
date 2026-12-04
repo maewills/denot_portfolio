@@ -25,8 +25,10 @@ export const GROUND_HEIGHT = 190;
  * higher, to fill whatever lies in front of them (summer's thick grass, a
  * back row the clocks stand in). `front` adds low pieces in front of the
  * piles, along the very foot, where they overlap the footer strip (summer's
- * tufts of grass). `standing`, `behind` and `front` each have one list for a desktop
- * (768 px and wider) and one for a phone.
+ * tufts of grass). `glow` adds a soft light behind all of them, and a halo
+ * round each standing piece (summer's evening light behind the grass and the
+ * clocks). `standing`, `behind`, `front` and `glow` each have one for a
+ * desktop (768 px and wider) and one for a phone.
  */
 /** A single piece standing in the grass (a dandelion clock): where its left
  *  edge is, as a fraction of the page; how far its foot is above the bottom
@@ -45,6 +47,23 @@ export interface Tuft { src: string; left: string; width: string; bottom: number
 /** One row of pieces for a desktop, one for a phone. */
 export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
 
+/** The strip the ground stands in, along the foot of the page (Footer.tsx):
+ *  how tall it is, in px, and how far its foot reaches below the top of the
+ *  footer strip, so the ground overlaps the footer's edge. */
+export const PILE_STRIP = {
+  desktop: { height: 160, overFooter: 40 },
+  mobile: { height: 100, overFooter: 50 },
+} as const;
+
+/** A soft light behind the ground: how tall it is, and how wide a halo it
+ *  casts round each standing piece, as any CSS length. Both grow with the
+ *  page's width, as the grass and the clocks do, so it looks the same on a
+ *  phone and on any desktop. Its foot is on the top of the footer strip,
+ *  PILE_STRIP.overFooter above the pile strip's, so nothing glows on the
+ *  footer. Brightest at its foot, it fades to nothing at its top
+ *  (seasons.css, .season-ground-glow). */
+export interface Glow { height: string; halo: string }
+
 interface GroundArt {
   main?: string | string[];
   second?: string;
@@ -52,6 +71,7 @@ interface GroundArt {
   standing?: { desktop: Standing[]; mobile: Standing[] };
   behind?: Tufts;
   front?: Tufts;
+  glow?: { desktop: Glow; mobile: Glow };
 }
 
 const THICK = "/seasons/summer/front-thick.webp";
@@ -195,8 +215,61 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
         { src: SPARSE, left: "58%", width: "26%", bottom: -8, flip: true },
       ],
     },
+    // warm evening light behind the grass and the clocks, brightest down
+    // among the blades. The grass's tips stand 7.71vw - 4px above the
+    // footer's edge on a desktop and 14.83vw - 12px on a phone (the row
+    // behind: its highest foot plus a thick tuft's height, 0.297 of its
+    // width), and the light is two and a half times that, so the tips sit
+    // two fifths of the way up it at every width, on a phone and a desktop
+    // alike: as much of it shows above the grass on a wide screen as on a
+    // narrow one. The halo is some two fifths of a clock's head across (a
+    // head is a quarter of the clock: 3px + 2vw on a desktop, 4px + 3.8vw on
+    // a phone).
+    glow: {
+      desktop: { height: "calc(19.3vw - 10px)", halo: "calc(1px + 0.8vw)" },
+      mobile: { height: "calc(37vw - 30px)", halo: "calc(1px + 1.5vw)" },
+    },
   },
 };
+
+/** A box on screen, in px. */
+export interface Box { left: number; right: number; top: number; bottom: number }
+
+/**
+ * The glow lies in front of the page above the foot, so it would lie over any
+ * words low enough to reach into it (the home page's closing words do, in a
+ * window of a laptop's height; a page's last lines can, on a wide screen).
+ * Given the glow's box and the boxes of the lines of words that must stay
+ * clear of it (`data-ground-clear`), returns the stretch across the glow they
+ * span, from its left edge, and how high the light may rise there, from its
+ * foot: to the foot of the lowest line in it, and no higher. Null when no
+ * line reaches into the glow.
+ */
+export function glowClearance(glow: Box, lines: Box[]): { left: number; right: number; height: number } | null {
+  const inside = lines.filter(
+    (line) => line.right > line.left && line.right > glow.left && line.left < glow.right && line.bottom > glow.top && line.top < glow.bottom,
+  );
+  if (!inside.length) return null;
+  return {
+    left: Math.floor(Math.min(...inside.map((line) => line.left)) - glow.left),
+    right: Math.ceil(Math.max(...inside.map((line) => line.right)) - glow.left),
+    height: Math.max(0, Math.floor(glow.bottom - Math.max(...inside.map((line) => line.bottom)))),
+  };
+}
+
+/**
+ * The ground is drawn over the nav, which is fixed along the top of the
+ * window: scrolled to the very foot of a page in a short window, the glow
+ * would rise behind it. How tall the glow may be, in px, so that even then
+ * its top stays `gap` px below the nav's bar. `height` is the window's,
+ * `scrollHeight` the page's, `foot` where the glow's foot is on the page and
+ * `bar` where the bar's lower edge is in the window.
+ */
+export function glowCeiling({ height, scrollHeight, foot, bar }: { height: number; scrollHeight: number; foot: number; bar: number }, gap = 8): number {
+  // where the foot comes to in the window, scrolled as far down as the page goes
+  const lowest = height - (Math.max(scrollHeight, height) - foot);
+  return Math.max(0, Math.floor(lowest - bar - gap));
+}
 
 /** The picture for the pile at `index`, standing in for the autumn picture `autumnSrc`. */
 export function groundArtSrc(

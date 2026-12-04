@@ -17,9 +17,10 @@
    tall enough to fill the container; on desktop 40-45 % is enough.
    ─────────────────────────────────────────────────────────────────────────── */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
+import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
-import { GROUND_ART, groundArtSrc } from "@/lib/season/ground";
+import { GROUND_ART, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
 
 /* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
    the dip between its neighbours; none sits high enough to show the edge of
@@ -66,9 +67,11 @@ export function Footer() {
   }, []);
 
   const piles = isMobile ? MOBILE_PILES : DESKTOP_PILES;
-  const pileH = isMobile ? 100 : 160;
-  // Move pile up 40px on desktop by adjusting the top offset
-  const pileTopOffset = isMobile ? -(pileH / 2) : -(pileH / 2) - 40;
+  const strip = PILE_STRIP[isMobile ? "mobile" : "desktop"];
+  const pileH = strip.height;
+  // Straddling the boundary: the foot reaches overFooter below the footer's
+  // top edge (half the strip on a phone; on a desktop the pile sits 40px higher)
+  const pileTopOffset = strip.overFooter - pileH;
 
   return (
     <footer
@@ -187,8 +190,19 @@ export function Footer() {
 
         {/* Other seasons: illustrated piles when the owner has supplied them
             (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
-        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => (
-          <div key={season} className="season-ground-art" data-ground={season}>
+        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => {
+          const glow = GROUND_ART[season]!.glow?.[isMobile ? "mobile" : "desktop"];
+          return (
+          <div
+            key={season}
+            className="season-ground-art"
+            data-ground={season}
+            style={glow && ({ "--glow-halo": glow.halo } as CSSProperties)}
+          >
+            {/* Behind everything: a soft light rising from the grass, clear of
+                the words above it, which also gives each standing piece after
+                it its halo (seasons.css). */}
+            {glow && <GroundGlow bottom={strip.overFooter} height={glow.height} />}
             {(GROUND_ART[season]!.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -272,7 +286,8 @@ export function Footer() {
               />
             ))}
           </div>
-        ))}
+          );
+        })}
         <SeasonGround />
       </div>
     </footer>

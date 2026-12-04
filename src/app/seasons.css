@@ -747,6 +747,47 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   height: 100%;
   overflow: visible;
 }
+/* A soft light behind the ground (summer's evening light; GROUND_ART.glow
+   places it): warm, brightest down among the blades, fading out a little
+   above the clocks' heads. Overlapping pools, each risen from the foot, so
+   its top rises and falls as the grass does rather than ruling a line, over
+   a low band that keeps the light even between them. */
+.season-ground-glow {
+  --glow: 255 206 118;
+  --glow-fade: rgb(var(--glow) / 0.62), rgb(var(--glow) / 0.42) 28%, rgb(var(--glow) / 0.2) 55%, rgb(var(--glow) / 0.07) 78%, rgb(var(--glow) / 0);
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* never behind the nav's bar, scrolled to the foot (GroundGlow.tsx) */
+  max-height: var(--glow-max, none);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 100% at 3% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 84% at 21% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 27% 96% at 40% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 82% at 59% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 26% 100% at 78% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 88% at 97% 100%, var(--glow-fade)),
+    linear-gradient(to top, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.14) 30%, rgb(var(--glow) / 0) 60%);
+}
+/* Where words reach down into it (GroundGlow.tsx), the light across them
+   rises only to their lowest line: it fades in over 48 px below that line and
+   over 160 px either side of them, so no edge shows. */
+.season-ground-glow[data-clear] {
+  -webkit-mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+  mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+}
+/* and round each piece standing in it, a halo of the same light, as wide as
+   GROUND_ART.glow gives it (the size of the clocks): soft enough that a thin
+   stem barely holds any, so it gathers round the heads */
+.season-ground-glow ~ .season-ground-standing {
+  filter: drop-shadow(0 0 var(--glow-halo, 7px) rgb(255 224 150 / 0.75));
+}
 :root[data-season="winter"] [data-ground="winter"],
 :root[data-season="spring"] [data-ground="spring"],
 :root[data-season="summer"] [data-ground="summer"] {

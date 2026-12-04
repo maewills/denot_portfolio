@@ -168,8 +168,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
       >
         {/* On a desktop, three columns, the outer two of equal width, so the
             links sit at the very centre of the page (the outer columns give
-            way, rather than overlap, where the window is too narrow) */}
-        <div className="container h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
+            way, rather than overlap, where the window is too narrow). The
+            ground's glow never rises behind this bar (GroundGlow.tsx). */}
+        <div data-ground-ceiling="" className="container h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
           {/* Logo */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
