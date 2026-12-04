@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { GA4_MEASUREMENT_ID, POSTHOG_KEY } from "../src/lib/analytics/config";
 import {
   AnalyticsRecorder,
+  GA_DROPPED_KEY,
+  LIVE,
   acceptAll,
   analyticsCookies,
   banner,
@@ -200,4 +202,30 @@ test("accepting again on a later visit counts that page view", async ({ page }) 
   await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
   await expect.poll(() => rec.gaEvent("page_view")).toBeTruthy();
   expect(rec.failures).toEqual([]);
+});
+
+test.describe("what a page sends as it goes (a reload, a link out)", () => {
+  // Chromium sends it past page.route, so the run itself keeps it from
+  // PostHog and GA4 (e2e/support/fake-posthog.mts, e2e/support/analytics.ts).
+  test.skip(LIVE, "live runs send it to the real PostHog and GA4 on purpose");
+
+  test("PostHog's reaches the stand-in PostHog, never the real one; GA4 is sent nothing", async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.goto("/");
+    await acceptAll(page);
+    await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
+    // A GA4 hit the page tries as it goes; for a property that is not the
+    // site's, should it ever get out.
+    await page.evaluate(() =>
+      addEventListener("pagehide", () =>
+        navigator.sendBeacon("https://region1.google-analytics.com/g/collect?v=2&tid=G-E2EGUARD00&en=e2e_guard", "")
+      )
+    );
+    await page.reload();
+
+    await expect.poll(async () => (await rec.sentAsPagesWent()).map((e) => e.event)).toContain("$pageleave");
+    const pageLeave = (await rec.sentAsPagesWent()).find((e) => e.event === "$pageleave")!;
+    expect(pageLeave.properties.token).toBe(POSTHOG_KEY);
+    expect(Number(await page.evaluate((key) => sessionStorage.getItem(key), GA_DROPPED_KEY))).toBeGreaterThanOrEqual(1);
+  });
 });

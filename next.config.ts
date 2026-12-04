@@ -12,10 +12,15 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // First-party proxy for PostHog (EU) so ad blockers don't drop events.
     // posthog-js is initialised with api_host "/ingest" (src/lib/analytics).
+    // The end-to-end tests build with POSTHOG_INGEST_STAND_IN, a stand-in
+    // PostHog (e2e/support/fake-posthog.mts), so no test event reaches the
+    // real project; unset everywhere else. Scripts and remote config carry
+    // no visitor data and always come from PostHog.
+    const ingest = process.env.POSTHOG_INGEST_STAND_IN?.trim().replace(/\/+$/, "") || POSTHOG_INGEST_ORIGIN;
     return [
       { source: "/ingest/static/:path*", destination: `${POSTHOG_ASSETS_ORIGIN}/static/:path*` },
       { source: "/ingest/array/:path*", destination: `${POSTHOG_ASSETS_ORIGIN}/array/:path*` },
-      { source: "/ingest/:path*", destination: `${POSTHOG_INGEST_ORIGIN}/:path*` },
+      { source: "/ingest/:path*", destination: `${ingest}/:path*` },
     ];
   },
   async redirects() {

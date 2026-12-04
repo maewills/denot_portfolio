@@ -294,9 +294,10 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
   - Essential Only sends nothing;
   - withdrawing consent removes the cookies and PostHog's storage, and they stay gone (also after a reload);
   - withdrawing in one tab stops analytics in the site's other open tabs;
-  - accepting again works.
+  - accepting again works;
+  - what a page sends as it goes (a reload, a link out) reaches neither PostHog nor GA4.
 
-  By default, outgoing analytics data is intercepted and never delivered. Run `E2E_LIVE=1 npm run test:e2e` to send it to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
+  By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
 
 ## Retired components
 
