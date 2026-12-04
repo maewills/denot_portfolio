@@ -1473,7 +1473,7 @@ a.pg-folio-shots:hover {
 
 /* The link-in-bio page (/links) has a stylesheet of its own: src/app/links/links.css */
 
-/* ─── Support: a coffee, or a sponsor for one project ─────────────────── */
+/* ─── Sponsor: a coffee, or a sponsor for one project ─────────────────── */
 .pg-support-ways {
   display: flex;
   flex-wrap: wrap;

@@ -10,21 +10,21 @@ import { sitePageMetadata } from "@/lib/copy/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
 import { breadcrumbJsonLd } from "@/lib/site/jsonld";
-import { SPONSORED, SUPPORT_PATH, WAYS, sponsorMail, wayUrl } from "@/lib/site/support";
+import { SPONSORED, SPONSOR_PATH, WAYS, sponsorMail, wayUrl } from "@/lib/site/support";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return sitePageMetadata(await getSiteContent(), "support", SUPPORT_PATH);
+  return sitePageMetadata(await getSiteContent(), "support", SPONSOR_PATH);
 }
 
 /**
- * Support the work: a coffee through whichever tipping pages are set up in
+ * Sponsor the work: a coffee through whichever tipping pages are set up in
  * Notion, and a letter to sponsor one of the free and open projects
  * (src/lib/site/support.ts). Clicks are counted as support_clicked.
  */
-export default async function SupportPage() {
+export default async function SponsorPage() {
   const { copy, links } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["support.", "book.project.", "jsonld.crumb.support"]));
   // each tipping page whose Site Copy row has its address in Link
@@ -115,7 +115,7 @@ export default async function SupportPage() {
         </p>
       </section>
 
-      <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.support"), path: SUPPORT_PATH }])} />
+      <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.support"), path: SPONSOR_PATH }])} />
     </PageFrame>
   );
 }

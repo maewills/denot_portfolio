@@ -500,7 +500,7 @@ describe("conversion link tracking", () => {
     document.body.innerHTML = `
       <main data-track-location="support">
         <a href="https://buymeacoffee.com/maewills" data-support="buymeacoffee">Buy me a coffee</a>
-        <a href="/support#sea-buddies" data-support="sponsor" data-support-project="sea-buddies">Sponsor this project</a>
+        <a href="/sponsor#sea-buddies" data-support="sponsor" data-support-project="sea-buddies">Sponsor this project</a>
       </main>`;
     const [coffee, sponsor] = [...document.querySelectorAll("a")];
     click(coffee);

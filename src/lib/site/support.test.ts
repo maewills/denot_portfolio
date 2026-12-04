@@ -4,7 +4,7 @@ import { findProject } from "@/data/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 import { BIO_LINKS } from "./links";
-import { SPONSORED, SUPPORT_PATH, WAYS, isSponsored, sponsorMail, wayUrl } from "./support";
+import { SPONSORED, SPONSOR_PATH, WAYS, isSponsored, sponsorMail, wayUrl } from "./support";
 
 describe("supporting the work", () => {
   it("offers a tipping page only at a real https address on that page's own site", () => {
@@ -36,7 +36,7 @@ describe("supporting the work", () => {
   });
 
   it("is linked from the link-in-bio page, after its older buttons", () => {
-    expect(BIO_LINKS.at(-1)?.href).toBe(SUPPORT_PATH);
-    expect(BIO_LINKS.findIndex((link) => link.href === SUPPORT_PATH)).toBe(7);
+    expect(BIO_LINKS.at(-1)?.href).toBe(SPONSOR_PATH);
+    expect(BIO_LINKS.findIndex((link) => link.href === SPONSOR_PATH)).toBe(7);
   });
 });

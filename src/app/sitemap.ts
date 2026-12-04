@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/cv`, lastModified: FACTS_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/art`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/links`, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${base}/support`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/sponsor`, changeFrequency: "monthly", priority: 0.5 },
     ...projects.map((project) => ({
       url: `${base}${workUrl(project)}`,
       changeFrequency: "monthly" as const,

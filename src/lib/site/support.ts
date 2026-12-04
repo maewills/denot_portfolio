@@ -1,6 +1,9 @@
 /**
- * Supporting the work (src/app/support): a coffee, a monthly sum, or a
- * sponsor for one project.
+ * Sponsoring the work (src/app/sponsor, at /sponsor): a coffee, a monthly
+ * sum, or a sponsor for one project. The page was /support until it was
+ * renamed, so it would not read as a helpdesk; /support still leads here
+ * (next.config.ts). Its slots, `data-support` and the support_clicked event
+ * keep their first name, so Notion's rows and the reports carry on.
  *
  * - The ways to give are links to a tipping page: Buy Me a Coffee, Ko-fi and
  *   GitHub Sponsors. Each is offered once its address is in Notion: the Site
@@ -16,7 +19,7 @@
 import type { IconName } from "@/components/SocialIcon";
 import { PERSON } from "./person";
 
-export const SUPPORT_PATH = "/support";
+export const SPONSOR_PATH = "/sponsor";
 
 /** The tipping pages the site can link to, in the order they are shown. */
 export const WAYS = ["buymeacoffee", "kofi", "githubsponsors"] as const satisfies readonly IconName[];

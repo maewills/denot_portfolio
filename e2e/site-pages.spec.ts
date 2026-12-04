@@ -288,8 +288,8 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(buttons.first()).toHaveText(/See my work/);
     await expect(buttons.nth(1)).toHaveText(/Latest Field Note/);
     await expect(buttons.nth(-2)).toHaveAttribute("href", "mailto:hello@denot.app");
-    await expect(buttons.last()).toHaveAttribute("href", "/support");
-    await expect(buttons.last()).toHaveText(/Support my work/);
+    await expect(buttons.last()).toHaveAttribute("href", "/sponsor");
+    await expect(buttons.last()).toHaveText(/Sponsor my work/);
     for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThan(300);
@@ -329,7 +329,7 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
-    for (const path of ["/about", "/cv", "/work", "/art", "/support"]) {
+    for (const path of ["/about", "/cv", "/work", "/art", "/sponsor"]) {
       await page.goto(path);
       expect(await noSidewaysScroll(page), path).toBe(true);
       // the page clips what spills sideways, so look for words cut off at its edge

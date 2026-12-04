@@ -57,7 +57,7 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
   // an em dash typed into Notion never shows: the site reads it as a comma
-  "meta.support.title": { text: "Support \u2014 Megan Aileen Williams" },
+  "meta.support.title": { text: "Sponsor \u2014 Megan Aileen Williams" },
   // a frame's words, reworded for the picture uploaded to its Work row
   "portfolio.entry.google-retail-training.shot.phone": { text: "A certification pathway in Google Retail Training on a phone" },
 };

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
 
 /**
- * Supporting the work (src/app/support), the ways to it from the rest of the
+ * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
  * site, and no em dashes in the site's own words. The stand-in Notion holds a
  * Ko-fi address in support.way.kofi's Link, a Buy Me a Coffee one on the wrong
  * site (never offered), an em dash typed into the page's own title (site
@@ -18,13 +18,13 @@ const DASH = /[\u2014\u2015]/;
 
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test.describe("the support page", () => {
+test.describe("the sponsor page", () => {
   test("offers the tipping pages set in Notion, and a letter for each free project", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
-    await page.goto("/support");
+    await page.goto("/sponsor");
     // the em dash typed into meta.support.title reads as a comma
-    await expect(page).toHaveTitle("Support, Megan Aileen Williams");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Support the work");
+    await expect(page).toHaveTitle("Sponsor, Megan Aileen Williams");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sponsor the work");
 
     // Ko-fi, set in Notion, is offered; Buy Me a Coffee's address is on the
     // wrong site, and GitHub Sponsors has none, so neither is
@@ -52,13 +52,23 @@ test.describe("the support page", () => {
 
     // a breadcrumb for search engines
     const crumbs = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/support"))).toBe(true);
+    expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/sponsor"))).toBe(true);
+  });
+
+  test("was /support until it was renamed, and old links still land on it", async ({ page, request }) => {
+    const moved = await request.get("/support", { maxRedirects: 0 });
+    expect(moved.status()).toBe(307);
+    expect(moved.headers().location).toBe("/sponsor");
+    // a shared link to a project's card keeps its place
+    await page.goto("/support#sea-buddies");
+    await expect(page).toHaveURL(/\/sponsor#sea-buddies$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sponsor the work");
   });
 
   test("fits a phone", async ({ page }) => {
     await AnalyticsRecorder.attach(page);
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/support");
+    await page.goto("/sponsor");
     expect(await noSidewaysScroll(page)).toBe(true);
     // the page clips what spills sideways, so check each slip and its words fit
     const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-support-way").evaluateAll((els) =>
@@ -72,7 +82,7 @@ test.describe("the support page", () => {
 
   test("a sponsor letter is counted as support_clicked, with its project", async ({ page }) => {
     const rec = await AnalyticsRecorder.attach(page);
-    await page.goto("/support");
+    await page.goto("/sponsor");
     await acceptAll(page);
     await stopLinkNavigation(page);
     await page.getByRole("link", { name: "Sponsor Sea-Buddies", exact: true }).click();
@@ -90,26 +100,28 @@ test.describe("the ways to it", () => {
   test("a free project's case study links to its own card; client and paid work do not", async ({ page }) => {
     await page.goto("/work/sea-buddies");
     const sponsor = page.getByRole("link", { name: "Sponsor this project" });
-    await expect(sponsor).toHaveAttribute("href", "/support#sea-buddies");
+    await expect(sponsor).toHaveAttribute("href", "/sponsor#sea-buddies");
     await sponsor.click();
-    await expect(page).toHaveURL(/\/support#sea-buddies$/);
+    await expect(page).toHaveURL(/\/sponsor#sea-buddies$/);
     await expect(page.locator("#sea-buddies")).toBeInViewport();
 
     await page.goto("/work/starboard");
     await expect(page.getByRole("link", { name: "Sponsor this project" })).toHaveCount(0);
   });
 
-  test("every note ends by asking for support", async ({ page }) => {
+  test("every note ends by asking for a sponsor", async ({ page }) => {
     await page.goto("/field-notes/haunting-the-grid");
     const line = page.locator(".fn-support");
-    await expect(line).toHaveText("Found this useful? Support the work.");
-    await expect(line.getByRole("link", { name: "Support the work" })).toHaveAttribute("href", "/support");
+    await expect(line).toHaveText("Found this useful? Sponsor the work.");
+    await expect(line.getByRole("link", { name: "Sponsor the work" })).toHaveAttribute("href", "/sponsor");
   });
 
-  test("the footer lists the pages, Support among them, then email and every profile by its icon", async ({ page }) => {
+  test("the footer lists the pages, Sponsor among them, then email and every profile by its icon", async ({ page }) => {
     await page.goto("/about");
     const footer = page.locator('[data-track-location="footer"]');
-    await expect(footer.getByRole("link", { name: "Support", exact: true })).toHaveAttribute("href", "/support");
+    await expect(footer.getByRole("link", { name: "Sponsor", exact: true })).toHaveAttribute("href", "/sponsor");
+    // nothing on the site calls it Support any more: that read as a helpdesk
+    await expect(page.getByRole("link", { name: /^Support/ })).toHaveCount(0);
     // the address is an icon now, not one of the words
     await expect(page.locator(".footer-links a[href^='mailto:']")).toHaveCount(0);
 
@@ -153,7 +165,7 @@ test.describe("no em dashes in the site's own words", () => {
     "/work/sea-buddies",
     "/art",
     "/links",
-    "/support",
+    "/sponsor",
     "/field-notes",
     "/field-notes/haunting-the-grid",
     "/field-notes/notes-on-the-merge-game",

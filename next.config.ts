@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
       { source: "/portfolio", destination: "/work", permanent: false },
       // A short address for the link-in-bio page, matching the @maewills handle.
       { source: "/maewills", destination: "/links", permanent: false },
+      // The sponsor page was /support until it was renamed, so it would not
+      // read as a helpdesk (src/lib/site/support.ts). Old links still land.
+      { source: "/support", destination: "/sponsor", permanent: false },
     ];
   },
 };

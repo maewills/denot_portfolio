@@ -185,7 +185,7 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.way.kofi` | "Ko-fi" | `https://ko-fi.com/<you>` |
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
 
-Each button shows on [/support](https://denot.app/support) once its Link is
+Each button shows on [/sponsor](https://denot.app/sponsor) once its Link is
 set, in the order above; with none set, the page offers sponsorship alone.
 An address that is not `https`, or not on that service's own site, is
 ignored, so a slip never sends a supporter somewhere else.

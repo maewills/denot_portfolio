@@ -132,8 +132,8 @@ properties are not read by Field Notes. Status is for you: two automations keep
 it in step with Published.
 
 Under every note, before the links to the next and previous ones, a line asks
-readers who found it useful to support the work, linking to
-[/support](https://denot.app/support) (`field-notes.note.support` and
+readers who found it useful to sponsor the work, linking to
+[/sponsor](https://denot.app/sponsor) (`field-notes.note.support` and
 `field-notes.note.supportLink` in Site Copy).
 
 **Dashes are yours.** A note is shown as written: its words, title,

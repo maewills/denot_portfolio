@@ -5,7 +5,7 @@ import { roman } from "@/components/folio/flip-math";
 import { workUrl } from "@/data/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { SUPPORT_PATH, isSponsored } from "@/lib/site/support";
+import { SPONSOR_PATH, isSponsored } from "@/lib/site/support";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
@@ -195,7 +195,7 @@ export function CaseStudyContent({
         )}
         {isSponsored(project.id) && (
           // Its slip on the support page, where a sponsor writes in
-          <a className={styles.sponsor} href={`${SUPPORT_PATH}#${project.id}`} data-support="sponsor" data-support-project={project.id}>
+          <a className={styles.sponsor} href={`${SPONSOR_PATH}#${project.id}`} data-support="sponsor" data-support-project={project.id}>
             <SocialIcon name="githubsponsors" />
             {t("study.sponsor")}
           </a>

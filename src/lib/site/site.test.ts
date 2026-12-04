@@ -394,10 +394,10 @@ describe("AI search", () => {
 });
 
 describe("the link-in-bio page", () => {
-  it("features the work first and ends on hello, then support", () => {
+  it("features the work first and ends on hello, then the sponsor page", () => {
     expect(BIO_LINKS[0]).toMatchObject({ href: "/work", featured: true });
     expect(BIO_LINKS.at(-2)!.href).toBe("mailto:hello@denot.app");
-    expect(BIO_LINKS.at(-1)!.href).toBe("/support");
+    expect(BIO_LINKS.at(-1)!.href).toBe("/sponsor");
     expect(BIO_LINKS.filter((link) => link.featured)).toHaveLength(1);
     expect(BIO_LINKS.some((link) => link.href.includes("merge"))).toBe(false);
   });

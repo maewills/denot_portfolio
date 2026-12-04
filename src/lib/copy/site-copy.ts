@@ -192,7 +192,7 @@ const WRITTEN = {
   "footer.links.art": "Art",
   "footer.links.fieldNotes": "Field Notes",
   "footer.links.links": "Links",
-  "footer.links.support": "Support",
+  "footer.links.support": "Sponsor",
   "footer.sigil": "MW",
   "footer.stack": "Built with Next.js · React · Three.js · GSAP · Tailwind · TypeScript · Notion",
   "footer.copyright": "© 2026 Megan Aileen Williams. Made with intention.",
@@ -378,7 +378,7 @@ const WRITTEN = {
   "field-notes.note.older": "Older note",
   "field-notes.note.all": "All field notes",
   "field-notes.note.support": "Found this useful? {link}.",
-  "field-notes.note.supportLink": "Support the work",
+  "field-notes.note.supportLink": "Sponsor the work",
   "field-notes.note.sigil": "MW",
   "field-notes.tag.label": "Tagged",
   "field-notes.tag.count.one": "{count} note filed under {tag}.",
@@ -426,7 +426,7 @@ const WRITTEN = {
   "jsonld.crumb.work": "Work",
   "jsonld.crumb.art": "Art",
   "jsonld.crumb.links": "Links",
-  "jsonld.crumb.support": "Support",
+  "jsonld.crumb.support": "Sponsor",
   "jsonld.cv.name": "CV · {name}",
   "jsonld.work.name": "Selected work by {name}",
   "jsonld.art.name": "Art by {name}",
@@ -500,14 +500,14 @@ const WRITTEN = {
   "art.ui.drawings.heading": "Image-making",
   "art.ui.drawings.intro": "The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.",
 
-  // Support (src/app/support, src/lib/site/support.ts): a coffee, or a sponsor
+  // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
   // is offered once its row's Link holds its address, an https link to that
   // site; with no Link it is not.
-  "meta.support.title": "Support · Megan Aileen Williams",
+  "meta.support.title": "Sponsor · Megan Aileen Williams",
   "meta.support.description": "Buy Megan Aileen Williams a coffee, or sponsor one of her free and open projects: The Dead Good Club, Sea-Buddies, Mobile Free Mondays and REPO THEM.",
-  "support.ui.label": "Support",
-  "support.ui.title": "Support the work",
+  "support.ui.label": "Sponsor",
+  "support.ui.title": "Sponsor the work",
   "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM and these field notes. If any of it has been useful to you, you can help it carry on.",
   "support.ui.coffee.heading": "Buy me a coffee",
   "support.ui.coffee.intro": "A one-off thank you, of any size, or a small sum each month.",
