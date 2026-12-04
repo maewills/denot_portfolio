@@ -1,57 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useFadeAway, type FadeAway } from "@/lib/hooks/use-fade-away";
+
+/** The moon shows just long enough to register, then sets. */
+const SETTING: FadeAway = { after: 1500, transition: "opacity 2s cubic-bezier(0.4, 0, 0.6, 1)", goneAfter: 2100 };
 
 export function MoonMinimal({ alt }: { alt: string }) {
   const moonRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(true);
-  const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const cleanupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    // Bulletproof fade out function
-    const fadeOut = () => {
-      if (!moonRef.current) return;
-
-      try {
-        // Method 1: Direct CSS transition (most reliable)
-        const element = moonRef.current;
-        element.style.transition = 'opacity 2s cubic-bezier(0.4, 0, 0.6, 1)';
-        element.style.opacity = '0';
-
-        // Method 2: Complete removal after transition
-        cleanupTimeoutRef.current = setTimeout(() => {
-          if (element && element.parentNode) {
-            element.style.visibility = 'hidden';
-            element.style.display = 'none';
-            setIsVisible(false);
-          }
-        }, 2100);
-
-      } catch {
-        // Method 3: Emergency fallback
-        console.warn('Moon fade animation failed, using emergency fallback');
-        if (moonRef.current) {
-          moonRef.current.style.display = 'none';
-          moonRef.current.style.opacity = '0';
-          moonRef.current.style.visibility = 'hidden';
-          setIsVisible(false);
-        }
-      }
-    };
-
-    // Fade the moon early: visible just long enough to register, then gone
-    fadeTimeoutRef.current = setTimeout(fadeOut, 1500);
-
-    return () => {
-      if (fadeTimeoutRef.current) {
-        clearTimeout(fadeTimeoutRef.current);
-      }
-      if (cleanupTimeoutRef.current) {
-        clearTimeout(cleanupTimeoutRef.current);
-      }
-    };
-  }, []);
+  const isVisible = useFadeAway(moonRef, SETTING);
 
   // Don't render if not visible
   if (!isVisible) {

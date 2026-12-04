@@ -5,6 +5,7 @@ import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/seaso
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { returning } from "./support/visitor";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -65,21 +66,6 @@ async function watchBookmark(page: Page) {
   });
 }
 const bookmarkAnimated = (page: Page) => page.evaluate(() => (window as unknown as { __bookmarkAnimated: string[] }).__bookmarkAnimated);
-
-/** A visitor who has answered the cookie banner and the bookmark already. */
-async function returning(page: Page, stored: Record<string, string> = {}) {
-  await page.addInitScript((entries) => {
-    try {
-      // Only on the first load of the test: a reload must keep what the page stored.
-      if (window.sessionStorage.getItem("e2e-seeded")) return;
-      window.sessionStorage.setItem("e2e-seeded", "1");
-      window.localStorage.setItem("analytics-consent", "false");
-      window.localStorage.setItem("cookie-consent", "essential");
-      window.localStorage.setItem("denot-season-asked", "1");
-      for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
-    } catch {}
-  }, stored);
-}
 
 test.describe("a first visit", () => {
   test("opens in autumn, exactly as before, whatever the date", async ({ page }) => {

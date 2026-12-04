@@ -15,7 +15,7 @@ vi.mock("./CodeBlock", async () => {
 });
 
 import { fixture } from "../../../e2e/support/fake-notion-data.mts";
-import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks";
+import { fetchBlockTree, type ChildrenPage, type NBlock } from "@/lib/notion/blocks";
 import { makeContext } from "./context";
 import { NotionBody } from "./NotionBlocks";
 import { CodeBlock, CodeFigure } from "./CodeBlock";
@@ -82,6 +82,19 @@ describe("NotionBody", () => {
     expect(html).not.toContain("<iframe");
     expect(html).toContain("Plays from YouTube. Nothing loads from YouTube until you press play.");
     expect(html).toContain('href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"');
+  });
+
+  it("draws a film the same card whether it came as a video or as an embedded link", () => {
+    const url = "https://vimeo.com/76979871";
+    // blocks as the site keeps them (src/lib/notion/blocks.ts): a video's address is its `external`
+    const block = (type: string, payload: object) => ({ id: type, type, [type]: { caption: [], ...payload } }) as unknown as NBlock;
+    const draw = (b: NBlock) => renderToStaticMarkup(<NotionBody blocks={[b]} ctx={makeContext([b], () => undefined)} />);
+    const video = draw(block("video", { source: "external", external: url }));
+    expect(video).toContain('<div class="n-video">');
+    expect(video).toContain("Plays from Vimeo. Nothing loads from Vimeo until you press play.");
+    for (const type of ["embed", "bookmark", "link_preview"]) expect(draw(block(type, { url })), type).toBe(video);
+    // a link that is no film stays a card to follow
+    expect(draw(block("bookmark", { url: "https://www.notion.com/" }))).not.toContain("n-video");
   });
 
   it("draws tables, columns, bookmarks and synced blocks", () => {

@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-import { ProductShot } from "@/components/folio/ProductShot";
 import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import { Paragraphs } from "./Paragraphs";
+import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
 import styles from "./CaseStudy.module.css";
 
 interface EntryStudyContentProps {
@@ -53,20 +53,8 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
   const Heading = surface === "page" ? "h2" : "h3";
   const soon = t("study.shot.soon");
   const site = entry.site;
-  const visit = site && {
-    href: site.url,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    "aria-label": fillIn(t("study.visit.label"), { site: site.label }),
-  };
-  const visitWords = site ? `${fillIn(t("study.visit"), { site: site.label })} ↗` : "";
+  const visit = visitProps(t, site);
   const nextStudy = next ? `${fillIn(t("study.nextStudy"), { name: next.name })} →` : "";
-  const pictures = (
-    <>
-      <ProductShot shots={entry.shots} soon={soon} device="desktop" sizes="(min-width: 920px) 760px, 90vw" />
-      <ProductShot shots={entry.shots} soon={soon} device="phone" sizes="(min-width: 920px) 220px, 28vw" />
-    </>
-  );
 
   return (
     <article className={styles.content} data-entry={entry.slug}>
@@ -76,11 +64,7 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
         {entry.name}
       </Title>
       <p className={styles.hook}>{entry.tagline}</p>
-      {visit && (
-        <a className={styles.visit} {...visit}>
-          {visitWords}
-        </a>
-      )}
+      <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card, as a Selected Work study has them */}
       <div className={`pocket ${styles.card}`}>
         <dl className={`slip ${styles.ledger}`}>
@@ -107,13 +91,7 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
       </div>
 
       <figure className={styles.figure}>
-        {visit ? (
-          <a className={styles.shots} {...visit}>
-            {pictures}
-          </a>
-        ) : (
-          <div className={styles.shots}>{pictures}</div>
-        )}
+        <StudyShots shots={entry.shots} soon={soon} visit={visit} />
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 
@@ -138,23 +116,11 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
       </div>
 
       <div className={styles.ends}>
-        {visit && (
-          <a className={styles.visit} {...visit}>
-            {visitWords}
-          </a>
-        )}
-        {next && surface === "panel" && (
-          // The next study replaces this one, so Back still closes the panel.
-          <Link className={styles.next} href={entryUrl(next)} replace scroll={false}>
+        <VisitLink t={t} site={site} visit={visit} />
+        {next && (
+          <NextStudy href={entryUrl(next)} surface={surface}>
             {nextStudy}
-          </Link>
-        )}
-        {next && surface === "page" && (
-          // A full page load on purpose: a link within the site would open the
-          // next study as a panel over this page (src/app/@modal).
-          <a className={styles.next} href={entryUrl(next)}>
-            {nextStudy}
-          </a>
+          </NextStudy>
         )}
         {!next && surface === "page" && (
           <Link className={styles.next} href={`/work#${entry.slug}`}>

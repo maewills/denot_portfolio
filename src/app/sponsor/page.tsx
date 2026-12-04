@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/PageFrame";
@@ -11,6 +12,7 @@ import { sitePageMetadata } from "@/lib/copy/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
 import { breadcrumbJsonLd } from "@/lib/site/jsonld";
+import type { Project } from "@/types";
 import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */
@@ -18,6 +20,23 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "support", SPONSOR_PATH);
+}
+
+/** A project to back: what it is, the button handed in, and the way to its case study. */
+function SupportCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
+  return (
+    <li id={project.id} className="pg-sponsor" data-fn-reveal="">
+      <p className="pg-card-kind">{project.tagline}</p>
+      <h3 className="pg-card-name">{project.name}</h3>
+      <p className="pg-body">{project.hook}</p>
+      <p className="pg-sponsor-actions">
+        {children}
+        <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
+          {more}
+        </Link>
+      </p>
+    </li>
+  );
 }
 
 /**
@@ -42,6 +61,8 @@ export default async function SponsorPage() {
   const involved = INVOLVED.flatMap(({ id }) =>
     projects.filter((project) => project.id === id).map((project) => ({ project, url: involvedUrl(id, links), label: t(`support.involved.${id}`) })),
   );
+
+  const more = (project: Project) => fillIn(t("support.ui.sponsor.more"), { name: project.name });
 
   return (
     <PageFrame location="support">
@@ -107,28 +128,20 @@ export default async function SponsorPage() {
         </p>
         <ul className="pg-sponsors">
           {sponsored.map((project) => (
-            <li key={project.id} id={project.id} className="pg-sponsor" data-fn-reveal="">
-              <p className="pg-card-kind">{project.tagline}</p>
-              <h3 className="pg-card-name">{project.name}</h3>
-              <p className="pg-body">{project.hook}</p>
-              <p className="pg-sponsor-actions">
-                <a
-                  href={github}
-                  target="_blank"
-                  rel="noopener"
-                  className="btn btn-secondary btn-arrow"
-                  data-support="githubsponsors"
-                  data-support-project={project.id}
-                  aria-label={fillIn(t("support.ui.newTab"), { label: fillIn(t("support.ui.sponsor.button"), { name: project.name }) })}
-                >
-                  <SocialIcon name="githubsponsors" />
-                  <span>{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
-                </a>
-                <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
-                  {fillIn(t("support.ui.sponsor.more"), { name: project.name })}
-                </Link>
-              </p>
-            </li>
+            <SupportCard key={project.id} project={project} more={more(project)}>
+              <a
+                href={github}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-secondary btn-arrow"
+                data-support="githubsponsors"
+                data-support-project={project.id}
+                aria-label={fillIn(t("support.ui.newTab"), { label: fillIn(t("support.ui.sponsor.button"), { name: project.name }) })}
+              >
+                <SocialIcon name="githubsponsors" />
+                <span>{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
+              </a>
+            </SupportCard>
           ))}
         </ul>
       </section>
@@ -143,27 +156,19 @@ export default async function SponsorPage() {
           </p>
           <ul className="pg-sponsors">
             {involved.map(({ project, url, label }) => (
-              <li key={project.id} id={project.id} className="pg-sponsor" data-fn-reveal="">
-                <p className="pg-card-kind">{project.tagline}</p>
-                <h3 className="pg-card-name">{project.name}</h3>
-                <p className="pg-body">{project.hook}</p>
-                <p className="pg-sponsor-actions">
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener"
-                    className="btn btn-secondary btn-arrow"
-                    data-support="involved"
-                    data-support-project={project.id}
-                    aria-label={fillIn(t("support.ui.newTab"), { label: `${project.name}: ${label}` })}
-                  >
-                    {label}
-                  </a>
-                  <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
-                    {fillIn(t("support.ui.sponsor.more"), { name: project.name })}
-                  </Link>
-                </p>
-              </li>
+              <SupportCard key={project.id} project={project} more={more(project)}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener"
+                  className="btn btn-secondary btn-arrow"
+                  data-support="involved"
+                  data-support-project={project.id}
+                  aria-label={fillIn(t("support.ui.newTab"), { label: `${project.name}: ${label}` })}
+                >
+                  {label}
+                </a>
+              </SupportCard>
             ))}
           </ul>
         </section>

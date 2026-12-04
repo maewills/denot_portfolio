@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
+import { useFadeAway, type FadeAway } from "@/lib/hooks/use-fade-away";
 
 interface Star {
   id: number;
@@ -26,60 +27,15 @@ function generateStars(): Star[] {
 
 const subscribeNever = () => () => {};
 
+/** The stars show long enough to be seen first, then go quickly. */
+const FADING: FadeAway = { after: 800, transition: "opacity 0.5s ease-out, visibility 0.5s ease-out", goneAfter: 600, hideAtOnce: true };
+
 export function TwinklingStars() {
   // The stars are random, so the server draws none and they appear once hydrated.
   const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
   const [stars] = useState(generateStars);
-  const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const fadeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const cleanupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    // Bulletproof fade out function
-    const fadeOut = () => {
-      if (!containerRef.current) return;
-
-      try {
-        // Method 1: Direct CSS transition (most reliable)
-        const element = containerRef.current;
-        element.style.transition = 'opacity 0.5s ease-out, visibility 0.5s ease-out';
-        element.style.opacity = '0';
-        element.style.visibility = 'hidden';
-
-        // Method 2: Complete removal after transition
-        cleanupTimeoutRef.current = setTimeout(() => {
-          if (element && element.parentNode) {
-            element.style.display = 'none';
-            element.style.pointerEvents = 'none';
-            setIsVisible(false);
-          }
-        }, 600);
-
-      } catch {
-        // Method 3: Emergency fallback
-        console.warn('Fade animation failed, using emergency fallback');
-        if (containerRef.current) {
-          containerRef.current.style.display = 'none';
-          containerRef.current.style.opacity = '0';
-          containerRef.current.style.visibility = 'hidden';
-          setIsVisible(false);
-        }
-      }
-    };
-
-    // Start fade immediately on mount (no delay for email links)
-    fadeTimeoutRef.current = setTimeout(fadeOut, 800); // Slightly longer to ensure stars appear first
-
-    return () => {
-      if (fadeTimeoutRef.current) {
-        clearTimeout(fadeTimeoutRef.current);
-      }
-      if (cleanupTimeoutRef.current) {
-        clearTimeout(cleanupTimeoutRef.current);
-      }
-    };
-  }, []);
+  const isVisible = useFadeAway(containerRef, FADING);
 
   // Don't render if not visible
   if (!isVisible) {

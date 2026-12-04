@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
@@ -14,6 +13,7 @@ import { FestiveBat } from "@/components/season/FestiveBat";
 import { SeasonalParticles } from "@/components/season/SeasonalParticles";
 import { TwinklingStars } from "@/components/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
+import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import type { WorkShots } from "@/lib/site/shots";
 
 /** The home page, as it was drawn before its words came from Notion: every
@@ -22,17 +22,7 @@ import type { WorkShots } from "@/lib/site/shots";
  *  pictures set in Notion (src/lib/site/shots.ts). */
 export function HomePage({ words, book, shots }: { words: Words; book?: readonly string[]; shots?: WorkShots }) {
   const t = makeT(words);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const isMobile = useIsMobile();
 
   return (
     <>

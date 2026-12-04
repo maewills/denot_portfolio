@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { entrancePlays } from "@/lib/motion/entrance";
+import { useRef } from "react";
+import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import Link from "next/link";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
@@ -10,33 +9,14 @@ import { LibraryCard } from "@/components/LibraryCard";
 import { Decorations } from "@/components/season/Decorations";
 import { ABOUT_LANDSCAPE } from "@/lib/season/scenery";
 
+const RISE: Rise = { y: 40, duration: 1.2, ease: "power3.out" };
+
 export function HowWeWork({ words }: { words: Words }) {
   const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Skip GSAP scroll animations on touch devices and with reduced motion.
-    // Where it plays, the words wait unseen from the first paint (globals.css,
-    // "Entrances").
-    if (!entrancePlays("desktop", sectionRef.current)) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(contentRef.current, { opacity: 0, y: 40 }, {
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useScrollEntrance(sectionRef, contentRef, RISE);
 
   return (
     <section

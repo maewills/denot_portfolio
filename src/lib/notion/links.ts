@@ -38,15 +38,6 @@ export function sitePathFromHref(href: string, siteUrl: string): string | undefi
   return own || keptByNotion ? `${url.pathname}${url.search}${url.hash}` : undefined
 }
 
-/**
- * A link to a path, as Notion's API will take it when the setup writes the
- * starter pages: on Notion's app, where Notion itself would keep it. Any
- * other address is sent as written.
- */
-export function sendableHref(href: string): string {
-  return /^\/(?!\/)/.test(href) ? `${NOTION_APP}${href}` : href
-}
-
 /** A Notion page ID out of a link Notion wrote: "/1f16…85", a notion.so
  *  address, with or without dashes. */
 export function notionPageIdFromHref(href: string): string | undefined {

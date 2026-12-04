@@ -1,0 +1,107 @@
+// @vitest-environment node
+/**
+ * A case study loaded for its page and its panel alike (study.tsx), and the
+ * pieces a Selected Work's study and another work's both draw (parts.tsx).
+ */
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, className, replace, scroll }: { href: string; children: ReactNode; className?: string; replace?: boolean; scroll?: boolean }) => (
+    <a href={href} className={className} data-link="" data-replace={replace ? "" : undefined} data-scroll={scroll === false ? "false" : undefined}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
+const content = vi.hoisted(() => ({
+  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, workWords: {}, artPictures: {} },
+}));
+vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
+
+import { projects } from "@/data/projects";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { resolveCopy } from "@/lib/copy/slots";
+import { STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { makeT } from "@/lib/copy/words";
+import { studyOrder } from "@/lib/site/book";
+import { ENTRIES } from "@/lib/site/portfolio";
+import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { loadStudy } from "./study";
+
+const t = makeT(resolveCopy({}, STUDY_SLOTS));
+const site = { url: "https://example.com/", label: "example.com" };
+
+describe("loadStudy", () => {
+  it("has no study for an id that is no piece of work", async () => {
+    expect(await loadStudy("not-a-piece-of-work")).toBeUndefined();
+  });
+
+  it("loads a Selected Work's study: its name, the book it is listed in, and the study for either surface", async () => {
+    const project = projects[0];
+    const study = (await loadStudy(project.id))!;
+    expect(study.name).toBe(DEFAULT_COPY[`book.project.${project.id}.name` as keyof typeof DEFAULT_COPY]);
+    expect(study.listedAt).toBe("/#work");
+    expect(study.t("study.all")).toBe(DEFAULT_COPY["study.all"]);
+    expect(study.t("study.back")).toBe(DEFAULT_COPY["study.back"]);
+    // a page's title is the page's heading; a panel's sits under the page it is over, and names its dialog
+    expect(renderToStaticMarkup(study.content("page"))).toMatch(new RegExp(`<h1[^>]*>${study.name}</h1>`));
+    expect(renderToStaticMarkup(study.content("panel", "the-title"))).toMatch(new RegExp(`<h2 id="the-title"[^>]*>${study.name}</h2>`));
+  });
+
+  it("loads another piece of work's study, listed at its place on the Work page", async () => {
+    const entry = ENTRIES[0];
+    const study = (await loadStudy(entry.slug))!;
+    expect(study.name).toBe(DEFAULT_COPY[`portfolio.entry.${entry.slug}.name` as keyof typeof DEFAULT_COPY]);
+    expect(study.listedAt).toBe(`/work#${entry.slug}`);
+    const page = renderToStaticMarkup(study.content("page"));
+    expect(page).toContain(`data-entry="${entry.slug}"`);
+    expect(page).toMatch(new RegExp(`<h1[^>]*>${study.name}</h1>`));
+  });
+
+  it("reads Notion's words and Notion's order", async () => {
+    const [first, second] = studyOrder({}).map((study) => study.id);
+    content.current = { ...content.current, copy: { [`book.project.${first}.name`]: "Renamed in Notion" }, workOrder: { [second]: 1, [first]: 2 } };
+    try {
+      const study = (await loadStudy(second))!;
+      expect((await loadStudy(first))!.name).toBe("Renamed in Notion");
+      // with the two swapped, the second is followed by the first
+      expect(renderToStaticMarkup(study.content("page"))).toContain("Renamed in Notion →");
+    } finally {
+      content.current = { ...content.current, copy: {}, workOrder: {} };
+    }
+  });
+});
+
+describe("a study's shared pieces", () => {
+  it("links out to the work's site in a new tab, named for a screen reader", () => {
+    expect(visitProps(t, undefined)).toBeUndefined();
+    const visit = visitProps(t, site)!;
+    expect(visit).toMatchObject({ href: "https://example.com/", target: "_blank", rel: "noopener noreferrer" });
+    expect(visit["aria-label"]).toContain("example.com");
+    const link = renderToStaticMarkup(<VisitLink t={t} site={site} visit={visit} />);
+    expect(link).toMatch(/^<a class="[^"]*" href="https:\/\/example\.com\/" target="_blank"[^>]*>[^<]*example\.com ↗<\/a>$/);
+    expect(renderToStaticMarkup(<VisitLink t={t} site={undefined} visit={undefined} />)).toBe("");
+  });
+
+  it("frames the work on a computer and a phone, as a link where it has a site", () => {
+    const linked = renderToStaticMarkup(<StudyShots shots={undefined} soon="Coming soon" visit={visitProps(t, site)} />);
+    const plain = renderToStaticMarkup(<StudyShots shots={undefined} soon="Coming soon" visit={undefined} />);
+    expect(linked).toMatch(/^<a class="[^"]*" href="https:\/\/example\.com\/"/);
+    expect(plain).toMatch(/^<div class="[^"]*"><div/);
+    for (const html of [linked, plain]) {
+      expect(html.match(/data-device="(\w+)"/g)).toEqual(['data-device="desktop"', 'data-device="phone"']);
+      expect(html.split("Coming soon").length - 1).toBe(2);
+    }
+  });
+
+  it("goes on to the next study in the panel's place, or by a full load from a page", () => {
+    const panel = renderToStaticMarkup(<NextStudy href="/work/next" surface="panel">Next →</NextStudy>);
+    const page = renderToStaticMarkup(<NextStudy href="/work/next" surface="page">Next →</NextStudy>);
+    // Link, replacing the open study and keeping the page where it is scrolled to
+    expect(panel).toMatch(/^<a href="\/work\/next" class="[^"]*" data-link="" data-replace="" data-scroll="false">Next →<\/a>$/);
+    // a plain anchor, so the next study is its own page and not a panel over this one
+    expect(page).toMatch(/^<a class="[^"]*" href="\/work\/next">Next →<\/a>$/);
+  });
+});

@@ -1,42 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { entrancePlays } from "@/lib/motion/entrance";
+import { useRef } from "react";
+import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import { makeT, type Words } from "@/lib/copy/words";
+
+const RISE: Rise = { y: 30, duration: 1, ease: "power2.out", pieces: ".intro-element", stagger: 0.2 };
 
 export function Intro({ words }: { words: Words }) {
   const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // On touch/mobile: skip GSAP ScrollTrigger animation: just show content
-    // ScrollTrigger can fail to fire on Samsung without Lenis driving updates.
-    // Skipped too with reduced motion. Where it plays, the pieces wait unseen
-    // from the first paint (globals.css, "Entrances").
-    if (!entrancePlays("desktop", sectionRef.current)) return;
-
-    const ctx = gsap.context(() => {
-      const elements = contentRef.current?.querySelectorAll(".intro-element");
-      if (elements) {
-        gsap.fromTo(elements, { opacity: 0, y: 30 }, {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          stagger: 0.2,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useScrollEntrance(sectionRef, contentRef, RISE);
 
   return (
     <section

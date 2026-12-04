@@ -11,7 +11,7 @@
 import { createElement } from "react";
 import type React from "react";
 
-import { hostOf, videoFor } from "@/lib/field-notes/embeds";
+import { hostOf, videoFor, type Video } from "@/lib/field-notes/embeds";
 import { mediaUrl } from "@/lib/field-notes/media";
 import { picture } from "@/lib/field-notes/media-sizes";
 import { splitCaption } from "@/lib/notion/alt-text";
@@ -174,6 +174,16 @@ function videoLabels(labels: RenderContext["labels"], provider: string) {
 }
 
 /** A file to open or download, served from this site. */
+/** A YouTube or Vimeo film in its figure, titled by the block's caption. */
+function VideoFigure({ block, ctx, video }: { block: NBlock; ctx: RenderContext; video: Video }) {
+  const words = videoLabels(ctx.labels, video.provider);
+  return (
+    <Figure block={block} ctx={ctx}>
+      <VideoEmbed embedUrl={video.embedUrl} watchUrl={video.watchUrl} title={runsPlain(payload(block).caption) || words.title} labels={words} />
+    </Figure>
+  );
+}
+
 function FileCard({ block, verb, ctx }: { block: NBlock; verb: string; ctx: RenderContext }) {
   const p = payload(block);
   if (!p.media) return null;
@@ -317,14 +327,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
 
     case "video": {
       const video = p.source === "external" ? videoFor(p.external ?? undefined) : undefined;
-      if (video) {
-        const words = videoLabels(ctx.labels, video.provider);
-        return (
-          <Figure block={block} ctx={ctx}>
-            <VideoEmbed embedUrl={video.embedUrl} watchUrl={video.watchUrl} title={runsPlain(p.caption) || words.title} labels={words} />
-          </Figure>
-        );
-      }
+      if (video) return <VideoFigure block={block} ctx={ctx} video={video} />;
       if (!p.media) return null;
       const src = mediaUrl(p.media, "video");
       return (
@@ -359,14 +362,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
     case "embed": {
       const url = p.url;
       const video = videoFor(url);
-      if (video) {
-        const words = videoLabels(ctx.labels, video.provider);
-        return (
-          <Figure block={block} ctx={ctx}>
-            <VideoEmbed embedUrl={video.embedUrl} watchUrl={video.watchUrl} title={runsPlain(p.caption) || words.title} labels={words} />
-          </Figure>
-        );
-      }
+      if (video) return <VideoFigure block={block} ctx={ctx} video={video} />;
       const href = resolveHref(url, ctx);
       if (!href) return null;
       return <LinkCard href={href} caption={runsPlain(p.caption)} />;

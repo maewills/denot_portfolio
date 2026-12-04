@@ -108,6 +108,11 @@ somehow still there after the grace, day breaks and the pieces come back.
    Never `gsap.from`: it animates *to* the value it reads, and a waiting
    piece reads 0, so it would animate from 0 to 0.
 
+A home page section whose content simply rises as it scrolls into view does
+steps 3 and 4 with one line: `useScrollEntrance(sectionRef, contentRef, RISE)`
+(`src/lib/motion/use-scroll-entrance.ts`), as `Intro.tsx`, `HowWeWork.tsx` and
+`UnderLeafSection.tsx` do.
+
 `npm test` checks steps 1, 3 and 4 for every component (`entrance.test.ts`),
 and `e2e/entrances.spec.ts` checks that no piece is still waiting for the
 clock a second before it runs out.
@@ -117,6 +122,7 @@ clock a second before it runs out.
 | | |
 |---|---|
 | `src/lib/motion/entrance.ts` | The kinds and their conditions, `entrancePlays`, the clock's timings, `NO_SCRIPT_CSS` |
+| `src/lib/motion/use-scroll-entrance.ts` | The home page's sections rising into view: one hook, which asks `entrancePlays("desktop")` |
 | `src/app/globals.css`, "Entrances" | `--enter`, the clock, the rules that hide each kind's pieces; the hero's night and moon with reduced motion |
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
@@ -129,7 +135,7 @@ clock a second before it runs out.
   kind under exactly `ENTRANCE`'s conditions; the clock, and the lightbulb
   keeping it through its nudge; the night and moon lifting with it; no
   inline clip on the line above the title that only script could undo; every
-  `data-entrance` names a known kind, and its component asks `entrancePlays`
+  `data-entrance` names a known kind, and its component (or the hook it rises by) asks `entrancePlays`
   for that kind and never uses `gsap.from`; the `<noscript>` and what it
   holds; no night with reduced motion; the night the page starts again on
   matching the hero's, and the pieces fading with the dusk; `entrancePlays`

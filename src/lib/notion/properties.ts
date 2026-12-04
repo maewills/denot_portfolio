@@ -48,9 +48,6 @@ export function rowTitle(row: NotionRow): string {
   return plainText(title?.title).trim()
 }
 
-/** A rich-text property's runs, for words printed with their links and formatting. */
-export const richTextOf = (row: NotionRow, name: string): RichRun[] => prop(row, name)?.rich_text ?? []
-
 /** A rich-text property as plain words. */
 export const textOf = (row: NotionRow, name: string): string => plainText(prop(row, name)?.rich_text).trim()
 
