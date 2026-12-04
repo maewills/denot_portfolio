@@ -47,17 +47,21 @@ from the nav. Their choice is remembered in their browser.
    switches, whose focus ring is the site's pumpkin ring drawn round the
    switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is in the menu.
-   **Festive** is an easter egg: a little party popper on a round paper
-   sticker, an item of its own after **Field Notes** in the nav, as far
-   from it as the links are from each other (on a phone, after Field Notes
-   in the menu). The popper is short and open-mouthed, its burst fanning
-   wide, so it never reads as a carrot. It is a switch with no words of its
-   own; its tooltip names what the season brings out (in autumn, "Eyes, pumpkins and a bat").
-   Off, it is drawn in the nav's quiet ink. Turned on, it takes the season's
-   colours (the cone in its deep ink, the burst in its accent), the
-   sticker's stitching lights, and it pops with a puff of confetti (no pop
-   and no confetti with reduced motion).
+   phone it is at the foot of the menu ([nav.md](nav.md)).
+   **Festive** is an easter egg, and not in the nav: the owner's party guest
+   (a round face in a paper hat, blowing a horn, `public/festive/party.png`),
+   small, in the bottom right-hand corner of every page, where a chat helper
+   usually sits (`FestiveButton.tsx`). It is a switch with no words of its
+   own; its tooltip names what the season brings out (in autumn, "Eyes,
+   pumpkins and a bat"). Turned on, a halo of the season's colour rings the
+   guest's face, and it pops and blows a puff of confetti out of its horn: a
+   gold, a violet and a blue, the same in every season, beside the season's
+   own colours. Once a visitor has **scrolled past the storybook** (the home
+   page's Selected Works book, marked `data-festive-nudge`), the guest
+   pulses twice, a ring of the season's colour going out from its face each
+   time: once a page, only while Festive is off. No pop, no confetti and no
+   pulse with reduced motion. While the phone menu is open the guest is
+   under it, out of reach.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -322,6 +326,16 @@ bookmark's motto, questions and button. `{season}` in
 - **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
   the remembered choice and sets `data-season` / `data-deco` before the first
   paint, so a returning visitor never sees a flash of autumn.
+- **`SeasonKeeper` keeps it there.** React owns `<html>`. If a page ever
+  fails to hydrate, React draws it again in the browser and writes the
+  server's autumn and Festive-off back over the visitor's choice.
+  `SeasonKeeper` (first in `<body>`) puts the stored choice back as it mounts,
+  before the browser paints (`restoreStoredSeason()` in `store.ts`).
+  Hydration should not fail in the first place. A part of a page that reads
+  where it is should be told by the page rather than ask `usePathname()`:
+  behind the site's rewrites, the server can be given another path for a
+  prerendered page. That is how the home page's nav once failed on
+  denot.app, and every change of season there came back as autumn.
 - **CSS does the switching.** `season-tokens.css` redefines the colour
   tokens under `:root[data-season="winter"]` and so on; `seasons.css` shows
   the right ground and regrades the landscapes.
@@ -366,13 +380,14 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
 | `src/lib/season/storage.ts` | The three `localStorage` keys |
 | `src/lib/season/boot.ts` | The pre-paint script |
-| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive` |
+| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins and firefly zones |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/components/season/FestiveButton.tsx`, `public/festive/party.png` | The Festive guest in the corner, and its nudge past the storybook |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
@@ -385,11 +400,23 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), switches,
   and never returns; a stored season applies before paint even with scripts
-  blocked; the picker passes through night, persists and carries to Field
-  Notes; Festive in both landscapes and at four widths; the phone menu;
-  reduced motion; analytics only after consent.
+  blocked; the home page and three others hydrate without a hitch and keep
+  a stored season and Festive; the picker passes through night, persists
+  and carries to Field Notes; the Festive guest in its corner, its halo,
+  confetti and keyboard, and its two pulses past the storybook (and none
+  before it, none when Festive is on, none with reduced motion); Festive in
+  both landscapes and at four widths; the phone menu; reduced motion;
+  analytics only after consent. `FestiveButton.test.tsx` holds the guest's
+  nudge in isolation.
 
 ## Troubleshooting
+
+**The season changes, then snaps back to autumn.** A page failed to
+hydrate (the console shows React error #418), so React drew it again with
+the server's `<html>`. `SeasonKeeper` puts the season back, but find the
+mismatch: compare the page with scripts off against the page after React has
+run. Anything that renders from `usePathname()`, the date, or storage on
+the server is the usual cause.
 
 **`npm test` says `season-tokens.css` is out of date.** A colour token was
 added or a palette changed. Run `npm run season:tokens` and commit the file.

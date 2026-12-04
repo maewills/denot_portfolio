@@ -17,6 +17,10 @@ screen readers are untouched. A third, decorative copy does the flying.
 The optical size is Fraunces's `opsz` axis, which the site loads with the
 font (`src/app/fonts.ts`).
 
+While the phone menu is open (`data-menu="open"` on `<html>`, [nav.md](nav.md)),
+the logo shows in the bar whatever `data-title` says, and the flying copy is
+hidden: the menu's sheet covers the hero.
+
 `data-title` on `<html>`:
 
 | Value | Heading | Flying copy | Nav logo |

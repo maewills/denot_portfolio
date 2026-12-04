@@ -2,18 +2,33 @@
 
 import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
-import { FestivePopper } from "@/components/season/FestivePopper";
+import { holdPage } from "@/lib/page-hold";
+import { FestiveButton } from "@/components/season/FestiveButton";
 import { SeasonControls } from "@/components/season/SeasonControls";
 import { SeasonPrompt } from "@/components/season/SeasonPrompt";
 
-/** The link the Festive popper sits beside. */
-const FESTIVE_BESIDE = "/field-notes";
+/** The phone menu, for its button's aria-controls. */
+const MENU_ID = "nav-menu";
 
-export function Nav({ words }: { words: Words }) {
+/** The phone menu's corners, each with a floral sprig: top left, top right, bottom right, bottom left. */
+const CORNERS = ["tl", "tr", "br", "bl"] as const;
+
+/** How the phone menu's chapters come in: one after another, rising a little. */
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+/**
+ * `home`: drawn on the home page. The home page says so rather than the nav
+ * asking usePathname(): behind the site's rewrites (next.config.ts), a
+ * prerendered page's path on the server need not be "/" (Next.js's
+ * usePathname docs), and a nav drawn for another page there no longer
+ * matched the browser's, so React threw the page away and drew it again,
+ * which put the server's autumn back on <html> over the visitor's season.
+ */
+export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   const t = makeT(words);
   const [scrolled, setScrolled]   = useState(false);
   const [menuOpen, setMenuOpen]   = useState(false);
@@ -22,12 +37,15 @@ export function Nav({ words }: { words: Words }) {
   const linksRef  = useRef<HTMLDivElement>(null);
   const badgeRef  = useRef<HTMLDivElement>(null);
   const seasonRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const still     = useReducedMotion() ?? false;
   const pathname  = usePathname();
+  const path      = home ? "/" : pathname;
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
-  const entranceDelay = pathname === "/" ? 2.0 : 0.1;
+  const entranceDelay = home ? 2.0 : 0.1;
   // The home page is where the title flies into the nav (TitleFlight).
-  const flightLands = pathname === "/";
+  const flightLands = home;
 
   // Scroll detection
   useEffect(() => {
@@ -42,8 +60,7 @@ export function Nav({ words }: { words: Words }) {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // The links, and the Festive popper after Field Notes
-      const links = linksRef.current?.querySelectorAll("a, [data-festive-popper]");
+      const links = linksRef.current?.querySelectorAll("a");
 
       // On the home page the hero's title flies up and becomes the logo
       // (TitleFlight), so the logo has no entrance of its own there: the
@@ -88,26 +105,61 @@ export function Nav({ words }: { words: Words }) {
     return () => ctx.revert();
   }, [entranceDelay, flightLands]);
 
+  // The phone menu, open: one sheet with the bar, over the whole page, which
+  // holds still and out of reach beneath it (page-hold.ts). Escape closes it
+  // and hands the keyboard back to its button; so does the window growing
+  // wide enough for the desktop nav, which has no menu.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!menuOpen || !nav) return;
+    const root = document.documentElement;
+    root.dataset.menu = "open";
+    const release = holdPage(nav);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onResize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
+      release();
+      delete root.dataset.menu;
+    };
+  }, [menuOpen]);
+
   const handleLinkClick = () => setMenuOpen(false);
 
   return (
     <>
       <nav
         ref={navRef}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+        className="fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow]"
         style={{
-          backgroundColor: scrolled ? "var(--nav-bg)" : "transparent",
-          boxShadow: scrolled ? "0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5)" : "none",
+          // With the phone menu open, the bar is the top of its sheet: the
+          // same paper, and no shadow between them
+          backgroundColor: scrolled || menuOpen ? "var(--nav-bg)" : "transparent",
+          boxShadow: scrolled && !menuOpen ? "0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5)" : "none",
+          transitionDuration: menuOpen ? "0.2s" : "0.5s",
         }}
       >
-        <div className="container h-16 flex items-center justify-between">
+        {/* On a desktop, three columns, the outer two of equal width, so the
+            links sit at the very centre of the page (the outer columns give
+            way, rather than overlap, where the window is too narrow) */}
+        <div className="container h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
           {/* Logo */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
             ref={logoRef}
             data-nav-logo
             href="/"
-            className="text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
+            className="justify-self-start text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
             style={{
               letterSpacing: "0.04em",
               color: "var(--color-ink)",
@@ -116,34 +168,23 @@ export function Nav({ words }: { words: Words }) {
             {t("nav.logo")}
           </a>
 
-          {/* Desktop links */}
-          <div ref={linksRef} className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => {
-              const anchor = (
-                <a
-                  key={link.href}
-                  href={navHref(pathname, link.href)}
-                  aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                  className="text-small font-medium hover-underline"
-                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
-                >
-                  {t(link.slot)}
-                </a>
-              );
-              // Festive, an easter egg: a party popper on a sticker of its own, after Field Notes
-              return link.href === FESTIVE_BESIDE ? (
-                <span key={link.href} className="festive-beside">
-                  {anchor}
-                  <FestivePopper id="nav" words={words} />
-                </span>
-              ) : (
-                anchor
-              );
-            })}
+          {/* Desktop links, in the middle column: at the centre of the page */}
+          <div ref={linksRef} className="nav-links hidden md:flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={navHref(path, link.href)}
+                aria-current={isCurrent(path, link.href) ? "page" : undefined}
+                className="text-small font-medium hover-underline"
+                style={{ color: isCurrent(path, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
+              >
+                {t(link.slot)}
+              </a>
+            ))}
           </div>
 
           {/* Right side */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 justify-self-end">
             {/* Season picker: desktop here, phones in the menu */}
             <div ref={seasonRef} className="season-slot hidden md:flex">
               <SeasonControls id="nav" words={words} />
@@ -161,10 +202,12 @@ export function Nav({ words }: { words: Words }) {
 
             {/* Hamburger */}
             <button
-              className="md:hidden flex flex-col gap-1.5 p-1 touch-manipulation"
+              ref={menuButtonRef}
+              className="nav-menu-button md:hidden flex flex-col gap-1.5 touch-manipulation"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? t("nav.menu.close") : t("nav.menu.open")}
               aria-expanded={menuOpen}
+              aria-controls={MENU_ID}
             >
               <span
                 className="block w-5 h-px transition-all duration-300 origin-center"
@@ -187,51 +230,81 @@ export function Nav({ words }: { words: Words }) {
             </button>
           </div>
         </div>
+
+        {/* The phone menu: a sheet under the bar, to the foot of the screen,
+            laid out as a book's contents page (globals.css, "The phone menu") */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              id={MENU_ID}
+              className="nav-menu md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: still ? 0 : 0.2 }}
+            >
+              <div className="nav-menu-page">
+                {/* the site's floral sprigs, one in each corner of the page */}
+                {CORNERS.map((corner) => (
+                  <i key={corner} className={`nav-menu-corner nav-menu-corner-${corner}`} aria-hidden="true" />
+                ))}
+                <div className="container nav-menu-body">
+                  <h2 className="nav-menu-head">
+                    <span className="orn-fleuron" aria-hidden="true" />
+                    <span className="nav-menu-words">{t("nav.menu.contents")}</span>
+                    <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
+                  </h2>
+                  <motion.ol
+                    className="nav-menu-contents"
+                    initial="closed"
+                    animate="open"
+                    variants={{ open: { transition: { staggerChildren: still ? 0 : 0.05, delayChildren: still ? 0 : 0.05 } } }}
+                  >
+                    {NAV_LINKS.map((link) => (
+                      <motion.li
+                        key={link.href}
+                        variants={{
+                          closed: { opacity: 0, y: still ? 0 : 10 },
+                          open: { opacity: 1, y: 0, transition: { duration: still ? 0 : 0.35, ease: EASE_OUT } },
+                        }}
+                      >
+                        <a
+                          href={navHref(path, link.href)}
+                          aria-current={isCurrent(path, link.href) ? "page" : undefined}
+                          onClick={handleLinkClick}
+                          className="nav-menu-link"
+                        >
+                          <span className="nav-menu-title">{t(link.slot)}</span>
+                        </a>
+                      </motion.li>
+                    ))}
+                  </motion.ol>
+                  {/* At the foot, in reach of a thumb: the season picker, under
+                      the site's floral ornaments. Choosing a season leaves the
+                      menu open, so the change can be seen. */}
+                  <div className="nav-menu-foot">
+                    <span className="nav-menu-ornament" aria-hidden="true">
+                      <span className="orn-fleuron" />
+                      <span className="orn-bullet" />
+                      <span className="orn-fleuron orn-fleuron-flip" />
+                    </span>
+                    <p className="nav-menu-head" aria-hidden="true">
+                      <span className="nav-menu-words">{t("nav.season.label")}</span>
+                    </p>
+                    <SeasonControls id="menu" words={words} />
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* The opening bookmark: once per browser, home page only */}
-        {pathname === "/" && <SeasonPrompt words={words} />}
+        {home && <SeasonPrompt words={words} />}
       </nav>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="fixed top-16 left-0 right-0 z-40"
-            style={{ backgroundColor: "var(--nav-bg)", boxShadow: "0 10px 18px -14px rgb(var(--k-26-15-2) / 0.5)" }}
-          >
-            <div className="container py-6 pb-8 flex flex-col gap-5">
-              {NAV_LINKS.map((link) => {
-                const anchor = (
-                  <a
-                    key={link.href}
-                    href={navHref(pathname, link.href)}
-                    aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                    onClick={handleLinkClick}
-                    className="text-body text-lg font-medium hover-underline self-start"
-                    style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
-                  >
-                    {t(link.slot)}
-                  </a>
-                );
-                return link.href === FESTIVE_BESIDE ? (
-                  <span key={link.href} className="festive-beside self-start">
-                    {anchor}
-                    <FestivePopper id="menu" words={words} />
-                  </span>
-                ) : (
-                  anchor
-                );
-              })}
-              <span className="orn-flourish" aria-hidden="true" style={{ width: "min(100%, 14rem)" }} />
-              {/* Choosing a season leaves the menu open, so the change can be seen */}
-              <SeasonControls id="menu" words={words} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Festive, an easter egg: the party guest in the bottom right-hand corner */}
+      <FestiveButton words={words} />
     </>
   );
 }

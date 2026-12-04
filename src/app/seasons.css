@@ -138,105 +138,117 @@
   height: 44px;
 }
 
-/* ── Festive: a party popper on a paper sticker, after Field Notes ─────── */
+/* ── Festive: a party guest in the corner ──────────────────────────────── */
 
-/* An item of its own: as far from Field Notes as the nav's links are from
-   each other (gap-8), on a sticker, so it reads as its own thing. */
-.festive-beside {
-  display: inline-flex;
-  align-items: center;
-  gap: 2rem;
-}
-/* The menu's links sit at the start of their column; beside the sticker, centred on it */
-.festive-beside > a {
-  align-self: center;
-}
-.festive-popper {
-  position: relative;
-  display: inline-grid;
+/* An easter egg in the bottom right-hand corner, where a chat helper
+   usually sits: the owner's party guest (public/festive/party.png), small,
+   standing off the page on a soft shadow. FestiveButton.tsx. The guest's
+   face is round, a little below and left of the picture's middle (its hat
+   and streamers fill the rest): the halo, the nudge and the tilt are centred
+   on it. */
+.festive-button {
+  --face-x: 47.5%;
+  --face-y: 64%;
+  position: fixed;
+  right: max(0.85rem, env(safe-area-inset-right));
+  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  /* under the nav and its phone menu, which cover it */
+  z-index: 40;
+  display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -6px 0;
+  width: 52px;
+  height: 52px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  /* A round paper sticker, stitched round its edge. (The nav's entrance
-     animates its transform, so hovering lifts it with translate.) */
-  background: var(--color-slip);
-  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.16), 0 1px 2px rgb(var(--k-26-15-2) / 0.12);
-  color: var(--color-ash);
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color 0.25s, translate 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 0.25s;
+  /* Confetti is every colour in every season: a gold, a violet and a blue
+     fly beside the season's own colours. */
+  --confetti-gold: #d9a521;
+  --confetti-violet: #7a4aaf;
+  --confetti-blue: #3f7fae;
 }
-.festive-popper::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1.2px dashed color-mix(in srgb, currentColor 55%, transparent);
-  border-radius: 50%;
+@media (min-width: 768px) {
+  .festive-button {
+    right: 1.4rem;
+    bottom: 1.4rem;
+    width: 56px;
+    height: 56px;
+  }
+}
+.festive-guest {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1.5px rgb(var(--k-26-15-2) / 0.35)) drop-shadow(0 5px 8px rgb(var(--k-26-15-2) / 0.22));
+  transform-origin: var(--face-x) var(--face-y);
   pointer-events: none;
+  user-select: none;
+  transition: rotate 0.25s;
 }
-/* As large as the stitching allows: the cone's tip comes within a pixel or two of it */
-.festive-popper svg {
-  width: 23px;
-  height: 23px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform-origin: 20% 85%;
-  transition: transform 0.25s;
+.festive-button:hover {
+  translate: 0 -2px;
 }
-.festive-popper .festive-bits {
-  fill: currentColor;
-  stroke: none;
+.festive-button:hover .festive-guest {
+  rotate: -8deg;
 }
-.festive-popper:hover {
-  color: var(--color-charcoal);
-  translate: 0 -1px;
-  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.2), 0 3px 6px rgb(var(--k-26-15-2) / 0.16);
-}
-.festive-popper:hover svg {
-  transform: rotate(-8deg);
-}
-.festive-popper:focus-visible {
+.festive-button:focus-visible {
   outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
-/* On: in the season's colours (the cone in its deep ink, the burst in its
-   accent), the stitching lit */
-.festive-popper[aria-checked="true"] {
-  color: var(--season-accent);
+/* The halo round the face: lit in the season's colour while Festive is on */
+.festive-ring {
+  position: absolute;
+  left: var(--face-x);
+  top: var(--face-y);
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  transition: box-shadow 0.3s;
 }
-.festive-popper[aria-checked="true"] :is(.festive-cone, .festive-mouth, .festive-streamer-deep) {
-  stroke: var(--season-deep);
+.festive-button[aria-checked="true"] .festive-ring {
+  box-shadow:
+    0 0 0 2px var(--season-accent),
+    0 0 14px 3px color-mix(in srgb, var(--season-accent) 45%, transparent);
 }
-.festive-popper[aria-checked="true"] .festive-cone {
-  fill: color-mix(in srgb, var(--season-accent) 24%, transparent);
-}
-.festive-popper[aria-checked="true"] .festive-bit-deep {
-  fill: var(--season-deep);
-}
-.festive-popper[aria-checked="true"] .festive-bit-warm {
-  fill: var(--color-pumpkin);
-}
-.festive-popper[aria-checked="true"] svg {
+/* and a pop as it goes on */
+.festive-button[aria-checked="true"] .festive-guest {
   animation: festive-pop 0.5s cubic-bezier(.3,1.6,.5,1);
 }
 @keyframes festive-pop {
   0% { transform: scale(1) rotate(0); }
-  40% { transform: scale(1.22) rotate(-14deg); }
+  40% { transform: scale(1.18) rotate(-12deg); }
   100% { transform: scale(1) rotate(0); }
 }
-/* The confetti: out of the popper's mouth, turning, then gone */
+/* The nudge, past the storybook: the guest swells twice, each time with a
+   ring of the season's colour going out from its face */
+.festive-button[data-nudging] {
+  animation: festive-nudge 1.1s ease-in-out 2;
+}
+.festive-button[data-nudging] .festive-ring {
+  animation: festive-ripple 1.1s ease-out 2;
+}
+@keyframes festive-nudge {
+  0%, 100% { scale: 1; }
+  30% { scale: 1.18; }
+  55% { scale: 0.95; }
+  75% { scale: 1.05; }
+}
+@keyframes festive-ripple {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--season-accent) 65%, transparent); }
+  100% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--season-accent) 0%, transparent); }
+}
+/* The confetti: out of the horn, turning, then gone */
 .festive-confetti {
   position: absolute;
-  left: 52%;
-  top: 46%;
+  left: 30%;
+  top: 85%;
   pointer-events: none;
 }
 .festive-confetti i {
@@ -258,19 +270,6 @@
   0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.6); }
   70% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1); }
-}
-/* In the mobile menu: a roomier target (44 px), a little nearer its link */
-.festive-beside:has([data-festive-popper="menu"]) {
-  gap: 1.25rem;
-}
-[data-festive-popper="menu"] {
-  width: 44px;
-  height: 44px;
-  margin: 0;
-}
-[data-festive-popper="menu"] svg {
-  width: 28px;
-  height: 28px;
 }
 
 /* ── Night between seasons ─────────────────────────────────────────────── */
@@ -674,12 +673,14 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   .season-bat,
   .season-bat img,
   .season-picker.season-ping,
-  .festive-popper[aria-checked="true"] svg {
+  .festive-button[aria-checked="true"] .festive-guest,
+  .festive-button[data-nudging],
+  .festive-button[data-nudging] .festive-ring {
     animation: none;
   }
-  .festive-popper,
-  .festive-popper:hover,
-  .festive-popper:hover svg {
+  .festive-button,
+  .festive-guest,
+  .festive-ring {
     transition: none;
   }
   .festive-confetti {
