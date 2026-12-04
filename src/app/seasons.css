@@ -525,7 +525,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   position: absolute;
   inset: 0;
 }
-.season-scene[data-scene="spring"] { opacity: 0.88; }
+.season-scene[data-scene="spring"] { opacity: 0.94; }
 
 /* Autumn: the bat on its branch, reaching in from the right edge of the screen.
    The cut end of the branch stays off screen. */
@@ -555,6 +555,24 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 @keyframes season-bat-sway {
   0%, 100% { transform: rotate(-2.5deg); }
   50% { transform: rotate(3deg); }
+}
+
+/* Spring: sunbeams that slowly brighten and fade, and glints that flare and turn */
+.season-beam { animation: season-beam 11s ease-in-out infinite; }
+@keyframes season-beam {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.season-glint {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: season-glint 3.6s ease-in-out infinite;
+}
+@keyframes season-glint {
+  0%, 55%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  70% { opacity: 1; transform: scale(1) rotate(45deg); }
+  85% { opacity: 0; transform: scale(0.35) rotate(90deg); }
 }
 
 .season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
@@ -642,6 +660,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     mask-image: none;
     opacity: 0.45;
   }
+  /* the river is under the words here: no glints flashing behind a link */
+  .season-band-layer .season-glint { display: none; }
 }
 
 /* ── Ground: where autumn keeps its leaf piles ─────────────────────────── */
@@ -683,6 +703,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 
 @media (prefers-reduced-motion: reduce) {
   .season-twinkle,
+  .season-beam,
+  .season-glint,
   .season-eyes,
   .season-pupil,
   .season-firefly,
@@ -703,5 +725,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     display: none;
   }
   .season-firefly { opacity: 0.9; }
+  /* still: the light is there, it just doesn't flicker */
+  .season-beam { opacity: 0.8; }
+  .season-glint { opacity: 0.85; transform: scale(0.7) rotate(45deg); }
   .season-guide { display: none; }
 }

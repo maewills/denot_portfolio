@@ -424,6 +424,68 @@ test.describe("the picker", () => {
     await expect(festive).not.toHaveAttribute("data-nudging");
   });
 
+  test("in spring, Festive puts one tree in heavy blossom and lets the sunlight in: beams, and glints that flare", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await page.goto("/");
+    const festive = bulb(page);
+    await expect(festive).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+    await expect(festive).toHaveAttribute("title", DEFAULT_COPY["nav.season.festive.spring"]);
+
+    // The owner's blossom, thick on the one crown right of the words, and nowhere else.
+    const tree = page.locator("#hero .season-blossom-tree image");
+    await expect.poll(() => tree.count(), { timeout: 15_000 }).toBeGreaterThan(60);
+    const crown = await page.evaluate(() => {
+      const hero = document.querySelector("#hero")!.getBoundingClientRect();
+      const boxes = [...document.querySelectorAll("#hero .season-blossom-tree image")].map((el) => el.getBoundingClientRect());
+      const left = Math.min(...boxes.map((b) => b.left));
+      const right = Math.max(...boxes.map((b) => b.right));
+      const top = Math.min(...boxes.map((b) => b.top));
+      const bottom = Math.max(...boxes.map((b) => b.bottom));
+      const sources = new Set([...document.querySelectorAll("#hero .season-blossom-tree image")].map((el) => el.getAttribute("href")));
+      return { left: left / hero.width, right: right / hero.width, top: (top - hero.top) / hero.height, bottom: (bottom - hero.top) / hero.height, sources: [...sources] };
+    });
+    expect(crown.left).toBeGreaterThan(0.5);
+    expect(crown.right).toBeLessThan(0.75);
+    expect(crown.right - crown.left).toBeLessThan(0.22);
+    expect(crown.top).toBeGreaterThan(0.02);
+    expect(crown.bottom).toBeLessThan(0.36);
+    expect(crown.sources.every((src) => /^\/seasons\/spring\/blossom-[123]\.webp$/.test(src!))).toBe(true);
+    await expect.poll(() => tree.first().evaluate((img: SVGImageElement) => img.getBBox().width)).toBeGreaterThan(0);
+
+    // Sunlight: four beams that slowly brighten and fade, and glints that flare and turn.
+    await expect(page.locator("#hero .season-beam")).toHaveCount(4);
+    await expect(page.locator("#hero .season-beam").first()).toHaveCSS("animation-name", "season-beam");
+    const glints = page.locator("#hero .season-glint");
+    expect(await glints.count()).toBeGreaterThanOrEqual(8);
+    await expect(glints.first()).toHaveCSS("animation-name", "season-glint");
+    // at any moment some are alight
+    await expect.poll(() => glints.evaluateAll((all) => all.some((el) => Number(getComputedStyle(el).opacity) > 0.5))).toBe(true);
+
+    // The "How we work" band: its own tree by the river, and glints on the water.
+    await page.locator("#about").scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator("#about .season-blossom-tree image").count()).toBeGreaterThan(40);
+    expect(await page.locator("#about .season-glint").count()).toBeGreaterThan(15);
+    await expect(page.locator("#about .season-glint").first()).toBeVisible();
+
+    // Off: all of it goes.
+    await festive.click();
+    await expect(page.locator(".season-scene")).toHaveCount(0);
+  });
+
+  test("on a phone, the band's glints stay hidden under the words", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await page.goto("/");
+    await expect(page.locator("#hero .season-blossom-tree image").first()).toBeAttached({ timeout: 15_000 });
+    await page.locator("#about").scrollIntoViewIfNeeded();
+    await expect(page.locator("#about .season-scene")).toBeAttached();
+    expect(await page.locator("#about .season-glint").evaluateAll((all) => all.every((el) => getComputedStyle(el).display === "none"))).toBe(true);
+    // the hero's tree still glints
+    await expect(page.locator("#hero .season-glint").first()).toHaveCSS("display", "inline");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test("keeps festive pieces inside the hero at phone, tablet and desktop widths", async ({ page }) => {
     await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
     for (const [width, height] of [[390, 780], [820, 1000], [1280, 800], [1920, 1000]] as const) {
@@ -525,6 +587,17 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(bulb(page).locator("img")).toHaveCSS("animation-name", "none");
     await expect(bulb(page).locator(".festive-sparks")).toBeHidden();
+  });
+
+  test("spring's sunlight holds still: the beams steady, the glints lit but not flaring", async ({ page }) => {
+    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await page.goto("/");
+    const glint = page.locator("#hero .season-glint").first();
+    await expect(glint).toBeAttached({ timeout: 15_000 });
+    await expect(glint).toHaveCSS("animation-name", "none");
+    await expect(glint).toHaveCSS("opacity", "0.85");
+    await expect(page.locator("#hero .season-beam").first()).toHaveCSS("animation-name", "none");
+    await expect(page.locator("#hero .season-beam").first()).toHaveCSS("opacity", "0.8");
   });
 
   test("never pulses", async ({ page }) => {
