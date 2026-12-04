@@ -1442,8 +1442,9 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     expect(await bookmarkAnimated(page)).toEqual([]);
     // Answered as soon as it is out, "shown" can still be in PostHog's queue
     // as the page goes, and leave with it: the stand-in PostHog hears that
-    // (live, the real one does, out of sight).
-    const sent = [...rec.posthog, ...(LIVE ? [] : await rec.sentAsPagesWent())];
+    // (live, the real one does, out of sight). Sent twice (once unanswered,
+    // again as the page goes), it is one event, as PostHog counts it.
+    const sent = await rec.everySent();
     const times = (name: string) => sent.filter((e) => e.event === name).length;
     if (LIVE) expect(times("season_prompt_shown")).toBeLessThanOrEqual(1);
     else expect(times("season_prompt_shown")).toBe(1);
