@@ -23,9 +23,16 @@ export class AnalyticsRecorder {
   static async attach(page: Page): Promise<AnalyticsRecorder> {
     const rec = new AnalyticsRecorder();
 
-    // PostHog ignores bots: it checks navigator.webdriver and the
-    // "HeadlessChrome" brand. Present as a regular desktop Chrome.
+    // PostHog ignores bots: it checks navigator.webdriver, the user agent
+    // and the "HeadlessChrome" brand. Present as a regular desktop Chrome.
+    // The user agent is pinned too: headless Chromium applies the project's
+    // user agent to the page loading next, so while a page goes (pagehide,
+    // where a reload's left_page is said) its navigator.userAgent turns back
+    // into "HeadlessChrome" and PostHog drops the event as a bot's. A real
+    // browser's user agent never changes like that.
     await page.addInitScript(() => {
+      const userAgent = navigator.userAgent.replace("HeadlessChrome", "Chrome");
+      Object.defineProperty(Navigator.prototype, "userAgent", { get: () => userAgent });
       Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
       Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined });
     });
