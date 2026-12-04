@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
@@ -1202,6 +1203,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
 
   test("going to another page leaves it behind, put away for good", async ({ page }) => {
     const rec = await bookmarkOut(page);
+    await page.clock.fastForward(READ_MS); // out long enough to be read
     // A link followed without a click or Tab landing anywhere (as Back, or a
     // link reached by keyboard, would): "All work", a page of the same visit.
     await page.evaluate(() => Object.assign(window, { __sameVisit: true }));
@@ -1211,7 +1213,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await expect(sheet(page)).toHaveCount(0);
     expect(await asked(page)).toBe("1");
     await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page" });
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page", drops_again: false });
     // Back home, in the same visit, it does not come back.
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -1221,6 +1223,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
 
   test("a reload leaves it behind, put away for good: it does not drop again", async ({ page }) => {
     const rec = await bookmarkOut(page);
+    await page.clock.fastForward(READ_MS); // out long enough to be read
     await page.reload();
     expect(await asked(page)).toBe("1");
     // Said as the page went, which Chromium sends past page.route: the
@@ -1230,8 +1233,31 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     if (!LIVE) {
       await expect
         .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
-        .toMatchObject({ how: "left_page", left_by: "browser", pulled_down: false, out_ms: expect.any(Number) });
+        .toMatchObject({ how: "left_page", left_by: "browser", pulled_down: false, out_ms: expect.any(Number), drops_again: false });
     }
+    await page.waitForTimeout(9_000);
+    await expect(bookmark(page)).toHaveCount(0);
+  });
+
+  test("a reload the moment it drops, before it can be read: it drops again on the page that loads, and there it stays", async ({ page }) => {
+    // As seen live: a first visit, "Accept All", the bookmark out, and the
+    // page reloaded moments later by something outside it.
+    const rec = await bookmarkOut(page);
+    await page.reload();
+    expect(await asked(page)).toBe("glimpsed");
+    if (!LIVE) {
+      await expect
+        .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
+        .toMatchObject({ how: "left_page", left_by: "browser", drops_again: true });
+    }
+    // Analytics already accepted: the leaf flies in once the opening has played.
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(8_000);
+    await expect(sheet(page)).toBeVisible();
+
+    // Taken away unread again, it is put away for good: nothing can keep bringing it back.
+    await page.reload();
+    expect(await asked(page)).toBe("1");
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
   });
@@ -1247,37 +1273,18 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       setTimeout(reloadsThePage, 0);
     });
     await loaded;
-    expect(await asked(page)).toBe("1");
+    expect(await asked(page)).toBe("glimpsed"); // moments after it came: it drops again
     if (!LIVE) {
       await expect
         .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
-        .toMatchObject({ how: "left_page", left_by: "script", left_as: "reload", left_from: expect.stringContaining("reloadsThePage") });
+        .toMatchObject({
+          how: "left_page",
+          left_by: "script",
+          left_as: "reload",
+          left_from: expect.stringContaining("reloadsThePage"),
+          drops_again: true,
+        });
     }
-  });
-
-  test("reaching up at the very top with it out leaves the page, and it, where they are", async ({ page }) => {
-    // A trackpad pull down there reloads the page on macOS 27 (src/lib/top-edge.ts):
-    // the page cancels the gesture, and says it has no use for the browser's pull.
-    await bookmarkOut(page);
-    await page.evaluate(() => {
-      const pulls: boolean[] = [];
-      Object.assign(window, { __sameVisit: true, __pulls: pulls });
-      addEventListener("wheel", (event) => pulls.push(event.defaultPrevented));
-    });
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe("none");
-    await page.mouse.move(400, 500);
-    await page.mouse.wheel(0, -300);
-    await page.waitForTimeout(800);
-    const after = await page.evaluate(() => ({
-      sameVisit: "__sameVisit" in window,
-      top: window.scrollY,
-      pulls: (window as unknown as { __pulls: boolean[] }).__pulls,
-    }));
-    expect(after.sameVisit).toBe(true);
-    expect(after.top).toBe(0);
-    expect(after.pulls.length).toBeGreaterThan(0);
-    expect(after.pulls.every(Boolean)).toBe(true);
-    await expect(sheet(page)).toBeVisible();
   });
 
   test("changing season from it answers it: it rolls up as night falls, and the page starts again without it", async ({ page }) => {

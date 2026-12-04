@@ -2,7 +2,8 @@
  * The opening bookmark (SeasonPrompt.tsx, docs/seasons.md): it asks one
  * thing, "Update season?", and drops once per browser. Changing season
  * answers it; a reload, the tab closed or a link out with it out puts it
- * away for good, so it never flies in and unrolls a second time.
+ * away for good, so it never flies in and unrolls a second time. Unless
+ * the page went before it could be read: then it drops once more.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -23,7 +24,7 @@ vi.mock("@/lib/analytics", () => ({
 
 import { track } from "@/lib/analytics";
 import { page, setSeason } from "@/lib/season/store";
-import { ASKED_KEY } from "@/lib/season/storage";
+import { ASKED_KEY, GLIMPSED, READ_MS } from "@/lib/season/storage";
 import { PROMPT_AFTER_MS, SeasonPrompt } from "./SeasonPrompt";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,6 +48,10 @@ const seasonSwitch = () => bookmark()!.querySelector<HTMLButtonElement>('[role="
 const asked = () => window.localStorage.getItem(ASKED_KEY);
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const calls = (name: string) => vi.mocked(track).mock.calls.filter(([event]) => event === name);
+const escape = () =>
+  act(() => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
 
 /** The page going: a reload, the tab closed, a link out (or into the back/forward cache). */
 function pageHide(persisted = false) {
@@ -187,12 +192,16 @@ describe("changing season while it is out answers it", () => {
 describe("the page going with the bookmark out", () => {
   it("a reload puts it away for good, so it does not drop again", () => {
     out();
-    wait(2_500);
+    wait(READ_MS);
     pageHide();
     expect(asked()).toBe("1");
     // jsdom has no Navigation API, so how the page went is not known here.
     expect(calls("season_prompt_closed")).toEqual([
-      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 2_500 }, { beforeUnload: true }],
+      [
+        "season_prompt_closed",
+        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS, drops_again: false },
+        { beforeUnload: true },
+      ],
     ]);
 
     // The page that loads next does not bring it out again.
@@ -206,6 +215,7 @@ describe("the page going with the bookmark out", () => {
 
   it("back from the back/forward cache, it is no longer hanging there", () => {
     out();
+    wait(READ_MS);
     pageHide(true);
     expect(bookmark()).toBeNull();
     expect(asked()).toBe("1");
@@ -234,11 +244,91 @@ describe("the page going with the bookmark out", () => {
 
   it("going to another page in the same visit leaves it behind, once", () => {
     out();
+    wait(READ_MS + 4_000);
     unmount();
     expect(asked()).toBe("1");
     expect(calls("season_prompt_closed")).toEqual([
-      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 0 }, { beforeUnload: false }],
+      [
+        "season_prompt_closed",
+        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS + 4_000, drops_again: false },
+        { beforeUnload: false },
+      ],
     ]);
+  });
+});
+
+describe("the page going before the bookmark could be read", () => {
+  /** The next page load, the opening played. */
+  function nextLoad() {
+    unmount();
+    render();
+    wait(PROMPT_AFTER_MS);
+  }
+
+  it("a reload moments after it came: it drops again on the next load, and there it stays", () => {
+    out();
+    wait(80);
+    pageHide();
+    expect(asked()).toBe(GLIMPSED);
+    expect(calls("season_prompt_closed")).toEqual([
+      ["season_prompt_closed", { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: 80, drops_again: true }, { beforeUnload: true }],
+    ]);
+
+    nextLoad();
+    expect(bookmark()).not.toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(2);
+    wait(30_000);
+    expect(bookmark()).not.toBeNull();
+    // Answered there, it is put away for good.
+    escape();
+    expect(asked()).toBe("1");
+    nextLoad();
+    expect(bookmark()).toBeNull();
+  });
+
+  it("is up to the moment it can have been read: from then on the page going puts it away for good", () => {
+    out();
+    wait(READ_MS - 1);
+    pageHide();
+    expect(asked()).toBe(GLIMPSED);
+
+    nextLoad();
+    wait(READ_MS);
+    pageHide();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")[1][1]).toMatchObject({ out_ms: READ_MS, drops_again: false });
+  });
+
+  it("taken away unread a second time, it is put away for good: nothing can keep bringing it back", () => {
+    out();
+    pageHide();
+    nextLoad();
+    pageHide();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed").map(([, properties]) => properties!.drops_again)).toEqual([true, false]);
+    nextLoad();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(2);
+  });
+
+  it("going to another page of the site moments after it came: the home page brings it back", () => {
+    out();
+    unmount();
+    expect(asked()).toBe(GLIMPSED);
+    expect(calls("season_prompt_closed")[0][1]).toMatchObject({ how: "left_page", out_ms: 0, drops_again: true });
+    render();
+    wait(PROMPT_AFTER_MS);
+    expect(bookmark()).not.toBeNull();
+  });
+
+  it("put away by the visitor in that moment, it is answered: it does not come back", () => {
+    out();
+    escape();
+    expect(asked()).toBe("1");
+    pageHide();
+    nextLoad();
+    expect(bookmark()).toBeNull();
   });
 });
 
@@ -259,14 +349,14 @@ describe("saying how the page went with the bookmark out", () => {
     );
   const closed = () => calls("season_prompt_closed")[0][1]!;
 
-  it("the browser reloading it moments after it dropped, as a trackpad pull down at the top does", () => {
+  it("the browser reloading it moments after it dropped (its button or keys, a trackpad's pull, an extension)", () => {
     out();
     wait(80);
     act(() => {
       window.dispatchEvent(new WheelEvent("wheel", { deltaY: -24 }));
     });
     pageHide();
-    expect(closed()).toEqual({ how: "left_page", left_by: "browser", pulled_down: true, out_ms: 80 });
+    expect(closed()).toEqual({ how: "left_page", left_by: "browser", pulled_down: true, out_ms: 80, drops_again: true });
   });
 
   it("the page's own code reloading it, with where it asked", () => {
@@ -281,14 +371,12 @@ describe("saying how the page went with the bookmark out", () => {
     out();
     navigate("push", true, true);
     unmount();
-    expect(closed()).toEqual({ how: "left_page", left_by: "link", left_as: "push", pulled_down: false, out_ms: 0 });
+    expect(closed()).toEqual({ how: "left_page", left_by: "link", left_as: "push", pulled_down: false, out_ms: 0, drops_again: true });
   });
 
   it("stops listening once it is put away", () => {
     out();
-    act(() => {
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    });
+    escape();
     navigate("reload");
     pageHide();
     expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape" }, { beforeUnload: false }]]);

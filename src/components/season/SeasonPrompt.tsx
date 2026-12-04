@@ -8,7 +8,7 @@ import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/lea
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
-import { markAsked, wasAsked } from "@/lib/season/storage";
+import { READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
 
 /** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
@@ -36,19 +36,21 @@ const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Left behind with its page: put away for good, with nothing to roll up.
- * Said with how the page went, as far as it can tell (leaving.ts), and how
- * long the bookmark had been out (`out_ms`): a page the browser takes away
- * moments after it drops (a trackpad's pull down at the top reloads it on
- * macOS 27) shows as `left_by` browser, `pulled_down` true, a small `out_ms`.
+ * Left behind with its page: put away for good, with nothing to roll up,
+ * unless the page went before it could be read (`READ_MS`), whatever took it
+ * (a reload, Back, another page): then it drops again on the next page load,
+ * once (`markGlimpsed`), and says so (`drops_again`). Said with how the page
+ * went, as far as it can tell (leaving.ts), and how long it had been out
+ * (`out_ms`).
  */
 function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number): void {
   watch?.stop();
-  markAsked();
+  const out_ms = Date.now() - shownAt;
+  const drops_again = out_ms < READ_MS ? markGlimpsed() : (markAsked(), false);
   const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
   track(
     EVENTS.seasonPromptClosed,
-    { how: "left_page" satisfies PutAway, ...leaving, out_ms: Date.now() - shownAt },
+    { how: "left_page" satisfies PutAway, ...leaving, out_ms, drops_again },
     { beforeUnload: going === "page" },
   );
 }
@@ -68,8 +70,9 @@ function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number): 
  * does going on browsing without answering it: a click elsewhere,
  * scrolling or tabbing out of it rolls it back up into the top of the page,
  * and going to another page, reloading or closing the tab leaves it behind.
- * Either way it is put away for good. With reduced motion it simply appears
- * and disappears.
+ * Either way it is put away for good, unless its page went before it could
+ * be read: then it drops again on the next page load, once. With reduced
+ * motion it simply appears and disappears.
  *
  * Changing season, with its switch or the picker, answers it: it rolls up
  * as night falls, and the page that starts again (store.ts) does not bring
@@ -324,7 +327,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
   }, [open, close]);
 
   // Going to another page with it still out (a link reached by keyboard,
-  // Back) leaves it behind with the page: put away for good all the same.
+  // Back) leaves it behind with the page: put away for good all the same,
+  // unless it had only just come (leftBehind).
   // Every page has its own nav, so there is no bookmark left to roll up.
   useEffect(() => () => leaveBehind("route"), [leaveBehind]);
 

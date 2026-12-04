@@ -165,17 +165,6 @@ html {
   overflow-x: hidden; /* Samsung Android needs this on html AND body to prevent horizontal gutter */
 }
 
-/* A desktop (no coarse pointer: where Lenis scrolls the page): the browser's
-   own pull at the top or bottom edge does nothing. On a Mac trackpad that
-   pull reloads the page since macOS 27; src/lib/top-edge.ts holds the same
-   edge from script. Phones keep their pull to refresh. On body too, as
-   Chrome's own guide to it sets it. */
-@media not all and (pointer: coarse) {
-  html, body {
-    overscroll-behavior-y: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
