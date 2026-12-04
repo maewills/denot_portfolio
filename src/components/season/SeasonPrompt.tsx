@@ -8,6 +8,7 @@ import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/lea
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
+import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
 import { READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
 
@@ -19,15 +20,13 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
  * by changing season (with its switch or the picker, its clasp) or with
- * Escape, or rolled up because the visitor went on browsing.
+ * Escape, or rolled up because the visitor went on browsing (named for the
+ * action that rolled it up).
  */
 export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
 
 /** Answered: the keyboard goes back to the picker. */
 const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
-
-/** Scrolling this far, either way, while the bookmark is out is browsing on. */
-export const SCROLL_AWAY_PX = 48;
 
 /** Rolling the sheet back up into the top of the page. */
 const ROLL_UP_MS = 900;
@@ -40,17 +39,17 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * unless the page went before it could be read (`READ_MS`), whatever took it
  * (a reload, Back, another page): then it drops again on the next page load,
  * once (`markGlimpsed`), and says so (`drops_again`). Said with how the page
- * went, as far as it can tell (leaving.ts), and how long it had been out
- * (`out_ms`).
+ * went, as far as it can tell (leaving.ts), how long it had been out
+ * (`out_ms`) and the visitor's actions on the page meanwhile (`actions`).
  */
-function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number): void {
+function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number, actions: number): void {
   watch?.stop();
   const out_ms = Date.now() - shownAt;
   const drops_again = out_ms < READ_MS ? markGlimpsed() : (markAsked(), false);
   const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
   track(
     EVENTS.seasonPromptClosed,
-    { how: "left_page" satisfies PutAway, ...leaving, out_ms, drops_again },
+    { how: "left_page" satisfies PutAway, ...leaving, out_ms, actions, drops_again },
     { beforeUnload: going === "page" },
   );
 }
@@ -67,12 +66,14 @@ function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number): 
  *
  * It is not a modal: the page stays usable, and it has no button to put it
  * away. Changing season answers it (below), and Escape puts it away; so
- * does going on browsing without answering it: a click elsewhere,
- * scrolling or tabbing out of it rolls it back up into the top of the page,
- * and going to another page, reloading or closing the tab leaves it behind.
- * Either way it is put away for good, unless its page went before it could
- * be read: then it drops again on the next page load, once. With reduced
- * motion it simply appears and disappears.
+ * does going on browsing without answering it, but not in a hurry: it
+ * stays out for `STAY_MS` whatever the visitor does, and after that rolls
+ * back up into the top of the page on their third action on the page
+ * (`ROLL_UP_ON_ACTION`: a scroll, a click elsewhere, Tab out of it), never
+ * while they keep still. Going to another page, reloading or closing the
+ * tab leaves it behind. Either way it is put away for good, unless its
+ * page went before it could be read: then it drops again on the next page
+ * load, once. With reduced motion it simply appears and disappears.
  *
  * Changing season, with its switch or the picker, answers it: it rolls up
  * as night falls, and the page that starts again (store.ts) does not bring
@@ -97,16 +98,17 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const leavingRef = useRef(false);
   /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
   const outRef = useRef(false);
-  /** While it is out: how the page might go, and when it came out (Date.now()). */
+  /** While it is out: how the page might go, when it came out (Date.now()), and the visitor's actions on the page since. */
   const watchRef = useRef<LeavingWatch | null>(null);
   const shownAtRef = useRef(0);
+  const actionsRef = useRef(0);
   /** Its page went with it out: put away for good, said with how the page went. */
   const leaveBehind = useCallback((going: Going) => {
     if (!outRef.current) return;
     outRef.current = false;
     const watch = watchRef.current;
     watchRef.current = null;
-    leftBehind(going, watch, shownAtRef.current);
+    leftBehind(going, watch, shownAtRef.current, actionsRef.current);
   }, []);
 
   // Wait for the opening, then for the cookie banner, then send the leaf.
@@ -142,6 +144,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
         outRef.current = true;
         watchRef.current = watchLeaving();
         shownAtRef.current = Date.now();
+        actionsRef.current = 0;
         setOpen(true);
         track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
       };
@@ -193,7 +196,11 @@ export function SeasonPrompt({ words }: { words: Words }) {
     watchRef.current = null;
     markAsked();
     // Answered by changing season, the home page starts again straight after.
-    track(EVENTS.seasonPromptClosed, { how }, { beforeUnload: how === "switched" });
+    track(
+      EVENTS.seasonPromptClosed,
+      { how, out_ms: Date.now() - shownAtRef.current, actions: actionsRef.current },
+      { beforeUnload: how === "switched" },
+    );
     const card = cardRef.current;
     const active = document.activeElement;
     const focusInside = !card || active === document.body || card.contains(active);
@@ -287,15 +294,36 @@ export function SeasonPrompt({ words }: { words: Words }) {
 
   // Changing season answers it, with its switch or the picker, its clasp:
   // it rolls up as night falls over the page. Escape puts it away. Going on
-  // browsing without answering it rolls it up: a click anywhere else,
-  // scrolling, or Tab taking the focus out of it.
+  // browsing without answering it rolls it up, but only once it has been
+  // out for STAY_MS, and only on the visitor's third action on the page
+  // (ROLL_UP_ON_ACTION): a scroll, a click anywhere else, Tab taking the
+  // focus out of it. Actions before STAY_MS count; it waits for the next
+  // one after it, so it never goes by itself while the visitor keeps still.
   useEffect(() => {
     if (!open) return;
     const card = cardRef.current;
     // The picker is its clasp, not "elsewhere".
     const inside = (target: EventTarget | null) =>
       target instanceof Node && (!!card?.contains(target) || (target instanceof Element && !!target.closest("[data-season-controls]")));
-    const from = window.scrollY;
+    /** When the last action went on; what runs on from it within ACTION_GAP_MS is the same action. */
+    let actedAt = -Infinity;
+    const acted = (how: PutAway) => {
+      const now = Date.now();
+      if (now - actedAt > ACTION_GAP_MS) actionsRef.current += 1;
+      actedAt = now;
+      if (actionsRef.current >= ROLL_UP_ON_ACTION && now - shownAtRef.current >= STAY_MS) close(how);
+    };
+    /** A scroll starts where the page last came to rest, and is an action once it has gone SCROLL_AWAY_PX from there. */
+    let y = window.scrollY;
+    let from = y;
+    let scrolledAt = -Infinity;
+    const onScroll = () => {
+      const now = Date.now();
+      if (now - scrolledAt > ACTION_GAP_MS) from = y;
+      scrolledAt = now;
+      y = window.scrollY;
+      if (Math.abs(y - from) > SCROLL_AWAY_PX) acted("scrolled");
+    };
     const onChosen = (event: Event) => {
       setChosen((event as CustomEvent<ChosenDetail>).detail.season);
       close("switched");
@@ -303,25 +331,32 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close("escape");
     };
-    const onPointer = (event: PointerEvent) => {
-      if (!inside(event.target)) close("clicked_away");
+    // A click, not a press: on a touch screen every swipe starts with a
+    // press, and a swipe is a scroll. A press is only remembered, so that
+    // the focus a click gives (before the click itself comes) is named for
+    // the click, not for Tab.
+    let pressedAt = -Infinity;
+    const onPress = () => {
+      pressedAt = Date.now();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!inside(event.target)) acted("clicked_away");
     };
     const onFocus = (event: FocusEvent) => {
-      if (!inside(event.target)) close("tabbed_away");
-    };
-    const onScroll = () => {
-      if (Math.abs(window.scrollY - from) > SCROLL_AWAY_PX) close("scrolled");
+      if (!inside(event.target)) acted(Date.now() - pressedAt <= ACTION_GAP_MS ? "clicked_away" : "tabbed_away");
     };
     window.addEventListener(SEASON_CHOSEN_EVENT, onChosen);
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("focusin", onFocus);
+    document.addEventListener("pointerdown", onPress, true);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("focusin", onFocus, true);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener(SEASON_CHOSEN_EVENT, onChosen);
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("pointerdown", onPress, true);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("focusin", onFocus, true);
       window.removeEventListener("scroll", onScroll);
     };
   }, [open, close]);

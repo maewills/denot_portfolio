@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/lights";
+import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
@@ -1519,9 +1520,72 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how });
   }
 
-  test("scrolling on rolls it up from the bottom, into the top of the page", async ({ page }) => {
+  /** Still out, not rolling up, and not put away. */
+  async function stillOut(page: Page) {
+    await expect(bookmark(page)).toBeVisible();
+    await expect(sheet(page)).not.toHaveAttribute("data-leaving", /.*/);
+    expect(await asked(page)).toBeNull();
+  }
+
+  /** One turn of the wheel, left to come to rest (the page glides it for 1.4 s), so the next is an action of its own. */
+  async function wheel(page: Page) {
+    await page.mouse.move(200, 500);
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(2_000);
+  }
+
+  /** A scroll in one jump, then a pause long enough to make the next thing its own action. */
+  async function jump(page: Page, by: number) {
+    await page.evaluate((y) => window.scrollBy({ top: y, behavior: "instant" }), by);
+    await page.waitForTimeout(ACTION_GAP_MS + 200);
+  }
+
+  test("it stays out STAY_MS however the visitor scrolls, and as long as they like while they keep still", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    // Five scrolls, up and down, well inside STAY_MS: it stays.
+    for (const by of [500, 500, -300, 600, -400]) await jump(page, by);
+    await stillOut(page);
+    // Keeping still, long past STAY_MS: it stays.
+    await page.clock.fastForward(60_000);
+    await page.waitForTimeout(1_000);
+    await stillOut(page);
+    expect(rec.posthogEvent("season_prompt_closed")).toBeUndefined();
+    // The next scroll, the visitor long since browsing on, rolls it up.
+    await jump(page, 400);
+    await rolledUp(page, rec, "scrolled");
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ actions: 6, out_ms: expect.any(Number) });
+    expect(Number(rec.posthogEvent("season_prompt_closed")!.properties!.out_ms)).toBeGreaterThan(60_000);
+  });
+
+  test("on a phone, a swipe is a scroll and not a click away: it stays STAY_MS, then rolls up on the third", async ({ browser }) => {
+    const context = await browser.newContext({ ...devices["iPhone 13"] });
+    const page = await context.newPage();
+    const rec = await bookmarkOut(page);
+    const swipe = async () => {
+      // A swipe starts with a press on the page (a pointerdown), then scrolls.
+      await page.locator("main").dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+      await jump(page, 350);
+    };
+    await swipe();
+    await swipe();
+    await stillOut(page);
+    await page.clock.fastForward(STAY_MS);
+    await page.waitForTimeout(500);
+    await stillOut(page);
+    await swipe();
+    await rolledUp(page, rec, "scrolled");
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ actions: 3 });
+    await context.close();
+  });
+
+  test("going on scrolling rolls it up from the bottom, into the top of the page, on the third scroll once STAY_MS is up", async ({ page }) => {
     const rec = await bookmarkOut(page);
     await page.waitForTimeout(1_500); // fully unrolled
+    // Two scrolls: a glance at what it covers. It stays.
+    await wheel(page);
+    await wheel(page);
+    await stillOut(page);
+    await page.clock.fastForward(STAY_MS);
     // Halfway (400 ms in, timed in the page): the sheet is clipped from the
     // bottom up, the paper roll on its way to the top.
     const halfwayThrough = page.evaluate(
@@ -1554,9 +1618,9 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await expect(bookmark(page)).toHaveCount(0);
   });
 
-  test("scrolling while it is still unrolling turns it round, with no flash of the whole sheet", async ({ page }) => {
-    // Scroll a moment after the sheet starts to unroll, and watch every frame
-    // until it has gone.
+  test("put away while it is still unrolling (Escape), it turns round, with no flash of the whole sheet", async ({ page }) => {
+    // Escape a moment after the sheet starts to unroll, and watch every frame
+    // until it has gone. (Scrolling then leaves it out: STAY_MS.)
     type Frame = { rate: number; rolled: number };
     await page.addInitScript(() => {
       const watch = new MutationObserver(() => {
@@ -1571,7 +1635,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
           requestAnimationFrame(sample);
         };
         requestAnimationFrame(() => {
-          window.setTimeout(() => window.scrollTo(0, 300), 120);
+          window.setTimeout(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })), 120);
           sample();
         });
       });
@@ -1593,18 +1657,23 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     expect(frames.at(-1)!.rolled).toBeGreaterThan(0.95);
     expect(await asked(page)).toBe("1");
     await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "scrolled" });
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "escape" });
   });
 
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
+    test("Tab going on through the page puts it away on the third Tab out once STAY_MS is up, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its switch, then out.
+      // Its switch (on the bookmark: not an action), then out, and on.
       await page.keyboard.press("Tab");
       await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await page.clock.fastForward(ACTION_GAP_MS + 100);
+      await page.keyboard.press("Tab");
+      await page.clock.fastForward(STAY_MS);
+      await stillOut(page);
       await page.keyboard.press("Tab");
       await expect(sheet(page)).toHaveCount(0);
       expect(await asked(page)).toBe("1");
@@ -1620,6 +1689,12 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("scrolling by keyboard puts it away without handing the keyboard to the picker", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
+      await page.clock.fastForward(STAY_MS);
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press("PageDown");
+        await page.waitForTimeout(2_000); // come to rest: the next is an action of its own
+      }
+      await stillOut(page);
       await page.keyboard.press("PageDown");
       await expect(sheet(page)).toHaveCount(0);
       expect(await asked(page)).toBe("1");
@@ -1780,11 +1855,27 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await expect(bookmark(page)).toHaveCount(0);
   });
 
-  test("clicking anywhere else rolls it up", async ({ page }) => {
+  test("clicking elsewhere rolls it up on the third click once STAY_MS is up; its clasp, the picker, is not elsewhere", async ({ page }) => {
     const rec = await bookmarkOut(page);
+    const click = async () => {
+      await page.mouse.click(120, 500);
+      await page.waitForTimeout(ACTION_GAP_MS + 200);
+    };
+    await click();
+    await click();
+    await click();
+    await stillOut(page);
+    await page.clock.fastForward(STAY_MS);
+    // The picker, its clasp: not elsewhere, however often.
+    for (let i = 0; i < 3; i++) {
+      await pick(page, "Autumn"); // already the season: nothing changes
+      await page.waitForTimeout(ACTION_GAP_MS + 200);
+    }
+    await stillOut(page);
     await page.mouse.click(120, 500);
     await expect(sheet(page)).toHaveAttribute("data-leaving", "true");
     await rolledUp(page, rec, "clicked_away");
+    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ actions: 4 });
   });
 });
 
