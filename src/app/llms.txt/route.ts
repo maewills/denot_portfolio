@@ -7,11 +7,11 @@ import { filedUnder } from "@/lib/site/work-words";
 export const revalidate = 60;
 
 export async function GET() {
-  const { copy, notes, workWords, links } = await getSiteContent();
+  const { copy, notes, workWords, links, artOff } = await getSiteContent();
   const listed = liveNotes(notes)
     .slice(0, 20)
     .map((note) => ({ title: note.title, path: noteUrl(note), description: note.description || undefined }));
-  return new Response(llmsText(copy, listed, filedUnder(workWords, copy), links), {
+  return new Response(llmsText(copy, listed, filedUnder(workWords, copy), links, artOff), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

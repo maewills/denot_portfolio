@@ -140,15 +140,19 @@ export function workIndexJsonLd(copy: SiteCopy) {
  */
 /** The Art page as a collection of her artworks. `elsewhere`: the addresses of
  *  her art off this site (her YouTube, her Etsy shop: src/lib/site/art.ts),
- *  given as the page's related links. */
+ *  given as the page's related links. `withDrawings`: false when Notion takes
+ *  Image-making off the page, which then claims no artworks. */
 export function artJsonLd(
   copy: SiteCopy,
   uploaded: readonly { desktop: { src: string }; caption: string; alt: string }[] = [],
   elsewhere: readonly string[] = [],
+  withDrawings = true,
 ) {
   const t = reader(copy);
   const url = `${SITE_URL}${ART_PATH}`;
-  const works = uploaded.length
+  const works = !withDrawings
+    ? []
+    : uploaded.length
     ? uploaded.map((art) => ({ name: art.caption || art.alt, description: art.alt, image: `${SITE_URL}${sizedMedia(art.desktop.src, 1280)}` }))
     : drawingsWithWords(t).map((drawing) => ({ name: drawing.caption, description: drawing.alt, image: `${SITE_URL}${encodeURI(drawing.src)}` }));
   return [
@@ -162,13 +166,17 @@ export function artJsonLd(
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": PERSON_ID },
       ...(elsewhere.length ? { relatedLink: [...elsewhere] } : {}),
-      hasPart: works.map((work) => ({
-        "@type": "VisualArtwork",
-        ...work,
-        artform: t("jsonld.art.form"),
-        artMedium: t("jsonld.art.medium"),
-        creator: { "@id": PERSON_ID },
-      })),
+      ...(works.length
+        ? {
+            hasPart: works.map((work) => ({
+              "@type": "VisualArtwork",
+              ...work,
+              artform: t("jsonld.art.form"),
+              artMedium: t("jsonld.art.medium"),
+              creator: { "@id": PERSON_ID },
+            })),
+          }
+        : {}),
     },
     breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.art"), path: ART_PATH }]),
   ];
