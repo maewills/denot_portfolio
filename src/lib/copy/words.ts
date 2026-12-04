@@ -18,7 +18,7 @@ export const fillIn = (text: string, values: Record<string, string | number>): s
  *  was not given is a mistake in the code, so tests and development say so;
  *  production shows nothing rather than crash. */
 export function makeT(words: Words) {
-  return function t(key: SlotKey): string {
+  const t = function t(key: SlotKey): string {
     const value = words[key]
     if (value === undefined) {
       if (process.env.NODE_ENV !== "production") throw new Error(`[copy] the slot "${key}" was not handed to this component`)
@@ -26,6 +26,23 @@ export function makeT(words: Words) {
     }
     return value
   }
+  /** Whether the component was given a slot: a list's items past the code's
+   *  last, which Notion may add (./slots.ts, `extendsList`). */
+  return Object.assign(t, { has: (key: SlotKey) => words[key] !== undefined })
 }
 
 export type T = ReturnType<typeof makeT>
+
+/** A slot reader, as `makeT` makes one or a plain function (tests). */
+type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) => boolean }
+
+/**
+ * A list's items: `prefix.1` to the last the code has (`count`), then on as
+ * long as the reader was given more (a Work row's body can make a list
+ * longer). An item left blank drops out.
+ */
+export function itemsOf<K extends string>(t: Reader<K>, prefix: string, count: number): string[] {
+  const out: string[] = []
+  for (let i = 1; i <= count || Boolean(t.has?.(`${prefix}.${i}` as K)); i++) out.push(t(`${prefix}.${i}` as K))
+  return out.filter(Boolean)
+}
