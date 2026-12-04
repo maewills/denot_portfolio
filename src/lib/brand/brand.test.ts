@@ -74,7 +74,8 @@ describe("the lettering", () => {
 
   it("is set as the stamp sets it: Ysabeau Office Bold, its size and tracking", () => {
     expect(rule).toContain("font-family: var(--font-sans)");
-    expect(css).toMatch(/--font-sans: "Ysabeau Office"/);
+    // the site's own copy of the face (next/font, src/app/fonts.ts), by name if that has not loaded
+    expect(css).toMatch(/--font-sans: (?:var\(--font-ysabeau-office, )?"Ysabeau Office"/);
     expect(rule).toContain("font-weight: 700");
     expect(lettering.font).toBe("Ysabeau Office Bold");
     expect(rule, RERUN_LETTERING).toContain(`font-size: ${lettering.size}px`);
