@@ -82,8 +82,8 @@ export const COPY_LINKS: Record<string, string> = {
   // Buy Me a Coffee is no longer one of the ways: never offered, even with
   // a row in Notion at its real address
   "support.way.buymeacoffee": "https://buymeacoffee.com/denot-test",
-  // YouTube moved to a channel, pasted with its share tag; Etsy's on the
-  // wrong site, so the code's address stands
+  // her YouTube moved, pasted with its share tag; Etsy's on the wrong site,
+  // so the code's address stands
   "art.link.youtube": "https://www.youtube.com/@denot-test?si=AbCdEf123456",
   "art.link.etsy": "https://etsy.com.evil.example/shop/denot-test",
 };

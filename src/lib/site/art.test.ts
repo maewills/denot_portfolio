@@ -1,88 +1,152 @@
 // @vitest-environment node
 /**
- * Her art elsewhere, under the Art page's title (./art.ts, ELSEWHERE): her
- * YouTube and her Etsy shop, where each button goes, and what search engines
- * and AI assistants are told of them (./jsonld.ts, ./llms.ts).
+ * The Art page's chapters of her art elsewhere (./art.ts): Midori Note, her
+ * YouTube channel, a film of it in the frame, and her Etsy shop; where each
+ * button goes and which film plays, as Notion moves them; and what search
+ * engines and AI assistants are told of them (./jsonld.ts, ./llms.ts).
  */
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { hasIcon } from "@/components/SocialIcon";
+import { artSectionsWithWords } from "@/lib/copy/pages";
+import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
-import { ELSEWHERE, elsewhereUrl } from "./art";
+import { chapterVideo, ELSEWHERE, elsewhereUrl, placesOf, SECTIONS } from "./art";
 import { artJsonLd } from "./jsonld";
 import { llmsText } from "./llms";
 
-const YOUTUBE = "https://youtu.be/UqOwXgdIz-o";
-const ETSY = "https://ilfuoco.etsy.com/";
+const CHANNEL = "https://www.youtube.com/@MidoriNoteDreamwave";
+const SHOP = "https://www.etsy.com/shop/ilfuoco";
+const FILM = "UqOwXgdIz-o";
+const NOCOOKIE = `https://www.youtube-nocookie.com/embed/${FILM}?autoplay=1&rel=0`;
 
-describe("her art elsewhere", () => {
-  it("is her YouTube, then her Etsy shop, at the addresses she gave", () => {
-    expect(ELSEWHERE.map(({ id }) => id)).toEqual(["youtube", "etsy"]);
-    expect(elsewhereUrl("youtube", undefined)).toBe(YOUTUBE);
-    expect(elsewhereUrl("etsy", {})).toBe(ETSY);
-    // the share tag YouTube adds to a copied link is not part of the address
-    for (const { url } of ELSEWHERE) expect(new URL(url).searchParams.has("si"), url).toBe(false);
+const chapter = (id: string) => SECTIONS.find((section) => section.id === id)!;
+const words = (copy: SiteCopy = {}) => (key: SlotKey) => copyText(copy, key);
+
+describe("her art elsewhere, as chapters of the Art page", () => {
+  it("adds Midori Note and the Etsy shop after the chapters before them, each with its place", () => {
+    expect(SECTIONS.map((section) => section.id)).toEqual(["dance", "world-zombie-day", "fiction", "youtube", "etsy"]);
+    expect(chapter("youtube")).toMatchObject({ title: "Midori Note", plate: "screen", place: "youtube" });
+    expect(chapter("etsy")).toMatchObject({ title: "The Etsy shop", plate: "shop", place: "etsy" });
+    // every place is one chapter's, and the chapters before them have none
+    expect(SECTIONS.flatMap((section) => (section.place ? [section.place] : []))).toEqual(ELSEWHERE.map(({ id }) => id));
   });
 
-  it("gives every place its mark, and words for its button", () => {
+  it("goes to her channel and her shop, each with its mark and its words", () => {
+    expect(elsewhereUrl("youtube", undefined)).toBe(CHANNEL);
+    expect(elsewhereUrl("etsy", {})).toBe(SHOP);
     for (const { id } of ELSEWHERE) {
       expect(hasIcon(id), id).toBe(true);
       expect(DEFAULT_COPY[`art.link.${id}`], id).toBeTruthy();
     }
     expect(DEFAULT_COPY["art.link.youtube"]).toBe("Watch on YouTube");
     expect(DEFAULT_COPY["art.link.etsy"]).toBe("Shop on Etsy");
-    expect(DEFAULT_COPY["art.ui.newTab"]).toContain("{label}");
+    expect(placesOf(SECTIONS, undefined)).toEqual([CHANNEL, SHOP]);
   });
 
+  it("says what Midori Note is in the channel's own words, its chapter's slots read like any other's", () => {
+    const youtube = artSectionsWithWords(words()).find((section) => section.id === "youtube")!;
+    expect(youtube.body.join(" ")).toContain("trippy 80s fantasy animation");
+    expect(youtube.body.join(" ")).toContain("The Secret of NIMH and The Last Unicorn");
+    const reworded = artSectionsWithWords(words({ "art.section.youtube.title": "Midori Note // Dreamwave LoFi", "art.section.youtube.video": "Serendipity Stream, 396 Hz" }));
+    expect(reworded.find((section) => section.id === "youtube")).toMatchObject({ title: "Midori Note // Dreamwave LoFi", video: { caption: "Serendipity Stream, 396 Hz" } });
+  });
+});
+
+describe("the film in Midori Note's frame", () => {
+  it("is Serendipity Stream, from YouTube's privacy-enhanced player, with its still kept on this site", async () => {
+    const film = chapterVideo(chapter("youtube"), undefined)!;
+    expect(film).toEqual({
+      provider: "YouTube",
+      embedUrl: NOCOOKIE,
+      watchUrl: `https://www.youtube.com/watch?v=${FILM}`,
+      caption: "Serendipity Stream",
+      poster: { src: "/art/serendipity-stream.jpg", width: 1280, height: 720 },
+    });
+    expect(DEFAULT_COPY["art.section.youtube.video"]).toBe("Serendipity Stream");
+    expect(DEFAULT_COPY["art.video.play"]).toContain("{title}");
+    expect(DEFAULT_COPY["art.video.play"]).toContain("{provider}");
+  });
+
+  it("has a still for every film in the code, its file there at the size it says", async () => {
+    for (const section of SECTIONS) {
+      if (!section.video) continue;
+      const { src, width, height } = section.video.poster;
+      const file = path.join(__dirname, "../../../public", src);
+      expect(existsSync(file), src).toBe(true);
+      expect(await sharp(file).metadata(), src).toMatchObject({ width, height });
+      expect(width / height, src).toBeCloseTo(16 / 9, 2);
+    }
+  });
+
+  it("plays the film in its row's Link when Notion sets one, from a plain card, since its still would be YouTube's", () => {
+    const other = chapterVideo(chapter("youtube"), { "art.section.youtube.video": " https://youtu.be/Ezxu8pwoMFk?si=AbCdEf " })!;
+    expect(other).toMatchObject({ provider: "YouTube", embedUrl: "https://www.youtube-nocookie.com/embed/Ezxu8pwoMFk?autoplay=1&rel=0" });
+    expect(other).not.toHaveProperty("poster");
+    const vimeo = chapterVideo(chapter("youtube"), { "art.section.youtube.video": "https://vimeo.com/76979871" })!;
+    expect(vimeo).toMatchObject({ provider: "Vimeo", embedUrl: "https://player.vimeo.com/video/76979871?autoplay=1&dnt=1" });
+    // the same film, however its address is written, keeps its still
+    expect(chapterVideo(chapter("youtube"), { "art.section.youtube.video": `https://www.youtube.com/watch?v=${FILM}&t=30` })!.poster).toBeDefined();
+  });
+
+  it("keeps the code's film when the Link is not a film's address, and gives a chapter with none no film", () => {
+    for (const slip of ["", "https://www.etsy.com/shop/ilfuoco", "javascript:alert(1)", "not an address"]) {
+      expect(chapterVideo(chapter("youtube"), { "art.section.youtube.video": slip })?.embedUrl, slip).toBe(NOCOOKIE);
+    }
+    for (const id of ["dance", "world-zombie-day", "fiction", "etsy"]) expect(chapterVideo(chapter(id), {}), id).toBeUndefined();
+  });
+});
+
+describe("where the buttons go, as Notion moves them", () => {
+  const moved = (id: "youtube" | "etsy", link: string) => elsewhereUrl(id, { [`art.link.${id}`]: link });
+
   it("goes where the slot's row in Notion moves it, on that place's own site", () => {
-    const moved = (id: "youtube" | "etsy", link: string) => elsewhereUrl(id, { [`art.link.${id}`]: link });
-    expect(moved("youtube", "https://www.youtube.com/@ilfuoco")).toBe("https://www.youtube.com/@ilfuoco");
-    expect(moved("youtube", " https://youtube.com/@ilfuoco ")).toBe("https://youtube.com/@ilfuoco");
-    expect(moved("youtube", "https://m.youtube.com/@ilfuoco")).toBe("https://m.youtube.com/@ilfuoco");
+    expect(moved("youtube", "https://www.youtube.com/@MidoriNoteDreamwave/videos")).toBe("https://www.youtube.com/@MidoriNoteDreamwave/videos");
+    expect(moved("youtube", " https://youtube.com/@other ")).toBe("https://youtube.com/@other");
+    expect(moved("youtube", "https://m.youtube.com/@other")).toBe("https://m.youtube.com/@other");
     expect(moved("youtube", "https://youtu.be/abc")).toBe("https://youtu.be/abc");
-    expect(moved("etsy", "https://www.etsy.com/shop/IlFuoco")).toBe("https://www.etsy.com/shop/IlFuoco");
-    expect(moved("etsy", "https://etsy.com/shop/IlFuoco")).toBe("https://etsy.com/shop/IlFuoco");
-    expect(moved("etsy", "https://another.etsy.com")).toBe("https://another.etsy.com/");
+    expect(moved("etsy", "https://www.etsy.com/uk/shop/ilfuoco")).toBe("https://www.etsy.com/uk/shop/ilfuoco");
+    expect(moved("etsy", "https://ilfuoco.etsy.com")).toBe("https://ilfuoco.etsy.com/");
   });
 
   it("leaves YouTube's share tag off a link pasted into Notion, and keeps the rest of it", () => {
-    expect(elsewhereUrl("youtube", { "art.link.youtube": "https://youtu.be/UqOwXgdIz-o?si=AbCdEf123456" })).toBe(YOUTUBE);
-    expect(elsewhereUrl("youtube", { "art.link.youtube": "https://www.youtube.com/watch?v=UqOwXgdIz-o&si=x&t=42" })).toBe(
-      "https://www.youtube.com/watch?v=UqOwXgdIz-o&t=42",
-    );
+    expect(moved("youtube", `https://youtu.be/${FILM}?si=AbCdEf123456`)).toBe(`https://youtu.be/${FILM}`);
+    expect(moved("youtube", `https://www.youtube.com/watch?v=${FILM}&si=x&t=42`)).toBe(`https://www.youtube.com/watch?v=${FILM}&t=42`);
   });
 
   it("never sends anyone elsewhere on a slip: the address here stands instead", () => {
-    const slips = [
-      "http://www.youtube.com/@ilfuoco",
-      "https://youtube.com.evil.example/@ilfuoco",
-      "https://notyoutube.com/@ilfuoco",
-      "https://etsy.com/shop/IlFuoco",
-      "https://vimeo.com/ilfuoco",
-      "javascript:alert(1)",
-      "youtube.com/@ilfuoco",
-      "",
-    ];
-    for (const slip of slips) expect(elsewhereUrl("youtube", { "art.link.youtube": slip }), slip).toBe(YOUTUBE);
-    for (const slip of ["https://etsy.com.evil.example/shop/x", "https://notetsy.com/shop/x", "http://ilfuoco.etsy.com", "https://youtu.be/UqOwXgdIz-o"]) {
-      expect(elsewhereUrl("etsy", { "art.link.etsy": slip }), slip).toBe(ETSY);
+    const slips = ["http://www.youtube.com/@x", "https://youtube.com.evil.example/@x", "https://notyoutube.com/@x", "https://vimeo.com/x", "javascript:alert(1)", "youtube.com/@x", ""];
+    for (const slip of slips) expect(moved("youtube", slip), slip).toBe(CHANNEL);
+    for (const slip of ["https://etsy.com.evil.example/shop/x", "https://notetsy.com/shop/x", "http://ilfuoco.etsy.com", CHANNEL]) {
+      expect(moved("etsy", slip), slip).toBe(SHOP);
     }
     // one place's row never moves the other
-    expect(elsewhereUrl("etsy", { "art.link.youtube": "https://www.youtube.com/@ilfuoco" })).toBe(ETSY);
+    expect(elsewhereUrl("etsy", { "art.link.youtube": CHANNEL })).toBe(SHOP);
   });
+});
 
-  it("tells search engines the Art page links to them, and says nothing when it is given none", () => {
-    const [collection] = artJsonLd({}, [], [YOUTUBE, ETSY]) as Record<string, unknown>[];
-    expect(collection.relatedLink).toEqual([YOUTUBE, ETSY]);
+describe("what search engines and assistants are told", () => {
+  it("gives the Art page's places as its related links, and nothing when it is given none", () => {
+    const [collection] = artJsonLd({}, [], placesOf(SECTIONS, undefined)) as Record<string, unknown>[];
+    expect(collection.relatedLink).toEqual([CHANNEL, SHOP]);
     const [bare] = artJsonLd({}) as Record<string, unknown>[];
     expect(bare).not.toHaveProperty("relatedLink");
   });
 
-  it("lists them in llms.txt in the page's words, at Notion's address where it has one", () => {
+  it("lists every chapter of the Art page in llms.txt, a chapter whose art is elsewhere linking there", () => {
     const text = llmsText({});
-    expect(text).toContain(`## Her art elsewhere\n\n- [Watch on YouTube](${YOUTUBE})\n- [Shop on Etsy](${ETSY})\n`);
-    const fromNotion = llmsText({ "art.link.etsy": "Buy a print", "art.ui.elsewhere": "Find the art" }, [], {}, { "art.link.youtube": "https://www.youtube.com/@ilfuoco" });
-    expect(fromNotion).toContain("## Find the art\n\n- [Watch on YouTube](https://www.youtube.com/@ilfuoco)\n- [Buy a print](https://ilfuoco.etsy.com/)\n");
+    const art = text.slice(text.indexOf("## Art\n"), text.indexOf("\n\n", text.indexOf("## Art\n") + 8));
+    expect(art).toContain("- [Image-making](https://denot.app/art#drawings): The creatures and autumn scenes");
+    expect(art).toContain("- [Dance](https://denot.app/art#dance): Megan trained as a dancer");
+    expect(art).toContain(`- [Midori Note](${CHANNEL}): There is a meadow at the edge of sleep`);
+    expect(art).toContain(`- [The Etsy shop](${SHOP}): Some of Megan’s art can be taken home`);
+    const fromNotion = llmsText({ "art.section.etsy.title": "Il Fuoco" }, [], {}, { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" });
+    expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@MidoriNoteDreamwave/videos): ");
+    expect(fromNotion).toContain(`- [Il Fuoco](${SHOP}): `);
   });
 });

@@ -102,7 +102,7 @@ ones:
   **Theme** are its words, link and chapter
   ([A piece of work's own row](site-copy.md#a-piece-of-works-own-row)).
 - **Art**: a chapter of the Art page, by its **Slug** (`drawings`, `dance`,
-  `world-zombie-day`, `fiction`): its **Desktop Image** and **Mobile Image**
+  `world-zombie-day`, `fiction`, `youtube`, `etsy`): its **Desktop Image** and **Mobile Image**
   are the chapter's pictures, and its **Text** their words.
 
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).

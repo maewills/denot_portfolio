@@ -6,22 +6,25 @@
  * no real pictures yet, so each shows a drawn plate (ArtPlates.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
+ * Two chapters are her art elsewhere, each with a button to it under its
+ * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
+ * holds one of its films (`video`, played from YouTube only when pressed:
+ * src/components/ArtVideo.tsx), and her Etsy shop.
+ *
  * Every word is the fallback for a Site Copy slot (`art.*`,
  * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
  *
  * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
- * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`), with
- * its words in the row's Text (src/lib/site/art-pictures.ts). In Image-making
- * Notion's pictures take the drawings' place; in another chapter the plate
- * gives way. Or,
+ * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`,
+ * `youtube`, `etsy`), with its words in the row's Text
+ * (src/lib/site/art-pictures.ts). In Image-making Notion's pictures take the
+ * drawings' place; in another chapter the film or the plate gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
- *
- * Under the title, her art elsewhere: her YouTube and her Etsy shop
- * (ELSEWHERE), a button each.
  */
 import type { IconName } from "@/components/SocialIcon";
+import { videoFor } from "@/lib/field-notes/embeds";
 
 export interface Picture {
   src: string;
@@ -51,13 +54,28 @@ export const DRAWINGS: Picture[] = [
   { src: "/denot background var.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
 ];
 
+/** A film that plays in a chapter's frame. */
+export interface ArtVideo {
+  /** Its address on YouTube. */
+  url: string;
+  /** Its caption, the film's name: the Site Copy slot `art.section.<id>.video`. */
+  caption: string;
+  /** The film's own still, kept on this site, so the visitor's browser
+   *  contacts YouTube only once play is pressed. */
+  poster: { src: string; width: number; height: number };
+}
+
 export interface ArtSection {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlates.tsx. */
-  plate: "stage" | "route" | "chart";
+  plate: "stage" | "route" | "chart" | "screen" | "shop";
   body: string[];
   pictures: Picture[];
+  /** Where the chapter's art is, off this site: a button under its words (ELSEWHERE). */
+  place?: Elsewhere;
+  /** A film in the chapter's frame, in place of its plate (chapterVideo). */
+  video?: ArtVideo;
 }
 
 export const SECTIONS: ArtSection[] = [
@@ -92,11 +110,37 @@ export const SECTIONS: ArtSection[] = [
     ],
     pictures: [],
   },
+  {
+    // her YouTube channel; its words are the channel's own, from its About
+    id: "youtube",
+    title: "Midori Note",
+    plate: "screen",
+    body: [
+      "There is a meadow at the edge of sleep: a green-tinged jazz club lost in the forest, serving magic mushroom tea.",
+      "Midori Note // Dreamwave LoFi is Megan’s YouTube channel: a sanctuary of trippy 80s fantasy animation, inspired by The Secret of NIMH and The Last Unicorn.",
+      "Each film is a quiet space for a mind that needs to rest: lo-fi, vaporwave and ambient sound, binaural beats and healing frequencies, and gentle rain, under drifting fantasy visuals.",
+    ],
+    pictures: [],
+    place: "youtube",
+    video: {
+      url: "https://www.youtube.com/watch?v=UqOwXgdIz-o",
+      caption: "Serendipity Stream",
+      poster: { src: "/art/serendipity-stream.jpg", width: 1280, height: 720 },
+    },
+  },
+  {
+    id: "etsy",
+    title: "The Etsy shop",
+    plate: "shop",
+    body: ["Some of Megan’s art can be taken home, from her shop on Etsy."],
+    pictures: [],
+    place: "etsy",
+  },
 ];
 
 /**
- * Her art elsewhere, in the order the Art page shows it under its title: her
- * YouTube and her Etsy shop. Each is a button with its mark (SocialIcon.tsx,
+ * Her art elsewhere: Midori Note, her YouTube channel, and her Etsy shop,
+ * each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
  * under its id), its words the Site Copy slot `art.link.<id>`, and a click
  * on it is counted as social_clicked with its id as `network`.
  *
@@ -106,8 +150,8 @@ export const SECTIONS: ArtSection[] = [
  * never sends anyone somewhere else.
  */
 export const ELSEWHERE = [
-  { id: "youtube", url: "https://youtu.be/UqOwXgdIz-o", hosts: ["youtube.com", "youtu.be"] },
-  { id: "etsy", url: "https://ilfuoco.etsy.com/", hosts: ["etsy.com"] },
+  { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
+  { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 
@@ -127,4 +171,42 @@ export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | unde
     // no Link, or not an address
   }
   return place.url;
+}
+
+/** A film ready for its frame: where it plays from, and its still if this
+ *  site keeps one. */
+export interface FramedVideo {
+  provider: "YouTube" | "Vimeo";
+  embedUrl: string;
+  watchUrl: string;
+  caption: string;
+  poster?: ArtVideo["poster"];
+}
+
+/**
+ * The film in a chapter's frame: the one in the Link of its Site Copy row
+ * `art.section.<id>.video` when that is a YouTube or Vimeo film's address,
+ * otherwise the code's. The code's still goes with the code's film only: a
+ * film set in Notion plays from a plain card, as a Field Note's does, since
+ * fetching its still would contact YouTube before anyone pressed play.
+ */
+export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: Record<string, string> | undefined): FramedVideo | undefined {
+  if (!section.video) return undefined;
+  const own = videoFor(section.video.url);
+  const chosen = videoFor(links?.[`art.section.${section.id}.video`]?.trim()) ?? own;
+  if (!chosen) return undefined;
+  const same = own !== undefined && chosen.provider === own.provider && chosen.id === own.id;
+  return {
+    provider: chosen.provider,
+    embedUrl: chosen.embedUrl,
+    watchUrl: chosen.watchUrl,
+    caption: section.video.caption,
+    ...(same ? { poster: section.video.poster } : {}),
+  };
+}
+
+/** Each chapter's place off this site, in the page's order, at its address
+ *  (elsewhereUrl): what search engines and llms.txt are told of. */
+export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: Record<string, string> | undefined): string[] {
+  return sections.flatMap((section) => (section.place ? [elsewhereUrl(section.place, links)] : []));
 }

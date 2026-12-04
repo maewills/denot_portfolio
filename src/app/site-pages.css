@@ -1193,25 +1193,6 @@ a.pg-folio-shots:hover {
   max-width: 34rem;
   margin: 0;
 }
-/* her art elsewhere: a button each, centred under the intro, wrapping on a phone */
-.pg-art-elsewhere {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  /* a button's own padding keeps stacked rows apart on a phone */
-  gap: 0 1.5rem;
-  margin: 0.4rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pg-art-place {
-  gap: 0.65rem;
-}
-.pg-art-place svg {
-  flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-}
 .pg-art-title .fn-intro a {
   color: inherit;
   text-decoration: none;
@@ -1419,6 +1400,117 @@ a.pg-folio-shots:hover {
   }
   .pg-art-row:nth-of-type(even) > .pg-art-words {
     order: 2;
+  }
+}
+/* her art elsewhere (her YouTube, her Etsy shop): a button under its chapter's words */
+.pg-art-place-line {
+  margin: 1.6rem 0 0;
+}
+/* flush with the words above it at every width (a phone's .btn pads both sides) */
+.pg-art-place.btn-secondary {
+  gap: 0.65rem;
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+.pg-art-place svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+/* A film hung in a chapter's frame (src/components/ArtVideo.tsx): its still,
+   a play mark on it, then the player in its place, at 16:9 */
+.pg-mount > .pg-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--k-f4e8cb) 0%, var(--k-ecd9a8) 100%);
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.22);
+}
+.pg-video[data-playing] {
+  background: var(--color-ink);
+}
+.pg-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pg-video .pg-video-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pg-video .pg-video-play img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: none;
+  transition:
+    filter 0.5s var(--ease-smooth),
+    transform 0.9s var(--ease-smooth);
+}
+.pg-video .pg-video-play:hover img,
+.pg-video .pg-video-play:focus-visible img {
+  filter: brightness(0.9) saturate(1.05);
+  transform: scale(1.015);
+}
+.pg-video .pg-video-play:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: -6px;
+}
+/* the play mark: a paper disc, a pumpkin wedge on it; they trade colours under the pointer */
+.pg-video-mark {
+  position: relative;
+  width: clamp(3.25rem, 7vw, 4.5rem);
+  aspect-ratio: 1;
+  background: var(--color-paper);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(var(--k-26-15-2) / 0.2),
+    0 10px 24px -8px rgb(var(--k-26-15-2) / 0.55);
+  transition:
+    transform 0.4s var(--ease-smooth),
+    background-color 0.3s;
+}
+.pg-video-mark::before {
+  content: "";
+  position: absolute;
+  inset: 31% 27% 31% 37%;
+  background: var(--color-pumpkin);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition: background-color 0.3s;
+}
+.pg-video-play:hover .pg-video-mark,
+.pg-video-play:focus-visible .pg-video-mark {
+  transform: scale(1.08);
+  background: var(--color-pumpkin);
+}
+.pg-video-play:hover .pg-video-mark::before,
+.pg-video-play:focus-visible .pg-video-mark::before {
+  background: var(--color-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-video .pg-video-play img,
+  .pg-video-mark,
+  .pg-video-mark::before {
+    transition: none;
+  }
+  .pg-video .pg-video-play:hover img,
+  .pg-video .pg-video-play:focus-visible img,
+  .pg-video-play:hover .pg-video-mark,
+  .pg-video-play:focus-visible .pg-video-mark {
+    transform: none;
   }
 }
 .pg-art-words .pg-h2 {

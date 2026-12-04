@@ -5,9 +5,9 @@
  */
 import { projects, workUrl } from "@/data/projects";
 import { listOf } from "@/lib/copy/metadata";
-import { cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
+import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
 import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
-import { ELSEWHERE, elsewhereUrl } from "./art";
+import { elsewhereUrl } from "./art";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
 import { entryUrl } from "./portfolio";
 
@@ -16,7 +16,8 @@ const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_
 
 /** `filed`: the chapter a Work row in Notion files each piece of work under
  *  (src/lib/site/work-words.ts, filedUnder). `links`: the Site Copy rows'
- *  Links, where Notion has moved her art elsewhere (src/lib/site/art.ts). */
+ *  Links, where Notion has moved her art elsewhere (src/lib/site/art.ts):
+ *  a chapter whose art is off this site links there. */
 export function llmsText(
   copy: SiteCopy,
   notes: { title: string; path: string; description?: string }[] = [],
@@ -76,9 +77,14 @@ export function llmsText(
     "",
     ...profilesWithWords(t).map((profile) => `- [${profile.label}](${profile.href})`),
     "",
-    `## ${t("art.ui.elsewhere")}`,
+    `## ${t("art.ui.title")}`,
     "",
-    ...ELSEWHERE.map(({ id }) => `- [${t(`art.link.${id}`)}](${elsewhereUrl(id, links)})`),
+    link(t("art.ui.drawings.heading"), `${ART_PATH}#drawings`, t("art.ui.drawings.intro")),
+    ...artSectionsWithWords(t).map((section) =>
+      section.place
+        ? `- [${section.title}](${elsewhereUrl(section.place, links)}): ${section.body.join(" ").replace(/\s+/g, " ").trim()}`
+        : link(section.title, `${ART_PATH}#${section.id}`, section.body.join(" ")),
+    ),
     "",
   ];
   if (notes.length) {

@@ -95,10 +95,12 @@ test("counts a click to her YouTube or her Etsy shop on the Art page as social_c
   );
   await page.goto("/art");
   await acceptAll(page);
-  const places = page.getByRole("list", { name: "Her art elsewhere" });
-  for (const name of ["Watch on YouTube (opens in a new tab)", "Shop on Etsy (opens in a new tab)"]) {
+  for (const [id, name] of [
+    ["youtube", "Watch on YouTube (opens in a new tab)"],
+    ["etsy", "Shop on Etsy (opens in a new tab)"],
+  ]) {
     const tab = page.context().waitForEvent("page");
-    await places.getByRole("link", { name }).click();
+    await page.locator(`section[aria-labelledby="${id}"]`).getByRole("link", { name }).click();
     await (await tab).close();
   }
   await expect.poll(() => rec.posthog.filter((e) => e.event === "social_clicked").map((e) => e.properties)).toMatchObject([
