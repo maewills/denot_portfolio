@@ -43,6 +43,12 @@ on `/about` the whole page painted, went blank and came back.
   connection): what CSS has already shown stays shown. Script does not hide
   it to play an opening that is over, and the title does not fly (the logo
   is simply in the nav).
+- **Nothing moves as the page loads.** Every section of the home page down
+  to the "How we work" band is as tall on its first paint as once script has
+  run, so the words a visitor is reading never jump. Spacing that differs on
+  a phone is set in CSS, under a media query, never by script after the page
+  has loaded: Selected Works used to take its phone spacing from script, and
+  the page jumped 116 px on a phone as it loaded.
 
 ## How it works
 
@@ -138,6 +144,11 @@ clock a second before it runs out.
   comes after the clock, and scripting off. Run against the code before
   entrances, it fails on every first load with the flash it was written for
   (`h2 "AppCraft for the strange" fell from 1 to 0`).
+- `e2e/entrances.spec.ts`, "the home page's layout": at 390, 700 and 1280 px
+  wide, the hero, the intro, Selected Works and the "How we work" band are
+  each as tall with scripting off (the first paint) as with it, once React
+  has taken the page over. Run against the code before, it fails at 390 and
+  700 px (`#work` 116 px shorter with script).
 
 ## Troubleshooting
 
@@ -149,6 +160,11 @@ e2e test names it.
 over: its effect does not call `entrancePlays` for the right element, or
 does not set the piece's opacity itself. The e2e test lists pieces still
 waiting for the clock.
+
+**The page jumps as it loads, on a phone.** Something above what the
+visitor is reading changes size once script runs: usually a style chosen
+from `window.innerWidth` in an effect. Move it to CSS under
+`@media (max-width: 767px)`. The layout e2e test names the section.
 
 **A piece never animates in, but is there.** `entrancePlays` said no: motion
 is reduced, the kind is `desktop` on a touch screen, or script came after the

@@ -56,22 +56,19 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
         <Intro words={words} />
         
         {/* SELECTED WORKS: a book that fills the section (src/components/folio).
-            Past it, the Festive lightbulb in the corner pulses (FestiveButton.tsx). */}
+            Past it, the Festive lightbulb in the corner pulses (FestiveButton.tsx).
+            Its spacing is in globals.css, so a phone has it from the first paint. */}
         <section
           id="work"
           data-festive-nudge=""
-          className="relative overflow-hidden"
-          style={{
-            backgroundColor: "var(--k-eddba9)",
-            paddingTop: isMobile ? "1.25rem" : "4rem",
-            paddingBottom: isMobile ? "2rem" : "3.5rem",
-          }}
+          className="work-section relative overflow-hidden"
+          style={{ backgroundColor: "var(--k-eddba9)" }}
         >
-          <div className="container relative z-10 w-full" style={{ maxWidth: "100%", paddingBottom: isMobile ? "1rem" : "2rem" }}>
+          <div className="work-head container relative z-10 w-full" style={{ maxWidth: "100%" }}>
             <div className="section-label">{t("work.label")}</div>
             <h2
-              className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight"
-              style={{ color: "var(--color-ink)", fontWeight: 300, marginTop: isMobile ? "0.5rem" : "1.5rem" }}
+              className="work-title text-display text-3xl md:text-4xl lg:text-6xl leading-tight"
+              style={{ color: "var(--color-ink)", fontWeight: 300 }}
             >
               {t("work.title")}
             </h2>
@@ -81,7 +78,7 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
             <Folio words={words} ids={book} shots={shots} />
           </div>
 
-          <p className="relative z-10" style={{ textAlign: "center", paddingTop: isMobile ? "1.5rem" : "2.5rem" }}>
+          <p className="work-all relative z-10" style={{ textAlign: "center" }}>
             <Link href="/work" className="pg-more-link">{`${t("work.all")} →`}</Link>
           </p>
         </section>

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
-import { GROUND_ART, drawGround, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { GROUND_ART, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { CIRCUITS } from "./lights";
 import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
@@ -558,12 +558,14 @@ describe("falling artwork", () => {
 /** A dandelion clock's head is the top quarter of its picture. */
 const CLOCK_HEAD = 0.25;
 
-/** A length as summer's clocks give theirs: "calc(Apx + Bvw)", or a share of the strip ("N%"). */
+/** A length as summer's ground gives its own: "calc(Apx + Bvw)" or "calc(Bvw - Apx)", or a share of the strip ("N%"). */
 function cssLength(value: string, vw: number, strip: number): number {
   if (value.endsWith("%")) return (parseFloat(value) / 100) * strip;
-  const px = /(-?[\d.]+)px/.exec(value);
-  const viewport = /(-?[\d.]+)vw/.exec(value);
-  return (px ? parseFloat(px[1]) : 0) + (viewport ? (parseFloat(viewport[1]) / 100) * vw : 0);
+  let total = 0;
+  for (const [, sign, amount, unit] of value.matchAll(/([+-]?)\s*([\d.]+)(px|vw)/g)) {
+    total += (sign === "-" ? -1 : 1) * (unit === "vw" ? (Number(amount) / 100) * vw : Number(amount));
+  }
+  return total;
 }
 
 /** How high a standing clock's top comes above the foot of the strip, and how tall it is, on a page `vw` wide. */
@@ -823,6 +825,134 @@ describe("ground artwork", () => {
         expect(piece.bottom + height, kind).toBeGreaterThan(lowerBody / 0.6);
       }
     }
+  });
+
+  // the widths each arrangement is drawn at: a desktop from 768 px, a phone below
+  const GLOW_WIDTHS = [
+    ["desktop", [768, 1024, 1280, 1366, 1440, 1920, 2560]],
+    ["mobile", [320, 360, 390, 430, 600, 767]],
+  ] as const;
+
+  it("summer glows the same on a phone and any desktop: the grass's tips two fifths of the way up it, its foot hidden, every head in it", async () => {
+    const { width, height } = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).metadata();
+    const aspect = height! / width!;
+    for (const [kind, widths] of GLOW_WIDTHS) {
+      const { height: strip, overFooter } = PILE_STRIP[kind];
+      const glow = GROUND_ART.summer!.glow![kind];
+      const behind = GROUND_ART.summer!.behind![kind];
+      const higher = GROUND_ART.summer!.front![kind].filter((piece) => piece.src.includes("thick") && piece.bottom > 0);
+      for (const vw of widths) {
+        const where = `${kind} ${vw} px`;
+        const tuft = (piece: Tuft) => (parseFloat(piece.width) / 100) * vw * aspect;
+        // its foot is on the footer's top edge (Footer.tsx sets it there), so
+        // nothing glows on the footer, and that edge, where it is brightest,
+        // lies inside the thick lower 60 % of the front row, never seen
+        const tall = cssLength(glow.height, vw, strip);
+        const frontBody = Math.min(...higher.map((piece) => piece.bottom + 0.6 * tuft(piece)));
+        expect(overFooter, where).toBeLessThan(frontBody);
+        // the tips of the grass behind the clocks stand two fifths of the way
+        // up it at every width: as much light shows above the grass on a wide
+        // desktop as on a phone (it was once a fixed height, and a desktop's
+        // taller grass hid most of it)
+        const tips = Math.max(...behind.map((piece) => piece.bottom + tuft(piece))) - overFooter;
+        expect(tips / tall, where).toBeGreaterThan(0.38);
+        expect(tips / tall, where).toBeLessThan(0.42);
+        // and it fades out above the tallest clock's head, so every head is in its light
+        const heads = GROUND_ART.summer!.standing![kind].map((clock) => standingAt(clock, vw, strip).top);
+        expect(overFooter + tall - Math.max(...heads), where).toBeGreaterThanOrEqual(35);
+      }
+    }
+  });
+
+  it("each clock's halo grows with it, some two fifths of its head across, on a phone and any desktop", () => {
+    for (const [kind, widths] of GLOW_WIDTHS) {
+      const { height: strip } = PILE_STRIP[kind];
+      for (const vw of widths) {
+        const halo = cssLength(GROUND_ART.summer!.glow![kind].halo, vw, strip);
+        for (const clock of GROUND_ART.summer!.standing![kind]) {
+          const head = CLOCK_HEAD * cssLength(clock.height, vw, strip);
+          expect(halo / head, `${kind} ${vw} px, clock at ${clock.left}`).toBeGreaterThan(0.28);
+          expect(halo / head, `${kind} ${vw} px, clock at ${clock.left}`).toBeLessThan(0.55);
+        }
+      }
+    }
+  });
+
+  it("the glow is warm, soft and fades to nothing; each clock in it has a halo; it gives way to words and the nav", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const rule = /\.season-ground-glow \{([^}]*)\}/.exec(css)![1];
+    // behind everything in the ground, and never in the way of a click
+    expect(rule).toMatch(/z-index: 0;/);
+    expect(rule).toMatch(/pointer-events: none;/);
+    // never taller than GroundGlow.tsx allows it, below the nav
+    expect(rule).toMatch(/max-height: var\(--glow-max, none\);/);
+    // a warm light: more red than green, more green than blue
+    const [r, g, b] = /--glow: (\d+) (\d+) (\d+);/.exec(rule)!.slice(1).map(Number);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b + 50);
+    // soft: never more than two thirds opaque, and every layer fading to nothing
+    const alphas = [...rule.matchAll(/\/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...alphas)).toBeLessThanOrEqual(0.66);
+    const fade = /--glow-fade: ([^;]*);/.exec(rule)![1];
+    expect(fade.trim()).toMatch(/\/ 0\)$/);
+    const layers = /background:([^;]*);/.exec(rule)![1];
+    expect(layers.match(/radial-gradient\([^)]*var\(--glow-fade\)\)/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(layers.trim()).toMatch(/\/ 0\) 60%\)$/);
+    // a halo round each clock, of the same warm light, as wide as GROUND_ART.glow gives it
+    const halo = /\.season-ground-glow ~ \.season-ground-standing \{([^}]*)\}/.exec(css)![1];
+    expect(halo).toMatch(/filter: drop-shadow\(0 0 var\(--glow-halo, \d+px\) rgb\(255 \d+ \d+ \/ 0\.\d+\)\);/);
+    // over words it rises only to their lowest line, fading in softly round them
+    const clear = /\.season-ground-glow\[data-clear\] \{([^}]*)\}/.exec(css)![1];
+    for (const property of ["-webkit-mask-image", "mask-image"]) {
+      const mask = new RegExp(`(?:^|\\s)${property}:([^;]*);`).exec(clear)![1];
+      expect(mask, property).toContain("transparent var(--clear-left), transparent var(--clear-right)");
+      expect(mask, property).toContain("transparent var(--clear-height)");
+      const feathers = [...mask.matchAll(/var\(--clear-(?:left|right|height)\) [-+] (\d+)px/g)].map((m) => Number(m[1]));
+      expect(feathers, property).toHaveLength(3);
+      for (const feather of feathers) expect(feather, property).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  describe("glowClearance", () => {
+    const glow = { left: 0, right: 1440, top: 400, bottom: 668 };
+    const line = (left: number, right: number, top: number, bottom: number) => ({ left, right, top, bottom });
+
+    it("is nothing when no words reach into the glow", () => {
+      expect(glowClearance(glow, [])).toBeNull();
+      // above it, below it, beside it, or no line at all
+      expect(glowClearance(glow, [line(30, 600, 300, 340), line(30, 600, 700, 740), line(1500, 1600, 500, 540), line(30, 30, 500, 540)])).toBeNull();
+    });
+
+    it("spans the lines in it and lets the light rise to the foot of the lowest", () => {
+      expect(glowClearance(glow, [line(32, 596, 380, 410), line(32, 420, 520.4, 551.6), line(800, 900, 100, 140)])).toEqual({ left: 32, right: 596, height: 116 });
+    });
+
+    it("measures from the glow's own edges", () => {
+      expect(glowClearance({ left: -20, right: 1420, top: 400, bottom: 668 }, [line(32, 596, 500, 540)])).toEqual({ left: 52, right: 616, height: 128 });
+    });
+
+    it("lets no light rise at all over words reaching down into the grass", () => {
+      expect(glowClearance(glow, [line(32, 596, 640, 690)])).toEqual({ left: 32, right: 596, height: 0 });
+    });
+  });
+
+  describe("glowCeiling", () => {
+    it("keeps the glow's top below the nav's bar, scrolled to the very foot of the page", () => {
+      // a 1440 x 700 window, the foot 500 px above the page's end: it comes to 200 px down the window
+      expect(glowCeiling({ height: 700, scrollHeight: 5000, foot: 4500, bar: 64 })).toBe(128);
+      expect(glowCeiling({ height: 700, scrollHeight: 5000, foot: 4500, bar: 64 }, 0)).toBe(136);
+      // a tall window: room to spare
+      expect(glowCeiling({ height: 1080, scrollHeight: 5000, foot: 4500, bar: 64 })).toBe(508);
+    });
+
+    it("counts a page shorter than the window as not scrolling at all", () => {
+      expect(glowCeiling({ height: 900, scrollHeight: 600, foot: 400, bar: 64 })).toBe(328);
+    });
+
+    it("is never less than nothing", () => {
+      expect(glowCeiling({ height: 600, scrollHeight: 5000, foot: 4500, bar: 64 })).toBe(28);
+      expect(glowCeiling({ height: 500, scrollHeight: 5000, foot: 4500, bar: 64 })).toBe(0);
+    });
   });
 
   it("no pile is faded: they sit over the footer as autumn's do", () => {

@@ -671,10 +671,20 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 
 /* ── The "How we work" band ────────────────────────────────────────────── */
-/* Its picture is a fixed background on desktop; this layer follows it, so a
-   season can regrade the picture and Festive pieces can sit in its trees. */
+/* Its picture is a layer of its own, fixed to the screen and clipped to the
+   band, so the band is a window onto a still landscape: what
+   background-attachment: fixed does on a desktop, which phones ignore or
+   repaint on every scroll. The picture covers the screen, never the band: on
+   a phone the band is several screens tall, and covering all of it blew the
+   1536 x 1024 picture up five to twelve times, soft and blurred. A season
+   regrades it (autumn's grade is none); Festive pieces follow the same box. */
 
-.season-band { position: relative; }
+.season-band.section {
+  position: relative;
+  background-color: var(--k-ebdaa9);
+  padding-top: var(--section-padding-y);
+  padding-bottom: var(--section-padding-y);
+}
 .season-band-content { position: relative; z-index: 1; }
 .season-band-layer {
   position: absolute;
@@ -682,32 +692,41 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* Both clip the fixed picture to the band. clip snaps the band's edges to
+     whole pixels, as the band's own background did, and is the one iOS Safari
+     has always honoured for a fixed child. */
+  clip: rect(0, auto, auto, 0);
   clip-path: inset(0);
 }
-.season-band-bg {
-  display: none;
-  position: absolute;
+.season-band-bg,
+.season-band-layer .season-scene-box {
+  position: fixed;
   inset: 0;
+}
+/* The paper colour is part of the picture: its left half fades into it, and
+   the season's grade tints both together. */
+.season-band-bg {
   background: var(--k-ebdaa9) url("/denot background var flipped.png") center / cover no-repeat;
   filter: var(--scene-grade);
-}
-:root[data-season="winter"] .season-band-bg,
-:root[data-season="spring"] .season-band-bg,
-:root[data-season="summer"] .season-band-bg {
-  display: block;
 }
 /* Pieces fade out under the words, which sit on the left */
 .season-band-layer .season-scene {
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
   mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
 }
-@media (min-width: 768px) {
+@media (max-width: 767px) {
+  .season-band.section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  /* As tall as the screen with the browser's bars tucked away, so the picture
+     holds still, unscaled, as they come and go */
   .season-band-bg,
   .season-band-layer .season-scene-box {
-    position: fixed;
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
   }
-}
-@media (max-width: 767px) {
   /* The words cover the whole picture on a phone */
   .season-band-layer .season-scene {
     -webkit-mask-image: none;
@@ -746,6 +765,47 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+/* A soft light behind the ground (summer's evening light; GROUND_ART.glow
+   places it): warm, brightest down among the blades, fading out a little
+   above the clocks' heads. Overlapping pools, each risen from the foot, so
+   its top rises and falls as the grass does rather than ruling a line, over
+   a low band that keeps the light even between them. */
+.season-ground-glow {
+  --glow: 255 206 118;
+  --glow-fade: rgb(var(--glow) / 0.62), rgb(var(--glow) / 0.42) 28%, rgb(var(--glow) / 0.2) 55%, rgb(var(--glow) / 0.07) 78%, rgb(var(--glow) / 0);
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* never behind the nav's bar, scrolled to the foot (GroundGlow.tsx) */
+  max-height: var(--glow-max, none);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 100% at 3% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 84% at 21% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 27% 96% at 40% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 82% at 59% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 26% 100% at 78% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 88% at 97% 100%, var(--glow-fade)),
+    linear-gradient(to top, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.14) 30%, rgb(var(--glow) / 0) 60%);
+}
+/* Where words reach down into it (GroundGlow.tsx), the light across them
+   rises only to their lowest line: it fades in over 48 px below that line and
+   over 160 px either side of them, so no edge shows. */
+.season-ground-glow[data-clear] {
+  -webkit-mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+  mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+}
+/* and round each piece standing in it, a halo of the same light, as wide as
+   GROUND_ART.glow gives it (the size of the clocks): soft enough that a thin
+   stem barely holds any, so it gathers round the heads */
+.season-ground-glow ~ .season-ground-standing {
+  filter: drop-shadow(0 0 var(--glow-halo, 7px) rgb(255 224 150 / 0.75));
 }
 :root[data-season="winter"] [data-ground="winter"],
 :root[data-season="spring"] [data-ground="spring"],

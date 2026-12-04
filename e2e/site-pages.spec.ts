@@ -945,3 +945,84 @@ test.describe("the phone menu", () => {
     await expect(page.locator('nav [data-season-controls="nav"]')).toBeInViewport();
   });
 });
+
+/**
+ * Every background picture on a phone, on every page and in every season with
+ * Festive on, is drawn no bigger than it is: at most one CSS pixel for each of
+ * its own pixels, so sized to the screen at most, never stretched over a
+ * section several screens tall. The "How we work" band's picture once covered
+ * the whole band, drawn about twice its size (six times on a phone's screen),
+ * and looked low resolution.
+ */
+test.describe("background pictures on a phone", () => {
+  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/merge", "/sponsor", "/privacy", "/terms"];
+
+  for (const season of ["autumn", "winter", "spring", "summer"]) {
+    test(`are never stretched, in ${season}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      await context.addInitScript((chosen) => {
+        try {
+          window.localStorage.setItem("analytics-consent", "false");
+          window.localStorage.setItem("cookie-consent", "essential");
+          window.localStorage.setItem("denot-season-asked", "1");
+          window.localStorage.setItem("denot-season", chosen);
+          window.localStorage.setItem("denot-decorations", "on");
+        } catch {}
+      }, season);
+      const page = await context.newPage();
+      const stretched: string[] = [];
+      let measured = 0;
+      for (const path of ROUTES) {
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveAttribute("data-season", season);
+        const found = await page.evaluate(async () => {
+          const sizes = new Map<string, Promise<[number, number] | null>>();
+          const sizeOf = (src: string) => {
+            if (!sizes.has(src)) {
+              sizes.set(src, new Promise((done) => {
+                const picture = new Image();
+                picture.onload = () => done([picture.naturalWidth, picture.naturalHeight]);
+                picture.onerror = () => done(null);
+                picture.src = src;
+              }));
+            }
+            return sizes.get(src)!;
+          };
+          const length = (value: string, whole: number) => (value.endsWith("%") ? (parseFloat(value) / 100) * whole : parseFloat(value));
+          const out: { where: string; src: string; scale: number }[] = [];
+          for (const el of document.querySelectorAll("*")) {
+            const style = getComputedStyle(el);
+            if (style.display === "none" || style.visibility === "hidden") continue;
+            const box = el.getBoundingClientRect();
+            if (box.width < 2 || box.height < 2) continue;
+            const srcs = [...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]).filter((src) => !src.startsWith("data:"));
+            const fits = style.backgroundSize.split(",").map((fit) => fit.trim());
+            for (const [i, src] of srcs.entries()) {
+              const own = await sizeOf(src);
+              if (!own) continue;
+              const fit = fits[i] ?? fits[0];
+              const [w, h] = fit.split(" ");
+              const scale =
+                fit === "cover" ? Math.max(box.width / own[0], box.height / own[1])
+                : fit === "contain" ? Math.min(box.width / own[0], box.height / own[1])
+                : w === "auto" && (h ?? "auto") === "auto" ? 1
+                : w === "auto" ? length(h, box.height) / own[1]
+                : length(w, box.width) / own[0];
+              const where = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/)[0]}`;
+              out.push({ where, src: decodeURIComponent(src.replace(location.origin, "")), scale });
+            }
+          }
+          return out;
+        });
+        measured += found.length;
+        for (const { where, src, scale } of found) {
+          if (scale > 1.01) stretched.push(`${path}: ${where} draws ${src} at ${scale.toFixed(2)} times its size`);
+        }
+      }
+      // the landscapes, at least, were measured
+      expect(measured).toBeGreaterThan(5);
+      expect(stretched).toEqual([]);
+      await context.close();
+    });
+  }
+});

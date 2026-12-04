@@ -48,7 +48,10 @@ from the nav. Their choice is remembered in their browser.
    where it is), and the focus stays where they took it. Going to another
    page, reloading or closing the tab leaves it behind. However it goes, it
    is put away for good: it is shown once per browser, on the home page
-   only, and it never drops twice. It takes the keyboard's focus itself (so
+   only. The one exception: if its page goes within 5 s of it coming out
+   (`READ_MS`), before it can have been read, whatever took the page, it
+   drops again on the next page load, once; taken away unread a second
+   time, it is put away for good, so nothing can keep bringing it back. It takes the keyboard's focus itself (so
    a screen reader reads it out); Tab then goes to its switch, whose focus
    ring is the site's pumpkin ring drawn round the switch's track; one
    more Tab takes the focus out, and it rolls up.
@@ -117,17 +120,43 @@ every page, old build against new; they should not differ at all.
 
 | | Autumn | Winter | Spring | Summer |
 |---|---|---|---|---|
-| Paper | as today | `#EFE4D2` | `#F6EFE0` | `#F3E6CD` |
+| Paper | as today | `#E9EEF0`, a cold paper | `#F6EFE0` | `#F3E6CD` |
 | Accent | as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Deep | as today | `#263832` | `#588B54` | `#3A6B35` |
-| Ink | as today | `#221D1A` | `#374636` | `#1E3320` |
+| Ink | as today | `#1C2428` | `#374636` | `#1E3320` |
 | Night sky and footer strip | plum, as today | `#151D21` | `#16261C` | `#0E1621` |
-| Nav bar | paper | `#F6FCFD` | paper | paper |
+| Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
+| The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
 | **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+
+**Winter is one cold family.** Its paper, ink, nav bar and night sky share
+the night's blue-grey hue, so nothing on the page reads aged or warm: every
+paper, brown and gold of autumn's comes out blue-grey (a test holds every one
+to it), and the pictures are graded cold. The red and the evergreen are the
+only colours in it. The browser's bars (`THEME_COLOR`) and the canvas round
+the page take the nav bar's colour, so on a phone the browser's toolbar, the
+nav bar and the system bar at the foot of the screen (which Chrome on Android
+paints from the canvas) are one colour.
+
+**The slider is the owner's colour.** Its panel is the season's
+`sliderAfter` exactly, and so is the wash behind its words (the veil that
+keeps the big letters behind faint), so the panel shows as that colour. Every
+word on it reads to WCAG AA (4.5:1) over any page, the big title included.
+In spring and summer the words stay dark, as in autumn; the title keeps the
+season's dark brown and the small label the slider's other colour, each
+darkened only as far as it needs (spring's label, its ink `#374636`, would
+read 3.1:1 on its coral). Winter's red is too dark for dark words (about
+3.5:1), so its slider sets every word and ornament in snow white
+(`sliderInk`), and its wash is the same red deepened just far enough for
+them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
+wash was autumn's light orange taken to the season's hue, a lighter cousin
+that turned winter's panel pink and spring's and summer's pale. All of it is
+`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -229,19 +258,35 @@ Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
 Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
-   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`.
+   `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`, and, only for a
+   slider panel too dark for dark words, `sliderInk` (the words' colour).
+   The slider's wash and its words' colours are worked out from these
+   (`sliderPanel`).
 2. If you changed `night`, change `NIGHT_RGB` in `src/lib/season/season.ts`
-   to match (a test fails if they disagree). If you changed `paper`, change
-   `THEME_COLOR` there too: it is the browser's toolbar colour.
+   to match (a test fails if they disagree). If you changed `nav`, change
+   `THEME_COLOR` there too: it is the browser's toolbar colour, and matches
+   the nav bar (a test fails if they disagree).
 3. Run `npm run season:tokens`. It rewrites `src/app/season-tokens.css`.
 4. Run `npm test`. It checks that paper is still light, ink still dark, and
    text still readable (WCAG AA) on every ground in every season.
 
 **How one colour becomes another** (`mapColor`): each autumn colour keeps its
 *role* and its *contrast against the page*, and takes the season's hue.
-Papers and browns follow the season's paper-to-ink range; oranges and rusts
-follow its accent; purples follow its deep colour. Greys, black, white and
-Notion's own colours (`.n-c-*`, `.n-bg-*`, `.n-tag-*`) are left alone.
+Papers and browns follow the season's paper-to-ink range, and so do warm
+whites (`#fffdf6`, `#f1ece6`), which are paper; oranges and rusts follow its
+accent, so autumn's own accent becomes the season's own, exactly, and a
+lighter orange stays as much lighter than it; purples follow its deep colour.
+Greys, black, white and Notion's own colours (`.n-c-*`, `.n-bg-*`,
+`.n-tag-*`) are left alone.
+
+A colour written out as a literal (`#efe0bb`, `rgba(40, 20, 4, 0.5)`) never
+changes with the season: write it as its token (`var(--k-efe0bb)`,
+`rgb(var(--k-40-20-4) / 0.5)`) and run `npm run season:tokens`. Field Notes'
+code blocks do this through shiki (`SEASONED_CODE` in
+`src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
+season, and the syntax colours stay apart in every season. Left warm on
+purpose: the festive lights, the links page's sunlight, the wooden SLIDE
+sign's lettering and the merge game's board.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 
@@ -338,6 +383,46 @@ Spring's blossom piles, winter's snow piles and
 summer's grass and clocks are the owner's. Spring's and winter's are laid out exactly as the autumn piles are, and the
 drawn stand-in for a season with illustrations disappears.
 
+`glow` adds a soft light behind all of it: summer's warm evening light
+rising from the grass, behind the tufts and the clocks, with a halo of the
+same light round each clock (its stem is thin enough to hold almost none, so
+the halo gathers round the head). It gives, for a desktop and for a phone,
+its `height` and the `halo`'s width, as CSS lengths that grow with the page's
+width as the grass and the clocks do, so it looks the same on a phone and on
+any desktop: the grass's tips stand two fifths of the way up the light at
+every width (`calc(19.3vw - 10px)` on a desktop, `calc(37vw - 30px)` on a
+phone, two and a half times the tips' height above the footer), and each
+halo is some two fifths of a clock's head across. (A fixed height did not
+do: a desktop's taller grass hid most of it.) Its foot is always on the top
+of the footer strip, `PILE_STRIP.overFooter` above the pile strip's
+(`ground.ts`, which `Footer.tsx` lays the strip out from), so nothing glows on
+the footer, and that edge, where the light is brightest, is hidden in the
+thick of the front grass. How it looks is in `seasons.css`
+(`.season-ground-glow`): one warm colour, `--glow`, in overlapping pools risen
+from the foot, so its top rises and falls as the grass does, over a low band
+that keeps the light even between them; never more than two thirds opaque,
+and every layer fading to nothing. Over the slider it reads as golden light on
+the orange and the green; on the paper of the other pages, as a warm haze.
+
+The ground is drawn in front of the page above it and of the nav, so the
+light gives way to both (`src/components/season/GroundGlow.tsx`, measured
+again whenever the window, the words or the page change size):
+
+- **Words.** Wherever words marked `data-ground-clear` reach down into the
+  light, it rises across them only to their lowest line, fading in over
+  48 px below it and 160 px either side, so they read exactly as without it
+  (`glowClearance`). The home page's closing words are marked (in a window of
+  a laptop's height they come down into it), and so is every other page's
+  `main` in `PageFrame` and `FieldNotesFrame` (on a wide screen it rises to a
+  page's last lines). Text hidden from screen readers is ornament and does
+  not count. The slider's great letters on the picture side ("lose yourself
+  in") are not marked: they are the world behind, and in short windows the
+  grass covers them already.
+- **The nav.** It never grows so tall that, scrolled to the very foot of the
+  page, its top would be behind the nav's bar (`data-ground-ceiling`): it is
+  at most `glowCeiling` tall, 8 px clear of the bar. In a tall window this
+  never bites; in a short one the light is shorter.
+
 ### What falls
 
 Spring's blossom and petals, winter's snowballs and snowflakes and summer's
@@ -403,9 +488,9 @@ Any character not listed for a season shows as it is drawn today.
 The hero and the band are regraded autumn paintings in other seasons. To
 replace one with a real seasonal painting, keep the **same composition and
 size (1536 x 1024)** so the tree tops stay where the Festive pieces expect
-them, then point that season's background at it in `src/app/seasons.css` and
-set its `grade` to `none`. If the trees have moved, regenerate the tree-top
-mask (below).
+them, then point that season's background at it in `src/app/seasons.css` (the
+band's is `.season-band-bg`) and set its `grade` to `none`. If the trees have
+moved, regenerate the tree-top mask (below).
 
 ### Spring's tree in blossom and its dew
 
@@ -520,6 +605,22 @@ bookmark's motto, questions and button. `{season}` in
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
   to a wide desktop.
+- **The "How we work" band's picture** is one layer, `.season-band-bg`,
+  fixed to the screen and clipped to the band, in every season (autumn's
+  grade is `none`) and at every width: the band is a window onto a still
+  landscape, as `background-attachment: fixed` made it on a desktop (phones
+  ignore that, or repaint it on every scroll). The picture **covers the
+  screen, never the band**. On a phone the band is several screens tall, and
+  a picture covering all of it was blown up five to twelve times and looked
+  low resolution; covering the screen it is drawn at the size it is on a
+  desktop. On a phone it is as tall as the screen with the browser's bars
+  tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
+  The band's Festive pieces are laid out against the same fixed box. Its
+  paper colour is part of the layer, since the picture's left half fades
+  into it and the season's grade tints both. It is clipped twice: `clip-path`
+  and `clip`, which snaps the band's edges to whole pixels as the band's own
+  background once did, and which iOS Safari has always honoured for a fixed
+  child.
 
 **What is remembered**, in `localStorage` only, never sent anywhere:
 
@@ -527,7 +628,7 @@ bookmark's motto, questions and button. `{season}` in
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind |
+| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
@@ -538,7 +639,17 @@ while the home page that a change of season started again is loading.
 `switched` (a season chosen with its switch or the picker) or `escape`
 when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 `left_page` (another page, a reload, the tab closed) when the visitor went
-on browsing). `source` is `picker` or `prompt` (the bookmark's switch) for a
+on browsing). With `left_page` it also says how the page went, as far as the
+page can tell (`src/lib/analytics/leaving.ts`, from the Navigation API's
+`navigate` event): `left_by` is `script` (the page's own code, with
+`left_from`: the calls that asked), `link`, `history` (Back or Forward
+within the page), `browser` (no `navigate` event: the browser's reload
+button or keys, a trackpad's pull, the tab closed) or `unknown` (a browser
+without the Navigation API); `left_as` is the navigation (`reload`, `push`,
+`replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
+top in the moment before (a trackpad pull down); `out_ms` is how long the
+bookmark had been out; `drops_again` is true when that was under `READ_MS`
+and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
 
 ## Where the code is
@@ -546,7 +657,7 @@ season, and always `picker` for Festive (the lightbulb).
 | | |
 |---|---|
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
-| `src/lib/season/storage.ts` | The three `localStorage` keys |
+| `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
@@ -555,7 +666,8 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
-| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
+| `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
@@ -572,16 +684,34 @@ season, and always `picker` for Festive (the lightbulb).
   program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
   as written, never dark, a filament's warm-up, no bulb blinking more than
   once a second), the
-  generated colours and their contrast, autumn's literals, and summer's
+  generated colours and their contrast, autumn's literals, winter's one cold
+  family (every paper, brown and gold blue-grey), each season's accent
+  exactly the owner's, the slider's panel showing the owner's colour (its
+  wash that colour itself, or for winter's snow words the same red, deeper)
+  and every word on it to AA over any page, each darkened no further than it
+  needs, the browser's bars matching the nav bar,
+  Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
-  half-blown one refused; sparse from edge to edge; and their sizes, worked
-  through at every width against the grass and the closing words).
+  half-blown one refused; sparse from edge to edge; their sizes, worked
+  through at every width against the grass and the closing words; and the
+  glow behind them, its foot hidden in the front grass, the tips two fifths
+  of the way up it and every head in it at every width, each halo growing
+  with its clock, warm, soft and fading to nothing, giving way to words
+  (`glowClearance`) and the nav (`glowCeiling`)). `GroundGlow.test.tsx` holds
+  the glow's measuring: clear of the words reaching into it but not of
+  ornament, below the nav's bar, measured again on a resize, and clear of
+  nothing out of season.
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
-  with autumn's exact colours; the bookmark waits for the cookie banner,
+  with autumn's exact colours; in winter the canvas (a phone's system bar),
+  the nav bar and the browser's theme colour are one, and the slider's panel
+  is `#C84B43` with snow-white words; in spring and summer the panel's wash
+  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
-  a reload, and never drops twice; a stored season applies before paint even with scripts
+  a reload (told as the browser's, or as the page's own with where it
+  asked), stays put, with the page, when the visitor reaches up at the very
+  top, and never drops twice; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
   and carries to Field Notes; the Festive lightbulb in its corner, its glow,
@@ -591,21 +721,40 @@ season, and always `picker` for Festive (the lightbulb).
   see-through, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
   clouds), the band's tree and dew, held still with reduced motion and the
-  band's dew hidden on a phone; summer's grass with no piles and whole
+  band's dew hidden on a phone; the band's picture covering the screen, not
+  the band, on a phone and a desktop in autumn and spring, holding still as
+  the words scroll over it and showing nowhere past the band's edges;
+  summer's grass with no piles and whole
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
-  usual height), every head showing above the grass;
+  usual height), every head showing above the grass; and its glow, from the
+  footer's edge to above every head, behind the clocks, the grass's tips two
+  fifths of the way up it and each clock's halo two fifths of its head on a
+  phone and on desktops, the page as much lighter and warmer just above the
+  grass on a desktop as on a phone, the words of the home page and of About,
+  Sponsor and Work exactly as without it in eight windows, its top never
+  behind the nav scrolled to the foot of a short window, and no glow in any
+  other season;
   Festive in
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
   be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
-  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  analytics only after consent. `e2e/site-pages.spec.ts`, "background
+  pictures on a phone": on every page, in all four seasons with Festive on,
+  no background picture is drawn bigger than it is (more than one CSS pixel
+  for each of its pixels); run against the code before, it names the band's
+  picture, drawn at 1.87 times its size. `e2e/entrances.spec.ts` films the home
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going
-  for good on a reload, another page and the back/forward cache.
+  for good on a reload, another page and the back/forward cache, said with
+  how the page went (`leaving.test.ts` holds that telling in isolation);
+  and, taken away before it could be read, its dropping once more, up to
+  `READ_MS` and no further, and never a third time. `e2e/seasons.spec.ts`
+  reloads it the moment it drops, as seen live, and sees it drop again on
+  the page that loads and stay there.
 
 ## Troubleshooting
 
@@ -634,11 +783,28 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 **The bookmark does not appear.** It shows once per browser. Clear
 `denot-season-asked` from the site's local storage (or use a private window);
 it also waits for the cookie banner to be answered. A reload with it out
-puts it away too, as going to another page does.
+puts it away too, as going to another page does, once it has been out
+for `READ_MS`.
 
-**The bookmark drops a second time.** It should not: a reload puts it away
-(`pagehide` in `SeasonPrompt.tsx`), and so does a change of season (it
-listens for `SEASON_CHOSEN_EVENT`). If it flies in again after the home
+**The bookmark goes the moment it comes, and the page reloads.** Seen live
+in December 2026, on a Mac in Chrome, on every first visit after "Accept
+All": the page reloaded once, 3 to 13 s after the choice, with nothing
+pressed, scrolled or swiped, and the reloaded page never did it again.
+Nothing in the site's code, PostHog or GA4 reloads a page there (the only
+`location.reload()` is a change of season, which sends `season_changed`
+first). Whatever reloads it, the bookmark is not lost to it: gone within
+`READ_MS` of coming out, it drops again on the next load. To name the
+cause, look at that visit's `season_prompt_closed`: `left_by` `script`
+names the code that reloaded it in `left_from` (a `chrome-extension://`
+file there is an extension); `browser` is the reload button, the keys, a
+trackpad's pull (`pulled_down` true), or an extension reloading the tab
+from outside the page.
+
+**The bookmark drops a second time.** Only if its page went within
+`READ_MS` of it coming out (`denot-season-asked` is `glimpsed`), and then
+only once. Otherwise it should not: a reload puts it away (`pagehide` in
+`SeasonPrompt.tsx`), and so does a change of season (it listens for
+`SEASON_CHOSEN_EVENT`). If it flies in again after the home
 page starts again, the change did not come through `setSeason`, which
 sends that event.
 

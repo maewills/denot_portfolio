@@ -178,8 +178,9 @@ then lets a visitor switch to winter, spring or summer, and a **Festive**
 switch adds decorations inside the landscapes (a pair of eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
 Christmas lights blinking in a pattern; a tree in heavy blossom with glittering dew; fireflies). On a first visit a vintage bookmark unrolls
 under the picker and offers today's season, once: changing season answers it,
-and a reload puts it away. Festive is not asked there; it is the lightbulb in
-the home page's corner. The choice is kept in the visitor's browser
+and a reload puts it away (unless the page went within 5 s of it coming out,
+before it could be read: then it drops once more). Festive is not asked there;
+it is the lightbulb in the home page's corner. The choice is kept in the visitor's browser
 (`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
 and never sent anywhere.
 
@@ -271,7 +272,7 @@ Everything lives in `src/lib/analytics/`:
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
 | `decorations_toggled` | Festive turned on or off with the lightbulb in the corner | `on`, `season`, `source` (`picker`) |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
-| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed). With `left_page`, how the page went, as far as it can tell (`src/lib/analytics/leaving.ts`): `left_by` (`script`: the page's own code, with `left_from`, where it asked; `link`; `history`: Back or Forward within the page; `browser`: its reload button or keys, a trackpad's pull, the tab closed; `unknown`: no Navigation API), `left_as` (`reload`, `push`, `replace`, `traverse`), `pulled_down` (a trackpad pull down at the top just before), `out_ms` (how long it had been out) and `drops_again` (true when that was under 5 s, before it could be read: it drops again on the next load, once) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included, and the buttons of the Art page's chapters on her YouTube channel and her Etsy shop | `network` (`github` / `linkedin` / `threads` / `bluesky` / `youtube` / `etsy`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
