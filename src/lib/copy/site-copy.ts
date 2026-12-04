@@ -63,7 +63,6 @@ const WRITTEN = {
   "nav.season.prompt.motto.2": "is where",
   "nav.season.prompt.motto.3": ". Denot .",
   "nav.season.prompt.motto.4": "lives",
-  "nav.season.prompt.tag": "Seasons",
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",

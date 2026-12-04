@@ -360,11 +360,6 @@ export function SeasonPrompt({ words }: { words: Words }) {
                 {t("nav.season.prompt.motto.4")}
               </p>
               <span className="orn-flourish bm-flourish" aria-hidden="true" />
-              <p className="bm-label">
-                <span className="orn-fleuron" aria-hidden="true" />
-                {t("nav.season.prompt.tag")}
-                <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
-              </p>
               <div className="bm-row">
                 <span>
                   <b>{t("nav.season.prompt.update")}</b>

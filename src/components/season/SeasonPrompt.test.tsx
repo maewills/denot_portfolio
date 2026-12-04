@@ -98,8 +98,10 @@ describe("a first visit", () => {
     expect(asked()).toBeNull();
   });
 
-  it("asks one thing, Update season?, and not Get festive?", () => {
+  it("asks one thing, Update season?, under its motto and swash: no Get festive?, no Seasons label", () => {
     out();
+    expect(bookmark()!.querySelector(".bm-label")).toBeNull();
+    expect(bookmark()!.querySelector(".bm-flourish")!.nextElementSibling!.className).toBe("bm-row");
     expect(bookmark()!.querySelectorAll('[role="switch"]')).toHaveLength(1);
     expect(seasonSwitch().getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.prompt.update.label"]);
     expect(bookmark()!.querySelectorAll(".bm-row")).toHaveLength(1);

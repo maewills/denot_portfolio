@@ -395,25 +395,10 @@
   text-transform: uppercase;
   color: var(--color-ink);
 }
+/* The swash leads straight into the question: no label, no rule. */
 .season-bookmark .bm-flourish {
   width: 9.5rem;
-  margin-block: 4px 14px;
-}
-.season-bookmark .bm-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  margin: 0 0 4px;
-  padding-bottom: 8px;
-  border-bottom: 1.5px solid var(--color-slip-line);
-  font: 700 0.62rem/1 var(--font-sans);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-}
-.season-bookmark .bm-label .orn-fleuron {
-  font-size: 0.85rem;
+  margin-block: 4px 6px;
 }
 .season-bookmark .bm-row {
   display: flex;
