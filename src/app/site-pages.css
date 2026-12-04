@@ -1193,6 +1193,25 @@ a.pg-folio-shots:hover {
   max-width: 34rem;
   margin: 0;
 }
+/* her art elsewhere: a button each, centred under the intro, wrapping on a phone */
+.pg-art-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* a button's own padding keeps stacked rows apart on a phone */
+  gap: 0 1.5rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-art-place {
+  gap: 0.65rem;
+}
+.pg-art-place svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
 .pg-art-title .fn-intro a {
   color: inherit;
   text-decoration: none;

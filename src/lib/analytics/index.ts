@@ -39,7 +39,8 @@ export const EVENTS = {
   sliderDragged: "before_after_slider_dragged",
   /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */
   fieldNoteOpened: "field_note_opened",
-  /** A link to one of Megan's profiles (marked data-social="linkedin") was clicked. */
+  /** A link to one of Megan's profiles (marked data-social="linkedin"), or to
+   *  her art elsewhere (data-social="youtube", "etsy"), was clicked. */
   socialClicked: "social_clicked",
   /** A button on the link-in-bio page (/links) was clicked. */
   linkInBioClicked: "link_in_bio_clicked",

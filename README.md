@@ -273,7 +273,7 @@ Everything lives in `src/lib/analytics/`:
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
 | `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included, and her YouTube and Etsy shop under the Art page's title | `network` (`github` / `linkedin` / `threads` / `bluesky` / `youtube` / `etsy`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 

@@ -111,7 +111,7 @@ Titles are `area.name`, so rows sort into groups:
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)) |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Under the title, her art elsewhere: `link.youtube` and `link.etsy`, the words on each button (its address in the row's Link, see [Links in a row](#links-in-a-row)), `ui.elsewhere`, the name a screen reader hears for the pair, and `ui.newTab`, `{label}`: what it hears for each |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
@@ -202,6 +202,8 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
 | `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
 | `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
+| `art.link.youtube` | "Watch on YouTube" | Optional: moves the button from `https://youtu.be/UqOwXgdIz-o`, on YouTube only (`youtube.com` or `youtu.be`) |
+| `art.link.etsy` | "Shop on Etsy" | Optional: moves the button from `https://ilfuoco.etsy.com/`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
 
 Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
 Link is set, in the order above; with none set, the page offers sponsorship
@@ -223,6 +225,13 @@ ignored, so a slip never sends a supporter somewhere else.
   Free Mondays, on the Sponsor page and on their case studies. Their pages
   are in the code (`INVOLVED` in `src/lib/site/support.ts`); a Link moves
   one, on the project's own site only.
+- **Her art elsewhere** (`art.link.*`): her YouTube and her Etsy shop, a
+  button each under the Art page's title, and listed in `llms.txt`. Their
+  addresses are in the code (`ELSEWHERE` in `src/lib/site/art.ts`); a Link
+  moves one, on that site only, so a channel's address
+  (`https://www.youtube.com/@<you>`) can take the place of the video's.
+  YouTube's share tag (`?si=…`, on a link copied from its Share button) is
+  left off.
 
 ## What stays in the code
 

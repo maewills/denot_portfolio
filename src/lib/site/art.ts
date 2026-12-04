@@ -17,7 +17,12 @@
  * gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
+ *
+ * Under the title, her art elsewhere: her YouTube and her Etsy shop
+ * (ELSEWHERE), a button each.
  */
+import type { IconName } from "@/components/SocialIcon";
+
 export interface Picture {
   src: string;
   alt: string;
@@ -88,3 +93,38 @@ export const SECTIONS: ArtSection[] = [
     pictures: [],
   },
 ];
+
+/**
+ * Her art elsewhere, in the order the Art page shows it under its title: her
+ * YouTube and her Etsy shop. Each is a button with its mark (SocialIcon.tsx,
+ * under its id), its words the Site Copy slot `art.link.<id>`, and a click
+ * on it is counted as social_clicked with its id as `network`.
+ *
+ * The address is the one here until the slot's Site Copy row has one in its
+ * Link: then that, if it is https on the place's own site (`hosts`, or a
+ * subdomain of one, as an Etsy shop's own address is), so a slip in Notion
+ * never sends anyone somewhere else.
+ */
+export const ELSEWHERE = [
+  { id: "youtube", url: "https://youtu.be/UqOwXgdIz-o", hosts: ["youtube.com", "youtu.be"] },
+  { id: "etsy", url: "https://ilfuoco.etsy.com/", hosts: ["etsy.com"] },
+] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
+export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
+
+/** Where a place's button goes: its Site Copy row's Link when that is https
+ *  on the place's own site, otherwise the address in ELSEWHERE. YouTube's
+ *  share tag (`si`, which ties a click to whoever shared it) is left off. */
+export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
+  const place = ELSEWHERE.find((item) => item.id === id)!;
+  const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
+  try {
+    const url = new URL((links?.[`art.link.${id}`] ?? "").trim());
+    if (url.protocol === "https:" && own(url.hostname)) {
+      if (id === "youtube") url.searchParams.delete("si");
+      return url.toString();
+    }
+  } catch {
+    // no Link, or not an address
+  }
+  return place.url;
+}

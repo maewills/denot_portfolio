@@ -197,6 +197,50 @@ test.describe("pages about Megan", () => {
   });
 });
 
+test.describe("her art elsewhere, on the Art page", () => {
+  test("offers her YouTube and her Etsy shop under the title, each in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+    await page.goto("/art");
+    const places = page.getByRole("list", { name: "Her art elsewhere" });
+    // under the title and its intro, before the first chapter
+    await expect(page.locator("header.pg-art-title").getByRole("list", { name: "Her art elsewhere" })).toBeVisible();
+    const links = places.getByRole("link");
+    await expect(links).toHaveText(["Watch on YouTube", "Shop on Etsy"]);
+    const youtube = places.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
+    const etsy = places.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
+    // YouTube's row in the stand-in moves it to a channel, its share tag left off
+    await expect(youtube).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
+    // Etsy's row points off Etsy, so the shop's own address stands
+    await expect(etsy).toHaveAttribute("href", "https://ilfuoco.etsy.com/");
+    for (const [link, id] of [[youtube, "youtube"], [etsy, "etsy"]] as const) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "me noopener");
+      await expect(link).toHaveAttribute("data-social", id);
+      await expect(link.locator(`svg[data-icon='${id}']`)).toHaveCount(1);
+    }
+    // and search engines are told the page links to them
+    const data = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", "https://ilfuoco.etsy.com/"]);
+  });
+
+  test("sit side by side on a wide screen, and fit a phone without spilling", async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/art");
+      const boxes = await page.locator(".pg-art-place").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      expect(boxes, `${width}`).toHaveLength(2);
+      for (const box of boxes) {
+        expect(box.left, `${width}`).toBeGreaterThanOrEqual(0);
+        expect(box.right, `${width}`).toBeLessThanOrEqual(width);
+        // a target a thumb can find
+        expect(box.height, `${width}`).toBeGreaterThanOrEqual(44);
+      }
+      if (width >= 768) expect(Math.abs(boxes[0].top - boxes[1].top), `${width}: one row`).toBeLessThan(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+    }
+  });
+});
+
 test.describe("the frames on the Art page", () => {
   test("hang every picture in a carved wooden frame of its own, each picture of a frame loaded", async ({ page }) => {
     const frames = new Map<string, number>();

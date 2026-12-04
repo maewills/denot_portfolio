@@ -497,6 +497,12 @@ const WRITTEN = {
   "art.ui.intro": "{name} was a dancer before she was a designer. Symbolism, voice and atmosphere are still her working materials.",
   "art.ui.drawings.heading": "Image-making",
   "art.ui.drawings.intro": "The creatures and autumn scenes that live on this site: a steady pull toward the vintage and the uncanny.",
+  // Her art elsewhere, a button each under the title (ELSEWHERE in src/lib/site/art.ts):
+  // art.link.<id> is its words, and the row's Link can move it, on that site only
+  "art.ui.elsewhere": "Her art elsewhere",
+  "art.ui.newTab": "{label} (opens in a new tab)",
+  "art.link.youtube": "Watch on YouTube",
+  "art.link.etsy": "Shop on Etsy",
 
   // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
