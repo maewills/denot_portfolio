@@ -5,7 +5,7 @@ import { coverMap, seeded } from "./cover";
 import { GROUND_ART, drawGround, groundArtSrc } from "./ground";
 import { drawScene, ellipseDistance, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
-import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PUMPKIN_ART, type Landscape } from "./scenery";
+import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
 const BOXES: [number, number][] = [[400, 800], [820, 1000], [1280, 800], [1920, 1000]];
@@ -48,9 +48,10 @@ function blossomIn(html: string): [string, number, number, number, number][] {
   );
 }
 
-/** Glints: the middle of each. */
-function glintsIn(html: string): [number, number][] {
-  return [...html.matchAll(/<g transform="translate\(([-\d.]+) ([-\d.]+)\)"><g class="season-glint"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+/** Drops of dew: where each sits, whether on a leaf or in the grass, and its glisten's beat and delay in seconds. */
+function dewIn(html: string): { x: number; y: number; kind: string; beat: number; delay: number }[] {
+  const drop = /<g class="season-dewdrop" transform="translate\(([-\d.]+) ([-\d.]+)\)">.*?<g class="season-glisten season-glisten-(\w+)" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s">/g;
+  return [...html.matchAll(drop)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), kind: m[3], beat: Number(m[4]), delay: Number(m[5]) }));
 }
 
 /** A WebP's width and height, from its header (VP8X, VP8L or VP8). */
@@ -85,7 +86,7 @@ describe("the landscapes", () => {
     expect(new Set(land.eyes.map((eye) => eye[3])).size).toBe(5);
   });
 
-  it.each(LANDS)("%s has one tree to flower in spring, a sun and places for glints", (_name, land) => {
+  it.each(LANDS)("%s has one tree to flower in spring and grass for dew", (_name, land) => {
     const [x, y, across, down] = land.blossomTree;
     // one crown, in the trees: not the whole canopy
     expect(x - across).toBeGreaterThan(0);
@@ -94,16 +95,11 @@ describe("the landscapes", () => {
     expect(across).toBeLessThan(0.1);
     expect(cellsInCrown(land)).toBeGreaterThanOrEqual(25);
     expect(cellsInCrown(land)).toBeLessThan((land.mask.split("1").length - 1) / 3);
-    const [sx, sy] = land.sun.from;
-    const [x0, x1, to] = land.sun.to;
-    expect(sx).toBeGreaterThan(0);
-    expect(sx).toBeLessThan(1);
-    expect(sy).toBeLessThanOrEqual(0);
-    expect(x0).toBeLessThan(x1);
-    expect(to).toBeGreaterThan(0.5);
-    for (const [gx0, gx1, gy0, gy1, count] of land.glints) {
+    expect(land.dew.length).toBeGreaterThan(0);
+    for (const [gx0, gx1, gy0, gy1, count] of land.dew) {
       expect(0 <= gx0 && gx0 < gx1 && gx1 <= 1, `${gx0}..${gx1}`).toBe(true);
-      expect(0 <= gy0 && gy0 < gy1 && gy1 <= 1, `${gy0}..${gy1}`).toBe(true);
+      // grass: below the tree tops
+      expect(0.3 <= gy0 && gy0 < gy1 && gy1 <= 1, `${gy0}..${gy1}`).toBe(true);
       expect(Number.isInteger(count) && count > 0).toBe(true);
     }
   });
@@ -207,7 +203,7 @@ describe("drawScene", () => {
   });
 
   it.each(LANDS)("spring: one tree in %s heavy with the owner's blossom, and none anywhere else", (_name, land) => {
-    const pictures: string[] = BLOSSOM_ART.map((art) => art.src);
+    const pictures: string[] = [...BLOSSOM_ART, ...PETAL_ART].map((art) => art.src);
     for (const [w, h] of BOXES) {
       const html = drawScene("spring", land, "t", w, h);
       const blossom = blossomIn(html);
@@ -232,10 +228,12 @@ describe("drawScene", () => {
   });
 
   it("spring: the crown is round, thinning and smaller towards its edge", () => {
-    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1920, 1000);
-    const sharp = blossomIn(html).filter(([src]) => !BLOSSOM_ART.find((art) => art.src === src)!.soft);
+    // a laptop, where the whole crown is on screen (a wide screen crops its top)
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    // the sharp flowers: not the soft one at the back, nor the loose petals
+    const sharp = blossomIn(html).filter(([src]) => BLOSSOM_ART.some((art) => art.src === src && !art.soft));
     const reach = sharp.map(([, x, y, bw, bh]) => {
-      const [fx, fy] = toPicture(HERO_LANDSCAPE, 1920, 1000, x, y);
+      const [fx, fy] = toPicture(HERO_LANDSCAPE, 1440, 900, x, y);
       return [ellipseDistance(HERO_LANDSCAPE.blossomTree, fx, fy), Math.max(bw, bh)];
     });
     const middle = reach.filter(([d]) => d < 0.6);
@@ -244,23 +242,75 @@ describe("drawScene", () => {
     expect(middle.length).toBeGreaterThan(10);
     expect(edge.length).toBeGreaterThan(0);
     expect(mean(edge)).toBeLessThan(mean(middle));
+    // thinner: fewer flowers for the area, the middle (inside 0.6) against the rim (0.9 to 1.2)
+    expect(edge.length / (1.2 ** 2 - 0.9 ** 2)).toBeLessThan(middle.length / 0.6 ** 2);
   });
 
-  it("spring: sunbeams, glints on the tree and where the light catches, the same every time", () => {
+  it("spring: blossom in clumps, of many sizes, not one even carpet", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    const sizes = blossomIn(html).map(([, , , bw, bh]) => Math.max(bw, bh)).sort((a, b) => a - b);
+    const map = coverMap(1440, 900, HERO_LANDSCAPE.width, HERO_LANDSCAPE.height, HERO_LANDSCAPE.focusX, HERO_LANDSCAPE.focusY);
+    const cell = (HERO_LANDSCAPE.width / MASK_COLS) * map.scale;
+    const at = (share: number) => sizes[Math.floor(sizes.length * share)];
+    // most flowers smaller than a tree-top cell, and a wide spread of sizes
+    expect(at(0.5)).toBeLessThan(cell * 0.8);
+    expect(at(0.9) / at(0.1)).toBeGreaterThan(2.2);
+    // single petals among the flowers
+    expect(blossomIn(html).some(([src]) => src.includes("/petal-"))).toBe(true);
+  });
+
+  it("spring: the blossom is soft and a little see-through, the far flowers softer than the near", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1280, 800);
+    expect(html).toMatch(/<g class="season-blossom-tree" opacity="0?\.\d+">/);
+    const far = html.match(/<g filter="url\(#t-far\)">(.*?)<\/g><g filter="url\(#t-near\)">/)![1];
+    expect(far.match(/<image /g)!.length).toBeGreaterThan(20);
+    const blur = (name: string) => Number(html.match(new RegExp(`<filter id="t-${name}"[^>]*><feGaussianBlur stdDeviation="([\\d.]+)"`))![1]);
+    expect(blur("far")).toBeGreaterThan(blur("near"));
+    expect(blur("near")).toBeGreaterThan(0);
+    for (const m of html.matchAll(/<image [^>]*opacity="([\d.]+)"/g)) expect(Number(m[1])).toBeLessThanOrEqual(0.9);
+  });
+
+  it("spring: dew on the leaves and in the grass, and nothing else: no beams, no rays, no clouds", () => {
     for (const [, land] of LANDS) {
       const html = drawScene("spring", land, "t", 1280, 800);
       expect(drawScene("spring", land, "t", 1280, 800)).toBe(html);
-      expect(html.match(/class="season-beam"/g)).toHaveLength(4);
-      expect(html).toContain('id="t-glow"');
-      const glints = glintsIn(html);
-      const onTree = glints.filter(([x, y]) => ellipseDistance(land.blossomTree, ...toPicture(land, 1280, 800, x, y)) < 1.3);
-      expect(onTree.length).toBeGreaterThanOrEqual(3);
-      // the rest are in the places the landscape names
-      for (const [x, y] of glints.filter((g) => !onTree.includes(g))) {
+      // drops are beads, not stars: no drawn shape with points anywhere
+      expect(html).not.toMatch(/<path|season-beam|season-cloud|season-glint|season-sparkle/);
+      const dew = dewIn(html);
+      const leaves = dew.filter((drop) => drop.kind === "leaf");
+      const grass = dew.filter((drop) => drop.kind === "grass");
+      expect(leaves.length + grass.length).toBe(dew.length);
+      expect(leaves.length).toBeGreaterThan(20);
+      for (const { x, y } of leaves) expect(onFoliage(land, 1280, 800, x, y), `${x},${y}`).toBe(true);
+      for (const { x, y } of grass) {
         const [fx, fy] = toPicture(land, 1280, 800, x, y);
-        expect(land.glints.some(([x0, x1, y0, y1]) => fx >= x0 && fx <= x1 && fy >= y0 && fy <= y1), `${fx},${fy}`).toBe(true);
+        expect(land.dew.some(([x0, x1, y0, y1]) => fx >= x0 && fx <= x1 && fy >= y0 && fy <= y1), `${fx},${fy}`).toBe(true);
       }
-      expect(glints.length - onTree.length).toBe(land.glints.reduce((sum, zone) => sum + zone[4], 0));
+      const all = land.dew.reduce((sum, zone) => sum + zone[4], 0);
+      // a drop right at the foot of a cropped picture may be off screen
+      expect(grass.length).toBeGreaterThan(all * 0.8);
+      expect(grass.length).toBeLessThanOrEqual(all);
+    }
+    // the hero's grass is all on screen
+    expect(dewIn(drawScene("spring", HERO_LANDSCAPE, "t", 1280, 800)).filter((drop) => drop.kind === "grass")).toHaveLength(
+      HERO_LANDSCAPE.dew.reduce((sum, zone) => sum + zone[4], 0),
+    );
+  });
+
+  it("spring: a breeze crosses the trees from left to right, setting the leaves' dew glistening as it goes", () => {
+    const w = 1440;
+    const leaves = dewIn(drawScene("spring", HERO_LANDSCAPE, "t", w, 900)).filter((drop) => drop.kind === "leaf");
+    const beats = [...new Set(leaves.map((drop) => drop.beat))];
+    // a few breezes, out of step with each other
+    expect(beats.length).toBe(3);
+    for (const beat of beats) {
+      const breeze = leaves.filter((drop) => drop.beat === beat).sort((a, b) => a.x - b.x);
+      expect(breeze.length).toBeGreaterThan(5);
+      // when the breeze reaches each drop: later the further right it is
+      const reached = (drop: (typeof breeze)[number]) => ((drop.delay % beat) + beat) % beat;
+      const quarter = Math.max(1, Math.floor(breeze.length / 4));
+      const mean = (list: typeof breeze) => list.reduce((sum, drop) => sum + reached(drop), 0) / list.length;
+      expect(mean(breeze.slice(-quarter)) - mean(breeze.slice(0, quarter)), `beat ${beat}`).toBeGreaterThan(1.2);
     }
   });
 
@@ -318,7 +368,7 @@ describe("ground artwork", () => {
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
       const front = [...(art.front?.desktop ?? []), ...(art.front?.mobile ?? [])];
-      for (const src of [art.main, art.second, ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
+      for (const src of [art.main, art.second ?? [], ...(art.standing ?? []).map((piece) => piece.src), ...front.map((piece) => piece.src)].flat()) {
         expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
       }
     }
@@ -329,6 +379,13 @@ describe("ground artwork", () => {
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 0)).toBe("/seasons/spring/pile-main-1.webp");
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 1)).toBe("/seasons/spring/pile-alt.webp");
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
+  });
+
+  it("summer has one clump of grass and dandelions, standing in for both of autumn's pictures", () => {
+    for (const [autumnSrc, index] of [["/pile of leaves 3.png", 0], ["/pile of leaves 3.png", 3], ["/pile of leaves 2.png", 6]] as const) {
+      expect(groundArtSrc("summer", autumnSrc, index)).toBe("/seasons/summer/pile-dandelions.webp");
+    }
+    expect(GROUND_ART.summer!.second).toBeUndefined();
   });
 
   it("summer's front grass runs from edge to edge on a desktop and a phone", () => {

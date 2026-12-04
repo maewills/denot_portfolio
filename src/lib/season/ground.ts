@@ -14,7 +14,7 @@ export const GROUND_HEIGHT = 190;
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
  * takes the place of the autumn piles one for one: `main` wherever
  * "pile of leaves 3.png" is used and `second` for "pile of leaves 2.png"
- * (1024 x 1403, transparent).
+ * (1024 x 1403, transparent); with no `second`, `main` stands in for both.
  * `main` may list several pictures; the piles take them in turn.
  * Fit each picture to autumn's footprint with scripts/fit-pile.py, so the
  * piles overlap and sit exactly as autumn's do. `solid`
@@ -36,7 +36,7 @@ export interface Front { src: string; left: string; width: string; bottom: numbe
 
 interface GroundArt {
   main: string | string[];
-  second: string;
+  second?: string;
   solid?: boolean;
   standing?: Standing[];
   front?: { desktop: Front[]; mobile: Front[] };
@@ -59,8 +59,9 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     solid: true,
   },
   summer: {
-    main: "/seasons/summer/pile-main-1.webp",
-    second: "/seasons/summer/pile-alt.webp",
+    // the one clump of grass and dandelion clocks, everywhere: the tufts in
+    // front fill the rest
+    main: "/seasons/summer/pile-dandelions.webp",
     solid: true,
     standing: [
       { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },
@@ -112,7 +113,7 @@ export function groundArtSrc(
 ): string | undefined {
   const art = GROUND_ART[season];
   if (!art) return undefined;
-  if (autumnSrc.includes("pile of leaves 2")) return art.second;
+  if (art.second && autumnSrc.includes("pile of leaves 2")) return art.second;
   const mains = Array.isArray(art.main) ? art.main : [art.main];
   return mains[index % mains.length];
 }

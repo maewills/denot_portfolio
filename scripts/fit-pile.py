@@ -16,7 +16,7 @@ dandelion heads) takes --whole instead: it is scaled evenly, heads and all,
 until it is 400 px tall, and centred. It ends up narrower than a leaf pile,
 which the overlap between neighbouring piles absorbs.
 
-  python3 scripts/fit-pile.py --whole art/seasons/summer/pile-grass.webp public/seasons/summer/pile-main-1.webp
+  python3 scripts/fit-pile.py --whole art/seasons/summer/pile-dandelions.png public/seasons/summer/pile-dandelions.webp
 
 A piece that is placed by hand rather than as a pile (a tuft of grass along
 the front, GROUND_ART's `front`) only needs its empty margins cut off:

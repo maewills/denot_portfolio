@@ -112,7 +112,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, sunbeams and sunlight glints | fireflies |
+| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glistening on the leaves and in the grass | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -203,6 +203,11 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
      },
    };
    ```
+
+Leave `second` out to use `main` for that one pile too: summer does, so its
+foot is one clump of grass and dandelion clocks throughout
+(`art/seasons/summer/pile-dandelions.png`), with the tufts in front filling
+the rest.
 
 Fit each picture to autumn's footprint first, so the piles overlap and sit
 exactly as autumn's do (same number, same places, same size):
@@ -298,34 +303,42 @@ them, then point that season's background at it in `src/app/seasons.css` and
 set its `grade` to `none`. If the trees have moved, regenerate the tree-top
 mask (below).
 
-### Spring's tree in blossom and its sunlight
+### Spring's tree in blossom and its dew
 
 With Festive on in spring, **one tree in each picture flowers**, heavily,
 rather than blossom being scattered over every tree top: in the hero, the
 lit crown right of the gap in the trees, over the path; in the "How we
 work" band, the round tree on the right bank of the river. The flowers are
 the owner's watercolour blossom (`BLOSSOM_ART`, the same pictures that
-fall): the out-of-focus one at the back, the sharp ones in front, each
-turned and sized at random, over a soft pink haze. They sit only on
-foliage cells inside the tree's ellipse (`blossomTree` in `scenery.ts`:
-the middle of the crown and its two radii, as fractions of the picture),
-thinning and getting smaller towards the edge so the crown reads round
-rather than blocky. They are sized to the picture, not the screen, so the
-crown is as full on a phone as on a wide desktop. On a phone the band's
-picture is cropped to the river, so its tree is off screen.
+fall) with a few loose petals among them (`PETAL_ART`). They gather in
+clumps, as cherry blossom grows along its branches, with leaves showing
+between them; most are small and a few nearer ones larger, the
+out-of-focus one at the back, each turned at random, over a soft pink haze
+behind each clump. They are painted soft and a little see-through: every
+flower is drawn through a slight blur, the far half (the back and the
+smaller) more than the near, and the crown as a whole is slightly
+transparent. They sit only on foliage cells inside the tree's ellipse
+(`blossomTree` in `scenery.ts`: the middle of the crown and its two radii,
+as fractions of the picture), fewer and smaller towards a ragged edge, so
+the crown reads round rather than blocky. They are sized to the picture,
+not the screen, so the crown is as full on a phone as on a wide desktop.
+On a phone the band's picture is cropped to the river, so its tree is off
+screen.
 
-**Sunlight glints** come with it: four soft beams fanning down from the
-sky (`sun`: where they start and the span they reach), slowly brightening
-and fading, and gold four-point glints that flare, turn and go out, each
-on its own beat: a few on the tree, where the sun catches the petals, and
-the rest where the landscape's `glints` boxes say the light catches (the
-grass under the trees, right of the hero's words; the river in the band).
-On a phone the band's glints are hidden, because the river is under the
-words there. With reduced motion the beams hold steady and the glints stay
-lit, still.
+**Dew** comes with it, as the low morning sun catches it: small clear beads,
+each with a dark rim, a little shadow and a point of white light. On the
+leaves and the blossom they glisten as a breeze goes through, in a wave
+that crosses the picture from left to right (three breezes, out of step,
+so the same drops don't catch the light every time); in the grass, where
+the landscape's `dew` boxes say (the grass under the trees right of the
+hero's words; the banks of the river in the band), each glistens on its own
+slow beat. Nothing is added to the sky, and nothing has rays or a glow, so
+the dew never reads as fireflies. On a phone the band's dew is hidden,
+because the picture is under the words there. With reduced motion the
+drops stay, catching the light, but do not glisten.
 
 To move the flowering tree, change `blossomTree`; `npm test` checks the
-ellipse holds enough foliage to be heavy, and that every flower and glint
+ellipse holds enough foliage to be heavy, and that every flower and drop
 lands where it should at four screen sizes.
 
 ### The tree-top mask
@@ -340,7 +353,7 @@ python3 scripts/foliage-mask.py public /tmp/preview
 It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
 `src/lib/season/scenery.ts` and writes a preview of each picture with its
 mask laid over it. Paste the rows in and run `npm test`. The eyes',
-fireflies', spring tree's, sun's and glints' positions are in the same
+fireflies', spring tree's and dew's positions are in the same
 file, as fractions of the picture.
 
 ## Change the words
@@ -416,7 +429,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom, sun and glints; `BLOSSOM_ART` |
+| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
@@ -428,7 +441,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 
 - `npm test`: dates and hemispheres, the boot script against `resolve()`,
   cover-fit maths, festive placement on the masks at four screen sizes
-  (spring's flowers and glints on their one tree, round and thinning at the
+  (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files), the
   generated colours and their contrast, autumn's literals.
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
@@ -440,9 +453,11 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   and carries to Field Notes; the Festive lightbulb in its corner, its glow,
   flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
-  one tree in blossom right of the hero's words, its beams and glints, the
-  band's tree and river, held still with reduced motion and the band's
-  glints hidden on a phone; Festive in
+  one tree in blossom right of the hero's words, soft and a little
+  see-through, and its dew glistening on the leaves and in the grass (no
+  beams, rays or clouds), the band's tree and dew, held still with reduced
+  motion and the band's dew hidden on a phone; summer's one dandelion clump;
+  Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation.
