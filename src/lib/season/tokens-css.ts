@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { PALETTES, TOKEN, hexToRgb, mapColor, rgbToHex, sliderVeil, tokenValue, type Rgb } from "./palette";
+import { PALETTES, TOKEN, hexToRgb, mapColor, rgbToHex, sliderPanel, tokenValue, type Rgb } from "./palette";
 import { NIGHT_RGB, type Season } from "./season";
 
 export const TOKENS_FILE = "src/app/season-tokens.css";
@@ -63,8 +63,8 @@ export function buildSeasonTokens(root: string): string {
     "  --scene-grade: none;",
     "  --season-accent: #f07820;",
     "  --season-deep: #3d1d5c;",
-    // The slider panel's words, ornaments and the wash behind them: autumn's,
-    // in whatever season's colours, unless a palette gives `sliderInk`.
+    // The slider panel's words, ornaments and the wash behind them: autumn's
+    // here; every other season sets its own (sliderPanel in palette.ts).
     "  --slider-ink: black;",
     "  --slider-title: var(--k-2c1810);",
     "  --slider-mark-rgb: var(--k-26-15-2);",
@@ -84,16 +84,7 @@ export function buildSeasonTokens(root: string): string {
       "--color-midnight": p.night.toLowerCase(),
     };
     const fog = mapColor([200, 168, 104], season).join(" ");
-    const veil = sliderVeil(p);
-    const slider = p.sliderInk && veil
-      ? [
-          `  --slider-ink: ${p.sliderInk.toLowerCase()};`,
-          `  --slider-title: ${p.sliderInk.toLowerCase()};`,
-          `  --slider-mark-rgb: ${triplet(p.sliderInk)};`,
-          `  --slider-label-rgb: ${triplet(p.sliderInk)};`,
-          `  --slider-veil-rgb: ${veil.join(" ")};`,
-        ]
-      : [];
+    const panel = sliderPanel(season);
     lines.push(
       "",
       `:root[data-season="${season}"] {`,
@@ -109,7 +100,11 @@ export function buildSeasonTokens(root: string): string {
       `  --scene-grade: ${p.grade};`,
       `  --season-accent: ${p.accent.toLowerCase()};`,
       `  --season-deep: ${p.deep.toLowerCase()};`,
-      ...slider,
+      `  --slider-ink: ${rgbToHex(panel.ink)};`,
+      `  --slider-title: ${rgbToHex(panel.title)};`,
+      `  --slider-mark-rgb: ${panel.mark.join(" ")};`,
+      `  --slider-label-rgb: ${panel.label.join(" ")};`,
+      `  --slider-veil-rgb: ${panel.veil.join(" ")};`,
       ...tokens.map((token) => `  ${token}: ${tokenValue(token, season)};`),
       "}",
     );

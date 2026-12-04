@@ -123,7 +123,7 @@ every page, old build against new; they should not differ at all.
 | Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark | dark |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
 | The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
@@ -138,13 +138,20 @@ the page take the nav bar's colour, so on a phone the browser's toolbar, the
 nav bar and the system bar at the foot of the screen (which Chrome on Android
 paints from the canvas) are one colour.
 
-**The slider is the owner's red.** Its panel is `#C84B43` exactly. Dark words
-on that red read at only about 3.5:1, so winter's slider sets them in snow
-white (`sliderInk`), and the wash behind them (the veil that keeps the big
-letters behind faint) is the same red, deepened only as far as the words need
-to reach WCAG AA: 5.5:1 for the words, 4.6:1 for the small label. Before, the
-wash was autumn's light orange taken to winter's hue, a salmon that turned
-the panel pink.
+**The slider is the owner's colour.** Its panel is the season's
+`sliderAfter` exactly, and so is the wash behind its words (the veil that
+keeps the big letters behind faint), so the panel shows as that colour. Every
+word on it reads to WCAG AA (4.5:1) over any page, the big title included.
+In spring and summer the words stay dark, as in autumn; the title keeps the
+season's dark brown and the small label the slider's other colour, each
+darkened only as far as it needs (spring's label, its ink `#374636`, would
+read 3.1:1 on its coral). Winter's red is too dark for dark words (about
+3.5:1), so its slider sets every word and ornament in snow white
+(`sliderInk`), and its wash is the same red deepened just far enough for
+them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
+wash was autumn's light orange taken to the season's hue, a lighter cousin
+that turned winter's panel pink and spring's and summer's pale. All of it is
+`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -207,8 +214,9 @@ Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
    `strip`, `nav`, `sliderBefore`, `sliderAfter`, `grade`, and, only for a
-   slider panel too dark for dark words, `sliderInk` (the words' colour; the
-   wash behind them is then worked out from the panel, see `sliderVeil`).
+   slider panel too dark for dark words, `sliderInk` (the words' colour).
+   The slider's wash and its words' colours are worked out from these
+   (`sliderPanel`).
 2. If you changed `night`, change `NIGHT_RGB` in `src/lib/season/season.ts`
    to match (a test fails if they disagree). If you changed `nav`, change
    `THEME_COLOR` there too: it is the browser's toolbar colour, and matches
@@ -560,8 +568,10 @@ season, and always `picker` for Festive (the lightbulb).
   edge, and the blossom pictures' sizes read from the files), the
   generated colours and their contrast, autumn's literals, winter's one cold
   family (every paper, brown and gold blue-grey), each season's accent
-  exactly the owner's, the slider's words to AA on its panel and its wash
-  never lighter than the panel, the browser's bars matching the nav bar,
+  exactly the owner's, the slider's panel showing the owner's colour (its
+  wash that colour itself, or for winter's snow words the same red, deeper)
+  and every word on it to AA over any page, each darkened no further than it
+  needs, the browser's bars matching the nav bar,
   Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; and their sizes, worked
@@ -569,7 +579,8 @@ season, and always `picker` for Festive (the lightbulb).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; in winter the canvas (a phone's system bar),
   the nav bar and the browser's theme colour are one, and the slider's panel
-  is `#C84B43` with snow-white words; the bookmark waits for the cookie banner,
+  is `#C84B43` with snow-white words; in spring and summer the panel's wash
+  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by

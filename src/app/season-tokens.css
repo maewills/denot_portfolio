@@ -209,6 +209,11 @@
   --scene-grade: hue-rotate(48deg) saturate(0.8) brightness(1.05);
   --season-accent: #e57a6d;
   --season-deep: #588b54;
+  --slider-ink: #000000;
+  --slider-title: #253221;
+  --slider-mark-rgb: 55 70 54;
+  --slider-label-rgb: 24 38 24;
+  --slider-veil-rgb: 229 122 109;
   --k-139-69-19: 140 77 68;
   --k-150-96-30: 111 119 66;
   --k-196-82-10: 192 96 84;
@@ -302,6 +307,11 @@
   --scene-grade: hue-rotate(34deg) saturate(1.05) brightness(1.03);
   --season-accent: #e47e2c;
   --season-deep: #3a6b35;
+  --slider-ink: #000000;
+  --slider-title: #1f331d;
+  --slider-mark-rgb: 30 51 32;
+  --slider-label-rgb: 19 39 21;
+  --slider-veil-rgb: 228 126 44;
   --k-139-69-19: 134 74 28;
   --k-150-96-30: 105 115 28;
   --k-196-82-10: 182 96 21;

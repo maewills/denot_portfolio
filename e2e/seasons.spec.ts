@@ -226,6 +226,28 @@ test.describe("a returning visitor", () => {
     expect(words).toBe("rgb(246, 252, 253)");
   });
 
+  for (const [season, panelRgb, title, label] of [
+    ["spring", "229, 122, 109", "rgb(37, 50, 33)", "rgba(24, 38, 24, 0.88)"], // #E57A6D
+    ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(19, 39, 21, 0.88)"], // #E47E2C
+  ] as const) {
+    test(`in ${season}, the slider's panel is the owner's colour, not a paler wash, and its label reads`, async ({ page }) => {
+      await returning(page, { "denot-season": season });
+      await page.goto("/");
+      const panel = page.locator(".img-wrap.is-after");
+      await panel.scrollIntoViewIfNeeded();
+      const [fill, veil, titleColor, labelColor] = await panel.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+        getComputedStyle(el.querySelector(".xd-words p")!).color,
+        getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
+      ]);
+      expect(fill).toBe(`rgba(${panelRgb}, 0.7)`);
+      expect(veil).toContain(`rgba(${panelRgb}, 0.86)`); // the wash is the panel's own colour
+      expect(titleColor).toBe(title);
+      expect(labelColor).toBe(label); // the slider's other colour, darkened to read
+    });
+  }
+
   test("an unknown stored value falls back to autumn", async ({ page }) => {
     await returning(page, { "denot-season": "monsoon" });
     await page.goto("/");

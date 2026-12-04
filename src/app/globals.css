@@ -1710,9 +1710,9 @@ html[data-menu="open"] .cookie-pocket {
   position: absolute;
   inset: -4.5rem -12.5rem -4.5rem -2rem;
   pointer-events: none;
-  /* --slider-veil-rgb is autumn's #f69654 in every season's colours, or, where a
-     season gives the panel light words, the panel's own colour deepened just
-     enough for them to read (sliderVeil in src/lib/season/palette.ts) */
+  /* --slider-veil-rgb is autumn's #f69654; in every other season it is the
+     panel's own colour, deepened just enough where a season gives the panel
+     light words (sliderPanel in src/lib/season/palette.ts) */
   background: linear-gradient(90deg, rgb(var(--slider-veil-rgb) / 0.86) 0%, rgb(var(--slider-veil-rgb) / 0.86) 62%, rgb(var(--slider-veil-rgb) / 0) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
