@@ -2,34 +2,28 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { PICKER_IN, navEntranceDelay } from "@/components/nav-entrance";
 import { EVENTS, readConsent, track } from "@/lib/analytics";
 import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
-import { isStartingAgain, setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
-import { bookmarkHeld, holdBookmark, markAsked, releaseBookmark, wasAsked } from "@/lib/season/storage";
+import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
+import { markAsked, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
 
 /** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
 export const PROMPT_AFTER_MS = 5600;
 
-/**
- * Out when a change of season started the page again, it comes back with its
- * clasp: as the season picker fades in with the nav (Nav.tsx), so does it.
- */
-export const BACK_AFTER_MS = (navEntranceDelay(true) + PICKER_IN.after) * 1000;
-export const BACK_FADE_MS = PICKER_IN.duration * 1000;
-/** The picker's own fade (GSAP's power2.inOut). */
-const BACK_EASE = "cubic-bezier(.45,0,.55,1)";
-
 const PICKER = '[data-season-controls="nav"] .season-picker';
 
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
- * with Done or Escape, or rolled up because the visitor went on browsing.
+ * with Done or Escape, or by changing season (with its switch or the picker,
+ * its clasp), or rolled up because the visitor went on browsing.
  */
-export type PutAway = "done" | "escape" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
+export type PutAway = "done" | "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
+
+/** Answered: the keyboard goes back to the picker. */
+const ANSWERED: ReadonlySet<PutAway> = new Set(["done", "escape", "switched"]);
 
 /** Scrolling this far, either way, while the bookmark is out is browsing on. */
 export const SCROLL_AWAY_PX = 48;
@@ -50,11 +44,11 @@ function leftBehind(beforeUnload: boolean): void {
  * The opening bookmark. Once per browser, on the home page, after autumn's
  * opening has played and the cookie banner is out of the way: a leaf flies
  * to the season picker, the picker pulses, and a paper bookmark unrolls
- * from the top of the page with two questions, "Update season?" and "Get
- * festive?". Its ribbon is sewn in at the top edge and runs behind the
- * picker, which holds it like a clasp; the sheet hangs below the nav. It is
- * printed like the rest of the site: its floral corners and swash, its
- * switches, its bookplate button.
+ * from the top of the page asking "Update season?". Its ribbon is sewn in
+ * at the top edge and runs behind the picker, which holds it like a clasp;
+ * the sheet hangs below the nav. It is printed like the rest of the site:
+ * its floral corners and swash, its switch, its bookplate button. (Festive
+ * is not asked: it is the lightbulb in the corner, an easter egg.)
  *
  * It is not a modal: the page stays usable. Done or Escape puts it away;
  * so does going on browsing without answering it: a click elsewhere,
@@ -63,16 +57,16 @@ function leftBehind(beforeUnload: boolean): void {
  * Either way it is put away for good. With reduced motion it simply appears
  * and disappears.
  *
- * Changing season is answering it, not going on browsing: on the home page
- * that starts the page again (store.ts), and the bookmark stays out. It does
- * not fly in or unroll a second time: it comes back with the nav, hanging
- * where it was, its season switch on, Get festive? still to answer.
+ * Changing season, with its switch or the picker, answers it: it rolls up
+ * as night falls, and the page that starts again (store.ts) does not bring
+ * it back. It drops once.
  */
 export function SeasonPrompt({ words }: { words: Words }) {
   const t = makeT(words);
   const season = useSeason();
-  const festive = useFestive();
   const [open, setOpen] = useState(false);
+  /** The season just chosen from it: shown on its switch as it rolls up, before the page has it. */
+  const [chosen, setChosen] = useState<Season | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [outside, setOutside] = useState<Season>("autumn");
   const [right, setRight] = useState(12);
@@ -86,16 +80,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const leavingRef = useRef(false);
   /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
   const outRef = useRef(false);
-  /** Out across the page starting again: it comes back rather than unrolling. Read once. */
-  const heldRef = useRef<boolean | null>(null);
 
   // Wait for the opening, then for the cookie banner, then send the leaf.
-  // Or, held across the page starting again, come back with the nav.
   useEffect(() => {
-    if (wasAsked()) {
-      releaseBookmark();
-      return;
-    }
+    if (wasAsked()) return;
     const reduced = reducedMotion();
     let cancelled = false;
     const timers: number[] = [];
@@ -117,25 +105,6 @@ export function SeasonPrompt({ words }: { words: Words }) {
       setOutside(seasonOutside());
       return visible ? { picker, rect } : null;
     };
-
-    if ((heldRef.current ??= bookmarkHeld())) {
-      // It never went away: no leaf, no unrolling, and not shown again for
-      // analytics. The picker comes in with the nav; it comes back with it.
-      timers.push(
-        window.setTimeout(
-          () => {
-            if (cancelled) return;
-            releaseBookmark();
-            if (wasAsked()) return; // put away meanwhile, in another tab
-            place();
-            outRef.current = true;
-            setOpen(true);
-          },
-          reduced ? 0 : BACK_AFTER_MS,
-        ),
-      );
-      return stop;
-    }
 
     const show = () => {
       if (cancelled || wasAsked()) return;
@@ -191,11 +160,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
     if (!outRef.current || leavingRef.current) return;
     outRef.current = false;
     markAsked();
-    track(EVENTS.seasonPromptClosed, { how });
+    // Answered by changing season, the home page starts again straight after.
+    track(EVENTS.seasonPromptClosed, { how }, { beforeUnload: how === "switched" });
     const card = cardRef.current;
     const active = document.activeElement;
     const focusInside = !card || active === document.body || card.contains(active);
-    if (how === "done" || how === "escape") {
+    if (ANSWERED.has(how)) {
       // Answered: the keyboard goes back to the picker.
       if (focusInside) document.querySelector<HTMLElement>(`${PICKER} input:checked`)?.focus({ preventScroll: true });
     } else if (card?.contains(active)) {
@@ -259,11 +229,6 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // on to its first switch, with no ring drawn round a switch nobody chose.
     if (document.activeElement === document.body) card.focus({ preventScroll: true });
     if (reducedMotion() || typeof card.animate !== "function") return;
-    if (heldRef.current) {
-      // Back with its clasp, hanging where it was: it fades in with the picker.
-      const fade = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BACK_FADE_MS, easing: BACK_EASE });
-      return () => fade.cancel();
-    }
     const ease = "cubic-bezier(.33,.7,.25,1)";
     const height = card.offsetHeight;
     const runs = [
@@ -288,8 +253,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
     };
   }, [open]);
 
-  // Escape puts it away. Going on browsing without answering it rolls it up:
-  // a click anywhere else, scrolling, or Tab taking the focus out of it.
+  // Changing season answers it, with its switch or the picker, its clasp:
+  // it rolls up as night falls over the page. Escape puts it away. Going on
+  // browsing without answering it rolls it up: a click anywhere else,
+  // scrolling, or Tab taking the focus out of it.
   useEffect(() => {
     if (!open) return;
     const card = cardRef.current;
@@ -297,6 +264,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const inside = (target: EventTarget | null) =>
       target instanceof Node && (!!card?.contains(target) || (target instanceof Element && !!target.closest("[data-season-controls]")));
     const from = window.scrollY;
+    const onChosen = (event: Event) => {
+      setChosen((event as CustomEvent<ChosenDetail>).detail.season);
+      close("switched");
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close("escape");
     };
@@ -309,11 +280,13 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const onScroll = () => {
       if (Math.abs(window.scrollY - from) > SCROLL_AWAY_PX) close("scrolled");
     };
+    window.addEventListener(SEASON_CHOSEN_EVENT, onChosen);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      window.removeEventListener(SEASON_CHOSEN_EVENT, onChosen);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("focusin", onFocus);
@@ -334,15 +307,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
   );
 
   // So does the page going altogether: a reload, the tab closed, a link out
-  // of the site. React has no say as a page unloads, so this listens for it.
-  // Only a change of season starting the page again keeps it out: it comes
-  // back on the new page (above).
+  // of the site. React has no say as a page unloads, so this listens for it;
+  // without it, the next load flew the leaf in and dropped it all over again.
   useEffect(() => {
     const onHide = (event: PageTransitionEvent) => {
       if (!outRef.current) return;
-      // Handed over to the page that loads next: this one lets go of it.
       outRef.current = false;
-      if (isStartingAgain()) return holdBookmark();
       leftBehind(true);
       // Back from the back/forward cache, it is not still hanging there.
       if (event.persisted) flushSync(() => setOpen(false));
@@ -352,6 +322,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   }, []);
 
   const inSeason = outside === "autumn";
+  const shown = chosen ?? season;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
@@ -373,7 +344,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
             <i className="bm-headband" aria-hidden="true" />
             <div className="bm-ribbon" aria-hidden="true" />
             {/* One sheet of paper, printed: the site's corner sprigs and swash in
-                pumpkin, a double rule round it, its switches and its bookplate button. */}
+                pumpkin, a double rule round it, its switch and its bookplate button. */}
             <div className="bm-paper">
               <i className="bm-corner bm-corner-tl" aria-hidden="true" />
               <i className="bm-corner bm-corner-tr" aria-hidden="true" />
@@ -408,15 +379,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
                     <i aria-hidden="true" />
                   </button>
                 ) : (
-                  <Switch on={season === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
+                  <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
                 )}
-              </div>
-              <div className="bm-row">
-                <span>
-                  <b>{t("nav.season.prompt.festive")}</b>
-                  <small>{t(`nav.season.festive.${season}`)}</small>
-                </span>
-                <Switch on={festive} label={t("nav.season.prompt.festive.label")} onChange={(on) => setFestive(on, "prompt")} />
               </div>
               <button type="button" className="btn btn-primary btn-small bm-done" onClick={() => close("done")}>
                 {t("nav.season.prompt.done")}

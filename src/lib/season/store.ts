@@ -14,10 +14,18 @@ import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
 
-/** Fired on window after the season or Festive (the lightbulb in the corner, or the bookmark's switch) changes. */
+/** Fired on window after the season (the picker, or the bookmark's switch) or Festive (the lightbulb in the corner) changes. */
 export const SEASON_CHANGE_EVENT = "denot:season-change";
 /** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */
 export const SEASON_NIGHT_EVENT = "denot:season-night";
+/**
+ * Fired on window the moment a season is chosen, before dusk falls or the
+ * page starts again; detail: ChosenDetail. The opening bookmark takes it as
+ * its answer (SeasonPrompt.tsx).
+ */
+export const SEASON_CHOSEN_EVENT = "denot:season-chosen";
+
+export type ChosenDetail = { season: Season; source: SeasonSource };
 
 export type NightDetail = {
   /** Called at full dark: changes the season, or starts the page again. */
@@ -73,18 +81,6 @@ export const page = {
 
 /** A season chosen but not yet shown (during dusk, or while the page reloads). */
 let pending: Season | null = null;
-
-/** Set once a change of season has started this page again, until it has gone. */
-let startingAgain = false;
-
-/**
- * Whether this page is on its way out because a change of season started it
- * again, rather than because the visitor reloaded or left it. The opening
- * bookmark (SeasonPrompt.tsx) stays out across the one, not the other.
- */
-export function isStartingAgain(): boolean {
-  return startingAgain;
-}
 
 export type SeasonSource = "picker" | "prompt";
 
@@ -199,6 +195,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
   const restart = page.hasOpening();
   // Starting again, the event must leave before the page does.
   track(EVENTS.seasonChanged, { season: next, from, source }, { beforeUnload: restart });
+  window.dispatchEvent(new CustomEvent<ChosenDetail>(SEASON_CHOSEN_EVENT, { detail: { season: next, source } }));
 
   let swapped = false;
   const swap = () => {
@@ -209,12 +206,10 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
       applySeason(next);
       return;
     }
-    startingAgain = true;
     page.startAgain();
     window.setTimeout(() => {
       if (pending !== next) return;
       pending = null;
-      startingAgain = false;
       applySeason(next);
     }, RESTART_GRACE_MS);
   };
