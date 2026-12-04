@@ -918,6 +918,69 @@ h2.text-display,
   /* easing is set on the animation property (ease-out): no intermediate
      stops needed; ease-out alone gives a smooth decelerated fade */
 }
+/* With reduced motion there is no night to open on: the hero is simply there,
+   in daylight, its words already shown (Hero.tsx). Script fades the night
+   only as part of the opening, so without this rule it never lifted. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay,
+  .hero-moon {
+    display: none;
+  }
+}
+
+/* ─── Entrances: unseen from the very first paint ────────────────────────── */
+/* What script brings in (the hero's opening, the nav, Reveal, the home page's
+   sections) is drawn unseen from the first paint. Drawn visible and hidden
+   once script had loaded, it showed, went and came back: a flash on every
+   first load, and when the home page starts again in a new season. Script
+   takes each piece over with inline styles, which win over these rules.
+
+   A `data-entrance` holds the clock: if no script has taken its pieces over
+   8 s after it is drawn, --enter turns and they fade in anyway, and the
+   hero's night and moon lift. Its kind says
+   when its pieces wait; the conditions are src/lib/motion/entrance.ts's, so
+   CSS hides exactly what script will bring in (entrance.test.ts). With
+   scripting off they are there at once (layout.tsx). docs/entrances.md. */
+@property --enter {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes enter-anyway {
+  to { --enter: 1; }
+}
+@keyframes hero-moon-set {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance] {
+    --enter: 0;
+    animation: enter-anyway 0.8s ease-out 8s forwards;
+  }
+  [data-entrance="motion"] [data-enter]:not([data-enter="flight"]),
+  [data-entrance="motion"][data-enter] {
+    opacity: var(--enter);
+  }
+  /* The home page's nav logo: the hero's title flies up and becomes it, so it
+     waits until the flight has begun (TitleFlight.tsx, data-title below) */
+  :root:not([data-title]) [data-entrance="motion"] [data-enter="flight"] {
+    opacity: var(--enter);
+  }
+  /* The hero's night and its moon: script lifts them as part of the opening
+     (Hero.tsx, MoonMinimal.tsx, each by inline style, which wins), so if it
+     never came they stayed for good. They go with the clock instead. */
+  [data-entrance="motion"] .hero-overlay {
+    opacity: calc(1 - var(--enter));
+  }
+  [data-entrance="motion"] .hero-moon {
+    animation: hero-moon-set 0.8s ease-out 8s forwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (not (pointer: coarse)) {
+  [data-entrance="desktop"] :is([data-enter], [data-fn-reveal]) {
+    opacity: var(--enter);
+  }
+}
 
 /* ─── GSAP SplitText chars ───────────────────────────────────────────────── */
 

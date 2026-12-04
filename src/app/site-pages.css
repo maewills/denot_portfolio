@@ -616,8 +616,7 @@
   .pg-folio:nth-child(even) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
-  .pg-folio:nth-child(even) > .pg-folio-figure,
-  .pg-folio:nth-child(even) > .pg-folio-side {
+  .pg-folio:nth-child(even) > .pg-folio-figure {
     order: 2;
   }
   .pg-folio.pg-entry {
@@ -635,18 +634,6 @@
 }
 .pg-folio-figure figcaption {
   text-align: center;
-}
-/* Work told on this page but written up in Field Notes: its pictures, and
-   under them the way to the case study, together in the plate's picture
-   column (work/page.tsx, EntryPlate) */
-.pg-folio-side {
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-  min-width: 0;
-}
-.pg-folio-side > .pg-folio-figure {
-  width: 100%;
 }
 /* The product's screens, in the book's own frames (folio/ProductShot.tsx),
    sized here by their own --u as a case study does */
@@ -681,10 +668,6 @@ a.pg-folio-shots:hover {
 .pg-folio-drawing img {
   width: min(100%, 11rem);
   height: auto;
-}
-.pg-entry-note {
-  max-width: 100%;
-  white-space: normal;
 }
 .pg-folio-credit {
   display: block;

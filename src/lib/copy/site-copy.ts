@@ -67,7 +67,6 @@ const WRITTEN = {
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   "nav.season.prompt.update.inSeason": "You're already in season",
-  "nav.season.prompt.done": "Done",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",
@@ -490,7 +489,6 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
-  "portfolio.ui.note": "Read the full story in Field Notes",
   "portfolio.ui.client": "Client",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)

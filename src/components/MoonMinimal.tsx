@@ -61,6 +61,8 @@ export function MoonMinimal({ alt }: { alt: string }) {
   return (
     <div
       ref={moonRef}
+      // the opening's moon: not drawn with reduced motion, set by CSS with scripting off (globals.css, entrance.ts)
+      className="hero-moon"
       style={{
         position: 'absolute',
         left: '50%',

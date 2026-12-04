@@ -110,6 +110,15 @@ describe("a first visit", () => {
     expect(bookmark()!.textContent).not.toContain(DEFAULT_COPY["nav.season.festive.autumn"]);
   });
 
+  it("has nothing to press but its switch: answering it, or going on browsing, puts it away", () => {
+    out();
+    const controls = [...bookmark()!.querySelectorAll("button, a, input, [tabindex]:not(.season-bookmark)")];
+    expect(controls).toEqual([seasonSwitch()]);
+    expect(bookmark()!.textContent).not.toMatch(/\bdone\b/i);
+    // the question is the sheet's last line
+    expect(bookmark()!.querySelector(".bm-paper")!.lastElementChild!.className).toBe("bm-row");
+  });
+
   it("does not bring it out once it has been put away", () => {
     window.localStorage.setItem(ASKED_KEY, "1");
     render();
@@ -210,11 +219,13 @@ describe("the page going with the bookmark out", () => {
     reduced = true;
     render();
     wait(1200);
-    act(() => bookmark()!.querySelector<HTMLButtonElement>(".bm-done")!.click());
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
     expect(bookmark()).toBeNull();
     pageHide();
     unmount();
-    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "done" }, { beforeUnload: false }]]);
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "escape" }, { beforeUnload: false }]]);
   });
 
   it("going to another page in the same visit leaves it behind, once", () => {

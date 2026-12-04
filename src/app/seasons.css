@@ -257,7 +257,9 @@
 /* The nudge, past the storybook: the bulb swells twice, each time with a
    ring of the season's colour going out from its glass */
 .festive-button[data-nudging] {
-  animation: festive-nudge 1.1s ease-in-out 2;
+  /* enter-anyway first, as it is drawn: the bulb's entrance clock (globals.css,
+     "Entrances") runs on, rather than starting again when the nudge ends */
+  animation: enter-anyway 0.8s ease-out 8s forwards, festive-nudge 1.1s ease-in-out 2;
 }
 .festive-button[data-nudging] .festive-ring {
   animation: festive-ripple 1.1s ease-out 2;
@@ -318,6 +320,27 @@
     rgb(var(--season-night-rgb, 21 12 42) / 0.97) 100%
   );
 }
+/* Starting the home page again, dusk falls exactly as far as the night that
+   page opens on: the hero's overlay (Hero.tsx), the same stops over the same
+   window. A full night, a shade darker, lifted the moment the page loaded.
+   src/lib/motion/entrance.test.ts holds the two together. */
+.season-night[data-restart] {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(var(--season-night-rgb, 21 12 42) / 0.85) 0%,
+    rgb(var(--season-night-rgb, 21 12 42) / 0.92) 100%
+  );
+}
+/* and the page's own pieces go with the day as it falls (SeasonNight.tsx):
+   the words, the nav and the lightbulb (each a data-enter, globals.css
+   "Entrances"), the stamps and the cookie pop-up, which sits above the night.
+   What is left under it is just the landscape, which is what the page that
+   starts again opens on: none of its pieces are there yet. Over the dusk's
+   own time, DUSK_MS. */
+:root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket) {
+  opacity: 0 !important;
+  transition: opacity 0.5s ease-in !important;
+}
 /* The hero's moon, in the same place and light (MoonMinimal.tsx) */
 .season-night-moon {
   position: absolute;
@@ -347,8 +370,7 @@
 /* ── The opening bookmark ──────────────────────────────────────────────── */
 /* A paper bookmark hanging from the nav: one matte sheet of the slip paper
    the cookie pop-up is printed on, a double rule and the site's floral
-   corners and swash in pumpkin, the site's switch and bookplate button,
-   and its woven ribbon. The paper does not shine: no sheen, no bevel. */
+   corners and swash in pumpkin, the site's switch, and its woven ribbon. The paper does not shine: no sheen, no bevel. */
 
 /* It hangs from the top of the page, inside the nav but behind the nav's
    own controls (z-index -1 in the nav's stacking context): the ribbon passes
@@ -415,13 +437,16 @@
   width: 9.5rem;
   margin-block: 4px 6px;
 }
+/* The question, centred like the motto above it, and its switch centred
+   below it: the sheet's last line, standing between the corner sprigs as
+   the motto's first line does between the top ones (e2e/seasons.spec.ts). */
 .season-bookmark .bm-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 11px 0;
-  text-align: left;
+  text-align: center;
 }
 .season-bookmark .bm-row b {
   display: block;
@@ -444,10 +469,6 @@
 }
 .season-bookmark .season-switch {
   flex: none;
-}
-.season-bookmark .bm-done {
-  margin: 10px auto 18px;
-  min-width: 8rem;
 }
 /* The ribbon: the original woven ribbon (90 px of the season's accent, its
    threads, its pale selvedges, a 28 px swallowtail), sewn in at the top

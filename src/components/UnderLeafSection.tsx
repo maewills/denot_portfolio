@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
+import { entrancePlays } from "@/lib/motion/entrance";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
@@ -31,13 +32,14 @@ export function UnderLeafSection({ words }: { words: Words }) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    if (isTouch) return;
+    // Not on touch screens, nor with reduced motion. Where it plays, the
+    // words wait unseen from the first paint (globals.css, "Entrances").
+    if (!entrancePlays("desktop", sectionRef.current)) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(contentRef.current, {
-        opacity: 0,
-        y: 30,
+      gsap.fromTo(contentRef.current, { opacity: 0, y: 30 }, {
+        opacity: 1,
+        y: 0,
         duration: 1.2,
         ease: "power3.out",
         scrollTrigger: {
@@ -54,6 +56,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
   return (
     <section
       ref={sectionRef}
+      data-entrance="desktop"
       style={{
         backgroundColor: "var(--strip)",
         paddingTop: "3rem",
@@ -62,7 +65,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
         zIndex: 20,
       }}
     >
-      <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2.5rem" }}>
+      <div ref={contentRef} data-enter="" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2.5rem" }}>
 
         {/* The site's pages, as words */}
         <nav aria-label={t("footer.nav")} data-track-location="footer" className="footer-links">

@@ -17,13 +17,13 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
 
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
- * with Done or Escape, or by changing season (with its switch or the picker,
- * its clasp), or rolled up because the visitor went on browsing.
+ * by changing season (with its switch or the picker, its clasp) or with
+ * Escape, or rolled up because the visitor went on browsing.
  */
-export type PutAway = "done" | "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
+export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
 
 /** Answered: the keyboard goes back to the picker. */
-const ANSWERED: ReadonlySet<PutAway> = new Set(["done", "escape", "switched"]);
+const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
 
 /** Scrolling this far, either way, while the bookmark is out is browsing on. */
 export const SCROLL_AWAY_PX = 48;
@@ -47,11 +47,12 @@ function leftBehind(beforeUnload: boolean): void {
  * from the top of the page asking "Update season?". Its ribbon is sewn in
  * at the top edge and runs behind the picker, which holds it like a clasp;
  * the sheet hangs below the nav. It is printed like the rest of the site:
- * its floral corners and swash, its switch, its bookplate button. (Festive
- * is not asked: it is the lightbulb in the corner, an easter egg.)
+ * its floral corners and swash, and its switch. (Festive is not asked: it
+ * is the lightbulb in the corner, an easter egg.)
  *
- * It is not a modal: the page stays usable. Done or Escape puts it away;
- * so does going on browsing without answering it: a click elsewhere,
+ * It is not a modal: the page stays usable, and it has no button to put it
+ * away. Changing season answers it (below), and Escape puts it away; so
+ * does going on browsing without answering it: a click elsewhere,
  * scrolling or tabbing out of it rolls it back up into the top of the page,
  * and going to another page, reloading or closing the tab leaves it behind.
  * Either way it is put away for good. With reduced motion it simply appears
@@ -344,7 +345,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
             <i className="bm-headband" aria-hidden="true" />
             <div className="bm-ribbon" aria-hidden="true" />
             {/* One sheet of paper, printed: the site's corner sprigs and swash in
-                pumpkin, a double rule round it, its switch and its bookplate button. */}
+                pumpkin, a double rule round it, and its switch. */}
             <div className="bm-paper">
               <i className="bm-corner bm-corner-tl" aria-hidden="true" />
               <i className="bm-corner bm-corner-tr" aria-hidden="true" />
@@ -377,9 +378,6 @@ export function SeasonPrompt({ words }: { words: Words }) {
                   <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
                 )}
               </div>
-              <button type="button" className="btn btn-primary btn-small bm-done" onClick={() => close("done")}>
-                {t("nav.season.prompt.done")}
-              </button>
             </div>
           </div>
           <div ref={rollRef} className="bm-roll" aria-hidden="true" />

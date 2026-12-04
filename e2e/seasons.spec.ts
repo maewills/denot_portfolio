@@ -394,6 +394,29 @@ test.describe("the picker", () => {
       await expect
         .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
         .toBe(true);
+      // and the clocks have come to rest: below 768 px the footer first draws
+      // the desktop's arrangement and swaps to the phone's once script has run
+      // (Footer.tsx, isMobile), so they are measured once two looks a quarter
+      // of a second apart agree, each clock's picture in
+      let last = "";
+      await expect
+        .poll(
+          async () => {
+            const now = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
+              JSON.stringify(
+                all.map((img) => {
+                  const box = img.getBoundingClientRect();
+                  return [(img as HTMLImageElement).naturalWidth > 0, ...[box.left, box.top, box.width, box.height].map(Math.round)];
+                }),
+              ),
+            );
+            const still = now === last && !now.includes("false");
+            last = now;
+            return still;
+          },
+          { intervals: [250] },
+        )
+        .toBe(true);
       // the top 30 % of each clock's box holds its head
       const heads = await ground.locator("img.season-ground-standing").evaluateAll((all) =>
         all.map((img) => {
@@ -554,8 +577,10 @@ test.describe("the picker", () => {
       window.scrollBy({ top: book.getBoundingClientRect().bottom + 40, behavior: "instant" });
     });
     await expect(festive).toHaveAttribute("data-nudging", "");
-    await expect(festive).toHaveCSS("animation-name", "festive-nudge");
-    await expect(festive).toHaveCSS("animation-iteration-count", "2");
+    // the nudge, twice, after the bulb's entrance clock, which it keeps running
+    // (seasons.css; docs/entrances.md)
+    await expect(festive).toHaveCSS("animation-name", "enter-anyway, festive-nudge");
+    await expect(festive).toHaveCSS("animation-iteration-count", "1, 2");
     await expect(festive).not.toHaveAttribute("data-nudging", { timeout: 5_000 });
     // once a page: back up and past it again, it stays still
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -786,7 +811,8 @@ test.describe("reduced motion", () => {
     // The bookmark simply appears.
     await expect(bookmark(page)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".season-guide")).toBeHidden();
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
+    await expect(bookmark(page)).toHaveCount(0);
 
     // On the home page: starts again at once, with no night.
     await startsAgain(page, async () => {
@@ -894,8 +920,10 @@ test.describe("the bookmark and the keyboard", () => {
     await expect(track).toHaveCSS("outline-style", "solid");
     await expect(track).toHaveCSS("border-radius", "999px");
 
-    // Done is the site's bookplate button.
-    await expect(bookmark(page).getByRole("button", { name: "Done" })).toHaveClass(/\bbtn-primary\b/);
+    // Its switch is all there is to press: no button to put it away.
+    await expect(bookmark(page).getByRole("button")).toHaveCount(0);
+    await expect(bookmark(page).getByRole("switch")).toHaveCount(1);
+    await expect(bookmark(page)).not.toContainText(/\bdone\b/i);
 
     await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
@@ -951,10 +979,35 @@ test.describe("the bookmark hangs from the top of the page", () => {
     await expect(navControls(page).locator(".season-picker")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     // Once it is put away, the picker is a picker again.
-    await bookmark(page).getByRole("button", { name: "Done" }).click();
+    await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
     await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
+
+  for (const width of [1440, 390]) {
+    test(`its question stands centred, its switch centred below it, clear of the corner sprigs, at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await firstVisit(page);
+      const at = await bookmark(page).evaluate((card) => {
+        const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+        const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+        const paper = box(".bm-paper");
+        const pieces = { question: box(".bm-row b"), line: box(".bm-row small"), switch: box('.bm-row [role="switch"]') };
+        const corners = [box(".bm-corner-bl"), box(".bm-corner-br")];
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return {
+          offCentre: Object.values(pieces).map((rect) => Math.abs(middle(rect) - middle(paper))),
+          textAlign: getComputedStyle(card.querySelector(".bm-row")!).textAlign,
+          switchBelow: pieces.switch.top - pieces.line.bottom,
+          onASprig: Object.entries(pieces).filter(([, rect]) => corners.some((corner) => meets(rect, corner))).map(([name]) => name),
+        };
+      });
+      for (const off of at.offCentre) expect(off).toBeLessThanOrEqual(1);
+      expect(at.textAlign).toBe("center");
+      expect(at.switchBelow).toBeGreaterThanOrEqual(8);
+      expect(at.onASprig).toEqual([]);
+    });
+  }
 
   for (const width of [390, 320]) {
     test(`on a phone ${width} px wide too, it is threaded through the picker in the bar, the whole sheet on screen`, async ({ page }) => {
@@ -1171,9 +1224,9 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("Tab taking the focus out of it puts it away, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its switch and Done, then out.
-      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
-      await expect(bookmark(page).getByRole("button", { name: "Done" })).toBeFocused();
+      // Its switch, then out.
+      await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sheet(page)).toHaveCount(0);
       expect(await asked(page)).toBe("1");
@@ -1214,13 +1267,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       await expect(bookmark(page)).toHaveCount(0);
     });
 
-    test("Done gives the keyboard back to the picker", async ({ page }) => {
+    test("Escape gives the keyboard back to the picker", async ({ page }) => {
       const rec = await bookmarkOut(page);
-      await bookmark(page).getByRole("button", { name: "Done" }).click();
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
       await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
       await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "done" });
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "escape" });
     });
   });
 
@@ -1276,8 +1330,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
     expect(await bookmarkAnimated(page)).toEqual([]);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_shown")).toHaveLength(1);
-    expect(rec.posthog.filter((e) => e.event === "season_prompt_closed")).toHaveLength(1);
+    // Answered as soon as it is out, "shown" can still be in PostHog's queue
+    // as the page goes, and leave with it: the stand-in PostHog hears that
+    // (live, the real one does, out of sight).
+    const sent = [...rec.posthog, ...(LIVE ? [] : await rec.sentAsPagesWent())];
+    const times = (name: string) => sent.filter((e) => e.event === name).length;
+    if (LIVE) expect(times("season_prompt_shown")).toBeLessThanOrEqual(1);
+    else expect(times("season_prompt_shown")).toBe(1);
+    expect(times("season_prompt_closed")).toBe(1);
   });
 
   test("so does changing season with the picker, its clasp", async ({ page }) => {

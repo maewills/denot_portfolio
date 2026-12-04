@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
+import { entrancePlays } from "@/lib/motion/entrance";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
 import { holdPage } from "@/lib/page-hold";
@@ -38,6 +39,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   const badgeRef  = useRef<HTMLDivElement>(null);
   const seasonRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const bulbRef   = useRef<HTMLButtonElement>(null);
   const still     = useReducedMotion() ?? false;
   const pathname  = usePathname();
   const path      = home ? "/" : pathname;
@@ -54,10 +56,11 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // GSAP entrance: logo + links stagger in on mount
+  // GSAP entrance: logo + links stagger in on mount. They wait, unseen from
+  // the first paint, for this (globals.css, "Entrances"), so it brings them
+  // in to an explicit end rather than "from" whatever they are drawn at.
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (!entrancePlays("motion", navRef.current)) return;
 
     const ctx = gsap.context(() => {
       const links = linksRef.current?.querySelectorAll("a");
@@ -67,9 +70,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
       // flight aims at it, and a logo still sliding in would move the spot
       // the title lands on.
       if (!flightLands) {
-        gsap.from(logoRef.current, {
-          opacity: 0,
-          y: -12,
+        gsap.fromTo(logoRef.current, { opacity: 0, y: -12 }, {
+          opacity: 1,
+          y: 0,
           duration: 0.7,
           delay: entranceDelay,
           ease: "power3.out",
@@ -77,9 +80,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
       }
 
       if (links) {
-        gsap.from(Array.from(links), {
-          opacity: 0,
-          y: -10,
+        gsap.fromTo(Array.from(links), { opacity: 0, y: -10 }, {
+          opacity: 1,
+          y: 0,
           stagger: 0.08,
           duration: 0.6,
           delay: entranceDelay + 0.1,
@@ -87,19 +90,31 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
         });
       }
 
-      gsap.from(seasonRef.current, {
-        opacity: 0,
+      gsap.fromTo(seasonRef.current, { opacity: 0 }, {
+        opacity: 1,
         duration: 0.7,
         delay: entranceDelay + 0.4,
         ease: "power2.inOut",
       });
 
-      gsap.from(badgeRef.current, {
-        opacity: 0,
+      gsap.fromTo(badgeRef.current, { opacity: 0 }, {
+        opacity: 1,
         duration: 0.7,
         delay: entranceDelay + 0.5,
         ease: "power2.inOut",
       });
+
+      // The lightbulb in the corner comes in with the picker. It is drawn
+      // over the hero's night, so it would otherwise be lit there from the
+      // first paint, and pop alight as the home page starts again.
+      if (entrancePlays("motion", bulbRef.current)) {
+        gsap.fromTo(bulbRef.current, { opacity: 0 }, {
+          opacity: 1,
+          duration: 0.7,
+          delay: entranceDelay + 0.4,
+          ease: "power2.inOut",
+        });
+      }
     }, navRef);
 
     return () => ctx.revert();
@@ -140,6 +155,8 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
     <>
       <nav
         ref={navRef}
+        // its pieces are unseen from the first paint until they come in
+        data-entrance="motion"
         className="fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow]"
         style={{
           // With the phone menu open, the bar is the top of its sheet: the
@@ -158,6 +175,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           <a
             ref={logoRef}
             data-nav-logo
+            data-enter={flightLands ? "flight" : ""}
             href="/"
             className="justify-self-start text-display text-xl font-medium hover:text-pumpkin transition-colors duration-200"
             style={{
@@ -173,6 +191,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
+                data-enter=""
                 href={navHref(path, link.href)}
                 aria-current={isCurrent(path, link.href) ? "page" : undefined}
                 className="text-small font-medium hover-underline"
@@ -187,13 +206,14 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           <div className="flex items-center gap-4 justify-self-end">
             {/* Season picker: in the bar at every width, on a phone just
                 left of the menu button, so a season is one tap away */}
-            <div ref={seasonRef} className="season-slot flex">
+            <div ref={seasonRef} data-enter="" className="season-slot flex">
               <SeasonControls id="nav" words={words} />
             </div>
 
             {/* Available badge: gives way to the picker until there is room for both */}
             <div
               ref={badgeRef}
+              data-enter=""
               className="hidden xl:flex items-center gap-2 text-display"
               style={{ color: "var(--color-charcoal)", fontStyle: "italic", fontWeight: 500, fontSize: "1rem", letterSpacing: "0" }}
             >
@@ -291,7 +311,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
 
       {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner,
           home page only, where the Festive pieces are */}
-      {home && <FestiveButton words={words} />}
+      {home && <FestiveButton words={words} ref={bulbRef} />}
     </>
   );
 }

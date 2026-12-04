@@ -16,6 +16,7 @@ import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
+import { NO_SCRIPT_CSS } from "@/lib/motion/entrance";
 import { SeasonNight } from "@/components/season/SeasonNight";
 import { SeasonKeeper } from "@/components/season/SeasonKeeper";
 
@@ -54,6 +55,11 @@ export default async function RootLayout({
         {/* First in <head>: a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
+        {/* What script brings in is drawn unseen until it does (globals.css,
+            "Entrances"); with scripting off it is simply there. */}
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: NO_SCRIPT_CSS }} />
+        </noscript>
         {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
           <link key={profile.id} rel="me" href={profile.href} />
