@@ -433,7 +433,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             }}
           >
             {/* Botanical corner */}
-            <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgb(var(--k-26-15-2) / 0.55)" }} />
+            <span className="orn-corner orn-corner-tl" aria-hidden="true" style={{ top: 8, left: 8, background: "rgb(var(--slider-mark-rgb) / 0.55)" }} />
 
             {/* The words, with a veil behind them: a denser wash of the page's own
                 orange that fades out to the right, so the letters behind are
@@ -459,13 +459,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   gap: '8px',
                   marginBottom: '30px',
                   fontSize: '0.6rem',
-                  color: 'rgb(var(--slider-before-rgb) / 0.88)',
+                  color: 'rgb(var(--slider-label-rgb) / 0.88)',
                   fontFamily: 'var(--font-sans)',
                   fontWeight: 600,
                   letterSpacing: '0.24em',
                   textTransform: 'uppercase'
                 }}>
-                  <span className="orn-fleuron" aria-hidden="true" style={{ fontSize: '0.8rem', background: 'rgb(var(--slider-before-rgb) / 0.88)' }} />
+                  <span className="orn-fleuron" aria-hidden="true" style={{ fontSize: '0.8rem', background: 'rgb(var(--slider-label-rgb) / 0.88)' }} />
                   <span>{t("xd.label")}</span>
                 </div>
                 
@@ -473,12 +473,12 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   /* Mobile: inline layout */
                   <>
                     <div className="text-caption tracking-widest uppercase" style={{
-                      color: 'black'
+                      color: 'var(--slider-ink)'
                     }}>
                       {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: 'var(--k-2c1810)',
+                      color: 'var(--slider-title)',
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
@@ -491,13 +491,13 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   /* Desktop: block layout with DENOT above BUILDS */
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div className="text-caption tracking-widest uppercase" style={{
-                      color: 'black',
+                      color: 'var(--slider-ink)',
                       marginBottom: '0.5rem'  /* Space above BUILDS */
                     }}>
                       {t("xd.kicker")}
                     </div>
                     <p className="text-display text-4xl sm:text-6xl lg:text-8xl font-black" style={{
-                      color: 'var(--k-2c1810)',
+                      color: 'var(--slider-title)',
                       letterSpacing: "-0.03em",
                       textTransform: "uppercase",
                       lineHeight: 1,
@@ -508,7 +508,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   </div>
                 )}
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
+                  color: 'var(--slider-ink)',
                   fontSize: isMobile ? '1rem' : undefined
                 }}>
                 {t("xd.lead")}
@@ -516,23 +516,23 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
               {/* Line above */}
-              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--k-26-15-2) / 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--slider-mark-rgb) / 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
               
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
+                  color: 'var(--slider-ink)',
                   fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.1")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
+                  color: 'var(--slider-ink)',
                   fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.2")}
                 </p>
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
+                  color: 'var(--slider-ink)',
                   fontSize: isMobile ? '1rem' : undefined
                 }}>
                   {t("xd.if.3")}
@@ -540,11 +540,11 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               </div>
               
               {/* Line below */}
-              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--k-26-15-2) / 0.8)', marginInline: 0, marginTop: '2rem', width: 'min(100%, 16rem)' }} />
+              <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--slider-mark-rgb) / 0.8)', marginInline: 0, marginTop: '2rem', width: 'min(100%, 16rem)' }} />
             </div>
                 
                 <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
+                  color: 'var(--slider-ink)',
                   fontSize: isMobile ? '1rem' : undefined,
                   marginBottom: isMobile ? '0' : '80px'
                 }}>

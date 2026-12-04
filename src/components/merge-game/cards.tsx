@@ -24,14 +24,14 @@ export function ItemToken({
       style={{
         width: "82%",
         height: "82%",
-        background: `radial-gradient(circle at 35% 28%, #fff8e6 0%, ${chain.color}26 75%)`,
+        background: `radial-gradient(circle at 35% 28%, var(--k-fff8e6) 0%, ${chain.color}26 75%)`,
         border: `2px solid ${chain.color}`,
-        boxShadow: "0 2px 8px rgba(26,15,2,0.28)",
+        boxShadow: "0 2px 8px rgb(var(--k-26-15-2) / 0.28)",
         fontSize: "clamp(1.05rem, 4vw, 1.55rem)",
       }}
       title={tier.name}
     >
-      <span style={{ filter: "drop-shadow(0 1px 1px rgba(26,15,2,0.3))" }}>
+      <span style={{ filter: "drop-shadow(0 1px 1px rgb(var(--k-26-15-2) / 0.3))" }}>
         {tier.glyph}
       </span>
       {/* Identity pieces get an occasional soft twinkle */}
@@ -39,7 +39,7 @@ export function ItemToken({
         <>
           <span
             className="mm-twinkle"
-            style={{ top: "-6%", right: "0%", color: "#fff8e6", fontSize: 10 }}
+            style={{ top: "-6%", right: "0%", color: "var(--k-fff8e6)", fontSize: 10 }}
           >
             ✦
           </span>
@@ -48,7 +48,7 @@ export function ItemToken({
             style={{
               bottom: "6%",
               left: "-4%",
-              color: "#fff8e6",
+              color: "var(--k-fff8e6)",
               fontSize: 8,
               animationDelay: "2.4s",
             }}
@@ -67,8 +67,8 @@ export function ItemToken({
             fontSize: "9px",
             fontWeight: 700,
             background: chain.color,
-            color: "#fff8e6",
-            border: "1px solid #fff8e6",
+            color: "var(--k-fff8e6)",
+            border: "1px solid var(--k-fff8e6)",
           }}
         >
           {ROMAN[item.tier]}
@@ -88,7 +88,7 @@ export function CardOverlay({
   return (
     <div
       className="fixed inset-0 z-40 flex items-center justify-center p-4"
-      style={{ background: "rgba(21,12,42,0.72)" }}
+      style={{ background: "rgb(var(--k-21-12-42) / 0.72)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -111,9 +111,9 @@ export function RegionCard({
     <div
       className="mm-card w-full max-w-md overflow-hidden rounded-xl text-center"
       style={{
-        background: "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
+        background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
         border: "3px double var(--color-ink)",
-        boxShadow: "0 20px 60px rgba(21,12,42,0.5)",
+        boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
       }}
     >
       <div
@@ -173,14 +173,14 @@ export function TierCard({
     <div
       className="mm-card w-full max-w-md overflow-hidden rounded-xl"
       style={{
-        background: "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
+        background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
         border: "3px double var(--color-ink)",
-        boxShadow: "0 20px 60px rgba(21,12,42,0.5)",
+        boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
       }}
     >
       <div
         className="px-6 py-3 text-center"
-        style={{ background: chain.color, color: "#fff8e6" }}
+        style={{ background: chain.color, color: "var(--k-fff8e6)" }}
       >
         <p className="text-xs uppercase" style={{ letterSpacing: "0.22em" }}>
           {isNew ? `✦ ${t("merge.card.newDiscovery")} ✦` : `${chain.title} · ${chain.family}`}

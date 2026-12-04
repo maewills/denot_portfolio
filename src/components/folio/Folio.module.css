@@ -19,7 +19,7 @@
   --W: min(50cqi, 900px);
   --H: clamp(600px, calc(var(--W) * 0.9), 820px);
   --u: calc(var(--W) / 100);
-  --shade: 40, 20, 4;
+  --shade: var(--k-40-20-4);
   --paper: var(--k-f4e7c6);
   --paper-deep: var(--k-e6d2a2);
   --card: var(--k-fffdf6);
@@ -56,7 +56,7 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
-  box-shadow: 0 26px 36px -30px rgba(var(--shade), 0.75);
+  box-shadow: 0 26px 36px -30px rgb(var(--shade) / 0.75);
 }
 
 .sheet,
@@ -83,12 +83,12 @@
 
 .shadowR {
   left: calc(var(--W) * (var(--cols) - 1));
-  background: linear-gradient(90deg, rgba(var(--shade), 0.6), rgba(var(--shade), 0));
+  background: linear-gradient(90deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0));
   transform-origin: left;
 }
 
 .shadowL {
-  background: linear-gradient(270deg, rgba(var(--shade), 0.6), rgba(var(--shade), 0));
+  background: linear-gradient(270deg, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0));
   transform-origin: right;
 }
 
@@ -181,15 +181,15 @@
 }
 
 .verso::after {
-  background: linear-gradient(270deg, rgba(var(--shade), 0.3), rgba(var(--shade), 0.07) 7%, transparent 20%);
+  background: linear-gradient(270deg, rgb(var(--shade) / 0.3), rgb(var(--shade) / 0.07) 7%, transparent 20%);
 }
 
 .recto::after {
-  background: linear-gradient(90deg, rgba(var(--shade), 0.3), rgba(var(--shade), 0.07) 7%, transparent 20%);
+  background: linear-gradient(90deg, rgb(var(--shade) / 0.3), rgb(var(--shade) / 0.07) 7%, transparent 20%);
 }
 
 .single::after {
-  background: linear-gradient(90deg, rgba(var(--shade), 0.2), transparent 6%);
+  background: linear-gradient(90deg, rgb(var(--shade) / 0.2), transparent 6%);
 }
 
 .blank {
@@ -490,7 +490,7 @@ a.visit:hover::after {
   border: 1px solid var(--color-charcoal);
   border-radius: calc(var(--u) * 0.9);
   background: var(--card);
-  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * -1.2) rgba(var(--shade), 0.55);
+  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * -1.2) rgb(var(--shade) / 0.55);
 }
 
 .bar {

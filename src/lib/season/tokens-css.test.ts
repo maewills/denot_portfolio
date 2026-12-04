@@ -1,16 +1,32 @@
 // @vitest-environment node
 /**
- * The seasons' colours, held to three promises:
+ * The seasons' colours, held to four promises:
  *   1. autumn is today's site: every token's autumn value is the literal it replaced;
  *   2. the checked-in stylesheet is what the generator makes (run `npm run season:tokens`);
- *   3. in every season paper stays light, ink stays dark, and text keeps its contrast.
+ *   3. in every season paper stays light, ink stays dark, and text keeps its contrast;
+ *   4. a season's colours are its own: winter is one cold family, and the
+ *      owner's accent is the accent, never a lighter, pinker cousin of it.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PALETTES, contrast, hexToRgb, luminance, mapColor, roleOf, tokenValue } from "./palette";
-import { NIGHT_RGB, SEASONS } from "./season";
+import {
+  LABEL_ALPHA,
+  PALETTES,
+  contrast,
+  hexToRgb,
+  luminance,
+  mapColor,
+  over,
+  rgbToLch,
+  roleOf,
+  sliderVeil,
+  tokenValue,
+  underWords,
+  type Rgb,
+} from "./palette";
+import { NIGHT_RGB, SEASONS, THEME_COLOR } from "./season";
 import { TOKENS_FILE, buildSeasonTokens, seasonValue, themeColors, usedTokens } from "./tokens-css";
 
 const root = process.cwd();
@@ -40,9 +56,16 @@ describe("season-tokens.css", () => {
       "--slider-after-rgb: 255 146 69;",
       "--hero-grade: contrast(1.05) saturate(1.1);",
       "--hero-grade-soft: blur(3px) contrast(1.1) saturate(1.3);",
+      // the slider's words and the wash behind them: exactly as they were written
+      "--slider-ink: black;",
+      "--slider-title: var(--k-2c1810);",
+      "--slider-mark-rgb: var(--k-26-15-2);",
+      "--slider-label-rgb: var(--slider-before-rgb);",
+      "--slider-veil-rgb: var(--k-246-150-84);",
     ]) {
       expect(autumn).toContain(line);
     }
+    expect(autumn).toContain("--k-246-150-84: 246 150 84;");
   });
 
   it("never overrides a colour for autumn", () => {
@@ -122,5 +145,109 @@ describe("mapColor", () => {
       expect(mapColor([138, 58, 5], season)).toEqual(mapColor([138, 58, 5], season));
     }
     expect(SEASONS).toHaveLength(4);
+  });
+});
+
+/** A season's resolved value for the slider's tokens, following autumn's var() defaults. */
+function slider(season: (typeof OTHERS)[number]) {
+  const block = css.slice(css.indexOf(`[data-season="${season}"]`));
+  const own = block.slice(0, block.indexOf("\n}")).includes("--slider-veil-rgb:");
+  return {
+    panel: seasonValue(root, "--slider-after-rgb", season),
+    veil: seasonValue(root, own ? "--slider-veil-rgb" : "--k-246-150-84", season),
+    words: own ? seasonValue(root, "--slider-ink", season) : ([0, 0, 0] as Rgb),
+    title: own ? seasonValue(root, "--slider-title", season) : seasonValue(root, "--k-2c1810", season),
+    label: own ? seasonValue(root, "--slider-label-rgb", season) : seasonValue(root, "--slider-before-rgb", season),
+  };
+}
+
+describe("a season's own colours", () => {
+  it("make winter one cold family, with nothing aged or warm on the page", () => {
+    const p = PALETTES.winter;
+    const cold = (rgb: Rgb) => {
+      const { c, h } = rgbToLch(rgb);
+      return c < 0.012 || (h >= 180 && h <= 270);
+    };
+    // the paper, the ink, the nav bar and the night share one blue-grey hue
+    const hues = [p.paper, p.ink, p.nav, p.night].map((hex) => rgbToLch(hexToRgb(hex)).h);
+    for (const h of hues) expect(h, "a cold hue").toBeGreaterThanOrEqual(200);
+    expect(Math.max(...hues) - Math.min(...hues), "one family").toBeLessThanOrEqual(30);
+    // every paper, brown and gold of autumn's becomes cold in winter
+    const neutrals = [
+      ...usedTokens(root).filter((token) => {
+        const name = token.slice(4);
+        return roleOf(name.includes("-") ? (name.split("-").map(Number) as Rgb) : hexToRgb(name)) === "neutral";
+      }),
+      ...themeColors(root).filter(([, hex]) => roleOf(hexToRgb(hex)) === "neutral").map(([name]) => name),
+    ];
+    expect(neutrals.length).toBeGreaterThan(40);
+    for (const name of neutrals) expect(cold(seasonValue(root, name, "winter")), `${name} in winter`).toBe(true);
+    // and the illustrations are graded cold, not sepia-warm
+    expect(p.grade).toMatch(/hue-rotate\(1[5-9]\d|2[0-1]\d/);
+  });
+
+  it("make autumn's accent the season's own accent, exactly", () => {
+    for (const season of OTHERS) {
+      const want = hexToRgb(PALETTES[season].accent);
+      const got = seasonValue(root, "--k-240-120-32", season);
+      got.forEach((v, i) => expect(Math.abs(v - want[i]), `${season} accent`).toBeLessThanOrEqual(1));
+    }
+  });
+
+  it("paint the browser's bars, the canvas and the nav bar one colour", () => {
+    for (const season of OTHERS) {
+      expect(THEME_COLOR[season], season).toBe(PALETTES[season].nav.toUpperCase());
+      expect(seasonValue(root, "--nav-bg", season)).toEqual(hexToRgb(PALETTES[season].nav));
+    }
+    const globals = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+    const htmlRule = globals.slice(globals.indexOf("\nhtml {"), globals.indexOf("}", globals.indexOf("\nhtml {")));
+    expect(htmlRule).toContain("background-color: var(--nav-bg);");
+  });
+
+  it("treat a warm white as paper, and leave greys and the wax seal alone", () => {
+    expect(roleOf(hexToRgb("#f1ece6"))).toBe("neutral");
+    expect(roleOf(hexToRgb("#fffdf6"))).toBe("neutral");
+    expect(roleOf(hexToRgb("#f5eded"))).toBe("other"); // --color-seal-light: pink, not paper
+    expect(roleOf(hexToRgb("#f1f1f1"))).toBe("other");
+    expect(tokenValue("--k-f1ece6", "autumn")).toBe("#f1ece6");
+  });
+});
+
+describe("the slider's panel", () => {
+  it("is the owner's colour under the words, never a lighter, pinker wash", () => {
+    const { panel, veil } = slider("winter");
+    expect(panel).toEqual(hexToRgb(PALETTES.winter.sliderAfter));
+    expect(veil).toEqual(sliderVeil(PALETTES.winter));
+    // the same red, only deeper: its hue, and no lighter than the panel
+    expect(Math.abs(rgbToLch(veil).h - rgbToLch(panel).h)).toBeLessThanOrEqual(3);
+    expect(luminance(veil)).toBeLessThanOrEqual(luminance(panel));
+  });
+
+  it("keeps its words readable to AA in every season, its title as large text", () => {
+    for (const season of OTHERS) {
+      const { panel, veil, words, title } = slider(season);
+      const under = underWords(panel, veil);
+      expect(contrast(words, under), `${season} words`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(title, under), `${season} title`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("keeps even winter's small label, drawn at 88%, to AA", () => {
+    const { panel, veil, label, words } = slider("winter");
+    const under = underWords(panel, veil);
+    expect(words).toEqual(hexToRgb(PALETTES.winter.sliderInk!));
+    expect(contrast(over(label, LABEL_ALPHA, under), under)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("leaves seasons without their own slider ink as autumn draws them", () => {
+    for (const season of ["spring", "summer"] as const) {
+      expect(PALETTES[season].sliderInk).toBeUndefined();
+      expect(sliderVeil(PALETTES[season])).toBeNull();
+      const block = css.slice(css.indexOf(`[data-season="${season}"]`));
+      const body = block.slice(0, block.indexOf("\n}"));
+      for (const name of ["--slider-ink:", "--slider-title:", "--slider-mark-rgb:", "--slider-label-rgb:", "--slider-veil-rgb:"]) {
+        expect(body, `${season} ${name}`).not.toContain(name);
+      }
+    }
   });
 });
