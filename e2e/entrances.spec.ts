@@ -336,3 +336,46 @@ test.describe("with scripting off", () => {
     for (const piece of await page.locator("[data-fn-reveal]").all()) await expect(piece).toHaveCSS("opacity", "1");
   });
 });
+
+/**
+ * The home page lays out on its first paint as it will once script has run:
+ * every section down to the "How we work" band is as tall without script as
+ * with it, so nothing on screen jumps as the page loads. Selected Works used
+ * to take its phone spacing from script, and the page jumped 116 px on a
+ * phone; the band took its phone picture and spacing the same way.
+ */
+test.describe("the home page's layout", () => {
+  const SECTIONS = ["#hero", "#intro", "#work", "#about"];
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 700, height: 900 }, { width: 1280, height: 800 }]) {
+    test(`is the same before and after script runs, ${viewport.width} px wide`, async ({ browser }) => {
+      const heights: Record<string, number>[] = [];
+      for (const javaScriptEnabled of [false, true]) {
+        const context = await browser.newContext({ viewport, javaScriptEnabled, reducedMotion: "reduce" });
+        const page = await context.newPage();
+        await returning(page);
+        await page.goto("/");
+        await page.evaluate(() => document.fonts.ready);
+        // with script: once React has taken the page over, so its effects have run
+        if (javaScriptEnabled) {
+          await page.waitForFunction(() => Object.keys(document.querySelector("#work")!).some((key) => key.startsWith("__reactFiber")));
+        }
+        const measure = () =>
+          page.evaluate((ids) => Object.fromEntries(ids.map((id) => [id, Math.round(document.querySelector(id)!.getBoundingClientRect().height)])), SECTIONS);
+        // settled: two looks half a second apart agree
+        let last = "";
+        await expect
+          .poll(async () => {
+            const now = JSON.stringify(await measure());
+            const still = now === last;
+            last = now;
+            return still;
+          }, { intervals: [500] })
+          .toBe(true);
+        heights.push(JSON.parse(last));
+        await context.close();
+      }
+      expect(heights[1], "with script, as without").toEqual(heights[0]);
+    });
+  }
+});

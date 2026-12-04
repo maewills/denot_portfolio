@@ -488,9 +488,9 @@ Any character not listed for a season shows as it is drawn today.
 The hero and the band are regraded autumn paintings in other seasons. To
 replace one with a real seasonal painting, keep the **same composition and
 size (1536 x 1024)** so the tree tops stay where the Festive pieces expect
-them, then point that season's background at it in `src/app/seasons.css` and
-set its `grade` to `none`. If the trees have moved, regenerate the tree-top
-mask (below).
+them, then point that season's background at it in `src/app/seasons.css` (the
+band's is `.season-band-bg`) and set its `grade` to `none`. If the trees have
+moved, regenerate the tree-top mask (below).
 
 ### Spring's tree in blossom and its dew
 
@@ -605,6 +605,22 @@ bookmark's motto, questions and button. `{season}` in
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
   to a wide desktop.
+- **The "How we work" band's picture** is one layer, `.season-band-bg`,
+  fixed to the screen and clipped to the band, in every season (autumn's
+  grade is `none`) and at every width: the band is a window onto a still
+  landscape, as `background-attachment: fixed` made it on a desktop (phones
+  ignore that, or repaint it on every scroll). The picture **covers the
+  screen, never the band**. On a phone the band is several screens tall, and
+  a picture covering all of it was blown up five to twelve times and looked
+  low resolution; covering the screen it is drawn at the size it is on a
+  desktop. On a phone it is as tall as the screen with the browser's bars
+  tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
+  The band's Festive pieces are laid out against the same fixed box. Its
+  paper colour is part of the layer, since the picture's left half fades
+  into it and the season's grade tints both. It is clipped twice: `clip-path`
+  and `clip`, which snaps the band's edges to whole pixels as the band's own
+  background once did, and which iOS Safari has always honoured for a fixed
+  child.
 
 **What is remembered**, in `localStorage` only, never sent anywhere:
 
@@ -705,7 +721,10 @@ season, and always `picker` for Festive (the lightbulb).
   see-through, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
   clouds), the band's tree and dew, held still with reduced motion and the
-  band's dew hidden on a phone; summer's grass with no piles and whole
+  band's dew hidden on a phone; the band's picture covering the screen, not
+  the band, on a phone and a desktop in autumn and spring, holding still as
+  the words scroll over it and showing nowhere past the band's edges;
+  summer's grass with no piles and whole
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
   usual height), every head showing above the grass; and its glow, from the
@@ -720,7 +739,11 @@ season, and always `picker` for Festive (the lightbulb).
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
   be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
-  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  analytics only after consent. `e2e/site-pages.spec.ts`, "background
+  pictures on a phone": on every page, in all four seasons with Festive on,
+  no background picture is drawn bigger than it is (more than one CSS pixel
+  for each of its pixels); run against the code before, it names the band's
+  picture, drawn at 1.87 times its size. `e2e/entrances.spec.ts` films the home
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
