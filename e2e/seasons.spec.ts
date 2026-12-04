@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
-import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -1014,8 +1014,13 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     const rec = await bookmarkOut(page);
     await page.reload();
     expect(await asked(page)).toBe("1");
-    await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
-    expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "left_page" });
+    // Said as the page went, which Chromium sends past page.route: the
+    // stand-in PostHog hears it (live, the real one does, out of sight).
+    if (!LIVE) {
+      await expect
+        .poll(async () => (await rec.sentAsPagesWent()).find((e) => e.event === "season_prompt_closed")?.properties)
+        .toMatchObject({ how: "left_page" });
+    }
     await page.waitForTimeout(9_000);
     await expect(bookmark(page)).toHaveCount(0);
   });

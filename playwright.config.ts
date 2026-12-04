@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 import { DEFAULT_COPY } from "./src/lib/copy/site-copy";
+import { FAKE_POSTHOG_PORT, FAKE_POSTHOG_URL, LIVE } from "./e2e/support/analytics";
 
 const PORT = 3100;
 /** The stand-in Notion the build reads Field Notes from (e2e/support/fake-notion.mts). */
@@ -25,7 +26,9 @@ writeFileSync(SITE_COPY_FILE, JSON.stringify(DEFAULT_COPY));
  *
  * The build uses NEXT_PUBLIC_ANALYTICS_FORCE=true so tracking runs on localhost,
  * and reads every word and Field Notes from a stand-in Notion started first
- * (e2e/support/fake-notion.mts), so no Notion account is needed.
+ * (e2e/support/fake-notion.mts), so no Notion account is needed. Unless live,
+ * its /ingest goes to a stand-in PostHog (e2e/support/fake-posthog.mts): what
+ * a page sends as it goes slips past page.route, and must not reach PostHog.
  * First run on a new machine: npx playwright install chromium
  */
 export default defineConfig({
@@ -46,9 +49,20 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 30_000,
     },
+    ...(LIVE
+      ? []
+      : [
+          {
+            command: `node --disable-warning=ExperimentalWarning e2e/support/fake-posthog.mts ${FAKE_POSTHOG_PORT}`,
+            url: `${FAKE_POSTHOG_URL}/__requests`,
+            reuseExistingServer: false,
+            timeout: 30_000,
+          },
+        ]),
     {
       command: `npx next build && npx next start -p ${PORT}`,
       env: {
+        ...(LIVE ? {} : { POSTHOG_INGEST_STAND_IN: FAKE_POSTHOG_URL }),
         NEXT_PUBLIC_ANALYTICS_FORCE: "true",
         NEXT_TELEMETRY_DISABLED: "1",
         NOTION_TOKEN: "ntn_e2e_stand_in",
