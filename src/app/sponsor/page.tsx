@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { KofiPanel } from "@/components/KofiPanel";
+import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Sponsor the work: a coffee through whichever tipping pages are set up in
- * Notion (and Ko-fi's own panel, on the page, once asked for); REPO THEM,
+ * Notion (Ko-fi's button opening Ko-fi's own panel in a popup); REPO THEM,
  * sponsored through GitHub Sponsors; and the projects to get involved with,
  * each on its own site. No button opens an email (src/lib/site/support.ts). Clicks are counted
  * as support_clicked.
@@ -66,28 +66,35 @@ export default async function SponsorPage() {
             {t("support.ui.coffee.intro")}
           </p>
           <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-fn-reveal="">
-            {ways.map(({ way, url, label }, i) => (
-              <li key={way}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener"
-                  data-support={way}
-                  className={i === 0 ? "btn btn-primary pg-support-way" : "btn btn-secondary pg-support-way"}
-                  aria-label={fillIn(t("support.ui.newTab"), { label })}
-                >
-                  <SocialIcon name={way} />
-                  <span>{label}</span>
-                </a>
-              </li>
-            ))}
+            {ways.map(({ way, url, label }, i) => {
+              const className = i === 0 ? "btn btn-primary pg-support-way" : "btn btn-secondary pg-support-way";
+              return (
+                <li key={way}>
+                  {way === "kofi" && kofi ? (
+                    <KofiPopup
+                      href={url}
+                      panel={kofi}
+                      label={label}
+                      labels={{ title: t("support.ui.kofi.title"), close: t("support.ui.kofi.close") }}
+                      className={className}
+                    />
+                  ) : (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener"
+                      data-support={way}
+                      className={className}
+                      aria-label={fillIn(t("support.ui.newTab"), { label })}
+                    >
+                      <SocialIcon name={way} />
+                      <span>{label}</span>
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-          {kofi ? (
-            <KofiPanel
-              src={kofi}
-              labels={{ open: t("support.ui.kofi.open"), note: t("support.ui.kofi.note"), title: t("support.ui.kofi.title") }}
-            />
-          ) : null}
         </section>
       ) : null}
 

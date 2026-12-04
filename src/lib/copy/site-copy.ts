@@ -514,11 +514,10 @@ const WRITTEN = {
   "support.way.kofi": "Ko-fi",
   "support.way.githubsponsors": "GitHub Sponsors",
   "support.ui.ways": "Ways to give",
-  // Ko-fi's own panel, opened on the page: the button, the line under it, and
-  // the panel's name for screen readers
-  "support.ui.kofi.open": "Give through Ko-fi, right here",
-  "support.ui.kofi.note": "Opens Ko-fi's own panel on this page. Nothing loads from Ko-fi until you press; once it does, Ko-fi sees your visit.",
+  // Ko-fi's own panel, in a popup opened by the Ko-fi button: its name for
+  // screen readers, and the button that closes it
   "support.ui.kofi.title": "Ko-fi: give to Megan Aileen Williams",
+  "support.ui.kofi.close": "Close",
   "support.ui.newTab": "{label} (opens in a new tab)",
   "support.ui.sponsor.heading": "Sponsor a project",
   "support.ui.sponsor.intro": "Back REPO THEM through GitHub Sponsors: its hosting and upkeep, and the features it is still missing.",

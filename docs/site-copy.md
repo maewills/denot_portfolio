@@ -199,9 +199,13 @@ Link is set, in the order above; with none set, the page offers sponsorship
 alone. An address that is not `https`, or not on that service's own site, is
 ignored, so a slip never sends a supporter somewhere else.
 
-- **Ko-fi's Link** also gives the page Ko-fi's own panel for giving, opened
-  on the page by a button (`support.ui.kofi.open`, `.note`, `.title`).
-  Nothing loads from Ko-fi until a visitor presses it.
+- **Ko-fi's Link** also makes Ko-fi's button open Ko-fi's own panel for
+  giving in a popup over the page (`src/components/KofiPopup.tsx`): its
+  name for screen readers is `support.ui.kofi.title`, its Close button
+  `support.ui.kofi.close`. Nothing loads from Ko-fi until a visitor presses
+  the button; pressed with Cmd or Ctrl, it opens Ko-fi in a new tab.
+  (`support.ui.kofi.open` and `.note`, the words of the panel that once
+  opened inline, are no longer used.)
 - **GitHub Sponsors' Link** is also where "Sponsor REPO THEM" on the
   Sponsor page and "Sponsor this project" on its case study go. Without a
   good Link they go to `https://github.com/sponsors/maewills`

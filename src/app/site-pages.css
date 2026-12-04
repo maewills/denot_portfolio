@@ -1457,41 +1457,154 @@ a.pg-folio-shots:hover {
   width: 1.15rem;
   height: 1.15rem;
 }
-/* Ko-fi's own panel, opened on the page: a button and a line saying what it
-   loads, then the panel in their place, on a slip like the projects' */
-.pg-kofi {
-  margin: 1.5rem 0 0;
+/* Ko-fi's own panel, in a popup over the page (src/components/KofiPopup.tsx):
+   a paper card holding a bar (Ko-fi's name, Close) and Ko-fi's panel under
+   it. The dialog is the whole screen, the shade drawn by its backdrop, so a
+   press anywhere off the card is a press on the dialog itself and closes it.
+   On a phone the card is the whole screen. */
+.pg-kofi-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: hidden;
 }
-.pg-kofi-open {
-  gap: 0.65rem;
-  max-width: 100%;
-  white-space: normal;
-  text-align: left;
+.pg-kofi-dialog[open] {
+  display: grid;
+  place-items: center;
 }
-.pg-kofi-open svg {
+.pg-kofi-dialog::backdrop {
+  background: rgb(var(--k-26-15-2) / 0.62);
+}
+.pg-kofi-card {
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, 100% - 2rem);
+  /* the panel's own height, or the screen's less a margin */
+  height: min(calc(712px + 3.6rem), 100% - 2rem);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  box-shadow: 0 30px 60px -30px rgb(var(--k-40-20-4) / 0.7);
+  animation: pg-kofi-rise 0.45s var(--ease-out-expo) both;
+}
+.pg-kofi-bar {
+  display: flex;
   flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.6rem;
+  padding: 0 0.6rem 0 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
 }
-.pg-kofi-note {
-  max-width: 34rem;
-  margin: 0.7rem 0 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
+.pg-kofi-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  min-width: 0;
+  font: italic 400 1.25rem / 1 var(--font-display);
+  color: var(--color-ash);
+}
+.pg-kofi-name svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.pg-kofi-name span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pg-kofi-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font: 500 0.75rem / 1 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--color-charcoal);
+  cursor: pointer;
+  transition: color 0.3s var(--ease-smooth);
 }
+.pg-kofi-close:hover {
+  color: var(--color-pumpkin);
+}
+.pg-kofi-close:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 2px;
+}
+/* a cross of two pencil strokes */
+.pg-kofi-cross {
+  position: relative;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.pg-kofi-cross::before,
+.pg-kofi-cross::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.pg-kofi-cross::after {
+  transform: rotate(-45deg);
+}
+/* Ko-fi's panel, on Ko-fi's own grey, out of sight until it has drawn itself */
 .pg-kofi-frame {
   display: block;
+  flex: 1;
   width: 100%;
-  max-width: 34rem;
-  height: 712px;
-  padding: 4px;
+  min-height: 0;
+  border: 0;
   background: #f9f9f9;
-  border: 1px solid var(--color-rule);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-smooth);
+}
+.pg-kofi-frame[data-ready] {
+  opacity: 1;
 }
 .pg-kofi-frame:focus-visible {
   outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
+  outline-offset: -2px;
+}
+@keyframes pg-kofi-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (max-width: 540px) {
+  .pg-kofi-card {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-kofi-card {
+    animation: none;
+  }
+  .pg-kofi-frame {
+    transition: none;
+  }
 }
 /* The projects, as slips on the page: two to a row on a wide screen */
 .pg-sponsors {
