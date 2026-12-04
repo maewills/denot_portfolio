@@ -209,6 +209,31 @@ test.describe("the frames on the Art page", () => {
   });
 });
 
+/** Once the card's entrance has played: the buttons dealt in, the icons
+ *  popped up. Its loops (the ring's turn, the glint) never finish, and the
+ *  landscape behind it is not waited for. */
+const entered = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => {
+          const target = (animation.effect as KeyframeEffect | null)?.target;
+          return target?.closest(".bio-card") && animation.effect?.getComputedTiming().iterations !== Infinity;
+        })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+
+/** A visitor who has answered the cookie banner, so it covers nothing. */
+const answered = (page: Page) =>
+  page.addInitScript(() => {
+    try {
+      window.localStorage.setItem("analytics-consent", "false");
+      window.localStorage.setItem("cookie-consent", "essential");
+    } catch {}
+  });
+
 test.describe("the link-in-bio page on a phone", () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true });
 
@@ -217,6 +242,7 @@ test.describe("the link-in-bio page on a phone", () => {
 
   test("is one column of big buttons, with the newest note and her profiles", async ({ page }) => {
     await page.goto("/links");
+    await entered(page);
     expect(await noSidewaysScroll(page)).toBe(true);
     const buttons = page.locator(".bio-link");
     await expect(buttons.first()).toHaveText(/See my work/);
@@ -235,6 +261,31 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(page.locator(".bio-social a")).toHaveCount(4);
     // No site nav or leaf pile here: this page is opened inside social apps.
     await expect(page.locator("nav.fixed")).toHaveCount(0);
+  });
+
+  test("stands in the landscape, which never takes a tap from a button", async ({ page }) => {
+    await answered(page);
+    const served = new Map<string, number>();
+    page.on("response", (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/links/")) served.set(path, response.status());
+    });
+    await page.goto("/links");
+    await entered(page);
+    const scene = page.locator("[data-bio-scene]");
+    await expect(scene).toHaveAttribute("aria-hidden", "true");
+    await expect(scene.locator(".bio-layer")).toHaveCount(5);
+    expect(await scene.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    // every layer's picture is served, and nothing of the scene sits over a button
+    await expect.poll(() => ["back", "right", "ground-far", "ground-near", "left"].every((name) => served.get(`/links/${name}.webp`) === 200)).toBe(true);
+    const button = page.locator(".bio-link").first();
+    const box = (await button.boundingBox())!;
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest(".bio-link") !== null, [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toBe(true);
+    // a press drops a ring of ink, which clears away
+    await button.dispatchEvent("pointerdown", { clientX: box.x + 20, clientY: box.y + 10, pointerType: "touch", button: 0 });
+    await expect(button.locator(".bio-ripple")).toHaveCount(1);
+    await expect(button.locator(".bio-ripple")).toHaveCount(0, { timeout: 3000 });
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
@@ -284,6 +335,81 @@ test.describe("the nav", () => {
       expect(tight.clearOfRight).toBeGreaterThanOrEqual(16);
     });
   }
+});
+
+test.describe("the link-in-bio page's landscape on a desktop", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** How far each layer's picture is moved by the pointer, and its whole box by the scroll. */
+  const layers = (page: Page) =>
+    page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
+      Object.fromEntries(
+        els.map((el) => {
+          const art = new DOMMatrix(getComputedStyle(el.querySelector(".bio-layer-art")!).transform);
+          const box = new DOMMatrix(getComputedStyle(el).transform);
+          return [(el as HTMLElement).dataset.layer!, { x: art.m41, y: art.m42, rise: box.m42, scale: box.a }];
+        }),
+      ),
+    );
+
+  test.beforeEach(({ page }) => answered(page));
+
+  test("follows the mouse, the near tree swinging further than the far sky", async ({ page }) => {
+    await page.goto("/links");
+    await expect(page.locator("[data-bio-scene]")).toHaveAttribute("data-motion", "on");
+    await page.mouse.move(640, 400);
+    await page.mouse.move(1270, 790, { steps: 8 });
+    await expect.poll(async () => (await layers(page)).left.x, { timeout: 5000 }).toBeLessThan(-15);
+    const moved = await layers(page);
+    expect(moved.back.x).toBeLessThan(0);
+    expect(Math.abs(moved.left.x)).toBeGreaterThan(Math.abs(moved.back.x) * 4);
+    expect(moved.left.y).toBeLessThan(moved.back.y);
+  });
+
+  test("walks into the picture as the page scrolls, near layers rising most", async ({ page }) => {
+    await page.goto("/links");
+    const top = await layers(page);
+    expect(top.left.rise).toBeCloseTo(0, 0);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(async () => (await layers(page)).left.rise).toBeLessThan(-40);
+    const foot = await layers(page);
+    expect(foot.back.rise).toBeLessThan(0);
+    expect(foot.left.rise).toBeLessThan(foot["ground-far"].rise);
+    expect(foot["ground-far"].rise).toBeLessThan(foot.back.rise);
+    expect(foot["ground-far"].rise).toBeCloseTo(foot.right.rise, 1);
+    expect(foot.left.scale).toBeGreaterThan(foot.back.scale);
+  });
+
+  test("leans a button towards the mouse and settles it flat again", async ({ page }) => {
+    await page.goto("/links");
+    const button = page.locator(".bio-link").nth(1);
+    await button.scrollIntoViewIfNeeded();
+    await entered(page);
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 4 });
+    await expect.poll(() => button.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--tilt")))).toBeGreaterThan(3);
+    expect(await button.evaluate((el) => getComputedStyle(el).rotate)).not.toBe("none");
+    await page.mouse.move(4, 4, { steps: 4 });
+    await expect.poll(() => button.evaluate((el) => (el as HTMLElement).style.getPropertyValue("--tilt"))).toBe("0deg");
+  });
+});
+
+test.describe("the link-in-bio page with reduced motion", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+
+  test("is the still painting: nothing follows the mouse or the scroll, and nothing drifts", async ({ page }) => {
+    await page.goto("/links");
+    await page.mouse.move(1270, 790, { steps: 8 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(800);
+    await expect(page.locator("[data-bio-scene]")).not.toHaveAttribute("data-motion", "on");
+    const moved = await page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
+      els.flatMap((el) => [getComputedStyle(el).transform, getComputedStyle(el.querySelector(".bio-layer-art")!).transform]),
+    );
+    expect(new Set(moved)).toEqual(new Set(["none"]));
+    await expect(page.locator(".bio-drift")).toBeHidden();
+    await expect(page.locator(".bio-link").first()).toBeVisible();
+  });
 });
 
 test.describe("Denot's mark", () => {

@@ -11,6 +11,7 @@ npm run notion:fake  # a stand-in Notion with sample notes, for working on Field
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
 npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
+npm run links:scene  # cut the landscape behind /links into parallax layers (docs/links.md; needs Python with Pillow, NumPy, SciPy)
 npm run build
 ```
 
@@ -60,6 +61,14 @@ of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
 a walnut oval. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
 and adding one.
+
+The link-in-bio page stands in the home page's opening landscape, cut into
+five layers that move in parallax with the mouse, an Android phone's tilt
+and the scroll, with the season's pieces drifting through it. Its buttons
+are slips of paper that deal in, lean towards the mouse, lift and catch the
+light; the first is a bookplate tooled in gold. With reduced motion it is the
+still painting. **[docs/links.md](docs/links.md)** covers what moves and how,
+and cutting the layers again with `npm run links:scene`.
 
 Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
 London**. It is also the favicon and the home-screen icon. The logo files
@@ -263,3 +272,21 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
   - accepting again works.
 
   By default, outgoing analytics data is intercepted and never delivered. Run `E2E_LIVE=1 npm run test:e2e` to send it to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
+
+## Retired components
+
+Sections no page drew any more were taken out of `src/components/`. Git
+keeps every line; to bring one back, check it out from the commit before it
+went:
+
+| Component | Bring it back with |
+|---|---|
+| Philosophy, WhoWeWorkWith, MagicalModal, CurvedFlow, GrandFinale, MeanderingTimeline, WebGLShowcase, ConceptSection, HorizontalScroll, Skills, Closing | `git checkout d7cb801 -- src/components/<Name>.tsx` |
+| WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
+| LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
+
+Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
+letters with `.char`; both rules went with them, and are still in
+`src/app/globals.css` at those commits. A component comes back on the site
+only once a page imports it, and its words must then move into Site Copy
+slots: `src/lib/copy/every-word.test.ts` checks every file a page loads.

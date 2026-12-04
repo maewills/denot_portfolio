@@ -119,6 +119,11 @@ at 40 seconds fades away then. Summer's dandelion seeds rise for about 9
 seconds, then fade. The clock only runs while the tab is in view, so a page
 opened in a background tab still gets its waves. (`src/lib/season/drift.ts`)
 
+The link-in-bio page ([links.md](links.md)) has no nav and no pile, but its
+landscape takes the season's grade like the "How we work" band, and the
+season's own pieces drift through it: the site's watercolour leaves, snow,
+blossom, or seeds rising. Two falls each, then gone.
+
 Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.

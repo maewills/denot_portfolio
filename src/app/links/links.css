@@ -1,0 +1,992 @@
+/* ─── Link-in-bio page (/links) ───────────────────────────────────────────
+   Phone first: one narrow column of big buttons over the home page's
+   opening landscape, which moves in parallax as the page scrolls and the
+   pointer (or a tilted phone) moves. docs/links.md tells the whole story.
+
+   The landscape is five layers cut from the painting by
+   scripts/links-scene.py. Each is three boxes (BioScene.tsx):
+     .bio-layer       rises as the page scrolls (here, or BioMotion.tsx
+                      where the browser cannot tie an animation to scroll)
+     .bio-layer-pose  the entrance, and the branch's sway
+     .bio-layer-art   the picture; follows the pointer (BioMotion.tsx)
+   Everything here reads without script; reduced motion stills it all. */
+
+.bio {
+  /* A spring that overshoots a little, for what lifts and pops */
+  --bio-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* When the buttons start dealing in, after the landscape has begun to arrive */
+  --bio-deal: 0.55s;
+  --bio-step: 75ms;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem 4.5rem;
+  background: var(--color-paper);
+}
+
+/* ── The landscape ────────────────────────────────────────────────────── */
+
+.bio-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  /* What shows where the painting fades out at its foot */
+  background: linear-gradient(180deg, var(--color-paper) 0%, var(--k-eddba9) 100%);
+}
+
+/* 40px of picture round every edge, so a layer can move without showing its
+   edge. Sized to the screen with the browser's bars hidden, so it does not
+   jump when they slide away. */
+.bio-scene-frame {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  right: -40px;
+  height: calc(100vh + 80px);
+  height: calc(100lvh + 80px);
+  /* Another season regrades the painting, as the "How we work" band does;
+     autumn's grade is baked into the layers (none here) */
+  filter: var(--scene-grade);
+  /* The painting's own fade into the paper at its foot, drawn once over all
+     five layers (scripts/links-scene.py prints where it starts and ends) */
+  -webkit-mask-image: linear-gradient(180deg, #000 59.9%, transparent 99.9%);
+  mask-image: linear-gradient(180deg, #000 59.9%, transparent 99.9%);
+  animation: bio-dawn 2s var(--ease-out-expo) both;
+}
+@keyframes bio-dawn {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+.bio-layer,
+.bio-layer-pose,
+.bio-layer-art {
+  position: absolute;
+  inset: 0;
+}
+.bio-layer {
+  transform-origin: 50% 60%;
+}
+.bio-layer-art {
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* The hero's own focus (src/lib/season/scenery.ts), unless a layer moves it */
+  background-position: var(--fx, 50%) 60%;
+}
+.bio-scene[data-motion="on"] .bio-layer-art {
+  will-change: transform;
+}
+
+/* On a phone held upright the picture is cropped to its middle third. The
+   branch and the stand of trees are moved in from the sides to frame the
+   portrait, as they frame the path on a wide screen. Each layer holds a fill
+   behind what is in front of it, so this leaves no hole. */
+@media (max-aspect-ratio: 4/5) {
+  .bio-layer[data-layer="left"] {
+    --fx: 18%;
+  }
+  .bio-layer[data-layer="right"] {
+    --fx: 40%;
+  }
+}
+
+/* The entrance: the sky first, the trees closing in from the sides, the
+   meadow rising into place, the near branch swinging in last. */
+.bio-layer-pose {
+  animation: bio-arrive 2.6s var(--ease-out-expo) both;
+  animation-delay: calc(var(--depth) * 0.45s);
+}
+@keyframes bio-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--from-x, 0), var(--from-y, 0), 0) scale(var(--from-s, 1));
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.bio-layer[data-layer="back"] {
+  --from-s: 1.08;
+}
+.bio-layer[data-layer="right"] {
+  --from-x: 5%;
+  --from-y: -2%;
+}
+.bio-layer[data-layer="ground-far"] {
+  --from-y: 3%;
+}
+.bio-layer[data-layer="ground-near"] {
+  --from-y: 7%;
+}
+.bio-layer[data-layer="left"] {
+  --from-x: -8%;
+  --from-y: -5%;
+  --from-s: 1.06;
+}
+
+/* The near branch moves in the breeze, from where it leaves the trunk */
+.bio-layer[data-layer="left"] .bio-layer-pose {
+  transform-origin: 4% 38%;
+  animation:
+    bio-arrive 2.6s var(--ease-out-expo) calc(var(--depth) * 0.45s) both,
+    bio-breeze 12s ease-in-out 3.2s infinite;
+}
+@keyframes bio-breeze {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(0.7deg);
+  }
+  46% {
+    transform: rotate(0.25deg);
+  }
+  72% {
+    transform: rotate(-0.45deg);
+  }
+}
+
+/* The light at the end of the path, breathing slowly */
+.bio-sun {
+  position: absolute;
+  left: 47%;
+  top: 44%;
+  width: 90vmax;
+  height: 90vmax;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 247 226 / 0.62), rgb(255 238 196 / 0.24) 46%, transparent 74%);
+  animation: bio-breathe 10s ease-in-out 2.4s infinite;
+}
+@keyframes bio-breathe {
+  50% {
+    opacity: 0.6;
+    transform: scale(1.07);
+  }
+}
+
+/* Walking into the picture as the page scrolls: each layer rises by its
+   depth times 90px and grows by its depth times 5% from the top of the page
+   to its foot (TRAVEL and DOLLY in src/lib/links/parallax.ts). */
+@supports (animation-timeline: scroll()) {
+  .bio-layer {
+    animation: bio-walk linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes bio-walk {
+  to {
+    transform: translate3d(0, calc(var(--depth) * -90px), 0) scale(calc(1 + var(--depth) * 0.05));
+  }
+}
+
+/* The season's pieces drifting down through the picture: two falls each,
+   then gone, as everywhere on the site (src/lib/season/drift.ts) */
+.bio-drift {
+  position: absolute;
+  inset: 0;
+}
+.bio-drift-piece {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  animation: bio-fall var(--fall) linear var(--delay) 2;
+}
+.bio-drift-piece b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--art) center / contain no-repeat;
+  animation: bio-flutter calc(var(--fall) / 3.2) ease-in-out var(--delay) 7 alternate;
+}
+/* Near pieces are out of focus, as if just in front of the lens */
+.bio-drift-near b {
+  filter: blur(0.9px);
+}
+@keyframes bio-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0);
+  }
+  9%,
+  86% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 108vh, 0);
+  }
+}
+@keyframes bio-flutter {
+  from {
+    transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--spin) * -0.5));
+  }
+  to {
+    transform: translateX(var(--sway)) rotate(calc(var(--spin) * 0.5));
+  }
+}
+/* Fewer on a phone */
+@media (max-width: 520px) {
+  .bio-drift-piece:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+/* Autumn: the site's watercolour leaves */
+.bio-drift-piece:nth-child(6n + 1) { --art: url("/links/leaf-1.webp"); }
+.bio-drift-piece:nth-child(6n + 2) { --art: url("/links/leaf-2.webp"); }
+.bio-drift-piece:nth-child(6n + 3) { --art: url("/links/leaf-3.webp"); }
+.bio-drift-piece:nth-child(6n + 4) { --art: url("/links/leaf-4.webp"); }
+.bio-drift-piece:nth-child(6n + 5) { --art: url("/links/leaf-5.webp"); }
+.bio-drift-piece:nth-child(6n + 6) { --art: url("/links/leaf-6.webp"); }
+/* Winter: snowflakes and snowballs */
+:root[data-season="winter"] .bio-drift-piece:nth-child(4n + 1) { --art: url("/seasons/winter/snowflake-1.webp"); }
+:root[data-season="winter"] .bio-drift-piece:nth-child(4n + 2) { --art: url("/seasons/winter/snowball-1.webp"); }
+:root[data-season="winter"] .bio-drift-piece:nth-child(4n + 3) { --art: url("/seasons/winter/snowflake-3.webp"); }
+:root[data-season="winter"] .bio-drift-piece:nth-child(4n + 4) { --art: url("/seasons/winter/snowball-3.webp"); }
+/* Spring: blossom and loose petals */
+:root[data-season="spring"] .bio-drift-piece:nth-child(4n + 1) { --art: url("/seasons/spring/petal-1.webp"); }
+:root[data-season="spring"] .bio-drift-piece:nth-child(4n + 2) { --art: url("/seasons/spring/blossom-1.webp"); }
+:root[data-season="spring"] .bio-drift-piece:nth-child(4n + 3) { --art: url("/seasons/spring/petal-4.webp"); }
+:root[data-season="spring"] .bio-drift-piece:nth-child(4n + 4) { --art: url("/seasons/spring/petal-6.webp"); }
+/* Summer: dandelion seeds, rising */
+:root[data-season="summer"] .bio-drift-piece { --art: url("/seasons/summer/seed-1.webp"); animation-name: bio-rise; }
+@keyframes bio-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108vh, 0);
+  }
+  12%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0);
+  }
+}
+
+/* A darker edge, so the middle reads as lit */
+.bio-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 125% 95% at 50% 38%, transparent 58%, rgb(var(--k-26-15-2) / 0.17) 100%);
+}
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+
+.bio-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 27rem;
+}
+
+.bio-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.9rem;
+}
+/* A pool of paper behind the words, so they read over leaves and sky */
+.bio-head::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -2.25rem -1.75rem;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--k-242-228-196) / 0.9),
+    rgb(var(--k-242-228-196) / 0.62) 58%,
+    rgb(var(--k-242-228-196) / 0) 100%
+  );
+  animation: bio-fade 1.6s ease-out 0.15s both;
+}
+
+/* The portrait in a ring of the bookplate's words, turning slowly */
+.bio-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 8.75rem;
+  height: 8.75rem;
+  animation: bio-pop 1s var(--bio-spring) 0.25s both;
+}
+.bio-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--k-240-120-32) / 0.5), rgb(var(--k-240-120-32) / 0) 100%);
+  animation: bio-glow 5s ease-in-out 1.4s infinite;
+}
+.bio-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--k-8a3a05);
+  animation: bio-turn 60s linear infinite;
+}
+.bio-ring text {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  fill: currentColor;
+}
+.bio-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+@keyframes bio-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bio-avatar {
+  position: relative;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-pumpkin);
+  box-shadow:
+    0 0 0 4px rgb(var(--k-242-228-196) / 0.85),
+    0 14px 30px rgb(var(--k-26-15-2) / 0.28);
+}
+.bio-sigil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--k-4a3b32);
+  color: var(--k-f2e4c4);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+}
+.bio-name {
+  margin: 0.85rem 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 8vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  text-wrap: balance;
+  text-shadow: 0 0 18px rgb(var(--k-242-228-196) / 0.9);
+  animation: bio-ink 1.3s var(--ease-out-expo) 0.45s both;
+}
+/* Inked in from the left, like the hero's line above its title */
+@keyframes bio-ink {
+  from {
+    opacity: 0;
+    clip-path: inset(-10% 100% -10% 0);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-10% -2% -10% 0);
+  }
+}
+.bio-handle,
+.bio-roles,
+.bio-line {
+  text-shadow:
+    0 0 2px rgb(var(--k-242-228-196) / 0.9),
+    0 0 12px rgb(var(--k-242-228-196) / 0.95);
+  animation: bio-up 0.9s var(--ease-out-expo) both;
+}
+.bio-handle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--k-8a3a05);
+  animation-delay: 0.7s;
+}
+.bio-roles {
+  margin: 0.75rem 0 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--k-6b5030);
+  animation-delay: 0.8s;
+}
+.bio-line {
+  max-width: 22rem;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+  animation-delay: 0.9s;
+}
+
+/* ── The buttons ──────────────────────────────────────────────────────── */
+
+.bio-links {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bio-links li {
+  position: relative;
+  /* each button leans in its own perspective, from its own middle */
+  perspective: 800px;
+}
+
+.bio-link {
+  /* set by BioMotion.tsx under a mouse: the lean, and where the light falls */
+  --ax: 1;
+  --ay: 0;
+  --tilt: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 4rem;
+  padding: 0.8rem 3.1rem;
+  background: color-mix(in srgb, var(--color-slip) 94%, transparent);
+  border-radius: 10px 10px 2px 2px;
+  box-shadow:
+    0 1px 2px rgb(var(--k-26-15-2) / 0.28),
+    0 10px 24px -14px rgb(var(--k-26-15-2) / 0.5),
+    inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.06);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  rotate: var(--ax) var(--ay) 0 var(--tilt);
+  transition:
+    translate 0.6s var(--bio-spring),
+    scale 0.5s var(--bio-spring),
+    rotate 0.35s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo),
+    background-color 0.3s;
+  /* dealt in one after another, like cards onto a table */
+  animation: bio-deal 1s var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--bio-deal) + var(--i, 0) * var(--bio-step));
+}
+@keyframes bio-deal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) rotateX(-28deg) scale(0.96);
+  }
+}
+
+/* A light passing over the paper as it lifts */
+.bio-link::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 36%, rgb(255 252 242 / 0.72) 50%, transparent 64%);
+  transform: translateX(-120%);
+}
+/* A warm light under the mouse */
+.bio-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(14rem circle at var(--mx) var(--my), rgb(var(--k-240-120-32) / 0.2), transparent 70%);
+  transition: opacity 0.45s;
+}
+.bio-link-label,
+.bio-link-note {
+  position: relative;
+  z-index: 2;
+}
+.bio-link-label {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.15;
+  /* underlined in pencil as the button lifts */
+  padding-bottom: 0.14em;
+  background: var(--orn-pencil-line) 0 100% / 0% 0.34em no-repeat;
+  transition: background-size 0.6s var(--ease-out-expo);
+}
+.bio-link-note {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--k-6b5030);
+}
+/* The pencil arrow, sliding in on the right; it points up and out for a
+   link to another site */
+.bio-link-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 1.05rem;
+  width: 1.9rem;
+  height: 0.9rem;
+  margin-top: -0.45rem;
+  background: var(--orn-pencil-arrow) center / contain no-repeat;
+  opacity: 0;
+  translate: -12px 0;
+  transition:
+    opacity 0.35s,
+    translate 0.6s var(--bio-spring);
+}
+.bio-link[target="_blank"] .bio-link-arrow {
+  rotate: -32deg;
+}
+
+@media (hover: hover) {
+  .bio-link:hover {
+    translate: 0 -4px;
+    box-shadow:
+      0 2px 4px rgb(var(--k-26-15-2) / 0.18),
+      0 22px 36px -16px rgb(var(--k-26-15-2) / 0.55),
+      inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.06);
+    background-color: color-mix(in srgb, var(--k-fff6de) 97%, transparent);
+  }
+  .bio-link:hover::before {
+    animation: bio-sheen 1s var(--ease-out-expo);
+  }
+  .bio-link:hover::after {
+    opacity: 1;
+  }
+  .bio-link:hover .bio-link-label {
+    background-size: 100% 0.34em;
+  }
+  .bio-link:hover .bio-link-arrow {
+    opacity: 0.9;
+    translate: 0 0;
+  }
+}
+.bio-link:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+  translate: 0 -4px;
+}
+.bio-link:focus-visible::before {
+  animation: bio-sheen 1s var(--ease-out-expo);
+}
+.bio-link:focus-visible .bio-link-label {
+  background-size: 100% 0.34em;
+}
+.bio-link:focus-visible .bio-link-arrow {
+  opacity: 0.9;
+  translate: 0 0;
+}
+/* A press: the paper gives a little, then springs back */
+.bio-link:active {
+  scale: 0.975;
+  translate: 0 0;
+  transition-duration: 0.12s;
+}
+/* No hover on a phone: the arrows stay, quietly, to say each slip is a link */
+@media (hover: none) {
+  .bio-link-arrow {
+    opacity: 0.55;
+    translate: 0 0;
+  }
+}
+@keyframes bio-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* The newest Field Note: a live pumpkin dot by its label */
+.bio-link[data-bio-latest] .bio-link-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k-8a3a05);
+}
+.bio-link[data-bio-latest] .bio-link-note::before,
+.bio-link[data-bio-latest] .bio-link-note::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+}
+.bio-link[data-bio-latest] .bio-link-note::before {
+  background: var(--color-pumpkin);
+}
+.bio-link[data-bio-latest] .bio-link-note::after {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -0.225rem;
+  border: 1.5px solid var(--color-pumpkin);
+  box-sizing: border-box;
+  animation: bio-ping 2.4s ease-out 2s infinite;
+}
+@keyframes bio-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+/* The first button: a bookplate in ink, tooled in gold, the light catching
+   the gold now and then */
+.bio-link-featured {
+  min-height: 4.6rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: var(--orn-notch);
+  mask: var(--orn-notch);
+}
+.bio-link-featured::before {
+  background: linear-gradient(105deg, transparent 40%, rgb(255 236 186 / 0.34) 50%, transparent 60%);
+  animation: bio-glint 6.5s var(--ease-in-out-circ) 2.8s infinite;
+}
+.bio-link-featured::after {
+  background: radial-gradient(14rem circle at var(--mx) var(--my), rgb(var(--k-212-184-96) / 0.28), transparent 70%);
+}
+@keyframes bio-glint {
+  0% {
+    transform: translateX(-120%);
+  }
+  26%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+/* Pumpkin wipes across from the left as it lifts */
+.bio-link-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-pumpkin);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+/* The gold tooling: a rule 6px in, its corners turned round the notches */
+.bio-link-gilt {
+  --gold: var(--color-moon);
+  position: absolute;
+  inset: 6px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.85;
+  background:
+    radial-gradient(circle at -6px -6px, transparent 13.3px, var(--gold) 13.6px, var(--gold) 14.5px, transparent 14.8px) 0 0 / 9px 9px no-repeat,
+    radial-gradient(circle at calc(100% + 6px) -6px, transparent 13.3px, var(--gold) 13.6px, var(--gold) 14.5px, transparent 14.8px) 100% 0 / 9px 9px no-repeat,
+    radial-gradient(circle at -6px calc(100% + 6px), transparent 13.3px, var(--gold) 13.6px, var(--gold) 14.5px, transparent 14.8px) 0 100% / 9px 9px no-repeat,
+    radial-gradient(circle at calc(100% + 6px) calc(100% + 6px), transparent 13.3px, var(--gold) 13.6px, var(--gold) 14.5px, transparent 14.8px) 100% 100% / 9px 9px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 50% 0 / calc(100% - 13.3px) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 50% 100% / calc(100% - 13.3px) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 50% / 1px calc(100% - 13.3px) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 50% / 1px calc(100% - 13.3px) no-repeat;
+  transition: opacity 0.4s;
+}
+.bio-link-featured .bio-link-label {
+  background-image: var(--orn-pencil-line-light);
+}
+.bio-link-featured .bio-link-note {
+  color: var(--k-f0c98a);
+}
+.bio-link-featured .bio-link-arrow {
+  /* the pencil, in chalk */
+  filter: brightness(0) invert(0.92) sepia(0.3);
+}
+@media (hover: hover) {
+  .bio-link-featured:hover {
+    background-color: var(--color-ink);
+    box-shadow: none;
+  }
+  .bio-link-featured:hover .bio-link-wipe {
+    transform: scaleX(1);
+  }
+  .bio-link-featured:hover .bio-link-gilt {
+    opacity: 1;
+  }
+}
+.bio-link-featured:focus-visible .bio-link-wipe {
+  transform: scaleX(1);
+}
+/* Its glow on the page, breathing */
+.bio-links li:has(> .bio-link-featured)::before {
+  content: "";
+  position: absolute;
+  inset: -1.1rem -0.9rem;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--k-240-120-32) / 0.34), rgb(var(--k-240-120-32) / 0) 100%);
+  animation:
+    bio-fade 1.2s ease-out calc(var(--bio-deal) + 0.3s) both,
+    bio-glow 4.8s ease-in-out 2.2s infinite;
+}
+@keyframes bio-glow {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* A ring of ink where a press came down (BioMotion.tsx) */
+.bio-ripple {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--k-196-82-10) / 0.24), rgb(var(--k-196-82-10) / 0.1) 62%, transparent 72%);
+  transform: scale(0);
+  animation: bio-ripple 0.8s var(--ease-out-expo) forwards;
+}
+.bio-link-featured .bio-ripple {
+  background: radial-gradient(closest-side, rgb(255 236 186 / 0.3), rgb(255 236 186 / 0.1) 62%, transparent 72%);
+}
+@keyframes bio-ripple {
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* ── Her profiles ─────────────────────────────────────────────────────── */
+
+.bio-social {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bio-social li {
+  position: relative;
+  /* popped in after the buttons */
+  animation: bio-pop 0.8s var(--bio-spring) both;
+  animation-delay: calc(var(--bio-deal) + (var(--n, 8) + 1) * var(--bio-step) + var(--j, 0) * 70ms);
+}
+.bio-social a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-slip) 94%, transparent);
+  box-shadow:
+    0 1px 2px rgb(var(--k-26-15-2) / 0.28),
+    0 8px 20px -12px rgb(var(--k-26-15-2) / 0.5);
+  color: var(--color-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.3s,
+    translate 0.55s var(--bio-spring),
+    rotate 0.55s var(--bio-spring),
+    box-shadow 0.45s var(--ease-out-expo);
+}
+/* Pumpkin swells from the middle under the mouse */
+.bio-social a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--color-pumpkin);
+  transform: scale(0);
+  transition: transform 0.5s var(--bio-spring);
+}
+.bio-social svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: scale 0.55s var(--bio-spring);
+}
+/* Its name, on a slip above it */
+.bio-social li::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.6rem);
+  translate: -50% 6px;
+  padding: 0.3rem 0.6rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    translate 0.45s var(--bio-spring);
+}
+@media (hover: hover) {
+  .bio-social a:hover {
+    color: var(--color-paper);
+    translate: 0 -4px;
+    rotate: -8deg;
+    box-shadow:
+      0 2px 4px rgb(var(--k-26-15-2) / 0.2),
+      0 16px 26px -12px rgb(var(--k-196-82-10) / 0.6);
+  }
+  .bio-social a:hover::before {
+    transform: scale(1);
+  }
+  .bio-social a:hover svg {
+    scale: 1.12;
+  }
+  .bio-social li:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+.bio-social a:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+  color: var(--color-paper);
+}
+.bio-social a:focus-visible::before {
+  transform: scale(1);
+}
+.bio-social li:has(a:focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+.bio-social a:active {
+  translate: 0 0;
+  transition-duration: 0.12s;
+}
+
+.bio-foot {
+  margin: 2.25rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--k-6b5030);
+  text-shadow: 0 0 10px rgb(var(--k-242-228-196) / 0.95);
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + (var(--n, 8) + 6) * var(--bio-step)) both;
+}
+.bio-foot a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  transition: color 0.25s;
+}
+.bio-foot a:hover {
+  color: var(--color-pumpkin);
+}
+
+@keyframes bio-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bio-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes bio-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ── Reduced motion: the still painting, everything in its place ──────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-scene-frame,
+  .bio-layer,
+  .bio-layer-pose,
+  .bio-layer[data-layer="left"] .bio-layer-pose,
+  .bio-sun,
+  .bio-head::before,
+  .bio-portrait,
+  .bio-portrait::before,
+  .bio-ring,
+  .bio-name,
+  .bio-handle,
+  .bio-roles,
+  .bio-line,
+  .bio-link,
+  .bio-link::before,
+  .bio-link-featured::before,
+  .bio-links li:has(> .bio-link-featured)::before,
+  .bio-link[data-bio-latest] .bio-link-note::after,
+  .bio-social li,
+  .bio-foot {
+    animation: none;
+  }
+  .bio-drift {
+    display: none;
+  }
+  .bio-link,
+  .bio-link-arrow,
+  .bio-link-wipe,
+  .bio-social a,
+  .bio-social a::before,
+  .bio-social svg,
+  .bio-social li::after {
+    transition-property: opacity, color, background-color, box-shadow;
+  }
+  .bio-link:hover,
+  .bio-link:focus-visible,
+  .bio-link:active,
+  .bio-social a:hover,
+  .bio-social a:active,
+  .bio-social a:hover svg {
+    translate: none;
+    rotate: none;
+    scale: none;
+  }
+  .bio-ripple {
+    display: none;
+  }
+}
