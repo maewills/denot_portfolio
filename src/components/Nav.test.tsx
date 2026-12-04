@@ -116,8 +116,13 @@ describe("the phone menu", () => {
       "nav-menu-corner-bl",
     ]);
     for (const corner of corners) expect(corner.getAttribute("aria-hidden")).toBe("true");
-    // the season picker at its foot; Festive is not in it, but in the corner
-    expect(menu.querySelector('[data-season-controls="menu"]')).not.toBeNull();
+    // the season picker is not on it but in the bar, the nav's only one, just
+    // before the menu button; Festive is not in it either, but in the corner
+    expect(menu.querySelector("[data-season-controls]")).toBeNull();
+    const pickers = [...document.querySelectorAll("nav [data-season-controls]")];
+    expect(pickers.map((el) => el.getAttribute("data-season-controls"))).toEqual(["nav"]);
+    expect(pickers[0].compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(pickers[0].parentElement!.className).not.toMatch(/\bhidden\b/);
     expect(menu.querySelector("[data-festive-button]")).toBeNull();
   });
 

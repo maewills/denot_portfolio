@@ -732,20 +732,27 @@ test.describe("the picker", () => {
     }
   });
 
-  test("lives in the menu on a phone", async ({ page }) => {
+  test("sits in the bar on a phone, just left of the menu button, and not in the menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await returning(page);
     await page.goto("/about");
-    await expect(navControls(page)).toBeHidden();
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
-    const menu = page.locator('[data-season-controls="menu"]');
-    await expect(menu).toBeVisible();
-    const size = await menu.locator(".season-picker span").first().boundingBox();
-    expect(size!.width).toBeGreaterThanOrEqual(44);
-    await menu.getByRole("radio", { name: "Winter" }).click({ force: true });
+    const controls = navControls(page);
+    await expect(controls).toBeVisible();
+    const [picker, button] = await Promise.all([controls.boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    expect(picker!.x + picker!.width).toBeLessThan(button!.x);
+    // each season 44 px tall to tap
+    const target = await controls.getByRole("radio", { name: "Winter" }).boundingBox();
+    expect(target!.height).toBeGreaterThanOrEqual(44);
+    // One tap, with no menu to open first.
+    await controls.getByRole("radio", { name: "Winter" }).click({ force: true });
     await expect(html(page)).toHaveAttribute("data-season", "winter");
-    // Away from the home page, choosing a season leaves the menu open.
-    await expect(menu).toBeVisible();
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
+    await expect(page.locator("#nav-menu [data-season-controls]")).toHaveCount(0);
+    // With the menu open it is still there, in the bar; away from the home
+    // page, choosing a season leaves the menu open.
+    await controls.getByRole("radio", { name: "Spring" }).click({ force: true });
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    await expect(page.locator("#nav-menu")).toBeVisible();
     // Festive is not in the menu, and away from the home page there is no bulb at all.
     await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
     await expect(bulb(page)).toHaveCount(0);
@@ -761,8 +768,7 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
     // There, choosing a season starts the page again, from the top.
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await startsAgain(page, () => menu.getByRole("radio", { name: "Summer" }).click({ force: true }));
+    await startsAgain(page, () => controls.getByRole("radio", { name: "Summer" }).click({ force: true }));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
   });
 });
@@ -950,18 +956,21 @@ test.describe("the bookmark hangs from the top of the page", () => {
     await expect(navControls(page).locator(".season-picker")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 
-  test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await firstVisit(page);
-    const at = await layout(page);
-    expect(at.picker).toBeNull(); // the picker is in the closed menu
-    expect(at.ribbon.top).toBe(0);
-    expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
-    // The whole sheet is on screen.
-    const sheet = await bookmark(page).boundingBox();
-    expect(sheet!.x).toBeGreaterThanOrEqual(0);
-    expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(390);
-  });
+  for (const width of [390, 320]) {
+    test(`on a phone ${width} px wide too, it is threaded through the picker in the bar, the whole sheet on screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await firstVisit(page);
+      const at = await layout(page);
+      expect(at.picker).not.toBeNull(); // in the bar, not in a menu
+      expect(Math.abs(at.ribbon.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(at.ribbon.top).toBe(0);
+      expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+      const sheet = await bookmark(page).boundingBox();
+      expect(sheet!.x).toBeGreaterThanOrEqual(0);
+      expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(width);
+    });
+  }
 });
 
 /** How many pixels of a season's drift canvas have anything drawn on them. */

@@ -26,8 +26,8 @@ from the nav. Their choice is remembered in their browser.
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
-   and swings from the top as it settles. On a phone, where the picker is in
-   the menu, it hangs under the menu button. The sheet is printed like the
+   and swings from the top as it settles, on a phone as on a desktop (the
+   picker is in the bar at every width). The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
    floral corners and swash in pumpkin, the bookplate button), and asks one
    thing: **Update season?**, a switch to the season outside their window
@@ -50,7 +50,7 @@ from the nav. Their choice is remembered in their browser.
    a screen reader reads it out); Tab then goes to its switch, whose focus
    ring is the site's pumpkin ring drawn round the switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is at the foot of the menu ([nav.md](nav.md)).
+   phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
    bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
    small, in the bottom right-hand corner of the home page, where a chat helper
@@ -583,7 +583,7 @@ season, and always `picker` for Festive (the lightbulb).
   Festive in
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
-  be at six moments of the program, and lit and steady with reduced motion; the phone menu; reduced motion;
+  be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, and its going

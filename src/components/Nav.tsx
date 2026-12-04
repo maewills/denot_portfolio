@@ -185,8 +185,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
 
           {/* Right side */}
           <div className="flex items-center gap-4 justify-self-end">
-            {/* Season picker: desktop here, phones in the menu */}
-            <div ref={seasonRef} className="season-slot hidden md:flex">
+            {/* Season picker: in the bar at every width, on a phone just
+                left of the menu button, so a season is one tap away */}
+            <div ref={seasonRef} className="season-slot flex">
               <SeasonControls id="nav" words={words} />
             </div>
 
@@ -278,16 +279,6 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                       </motion.li>
                     ))}
                   </motion.ol>
-                  {/* Then the season picker, under its own label, ruled off
-                      as Contents is. Choosing a season leaves the menu
-                      open, so the change can be seen. */}
-                  <div className="nav-menu-season">
-                    <p className="nav-menu-head" aria-hidden="true">
-                      <span className="orn-fleuron" />
-                      {t("nav.season.label")}
-                    </p>
-                    <SeasonControls id="menu" words={words} />
-                  </div>
                 </div>
               </div>
             </motion.div>

@@ -128,14 +128,29 @@
   opacity: 0.55;
 }
 
-/* In the mobile menu: roomier targets (44 px) */
-[data-season-controls="menu"] {
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
+/* On a phone it sits in the bar, just left of the menu button (Nav.tsx),
+   drawn as on a desktop. Each season is still a target a thumb can find,
+   44 px tall: its radio, which takes the tap, runs 6 px above and below the
+   pill, into the bar's empty paper. */
+@media (max-width: 767.98px) {
+  .season-picker input {
+    inset: -6px 0;
+  }
 }
-[data-season-controls="menu"] .season-picker span {
-  width: 44px;
-  height: 44px;
+/* On the narrowest phones (320 px, an iPhone SE's first size), a little
+   smaller, so the pill keeps clear of the logo; still 44 px tall to tap */
+@media (max-width: 359.98px) {
+  .season-picker span {
+    width: 28px;
+    height: 28px;
+  }
+  .season-picker svg {
+    width: 16px;
+    height: 16px;
+  }
+  .season-picker input {
+    inset: -8px 0;
+  }
 }
 
 /* ── Festive: a lightbulb in the corner ───────────────────────────────── */
