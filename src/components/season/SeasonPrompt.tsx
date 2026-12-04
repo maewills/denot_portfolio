@@ -1,16 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { PICKER_IN, navEntranceDelay } from "@/components/nav-entrance";
 import { EVENTS, readConsent, track } from "@/lib/analytics";
 import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
-import { setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
-import { markAsked, wasAsked } from "@/lib/season/storage";
+import { isStartingAgain, setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
+import { bookmarkHeld, holdBookmark, markAsked, releaseBookmark, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
 
 /** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
 export const PROMPT_AFTER_MS = 5600;
+
+/**
+ * Out when a change of season started the page again, it comes back with its
+ * clasp: as the season picker fades in with the nav (Nav.tsx), so does it.
+ */
+export const BACK_AFTER_MS = (navEntranceDelay(true) + PICKER_IN.after) * 1000;
+export const BACK_FADE_MS = PICKER_IN.duration * 1000;
+/** The picker's own fade (GSAP's power2.inOut). */
+const BACK_EASE = "cubic-bezier(.45,0,.55,1)";
 
 const PICKER = '[data-season-controls="nav"] .season-picker';
 
@@ -29,6 +40,12 @@ const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Left behind with its page: put away for good, with nothing to roll up. */
+function leftBehind(beforeUnload: boolean): void {
+  markAsked();
+  track(EVENTS.seasonPromptClosed, { how: "left_page" satisfies PutAway }, { beforeUnload });
+}
+
 /**
  * The opening bookmark. Once per browser, on the home page, after autumn's
  * opening has played and the cookie banner is out of the way: a leaf flies
@@ -42,8 +59,14 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * It is not a modal: the page stays usable. Done or Escape puts it away;
  * so does going on browsing without answering it: a click elsewhere,
  * scrolling or tabbing out of it rolls it back up into the top of the page,
- * and going to another page leaves it behind. Either way it is put away for
- * good. With reduced motion it simply appears and disappears.
+ * and going to another page, reloading or closing the tab leaves it behind.
+ * Either way it is put away for good. With reduced motion it simply appears
+ * and disappears.
+ *
+ * Changing season is answering it, not going on browsing: on the home page
+ * that starts the page again (store.ts), and the bookmark stays out. It does
+ * not fly in or unroll a second time: it comes back with the nav, hanging
+ * where it was, its season switch on, Get festive? still to answer.
  */
 export function SeasonPrompt({ words }: { words: Words }) {
   const t = makeT(words);
@@ -61,32 +84,72 @@ export function SeasonPrompt({ words }: { words: Words }) {
   /** The unrolling (sheet, roll, swing), so rolling up can turn it round. */
   const unrollRef = useRef<Animation[]>([]);
   const leavingRef = useRef(false);
+  /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
+  const outRef = useRef(false);
+  /** Out across the page starting again: it comes back rather than unrolling. Read once. */
+  const heldRef = useRef<boolean | null>(null);
 
   // Wait for the opening, then for the cookie banner, then send the leaf.
+  // Or, held across the page starting again, come back with the nav.
   useEffect(() => {
-    if (wasAsked()) return;
+    if (wasAsked()) {
+      releaseBookmark();
+      return;
+    }
     const reduced = reducedMotion();
     let cancelled = false;
     const timers: number[] = [];
+    const cleanups: (() => void)[] = [];
+    const stop = () => {
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
+      cleanups.forEach((cleanup) => cleanup());
+    };
 
-    const show = () => {
-      if (cancelled || wasAsked()) return;
+    /** Hangs it under the picker; on a phone the picker is in the menu, so under the nav's right edge. */
+    const place = () => {
       const picker = document.querySelector<HTMLElement>(PICKER);
       const rect = picker?.getBoundingClientRect();
       const visible = !!rect && rect.width > 0;
-      // Under the picker; on a phone the picker is in the menu, so under the nav's right edge.
       setRight(visible ? Math.max(8, window.innerWidth - (rect.left + rect.width / 2) - 118) : 12);
       // The ribbon is sewn in at the top of the page; the sheet hangs just below the nav bar.
       setDrop(document.querySelector("nav")?.offsetHeight ?? 64);
       setOutside(seasonOutside());
+      return visible ? { picker, rect } : null;
+    };
+
+    if ((heldRef.current ??= bookmarkHeld())) {
+      // It never went away: no leaf, no unrolling, and not shown again for
+      // analytics. The picker comes in with the nav; it comes back with it.
+      timers.push(
+        window.setTimeout(
+          () => {
+            if (cancelled) return;
+            releaseBookmark();
+            if (wasAsked()) return; // put away meanwhile, in another tab
+            place();
+            outRef.current = true;
+            setOpen(true);
+          },
+          reduced ? 0 : BACK_AFTER_MS,
+        ),
+      );
+      return stop;
+    }
+
+    const show = () => {
+      if (cancelled || wasAsked()) return;
+      const at = place();
       const reveal = () => {
         if (cancelled) return;
+        outRef.current = true;
         setOpen(true);
         track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
       };
       const leaf = leafRef.current;
-      if (reduced || !visible || !leaf || typeof leaf.animate !== "function") return reveal();
+      if (reduced || !at || !leaf || typeof leaf.animate !== "function") return reveal();
 
+      const { picker, rect } = at;
       const endX = rect.left + rect.width / 2 - 23;
       const endY = rect.top + rect.height / 2 - 23;
       const startX = window.innerWidth * 0.22;
@@ -118,19 +181,15 @@ export function SeasonPrompt({ words }: { words: Words }) {
       window.addEventListener(CONSENT_CLOSED_EVENT, onClosed, { once: true });
       cleanups.push(() => window.removeEventListener(CONSENT_CLOSED_EVENT, onClosed));
     };
-    const cleanups: (() => void)[] = [];
     timers.push(window.setTimeout(afterOpening, reduced ? 1200 : PROMPT_AFTER_MS));
 
-    return () => {
-      cancelled = true;
-      timers.forEach((timer) => window.clearTimeout(timer));
-      cleanups.forEach((cleanup) => cleanup());
-    };
+    return stop;
   }, []);
 
   /** Puts the bookmark away for good, rolling it back up unless motion is reduced. */
   const close = useCallback((how: PutAway) => {
-    if (leavingRef.current) return;
+    if (!outRef.current || leavingRef.current) return;
+    outRef.current = false;
     markAsked();
     track(EVENTS.seasonPromptClosed, { how });
     const card = cardRef.current;
@@ -200,6 +259,11 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // on to its first switch, with no ring drawn round a switch nobody chose.
     if (document.activeElement === document.body) card.focus({ preventScroll: true });
     if (reducedMotion() || typeof card.animate !== "function") return;
+    if (heldRef.current) {
+      // Back with its clasp, hanging where it was: it fades in with the picker.
+      const fade = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BACK_FADE_MS, easing: BACK_EASE });
+      return () => fade.cancel();
+    }
     const ease = "cubic-bezier(.33,.7,.25,1)";
     const height = card.offsetHeight;
     const runs = [
@@ -260,18 +324,32 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // Going to another page with it still out (a link reached by keyboard,
   // Back) leaves it behind with the page: put away for good all the same.
   // Every page has its own nav, so there is no bookmark left to roll up.
-  const outRef = useRef(false);
-  useEffect(() => {
-    outRef.current = open;
-  }, [open]);
   useEffect(
     () => () => {
-      if (!outRef.current || leavingRef.current) return;
-      markAsked();
-      track(EVENTS.seasonPromptClosed, { how: "left_page" satisfies PutAway });
+      if (!outRef.current) return;
+      outRef.current = false;
+      leftBehind(false);
     },
     [],
   );
+
+  // So does the page going altogether: a reload, the tab closed, a link out
+  // of the site. React has no say as a page unloads, so this listens for it.
+  // Only a change of season starting the page again keeps it out: it comes
+  // back on the new page (above).
+  useEffect(() => {
+    const onHide = (event: PageTransitionEvent) => {
+      if (!outRef.current) return;
+      // Handed over to the page that loads next: this one lets go of it.
+      outRef.current = false;
+      if (isStartingAgain()) return holdBookmark();
+      leftBehind(true);
+      // Back from the back/forward cache, it is not still hanging there.
+      if (event.persisted) flushSync(() => setOpen(false));
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, []);
 
   const inSeason = outside === "autumn";
   return (

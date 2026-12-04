@@ -76,6 +76,7 @@ describe("a change of season on a page without an opening", () => {
     expect(nights).toHaveLength(0);
     expect(season()).toBe("spring");
     expect(startAgain).not.toHaveBeenCalled();
+    expect(store.isStartingAgain()).toBe(false);
   });
 
   it("does nothing for the season already shown", () => {
@@ -120,8 +121,19 @@ describe("a change of season on the home page", () => {
     nights[0].detail.swap();
     await vi.advanceTimersByTimeAsync(store.RESTART_GRACE_MS - 1);
     expect(season()).toBe("autumn");
+    expect(store.isStartingAgain()).toBe(true);
     await vi.advanceTimersByTimeAsync(1);
     expect(season()).toBe("summer");
+    // Still here: a reload from now on is the visitor's own.
+    expect(store.isStartingAgain()).toBe(false);
+  });
+
+  it("says the page is starting again only from full dark, so a reload before then is the visitor's own", () => {
+    expect(store.isStartingAgain()).toBe(false);
+    store.setSeason("winter");
+    expect(store.isStartingAgain()).toBe(false);
+    nights[0].detail.swap();
+    expect(store.isStartingAgain()).toBe(true);
   });
 
   it("starts again at once with reduced motion", async () => {
@@ -131,6 +143,7 @@ describe("a change of season on the home page", () => {
     await settle();
     expect(startAgain).toHaveBeenCalledOnce();
     expect(season()).toBe("autumn");
+    expect(store.isStartingAgain()).toBe(true);
   });
 
   it("keeps the latest choice made during dusk, even back to the season shown", async () => {

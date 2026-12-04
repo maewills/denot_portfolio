@@ -74,6 +74,18 @@ export const page = {
 /** A season chosen but not yet shown (during dusk, or while the page reloads). */
 let pending: Season | null = null;
 
+/** Set once a change of season has started this page again, until it has gone. */
+let startingAgain = false;
+
+/**
+ * Whether this page is on its way out because a change of season started it
+ * again, rather than because the visitor reloaded or left it. The opening
+ * bookmark (SeasonPrompt.tsx) stays out across the one, not the other.
+ */
+export function isStartingAgain(): boolean {
+  return startingAgain;
+}
+
 export type SeasonSource = "picker" | "prompt";
 
 const listeners = new Set<() => void>();
@@ -197,10 +209,12 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
       applySeason(next);
       return;
     }
+    startingAgain = true;
     page.startAgain();
     window.setTimeout(() => {
       if (pending !== next) return;
       pending = null;
+      startingAgain = false;
       applySeason(next);
     }, RESTART_GRACE_MS);
   };

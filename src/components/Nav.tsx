@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
+import { PICKER_IN, navEntranceDelay } from "@/components/nav-entrance";
 import { makeT, type Words } from "@/lib/copy/words";
 import { holdPage } from "@/lib/page-hold";
 import { FestiveButton } from "@/components/season/FestiveButton";
@@ -43,7 +44,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   const path      = home ? "/" : pathname;
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
-  const entranceDelay = home ? 2.0 : 0.1;
+  const entranceDelay = navEntranceDelay(home);
   // The home page is where the title flies into the nav (TitleFlight).
   const flightLands = home;
 
@@ -87,10 +88,11 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
         });
       }
 
+      // A bookmark held across the page starting again comes back with it (SeasonPrompt).
       gsap.from(seasonRef.current, {
         opacity: 0,
-        duration: 0.7,
-        delay: entranceDelay + 0.4,
+        duration: PICKER_IN.duration,
+        delay: entranceDelay + PICKER_IN.after,
         ease: "power2.inOut",
       });
 

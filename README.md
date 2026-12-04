@@ -177,7 +177,8 @@ The site always opens in autumn, exactly as it was drawn. A picker in the nav
 then lets a visitor switch to winter, spring or summer, and a **Festive**
 switch adds decorations inside the landscapes (eyes in the trees, pumpkins and a bat in autumn;
 Christmas lights; a tree in heavy blossom with glistening dew; fireflies). On a first visit a vintage bookmark unrolls
-under the picker and offers both. The choice is kept in the visitor's browser
+under the picker and offers both, once: it stays out while a change of season
+starts the home page again, and a reload puts it away. The choice is kept in the visitor's browser
 (`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
 and never sent anywhere.
 
@@ -258,8 +259,8 @@ Everything lives in `src/lib/analytics/`:
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
 | `decorations_toggled` | Festive turned on or off: the lightbulb in the corner (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
-| `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
-| `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
+| `season_prompt_shown` | The opening bookmark was shown (once: not again when it stays out through the home page starting again) | `outside` (today's season for the visitor) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor`, opening Ko-fi's panel there, "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `kofi-panel` / `githubsponsors` / `involved` / `page`), `project` (for GitHub Sponsors from a project, getting involved), `location` |

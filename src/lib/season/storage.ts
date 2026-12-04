@@ -1,7 +1,8 @@
 /**
- * What the season picker remembers, in localStorage. Nothing here is sent
- * anywhere, and none of these keys match the prefixes analytics clears
- * (src/lib/analytics/posthog-storage.ts).
+ * What the season picker remembers, in localStorage, and the one thing the
+ * opening bookmark carries across a reload, in sessionStorage. Nothing here
+ * is sent anywhere, and none of these keys match the prefixes analytics
+ * clears (src/lib/analytics/posthog-storage.ts).
  */
 
 import { isSeason, type Season } from "./season";
@@ -53,4 +54,36 @@ export function wasAsked(): boolean {
 
 export function markAsked(): void {
   write(ASKED_KEY, "1");
+}
+
+/**
+ * In sessionStorage, "1" while the opening bookmark is out across a reload
+ * that a change of season started (the home page starting again), until it
+ * is back on the new page. Kept for this tab only.
+ */
+export const BOOKMARK_HELD_KEY = "denot-season-bookmark-held";
+
+/** The page is starting again with the bookmark out: it is to stay out. */
+export function holdBookmark(): void {
+  try {
+    window.sessionStorage.setItem(BOOKMARK_HELD_KEY, "1");
+  } catch {
+    // storage blocked: it is shown afresh, as on a first visit
+  }
+}
+
+export function bookmarkHeld(): boolean {
+  try {
+    return window.sessionStorage.getItem(BOOKMARK_HELD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function releaseBookmark(): void {
+  try {
+    window.sessionStorage.removeItem(BOOKMARK_HELD_KEY);
+  } catch {
+    // storage blocked: nothing was held
+  }
 }

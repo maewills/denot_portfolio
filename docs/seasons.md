@@ -41,11 +41,20 @@ from the nav. Their choice is remembered in their browser.
    Tab taking the focus out of it rolls it back up into the top of the
    page, the reverse of unrolling (if it is still unrolling it turns round
    where it is), and the focus stays where they took it. Going to another
-   page leaves it behind. However it goes, it is put away for good: it is
-   shown once per browser, on the home page only. It takes the keyboard's
-   focus itself (so a screen reader reads it out); Tab then goes to its
-   switches, whose focus ring is the site's pumpkin ring drawn round the
-   switch's track.
+   page, reloading or closing the tab leaves it behind. However it goes, it
+   is put away for good: it is shown once per browser, on the home page
+   only, and never drops twice. It takes the keyboard's focus itself (so a
+   screen reader reads it out); Tab then goes to its switches, whose focus
+   ring is the site's pumpkin ring drawn round the switch's track.
+
+   **Changing season is answering it**, not browsing on, whether with its
+   own switch or the picker (its clasp). On the home page that starts the
+   page again (point 4), and the bookmark stays out through it: night falls
+   over everything, and as day breaks it comes back with the nav, hanging
+   where it was, fading in with the picker (2.4 s in), its season switch on
+   and **Get festive?** still to answer. No leaf, no unrolling a second
+   time, and it is not counted as shown again. With reduced motion it is
+   simply there.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is at the foot of the menu ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
@@ -407,26 +416,29 @@ bookmark's motto, questions and button. `{season}` in
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered, closed or rolled up |
+| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
-while the home page that a change of season started again is loading.
+while the home page that a change of season started again is loading, and
+`denot-season-bookmark-held` (`1`) when it started again with the bookmark
+out, until the bookmark is back.
 
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
-`season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`: `done`
-or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
-`left_page` when the visitor went on browsing). `source` is `picker` or
-`prompt`.
+`season_prompt_shown` (`outside`; once, not again when it comes back after
+the page starts again) and `season_prompt_closed` (`how`: `done` or `escape`
+when answered; `clicked_away`, `scrolled`, `tabbed_away` or `left_page`
+(another page, a reload, the tab closed) when the visitor went on
+browsing). `source` is `picker` or `prompt`.
 
 ## Where the code is
 
 | | |
 |---|---|
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
-| `src/lib/season/storage.ts` | The three `localStorage` keys |
+| `src/lib/season/storage.ts` | The three `localStorage` keys, and the held bookmark's `sessionStorage` key |
 | `src/lib/season/boot.ts` | The pre-paint script |
-| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
+| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`, `isStartingAgain` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART` |
@@ -447,7 +459,9 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), switches,
-  and never returns; a stored season applies before paint even with scripts
+  stays out through the page starting again (back with the nav, no leaf, no
+  second unrolling, shown once), is put away for good by a reload, and
+  never returns; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
   and carries to Field Notes; the Festive lightbulb in its corner, its glow,
@@ -460,7 +474,9 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's
-  sparkles and nudge in isolation.
+  sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
+  bookmark across a reload, the page starting again, the back/forward cache
+  and React's double mounting in development.
 
 ## Troubleshooting
 
@@ -485,7 +501,14 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 
 **The bookmark does not appear.** It shows once per browser. Clear
 `denot-season-asked` from the site's local storage (or use a private window);
-it also waits for the cookie banner to be answered.
+it also waits for the cookie banner to be answered. A reload with it out
+puts it away too, as going to another page does.
+
+**The bookmark drops a second time.** It should not: a reload puts it away
+(`pagehide` in `SeasonPrompt.tsx`), and a change of season brings it back
+with the nav, not with the leaf. If it flies in again after the home page
+starts again, `denot-season-bookmark-held` was not written: check that the
+change came through `setSeason` (which marks the page `isStartingAgain`).
 
 **A visitor is stuck on a season.** Clearing the site's data resets it; so
 does picking autumn.
