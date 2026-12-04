@@ -16,6 +16,7 @@ import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
 import { SeasonNight } from "@/components/season/SeasonNight";
+import { SeasonKeeper } from "@/components/season/SeasonKeeper";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
  *  (src/lib/copy/metadata.ts). */
@@ -62,6 +63,8 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy, portraitUrl(portraitOf(people)))).replace(/</g, "\\u003c") }}
         />
+        {/* First, so the visitor's season is back before anything else draws */}
+        <SeasonKeeper />
         <OrnamentDefs />
         <SmoothScroll>
           {children}

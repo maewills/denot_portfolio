@@ -176,6 +176,26 @@ test.describe("a returning visitor", () => {
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-season", "autumn");
   });
+
+  // React owns <html>: a page that fails to hydrate is drawn again in the
+  // browser, writing back the server's autumn over the visitor's season. On
+  // denot.app the home page did, so a change of season there (which starts
+  // the page again) came back as autumn.
+  for (const path of ["/", "/about", "/work", "/field-notes"]) {
+    test(`keeps their season and Festive on ${path}, which hydrates without a hitch`, async ({ page }) => {
+      const failures: string[] = [];
+      page.on("pageerror", (e) => failures.push(e.message));
+      page.on("console", (m) => m.type() === "error" && /hydrat|did not match|#41[89]|#42[35]/i.test(m.text()) && failures.push(m.text()));
+      await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+      await page.goto(path);
+      // long enough for hydration, and for a redraw to have happened if it was going to
+      await expect.poll(() => page.evaluate(() => document.readyState)).toBe("complete");
+      await page.waitForTimeout(1500);
+      expect(failures).toEqual([]);
+      await expect(html(page)).toHaveAttribute("data-season", "winter");
+      await expect(html(page)).toHaveAttribute("data-deco", "on");
+    });
+  }
 });
 
 test.describe("the picker", () => {

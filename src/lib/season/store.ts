@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
-import { FESTIVE_KEY, SEASON_KEY, writeFestive, writeStoredSeason } from "./storage";
+import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
 
 /** Fired on window after the season or Festive (the nav's party popper, or the bookmark's switch) changes. */
 export const SEASON_CHANGE_EVENT = "denot:season-change";
@@ -128,6 +128,28 @@ function applyFestive(on: boolean): void {
   if (readFestiveAttr() === on) return;
   document.documentElement.setAttribute("data-deco", on ? "on" : "off");
   emit();
+}
+
+/**
+ * Put the visitor's stored season and Festive back on <html>, if anything has
+ * taken them off. The boot script writes them before the first paint, but
+ * React owns <html>: whenever it has to draw the page again in the browser
+ * (a hydration that fails), it writes back the server's autumn and Festive
+ * off. SeasonKeeper calls this on mounting, before the browser paints, so a
+ * visitor never loses their season, or sees it flicker. Returns whether
+ * anything had to be put back.
+ */
+export function restoreStoredSeason(): boolean {
+  const season = readStoredSeason() ?? DEFAULT_SEASON;
+  const festive = readFestive();
+  const root = document.documentElement;
+  // the theme-color meta may have gone with React's redraw of <head>
+  setThemeColor(season);
+  if (readSeason() === season && readFestiveAttr() === festive) return false;
+  root.setAttribute("data-season", season);
+  root.setAttribute("data-deco", festive ? "on" : "off");
+  emit();
+  return true;
 }
 
 function motionAllowed(): boolean {

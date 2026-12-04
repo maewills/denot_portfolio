@@ -317,6 +317,16 @@ bookmark's motto, questions and button. `{season}` in
 - **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
   the remembered choice and sets `data-season` / `data-deco` before the first
   paint, so a returning visitor never sees a flash of autumn.
+- **`SeasonKeeper` keeps it there.** React owns `<html>`. If a page ever
+  fails to hydrate, React draws it again in the browser and writes the
+  server's autumn and Festive-off back over the visitor's choice.
+  `SeasonKeeper` (first in `<body>`) puts the stored choice back as it mounts,
+  before the browser paints (`restoreStoredSeason()` in `store.ts`).
+  Hydration should not fail in the first place. A part of a page that reads
+  where it is should be told by the page rather than ask `usePathname()`:
+  behind the site's rewrites, the server can be given another path for a
+  prerendered page. That is how the home page's nav once failed on
+  denot.app, and every change of season there came back as autumn.
 - **CSS does the switching.** `season-tokens.css` redefines the colour
   tokens under `:root[data-season="winter"]` and so on; `seasons.css` shows
   the right ground and regrades the landscapes.
@@ -361,7 +371,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
 | `src/lib/season/storage.ts` | The three `localStorage` keys |
 | `src/lib/season/boot.ts` | The pre-paint script |
-| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive` |
+| `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason` |
 | `src/lib/season/palette.ts` | The palettes and `mapColor` |
 | `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins and firefly zones |
@@ -385,6 +395,13 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   reduced motion; analytics only after consent.
 
 ## Troubleshooting
+
+**The season changes, then snaps back to autumn.** A page failed to
+hydrate (the console shows React error #418), so React drew it again with
+the server's `<html>`. `SeasonKeeper` puts the season back, but find the
+mismatch: compare the page with scripts off against the page after React has
+run. Anything that renders from `usePathname()`, the date, or storage on
+the server is the usual cause.
 
 **`npm test` says `season-tokens.css` is out of date.** A colour token was
 added or a palette changed. Run `npm run season:tokens` and commit the file.

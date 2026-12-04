@@ -13,7 +13,15 @@ import { SeasonPrompt } from "@/components/season/SeasonPrompt";
 /** The link the Festive popper sits beside. */
 const FESTIVE_BESIDE = "/field-notes";
 
-export function Nav({ words }: { words: Words }) {
+/**
+ * `home`: drawn on the home page. The home page says so rather than the nav
+ * asking usePathname(): behind the site's rewrites (next.config.ts), a
+ * prerendered page's path on the server need not be "/" (Next.js's
+ * usePathname docs), and a nav drawn for another page there no longer
+ * matched the browser's, so React threw the page away and drew it again,
+ * which put the server's autumn back on <html> over the visitor's season.
+ */
+export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   const t = makeT(words);
   const [scrolled, setScrolled]   = useState(false);
   const [menuOpen, setMenuOpen]   = useState(false);
@@ -23,11 +31,12 @@ export function Nav({ words }: { words: Words }) {
   const badgeRef  = useRef<HTMLDivElement>(null);
   const seasonRef = useRef<HTMLDivElement>(null);
   const pathname  = usePathname();
+  const path      = home ? "/" : pathname;
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
-  const entranceDelay = pathname === "/" ? 2.0 : 0.1;
+  const entranceDelay = home ? 2.0 : 0.1;
   // The home page is where the title flies into the nav (TitleFlight).
-  const flightLands = pathname === "/";
+  const flightLands = home;
 
   // Scroll detection
   useEffect(() => {
@@ -122,10 +131,10 @@ export function Nav({ words }: { words: Words }) {
               const anchor = (
                 <a
                   key={link.href}
-                  href={navHref(pathname, link.href)}
-                  aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                  href={navHref(path, link.href)}
+                  aria-current={isCurrent(path, link.href) ? "page" : undefined}
                   className="text-small font-medium hover-underline"
-                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
+                  style={{ color: isCurrent(path, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
                 >
                   {t(link.slot)}
                 </a>
@@ -188,7 +197,7 @@ export function Nav({ words }: { words: Words }) {
           </div>
         </div>
         {/* The opening bookmark: once per browser, home page only */}
-        {pathname === "/" && <SeasonPrompt words={words} />}
+        {home && <SeasonPrompt words={words} />}
       </nav>
 
       {/* Mobile menu */}
@@ -207,11 +216,11 @@ export function Nav({ words }: { words: Words }) {
                 const anchor = (
                   <a
                     key={link.href}
-                    href={navHref(pathname, link.href)}
-                    aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                    href={navHref(path, link.href)}
+                    aria-current={isCurrent(path, link.href) ? "page" : undefined}
                     onClick={handleLinkClick}
                     className="text-body text-lg font-medium hover-underline self-start"
-                    style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
+                    style={{ color: isCurrent(path, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
                   >
                     {t(link.slot)}
                   </a>

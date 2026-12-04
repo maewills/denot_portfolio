@@ -46,7 +46,7 @@ export function HomePage({ words, book }: { words: Words; book?: readonly string
       <SeasonalParticles isMobile={isMobile} />
       <FestiveBat />
 
-      <Nav words={words} />
+      <Nav words={words} home />
       <main>
         <Hero words={words} />
         
