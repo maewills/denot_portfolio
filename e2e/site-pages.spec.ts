@@ -615,6 +615,77 @@ test.describe("the phone menu", () => {
     expect(picker.y).toBeGreaterThan(844 / 2);
   });
 
+  test("sets everything on one centre line, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+    // a tall phone, an everyday one, and the smallest still in use
+    for (const [width, height] of [
+      [390, 844],
+      [375, 667],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/about");
+      await openMenu(page);
+      await expect(sheet(page).locator("li").last()).toHaveCSS("opacity", "1");
+      const at = await page.evaluate(() => {
+        const menu = document.getElementById("nav-menu")!;
+        const sheetBox = menu.getBoundingClientRect();
+        const box = (el: Element) => el.getBoundingClientRect();
+        // to the half pixel (and never -0)
+        const off = (el: Element) => Math.round(((box(el).left + box(el).right) / 2 - (sheetBox.left + sheetBox.right) / 2) * 2) / 2 || 0;
+        const $ = (selector: string) => menu.querySelector(selector)!;
+        const corners = [...menu.querySelectorAll(".nav-menu-corner")].map((el) => ({ name: el.className, ...box(el).toJSON() }));
+        const parts = {
+          heading: $("h2"),
+          chapters: $("ol"),
+          ornament: $(".nav-menu-ornament"),
+          season: $("p.nav-menu-head"),
+          picker: $('[data-season-controls="menu"]'),
+        };
+        const touching = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return {
+          offCentre: [...menu.querySelectorAll(".nav-menu-title"), ...Object.values(parts)].map(off),
+          corners: corners.map(({ name, left, top, right, bottom }) => ({
+            name: name.replace("nav-menu-corner ", ""),
+            left: Math.round(left - sheetBox.left),
+            top: Math.round(top - sheetBox.top),
+            right: Math.round(sheetBox.right - right),
+            bottom: Math.round(sheetBox.bottom - bottom),
+            painted: getComputedStyle(document.querySelector(`.${name.split(" ")[1]}`)!).maskImage.includes("svg"),
+          })),
+          touching: corners.flatMap((corner) =>
+            Object.entries(parts)
+              .filter(([, el]) => touching(box(el), DOMRect.fromRect(corner)))
+              .map(([part]) => `${corner.name} on ${part}`),
+          ),
+          // the picker on screen without scrolling the sheet
+          scrolls: menu.scrollHeight - menu.clientHeight,
+          // the paper running on below the sheet, out of sight
+          paper: getComputedStyle(menu).backgroundColor,
+          under: getComputedStyle(menu).boxShadow,
+        };
+      });
+      const size = `${width}x${height}`;
+      expect(at.offCentre, size).toEqual(Array(4 + 5).fill(0));
+      expect(at.corners.map((c) => c.name), size).toEqual(["nav-menu-corner-tl", "nav-menu-corner-tr", "nav-menu-corner-br", "nav-menu-corner-bl"]);
+      const [tl, tr, br, bl] = at.corners;
+      for (const [corner, x, y] of [
+        [tl, tl.left, tl.top],
+        [tr, tr.right, tr.top],
+        [br, br.right, br.bottom],
+        [bl, bl.left, bl.bottom],
+      ] as const) {
+        expect(corner.painted, `${size} ${corner.name}`).toBe(true);
+        expect([x, y], `${size} ${corner.name}`).toEqual([12, 12]);
+      }
+      expect(at.touching, size).toEqual([]);
+      expect(at.scrolls, size).toBe(0);
+      const [, offset] = at.under.match(/\) 0px (\d+(?:\.\d+)?)px 0px/) ?? [];
+      expect(at.under.startsWith(at.paper), size).toBe(true);
+      expect(Number(offset), size).toBeGreaterThanOrEqual(height / 2 - 1);
+      await page.keyboard.press("Escape");
+    }
+  });
+
   test("holds the page still and out of reach beneath it, and gives it back where it was", async ({ page }) => {
     await page.goto("/about");
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));

@@ -14,6 +14,9 @@ import { SeasonPrompt } from "@/components/season/SeasonPrompt";
 /** The phone menu, for its button's aria-controls. */
 const MENU_ID = "nav-menu";
 
+/** The phone menu's corners, each with a floral sprig: top left, top right, bottom right, bottom left. */
+const CORNERS = ["tl", "tr", "br", "bl"] as const;
+
 /** How the phone menu's chapters come in: one after another, rising a little. */
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -240,50 +243,56 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
               exit={{ opacity: 0 }}
               transition={{ duration: still ? 0 : 0.2 }}
             >
-              <div className="container nav-menu-page">
-                <h2 className="nav-menu-head">
-                  <span className="orn-fleuron" aria-hidden="true" />
-                  <span className="nav-menu-words">{t("nav.menu.contents")}</span>
-                  <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
-                </h2>
-                <motion.ol
-                  className="nav-menu-contents"
-                  initial="closed"
-                  animate="open"
-                  variants={{ open: { transition: { staggerChildren: still ? 0 : 0.05, delayChildren: still ? 0 : 0.05 } } }}
-                >
-                  {NAV_LINKS.map((link) => (
-                    <motion.li
-                      key={link.href}
-                      variants={{
-                        closed: { opacity: 0, y: still ? 0 : 10 },
-                        open: { opacity: 1, y: 0, transition: { duration: still ? 0 : 0.35, ease: EASE_OUT } },
-                      }}
-                    >
-                      <a
-                        href={navHref(path, link.href)}
-                        aria-current={isCurrent(path, link.href) ? "page" : undefined}
-                        onClick={handleLinkClick}
-                        className="nav-menu-link"
+              <div className="nav-menu-page">
+                {/* the site's floral sprigs, one in each corner of the page */}
+                {CORNERS.map((corner) => (
+                  <i key={corner} className={`nav-menu-corner nav-menu-corner-${corner}`} aria-hidden="true" />
+                ))}
+                <div className="container nav-menu-body">
+                  <h2 className="nav-menu-head">
+                    <span className="orn-fleuron" aria-hidden="true" />
+                    <span className="nav-menu-words">{t("nav.menu.contents")}</span>
+                    <span className="orn-fleuron orn-fleuron-flip" aria-hidden="true" />
+                  </h2>
+                  <motion.ol
+                    className="nav-menu-contents"
+                    initial="closed"
+                    animate="open"
+                    variants={{ open: { transition: { staggerChildren: still ? 0 : 0.05, delayChildren: still ? 0 : 0.05 } } }}
+                  >
+                    {NAV_LINKS.map((link) => (
+                      <motion.li
+                        key={link.href}
+                        variants={{
+                          closed: { opacity: 0, y: still ? 0 : 10 },
+                          open: { opacity: 1, y: 0, transition: { duration: still ? 0 : 0.35, ease: EASE_OUT } },
+                        }}
                       >
-                        <span className="nav-menu-title">{t(link.slot)}</span>
-                      </a>
-                    </motion.li>
-                  ))}
-                </motion.ol>
-                {/* At the foot, in reach of a thumb: the season picker, under
-                    the site's floral ornaments. Choosing a season leaves the
-                    menu open, so the change can be seen. */}
-                <div className="nav-menu-foot">
-                  <span className="nav-menu-ornament" aria-hidden="true">
-                    <span className="orn-fleuron" />
-                    <span className="orn-bullet" />
-                    <span className="orn-fleuron orn-fleuron-flip" />
-                  </span>
-                  <p className="nav-menu-head" aria-hidden="true">
-                    <span className="nav-menu-words">{t("nav.season.label")}</span>
-                  </p>
-                  <SeasonControls id="menu" words={words} />
+                        <a
+                          href={navHref(path, link.href)}
+                          aria-current={isCurrent(path, link.href) ? "page" : undefined}
+                          onClick={handleLinkClick}
+                          className="nav-menu-link"
+                        >
+                          <span className="nav-menu-title">{t(link.slot)}</span>
+                        </a>
+                      </motion.li>
+                    ))}
+                  </motion.ol>
+                  {/* At the foot, in reach of a thumb: the season picker, under
+                      the site's floral ornaments. Choosing a season leaves the
+                      menu open, so the change can be seen. */}
+                  <div className="nav-menu-foot">
+                    <span className="nav-menu-ornament" aria-hidden="true">
+                      <span className="orn-fleuron" />
+                      <span className="orn-bullet" />
+                      <span className="orn-fleuron orn-fleuron-flip" />
+                    </span>
+                    <p className="nav-menu-head" aria-hidden="true">
+                      <span className="nav-menu-words">{t("nav.season.label")}</span>
+                    </p>
+                    <SeasonControls id="menu" words={words} />
+                  </div>
                 </div>
               </div>
             </motion.div>

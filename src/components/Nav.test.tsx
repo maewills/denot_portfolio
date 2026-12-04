@@ -98,6 +98,15 @@ describe("the phone menu", () => {
     expect(chapters.map((a) => a.textContent)).toEqual(["Intro", "Work", "About", "Field Notes"]);
     expect(chapters.map((a) => a.getAttribute("href"))).toEqual(["/#intro", "/work", "/about", "/field-notes"]);
     expect(chapters.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["About"]);
+    // a floral sprig in each of its four corners, drawn and not read out
+    const corners = [...menu.querySelectorAll(".nav-menu-corner")];
+    expect(corners.map((c) => c.className.replace("nav-menu-corner ", ""))).toEqual([
+      "nav-menu-corner-tl",
+      "nav-menu-corner-tr",
+      "nav-menu-corner-br",
+      "nav-menu-corner-bl",
+    ]);
+    for (const corner of corners) expect(corner.getAttribute("aria-hidden")).toBe("true");
     // the season picker at its foot; Festive is not in it, but in the corner
     expect(menu.querySelector('[data-season-controls="menu"]')).not.toBeNull();
     expect(menu.querySelector("[data-festive-button]")).toBeNull();
