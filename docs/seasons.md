@@ -299,19 +299,42 @@ drawn stand-in for a season with illustrations disappears.
 `glow` adds a soft light behind all of it: summer's warm evening light
 rising from the grass, behind the tufts and the clocks, with a halo of the
 same light round each clock (its stem is thin enough to hold almost none, so
-the halo gathers round the head). It gives only its height, one for a desktop
-and one for a phone, as any CSS length: part px and part vw, as the clocks'
-are, so it fades out some 55 to 70 px above the tallest head at every width
-(`calc(70px + 9vw)` on a desktop, `calc(60px + 15vw)` on a phone). Its foot
-is always on the top of the footer strip, `PILE_STRIP.overFooter` above the
-pile strip's (`ground.ts`, which `Footer.tsx` lays the strip out from), so
-nothing glows on the footer, and that edge, where the light is brightest, is
-hidden in the thick of the front grass. How it looks is in `seasons.css`
+the halo gathers round the head). It gives, for a desktop and for a phone,
+its `height` and the `halo`'s width, as CSS lengths that grow with the page's
+width as the grass and the clocks do, so it looks the same on a phone and on
+any desktop: the grass's tips stand two fifths of the way up the light at
+every width (`calc(19.3vw - 10px)` on a desktop, `calc(37vw - 30px)` on a
+phone, two and a half times the tips' height above the footer), and each
+halo is some two fifths of a clock's head across. (A fixed height did not
+do: a desktop's taller grass hid most of it.) Its foot is always on the top
+of the footer strip, `PILE_STRIP.overFooter` above the pile strip's
+(`ground.ts`, which `Footer.tsx` lays the strip out from), so nothing glows on
+the footer, and that edge, where the light is brightest, is hidden in the
+thick of the front grass. How it looks is in `seasons.css`
 (`.season-ground-glow`): one warm colour, `--glow`, in overlapping pools risen
 from the foot, so its top rises and falls as the grass does, over a low band
 that keeps the light even between them; never more than two thirds opaque,
 and every layer fading to nothing. Over the slider it reads as golden light on
 the orange and the green; on the paper of the other pages, as a warm haze.
+
+The ground is drawn in front of the page above it and of the nav, so the
+light gives way to both (`src/components/season/GroundGlow.tsx`, measured
+again whenever the window, the words or the page change size):
+
+- **Words.** Wherever words marked `data-ground-clear` reach down into the
+  light, it rises across them only to their lowest line, fading in over
+  48 px below it and 160 px either side, so they read exactly as without it
+  (`glowClearance`). The home page's closing words are marked (in a window of
+  a laptop's height they come down into it), and so is every other page's
+  `main` in `PageFrame` and `FieldNotesFrame` (on a wide screen it rises to a
+  page's last lines). Text hidden from screen readers is ornament and does
+  not count. The slider's great letters on the picture side ("lose yourself
+  in") are not marked: they are the world behind, and in short windows the
+  grass covers them already.
+- **The nav.** It never grows so tall that, scrolled to the very foot of the
+  page, its top would be behind the nav's bar (`data-ground-ceiling`): it is
+  at most `glowCeiling` tall, 8 px clear of the bar. In a tall window this
+  never bites; in a short one the light is shorter.
 
 ### What falls
 
@@ -529,7 +552,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
-| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
@@ -545,8 +568,13 @@ season, and always `picker` for Festive (the lightbulb).
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; their sizes, worked
   through at every width against the grass and the closing words; and the
-  glow behind them, its foot hidden in the front grass and its top a little
-  above every head at every width, warm, soft and fading to nothing).
+  glow behind them, its foot hidden in the front grass, the tips two fifths
+  of the way up it and every head in it at every width, each halo growing
+  with its clock, warm, soft and fading to nothing, giving way to words
+  (`glowClearance`) and the nav (`glowCeiling`)). `GroundGlow.test.tsx` holds
+  the glow's measuring: clear of the words reaching into it but not of
+  ornament, below the nav's bar, measured again on a resize, and clear of
+  nothing out of season.
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
@@ -566,9 +594,13 @@ season, and always `picker` for Festive (the lightbulb).
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
   usual height), every head showing above the grass; and its glow, from the
-  footer's edge to above every head, behind the clocks, each clock with a
-  halo, the page lighter and warmer just above the grass with it than
-  without, and no glow in any other season;
+  footer's edge to above every head, behind the clocks, the grass's tips two
+  fifths of the way up it and each clock's halo two fifths of its head on a
+  phone and on desktops, the page as much lighter and warmer just above the
+  grass on a desktop as on a phone, the words of the home page and of About,
+  Sponsor and Work exactly as without it in eight windows, its top never
+  behind the nav scrolled to the foot of a short window, and no glow in any
+  other season;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `e2e/entrances.spec.ts` films the home

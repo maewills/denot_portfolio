@@ -437,8 +437,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
             {/* The words, with a veil behind them: a denser wash of the page's own
                 orange that fades out to the right, so the letters behind are
-                faint under the text and at full strength beside it. */}
-            <div className="xd-words" style={{
+                faint under the text and at full strength beside it. Summer's
+                glow over the foot keeps clear of them (GroundGlow.tsx). */}
+            <div className="xd-words" data-ground-clear="" style={{
               position: 'absolute',
               top: '50%',
               left: isMobile ? '1rem' : '2rem',

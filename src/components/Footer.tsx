@@ -17,7 +17,8 @@
    tall enough to fill the container; on desktop 40-45 % is enough.
    ─────────────────────────────────────────────────────────────────────────── */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
+import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
 import { GROUND_ART, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
 
@@ -189,19 +190,19 @@ export function Footer() {
 
         {/* Other seasons: illustrated piles when the owner has supplied them
             (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
-        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => (
-          <div key={season} className="season-ground-art" data-ground={season}>
-            {/* Behind everything: a soft light rising from the grass, which
-                also gives each standing piece after it its halo (seasons.css). */}
-            {GROUND_ART[season]!.glow && (
-              <div
-                className="season-ground-glow"
-                style={{
-                  bottom: strip.overFooter,
-                  height: GROUND_ART[season]!.glow![isMobile ? "mobile" : "desktop"].height,
-                }}
-              />
-            )}
+        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => {
+          const glow = GROUND_ART[season]!.glow?.[isMobile ? "mobile" : "desktop"];
+          return (
+          <div
+            key={season}
+            className="season-ground-art"
+            data-ground={season}
+            style={glow && ({ "--glow-halo": glow.halo } as CSSProperties)}
+          >
+            {/* Behind everything: a soft light rising from the grass, clear of
+                the words above it, which also gives each standing piece after
+                it its halo (seasons.css). */}
+            {glow && <GroundGlow bottom={strip.overFooter} height={glow.height} />}
             {(GROUND_ART[season]!.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -285,7 +286,8 @@ export function Footer() {
               />
             ))}
           </div>
-        ))}
+          );
+        })}
         <SeasonGround />
       </div>
     </footer>
