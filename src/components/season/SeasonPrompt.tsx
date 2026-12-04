@@ -332,21 +332,29 @@ export function SeasonPrompt({ words }: { words: Words }) {
       if (event.key === "Escape") close("escape");
     };
     // A click, not a press: on a touch screen every swipe starts with a
-    // press, and a swipe is a scroll.
+    // press, and a swipe is a scroll. A press is only remembered, so that
+    // the focus a click gives (before the click itself comes) is named for
+    // the click, not for Tab.
+    let pressedAt = -Infinity;
+    const onPress = () => {
+      pressedAt = Date.now();
+    };
     const onClick = (event: MouseEvent) => {
       if (!inside(event.target)) acted("clicked_away");
     };
     const onFocus = (event: FocusEvent) => {
-      if (!inside(event.target)) acted("tabbed_away");
+      if (!inside(event.target)) acted(Date.now() - pressedAt <= ACTION_GAP_MS ? "clicked_away" : "tabbed_away");
     };
     window.addEventListener(SEASON_CHOSEN_EVENT, onChosen);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress, true);
     document.addEventListener("click", onClick, true);
     document.addEventListener("focusin", onFocus, true);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener(SEASON_CHOSEN_EVENT, onChosen);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress, true);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("focusin", onFocus, true);
       window.removeEventListener("scroll", onScroll);

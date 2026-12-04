@@ -542,6 +542,22 @@ describe("going on browsing with it out", () => {
     expect(closed()[0][1]).toMatchObject({ how: "clicked_away", actions: 3 });
   });
 
+  it("names a click that lands on something focusable for the click, not for Tab: its focus comes first", () => {
+    out();
+    const link = elsewhere();
+    wait(STAY_MS);
+    scroll();
+    scroll();
+    act(() => {
+      link.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      link.focus(); // the press gives the focus, and the action is counted here
+    });
+    expect(bookmark()).toBeNull();
+    click(link);
+    expect(closed()).toHaveLength(1);
+    expect(closed()[0][1]).toMatchObject({ how: "clicked_away", actions: 3 });
+  });
+
   it("does not take a touch starting a swipe for a click away", () => {
     out();
     wait(STAY_MS);
