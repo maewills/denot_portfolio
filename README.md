@@ -182,8 +182,8 @@ and never sent anywhere.
 
 Four links at the centre of the page on a desktop; on a phone, a menu that
 opens as one full-height sheet laid out as a book's contents page, set to
-the left, with a floral sprig in each corner and the season picker at its
-foot. **[docs/nav.md](docs/nav.md)** covers both.
+the left, with a floral sprig in each corner and the season picker under the
+chapters, ruled off as they are. **[docs/nav.md](docs/nav.md)** covers both.
 
 ## Type
 

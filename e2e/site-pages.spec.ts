@@ -611,13 +611,14 @@ test.describe("the phone menu", () => {
     // Labelled as the site labels its sections, a fleuron before the words; no swash.
     await expect(sheet(page).locator(".nav-menu-head > .orn-fleuron")).toHaveCount(2);
     await expect(sheet(page).locator(".orn-flourish")).toHaveCount(0);
-    // At the foot, in reach of a thumb: the season picker, the whole of it on screen.
+    // Under the chapters, the season picker, the whole of it on screen.
+    const lastChapter = (await chapters.last().boundingBox())!;
     const picker = (await sheet(page).locator('[data-season-controls="menu"]').boundingBox())!;
+    expect(picker.y).toBeGreaterThan(lastChapter.y + lastChapter.height);
     expect(picker.y + picker.height).toBeLessThanOrEqual(844);
-    expect(picker.y).toBeGreaterThan(844 / 2);
   });
 
-  test("sets everything to the left, in line with the logo, a floral sprig in each corner and nothing touching them", async ({ page }) => {
+  test("sets everything to the left, in line with the logo, Season ruled off as Contents is, a floral sprig in each corner and nothing touching them", async ({ page }) => {
     // a tall phone, an everyday one, and the smallest still in use
     for (const [width, height] of [
       [390, 844],
@@ -661,7 +662,24 @@ test.describe("the phone menu", () => {
               .filter(([, el]) => touching(box(el), DOMRect.fromRect(corner)))
               .map(([part]) => `${corner.name} on ${part}`),
           ),
-          // the picker on screen without scrolling the sheet
+          // the Season section: how far under the chapters, and its rules
+          // beside Contents's (the solid one under its label, the dotted one
+          // closing a row)
+          season: (() => {
+            const [ol, h2, head, picker] = [$("ol"), $("h2"), $("p.nav-menu-head"), $('[data-season-controls="menu"]')];
+            const rule = (el: Element, side: "Top" | "Bottom") => {
+              const style = getComputedStyle(el);
+              return [style[`border${side}Width`], style[`border${side}Style`], style[`border${side}Color`]].join(" ");
+            };
+            return {
+              gap: Math.round(box(head).top - box(ol).bottom),
+              rules: [rule(ol, "Top"), rule(picker, "Top")],
+              under: [Math.round(box(ol).top - box(h2).bottom), Math.round(box(picker).top - box(head).bottom)],
+              widths: [Math.round(box(ol).width), Math.round(box(picker).width)],
+              closing: [rule(menu.querySelector("ol li")!, "Bottom"), rule(picker, "Bottom")],
+            };
+          })(),
+          // the whole page on screen without scrolling the sheet
           scrolls: menu.scrollHeight - menu.clientHeight,
           // the paper running on below the sheet, out of sight
           paper: getComputedStyle(menu).backgroundColor,
@@ -684,6 +702,16 @@ test.describe("the phone menu", () => {
         expect([x, y], `${size} ${corner.name}`).toEqual([10, 10]);
       }
       expect(at.touching, size).toEqual([]);
+      // Season a short way under the chapters, not pushed down to the foot of
+      // the screen (closer on a short phone), its label ruled off as Contents
+      // is, and its picker's row closed as a chapter's is
+      expect(at.season.gap, size).toBe(height > 600 ? 40 : 28);
+      expect(at.season.rules[0], size).toMatch(/^1(\.5)?px solid /);
+      expect(at.season.rules[1], size).toBe(at.season.rules[0]);
+      expect(at.season.under[1], size).toBe(at.season.under[0]);
+      expect(at.season.widths[1], size).toBe(at.season.widths[0]);
+      expect(at.season.closing[0], size).toMatch(/^1(\.5)?px dotted /);
+      expect(at.season.closing[1], size).toBe(at.season.closing[0]);
       expect(at.scrolls, size).toBe(0);
       const [, offset] = at.under.match(/\) 0px (\d+(?:\.\d+)?)px 0px/) ?? [];
       expect(at.under.startsWith(at.paper), size).toBe(true);
