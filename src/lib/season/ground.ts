@@ -59,8 +59,9 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     solid: true,
   },
   summer: {
-    // the one grass clump, everywhere: the tufts in front fill the rest
-    main: "/seasons/summer/pile-main-1.webp",
+    // the one clump of grass and dandelion clocks, everywhere: the tufts in
+    // front fill the rest
+    main: "/seasons/summer/pile-dandelions.webp",
     solid: true,
     standing: [
       { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },

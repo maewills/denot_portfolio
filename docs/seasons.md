@@ -205,7 +205,9 @@ Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
    ```
 
 Leave `second` out to use `main` for that one pile too: summer does, so its
-foot is one grass clump throughout, with the tufts in front filling the rest.
+foot is one clump of grass and dandelion clocks throughout
+(`art/seasons/summer/pile-dandelions.png`), with the tufts in front filling
+the rest.
 
 Fit each picture to autumn's footprint first, so the piles overlap and sit
 exactly as autumn's do (same number, same places, same size):
@@ -454,7 +456,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   one tree in blossom right of the hero's words, soft and a little
   see-through, and its dew glistening on the leaves and in the grass (no
   beams, rays or clouds), the band's tree and dew, held still with reduced
-  motion and the band's dew hidden on a phone; summer's one grass clump;
+  motion and the band's dew hidden on a phone; summer's one dandelion clump;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's

@@ -381,9 +381,9 @@ describe("ground artwork", () => {
     expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
   });
 
-  it("summer has one grass clump, standing in for both of autumn's pictures", () => {
+  it("summer has one clump of grass and dandelions, standing in for both of autumn's pictures", () => {
     for (const [autumnSrc, index] of [["/pile of leaves 3.png", 0], ["/pile of leaves 3.png", 3], ["/pile of leaves 2.png", 6]] as const) {
-      expect(groundArtSrc("summer", autumnSrc, index)).toBe("/seasons/summer/pile-main-1.webp");
+      expect(groundArtSrc("summer", autumnSrc, index)).toBe("/seasons/summer/pile-dandelions.webp");
     }
     expect(GROUND_ART.summer!.second).toBeUndefined();
   });

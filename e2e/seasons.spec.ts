@@ -286,10 +286,10 @@ test.describe("the picker", () => {
     await expect.poll(() => art.some((url) => url.includes("seed-"))).toBe(true);
     await expect(page.locator('[data-ground="summer"]')).toHaveCSS("display", "block");
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').first()).toBeAttached();
-    // one grass clump throughout: the clump with the large dandelion clock is not used
+    // one clump of grass and dandelion clocks throughout, the tufts in front filling the rest
     const piles = await page.locator('[data-ground="summer"] img[src*="/seasons/summer/pile-"]').evaluateAll((all) => all.map((img) => img.getAttribute("src")));
     expect(piles).toHaveLength(9);
-    expect(new Set(piles)).toEqual(new Set(["/seasons/summer/pile-main-1.webp"]));
+    expect(new Set(piles)).toEqual(new Set(["/seasons/summer/pile-dandelions.webp"]));
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
     // tufts of grass along the front, over the footer; nothing is faded out with a mask
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/front-"]')).toHaveCount(16);
