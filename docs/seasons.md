@@ -568,7 +568,11 @@ season, and always `picker` for Festive (the lightbulb).
   usual height), every head showing above the grass;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  analytics only after consent. `e2e/site-pages.spec.ts`, "background
+  pictures on a phone": on every page, in all four seasons with Festive on,
+  no background picture is drawn bigger than it is (more than one CSS pixel
+  for each of its pixels); run against the code before, it names the band's
+  picture, drawn at 1.87 times its size. `e2e/entrances.spec.ts` films the home
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
