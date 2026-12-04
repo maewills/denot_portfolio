@@ -34,6 +34,24 @@ The attribute is not set on other pages, with "reduce motion" on, or with
 scripting off, so the logo is in the nav by default. The flight also waits for
 the intro to finish revealing the title.
 
+## On a phone
+
+Three things keep it steady on a touch screen:
+
+- **It waits for the intro once.** A touch screen's intro fades the heading
+  in as a whole (`Hero.tsx`), not letter by letter. Once it has been seen
+  whole, the flight no longer asks: its own hiding of the heading is not the
+  intro hiding it again. (Asking every frame threw the flight back to the
+  start whenever the heading was hidden, so the title flickered between the
+  heading and the flying copy all the way up.)
+- **Nothing fades behind the scroll.** The heading hides at once as the
+  flight starts, and the line above it clears in step with the scroll
+  (`transition: none` in globals.css). The touch intro also takes its fades
+  off each part once it is in place, so nothing trails a second behind.
+- **The screen's height is the page's.** The flight is spread over 55% of
+  the root's own height (`clientHeight`), not `innerHeight`, which grows as
+  Safari's toolbar slides away mid-scroll and would throw the title back.
+
 On other pages the nav's logo drops into place as the page opens. On the home
 page it has no entrance of its own (`Nav.tsx`): the title flying in is its
 entrance, and the flight needs it standing still. A logo still sliding in
@@ -49,4 +67,7 @@ same word, since one becomes the other.
   (`.hero-prehead`, by `--title-p`).
 
 Tests: `src/lib/motion/title-flight.test.ts`, `src/components/TitleFlight.test.tsx`,
-`e2e/title-flight.spec.ts`.
+`e2e/title-flight.spec.ts` (on a desktop, a phone-sized window and a touch
+phone; and on a touch phone, scrolled 6 px at a time, flying at every step,
+the heading hidden at once, the line above in step, the copy only ever rising
+and shrinking, and standing still as the toolbar slides away).

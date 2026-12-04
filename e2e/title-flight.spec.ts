@@ -39,11 +39,14 @@ async function home(page: Page) {
 }
 
 for (const size of [
-  { name: "a desktop", width: 1440, height: 900 },
-  { name: "a phone", width: 390, height: 844 },
+  { name: "a desktop", width: 1440, height: 900, touch: false },
+  { name: "a phone", width: 390, height: 844, touch: false },
+  // a phone as phones are: a touch screen, whose intro fades the heading in
+  // as a whole (Hero.tsx) rather than letter by letter
+  { name: "a touch phone", width: 390, height: 664, touch: true },
 ]) {
   test.describe(`on ${size.name}`, () => {
-    test.use({ viewport: { width: size.width, height: size.height } });
+    test.use({ viewport: { width: size.width, height: size.height }, ...(size.touch ? { isMobile: true, hasTouch: true } : {}) });
 
     test("the title is the logo until the page is scrolled, then takes its place in the nav", async ({ page }) => {
       await home(page);
@@ -87,6 +90,80 @@ for (const size of [
     });
   });
 }
+
+test.describe("on a touch phone, scrolled a little at a time", () => {
+  test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+
+  /** The flight one frame after the page is scrolled to `y`. */
+  const frameAt = (page: Page, y: number) =>
+    page.evaluate(
+      (y) =>
+        new Promise<{ state?: string; heading: number; prehead: number; want: number; middle: number; height: number }>((done) => {
+          window.scrollTo({ top: y, behavior: "instant" });
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const root = document.documentElement;
+              const box = document.querySelector(".title-flight")!.getBoundingClientRect();
+              const p = Number(getComputedStyle(root).getPropertyValue("--title-p")) || 0;
+              done({
+                state: root.dataset.title,
+                heading: Number(getComputedStyle(document.querySelector("[data-hero-title]")!).opacity),
+                prehead: Number(getComputedStyle(document.querySelector(".hero-prehead")!).opacity),
+                want: Math.max(0, 1 - p * 3),
+                middle: box.top + box.height / 2,
+                height: box.height,
+              });
+            }),
+          );
+        }),
+      y,
+    );
+
+  test("flies the whole way without flickering back, one title at a time, the line above clearing in step", async ({ page }) => {
+    await home(page);
+    const span = await page.evaluate(() => document.documentElement.clientHeight * 0.55);
+    let last = { middle: Infinity, height: Infinity };
+    for (let y = 4; y < span - 2; y += 6) {
+      const at = await frameAt(page, y);
+      // flying at every step: never thrown back to the start while scrolled
+      expect(at.state, `at ${y}px`).toBe("flying");
+      // the heading gone at once, never fading out under the flying copy
+      expect(at.heading, `at ${y}px`).toBe(0);
+      // the line above the title clears in step with the scroll, never behind it
+      expect(Math.abs(at.prehead - at.want), `at ${y}px`).toBeLessThan(0.01);
+      // only ever rising and shrinking: no jump back
+      expect(at.middle, `at ${y}px`).toBeLessThanOrEqual(last.middle + 0.5);
+      expect(at.height, `at ${y}px`).toBeLessThanOrEqual(last.height + 0.5);
+      last = at;
+    }
+    // and back at the top, the heading at once
+    const top = await frameAt(page, 0);
+    expect(top.state).toBe("resting");
+    expect(top.heading).toBe(1);
+  });
+
+  test("stands still as a phone's toolbar slides away mid-scroll", async ({ page }) => {
+    await home(page);
+    const before = await frameAt(page, 90);
+    expect(before.state).toBe("flying");
+    // Safari's toolbar going away makes the window taller, not the page
+    const after = await page.evaluate(
+      () =>
+        new Promise<{ middle: number; height: number }>((done) => {
+          Object.defineProperty(window, "innerHeight", { value: window.innerHeight + 84, configurable: true });
+          window.dispatchEvent(new Event("resize"));
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const box = document.querySelector(".title-flight")!.getBoundingClientRect();
+              done({ middle: box.top + box.height / 2, height: box.height });
+            }),
+          );
+        }),
+    );
+    expect(after.middle).toBeCloseTo(before.middle, 1);
+    expect(after.height).toBeCloseTo(before.height, 1);
+  });
+});
 
 test("the logo in the nav is out of reach of the keyboard until it has landed", async ({ page }) => {
   await home(page);

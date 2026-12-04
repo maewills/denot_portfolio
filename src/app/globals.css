@@ -1379,17 +1379,22 @@ html[data-menu="open"] .cookie-pocket {
 [data-title="flying"] .title-flight {
   display: block;
 }
+/* Hidden at once, whatever the intro left to fade (a touch screen's intro
+   fades the heading in): two titles never show together */
 [data-title="flying"] [data-hero-title] {
   opacity: 0 !important;
+  transition: none !important;
 }
 [data-title="resting"] [data-nav-logo],
 [data-title="flying"] [data-nav-logo] {
   visibility: hidden;
 }
-/* the line above the title is in its way, so it clears first */
+/* the line above the title is in its way, so it clears first, in step
+   with the scroll (never lagging behind it on a fade of the intro's) */
 [data-title="flying"] .hero-prehead,
 [data-title="landed"] .hero-prehead {
   opacity: calc(1 - var(--title-p, 0) * 3) !important;
+  transition: none !important;
 }
 
 .hero-late {
