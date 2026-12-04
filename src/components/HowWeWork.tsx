@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { entrancePlays } from "@/lib/motion/entrance";
 import Link from "next/link";
@@ -13,19 +12,8 @@ import { ABOUT_LANDSCAPE } from "@/lib/season/scenery";
 
 export function HowWeWork({ words }: { words: Words }) {
   const t = makeT(words);
-  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   useEffect(() => {
     // Skip GSAP scroll animations on touch devices and with reduced motion.
@@ -56,19 +44,10 @@ export function HowWeWork({ words }: { words: Words }) {
       id="about"
       data-entrance="desktop"
       className="section season-band"
-      style={{
-        backgroundColor: "var(--k-ebdaa9)",
-        backgroundImage: "url('/denot background var flipped.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: isMobile ? "scroll" : "fixed", // fixed is broken on mobile Android
-        paddingTop: isMobile ? "4rem" : "var(--section-padding-y)",
-        paddingBottom: isMobile ? "4rem" : "var(--section-padding-y)"
-      }}
     >
-      {/* Other seasons regrade the same picture on a layer of its own (hidden in
-          autumn, seasons.css); Festive pieces sit in its trees, under the words. */}
+      {/* The picture, fixed to the screen and clipped to the band, so the band
+          is a window onto a still landscape (seasons.css, "How we work" band).
+          A season regrades it; Festive pieces sit in its trees, under the words. */}
       <div className="season-band-layer" aria-hidden="true">
         <div className="season-band-bg" />
         <Decorations land={ABOUT_LANDSCAPE} id="about-scene" fixed />

@@ -10,9 +10,9 @@ import { useFestive, useSeason } from "@/lib/season/store";
  * its trees. It fills its parent, which must be the box the illustration
  * covers, and re-lays itself out when that box changes size.
  *
- * `fixed` is for a landscape drawn with background-attachment: fixed (the
- * "How we work" band on desktop): the pieces are then laid out against the
- * viewport, like the picture, and clipped to the band.
+ * `fixed` is for a landscape fixed to the screen (the "How we work" band):
+ * the pieces are then laid out against the screen, like the picture, and
+ * clipped to the band.
  */
 export function Decorations({ land, id, fixed = false }: { land: Landscape; id: string; fixed?: boolean }) {
   const season = useSeason();

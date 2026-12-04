@@ -508,6 +508,189 @@ test.describe("the picker", () => {
     }
   });
 
+  /** Goes to `path` in summer in a `width` x `height` window, at the foot of the page with every piece of the ground in. */
+  async function summerFoot(page: Page, path: string, width: number, height: number) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    const ground = page.locator('[data-ground="summer"]');
+    await ground.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
+      .toBe(true);
+    // the phone's arrangement once script has run (Footer.tsx, isMobile)
+    await expect(ground.locator("img.season-ground-standing")).toHaveCount(width < 768 ? 5 : 11);
+    return ground;
+  }
+
+  type Clip = { x: number; y: number; width: number; height: number };
+  /** The mean colour of a strip of the window, as [red, green, blue]. */
+  async function meanColour(page: Page, clip: Clip) {
+    const { data, info } = await sharp(await page.screenshot({ clip })).raw().toBuffer({ resolveWithObject: true });
+    const sum = [0, 0, 0];
+    for (let i = 0; i < data.length; i += info.channels) for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+    return sum.map((total) => total / (data.length / info.channels));
+  }
+  /** The mean colours of strips of the window once the page has come to rest:
+   *  as it opens, its colours fade in, so two looks a quarter of a second apart must agree. */
+  async function restingColours(page: Page, clips: Clip[]) {
+    const look = () => Promise.all(clips.map((clip) => meanColour(page, clip)));
+    let last = await look();
+    await expect
+      .poll(
+        async () => {
+          const now = await look();
+          const still = now.every((rgb, i) => rgb.every((value, c) => Math.abs(value - last[i][c]) < 0.1));
+          last = now;
+          return still;
+        },
+        { intervals: [250] },
+      )
+      .toBe(true);
+    return last;
+  }
+
+  test("summer's grass and clocks glow softly, the same on a phone and a desktop, from the footer's edge to above every head", async ({ page }) => {
+    // the rising seeds hold still, so two pictures of the page differ only in the glow
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await returning(page, { "denot-season": "summer" });
+    const lift: number[] = [];
+    for (const [width, height] of [[390, 844], [1440, 900], [1920, 1080]]) {
+      const ground = await summerFoot(page, "/", width, height);
+      const where = `${width} px`;
+      const glow = ground.locator(".season-ground-glow");
+      await expect(glow, where).toHaveCount(1);
+      await expect(glow, where).toBeVisible();
+      const seen = await page.evaluate(() => {
+        const ground = document.querySelector('[data-ground="summer"]')!;
+        const glow = ground.querySelector<HTMLElement>(".season-ground-glow")!;
+        const clocks = [...ground.querySelectorAll("img.season-ground-standing")];
+        return {
+          glow: glow.getBoundingClientRect().toJSON() as DOMRect,
+          footerTop: ground.closest("footer")!.getBoundingClientRect().top,
+          heads: clocks.map((img) => img.getBoundingClientRect().toJSON() as DOMRect),
+          glowZ: Number(getComputedStyle(glow).zIndex),
+          clockZ: Number(getComputedStyle(clocks[0]).zIndex),
+          events: getComputedStyle(glow).pointerEvents,
+          layers: getComputedStyle(glow).backgroundImage,
+          capped: glow.getBoundingClientRect().height < parseFloat(getComputedStyle(glow).height) - 1,
+          halos: clocks.map((img) => getComputedStyle(img).filter),
+          grassTop: Math.min(...[...ground.querySelectorAll("img.season-ground-behind")].map((img) => img.getBoundingClientRect().top)),
+        };
+      });
+      // its foot on the footer's top edge: nothing glows on the footer
+      expect(Math.abs(seen.glow.bottom - seen.footerTop), where).toBeLessThanOrEqual(1);
+      // from edge to edge, up past every clock's head
+      expect(seen.glow.left, where).toBeLessThanOrEqual(0);
+      expect(seen.glow.right, where).toBeGreaterThanOrEqual(width);
+      for (const head of seen.heads) expect(head.top - seen.glow.top, where).toBeGreaterThanOrEqual(30);
+      // the grass's tips two fifths of the way up it, on a phone as on a
+      // desktop, in a window tall enough that the nav does not cut it short
+      expect(seen.capped, where).toBe(false);
+      const tips = (seen.glow.bottom - seen.grassTop) / seen.glow.height;
+      expect(tips, where).toBeGreaterThan(0.36);
+      expect(tips, where).toBeLessThan(0.44);
+      // behind the clocks and the grass, and never in the way of a click
+      expect(seen.glowZ, where).toBeLessThan(seen.clockZ);
+      expect(seen.events, where).toBe("none");
+      expect(seen.layers, where).toContain("radial-gradient");
+      // each clock wears a halo of it, two fifths or so of its head across
+      for (const [i, halo] of seen.halos.entries()) {
+        const blur = Number(/drop-shadow\(.*?\) 0px 0px ([\d.]+)px\)/.exec(halo)?.[1]);
+        const head = 0.25 * seen.heads[i].height;
+        expect(blur / head, `${where}, clock ${i}: ${halo}`).toBeGreaterThan(0.25);
+        expect(blur / head, `${where}, clock ${i}: ${halo}`).toBeLessThan(0.6);
+      }
+
+      // and it is there to see: just above the grass the page is lighter and
+      // warmer with it than without it
+      const band = { x: 0, y: Math.round(seen.glow.top + (seen.grassTop - seen.glow.top) * 0.8), width, height: 12 };
+      const [lit] = await restingColours(page, [band]);
+      await glow.evaluate((el) => ((el as HTMLElement).style.visibility = "hidden"));
+      const unlit = await meanColour(page, band);
+      const light = (rgb: number[]) => rgb[0] + rgb[1] + rgb[2];
+      lift.push(light(lit) - light(unlit));
+      expect(light(lit) - light(unlit), `${where}: lighter`).toBeGreaterThan(30);
+      // warm, golden rather than a cold white: it adds more green than blue
+      expect(lit[1] - unlit[1], `${where}: warmer`).toBeGreaterThan(lit[2] - unlit[2]);
+    }
+    // as plain on a desktop as on a phone
+    expect(Math.min(...lift) / Math.max(...lift)).toBeGreaterThan(0.4);
+    // a light of summer's evenings only
+    await expect(page.locator('[data-ground="spring"] .season-ground-glow, [data-ground="winter"] .season-ground-glow')).toHaveCount(0);
+  });
+
+  test("summer's glow keeps clear of words: they read exactly as without it, on the home page and the others", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await returning(page, { "denot-season": "summer" });
+    // windows of a laptop's height, where the closing words come down into
+    // the glow, and wide ones, where it rises to a page's last lines
+    const visits: [string, number, number][] = [
+      ["/", 390, 844], ["/", 1024, 768], ["/", 1280, 720], ["/", 1366, 768], ["/", 1440, 900],
+      ["/about", 1920, 1080], ["/sponsor", 1920, 1080], ["/work", 1920, 1080],
+    ];
+    let inside = 0;
+    for (const [path, width, height] of visits) {
+      const ground = await summerFoot(page, path, width, height);
+      const where = `${path} at ${width} x ${height}`;
+      // every line of words reaching into the glow's box
+      const lines = await page.evaluate(() => {
+        const glow = document.querySelector('[data-ground="summer"] .season-ground-glow')!.getBoundingClientRect();
+        const found: { x: number; y: number; width: number; height: number; text: string }[] = [];
+        for (const root of document.querySelectorAll("[data-ground-clear]")) {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.textContent!.trim() || node.parentElement!.closest('[aria-hidden="true"]')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const line of range.getClientRects()) {
+              const top = Math.max(line.top, glow.top, 0);
+              const bottom = Math.min(line.bottom, glow.bottom, window.innerHeight);
+              if (line.width < 1 || bottom - top < 4 || line.right <= 0 || line.left >= window.innerWidth) continue;
+              // the part of it in the glow, and not under the grass, whose tips come to the glow's two fifths
+              if (top > glow.bottom - 0.4 * glow.height) continue;
+              found.push({ x: Math.max(0, Math.floor(line.left)), y: Math.floor(top), width: Math.ceil(Math.min(line.right, window.innerWidth) - Math.max(0, line.left)), height: Math.ceil(bottom - top), text: node.textContent!.trim().slice(0, 30) });
+            }
+          }
+        }
+        return found;
+      });
+      inside += lines.length;
+      const lit = await restingColours(page, lines);
+      await ground.locator(".season-ground-glow").evaluate((el) => ((el as HTMLElement).style.visibility = "hidden"));
+      const unlit = await Promise.all(lines.map((line) => meanColour(page, line)));
+      for (const [i, line] of lines.entries()) {
+        const change = Math.max(...lit[i].map((value, c) => Math.abs(value - unlit[i][c])));
+        expect(change, `${where}: "${line.text}"`).toBeLessThan(1.5);
+      }
+    }
+    // the windows do bring words into the glow's box: the test is not idle
+    expect(inside).toBeGreaterThan(5);
+  });
+
+  test("summer's glow never rises behind the nav, scrolled to the foot of a short window", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await returning(page, { "denot-season": "summer" });
+    for (const [path, width, height] of [["/", 1440, 700], ["/", 1024, 600], ["/about", 1366, 768], ["/", 390, 664]] as const) {
+      await summerFoot(page, path, width, height);
+      // as far down as the page goes
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              window.scrollTo(0, document.documentElement.scrollHeight);
+              return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+            }),
+          { intervals: [250] },
+        )
+        .toBe(true);
+      const seen = await page.evaluate(() => ({
+        glow: document.querySelector('[data-ground="summer"] .season-ground-glow')!.getBoundingClientRect().top,
+        bar: document.querySelector("[data-ground-ceiling]")!.getBoundingClientRect().bottom,
+      }));
+      expect(seen.glow, `${path} at ${width} x ${height}`).toBeGreaterThanOrEqual(seen.bar);
+    }
+  });
+
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");
@@ -854,6 +1037,143 @@ test.describe("the picker", () => {
     // There, choosing a season starts the page again, from the top.
     await startsAgain(page, () => controls.getByRole("radio", { name: "Summer" }).click({ force: true }));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
+  });
+});
+
+/**
+ * The "How we work" band's picture (seasons.css): one layer fixed to the
+ * screen and clipped to the band, in every season and at every width. On a
+ * phone the band is several screens tall; when the picture covered the whole
+ * band it was blown up five to twelve times and looked low resolution.
+ */
+test.describe("the \"How we work\" band's picture", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  const PHONE = { width: 390, height: 844 };
+  /** The band's picture alone: its words, the nav and the lightbulb hidden. */
+  const pictureOnly = (page: Page) =>
+    page.addStyleTag({ content: ".season-band-content, header, nav, [data-festive-button] { visibility: hidden !important; }" });
+  const pixels = async (page: Page, clip: { x: number; y: number; width: number; height: number }) =>
+    (await sharp(await page.screenshot({ clip })).raw().toBuffer({ resolveWithObject: true })).data;
+  /** The share of channel values that differ by more than a rounding error. */
+  const differ = (a: Buffer, b: Buffer) => {
+    let off = 0;
+    for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 3) off++;
+    return off / a.length;
+  };
+  /** Two frames, so the page has painted as it now is. */
+  const frames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const scrollTo = async (page: Page, y: number) => {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(Math.round(y));
+    await frames(page);
+  };
+  /** The picture loaded and decoded, so a screenshot has it. */
+  const pictureReady = (page: Page) =>
+    page.evaluate(async () => {
+      const picture = new Image();
+      picture.src = "/denot background var flipped.png";
+      await picture.decode();
+    });
+  /** Where the band starts on the page, once the page has stopped moving. */
+  const bandTop = async (page: Page) => {
+    await page.evaluate(() => document.fonts.ready);
+    const top = () => page.locator("#about").evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const now = await top();
+        const still = now === last;
+        last = now;
+        return still;
+      }, { intervals: [250] })
+      .toBe(true);
+    return last;
+  };
+
+  for (const season of ["autumn", "spring"] as const) {
+    for (const [device, viewport] of [["a phone", PHONE], ["a desktop", { width: 1280, height: 800 }]] as const) {
+      test(`on ${device} in ${season}, it covers the screen, never the whole band`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await returning(page, { "denot-season": season });
+        await page.goto("/");
+        const band = page.locator("#about");
+        const picture = band.locator(".season-band-bg");
+        await expect(picture).toBeVisible();
+        // the band draws no picture of its own: there is one, on its layer
+        await expect(band).toHaveCSS("background-image", "none");
+        await expect(picture).toHaveCSS("background-image", /denot%20background%20var%20flipped\.png|denot background var flipped\.png/);
+        await expect(picture).toHaveCSS("position", "fixed");
+        // autumn is the picture as drawn; the other seasons regrade it
+        if (season === "autumn") await expect(picture).toHaveCSS("filter", "none");
+        else await expect(picture).not.toHaveCSS("filter", "none");
+
+        await band.scrollIntoViewIfNeeded();
+        const { box, screen } = await picture.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            box: { x: r.left, y: r.top, width: r.width, height: r.height },
+            screen: { x: 0, y: 0, width: document.documentElement.clientWidth, height: window.innerHeight },
+          };
+        });
+        expect(box).toEqual(screen);
+        if (device === "a phone") {
+          // the case that went wrong: a band far taller than the screen
+          const tall = await band.evaluate((el) => el.getBoundingClientRect().height);
+          expect(tall).toBeGreaterThan(1.5 * viewport.height);
+        }
+      });
+    }
+  }
+
+  test("on a phone, it holds still as the words scroll over it", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await returning(page, { "denot-season": "spring" });
+    await page.goto("/");
+    await pictureOnly(page);
+    await pictureReady(page);
+    const clip = { x: 0, y: 120, width: PHONE.width, height: 600 };
+    // retried while the page is still settling; a picture that scrolls never passes
+    await expect(async () => {
+      const top = await bandTop(page);
+      await scrollTo(page, top + 150);
+      const first = await pixels(page, clip);
+      await scrollTo(page, top + 550);
+      const later = await pixels(page, clip);
+      expect(differ(first, later)).toBeLessThan(0.001);
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test("on a phone, it shows only inside the band", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await returning(page, { "denot-season": "autumn" });
+    await page.goto("/");
+    await pictureOnly(page);
+    await pictureReady(page);
+    const band = page.locator("#about");
+    const picture = band.locator(".season-band-bg");
+    const upper = { x: 0, y: 120, width: PHONE.width, height: 280 };
+    const lower = { x: 0, y: 440, width: PHONE.width, height: 280 };
+    // the band's top edge halfway down the screen, then its bottom edge
+    for (const edge of ["top", "bottom"] as const) {
+      const [inside, outside] = edge === "top" ? [lower, upper] : [upper, lower];
+      // retried while the page is still settling; a picture past the edge never passes
+      await expect(async () => {
+        const top = await bandTop(page);
+        const height = await band.evaluate((el) => el.getBoundingClientRect().height);
+        await scrollTo(page, (edge === "top" ? top : top + height) - PHONE.height / 2);
+        const shown = { inside: await pixels(page, inside), outside: await pixels(page, outside) };
+        await picture.evaluate((el) => ((el as HTMLElement).style.visibility = "hidden"));
+        await frames(page);
+        const hidden = { inside: await pixels(page, inside), outside: await pixels(page, outside) };
+        await picture.evaluate((el) => ((el as HTMLElement).style.visibility = ""));
+        await frames(page);
+        // drawn in the band...
+        expect(differ(shown.inside, hidden.inside)).toBeGreaterThan(0.2);
+        // ...and nowhere past its edge (a leak would be a fifth or more)
+        expect(differ(shown.outside, hidden.outside)).toBeLessThan(0.001);
+      }).toPass({ timeout: 30_000 });
+    }
   });
 });
 
