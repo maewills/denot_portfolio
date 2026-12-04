@@ -15,7 +15,7 @@ import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
-import type { WorkEntry } from "@/lib/site/portfolio";
+import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/site/work-pictures";
 import { filedUnder } from "@/lib/site/work-words";
 import type { Project } from "@/types";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "portfolio", WORK_PATH);
 }
 
-type Labels = { study: string; role: string; client: string; did: string; outcomes: string; soon: string; visit: string; visitLabel: string };
+type Labels = { study: string; client: string; soon: string };
 
 /** Plate and chapter numbers, as a book sets them. */
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -57,19 +57,19 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
   );
 }
 
-/** Work with no case study yet, as a plate: told in full, here. Its
- *  pictures sit in the same browser and phone frames as a case study's; work
- *  with no pictures at all keeps its drawing. */
+/** Another piece of work, as a plate: its pictures in the same browser and
+ *  phone frames as a case study's (work with none keeps its drawing), whose
+ *  they are, and the way in to its case study (EntryStudyContent). */
 function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
   const pictured = Boolean(entry.shots?.desktop || entry.shots?.phone);
   return (
     <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
       {pictured ? (
         <figure className="pg-folio-figure">
-          <div className="pg-folio-shots">
+          <Link href={entryUrl(entry)} className="pg-folio-shots" tabIndex={-1} aria-hidden="true">
             <ProductShot shots={entry.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
             <ProductShot shots={entry.shots} soon={labels.soon} device="phone" sizes="(min-width: 900px) 10rem, 26vw" />
-          </div>
+          </Link>
           <figcaption>
             {plate}
             {entry.credit ? <span className="pg-folio-credit">{entry.credit}</span> : null}
@@ -86,41 +86,17 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
         <h3 className="pg-card-name">{entry.name}</h3>
         <p className="pg-card-tagline">{entry.tagline}</p>
         <p className="pg-body">{entry.summary}</p>
-        <dl className="pg-entry-meta">
-          <div>
-            <dt>{labels.role}</dt>
-            <dd>{entry.role}</dd>
-          </div>
-          {entry.client ? (
+        {entry.client ? (
+          <dl className="pg-entry-meta">
             <div>
               <dt>{labels.client}</dt>
               <dd>{entry.client}</dd>
             </div>
-          ) : null}
-        </dl>
-        <h4 className="pg-entry-label">{labels.did}</h4>
-        <ul className="pg-chips">
-          {entry.did.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <h4 className="pg-entry-label">{labels.outcomes}</h4>
-        <ul className="pg-outcomes">
-          {entry.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
-        {entry.site ? (
-          <a
-            href={entry.site.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary btn-arrow pg-entry-visit"
-            aria-label={fillIn(labels.visitLabel, { site: entry.site.label })}
-          >
-            {fillIn(labels.visit, { site: entry.site.label })}
-          </a>
+          </dl>
         ) : null}
+        <Link href={entryUrl(entry)} className="btn btn-secondary btn-arrow">
+          {labels.study}
+        </Link>
       </div>
     </article>
   );
@@ -129,7 +105,7 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
 export default async function WorkPage() {
   const content = await getSiteContent();
   const { copy, workOrder, workWords } = content;
-  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "study.visit", "study.visit.label", "meta.site.author"]));
+  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "meta.site.author"]));
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
   // the chapter a Work row in Notion files the work under, before the code's
@@ -139,17 +115,13 @@ export default async function WorkPage() {
   const studies = projectsWithWords(t, studyOrder(workOrder), shots);
   const labels: Labels = {
     study: t("portfolio.ui.study"),
-    role: t("portfolio.ui.role"),
     client: t("portfolio.ui.client"),
-    did: t("portfolio.ui.did"),
-    outcomes: t("portfolio.ui.outcomes"),
     soon: t("study.shot.soon"),
-    visit: t("study.visit"),
-    visitLabel: t("study.visit.label"),
   };
 
-  // The book: each theme a chapter, and under it its case studies and then its
-  // client work, each a plate numbered through the whole page.
+  // The book: each theme a chapter, and under it its Selected Work and then its
+  // other work, each a plate numbered through the whole page, each leading to
+  // its case study.
   let count = 0;
   const chapters = themesWithWords(t, filed).map((theme, i) => ({
     theme,

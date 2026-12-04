@@ -129,8 +129,32 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
 export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key)
   const values = { name: t(`book.project.${project.id}.name`), hook: t(`book.project.${project.id}.hook`) }
-  const title = fillIn(t("meta.work.title"), values)
-  const description = fillIn(t("meta.work.description"), values)
+  return studyMetadata(content, fillIn(t("meta.work.title"), values), fillIn(t("meta.work.description"), values), path)
+}
+
+/**
+ * The case study of a piece of work outside the book (src/lib/site/portfolio.ts),
+ * with its words: written around its name and line, as a Selected Work
+ * study's. Client work stays low key: its title is the kind of work
+ * (`meta.work.client.title`), naming no client, and search engines are asked
+ * to leave the page out of their results, so a client's name never heads one.
+ */
+export function entryMetadata(
+  content: Pick<SiteContent, "copy" | "pictures">,
+  entry: { name: string; tagline: string; kind: string; clientWork?: boolean },
+  path: string,
+): Metadata {
+  const t = (key: SlotKey) => copyText(content.copy, key)
+  const values = { name: entry.name, hook: entry.tagline, kind: entry.kind }
+  const title = fillIn(t(entry.clientWork ? "meta.work.client.title" : "meta.work.title"), values)
+  const metadata = studyMetadata(content, title, fillIn(t("meta.work.description"), values), path)
+  if (!entry.clientWork) return metadata
+  return { ...metadata, robots: { index: false, follow: true, googleBot: { index: false, follow: true } } }
+}
+
+/** A case study's title and description, on the page and on its share card,
+ *  which carries the site's picture (or the drawn card). */
+function studyMetadata(content: Pick<SiteContent, "copy" | "pictures">, title: string, description: string, path: string): Metadata {
   const share = siteShare(content.copy)
   const picture = images(sharePicture(content, "meta.site.image") ?? drawnPicture(content.copy))
   return {

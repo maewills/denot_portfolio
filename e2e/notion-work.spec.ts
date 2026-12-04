@@ -27,22 +27,30 @@ const chapter = (page: import("@playwright/test").Page, title: string) =>
   page.locator("section.pg-chapter").filter({ has: page.getByRole("heading", { level: 2, name: title, exact: true }) });
 
 test.describe("a Work row's words set in Notion", () => {
-  test("rename, redescribe and relink a piece of work on the Work page, under the chapter its Theme names", async ({ page }) => {
+  test("rename, redescribe and relink a piece of work on the Work page and its case study, under the chapter its Theme names", async ({ page }) => {
     await page.goto("/work");
     const plate = page.locator("#world-zombie-day-london");
     await expect(plate.locator(".pg-card-name")).toHaveText(ZOMBIES.name);
     await expect(plate.locator(".pg-card-kind")).toHaveText(ZOMBIES.kind);
     await expect(plate.locator(".pg-card-tagline")).toHaveText(ZOMBIES.tagline);
-    await expect(plate.locator(".pg-entry-meta dd").first()).toHaveText(ZOMBIES.role);
-    // a link somewhere new, named by where it goes
-    const visit = plate.getByRole("link", { name: `Visit ${ZOMBIES.host} (opens in a new tab)` });
-    await expect(visit).toHaveAttribute("href", ZOMBIES.link);
     // filed under Small worlds and play, no longer Public and community
     await expect(chapter(page, "Small worlds and play").locator("#world-zombie-day-london")).toHaveCount(1);
     await expect(chapter(page, "Public and community").locator("#world-zombie-day-london")).toHaveCount(0);
     // and the contents page agrees
     const contents = page.getByRole("navigation", { name: "Themes" });
     await expect(contents.getByRole("link", { name: new RegExp(ZOMBIES.name) })).toHaveAttribute("href", "#world-zombie-day-london");
+
+    // its case study says the same: name, line, role, chapter
+    await page.goto("/work/world-zombie-day-london");
+    const study = page.locator("main");
+    await expect(page).toHaveTitle(`${ZOMBIES.name}: case study - Denot`);
+    await expect(study.getByRole("heading", { level: 1 })).toHaveText(ZOMBIES.name);
+    await expect(study).toContainText(ZOMBIES.tagline);
+    await expect(study).toContainText(ZOMBIES.role);
+    await expect(study).toContainText("Case study · Small worlds and play");
+    // a link somewhere new, named by where it goes
+    const visit = study.getByRole("link", { name: `Visit ${ZOMBIES.host} (opens in a new tab)` }).first();
+    await expect(visit).toHaveAttribute("href", ZOMBIES.link);
   });
 
   test("give a case study a new Work Type, Year and Role, on its plate and its own page, and move it to another chapter", async ({ page }) => {

@@ -1,11 +1,13 @@
 /**
  * The Work page (src/app/work): everything Megan has made, by theme.
  *
- * Two kinds of thing appear on it:
- *  - the Selected Work case studies (src/data/projects.ts), each with a page
- *    of its own at /work/<id>, screenshots and the full story;
- *  - the entries below: work from her CV that has no case study yet. Each is
- *    shown in full on the Work page, at /work#<slug>.
+ * Every piece of work on it has a case study of its own, at /work/<id>:
+ *  - the Selected Work case studies (src/data/projects.ts): a page in the
+ *    home page's book too, and the long story (problem, decisions, proof);
+ *  - the entries below: the rest of the work from her CV, told shorter (what
+ *    it is, what she did, what came of it) by EntryStudyContent
+ *    (src/components/case-study). Each is a plate on the Work page as well,
+ *    at /work#<slug>, that leads to its case study.
  *
  * Every word is the fallback for a Site Copy slot (`portfolio.*`,
  * src/lib/copy/pages.ts): a ticked row in Notion replaces it. A work's own
@@ -14,7 +16,9 @@
  *
  * Rule for client work (`clientWork: true`): low key, and no figures. No
  * percentages, scores, head-counts or reach; outcomes in words only; the
- * client named once, plainly. (Checked by site.test.ts.)
+ * client named once, plainly. Its case study's title and share card name no
+ * client, and search engines are asked to leave it out of their results
+ * (src/lib/copy/metadata.ts). (Checked by site.test.ts.)
  */
 export interface WorkTheme {
   id: string;
@@ -230,8 +234,11 @@ export const ENTRIES: WorkEntry[] = [
   },
 ];
 
-/** An entry's address: its place on the Work page. */
-export const entryUrl = (entry: Pick<WorkEntry, "slug">) => `/work#${entry.slug}`;
+/** An entry's case study: its page of its own, beside the Selected Work's. */
+export const entryUrl = (entry: Pick<WorkEntry, "slug">) => `/work/${entry.slug}`;
+
+/** The entry with this slug, if there is one. */
+export const findEntry = (slug: string) => ENTRIES.find((entry) => entry.slug === slug);
 
 /**
  * The CV's "Selected work", in her order: a case study by its project id, or

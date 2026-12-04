@@ -6,7 +6,7 @@ vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: []
 import sitemap from "./sitemap";
 
 describe("the sitemap", () => {
-  it("lists the pages about Megan and every case study", async () => {
+  it("lists the pages about Megan and every case study search may show", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toEqual(
       expect.arrayContaining([
@@ -16,12 +16,16 @@ describe("the sitemap", () => {
         "https://denot.app/work",
         "https://denot.app/work/starboard",
         "https://denot.app/work/deadgoodclub",
+        "https://denot.app/work/oracle-cards",
+        "https://denot.app/work/world-zombie-day-london",
         "https://denot.app/art",
         "https://denot.app/links",
         "https://denot.app/field-notes",
       ]),
     );
-    expect(urls.filter((url) => url.includes("/work/"))).toHaveLength(6);
+    // six Selected Work studies and two more; client work's case studies are left out of search
+    expect(urls.filter((url) => url.includes("/work/"))).toHaveLength(8);
+    for (const slug of ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"]) expect(urls).not.toContain(`https://denot.app/work/${slug}`);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });

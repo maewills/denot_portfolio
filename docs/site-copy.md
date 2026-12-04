@@ -95,7 +95,7 @@ Titles are `area.name`, so rows sort into groups:
 | `follow.` | The heading of the "Follow @maewills" block |
 | `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
-| `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work that has no case study yet (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
+| `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
 | `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)) |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
@@ -141,7 +141,9 @@ or reword around it, freely.
 | `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |
 | `book.visit`, `book.visit.label`, `study.visit`, `study.visit.label` | `{site}`: the project's `site`, such as "starboardmanifest.com" |
 | `book.read.label`, `book.catch.label`, `study.nextStudy` | `{name}`: a project's name |
-| `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the project's name and hook |
+| `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline) |
+| `meta.work.client.title` | `{kind}`: the kind of client work ("Learning programme"), its page title in place of a name, so no title names a client |
+| `study.entry.kicker` | `{chapter}`: the Work page chapter a piece of work is filed under |
 | `merge.region.waiting` | `{region}`, `{threshold}` |
 | `merge.finale.healed` | `{merges}`, `{clarity}` |
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
@@ -383,9 +385,11 @@ names no chapter leaves the work where the code files it.
 
 **Order** puts a case study in the book
 ([README](../README.md#selected-work-the-book-on-the-homepage)); **Desktop
-Image** and **Mobile Image** are its pictures (below). **Case Study** only
-records which work has one: a case study's story and shape are in
-`src/data/projects.ts`. Every other word of a piece of work (its story, what
+Image** and **Mobile Image** are its pictures (below). Every piece of work
+has a case study at `/work/<slug>`, so the site does not read **Case
+Study**: it is ticked on every Work row as a record. A Selected Work study's
+story and shape are in `src/data/projects.ts`; the rest of the work is told
+by its Site Copy slots, shorter (`EntryStudyContent`). Every other word of a piece of work (its story, what
 she did, its outcomes) is its Site Copy slots (`src/lib/site/work-words.ts`).
 
 ## Pictures of the work and the art

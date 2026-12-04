@@ -17,7 +17,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
-| [`/work`](https://denot.app/work) | The portfolio, grouped by theme. The six Selected Work case studies each open at `/work/<project>`. Work from the CV with no case study yet (the client work, the small tools, World Zombie Day) is told in full on the page itself, at `/work#<name>`. |
+| [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
 | [`/support`](https://denot.app/support) | Buy her a coffee (Buy Me a Coffee, Ko-fi, GitHub Sponsors, each once its address is in Notion) or sponsor one of the free and open projects by email. Each sponsorable case study links to it. Clicks are counted as `support_clicked`. |
@@ -48,7 +48,7 @@ that is unticked or missing.
 | Her name, everywhere | `meta.site.author` | `src/lib/copy/site-copy.ts` |
 | Bio, roles, the four facets, the questions, each profile's words | `profile.` | `src/lib/site/person.ts` |
 | CV: intro, experience, skills, education | `cv.` | `src/lib/site/cv.ts` |
-| The Work page's themes, and work with no case study yet | `portfolio.` | `src/lib/site/portfolio.ts` |
+| The Work page's themes, and the work outside Selected Work (its plate and shorter case study) | `portfolio.` | `src/lib/site/portfolio.ts` |
 | A case study | `book.project.<project>.` | `src/data/projects.ts` |
 | The Art page | `art.` | `src/lib/site/art.ts` |
 | The buttons on `/links` | `links.item.` | `src/lib/site/links.ts` |
@@ -138,9 +138,12 @@ Tests fail if these are broken (`src/lib/site/site.test.ts`,
    address or date of birth.
 2. **Client work is low key.** For entries marked `clientWork: true`, and
    for jobs on the CV that were not your own ventures: no percentages,
-   scores, head-counts or reach, and outcomes in words only. Client work has
-   no page of its own, so no page title or share card carries a client's
-   name. The tests check the code's words; keep to the rule in Notion too.
+   scores, head-counts or reach, and outcomes in words only. Client work's
+   case study names its client once, in its facts; its page title and share
+   card name the kind of work instead ("Learning programme: case study -
+   Denot", `meta.work.client.title`), and the page asks search engines to
+   leave it out (`noindex`, `src/lib/copy/metadata.ts`) and is not in the
+   sitemap. The tests check the code's words; keep to the rule in Notion too.
 3. **Education has no years.**
 4. **`/merge` is not linked** from any of these pages.
 
