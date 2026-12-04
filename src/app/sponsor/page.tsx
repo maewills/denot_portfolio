@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { KofiPanel } from "@/components/KofiPanel";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
@@ -10,7 +11,7 @@ import { sitePageMetadata } from "@/lib/copy/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
 import { breadcrumbJsonLd } from "@/lib/site/jsonld";
-import { SPONSORED, SPONSOR_PATH, WAYS, sponsorMail, wayUrl } from "@/lib/site/support";
+import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */
 export const revalidate = 60;
@@ -21,8 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Sponsor the work: a coffee through whichever tipping pages are set up in
- * Notion, and a letter to sponsor one of the free and open projects
- * (src/lib/site/support.ts). Clicks are counted as support_clicked.
+ * Notion (and Ko-fi's own panel, on the page, once asked for); REPO THEM,
+ * sponsored through GitHub Sponsors; and the projects to get involved with,
+ * each on its own site. No button opens an email (src/lib/site/support.ts). Clicks are counted
+ * as support_clicked.
  */
 export default async function SponsorPage() {
   const { copy, links } = await getSiteContent();
@@ -32,8 +35,13 @@ export default async function SponsorPage() {
     const url = wayUrl(way, links?.[`support.way.${way}`] ?? "");
     return url ? [{ way, url, label: t(`support.way.${way}` as SlotKey) }] : [];
   });
+  const kofi = kofiPanelUrl(links?.["support.way.kofi"] ?? "");
   const projects = projectsWithWords(t);
   const sponsored = SPONSORED.flatMap((id) => projects.filter((project) => project.id === id));
+  const github = githubSponsorsUrl(links);
+  const involved = INVOLVED.flatMap(({ id }) =>
+    projects.filter((project) => project.id === id).map((project) => ({ project, url: involvedUrl(id, links), label: t(`support.involved.${id}`) })),
+  );
 
   return (
     <PageFrame location="support">
@@ -74,6 +82,12 @@ export default async function SponsorPage() {
               </li>
             ))}
           </ul>
+          {kofi ? (
+            <KofiPanel
+              src={kofi}
+              labels={{ open: t("support.ui.kofi.open"), note: t("support.ui.kofi.note"), title: t("support.ui.kofi.title") }}
+            />
+          ) : null}
         </section>
       ) : null}
 
@@ -92,12 +106,16 @@ export default async function SponsorPage() {
               <p className="pg-body">{project.hook}</p>
               <p className="pg-sponsor-actions">
                 <a
-                  href={sponsorMail(fillIn(t("support.ui.sponsor.subject"), { name: project.name }), fillIn(t("support.ui.sponsor.body"), { name: project.name }))}
+                  href={github}
+                  target="_blank"
+                  rel="noopener"
                   className="btn btn-secondary btn-arrow"
-                  data-support="sponsor"
+                  data-support="githubsponsors"
                   data-support-project={project.id}
+                  aria-label={fillIn(t("support.ui.newTab"), { label: fillIn(t("support.ui.sponsor.button"), { name: project.name }) })}
                 >
-                  {fillIn(t("support.ui.sponsor.button"), { name: project.name })}
+                  <SocialIcon name="githubsponsors" />
+                  <span>{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
                 </a>
                 <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
                   {fillIn(t("support.ui.sponsor.more"), { name: project.name })}
@@ -107,6 +125,42 @@ export default async function SponsorPage() {
           ))}
         </ul>
       </section>
+
+      {involved.length ? (
+        <section className="container pg-section" aria-labelledby="involved">
+          <h2 id="involved" className="pg-h2" data-fn-reveal="">
+            {t("support.ui.involved.heading")}
+          </h2>
+          <p className="pg-body" data-fn-reveal="">
+            {t("support.ui.involved.intro")}
+          </p>
+          <ul className="pg-sponsors">
+            {involved.map(({ project, url, label }) => (
+              <li key={project.id} id={project.id} className="pg-sponsor" data-fn-reveal="">
+                <p className="pg-card-kind">{project.tagline}</p>
+                <h3 className="pg-card-name">{project.name}</h3>
+                <p className="pg-body">{project.hook}</p>
+                <p className="pg-sponsor-actions">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener"
+                    className="btn btn-secondary btn-arrow"
+                    data-support="involved"
+                    data-support-project={project.id}
+                    aria-label={fillIn(t("support.ui.newTab"), { label: `${project.name}: ${label}` })}
+                  >
+                    {label}
+                  </a>
+                  <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
+                    {fillIn(t("support.ui.sponsor.more"), { name: project.name })}
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="container pg-section">
         <span className="orn-flourish" aria-hidden="true" />

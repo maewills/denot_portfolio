@@ -1490,6 +1490,42 @@ a.pg-folio-shots:hover {
   width: 1.15rem;
   height: 1.15rem;
 }
+/* Ko-fi's own panel, opened on the page: a button and a line saying what it
+   loads, then the panel in their place, on a slip like the projects' */
+.pg-kofi {
+  margin: 1.5rem 0 0;
+}
+.pg-kofi-open {
+  gap: 0.65rem;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.pg-kofi-open svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.pg-kofi-note {
+  max-width: 34rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-charcoal);
+}
+.pg-kofi-frame {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: 712px;
+  padding: 4px;
+  background: #f9f9f9;
+  border: 1px solid var(--color-rule);
+}
+.pg-kofi-frame:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
 /* The projects, as slips on the page: two to a row on a wide screen */
 .pg-sponsors {
   display: grid;

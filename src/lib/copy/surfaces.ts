@@ -8,8 +8,9 @@
 /** The home page: every section, the nav, the footer and its cookie button. */
 export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "ex.", "cookie.settings", "profile.social."] as const
 
-/** A case study, as a panel over the book or on its own page: its own words and every project's. */
-export const STUDY_SLOTS = ["study.", "book.project."] as const
+/** A case study, as a panel over the book or on its own page: its own words,
+ *  every project's, and the words of a project's "get involved" button. */
+export const STUDY_SLOTS = ["study.", "book.project.", "support.involved.", "support.ui.newTab"] as const
 
 /** The nav and footer around Field Notes. */
 export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "profile.social."] as const

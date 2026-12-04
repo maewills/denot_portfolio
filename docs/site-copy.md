@@ -182,14 +182,27 @@ A few slots hold an address as well as words. The address goes in the row's
 
 | Row | Text | Link |
 |---|---|---|
-| `support.way.buymeacoffee` | The button's words ("Buy me a coffee") | Your page, `https://buymeacoffee.com/<you>` |
 | `support.way.kofi` | "Ko-fi" | `https://ko-fi.com/<you>` |
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
+| `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
+| `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
 
-Each button shows on [/sponsor](https://denot.app/sponsor) once its Link is
-set, in the order above; with none set, the page offers sponsorship alone.
-An address that is not `https`, or not on that service's own site, is
+Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
+Link is set, in the order above; with none set, the page offers sponsorship
+alone. An address that is not `https`, or not on that service's own site, is
 ignored, so a slip never sends a supporter somewhere else.
+
+- **Ko-fi's Link** also gives the page Ko-fi's own panel for giving, opened
+  on the page by a button (`support.ui.kofi.open`, `.note`, `.title`).
+  Nothing loads from Ko-fi until a visitor presses it.
+- **GitHub Sponsors' Link** is also where "Sponsor REPO THEM" on the
+  Sponsor page and "Sponsor this project" on its case study go. Without a
+  good Link they go to `https://github.com/sponsors/maewills`
+  (`GITHUB_SPONSORS`), so they always work. No button opens an email.
+- **Get involved** (`support.involved.*`): The Dead Good Club and Mobile
+  Free Mondays, on the Sponsor page and on their case studies. Their pages
+  are in the code (`INVOLVED` in `src/lib/site/support.ts`); a Link moves
+  one, on the project's own site only.
 
 ## What stays in the code
 

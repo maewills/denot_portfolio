@@ -25,8 +25,47 @@ import { CaseStudyContent } from "./CaseStudyContent";
 const WORDS = resolveCopy({}, STUDY_SLOTS);
 const TODAY = { starboard: 1, repothem: 2, "sea-buddies": 3, "how-to-puzzle-out-ai-writing": 4, mobilefreemondays: 5, deadgoodclub: 6 };
 
-const html = (id: string, surface: "panel" | "page", sequence?: readonly string[]) =>
-  renderToStaticMarkup(<CaseStudyContent id={id} words={WORDS} surface={surface} sequence={sequence} />);
+const html = (id: string, surface: "panel" | "page", sequence?: readonly string[], sponsorUrl?: string, involvedUrl?: string) =>
+  renderToStaticMarkup(<CaseStudyContent id={id} words={WORDS} surface={surface} sequence={sequence} sponsorUrl={sponsorUrl} involvedUrl={involvedUrl} />);
+
+describe("a case study's Sponsor this project", () => {
+  const GITHUB = "https://github.com/sponsors/maewills";
+
+  it("goes straight to GitHub Sponsors, the mark it wears, in a new tab", () => {
+    const page = html("repothem", "page", undefined, GITHUB);
+    expect(page).toContain(`href="${GITHUB}"`);
+    expect(page).toMatch(/href="https:\/\/github\.com\/sponsors\/maewills" target="_blank" rel="noopener" aria-label="Sponsor this project on GitHub Sponsors \(opens in a new tab\)" data-support="githubsponsors" data-support-project="repothem"/);
+    expect(page).not.toContain('href="/sponsor#repothem"');
+  });
+
+  it("goes to Megan's GitHub Sponsors page when no other is given, never to an email", () => {
+    const page = html("repothem", "page");
+    expect(page).toContain(`href="${GITHUB}" target="_blank"`);
+    expect(page).not.toContain("mailto:");
+    expect(page).not.toContain('href="/sponsor#repothem"');
+  });
+
+  it("is offered on REPO THEM alone", () => {
+    for (const id of ["starboard", "sea-buddies", "deadgoodclub", "mobilefreemondays", "how-to-puzzle-out-ai-writing"]) {
+      expect(html(id, "page", undefined, GITHUB), id).not.toContain("Sponsor this project");
+    }
+  });
+});
+
+describe("a case study's way to get involved", () => {
+  it("joins The Dead Good Club, or takes the Mobile Free Mondays pledge, on its own site", () => {
+    const club = html("deadgoodclub", "page", undefined, undefined, "https://deadgoodclub.com/memberships");
+    expect(club).toContain('href="https://deadgoodclub.com/memberships" target="_blank" rel="noopener" aria-label="Become a member, or donate (opens in a new tab)" data-support="involved" data-support-project="deadgoodclub"');
+    expect(club).toContain("Become a member, or donate ↗");
+    const pledge = html("mobilefreemondays", "page", undefined, undefined, "https://www.mobilefreemondays.com/pledge");
+    expect(pledge).toContain("Take the pledge ↗");
+  });
+
+  it("is only for the projects that run on people joining in", () => {
+    expect(html("repothem", "page", undefined, undefined, "https://example.com/")).not.toContain('data-support="involved"');
+    expect(html("deadgoodclub", "page")).not.toContain('data-support="involved"');
+  });
+});
 
 describe("a case study's place", () => {
   it("follows the order set in Notion: its number, and the study after it", () => {

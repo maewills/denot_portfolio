@@ -22,8 +22,9 @@
  *   (SHOT_PICTURES), which take the place of the code's;
  * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
  *   phone's cut, one more for Image-making, and a hidden row's, never shown;
- * - the addresses of two tipping pages in their rows' Link (COPY_LINKS): one
- *   real, one on the wrong site, which the support page must ignore;
+ * - the addresses of three tipping pages in their rows' Link (COPY_LINKS):
+ *   two real (Ko-fi, GitHub Sponsors), one on the wrong site, which the
+ *   support page must ignore;
  * - em dashes, typed as an editor might: in a page title (a Site Copy row,
  *   which the site takes them out of) and in a note's words, a caption and a
  *   code block (writing, which keeps them).
@@ -68,8 +69,10 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
  */
 export const COPY_LINKS: Record<string, string> = {
   "support.way.kofi": "https://ko-fi.com/denot-test",
-  // not Buy Me a Coffee's own site, so never offered
-  "support.way.buymeacoffee": "https://buymeacoffee.example.com/denot-test",
+  "support.way.githubsponsors": "https://github.com/sponsors/denot-test",
+  // Buy Me a Coffee is no longer one of the ways: never offered, even with
+  // a row in Notion at its real address
+  "support.way.buymeacoffee": "https://buymeacoffee.com/denot-test",
 };
 
 /** The em dash, written as an escape: no file in the repo holds one

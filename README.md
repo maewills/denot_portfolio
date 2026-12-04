@@ -38,9 +38,11 @@ The site says who made it: [About](https://denot.app/about),
 [CV](https://denot.app/cv), [Work](https://denot.app/work),
 [Art](https://denot.app/art), a link-in-bio page at
 [/links](https://denot.app/links) and a way to back the work at
-[/sponsor](https://denot.app/sponsor) (once `/support`, which still leads there): a coffee through Buy Me a Coffee, Ko-fi
+[/sponsor](https://denot.app/sponsor) (once `/support`, which still leads there): a coffee through Ko-fi
 or GitHub Sponsors (each shown once its address is in the Link of its
-`support.way.*` row), or a letter to sponsor one of the free and open projects. They are written so that Google and AI
+`support.way.*` row, Ko-fi's own panel opening on the page when asked for), GitHub Sponsors to back
+REPO THEM (no button opens an email), and a way to get involved with The Dead Good Club (become a member, or donate) and Mobile Free
+Mondays (take the pledge). They are written so that Google and AI
 assistants can recognise **Megan Aileen Williams** as a founder, builder,
 designer and artist.
 
@@ -250,7 +252,7 @@ Everything lives in `src/lib/analytics/`:
 | `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
-| `support_clicked` | A link with `data-support`: a tipping button on `/sponsor`, a sponsor letter, "Sponsor this project" on a case study, the line under a Field Note | `method` (`buymeacoffee` / `kofi` / `githubsponsors` / `sponsor` / `page`), `project` (for a sponsor letter or a case study), `location` |
+| `support_clicked` | A link with `data-support`: a tipping button on `/sponsor`, opening Ko-fi's panel there, "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `kofi-panel` / `githubsponsors` / `involved` / `page`), `project` (for GitHub Sponsors from a project, getting involved), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).

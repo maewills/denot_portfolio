@@ -54,7 +54,8 @@ export const EVENTS = {
    *  tabbed_away / left_page). */
   seasonPromptClosed: "season_prompt_closed",
   /** A way to support the work was clicked (marked data-support: a tipping
-   *  page's id, "sponsor", or "page" for a link to /support). */
+   *  page's id, "kofi-panel" for opening Ko-fi's panel on /sponsor,
+   *  "involved" for joining a project in, or "page" for a link to /sponsor). */
   supportClicked: "support_clicked",
 } as const;
 
