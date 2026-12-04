@@ -7,7 +7,7 @@
  *
  *   profile.*    who she is: bio, roles, the four facets, the questions, her profiles
  *   cv.*         the CV
- *   portfolio.*  the Work page: its themes, and the work that has no case study yet
+ *   portfolio.*  the Work page: its themes, and the work outside Selected Work
  *   art.*        the Art page
  *   links.*      the link-in-bio page's buttons
  *

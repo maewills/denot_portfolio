@@ -11,6 +11,9 @@ export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about."
 /** A case study, as a panel over the book or on its own page: its own words and every project's. */
 export const STUDY_SLOTS = ["study.", "book.project."] as const
 
+/** Another piece of work's case study (EntryStudyContent): its words, and its chapter's. */
+export const ENTRY_STUDY_SLOTS = ["study.", "portfolio.entry.", "portfolio.theme."] as const
+
 /** The nav and footer around Field Notes. */
 export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "profile.social."] as const
 

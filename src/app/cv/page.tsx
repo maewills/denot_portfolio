@@ -10,6 +10,7 @@ import { cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { cvJsonLd } from "@/lib/site/jsonld";
+import { entryUrl } from "@/lib/site/portfolio";
 import { ABOUT_PATH, CV_PATH, PERSON, SITE_URL, WORK_PATH } from "@/lib/site/person";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
@@ -22,10 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /** An address as a CV prints it: no scheme, no "www", no trailing slash. */
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-/** Where a line of "Selected work" leads: its case study, or its place on the Work page. */
+/** Where a line of "Selected work" leads: its case study, every piece of work having one. */
 const workHref = (ref: string) => {
   const project = findProject(ref);
-  return project ? workUrl(project) : `${WORK_PATH}#${ref}`;
+  return project ? workUrl(project) : entryUrl({ slug: ref });
 };
 
 export default async function CvPage() {

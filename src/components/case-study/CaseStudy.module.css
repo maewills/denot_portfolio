@@ -285,6 +285,19 @@
   color: var(--color-pumpkin);
 }
 
+/* Another piece of work's pictures, and whose they are when not hers */
+.figure {
+  margin: 0;
+}
+
+.credit {
+  margin: 2px 0 0;
+  font: 500 12px / 1.4 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-align: right;
+  color: var(--color-ash);
+}
+
 a.shots {
   display: block;
   transition: transform 0.3s var(--ease-out-expo);

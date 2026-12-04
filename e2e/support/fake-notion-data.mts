@@ -403,7 +403,7 @@ function artRows(base: string): Row[] {
  * The Work rows, whose Order sets the book (src/lib/site/book.ts): REPO THEM
  * moved up to second, Mobile Free Mondays left out (no number), and three
  * numbers the site must not take: a hidden row, an unticked one, and one on
- * work with no case study.
+ * work outside the Selected Work studies.
  */
 export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
 
