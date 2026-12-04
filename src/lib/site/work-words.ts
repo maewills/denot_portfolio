@@ -21,12 +21,16 @@
  * has one; somewhere new, it brings its own words, the address's host
  * ("example.com"), unless the slot's `.site` row has been reworded in Notion.
  *
+ * The row's page body tells the work's story, part by part, and wins over
+ * the slots it fills (`bodyCopy`, src/lib/notion/work-body.ts).
+ *
  * The row's Theme files the work under that chapter of the Work page, by the
  * chapter's name: as the code has it, or as its `portfolio.theme.<id>.title`
  * row renames it.
  */
 import { projects } from "@/data/projects"
 import type { WorkWords } from "@/lib/notion/posts"
+import type { BodyPart, WorkBody } from "@/lib/notion/work-body"
 import { copyText, type SiteCopy } from "@/lib/copy/slots"
 import { DEFAULT_COPY } from "@/lib/copy/site-copy"
 import { ENTRIES, THEMES } from "./portfolio"
@@ -79,9 +83,78 @@ export function workCopy(words: Record<string, WorkWords>, copy: SiteCopy = {}):
   return out
 }
 
-/** Site Copy with the Work rows' words laid over it: what every page reads. */
-export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>): SiteCopy {
-  return { ...copy, ...workCopy(words, copy) }
+/**
+ * Where each part of a Work row's body (src/lib/notion/work-body.ts) shows,
+ * by the kind of work: a paragraph slot takes the part's lines as paragraphs,
+ * a list slot takes them as its items. Parts with no place in other work's
+ * shorter case study are not shown there.
+ */
+const BODY_SLOTS: Record<"project" | "entry", { intro: string; parts: Partial<Record<BodyPart, { slot: string; list?: true }>> }> = {
+  project: {
+    intro: "description",
+    parts: {
+      problem: { slot: "problem" },
+      did: { slot: "approach" },
+      decisions: { slot: "decision", list: true },
+      outcomes: { slot: "outcome", list: true },
+      notes: { slot: "note", list: true },
+      next: { slot: "next" },
+      stack: { slot: "stack", list: true },
+    },
+  },
+  entry: {
+    intro: "summary",
+    parts: {
+      did: { slot: "did", list: true },
+      outcomes: { slot: "outcome", list: true },
+    },
+  },
+}
+
+/** How many items the code gives a list slot (`book.project.starboard.decision`). */
+const codeItems = (list: string) => Object.keys(DEFAULT_COPY).filter((key) => key.startsWith(`${list}.`) && /^\d+$/.test(key.slice(list.length + 1))).length
+
+/**
+ * The Site Copy slots the Work rows' bodies fill, by the work's id. A part's
+ * lines are the whole of its list: more items than the code has are added
+ * (src/lib/copy/slots.ts, `resolveCopy`), and the code's items past the last
+ * are left blank, so hidden. A paragraph slot takes the part's paragraphs,
+ * a blank line between each. The Proof's bold opening words are its figure.
+ */
+export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [id, body] of Object.entries(bodies)) {
+    const work = workAt(id)
+    if (!work) continue
+    const { intro, parts } = BODY_SLOTS[work.kind]
+    if (body.intro.length) out[`${work.prefix}.${intro}`] = body.intro.join("\n\n")
+    for (const [part, lines] of Object.entries(body.parts) as [BodyPart, string[]][]) {
+      const place = parts[part]
+      if (!place || !lines.length) continue
+      const key = `${work.prefix}.${place.slot}`
+      if (!place.list) {
+        out[key] = lines.join("\n\n")
+        continue
+      }
+      lines.forEach((line, i) => (out[`${key}.${i + 1}`] = line))
+      for (let i = lines.length + 1; i <= codeItems(key); i++) out[`${key}.${i}`] = ""
+    }
+    // the Proof is one thing: a body's figure never sits beside the code's caption
+    if (work.kind === "project" && body.proof) {
+      out[`${work.prefix}.proof.figure`] = body.proof.figure ?? ""
+      out[`${work.prefix}.proof.caption`] = body.proof.caption
+    }
+  }
+  return out
+}
+
+/**
+ * Site Copy with the Work rows laid over it: what every page reads. A row's
+ * body wins over its fields where both speak, and both win over the slots'
+ * own Site Copy rows, which win over the code.
+ */
+export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, bodies: Record<string, WorkBody> = {}): SiteCopy {
+  return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies) }
 }
 
 /** A chapter's name, to match a Theme by: no case, no outer spaces. */

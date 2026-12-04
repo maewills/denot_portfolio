@@ -20,10 +20,11 @@ import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/per
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 import { siteOf } from "@/lib/site/work-site"
+import { itemsOf } from "./words"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
-type Read = (key: PageKey) => string
+type Read = ((key: PageKey) => string) & { has?: (key: PageKey) => boolean }
 
 /** A list's key without its number ("cv", "intro" for cv.intro.1, cv.intro.2…). */
 const path = (...parts: (string | number)[]) => parts.join(".")
@@ -136,7 +137,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
 }
 
 /** A list's words; a line a ticked row leaves blank drops out. */
-const each = (t: Read, prefix: string, items: readonly unknown[]) => items.map((_, i) => t(`${prefix}.${i + 1}` as PageKey)).filter(Boolean)
+const each = (t: Read, prefix: string, items: readonly unknown[]) => itemsOf(t, prefix, items.length)
 
 /** Who she is, with her words from `t`. */
 export function personWithWords(t: Read): PersonWords {

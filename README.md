@@ -129,7 +129,9 @@ directly, so every study can be shared and found by search.
   `book.project.<id>.` for each project, `study.` for a case study
   ([docs/site-copy.md](docs/site-copy.md)). A work's name, type, line, year,
   role, client, link and chapter are also on its own Work row (Title, Work
-  Type, Description, Year, Role, Client, Link, Theme), which wins
+  Type, Description, Year, Role, Client, Link, Theme), which wins, and the
+  row's page tells its story under headings (The problem, What I did, What
+  came of it…), which wins over all of them
   ([A piece of work's own row](docs/site-copy.md#a-piece-of-works-own-row)).
 - **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
   and its id in **Slug**. Give a case study a number in **Order** to put it in

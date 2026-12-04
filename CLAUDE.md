@@ -1,0 +1,23 @@
+# Working on this repo
+
+## Hard rule: the owner's Notion writes always win
+
+Notion (the **🎃 Denot content** database) is the source of every word and
+picture on the site. The code's words are only the fallback.
+
+- Never write the code's words, the live site's words, or your own over a
+  value in Notion: no "syncing Notion to match the site", no seeding over
+  existing rows, no tidying her rows, titles, page bodies or properties.
+- Data flows Notion → code only. To change what the site says, change the
+  code's fallback or ask her to edit Notion.
+- Before any Notion write she has asked for, check the page's version history
+  and leave every value she wrote untouched unless she named it.
+- If Notion and the code disagree, Notion is right. Report the difference; do
+  not "fix" Notion.
+- A Work row's page body is her story for that work and wins over its fields,
+  its Site Copy rows and the code (docs/site-copy.md, "A piece of work's own row").
+
+## Working rules
+
+- No em dashes in code, docs or site words (tests write it as the escape `\u2014`).
+- Run `npx tsc --noEmit`, `npx vitest run` and `npm run lint` before pushing.

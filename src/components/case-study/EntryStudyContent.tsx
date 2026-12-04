@@ -6,6 +6,7 @@ import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
+import { Paragraphs } from "./Paragraphs";
 import styles from "./CaseStudy.module.css";
 
 interface EntryStudyContentProps {
@@ -116,7 +117,7 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 
-      <p>{entry.summary}</p>
+      <Paragraphs text={entry.summary} />
 
       <div className={styles.block}>
         <Heading className={styles.label}>{t("study.did")}</Heading>

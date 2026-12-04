@@ -57,6 +57,11 @@ connected.
 
 ## The rules
 
+**Your Notion writes always win.** The site reads Notion and never writes to
+it. Nothing (a script, a seed, an assistant) may write the code's words, or
+the live site's, over words in Notion: Notion is the source, the code is only
+the fallback. See [CLAUDE.md](../CLAUDE.md).
+
 | The row | What the site shows |
 |---|---|
 | Ticked, with words | Those words |
@@ -389,8 +394,35 @@ Image** and **Mobile Image** are its pictures (below). Every piece of work
 has a case study at `/work/<slug>`, so the site does not read **Case
 Study**: it is ticked on every Work row as a record. A Selected Work study's
 story and shape are in `src/data/projects.ts`; the rest of the work is told
-by its Site Copy slots, shorter (`EntryStudyContent`). Every other word of a piece of work (its story, what
-she did, its outcomes) is its Site Copy slots (`src/lib/site/work-words.ts`).
+by its Site Copy slots, shorter (`EntryStudyContent`).
+
+### The row's page: the work's story
+
+The Work row's page itself tells the work's story, written as the case study
+reads: the opening paragraphs, then a heading for each part. The site knows
+these headings, whatever their level or case (`src/lib/notion/work-body.ts`):
+
+| Heading | A case study's slot | Other work's slot |
+|---|---|---|
+| (the words before the first heading) | `book.project.<id>.description` | `portfolio.entry.<slug>.summary` |
+| The problem | `.problem` | (not shown) |
+| What I did (or Approach) | `.approach` | `.did.1`, `.did.2`… |
+| Decisions | `.decision.1`… | (not shown) |
+| The proof | `.proof.figure` (its bold opening words) and `.proof.caption` | (not shown) |
+| What came of it (or Outcomes) | `.outcome.1`… | `.outcome.1`… |
+| Field notes | `.note.1`… | (not shown) |
+| What's next (or What I'd do next) | `.next` | (not shown) |
+| Built with (or Stack) | `.stack.1`… | (not shown) |
+
+Each paragraph or list item under a heading is one line: one item of a list,
+or one paragraph of a paragraph slot. A list is exactly what the page has,
+longer or shorter than the code's. A heading the site does not know keeps its
+words off the site; a part with no heading stays as the row and the code have
+it. Text is plain, with no em dashes.
+
+The page wins over the row's fields, which win over the slots' own Site Copy
+rows, which win over the code (`src/lib/site/work-words.ts`). Edits show
+within a minute, with no deploy.
 
 ## Pictures of the work and the art
 

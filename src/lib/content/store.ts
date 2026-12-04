@@ -1,7 +1,8 @@
 /**
  * Everything the site reads from Notion (the notes, their authors, every
- * Site Copy slot's words, the share pictures, the support links, and the
- * Work and Art rows' order, pictures and words) in one query, cached so
+ * Site Copy slot's words, the share pictures, the support links, the Work
+ * and Art rows' order, pictures and words, and the Work rows' bodies) in one
+ * query and a read of each Work row's body, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
@@ -16,8 +17,9 @@ import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
+import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
+import { readWorkBody, saysAnything, type WorkBody } from "@/lib/notion/work-body"
 import { withWorkWords } from "@/lib/site/work-words"
 
 export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords }
@@ -60,13 +62,30 @@ export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {
 
 let warnedUnconfigured = false
 
+/**
+ * A Work row's body, read as its work's story, cached by the row's last edit
+ * as a note's body is (`getNoteBody`): an unedited row is fetched once.
+ */
+function getWorkBody(page: WorkPage): Promise<WorkBody> {
+  return unstable_cache(async () => readWorkBody(await fetchBlockTree(page.id, listChildren)), ["work-body-v1", page.id, page.lastEdited], {
+    revalidate: 600,
+    tags: [SITE_TAG],
+  })()
+}
+
+/** Every Work row's body that says something, by the work's id. */
+async function workBodies(pages: Record<string, WorkPage>): Promise<Record<string, WorkBody>> {
+  const read = await Promise.all(Object.entries(pages).map(async ([slug, page]) => [slug, await getWorkBody(page)] as const))
+  return Object.fromEntries(read.filter(([, body]) => saysAnything(body)))
+}
+
 async function fetchSiteContent(): Promise<SiteContent> {
   const { schema, description } = await describeDatabase()
-  const content = readContent(await queryContent(schema))
+  const { workPages, ...content } = readContent(await queryContent(schema))
   // a notes-only database has no Site Copy: its own description is Field Notes' intro
   if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
-  // a Work row's words fill its work's slots, over their Site Copy rows'
-  return { ...content, copy: withWorkWords(content.copy, content.workWords) }
+  // a Work row's words, and its body, fill its work's slots, over their Site Copy rows'
+  return { ...content, copy: withWorkWords(content.copy, content.workWords, await workBodies(workPages)) }
 }
 
 /**
@@ -75,7 +94,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v7"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v8"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

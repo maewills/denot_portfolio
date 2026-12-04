@@ -10,6 +10,7 @@ import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
+import { Paragraphs } from "./Paragraphs";
 import styles from "./CaseStudy.module.css";
 
 interface CaseStudyContentProps {
@@ -136,16 +137,16 @@ export function CaseStudyContent({
         </div>
       )}
 
-      <p>{project.description}</p>
+      <Paragraphs text={project.description} />
 
       <div className={styles.columns}>
         <div>
           <Heading className={styles.label}>{t("study.problem")}</Heading>
-          <p>{project.problem}</p>
+          <Paragraphs text={project.problem} />
         </div>
         <div>
           <Heading className={styles.label}>{t("study.did")}</Heading>
-          <p>{project.approach}</p>
+          <Paragraphs text={project.approach} />
           <ol>
             {project.decisions.map((decision) => (
               <li key={decision}>{decision}</li>
@@ -154,10 +155,12 @@ export function CaseStudyContent({
         </div>
       </div>
 
-      <div className={styles.proof}>
-        <b>{project.proof.figure}</b>
-        <p>{project.proof.caption}</p>
-      </div>
+      {(project.proof.figure || project.proof.caption) && (
+        <div className={styles.proof}>
+          {project.proof.figure && <b>{project.proof.figure}</b>}
+          {project.proof.caption && <p>{project.proof.caption}</p>}
+        </div>
+      )}
 
       <div className={styles.block}>
         <Heading className={styles.label}>{t("study.outcomes")}</Heading>
@@ -184,7 +187,7 @@ export function CaseStudyContent({
 
       <div className={styles.block}>
         <Heading className={styles.label}>{t("study.next")}</Heading>
-        <p>{project.next}</p>
+        <Paragraphs text={project.next} />
       </div>
 
       <div className={styles.ends}>
