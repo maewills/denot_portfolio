@@ -2,7 +2,7 @@
 
 import { makeT, type Words } from "@/lib/copy/words";
 import { SEASONS, type Season } from "@/lib/season/season";
-import { setFestive, setSeason, useFestive, useSeason } from "@/lib/season/store";
+import { setSeason, useSeason } from "@/lib/season/store";
 
 /** One glyph per season: a maple leaf, a snowflake, a blossom, a sun. */
 const GLYPH: Record<Season, React.ReactNode> = {
@@ -48,13 +48,13 @@ export function Switch({ on, label, onChange, className = "" }: { on: boolean; l
 }
 
 /**
- * The season picker and the Festive switch. `id` keeps the radio group of
- * the nav's copy apart from the mobile menu's.
+ * The season picker. `id` keeps the radio group of the nav's copy apart from
+ * the mobile menu's. (Festive is a party popper beside Field Notes:
+ * FestivePopper.tsx.)
  */
 export function SeasonControls({ id, words }: { id: string; words: Words }) {
   const t = makeT(words);
   const season = useSeason();
-  const festive = useFestive();
   return (
     <div className="season-controls" data-season-controls={id}>
       <fieldset className="season-picker" aria-label={t("nav.season.label")}>
@@ -74,17 +74,6 @@ export function SeasonControls({ id, words }: { id: string; words: Words }) {
           </label>
         ))}
       </fieldset>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={festive}
-        className="season-switch season-festive"
-        title={t(`nav.season.festive.${season}`)}
-        onClick={() => setFestive(!festive, "picker")}
-      >
-        <i aria-hidden="true" />
-        <b>{t("nav.season.festive")}</b>
-      </button>
     </div>
   );
 }

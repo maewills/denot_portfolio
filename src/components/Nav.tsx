@@ -6,8 +6,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
+import { FestivePopper } from "@/components/season/FestivePopper";
 import { SeasonControls } from "@/components/season/SeasonControls";
 import { SeasonPrompt } from "@/components/season/SeasonPrompt";
+
+/** The link the Festive popper sits beside. */
+const FESTIVE_BESIDE = "/field-notes";
 
 export function Nav({ words }: { words: Words }) {
   const t = makeT(words);
@@ -22,6 +26,8 @@ export function Nav({ words }: { words: Words }) {
   // The home page's intro plays for two seconds before the nav comes in;
   // anywhere else there is no intro to wait for.
   const entranceDelay = pathname === "/" ? 2.0 : 0.1;
+  // The home page is where the title flies into the nav (TitleFlight).
+  const flightLands = pathname === "/";
 
   // Scroll detection
   useEffect(() => {
@@ -36,15 +42,22 @@ export function Nav({ words }: { words: Words }) {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      const links = linksRef.current?.querySelectorAll("a");
+      // The links, and the Festive popper after Field Notes
+      const links = linksRef.current?.querySelectorAll("a, [data-festive-popper]");
 
-      gsap.from(logoRef.current, {
-        opacity: 0,
-        y: -12,
-        duration: 0.7,
-        delay: entranceDelay,
-        ease: "power3.out",
-      });
+      // On the home page the hero's title flies up and becomes the logo
+      // (TitleFlight), so the logo has no entrance of its own there: the
+      // flight aims at it, and a logo still sliding in would move the spot
+      // the title lands on.
+      if (!flightLands) {
+        gsap.from(logoRef.current, {
+          opacity: 0,
+          y: -12,
+          duration: 0.7,
+          delay: entranceDelay,
+          ease: "power3.out",
+        });
+      }
 
       if (links) {
         gsap.from(Array.from(links), {
@@ -73,7 +86,7 @@ export function Nav({ words }: { words: Words }) {
     }, navRef);
 
     return () => ctx.revert();
-  }, [entranceDelay]);
+  }, [entranceDelay, flightLands]);
 
   const handleLinkClick = () => setMenuOpen(false);
 
@@ -105,22 +118,33 @@ export function Nav({ words }: { words: Words }) {
 
           {/* Desktop links */}
           <div ref={linksRef} className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={navHref(pathname, link.href)}
-                aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                className="text-small font-medium hover-underline"
-                style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
-              >
-                {t(link.slot)}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const anchor = (
+                <a
+                  key={link.href}
+                  href={navHref(pathname, link.href)}
+                  aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                  className="text-small font-medium hover-underline"
+                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
+                >
+                  {t(link.slot)}
+                </a>
+              );
+              // Festive, an easter egg: a party popper on a sticker of its own, after Field Notes
+              return link.href === FESTIVE_BESIDE ? (
+                <span key={link.href} className="festive-beside">
+                  {anchor}
+                  <FestivePopper id="nav" words={words} />
+                </span>
+              ) : (
+                anchor
+              );
+            })}
           </div>
 
           {/* Right side */}
           <div className="flex items-center gap-4">
-            {/* Season picker and Festive switch: desktop here, phones in the menu */}
+            {/* Season picker: desktop here, phones in the menu */}
             <div ref={seasonRef} className="season-slot hidden md:flex">
               <SeasonControls id="nav" words={words} />
             </div>
@@ -179,18 +203,28 @@ export function Nav({ words }: { words: Words }) {
             style={{ backgroundColor: "var(--nav-bg)", boxShadow: "0 10px 18px -14px rgb(var(--k-26-15-2) / 0.5)" }}
           >
             <div className="container py-6 pb-8 flex flex-col gap-5">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={navHref(pathname, link.href)}
-                  aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                  onClick={handleLinkClick}
-                  className="text-body text-lg font-medium hover-underline self-start"
-                  style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
-                >
-                  {t(link.slot)}
-                </a>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const anchor = (
+                  <a
+                    key={link.href}
+                    href={navHref(pathname, link.href)}
+                    aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                    onClick={handleLinkClick}
+                    className="text-body text-lg font-medium hover-underline self-start"
+                    style={{ color: isCurrent(pathname, link.href) ? "var(--color-ink)" : "var(--color-charcoal)" }}
+                  >
+                    {t(link.slot)}
+                  </a>
+                );
+                return link.href === FESTIVE_BESIDE ? (
+                  <span key={link.href} className="festive-beside self-start">
+                    {anchor}
+                    <FestivePopper id="menu" words={words} />
+                  </span>
+                ) : (
+                  anchor
+                );
+              })}
               <span className="orn-flourish" aria-hidden="true" style={{ width: "min(100%, 14rem)" }} />
               {/* Choosing a season leaves the menu open, so the change can be seen */}
               <SeasonControls id="menu" words={words} />

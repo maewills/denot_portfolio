@@ -6,9 +6,11 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work and the pages about Megan (Playwright, builds the site)
+npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work, the pages about Megan and the frames on Art (Playwright, builds the site)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
+npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
+npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
 npm run build
 ```
 
@@ -53,8 +55,22 @@ a middle dot: "Field Notes · Denot". Writing is not site copy: a Field Note,
 its title, captions and quotes, and an author's bio keep every dash as
 written.
 
+On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
+of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
+a walnut oval. They are drawn in code and rendered to pictures with
+`npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
+and adding one.
+
+Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
+London**. It is also the favicon and the home-screen icon. The logo files
+are in `public/brand` (served at `denot.app/brand/`): SVG and 4096-pixel
+PNG, clean, inked and reversed, plus a profile picture. All of them are
+drawn from the stamp on the site with `npm run brand`;
+**[docs/brand.md](docs/brand.md)** covers what each file is for and how to
+change the stamp.
+
 **No picture the code names is missing**: a test reads every path a
-component or stylesheet names (`src="/pointer flipped.png"`, `url("/moon.png")`)
+component or stylesheet names (`src="/slide-sign.png"`, `url("/moon.png")`)
 and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
 Before deleting a file from `public/`, search for its name; if the test still
 passes once it is gone, nothing drew it.
@@ -179,8 +195,9 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
-| `decorations_toggled` | The Festive switch turned on or off | `on`, `season`, `source` |
+| `decorations_toggled` | Festive turned on or off: the nav's party popper (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/support`, a sponsor letter, "Sponsor this project" on a case study, the line under a Field Note | `method` (`buymeacoffee` / `kofi` / `githubsponsors` / `sponsor` / `page`), `project` (for a sponsor letter or a case study), `location` |

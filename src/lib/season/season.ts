@@ -103,7 +103,7 @@ export function seasonOutside(now: Date = new Date()): Season {
 export const NIGHT_RGB: Record<Season, string> = {
   autumn: "21,12,42",
   winter: "21,29,33",
-  spring: "22,38,28",
+  spring: "11,12,16",
   summer: "14,22,33",
 };
 

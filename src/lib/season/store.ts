@@ -14,10 +14,65 @@ import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, writeFestive, writeStoredSeason } from "./storage";
 
-/** Fired on window after the season or the Festive switch changes. */
+/** Fired on window after the season or Festive (the nav's party popper, or the bookmark's switch) changes. */
 export const SEASON_CHANGE_EVENT = "denot:season-change";
-/** Fired on window to ask SeasonNight to run dusk; detail: { swap(): void }. */
+/** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */
 export const SEASON_NIGHT_EVENT = "denot:season-night";
+
+export type NightDetail = {
+  /** Called at full dark: changes the season, or starts the page again. */
+  swap: () => void;
+  /** The season being arrived at: the night is its sky. */
+  season: Season;
+  /** The page starts again at full dark, so day must not break on this one. */
+  restart: boolean;
+};
+
+/**
+ * A page that opens on its own night (the home page's hero, Hero.tsx) carries
+ * this. There a change of season starts the page again from the very top, so
+ * the opening plays again, in the new season.
+ */
+export const OPENING_SELECTOR = "[data-season-opening]";
+
+/** If the page is somehow still here this long after starting again, the
+ *  season changes in place after all, and day breaks (ms). */
+export const RESTART_GRACE_MS = 5000;
+
+/** In sessionStorage while a page that started again is loading. */
+export const STARTED_AGAIN_KEY = "denot-started-again";
+
+/** How a page starts again. An object, so the tests can stand in for it. */
+export const page = {
+  hasOpening: (): boolean => document.querySelector(OPENING_SELECTOR) !== null,
+  /** Reload, at the very top: the browser is told not to put back the scroll
+   *  it leaves the page at (smooth scrolling may still be moving it). */
+  startAgain: (): void => {
+    try {
+      window.sessionStorage.setItem(STARTED_AGAIN_KEY, "1");
+    } catch {
+      // storage blocked: the page still starts at the top
+    }
+    window.history.scrollRestoration = "manual";
+    window.location.reload();
+  },
+  /** On the page that started again, once it has loaded at the top: going
+   *  back to it later puts the scroll back, as usual. SeasonNight calls this. */
+  settle: (): void => {
+    try {
+      if (window.sessionStorage.getItem(STARTED_AGAIN_KEY) !== "1") return;
+      window.sessionStorage.removeItem(STARTED_AGAIN_KEY);
+    } catch {
+      return;
+    }
+    const restore = () => window.setTimeout(() => (window.history.scrollRestoration = "auto"), 0);
+    if (document.readyState === "complete") restore();
+    else window.addEventListener("load", restore, { once: true });
+  },
+};
+
+/** A season chosen but not yet shown (during dusk, or while the page reloads). */
+let pending: Season | null = null;
 
 export type SeasonSource = "picker" | "prompt";
 
@@ -97,21 +152,39 @@ export function useFestive(): boolean {
  * Change season. With motion allowed the change passes through night: dusk
  * falls, the season swaps under the dark, day breaks (SeasonNight). With
  * reduced motion, or if nothing answers the night event, it swaps at once.
+ *
+ * On a page with an opening (the home page) the page starts again instead,
+ * at full dark (or at once, with reduced motion): it reloads at the very top
+ * in the stored season, and the opening breaks into the new season's day.
  */
 export function setSeason(next: Season, source: SeasonSource = "picker"): void {
-  const from = readSeason();
+  const from = pending ?? readSeason();
   if (from === next) return;
+  pending = next;
   writeStoredSeason(next);
-  track(EVENTS.seasonChanged, { season: next, from, source });
+  const restart = page.hasOpening();
+  // Starting again, the event must leave before the page does.
+  track(EVENTS.seasonChanged, { season: next, from, source }, { beforeUnload: restart });
 
   let swapped = false;
   const swap = () => {
     if (swapped) return;
     swapped = true;
-    applySeason(next);
+    if (!restart) {
+      pending = null;
+      applySeason(next);
+      return;
+    }
+    page.startAgain();
+    window.setTimeout(() => {
+      if (pending !== next) return;
+      pending = null;
+      applySeason(next);
+    }, RESTART_GRACE_MS);
   };
   if (motionAllowed()) {
-    const event = new CustomEvent(SEASON_NIGHT_EVENT, { detail: { swap, season: next }, cancelable: true });
+    const detail: NightDetail = { swap, season: next, restart };
+    const event = new CustomEvent(SEASON_NIGHT_EVENT, { detail, cancelable: true });
     // SeasonNight calls preventDefault() when it takes the change on.
     if (!window.dispatchEvent(event)) return;
   }

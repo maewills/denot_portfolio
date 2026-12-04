@@ -1,13 +1,13 @@
 /* ─── Seasons ───────────────────────────────────────────────────────────────
    The site opens in autumn and a visitor may change the season from the nav
    (docs/seasons.md). Colours live in season-tokens.css; this file holds the
-   pieces seasons add: the picker, the Festive switch, the opening bookmark,
+   pieces seasons add: the picker, the Festive popper, the opening bookmark,
    night between seasons, the festive scenes and the ground.
 
    Nothing here changes autumn: every rule either belongs to a new element or
    is scoped to another season.                                              */
 
-/* ── Picker and Festive switch ─────────────────────────────────────────── */
+/* ── Picker ────────────────────────────────────────────────────────────── */
 
 .season-controls {
   display: flex;
@@ -58,7 +58,7 @@
   color: var(--color-paper);
 }
 .season-picker input:focus-visible + span {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-pumpkin);
   outline-offset: 2px;
 }
 .season-picker.season-ping {
@@ -114,9 +114,14 @@
   transform: translateX(16px);
   background: var(--color-paper);
 }
+/* Focus: the site's pumpkin ring (globals.css), drawn round the track itself
+   so it is as round as the switch, never a box round the button. */
 .season-switch:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+  outline: none;
+}
+.season-switch:focus-visible i {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
 }
 .season-switch:disabled {
   cursor: default;
@@ -132,8 +137,140 @@
   width: 44px;
   height: 44px;
 }
-[data-season-controls="menu"] .season-switch {
-  min-height: 44px;
+
+/* ── Festive: a party popper on a paper sticker, after Field Notes ─────── */
+
+/* An item of its own: as far from Field Notes as the nav's links are from
+   each other (gap-8), on a sticker, so it reads as its own thing. */
+.festive-beside {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+}
+/* The menu's links sit at the start of their column; beside the sticker, centred on it */
+.festive-beside > a {
+  align-self: center;
+}
+.festive-popper {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* A round paper sticker, stitched round its edge. (The nav's entrance
+     animates its transform, so hovering lifts it with translate.) */
+  background: var(--color-slip);
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.16), 0 1px 2px rgb(var(--k-26-15-2) / 0.12);
+  color: var(--color-ash);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.25s, translate 0.25s, box-shadow 0.25s;
+}
+.festive-popper::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* As large as the stitching allows: the cone's tip comes within a pixel or two of it */
+.festive-popper svg {
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 20% 85%;
+  transition: transform 0.25s;
+}
+.festive-popper .festive-bits {
+  fill: currentColor;
+  stroke: none;
+}
+.festive-popper:hover {
+  color: var(--color-charcoal);
+  translate: 0 -1px;
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.2), 0 3px 6px rgb(var(--k-26-15-2) / 0.16);
+}
+.festive-popper:hover svg {
+  transform: rotate(-8deg);
+}
+.festive-popper:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+/* On: in the season's colours (the cone in its deep ink, the burst in its
+   accent), the stitching lit */
+.festive-popper[aria-checked="true"] {
+  color: var(--season-accent);
+}
+.festive-popper[aria-checked="true"] :is(.festive-cone, .festive-mouth, .festive-streamer-deep) {
+  stroke: var(--season-deep);
+}
+.festive-popper[aria-checked="true"] .festive-cone {
+  fill: color-mix(in srgb, var(--season-accent) 24%, transparent);
+}
+.festive-popper[aria-checked="true"] .festive-bit-deep {
+  fill: var(--season-deep);
+}
+.festive-popper[aria-checked="true"] .festive-bit-warm {
+  fill: var(--color-pumpkin);
+}
+.festive-popper[aria-checked="true"] svg {
+  animation: festive-pop 0.5s cubic-bezier(.3,1.6,.5,1);
+}
+@keyframes festive-pop {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.22) rotate(-14deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+/* The confetti: out of the popper's mouth, turning, then gone */
+.festive-confetti {
+  position: absolute;
+  left: 52%;
+  top: 46%;
+  pointer-events: none;
+}
+.festive-confetti i {
+  position: absolute;
+  width: 4px;
+  height: 7px;
+  margin: -3.5px 0 0 -2px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0;
+  animation: festive-confetti 0.9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+.festive-confetti i:nth-child(odd) {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+@keyframes festive-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1); }
+}
+/* In the mobile menu: a roomier target (44 px), a little nearer its link */
+.festive-beside:has([data-festive-popper="menu"]) {
+  gap: 1.25rem;
+}
+[data-festive-popper="menu"] {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+[data-festive-popper="menu"] svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* ── Night between seasons ─────────────────────────────────────────────── */
@@ -178,125 +315,106 @@
 }
 
 /* ── The opening bookmark ──────────────────────────────────────────────── */
-/* A vintage bookmark hanging from the nav: kraft card, a ribbon threaded
-   through a slot, a tag on the ribbon, a notched tail. */
+/* A paper bookmark hanging from the nav: one matte sheet of the slip paper
+   the cookie pop-up is printed on, a double rule and the site's floral
+   corners and swash in pumpkin, the site's switches and bookplate button,
+   and its woven ribbon. The paper does not shine: no sheen, no bevel. */
 
+/* It hangs from the top of the page, inside the nav but behind the nav's
+   own controls (z-index -1 in the nav's stacking context): the ribbon passes
+   behind the picker, and the sheet hangs below the bar, --bm-drop down. */
 .season-bookmark {
-  --kraft: color-mix(in srgb, var(--color-paper) 52%, #b98f5a);
-  --kraft-lt: color-mix(in srgb, var(--color-paper) 74%, #b98f5a);
-  --kraft-edge: rgba(90, 60, 30, 0.5);
-  --kraft-ink: color-mix(in srgb, var(--color-charcoal) 72%, #000);
   position: absolute;
-  top: 100%;
+  top: 0;
   width: 236px;
-  z-index: 55;
-  color: var(--kraft-ink);
+  z-index: -1;
+  color: var(--color-ink);
   text-align: center;
   transform-origin: 50% 0;
-  filter: drop-shadow(0 14px 14px rgba(30, 20, 10, 0.38));
+  filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+}
+.season-bookmark:focus {
+  outline: none;
 }
 .season-bookmark .bm-body {
   position: relative;
+  padding-top: var(--bm-drop, 4rem);
   padding-bottom: 70px;
 }
-.season-bookmark .bm-card {
+.season-bookmark .bm-paper {
   position: relative;
   z-index: 1;
-  padding: 16px 16px 22px;
-  border: 1px solid var(--kraft-edge);
-  border-top: 0;
-  border-radius: 0 0 9px 9px;
-  background:
-    radial-gradient(ellipse at 15% 82%, rgba(120, 80, 40, 0.2), transparent 42%),
-    radial-gradient(ellipse at 88% 8%, rgba(120, 80, 40, 0.16), transparent 36%),
-    radial-gradient(ellipse at 70% 60%, rgba(255, 240, 210, 0.18), transparent 50%),
-    var(--kraft);
+  padding: 26px 22px 24px;
+  background: var(--color-slip);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
 }
+/* The printed double rule */
+.season-bookmark .bm-paper::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 3px double color-mix(in srgb, var(--color-pumpkin) 55%, transparent);
+  pointer-events: none;
+}
+.season-bookmark .bm-corner {
+  position: absolute;
+  width: 2.4rem;
+  height: 2.4rem;
+  pointer-events: none;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-corner) center / contain no-repeat;
+  mask: var(--orn-corner) center / contain no-repeat;
+}
+.season-bookmark .bm-corner-tl { top: 12px; left: 12px; }
+.season-bookmark .bm-corner-tr { top: 12px; right: 12px; transform: rotate(90deg); }
+.season-bookmark .bm-corner-br { right: 12px; bottom: 12px; transform: rotate(180deg); }
+.season-bookmark .bm-corner-bl { bottom: 12px; left: 12px; transform: rotate(270deg); }
 .season-bookmark .bm-motto {
-  margin: 14px 0 8px;
+  margin: 14px 0 6px;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.28em;
-  line-height: 2.15;
+  line-height: 2.1;
   text-transform: uppercase;
+  color: var(--color-ink);
 }
-.season-bookmark .bm-check {
-  display: inline-block;
-  width: 26px;
-  height: 16px;
-  fill: var(--kraft-ink);
+.season-bookmark .bm-flourish {
+  width: 9.5rem;
+  margin-block: 4px 14px;
 }
-.season-bookmark .bm-weave {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 5%, transparent 9% 91%, rgba(255, 255, 255, 0.4) 95%),
-    var(--season-accent);
-}
-.season-bookmark .bm-slot {
-  margin: 30px auto 0;
-  width: 98px;
-  height: 20px;
-  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--kraft-edge);
-}
-.season-bookmark .bm-ribbon {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  margin-left: -45px;
-  width: 90px;
-  top: 150px;
-  bottom: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
-}
-.season-bookmark .bm-tag {
-  position: relative;
-  z-index: 1;
-  width: 204px;
-  margin: 20px auto 0;
-  padding: 16px 14px 14px;
-  background: var(--kraft-lt);
-  box-shadow: 0 0 0 1px var(--kraft-edge), 0 0 0 6px var(--kraft), 0 0 0 7px var(--kraft-edge);
-}
-.season-bookmark .bm-ring {
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  width: 38px;
-  height: 38px;
-  margin-left: -19px;
-  border: 1px solid var(--kraft-ink);
-  border-radius: 50%;
-}
-.season-bookmark .bm-loz {
-  position: relative;
-  display: inline-block;
-  margin: 6px 0 12px;
-  padding: 3px 16px 3px 19px;
-  background: var(--kraft-ink);
-  color: var(--kraft-lt);
-  font-family: var(--font-sans);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.32em;
+.season-bookmark .bm-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--color-slip-line);
+  font: 700 0.62rem/1 var(--font-sans);
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  clip-path: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%);
+  color: var(--color-ink);
+}
+.season-bookmark .bm-label .orn-fleuron {
+  font-size: 0.85rem;
 }
 .season-bookmark .bm-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 10px 0;
+  gap: 12px;
+  padding: 11px 0;
   text-align: left;
 }
 .season-bookmark .bm-row + .bm-row {
-  border-top: 1px dashed color-mix(in srgb, var(--kraft-ink) 30%, transparent);
+  border-top: 2px dotted var(--color-slip-line);
 }
 .season-bookmark .bm-row b {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -308,62 +426,76 @@
   font-size: 0.56rem;
   font-weight: 600;
   letter-spacing: 0.12em;
+  line-height: 1.6;
   text-transform: uppercase;
-  color: var(--kraft-ink);
+  color: var(--color-charcoal);
 }
-.season-bookmark .season-switch i {
-  width: 42px;
-  height: 22px;
-  border-color: var(--kraft-ink);
-}
-.season-bookmark .season-switch i::after {
-  width: 16px;
-  height: 16px;
-  background: var(--kraft-ink);
-}
-.season-bookmark .season-switch[aria-checked="true"] i::after {
-  transform: translateX(20px);
-  background: var(--kraft-lt);
-}
-.season-bookmark .season-switch:focus-visible,
-.season-bookmark .bm-done:focus-visible {
-  outline: 2px solid var(--kraft-ink);
-  outline-offset: 2px;
+.season-bookmark .season-switch {
+  flex: none;
 }
 .season-bookmark .bm-done {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 8px 18px;
-  border: 1px solid var(--kraft-ink);
-  background: var(--kraft-ink);
-  color: var(--kraft-lt);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  cursor: pointer;
+  margin: 10px auto 18px;
+  min-width: 8rem;
 }
-.season-bookmark .bm-done i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--season-accent);
+/* The ribbon: the original woven ribbon (90 px of the season's accent, its
+   threads, its pale selvedges, a 28 px swallowtail), sewn in at the top
+   edge of the page and hanging 70 px below the sheet. It unrolls with it,
+   and the two swing together from where it is sewn. */
+.season-bookmark .bm-ribbon {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  margin-left: -45px;
+  width: 90px;
+  top: 0;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 5%, transparent 9% 91%, rgba(255, 255, 255, 0.4) 95%),
+    var(--season-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
 }
+/* The headband it is sewn into: a little stitched band at the top edge */
+.season-bookmark .bm-headband {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 104px;
+  height: 7px;
+  margin-left: -52px;
+  border-radius: 0 0 4px 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 2px,
+    var(--season-accent) 2px 4px,
+    var(--color-slip) 4px 6px
+  );
+  box-shadow: 0 1px 2px rgb(var(--k-26-15-2) / 0.4);
+}
+/* The picker is the ribbon's clasp while the bookmark is out: a band of the
+   same slip paper, the ribbon passing behind it. */
+nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
+  background: var(--color-slip);
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+}
+/* While it unrolls: the rest of the sheet, still rolled up */
 .season-bookmark .bm-roll {
   position: absolute;
   z-index: 3;
-  left: -5px;
-  right: -5px;
-  top: -9px;
-  height: 18px;
-  border-radius: 9px;
+  left: -4px;
+  right: -4px;
+  top: -8px;
+  height: 16px;
+  border-radius: 8px;
   opacity: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #7a5a34, #e6c999 32%, #c9a56d 58%, #6f5230);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-slip) 72%, var(--color-ink)),
+    var(--color-slip) 38%,
+    color-mix(in srgb, var(--color-slip) 86%, var(--color-ink))
+  );
 }
 
 /* ── Festive scenes: pieces in the trees of a landscape ────────────────── */
@@ -541,8 +673,17 @@
   .season-firefly,
   .season-bat,
   .season-bat img,
-  .season-picker.season-ping {
+  .season-picker.season-ping,
+  .festive-popper[aria-checked="true"] svg {
     animation: none;
+  }
+  .festive-popper,
+  .festive-popper:hover,
+  .festive-popper:hover svg {
+    transition: none;
+  }
+  .festive-confetti {
+    display: none;
   }
   .season-firefly { opacity: 0.9; }
   .season-guide { display: none; }

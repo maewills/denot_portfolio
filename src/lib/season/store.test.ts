@@ -1,0 +1,183 @@
+/**
+ * A change of season (store.ts, docs/seasons.md): through night and in place
+ * on most pages; on the home page, whose hero opens on its own night, the
+ * page starts again from the top at full dark, so the opening plays again in
+ * the new season.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/analytics", () => ({
+  EVENTS: { seasonChanged: "season_changed", festiveToggled: "decorations_toggled" },
+  track: vi.fn(),
+}));
+
+type Store = typeof import("./store");
+let store: Store;
+let track: ReturnType<typeof vi.fn>;
+let nights: CustomEvent<import("./store").NightDetail>[];
+let startAgain: ReturnType<typeof vi.fn>;
+
+/** SeasonNight's part: take the change on and remember it, to swap at "full dark". */
+const takeNight = (event: Event) => {
+  event.preventDefault();
+  nights.push(event as CustomEvent<import("./store").NightDetail>);
+};
+
+function motion(allowed: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") ? !allowed : false, media: query }));
+}
+
+const season = () => document.documentElement.getAttribute("data-season");
+const stored = () => window.localStorage.getItem("denot-season");
+
+beforeEach(async () => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  store = await import("./store");
+  track = (await import("@/lib/analytics")).track as unknown as ReturnType<typeof vi.fn>;
+  track.mockClear();
+  startAgain = vi.fn();
+  vi.spyOn(store.page, "startAgain").mockImplementation(startAgain);
+  nights = [];
+  window.addEventListener(store.SEASON_NIGHT_EVENT, takeNight);
+  document.documentElement.setAttribute("data-season", "autumn");
+  document.body.innerHTML = "";
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  motion(true);
+});
+
+/** Lets the wait for the event to leave run out. */
+const settle = () => vi.advanceTimersByTimeAsync(0);
+
+afterEach(() => {
+  window.removeEventListener(store.SEASON_NIGHT_EVENT, takeNight);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("a change of season on a page without an opening", () => {
+  it("passes through night and swaps in place at full dark", () => {
+    store.setSeason("winter");
+    expect(stored()).toBe("winter");
+    expect(nights).toHaveLength(1);
+    expect(nights[0].detail).toMatchObject({ season: "winter", restart: false });
+    // nothing changes before full dark
+    expect(season()).toBe("autumn");
+    nights[0].detail.swap();
+    expect(season()).toBe("winter");
+    expect(startAgain).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith("season_changed", { season: "winter", from: "autumn", source: "picker" }, { beforeUnload: false });
+  });
+
+  it("swaps at once with reduced motion", () => {
+    motion(false);
+    store.setSeason("spring", "prompt");
+    expect(nights).toHaveLength(0);
+    expect(season()).toBe("spring");
+    expect(startAgain).not.toHaveBeenCalled();
+  });
+
+  it("does nothing for the season already shown", () => {
+    store.setSeason("autumn");
+    expect(nights).toHaveLength(0);
+    expect(track).not.toHaveBeenCalled();
+    expect(stored()).toBeNull();
+  });
+});
+
+describe("a change of season on the home page", () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<section id="hero" data-season-opening=""></section>';
+  });
+
+  it("knows the page has an opening", () => {
+    vi.mocked(store.page.startAgain).mockRestore();
+    expect(store.page.hasOpening()).toBe(true);
+    document.body.innerHTML = "";
+    expect(store.page.hasOpening()).toBe(false);
+  });
+
+  it("falls to night, then starts the page again instead of swapping in place", async () => {
+    store.setSeason("winter");
+    expect(stored()).toBe("winter");
+    expect(nights).toHaveLength(1);
+    expect(nights[0].detail).toMatchObject({ season: "winter", restart: true });
+    // The event leaves before the page does.
+    expect(track).toHaveBeenCalledWith("season_changed", { season: "winter", from: "autumn", source: "picker" }, { beforeUnload: true });
+    await settle();
+    expect(startAgain).not.toHaveBeenCalled();
+
+    nights[0].detail.swap();
+    await settle();
+    expect(startAgain).toHaveBeenCalledOnce();
+    // The reload brings the new season; this page is not repainted on its way out.
+    expect(season()).toBe("autumn");
+  });
+
+  it("changes in place after all if the page is somehow still here", async () => {
+    store.setSeason("summer");
+    nights[0].detail.swap();
+    await vi.advanceTimersByTimeAsync(store.RESTART_GRACE_MS - 1);
+    expect(season()).toBe("autumn");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(season()).toBe("summer");
+  });
+
+  it("starts again at once with reduced motion", async () => {
+    motion(false);
+    store.setSeason("spring", "prompt");
+    expect(nights).toHaveLength(0);
+    await settle();
+    expect(startAgain).toHaveBeenCalledOnce();
+    expect(season()).toBe("autumn");
+  });
+
+  it("keeps the latest choice made during dusk, even back to the season shown", async () => {
+    store.setSeason("winter");
+    store.setSeason("autumn");
+    expect(nights).toHaveLength(2);
+    expect(stored()).toBe("autumn");
+    expect(track).toHaveBeenLastCalledWith("season_changed", { season: "autumn", from: "winter", source: "picker" }, { beforeUnload: true });
+    nights[1].detail.swap();
+    await settle();
+    expect(startAgain).toHaveBeenCalledOnce();
+  });
+
+});
+
+describe("starting again", () => {
+  it("reloads without the browser putting back the scroll, then settles once loaded", async () => {
+    vi.mocked(store.page.startAgain).mockRestore();
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    window.history.scrollRestoration = "auto";
+    store.page.startAgain();
+    expect(window.history.scrollRestoration).toBe("manual");
+    expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBe("1");
+    expect(reload).toHaveBeenCalledOnce();
+
+    // the page loads again (document.readyState is "complete" here)
+    store.page.settle();
+    expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBeNull();
+    await settle();
+    expect(window.history.scrollRestoration).toBe("auto");
+  });
+
+  it("leaves the browser's scroll alone on an ordinary visit", async () => {
+    window.history.scrollRestoration = "manual";
+    store.page.settle();
+    await settle();
+    expect(window.history.scrollRestoration).toBe("manual");
+    window.history.scrollRestoration = "auto";
+  });
+});
+
+describe("Festive", () => {
+  it("never starts the page again", () => {
+    document.body.innerHTML = '<section data-season-opening=""></section>';
+    store.setFestive(true);
+    expect(document.documentElement.getAttribute("data-deco")).toBe("on");
+    expect(startAgain).not.toHaveBeenCalled();
+  });
+});

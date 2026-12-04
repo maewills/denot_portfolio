@@ -105,8 +105,43 @@ test("with reduced motion nothing flies: the logo is in the nav from the start",
   await expect(copy(page)).toHaveCount(0);
 });
 
-test("other pages have their logo at once", async ({ page }) => {
+/** Every transform written on the nav's logo, from the first frame of the page. */
+async function watchLogo(page: Page) {
+  await page.addInitScript(() => {
+    const moves: string[] = [];
+    (window as unknown as { logoMoves: string[] }).logoMoves = moves;
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const el = r.target as HTMLElement;
+        if (el.matches?.("[data-nav-logo]") && el.style.transform) moves.push(el.style.transform);
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  });
+  return () => page.evaluate(() => (window as unknown as { logoMoves: string[] }).logoMoves);
+}
+
+test("the logo stands still where the title lands: on the home page the flight is its entrance", async ({ page }) => {
+  const moves = await watchLogo(page);
+  await home(page);
+  // sent up the moment it can fly, while the rest of the nav is still coming in
+  await scrollTo(page, 0.5499);
+  await expect.poll(() => state(page)).toBe("flying");
+  const last = (await copy(page).boundingBox())!;
+  // The nav comes in 2 s after it mounts, over 0.7 s; the flight mounts with
+  // it, so by now any entrance of the logo's own would have been written.
+  await page.waitForTimeout(3_000);
+  expect(await moves()).toEqual([]);
+  // and the title's last frame lies where the logo stays
+  const placed = (await logo(page).boundingBox())!;
+  const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
+  expect(Math.abs(middle(last) - middle(placed))).toBeLessThan(2);
+  expect(Math.abs(last.x - placed.x)).toBeLessThan(2);
+});
+
+test("other pages have their logo at once, coming down into place", async ({ page }) => {
+  const moves = await watchLogo(page);
   await page.goto("/about");
   await expect(logo(page)).toBeVisible();
   expect(await state(page)).toBeNull();
+  await expect.poll(async () => (await moves()).some((m) => m.includes("-"))).toBe(true);
 });

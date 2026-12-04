@@ -81,7 +81,8 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
     title: t("meta.site.title"),
     description: t("meta.site.description"),
     alternates: { canonical: "/" },
-    icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
+    // No icons here: src/app/favicon.ico, icon.svg and apple-icon.png are the
+    // stamp's (docs/brand.md), and Next writes their links itself.
     keywords: listOf(t("meta.site.keywords")),
     authors: [{ name: t("meta.site.author"), url: `${SITE_URL}${ABOUT_PATH}` }, { name: t("meta.site.name") }],
     // Set these on Vercel to prove the site is yours to Google Search Console

@@ -22,20 +22,57 @@ from the nav. Their choice is remembered in their browser.
    is different from before seasons existed.
 2. **Once the opening has finished** (and the cookie banner has been answered),
    a leaf flies to the season picker in the nav, the picker pulses, and a
-   **vintage bookmark** unrolls beneath it with two switches:
+   **paper bookmark** unrolls beneath it. Like a real bookmark its ribbon is
+   sewn in at the very top of the page, under a stitched headband, and runs
+   behind the picker, which holds it like a clasp (a band of the same slip
+   paper while the bookmark is out); the sheet hangs just below the nav bar
+   and swings from the top as it settles. On a phone, where the picker is in
+   the menu, it hangs under the menu button. The sheet is printed like the
+   rest of the site (the slip paper of the cookie pop-up, a double rule, the
+   floral corners and swash in pumpkin, the bookplate button), with two
+   switches:
    - **Update season?** switches to the season outside their window (by their
      own clock, and their hemisphere from their time zone).
    - **Get festive?** turns on decorations.
 
-   **Done**, Escape or a click elsewhere puts it away. It is shown once per
-   browser, on the home page only.
-3. **The picker stays in the nav** (leaf, snowflake, blossom, sun) with a
-   **Festive** switch beside it. On a phone both are in the menu.
+   **Done** or Escape puts it away, and the keyboard goes back to the
+   picker. A visitor who goes on browsing instead of answering it does not
+   have to: a click elsewhere, scrolling (more than 48 px either way) or
+   Tab taking the focus out of it rolls it back up into the top of the
+   page, the reverse of unrolling (if it is still unrolling it turns round
+   where it is), and the focus stays where they took it. Going to another
+   page leaves it behind. However it goes, it is put away for good: it is
+   shown once per browser, on the home page only. It takes the keyboard's
+   focus itself (so a screen reader reads it out); Tab then goes to its
+   switches, whose focus ring is the site's pumpkin ring drawn round the
+   switch's track.
+3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
+   phone it is in the menu.
+   **Festive** is an easter egg: a little party popper on a round paper
+   sticker, an item of its own after **Field Notes** in the nav, as far
+   from it as the links are from each other (on a phone, after Field Notes
+   in the menu). The popper is short and open-mouthed, its burst fanning
+   wide, so it never reads as a carrot. It is a switch with no words of its
+   own; its tooltip names what the season brings out (in autumn, "Eyes, pumpkins and a bat").
+   Off, it is drawn in the nav's quiet ink. Turned on, it takes the season's
+   colours (the cone in its deep ink, the burst in its accent), the
+   sticker's stitching lights, and it pops with a puff of confetti (no pop
+   and no confetti with reduced motion).
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
+   **On the home page the page starts again**: at full dark it reloads at
+   the very top, in the new season, and the hero's opening (which starts in
+   the night) plays again as the day breaking. Everywhere else the season
+   swaps in place and the visitor stays where they are. Festive never
+   reloads anything.
 
 With "reduce motion" switched on in their system, the bookmark simply
-appears, seasons swap at once, and nothing drifts or blinks.
+appears, seasons swap at once (on the home page, the page starts again at
+once, with no night), and nothing drifts or blinks.
+
+Each season's night sky is near black (spring's is `#0B0C10`), never the
+colour of its leaves; a test holds every night dark and never green. The
+footer strip and the buttons keep the season's own colours.
 
 ## The rule: autumn never changes
 
@@ -67,9 +104,16 @@ every page, old build against new; they should not differ at all.
 | Nav bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Drifting | leaves | small snowballs | cherry blossom and loose petals (illustrated) | dandelion seeds |
+| Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
 | **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | blossom in the trees | fireflies |
+
+**What falls stops.** Leaves, snow and blossom fall in two waves: every
+piece falls twice, then is gone. The leaves are over in about 30 to 37
+seconds; snow and blossom fall at many speeds, so whatever is still falling
+at 40 seconds fades away then. Summer's dandelion seeds rise for about 9
+seconds, then fade. The clock only runs while the tab is in view, so a page
+opened in a background tab still gets its waves. (`src/lib/season/drift.ts`)
 
 Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
@@ -280,7 +324,13 @@ bookmark's motto, questions and button. `{season}` in
   few things that only exist in the browser: the picker, the bookmark, the
   drifting pieces, the festive scenes, the book's characters.
 - **`setSeason(next)`** stores the choice, reports `season_changed`, and asks
-  `SeasonNight` to run dusk; the season is swapped at full dark.
+  `SeasonNight` to run dusk; the season is swapped at full dark. On a page
+  whose opening starts in the night (the hero carries `data-season-opening`)
+  it starts the page again instead (`page.startAgain()`): the browser is
+  told not to put the scroll back for that one reload (`history.scrollRestoration`),
+  the night stays down until the page goes, and `SeasonNight` settles the
+  new page once loaded. `season_changed` is sent at once, by beacon, so it
+  leaves with the page.
 - **Festive placement** is responsive by construction: each piece is a
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
@@ -292,11 +342,17 @@ bookmark's motto, questions and button. `{season}` in
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
 | `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered or closed |
+| `denot-season-asked` | `1` once the bookmark has been answered, closed or rolled up |
+
+And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
+while the home page that a change of season started again is loading.
 
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
-`season_prompt_shown` (`outside`). `source` is `picker` or `prompt`.
+`season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`: `done`
+or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
+`left_page` when the visitor went on browsing). `source` is `picker` or
+`prompt`.
 
 ## Where the code is
 

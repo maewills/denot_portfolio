@@ -4,7 +4,7 @@
  * there. A file in public/ is only safe to delete when nothing names it, and
  * a component that names a missing file shows a broken image and fails no
  * other test. This test reads the code itself, so a path written straight
- * into a component (`src="/pointer flipped.png"`) is held to the same rule as
+ * into a component (`src="/slide-sign.png"`) is held to the same rule as
  * the data files, which their own tests check (illustrations, scene, site).
  *
  * It reads the strings in the TypeScript (comments are not read) and every
@@ -88,7 +88,7 @@ const named = files.flatMap((file) => {
 describe("the files the code names", () => {
   it("are read from the whole site, the components and the stylesheets", () => {
     const at = (p: string) => named.filter((n) => n.path === p).map((n) => n.at.replace(/:\d+$/, ""));
-    expect(at("/pointer flipped.png")).toContain("src/components/BeforeAfterSlider.tsx");
+    expect(at("/slide-sign.png")).toContain("src/components/BeforeAfterSlider.tsx");
     expect(at("/moon.png")).toContain("src/app/seasons.css");
     expect(named.length).toBeGreaterThan(50);
   });
@@ -113,11 +113,12 @@ describe("the files the code names", () => {
   });
 
   it("are served from public/, the app's own icons, or a route", () => {
-    expect(served("/pointer flipped.png")).toBe(true);
-    expect(served("/pointer%20flipped.png")).toBe(true);
+    expect(served("/slide-sign.png")).toBe(true);
+    expect(served("/pile%20of%20leaves%203.png")).toBe(true);
     expect(served("/favicon.ico")).toBe(true);
     expect(served("/media/anything.webp")).toBe(true);
     expect(served("/pointer.png")).toBe(false);
+    expect(served("/pointer flipped.png")).toBe(false);
     expect(served("/work/nothing-here.jpg")).toBe(false);
   });
 
