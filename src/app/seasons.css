@@ -557,22 +557,27 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   50% { transform: rotate(3deg); }
 }
 
-/* Spring: sunbeams that slowly brighten and fade, and glints that flare and turn */
-.season-beam { animation: season-beam 11s ease-in-out infinite; }
-@keyframes season-beam {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-.season-glint {
+/* Spring: dew on the leaves and in the grass, each drop's point of light
+   glistening now and then: the leaves' in waves as a breeze goes through. */
+.season-glisten {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  opacity: 0;
-  animation: season-glint 3.6s ease-in-out infinite;
+  opacity: 0.55;
+  animation: season-glisten 6s ease-out infinite;
 }
-@keyframes season-glint {
-  0%, 55%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-  70% { opacity: 1; transform: scale(1) rotate(45deg); }
-  85% { opacity: 0; transform: scale(0.35) rotate(90deg); }
+@keyframes season-glisten {
+  0%, 82%, 100% { opacity: 0.55; transform: scale(1); }
+  87% { opacity: 1; transform: scale(1.9); }
+  95% { opacity: 0.55; transform: scale(1); }
+}
+/* a leaf turning in the breeze: its drop flashes, dims, flashes back */
+.season-glisten-leaf { animation-name: season-glisten-leaf; animation-timing-function: linear; }
+@keyframes season-glisten-leaf {
+  0% { opacity: 0.55; transform: scale(1); }
+  3% { opacity: 1; transform: scale(2); }
+  6% { opacity: 0.6; transform: scale(1.1); }
+  9% { opacity: 1; transform: scale(1.7); }
+  14%, 100% { opacity: 0.55; transform: scale(1); }
 }
 
 .season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
@@ -660,8 +665,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     mask-image: none;
     opacity: 0.45;
   }
-  /* the river is under the words here: no glints flashing behind a link */
-  .season-band-layer .season-glint { display: none; }
+  /* the picture is under the words here: no dew glistening behind a link */
+  .season-band-layer .season-dewdrop { display: none; }
 }
 
 /* ── Ground: where autumn keeps its leaf piles ─────────────────────────── */
@@ -703,8 +708,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 
 @media (prefers-reduced-motion: reduce) {
   .season-twinkle,
-  .season-beam,
-  .season-glint,
+  .season-glisten,
+  .season-glisten-leaf,
   .season-eyes,
   .season-pupil,
   .season-firefly,
@@ -725,8 +730,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     display: none;
   }
   .season-firefly { opacity: 0.9; }
-  /* still: the light is there, it just doesn't flicker */
-  .season-beam { opacity: 0.8; }
-  .season-glint { opacity: 0.85; transform: scale(0.7) rotate(45deg); }
+  /* still: the dew is there, catching the light, it just doesn't glisten */
+  .season-glisten { opacity: 0.75; }
   .season-guide { display: none; }
 }

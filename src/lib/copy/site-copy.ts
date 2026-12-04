@@ -57,7 +57,7 @@ const WRITTEN = {
   "nav.season.festive": "Festive",
   "nav.season.festive.autumn": "Eyes, pumpkins and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
-  "nav.season.festive.spring": "Blossom and sunlight glints",
+  "nav.season.festive.spring": "Blossom and glistening dew",
   "nav.season.festive.summer": "Fireflies",
   "nav.season.prompt.motto.1": "Autumn",
   "nav.season.prompt.motto.2": "is where",

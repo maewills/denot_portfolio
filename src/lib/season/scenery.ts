@@ -6,7 +6,7 @@
  * (cover.ts). Lights and blossom are only ever placed on a cell of the
  * foliage mask, which scripts/foliage-mask.py reads from the picture itself:
  * replace an illustration and its mask must be regenerated, and its spring
- * tree, sun and glints checked against it.
+ * tree and dew checked against it.
  */
 
 export const MASK_COLS = 64;
@@ -34,12 +34,9 @@ export interface Landscape {
    *  across, radius down] round its crown. Blossom sits on the foliage cells
    *  inside it, and nowhere else. */
   blossomTree: [number, number, number, number];
-  /** Spring's sunlight: where the beams start [x, y] (above the picture is
-   *  fine) and the span they fan out to [x0, x1, y]. */
-  sun: { from: [number, number]; to: [number, number, number] };
-  /** Spring's sunlight glints, besides those on the tree in flower: boxes
-   *  [x0, x1, y0, y1] where light catches (water, a sunlit path), and how many each holds. */
-  glints: [number, number, number, number, number][];
+  /** Spring's dew in the grass, catching the low sun, besides the dew on the
+   *  leaves: boxes [x0, x1, y0, y1] and how many drops each holds. */
+  dew: [number, number, number, number, number][];
 }
 
 /** Autumn's Festive artwork (scripts/festive-sprites.py). */
@@ -53,6 +50,17 @@ export const BLOSSOM_ART = [
   { src: "/seasons/spring/blossom-1.webp", width: 192, height: 162, soft: false },
   { src: "/seasons/spring/blossom-2.webp", width: 175, height: 192, soft: true },
   { src: "/seasons/spring/blossom-3.webp", width: 158, height: 192, soft: false },
+] as const;
+
+/** Single petals among the flowers in the tree: the owner's, the same that fall. */
+export const PETAL_ART = [
+  { src: "/seasons/spring/petal-1.webp", width: 144, height: 192 },
+  { src: "/seasons/spring/petal-2.webp", width: 192, height: 167 },
+  { src: "/seasons/spring/petal-3.webp", width: 164, height: 192 },
+  { src: "/seasons/spring/petal-4.webp", width: 192, height: 178 },
+  { src: "/seasons/spring/petal-5.webp", width: 150, height: 192 },
+  { src: "/seasons/spring/petal-6.webp", width: 192, height: 168 },
+  { src: "/seasons/spring/petal-7.webp", width: 192, height: 168 },
 ] as const;
 
 const HERO_MASK = [
@@ -168,11 +176,9 @@ export const HERO_LANDSCAPE: Landscape = {
   pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1]],
   // the lit crown right of the gap in the trees, over the path
   blossomTree: [0.625, 0.205, 0.088, 0.115],
-  // from over the trees, falling across the path
-  sun: { from: [0.54, -0.14], to: [0.36, 0.84, 0.8] },
-  // the sunlit grass under the trees on the right, clear of the words on
-  // the left (on a phone it is off screen, and only the tree glints)
-  glints: [[0.66, 0.94, 0.32, 0.44, 6]],
+  // the grass under the trees on the right, and the near grass right of the
+  // path; clear of the words and the library stamp
+  dew: [[0.62, 0.96, 0.34, 0.46, 10], [0.52, 0.74, 0.62, 0.84, 8]],
 };
 
 /** "How we work": /denot background var flipped.png */
@@ -195,8 +201,7 @@ export const ABOUT_LANDSCAPE: Landscape = {
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river
   blossomTree: [0.722, 0.495, 0.064, 0.105],
-  // over the hills, falling on the river
-  sun: { from: [0.56, -0.1], to: [0.36, 0.86, 0.9] },
-  // on the river, from under the bridge down to the near bank
-  glints: [[0.3, 0.5, 0.63, 0.69, 4], [0.38, 0.6, 0.72, 0.77, 4], [0.54, 0.97, 0.8, 0.87, 7], [0.72, 0.97, 0.9, 0.97, 4]],
+  // the grass of the right bank, its tongue between the bends, and the near
+  // bank by the reeds (further left is under the words)
+  dew: [[0.6, 0.98, 0.64, 0.76, 12], [0.47, 0.6, 0.66, 0.71, 4], [0.42, 0.56, 0.88, 0.98, 6]],
 };
