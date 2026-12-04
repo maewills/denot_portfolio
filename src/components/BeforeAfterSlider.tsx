@@ -519,24 +519,17 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               <span className="orn-flourish" aria-hidden="true" style={{ color: 'rgb(var(--k-26-15-2) / 0.8)', marginInline: 0, marginBottom: '2rem', width: 'min(100%, 16rem)' }} />
               
               <div className="space-y-4" style={{ marginTop: '1rem' }}>
-                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined
-                }}>
-                  {t("xd.if.1")}
-                </p>
-                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined
-                }}>
-                  {t("xd.if.2")}
-                </p>
-                <p className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
-                  color: 'black',
-                  fontSize: isMobile ? '1rem' : undefined
-                }}>
-                  {t("xd.if.3")}
-                </p>
+                {/* as many of the three as have words (a Page row's body may give fewer) */}
+                {(["xd.if.1", "xd.if.2", "xd.if.3"] as const).map((k) =>
+                  t(k) ? (
+                    <p key={k} className="text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed" style={{ 
+                      color: 'black',
+                      fontSize: isMobile ? '1rem' : undefined
+                    }}>
+                      {t(k)}
+                    </p>
+                  ) : null,
+                )}
               </div>
               
               {/* Line below */}

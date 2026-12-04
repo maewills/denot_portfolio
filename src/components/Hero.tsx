@@ -20,6 +20,9 @@ import { entrancePlays } from "@/lib/motion/entrance";
 /** When the pencilled name starts to be written, after the intro has cleared (ms). */
 const FLYLEAF_AT = 3200;
 
+/** On a touch screen, how long each part of the hero takes to fade up into place. */
+const REVEAL_MS = 1000;
+
 export function Hero({ words }: { words: Words }) {
   const t = makeT(words);
   const sectionRef = useRef<HTMLElement>(null);
@@ -100,18 +103,28 @@ export function Hero({ words }: { words: Words }) {
         el.style.transform = "translateY(16px)";
         el.style.clipPath = "none";
         (el.style as CSSStyleDeclaration & { webkitClipPath: string }).webkitClipPath = "none";
-        el.style.transition = "opacity 1s ease-out, transform 1s ease-out";
+        el.style.transition = `opacity ${REVEAL_MS}ms ease-out, transform ${REVEAL_MS}ms ease-out`;
       });
 
-      const timers = revealDelays.map((delay, i) =>
+      const timers = revealDelays.flatMap((delay, i) => [
         setTimeout(() => {
           const el = els[i];
           if (el) {
             el.style.opacity = "1";
             el.style.transform = "translateY(0)";
           }
-        }, delay)
-      );
+        }, delay),
+        // Revealed: the fade is the intro's alone. Left on, it would make the
+        // title's flight (TitleFlight.tsx), which hides the heading and
+        // clears the line above it as the page scrolls, trail a second behind.
+        setTimeout(() => {
+          const el = els[i];
+          if (el) {
+            el.style.transition = "";
+            el.style.transform = "";
+          }
+        }, delay + REVEAL_MS + 50),
+      ]);
 
       return () => {
         timers.forEach(clearTimeout);

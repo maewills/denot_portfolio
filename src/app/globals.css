@@ -1321,7 +1321,7 @@ a:hover > .pencil-arrow::after,
 .nav-menu-corner-tr { top: 0.6rem; right: 0.6rem; transform: rotate(90deg); }
 .nav-menu-corner-br { right: 0.6rem; bottom: 0.6rem; transform: rotate(180deg); }
 .nav-menu-corner-bl { bottom: 0.6rem; left: 0.6rem; transform: rotate(270deg); }
-/* Its two labels, as the site labels its sections: a fleuron, then the words */
+/* Its label, as the site labels its sections: a fleuron, then the words */
 .nav-menu-head {
   display: flex;
   align-items: center;
@@ -1392,30 +1392,13 @@ a:hover > .pencil-arrow::after,
   outline: 2px solid var(--color-pumpkin);
   outline-offset: -2px;
 }
-/* The season picker, a second section a short way under the chapters (not
-   pushed down to the foot of the screen), its label ruled off as Contents's
-   is: the same rule, the same distance under it, and the picker the same
-   distance under the rule as a chapter's title */
-.nav-menu-season {
-  margin-top: 2.5rem;
-}
-.nav-menu-season > .season-controls {
-  margin-top: 1.1rem;
-  padding: 1.05rem 0 0.95rem;
-  border-top: 1.5px solid var(--color-slip-line);
-  border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
-}
-/* On a short phone (an iPhone SE), the chapters and the picker closer, so
-   the whole page is on screen without scrolling */
+/* (The season picker is not on the sheet: it stays in the bar, just left of
+   the menu button, at every width: Nav.tsx, seasons.css "Picker".) */
+/* On a short phone (an iPhone SE), the chapters closer, so the whole page
+   is on screen without scrolling */
 @media (max-height: 600px) and (orientation: portrait) {
   .nav-menu-link {
     min-height: 3.25rem;
-    padding-block: 0.65rem 0.55rem;
-  }
-  .nav-menu-season {
-    margin-top: 1.75rem;
-  }
-  .nav-menu-season > .season-controls {
     padding-block: 0.65rem 0.55rem;
   }
 }
@@ -1459,17 +1442,22 @@ html[data-menu="open"] .cookie-pocket {
 [data-title="flying"] .title-flight {
   display: block;
 }
+/* Hidden at once, whatever the intro left to fade (a touch screen's intro
+   fades the heading in): two titles never show together */
 [data-title="flying"] [data-hero-title] {
   opacity: 0 !important;
+  transition: none !important;
 }
 [data-title="resting"] [data-nav-logo],
 [data-title="flying"] [data-nav-logo] {
   visibility: hidden;
 }
-/* the line above the title is in its way, so it clears first */
+/* the line above the title is in its way, so it clears first, in step
+   with the scroll (never lagging behind it on a fade of the intro's) */
 [data-title="flying"] .hero-prehead,
 [data-title="landed"] .hero-prehead {
   opacity: calc(1 - var(--title-p, 0) * 3) !important;
+  transition: none !important;
 }
 
 .hero-late {

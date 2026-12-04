@@ -1,8 +1,8 @@
 /**
  * Everything the site reads from Notion (the notes, their authors, every
  * Site Copy slot's words, the share pictures, the support links, the Work
- * and Art rows' order, pictures and words, and the Work rows' bodies) in one
- * query and a read of each Work row's body, cached so
+ * and Art rows' order, pictures and words, the Work rows' bodies and the Page
+ * rows' bodies) in one query and a read of each Work and Page row's body, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
  * with a last-good answer behind it. Pattern ported from REPO THEM
  * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
@@ -17,9 +17,11 @@ import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { readContent, type ArtPicture, type FieldNote, type Person, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
+import { isPageSlug, readPageBody, saysAnything as pageSaysAnything, type PageBody } from "@/lib/notion/page-body"
+import { readContent, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
 import { readWorkBody, saysAnything, type WorkBody } from "@/lib/notion/work-body"
+import { withPageWords } from "@/lib/site/page-words"
 import { withWorkWords } from "@/lib/site/work-words"
 
 export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords }
@@ -39,7 +41,8 @@ export type SiteContent = {
   /** the authors notes can name */
   people: Person[]
   /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
-   *  with the Work rows' words laid over their work's slots (src/lib/site/work-words.ts) */
+   *  with the Work rows' words laid over their work's slots (src/lib/site/work-words.ts)
+   *  and the Page rows' bodies over their page's (src/lib/site/page-words.ts) */
   copy: SiteCopy
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>
@@ -79,13 +82,35 @@ async function workBodies(pages: Record<string, WorkPage>): Promise<Record<strin
   return Object.fromEntries(read.filter(([, body]) => saysAnything(body)))
 }
 
+/**
+ * A Page row's body, as written, cached by the row's last edit as a Work
+ * row's is: it is read as the page's slots against Site Copy as it is now,
+ * each time the rows are (src/lib/site/page-words.ts).
+ */
+function getPageBody(page: RowPage): Promise<PageBody> {
+  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
+    revalidate: 600,
+    tags: [SITE_TAG],
+  })()
+}
+
+/** Every Page row's body that says something, by the page's Slug; a row for
+ *  a page the site does not have is never read. */
+async function pageBodies(rows: Record<string, RowPage>): Promise<Record<string, PageBody>> {
+  const pages = Object.entries(rows).filter(([slug]) => isPageSlug(slug))
+  const read = await Promise.all(pages.map(async ([slug, page]) => [slug, await getPageBody(page)] as const))
+  return Object.fromEntries(read.filter(([, body]) => pageSaysAnything(body)))
+}
+
 async function fetchSiteContent(): Promise<SiteContent> {
   const { schema, description } = await describeDatabase()
-  const { workPages, ...content } = readContent(await queryContent(schema))
+  const { workPages, pageRows, ...content } = readContent(await queryContent(schema))
   // a notes-only database has no Site Copy: its own description is Field Notes' intro
   if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
-  // a Work row's words, and its body, fill its work's slots, over their Site Copy rows'
-  return { ...content, copy: withWorkWords(content.copy, content.workWords, await workBodies(workPages)) }
+  const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)])
+  // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
+  // a Page row's body fills its page's
+  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) }
 }
 
 /**
@@ -94,7 +119,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v8"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v10"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })
