@@ -71,9 +71,11 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     // behind and in front fill the rest
     main: "/seasons/summer/pile-dandelions.webp",
     solid: true,
+    // whole clocks only: the half-blown one (art/seasons/summer/stem-half.png)
+    // looked cut off among them
     standing: [
       { src: "/seasons/summer/stem-1.webp", left: "12%", bottom: "22%", height: "70%" },
-      { src: "/seasons/summer/stem-2.webp", left: "46%", bottom: "20%", height: "62%", flip: true },
+      { src: "/seasons/summer/stem-1.webp", left: "46%", bottom: "20%", height: "62%" },
       { src: "/seasons/summer/stem-1.webp", left: "71%", bottom: "22%", height: "66%", flip: true },
     ],
     // the clumps' own grass is wispy: thick tufts behind them, edge to edge and

@@ -220,8 +220,9 @@ A picture that cannot be flattened without spoiling it (summer's grass with
 round dandelion heads) takes `--whole`: it is scaled evenly instead, and comes
 out a little narrower than a leaf pile.
 
-`standing` lists single pieces that rise from behind the piles (summer's two
-dandelion stems), each with where its foot is and how tall it is, as fractions
+`standing` lists single pieces that rise from behind the piles (summer's three
+whole dandelion clocks; its half-blown one, `art/seasons/summer/stem-half.png`,
+looked cut off among them and is not used), each with where its foot is and how tall it is, as fractions
 of the pile strip. `behind` lists pieces drawn behind the piles and set
 higher, to fill whatever a pile leaves see-through: the clump's own grass is
 wispy, so a row of thick tufts behind it keeps the page from showing between

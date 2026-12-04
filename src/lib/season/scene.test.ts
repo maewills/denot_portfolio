@@ -389,6 +389,10 @@ describe("ground artwork", () => {
     expect(GROUND_ART.summer!.second).toBeUndefined();
   });
 
+  it("summer's standing dandelions are whole clocks, none half blown (it looked cut off)", () => {
+    expect(new Set(GROUND_ART.summer!.standing!.map((piece) => piece.src))).toEqual(new Set(["/seasons/summer/stem-1.webp"]));
+  });
+
   // a row of tufts as [left, right] across the page, in order
   const spans = (row: Tuft[]) =>
     row.filter((piece) => piece.src.includes("thick")).map((piece) => [parseFloat(piece.left), parseFloat(piece.left) + parseFloat(piece.width)]).sort((a, b) => a[0] - b[0]);

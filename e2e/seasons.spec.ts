@@ -291,6 +291,8 @@ test.describe("the picker", () => {
     expect(piles).toHaveLength(9);
     expect(new Set(piles)).toEqual(new Set(["/seasons/summer/pile-dandelions.webp"]));
     await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]')).toHaveCount(3);
+    // whole clocks only: none half blown, which looked cut off
+    await expect(page.locator('[data-ground="summer"] img[src*="/seasons/summer/stem-"]:not([src$="/stem-1.webp"])')).toHaveCount(0);
     // thick grass behind the wispy clumps, tufts along the front over the footer;
     // nothing is faded out with a mask
     await expect(page.locator('[data-ground="summer"] img.season-ground-behind')).toHaveCount(6);
