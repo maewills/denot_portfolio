@@ -557,27 +557,39 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   50% { transform: rotate(3deg); }
 }
 
-/* Spring: dew on the leaves and in the grass, each drop's point of light
-   glistening now and then: the leaves' in waves as a breeze goes through. */
-.season-glisten {
+/* Spring: dew, mostly in the grass. Each drop holds a steady point of light
+   and, at its own random moments, glitters as the light hits it: a sparkle
+   flashes out of it, holds for a blink, turning a little, and is gone, all
+   in a fraction of a second. Every drop has its own cycle (scene.ts) with
+   two sparks at uneven points in it, so they never keep time together. */
+.season-glitter {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  opacity: 0.55;
-  animation: season-glisten 6s ease-out infinite;
+  opacity: 0;
+  animation: season-glitter 9s ease-out infinite;
 }
-@keyframes season-glisten {
-  0%, 82%, 100% { opacity: 0.55; transform: scale(1); }
-  87% { opacity: 1; transform: scale(1.9); }
-  95% { opacity: 0.55; transform: scale(1); }
+.season-glitter-alt { animation-name: season-glitter-alt; }
+@keyframes season-glitter {
+  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  1.2% { opacity: 1; transform: scale(1) rotate(0deg); }
+  2.4% { opacity: 0.9; transform: scale(0.92) rotate(8deg); }
+  4% { opacity: 0; transform: scale(0.3) rotate(20deg); }
+  41% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  42.2% { opacity: 0.85; transform: scale(0.78) rotate(0deg); }
+  43.2% { opacity: 0.75; transform: scale(0.72) rotate(6deg); }
+  44.6% { opacity: 0; transform: scale(0.3) rotate(18deg); }
+  100% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
 }
-/* a leaf turning in the breeze: its drop flashes, dims, flashes back */
-.season-glisten-leaf { animation-name: season-glisten-leaf; animation-timing-function: linear; }
-@keyframes season-glisten-leaf {
-  0% { opacity: 0.55; transform: scale(1); }
-  3% { opacity: 1; transform: scale(2); }
-  6% { opacity: 0.6; transform: scale(1.1); }
-  9% { opacity: 1; transform: scale(1.7); }
-  14%, 100% { opacity: 0.55; transform: scale(1); }
+@keyframes season-glitter-alt {
+  0% { opacity: 0; transform: scale(0.2) rotate(20deg); }
+  1.2% { opacity: 0.85; transform: scale(0.78) rotate(0deg); }
+  2.2% { opacity: 0.75; transform: scale(0.72) rotate(-6deg); }
+  3.6% { opacity: 0; transform: scale(0.3) rotate(-18deg); }
+  63% { opacity: 0; transform: scale(0.2) rotate(20deg); }
+  64.2% { opacity: 1; transform: scale(1) rotate(0deg); }
+  65.4% { opacity: 0.9; transform: scale(0.92) rotate(-8deg); }
+  67% { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+  100% { opacity: 0; transform: scale(0.2) rotate(20deg); }
 }
 
 .season-twinkle { animation: season-twinkle 3.2s ease-in-out infinite; }
@@ -665,7 +677,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     mask-image: none;
     opacity: 0.45;
   }
-  /* the picture is under the words here: no dew glistening behind a link */
+  /* the picture is under the words here: no dew glittering behind a link */
   .season-band-layer .season-dewdrop { display: none; }
 }
 
@@ -708,8 +720,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 
 @media (prefers-reduced-motion: reduce) {
   .season-twinkle,
-  .season-glisten,
-  .season-glisten-leaf,
+  .season-glitter,
   .season-eyes,
   .season-pupil,
   .season-firefly,
@@ -730,7 +741,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
     display: none;
   }
   .season-firefly { opacity: 0.9; }
-  /* still: the dew is there, catching the light, it just doesn't glisten */
-  .season-glisten { opacity: 0.75; }
+  /* still: the dew is there with its point of light, it just doesn't glitter */
+  .season-glitter { opacity: 0; }
   .season-guide { display: none; }
 }

@@ -34,8 +34,9 @@ export interface Landscape {
    *  across, radius down] round its crown. Blossom sits on the foliage cells
    *  inside it, and nowhere else. */
   blossomTree: [number, number, number, number];
-  /** Spring's dew in the grass, catching the low sun, besides the dew on the
-   *  leaves: boxes [x0, x1, y0, y1] and how many drops each holds. */
+  /** Spring's dew in the grass, catching the low sun: most of it, with a
+   *  little on the leaves besides. Boxes [x0, x1, y0, y1] and how many drops
+   *  each holds. */
   dew: [number, number, number, number, number][];
 }
 
@@ -176,9 +177,14 @@ export const HERO_LANDSCAPE: Landscape = {
   pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1]],
   // the lit crown right of the gap in the trees, over the path
   blossomTree: [0.625, 0.205, 0.088, 0.115],
-  // the grass under the trees on the right, and the near grass right of the
-  // path; clear of the words and the library stamp
-  dew: [[0.62, 0.96, 0.34, 0.46, 10], [0.52, 0.74, 0.62, 0.84, 8]],
+  // most of the dew, in the grass: the meadow right of the path, under the
+  // trees above the library stamp and beside it, the near grass right of the
+  // path and below the stamp, and the foot of the picture under the words;
+  // clear of the words, the buttons, the stamp and the scroll cue
+  dew: [
+    [0.53, 0.8, 0.42, 0.62, 18], [0.8, 0.98, 0.36, 0.44, 6], [0.94, 1, 0.44, 0.64, 3],
+    [0.55, 0.78, 0.62, 0.96, 14], [0.78, 1, 0.64, 0.96, 12], [0.02, 0.45, 0.78, 0.97, 12],
+  ],
 };
 
 /** "How we work": /denot background var flipped.png */
@@ -201,7 +207,11 @@ export const ABOUT_LANDSCAPE: Landscape = {
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river
   blossomTree: [0.722, 0.495, 0.064, 0.105],
-  // the grass of the right bank, its tongue between the bends, and the near
-  // bank by the reeds (further left is under the words)
-  dew: [[0.6, 0.98, 0.64, 0.76, 12], [0.47, 0.6, 0.66, 0.71, 4], [0.42, 0.56, 0.88, 0.98, 6]],
+  // most of the dew, in the grass: the right bank, its tongue between the
+  // bends, the far bank past the bridge and the near bank by the reeds
+  // (further left is under the words)
+  dew: [
+    [0.6, 0.99, 0.63, 0.76, 22], [0.74, 0.99, 0.76, 0.79, 4], [0.47, 0.6, 0.66, 0.71, 6],
+    [0.55, 0.68, 0.6, 0.63, 3], [0.4, 0.68, 0.82, 0.99, 14],
+  ],
 };

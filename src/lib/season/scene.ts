@@ -5,7 +5,7 @@
  *
  *   autumn  small glowing eyes that open, glance about and close; pumpkins on the ground
  *   winter  loose Christmas lights, no strings
- *   spring  one tree in heavy blossom; dew glistening on the leaves and in the grass
+ *   spring  one tree in heavy blossom; dew glittering, mostly in the grass
  *   summer  fireflies
  */
 
@@ -106,12 +106,6 @@ function onFoliage(land: Landscape, map: ReturnType<typeof coverMap>, x: number,
   return land.mask.charAt(Math.floor(fy * MASK_ROWS) * MASK_COLS + Math.floor(fx * MASK_COLS)) === "1";
 }
 
-/** How long one breeze takes to cross the picture, in seconds, and the
- *  beats it comes back on: three, out of step, so the same leaves don't
- *  catch the light every time. */
-const BREEZE_CROSSING = 2.8;
-const BREEZES = [7.3, 9.7, 12.1];
-
 /** A drop of dew's light: clear in the middle, darker at the rim where it
  *  bends the light, bright low on the far side where it gathers it; and the
  *  soft white of its glint. */
@@ -122,63 +116,88 @@ function dewDefs(id: string): string {
     `<stop offset=".74" stop-color="#d3e6e6" stop-opacity=".22"/><stop offset=".92" stop-color="#7c9d93" stop-opacity=".4"/>` +
     `<stop offset="1" stop-color="#4f7166" stop-opacity=".6"/></radialGradient>` +
     `<radialGradient id="${id}-gleam"><stop offset="0" stop-color="#fff" stop-opacity=".95"/>` +
-    `<stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+    `<stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+    // the two sparkles a drop flashes into, drawn once at unit size; a thin
+    // line keeps their shape against a pale sky or meadow
+    `<path id="${id}-spark8" d="${sparkle(8)}" vector-effect="non-scaling-stroke"/>` +
+    `<path id="${id}-spark4" d="${sparkle(4)}" vector-effect="non-scaling-stroke"/>`
   );
 }
+
+/**
+ * A sparkle, one unit from its middle to its longest point, the long points
+ * up, down and to the sides: eight points, the four between them shorter, or
+ * four for a small one. Each side curves in towards the middle, so the
+ * points are long and fine and the middle solid.
+ */
+export function sparkle(points: 4 | 8): string {
+  const at = (angle: number, radius: number) => `${n(Math.sin(angle) * radius * 100) / 100} ${n(-Math.cos(angle) * radius * 100) / 100}`;
+  const step = (Math.PI * 2) / points;
+  const tip = (k: number) => (points === 4 || k % 2 === 0 ? 1 : 0.56);
+  const waist = points === 4 ? 0.17 : 0.11;
+  let d = `M${at(0, 1)}`;
+  for (let k = 0; k < points; k++) d += ` Q${at((k + 0.5) * step, waist)} ${at((k + 1) * step, tip(k + 1))}`;
+  return `${d}Z`;
+}
+
+/** How often a drop glitters: each has its own cycle, between these many
+ *  seconds, with two sparks at uneven points in it, so no two drops keep
+ *  time and none keeps a steady beat. */
+export const GLITTER_CYCLE: [number, number] = [5.5, 13];
 
 /**
  * One drop of dew on a leaf or a blade of grass: a clear bead with its
- * small shadow, a dark rim and a point of white where the low sun catches
- * it. Now and then the point glistens, brightening and spreading for a
- * moment, as the leaf or the eye moves. No rays and no glow round the drop,
- * so it never reads as a firefly.
+ * small shadow, a dark rim and a steady point of white where the low sun
+ * catches it. At its own random moments the light hits it just so and it
+ * glitters: a white sparkle flashes out of it, turning a little, there and
+ * gone in a fraction of a second; most drops flash an eight-pointed one, the
+ * rest a smaller four-pointed one. No glow round the drop, so it never reads
+ * as a firefly.
  */
-function dewDrop(id: string, x: number, y: number, r: number, glisten: string, timing: string): string {
+function dewDrop(id: string, on: "leaf" | "grass", x: number, y: number, r: number, random: () => number): string {
   const hx = n(-r * 0.32);
   const hy = n(-r * 0.36);
+  const cycle = GLITTER_CYCLE[0] + random() * (GLITTER_CYCLE[1] - GLITTER_CYCLE[0]);
+  // to the hundredth: dozens of drops, and no two on the same cycle
+  const hundredths = (value: number) => Math.round(value * 100) / 100;
+  const timing = `animation-duration:${hundredths(cycle)}s;animation-delay:${hundredths(-random() * cycle)}s`;
+  const eight = random() < 0.65;
+  const size = r * (eight ? 3.8 + random() * 1.6 : 2.5 + random());
+  const tilt = (random() - 0.5) * 24;
   return (
-    `<g class="season-dewdrop" transform="translate(${n(x)} ${n(y)})">` +
+    `<g class="season-dewdrop" data-on="${on}" transform="translate(${n(x)} ${n(y)})">` +
     `<ellipse cx="${n(r * 0.15)}" cy="${n(r * 0.72)}" rx="${n(r * 0.85)}" ry="${n(r * 0.34)}" fill="#33452c" fill-opacity=".16"/>` +
     // a bead sits a little flattened on its leaf
     `<ellipse rx="${n(r)}" ry="${n(r * 0.88)}" fill="url(#${id}-drop)" stroke="#4d6a5a" stroke-opacity=".42" stroke-width="${n(Math.max(0.35, r * 0.12))}"/>` +
-    `<g class="season-glisten season-glisten-${glisten}" style="${timing}">` +
-    `<circle cx="${hx}" cy="${hy}" r="${n(r * 1.1)}" fill="url(#${id}-gleam)"/>` +
-    `<circle cx="${hx}" cy="${hy}" r="${n(Math.max(0.5, r * 0.26))}" fill="#fff"/></g></g>`
+    `<circle cx="${hx}" cy="${hy}" r="${n(Math.max(0.5, r * 0.26))}" fill="#fff" fill-opacity=".85"/>` +
+    `<g class="season-glitter${random() < 0.5 ? " season-glitter-alt" : ""}" style="${timing}">` +
+    `<circle cx="${hx}" cy="${hy}" r="${n(r * 1.5)}" fill="url(#${id}-gleam)"/>` +
+    `<use href="#${id}-spark${eight ? 8 : 4}" transform="translate(${hx} ${hy}) rotate(${n(tilt)}) scale(${n(size)})" fill="#fff" stroke="#5b7a68" stroke-opacity=".5" stroke-width=".6"/>` +
+    `</g></g>`
   );
 }
 
-/**
- * Dew on the leaves and the blossom, glistening as a breeze goes through:
- * the drops catch the sun in a wave that crosses the picture from left to
- * right, each flashing as its leaf turns and again as it turns back.
- */
+/** A little dew on the leaves and the blossom: most of it is in the grass. */
 function leafDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
   const cell = (land.width / MASK_COLS) * map.scale;
-  const across = map.x(1) - map.x(0);
-  return spreadOnFoliage(land, w, h, 0.2, cell * 1.3, random)
-    .map(([x, y], i) => {
-      const beat = BREEZES[i % BREEZES.length];
-      // when this breeze reaches this leaf: its place across the picture, a
-      // little sooner or later for the wind's own unevenness
-      const reach = ((x - map.x(0)) / across) * BREEZE_CROSSING + random() * 0.7 + (i % BREEZES.length) * 2.3;
-      const timing = `animation-duration:${beat}s;animation-delay:${n(reach - beat * 2)}s`;
-      const r = map.unit * (1.8 + random() * 1.5) * (random() < 0.15 ? 1.35 : 1);
-      return dewDrop(id, x, y, r, "leaf", timing);
-    })
+  return spreadOnFoliage(land, w, h, 0.045, cell * 2.2, random)
+    .map(([x, y]) => dewDrop(id, "leaf", x, y, map.unit * (1.8 + random() * 1.3), random))
     .join("");
 }
 
-/** Dew in the grass, in the landscape's `dew` boxes, each drop glistening on its own slow beat. */
+/** Dew in the grass, in the landscape's `dew` boxes: smaller further off,
+ *  higher up the picture, and larger near the foot. */
 function grassDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
   let body = "";
   for (const [x0, x1, y0, y1, count] of land.dew) {
     for (let k = 0; k < count; k++) {
+      const fy = y0 + random() * (y1 - y0);
       const x = map.x(x0 + random() * (x1 - x0));
-      const y = map.y(y0 + random() * (y1 - y0));
-      const r = map.unit * (1.6 + random() * 1.3);
-      const beat = 4.5 + random() * 4;
-      const timing = `animation-duration:${n(beat)}s;animation-delay:${n(-random() * beat)}s`;
-      if (x > -r && x < w + r && y > -r && y < h + r) body += dewDrop(id, x, y, r, "grass", timing);
+      const y = map.y(fy);
+      const near = Math.min(1.25, Math.max(0.6, 0.5 + (fy - 0.35) * 1.3));
+      const r = map.unit * (1.5 + random() * 1.2) * near;
+      const drop = dewDrop(id, "grass", x, y, r, random);
+      if (x > -r && x < w + r && y > -r && y < h + r) body += drop;
     }
   }
   return body;

@@ -439,7 +439,7 @@ test.describe("the picker", () => {
     await expect(festive).not.toHaveAttribute("data-nudging");
   });
 
-  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, and dew that glistens", async ({ page }) => {
+  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, and dew that glitters", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
@@ -473,14 +473,39 @@ test.describe("the picker", () => {
     expect(await page.locator("#hero .season-blossom-tree image").evaluateAll((all) => all.every((img) => /url\(#.+-(far|near)\)/.test(img.parentElement!.getAttribute("filter") ?? "")))).toBe(true);
     expect(Number(await page.locator("#hero .season-blossom-tree").getAttribute("opacity"))).toBeLessThan(1);
 
-    // Dew on the leaves and in the grass, glistening; nothing in the sky, no beams or rays.
-    await expect(page.locator("#hero .season-beam, #hero .season-cloud, #hero .season-glint, #hero .season-scene path")).toHaveCount(0);
-    const glisten = page.locator("#hero .season-glisten");
-    expect(await glisten.count()).toBeGreaterThan(30);
-    await expect(page.locator("#hero .season-glisten-leaf").first()).toHaveCSS("animation-name", "season-glisten-leaf");
-    await expect(page.locator("#hero .season-glisten-grass").first()).toHaveCSS("animation-name", "season-glisten");
-    // a drop is always there; now and then one catches the light
-    await expect.poll(() => glisten.evaluateAll((all) => all.some((el) => Number(getComputedStyle(el).opacity) > 0.9))).toBe(true);
+    // Dew, mostly in the grass and a little on the leaves; nothing in the sky, no beams.
+    await expect(page.locator("#hero .season-beam, #hero .season-cloud, #hero .season-glint, #hero .season-glisten, #hero .season-scene path")).toHaveCount(0);
+    const inGrass = await page.locator('#hero .season-dewdrop[data-on="grass"]').count();
+    const onLeaves = await page.locator('#hero .season-dewdrop[data-on="leaf"]').count();
+    expect(onLeaves).toBeGreaterThan(0);
+    expect(inGrass).toBeGreaterThan(onLeaves * 2.5);
+    // Each drop glitters at its own random moments: two patterns of spark, every drop on its own cycle.
+    const glitter = page.locator("#hero .season-glitter");
+    expect(await glitter.count()).toBe(inGrass + onLeaves);
+    const timings = await glitter.evaluateAll((all) => all.map((el) => {
+      const style = getComputedStyle(el);
+      return { name: style.animationName, cycle: style.animationDuration, opacity: style.opacity };
+    }));
+    expect(new Set(timings.map((t) => t.name))).toEqual(new Set(["season-glitter", "season-glitter-alt"]));
+    expect(new Set(timings.map((t) => t.cycle)).size).toBeGreaterThan(timings.length * 0.8);
+    // dark between sparks, so most are out at any moment
+    expect(timings.filter((t) => Number(t.opacity) < 0.05).length).toBeGreaterThan(timings.length * 0.8);
+    // at its spark, a drop is fully lit, and a moment later dark again
+    const spark = await glitter.first().evaluate((el) => {
+      const [animation] = el.getAnimations();
+      animation.pause();
+      const timing = animation.effect!.getTiming();
+      const cycle = Number(timing.duration);
+      const at = el.classList.contains("season-glitter-alt") ? 0.642 : 0.012;
+      const seek = (share: number) => {
+        // a CSS animation's current time counts from before its (negative) delay
+        animation.currentTime = Number(timing.delay) + cycle * (1 + share);
+        return Number(getComputedStyle(el).opacity);
+      };
+      return { peak: seek(at), after: seek(at + 0.05) };
+    });
+    expect(spark.peak).toBeGreaterThan(0.95);
+    expect(spark.after).toBe(0);
 
     // The "How we work" band: its own tree by the river, and dew on its banks.
     await page.locator("#about").scrollIntoViewIfNeeded();
@@ -501,7 +526,7 @@ test.describe("the picker", () => {
     await page.locator("#about").scrollIntoViewIfNeeded();
     await expect(page.locator("#about .season-scene")).toBeAttached();
     expect(await page.locator("#about .season-dewdrop").evaluateAll((all) => all.every((el) => getComputedStyle(el).display === "none"))).toBe(true);
-    // the hero's dew still glistens
+    // the hero's dew is still there
     await expect(page.locator("#hero .season-dewdrop").first()).toHaveCSS("display", "inline");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
@@ -609,14 +634,16 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await expect(bulb(page).locator(".festive-sparks")).toBeHidden();
   });
 
-  test("spring's dew holds still: there, catching the light, but not glistening", async ({ page }) => {
+  test("spring's dew holds still: there with its point of light, but not glittering", async ({ page }) => {
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
-    for (const kind of ["leaf", "grass"]) {
-      const glisten = page.locator(`#hero .season-glisten-${kind}`).first();
-      await expect(glisten).toBeAttached({ timeout: 15_000 });
-      await expect(glisten).toHaveCSS("animation-name", "none");
-      await expect(glisten).toHaveCSS("opacity", "0.75");
+    for (const on of ["leaf", "grass"]) {
+      const drop = page.locator(`#hero .season-dewdrop[data-on="${on}"]`).first();
+      await expect(drop).toBeAttached({ timeout: 15_000 });
+      await expect(drop).toHaveCSS("display", "inline");
+      const glitter = drop.locator(".season-glitter");
+      await expect(glitter).toHaveCSS("animation-name", "none");
+      await expect(glitter).toHaveCSS("opacity", "0");
     }
   });
 

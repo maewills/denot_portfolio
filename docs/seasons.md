@@ -112,7 +112,7 @@ every page, old build against new; they should not differ at all.
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glistening on the leaves and in the grass | fireflies |
+| **Festive** (off by default) | eyes in the trees, pumpkins on the ground, a bat at the right edge | Christmas lights in the trees | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -332,16 +332,28 @@ On a phone the band's picture is cropped to the river, so its tree is off
 screen.
 
 **Dew** comes with it, as the low morning sun catches it: small clear beads,
-each with a dark rim, a little shadow and a point of white light. On the
-leaves and the blossom they glisten as a breeze goes through, in a wave
-that crosses the picture from left to right (three breezes, out of step,
-so the same drops don't catch the light every time); in the grass, where
-the landscape's `dew` boxes say (the grass under the trees right of the
-hero's words; the banks of the river in the band), each glistens on its own
-slow beat. Nothing is added to the sky, and nothing has rays or a glow, so
+each with a dark rim, a little shadow and a steady point of white light.
+Most of it is in the grass, where the landscape's `dew` boxes say (the
+meadow right of the hero's words, round the library stamp and along the
+foot of the picture; the banks of the river in the band), smaller further
+off and larger near the foot; a little sits on the leaves and the blossom
+(about one drop on the leaves for every five or six in the grass). Each
+drop glitters at its own random moments, as the light hits it just so: a
+white sparkle flashes out of it (most drops an eight-pointed one, long
+points up, down and to the sides and shorter ones between; the rest a
+smaller four-pointed one; each a little tilted, with a fine line round it
+so it holds its shape against a pale meadow), turning a little and held
+for a blink, there and gone in a fraction of a second, then dark again.
+The two sparkles are drawn once (`sparkle()` in `scene.ts`) and each drop
+uses one at its own size. Every drop has
+its own cycle (`GLITTER_CYCLE`, 5.5 to 13 seconds, to the hundredth) and
+starts somewhere in it, and has two sparks in it at uneven points (one of
+two patterns, `season-glitter` or `season-glitter-alt`), so no two drops
+keep time and none keeps a steady beat, and nothing sweeps across the
+picture. Nothing is added to the sky and there is no glow round a drop, so
 the dew never reads as fireflies. On a phone the band's dew is hidden,
 because the picture is under the words there. With reduced motion the
-drops stay, catching the light, but do not glisten.
+drops stay, with their point of light, but never glitter.
 
 To move the flowering tree, change `blossomTree`; `npm test` checks the
 ellipse holds enough foliage to be heavy, and that every flower and drop
@@ -460,9 +472,11 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
   one tree in blossom right of the hero's words, soft and a little
-  see-through, and its dew glistening on the leaves and in the grass (no
-  beams, rays or clouds), the band's tree and dew, held still with reduced
-  motion and the band's dew hidden on a phone; summer's one dandelion clump;
+  see-through, and its dew, mostly in the grass, glittering at random (each
+  drop on its own cycle, lit at its spark and dark just after; no beams or
+  clouds), the band's tree and dew, held still with reduced motion and the
+  band's dew hidden on a phone; summer's one dandelion clump with thick grass
+  behind it and only whole clocks standing in it;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `FestiveButton.test.tsx` holds the bulb's

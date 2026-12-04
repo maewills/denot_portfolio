@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, drawGround, groundArtSrc, type Tuft } from "./ground";
-import { drawScene, ellipseDistance, spreadOnFoliage } from "./scene";
+import { GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, type Landscape } from "./scenery";
 
@@ -49,10 +49,13 @@ function blossomIn(html: string): [string, number, number, number, number][] {
   );
 }
 
-/** Drops of dew: where each sits, whether on a leaf or in the grass, and its glisten's beat and delay in seconds. */
-function dewIn(html: string): { x: number; y: number; kind: string; beat: number; delay: number }[] {
-  const drop = /<g class="season-dewdrop" transform="translate\(([-\d.]+) ([-\d.]+)\)">.*?<g class="season-glisten season-glisten-(\w+)" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s">/g;
-  return [...html.matchAll(drop)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), kind: m[3], beat: Number(m[4]), delay: Number(m[5]) }));
+/** Drops of dew: where each sits, whether on a leaf or in the grass, and its
+ *  glitter: which of the two patterns, its cycle and its delay in seconds. */
+function dewIn(html: string): { x: number; y: number; kind: string; alt: boolean; cycle: number; delay: number }[] {
+  const drop = /<g class="season-dewdrop" data-on="(\w+)" transform="translate\(([-\d.]+) ([-\d.]+)\)">.*?<g class="season-glitter( season-glitter-alt)?" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s">/g;
+  return [...html.matchAll(drop)].map((m) => ({
+    x: Number(m[2]), y: Number(m[3]), kind: m[1], alt: Boolean(m[4]), cycle: Number(m[5]), delay: Number(m[6]),
+  }));
 }
 
 /** A WebP's width and height, from its header (VP8X, VP8L or VP8). */
@@ -271,17 +274,23 @@ describe("drawScene", () => {
     for (const m of html.matchAll(/<image [^>]*opacity="([\d.]+)"/g)) expect(Number(m[1])).toBeLessThanOrEqual(0.9);
   });
 
-  it("spring: dew on the leaves and in the grass, and nothing else: no beams, no rays, no clouds", () => {
+  it("spring: dew, mostly in the grass and a little on the leaves, and nothing else: no beams, no clouds", () => {
     for (const [, land] of LANDS) {
       const html = drawScene("spring", land, "t", 1280, 800);
       expect(drawScene("spring", land, "t", 1280, 800)).toBe(html);
-      // drops are beads, not stars: no drawn shape with points anywhere
-      expect(html).not.toMatch(/<path|season-beam|season-cloud|season-glint|season-sparkle/);
+      // drops are beads that flash into sparkles: the only shapes are the two
+      // sparkles, drawn once among the definitions; nothing in the sky
+      expect(html.replace(/<defs>[\s\S]*?<\/defs>/g, "")).not.toMatch(/<path|season-beam|season-cloud|season-glint|season-sparkle|season-glisten/);
+      expect(html.match(/<path id="t-spark[48]"/g)).toHaveLength(2);
+      expect(html.match(/<use href="#t-spark[48]"/g)).toHaveLength(dewIn(html).length);
       const dew = dewIn(html);
       const leaves = dew.filter((drop) => drop.kind === "leaf");
       const grass = dew.filter((drop) => drop.kind === "grass");
       expect(leaves.length + grass.length).toBe(dew.length);
-      expect(leaves.length).toBeGreaterThan(20);
+      expect(html.match(/class="season-dewdrop"/g)).toHaveLength(dew.length);
+      // a little on the leaves; at least two and a half times as much in the grass
+      expect(leaves.length).toBeGreaterThan(3);
+      expect(grass.length).toBeGreaterThan(leaves.length * 2.5);
       for (const { x, y } of leaves) expect(onFoliage(land, 1280, 800, x, y), `${x},${y}`).toBe(true);
       for (const { x, y } of grass) {
         const [fx, fy] = toPicture(land, 1280, 800, x, y);
@@ -298,21 +307,109 @@ describe("drawScene", () => {
     );
   });
 
-  it("spring: a breeze crosses the trees from left to right, setting the leaves' dew glistening as it goes", () => {
-    const w = 1440;
-    const leaves = dewIn(drawScene("spring", HERO_LANDSCAPE, "t", w, 900)).filter((drop) => drop.kind === "leaf");
-    const beats = [...new Set(leaves.map((drop) => drop.beat))];
-    // a few breezes, out of step with each other
-    expect(beats.length).toBe(3);
-    for (const beat of beats) {
-      const breeze = leaves.filter((drop) => drop.beat === beat).sort((a, b) => a.x - b.x);
-      expect(breeze.length).toBeGreaterThan(5);
-      // when the breeze reaches each drop: later the further right it is
-      const reached = (drop: (typeof breeze)[number]) => ((drop.delay % beat) + beat) % beat;
-      const quarter = Math.max(1, Math.floor(breeze.length / 4));
-      const mean = (list: typeof breeze) => list.reduce((sum, drop) => sum + reached(drop), 0) / list.length;
-      expect(mean(breeze.slice(-quarter)) - mean(breeze.slice(0, quarter)), `beat ${beat}`).toBeGreaterThan(1.2);
+  it("spring: each drop glitters at its own random moments, never in step", () => {
+    for (const [name, land] of LANDS) {
+      for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]]) {
+        const dew = dewIn(drawScene("spring", land, "t", w, h));
+        if (dew.length < 8) continue;
+        const label = `${name} ${w}`;
+        // every drop on its own cycle, across the whole range
+        expect(new Set(dew.map((drop) => drop.cycle)).size, label).toBeGreaterThan(dew.length * 0.8);
+        for (const drop of dew) {
+          expect(drop.cycle).toBeGreaterThanOrEqual(GLITTER_CYCLE[0]);
+          expect(drop.cycle).toBeLessThanOrEqual(GLITTER_CYCLE[1]);
+          // started somewhere in its cycle already
+          expect(drop.delay).toBeLessThanOrEqual(0);
+          expect(drop.delay).toBeGreaterThanOrEqual(-drop.cycle);
+        }
+        // both patterns of spark, in a fair mix
+        const alt = dew.filter((drop) => drop.alt).length;
+        expect(alt, label).toBeGreaterThan(dew.length * 0.2);
+        expect(alt, label).toBeLessThan(dew.length * 0.8);
+        // no wave across the picture: when a drop sparks has nothing to do with
+        // where it is (measured where there are drops enough to tell)
+        if (dew.length < 25) continue;
+        const phase = dew.map((drop) => -drop.delay / drop.cycle);
+        const xs = dew.map((drop) => drop.x);
+        const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length;
+        const [mx, mp] = [mean(xs), mean(phase)];
+        const cov = xs.reduce((sum, x, i) => sum + (x - mx) * (phase[i] - mp), 0);
+        const spread = Math.sqrt(xs.reduce((sum, x) => sum + (x - mx) ** 2, 0) * phase.reduce((sum, p) => sum + (p - mp) ** 2, 0));
+        expect(Math.abs(cov / spread), label).toBeLessThan(0.4);
+      }
     }
+  });
+
+  it("spring: a drop flashes into a sparkle: eight points, long and short by turns, or four on a small one", () => {
+    // the tips of a sparkle path, from its middle: the ends of each curve
+    const tips = (d: string) => [...d.matchAll(/(?:M|Q[-\d.]+ [-\d.]+ )([-\d.]+) ([-\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2])));
+    const waists = (d: string) => [...d.matchAll(/Q([-\d.]+) ([-\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2])));
+    const eight = tips(sparkle(8)).slice(0, 8);
+    expect(eight).toHaveLength(8);
+    eight.forEach((radius, k) => expect(radius, `point ${k}`).toBeCloseTo(k % 2 === 0 ? 1 : 0.56, 2));
+    const four = tips(sparkle(4)).slice(0, 4);
+    expect(four).toHaveLength(4);
+    for (const radius of four) expect(radius).toBeCloseTo(1, 2);
+    // the sides curve in close to the middle: fine points, a solid middle
+    for (const radius of [...waists(sparkle(8)), ...waists(sparkle(4))]) expect(radius).toBeLessThan(0.2);
+    // the long points up, down and to the sides
+    expect(sparkle(8).startsWith("M0 -1")).toBe(true);
+
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    const uses = [...html.matchAll(/<use href="#t-spark(\d)" transform="translate\([^)]+\) rotate\(([-\d.]+)\) scale\(([\d.]+)\)"/g)];
+    const big = uses.filter((m) => m[1] === "8");
+    // most drops flash the eight-pointed one, the rest the four
+    expect(big.length).toBeGreaterThan(uses.length * 0.5);
+    expect(big.length).toBeLessThan(uses.length * 0.85);
+    // of many sizes and tilts, never all alike
+    expect(new Set(uses.map((m) => m[3])).size).toBeGreaterThan(uses.length * 0.5);
+    expect(new Set(uses.map((m) => m[2])).size).toBeGreaterThan(uses.length * 0.5);
+    for (const m of uses) expect(Math.abs(Number(m[2]))).toBeLessThanOrEqual(12);
+  });
+
+  it("spring: the glitter is a brief spark, two to a cycle, unevenly spaced, and dark the rest of the time", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const sparksIn = (name: string) => {
+      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))![1];
+      const steps = [...body.matchAll(/([\d.]+)% \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      // each spark: a run of lit steps between two dark ones
+      const sparks: { from: number; to: number; peak: number; at: number }[] = [];
+      steps.forEach(([when, opacity], i) => {
+        if (opacity === 0) return;
+        const last = sparks[sparks.length - 1];
+        if (last && steps[i - 1][1] > 0) {
+          if (opacity > last.peak) Object.assign(last, { peak: opacity, at: when });
+          return;
+        }
+        sparks.push({ from: steps[i - 1][0], to: steps.slice(i).find(([, o]) => o === 0)![0], peak: opacity, at: when });
+      });
+      return sparks;
+    };
+    for (const name of ["season-glitter", "season-glitter-alt"]) {
+      const sparks = sparksIn(name);
+      expect(sparks, name).toHaveLength(2);
+      // from dark to dark within 4 % of the cycle: a blink, long enough to see its shape
+      for (const spark of sparks) {
+        expect(spark.to - spark.from, `${name} ${spark.at}%`).toBeLessThanOrEqual(4);
+        expect(spark.to - spark.from, `${name} ${spark.at}%`).toBeGreaterThanOrEqual(3);
+      }
+      // the second spark is not halfway: the gaps between sparks differ
+      expect(Math.abs(sparks[1].from - sparks[0].from - 50), name).toBeGreaterThan(5);
+      expect(Math.max(...sparks.map((spark) => spark.peak)), name).toBe(1);
+    }
+    // the two patterns space their sparks differently
+    expect(Math.abs(sparksIn("season-glitter")[1].from - sparksIn("season-glitter-alt")[1].from)).toBeGreaterThan(10);
+  });
+
+  it("spring: grass dew is smaller further off, up the picture, and larger near the foot", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1440, 900);
+    const drops = [...html.matchAll(/<g class="season-dewdrop" data-on="grass" transform="translate\([-\d.]+ ([-\d.]+)\)">.*?<ellipse rx="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const far = drops.filter(([y]) => y < 450).map(([, r]) => r);
+    const near = drops.filter(([y]) => y > 700).map(([, r]) => r);
+    const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length;
+    expect(far.length).toBeGreaterThan(5);
+    expect(near.length).toBeGreaterThan(5);
+    expect(mean(near)).toBeGreaterThan(mean(far) * 1.3);
   });
 
   it("spring's blossom pictures are in public/ at the size the code states", () => {
