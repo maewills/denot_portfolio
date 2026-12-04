@@ -51,13 +51,19 @@ from the nav. Their choice is remembered in their browser.
    **Festive** is an easter egg: a little party popper on a round paper
    sticker, an item of its own after **Field Notes** in the nav, as far
    from it as the links are from each other (on a phone, after Field Notes
-   in the menu). The popper is short and open-mouthed, its burst fanning
-   wide, so it never reads as a carrot. It is a switch with no words of its
-   own; its tooltip names what the season brings out (in autumn, "Eyes, pumpkins and a bat").
-   Off, it is drawn in the nav's quiet ink. Turned on, it takes the season's
-   colours (the cone in its deep ink, the burst in its accent), the
-   sticker's stitching lights, and it pops with a puff of confetti (no pop
-   and no confetti with reduced motion).
+   in the menu). The nav's four links stay at the centre of the page; a
+   blank as wide as the sticker before **Intro** balances it. The popper is
+   drawn as a popper usually is: a cone with two bold stripes wrapping it,
+   its open mouth, and a burst flying clear of it (two curling streamers, a
+   streak, a star, dots and a triangle of confetti). It is a switch with no
+   words of its own; its tooltip names what the season brings out (in
+   autumn, "Eyes, pumpkins and a bat"). Off, it is drawn in the nav's quiet
+   ink on paper. Turned on, the stripes and stitching take the season's
+   accent and the cone its deep ink, and the confetti is a gold star with
+   violet and blue beside the season's colours, the same in every season, so
+   spring's and summer's coral or orange with green never make it a carrot.
+   It pops with a puff of that confetti (no pop and no confetti with reduced
+   motion).
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -390,9 +396,11 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), switches,
   and never returns; a stored season applies before paint even with scripts
-  blocked; the picker passes through night, persists and carries to Field
-  Notes; Festive in both landscapes and at four widths; the phone menu;
-  reduced motion; analytics only after consent.
+  blocked; the home page and three others hydrate without a hitch and keep
+  a stored season and Festive; the picker passes through night, persists
+  and carries to Field Notes; the popper's drawing and colours; Festive in
+  both landscapes and at four widths; the phone menu; reduced motion;
+  analytics only after consent.
 
 ## Troubleshooting
 

@@ -178,6 +178,12 @@
   cursor: pointer;
   touch-action: manipulation;
   transition: color 0.25s, translate 0.25s, box-shadow 0.25s;
+  /* Confetti is every colour in every season: a gold, a violet and a blue
+     fly beside the season's own colours (and keep the burst from being only
+     orange and green, a carrot's colours, in spring and summer). */
+  --confetti-gold: #d9a521;
+  --confetti-violet: #7a4aaf;
+  --confetti-blue: #3f7fae;
 }
 .festive-popper::before {
   content: "";
@@ -187,22 +193,36 @@
   border-radius: 50%;
   pointer-events: none;
 }
-/* As large as the stitching allows: the cone's tip comes within a pixel or two of it */
+/* As large as the stitching allows: the cone's tip comes within a pixel of it */
 .festive-popper svg {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   overflow: visible;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform-origin: 20% 85%;
+  /* it tips about the cone's tip, as a popper is held */
+  transform-origin: 12% 88%;
   transition: transform 0.25s;
 }
-.festive-popper .festive-bits {
+/* Off, all in the nav's ink: a paper cone with ink stripes, its mouth open,
+   and the burst in solid ink */
+.festive-popper .festive-cone {
+  fill: var(--color-slip);
+  stroke: none;
+}
+.festive-popper .festive-mouth {
+  fill: var(--color-slip);
+}
+.festive-popper :is(.festive-band, .festive-bit) {
   fill: currentColor;
   stroke: none;
+}
+.festive-popper .festive-star {
+  fill: currentColor;
+  stroke-width: 0.6;
 }
 .festive-popper:hover {
   color: var(--color-charcoal);
@@ -216,22 +236,28 @@
   outline: 2px solid var(--color-pumpkin);
   outline-offset: 3px;
 }
-/* On: in the season's colours (the cone in its deep ink, the burst in its
-   accent), the stitching lit */
+/* On: the stripes and the stitching in the season's accent, the cone drawn
+   in its deep ink, the mouth glowing, and the burst in confetti colours */
 .festive-popper[aria-checked="true"] {
   color: var(--season-accent);
 }
-.festive-popper[aria-checked="true"] :is(.festive-cone, .festive-mouth, .festive-streamer-deep) {
-  stroke: var(--season-deep);
+/* (Each part is drawn in currentColor, so a colour on the part paints its
+   line or its fill.) */
+.festive-popper[aria-checked="true"] :is(.festive-cone-line, .festive-mouth, .festive-deep) {
+  color: var(--season-deep);
 }
-.festive-popper[aria-checked="true"] .festive-cone {
-  fill: color-mix(in srgb, var(--season-accent) 24%, transparent);
+.festive-popper[aria-checked="true"] .festive-mouth {
+  fill: color-mix(in srgb, var(--season-accent) 30%, var(--color-slip));
 }
-.festive-popper[aria-checked="true"] .festive-bit-deep {
-  fill: var(--season-deep);
+.festive-popper[aria-checked="true"] .festive-star {
+  color: var(--confetti-gold);
+  stroke: color-mix(in srgb, var(--confetti-gold), var(--color-charcoal) 25%);
 }
-.festive-popper[aria-checked="true"] .festive-bit-warm {
-  fill: var(--color-pumpkin);
+.festive-popper[aria-checked="true"] .festive-violet {
+  color: var(--confetti-violet);
+}
+.festive-popper[aria-checked="true"] .festive-blue {
+  color: var(--confetti-blue);
 }
 .festive-popper[aria-checked="true"] svg {
   animation: festive-pop 0.5s cubic-bezier(.3,1.6,.5,1);
@@ -278,8 +304,8 @@
   margin: 0;
 }
 [data-festive-popper="menu"] svg {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 /* ── Night between seasons ─────────────────────────────────────────────── */

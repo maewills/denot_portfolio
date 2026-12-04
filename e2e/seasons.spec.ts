@@ -358,6 +358,26 @@ test.describe("the picker", () => {
     await expect(festive).toHaveCSS("border-radius", "50%");
     await expect(navControls(page).getByRole("switch")).toHaveCount(0);
 
+    // Drawn as a party popper is usually drawn (it once read as a carrot): a
+    // cone with two bold stripes, its open mouth, and a burst of streamers, a
+    // star and confetti, flying clear of the mouth.
+    const svg = festive.locator("svg");
+    await expect(svg.locator(".festive-band")).toHaveCount(2);
+    await expect(svg.locator(".festive-mouth")).toHaveCount(1);
+    await expect(svg.locator(".festive-star")).toHaveCount(1);
+    await expect(svg.locator(".festive-curl")).toHaveCount(2);
+    await expect(svg.locator(".festive-bit")).toHaveCount(4);
+    // the colours it is drawn in: off, the nav's ink on paper; on, confetti colours
+    const inks = () =>
+      svg.evaluate((el) => {
+        const all = [...el.querySelectorAll("*")].flatMap((part) => {
+          const style = getComputedStyle(part);
+          return [style.fill, style.stroke];
+        });
+        return new Set(all.filter((c) => c && c !== "none")).size;
+      });
+    expect(await inks()).toBeLessThanOrEqual(2);
+
     // On: it takes the season's colour and pops, with a puff of confetti.
     const off = await festive.evaluate((el) => getComputedStyle(el).color);
     await festive.click();
@@ -365,6 +385,8 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(festive.locator(".festive-confetti i")).toHaveCount(8);
     await expect.poll(() => festive.evaluate((el) => getComputedStyle(el).color)).not.toBe(off);
+    // the season's stripes and outline, a gold star, violet and blue confetti
+    await expect.poll(inks).toBeGreaterThanOrEqual(6);
     // The keyboard turns it off again.
     await festive.focus();
     await page.keyboard.press("Space");
