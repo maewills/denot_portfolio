@@ -6,15 +6,22 @@
  * and React's redraw of <html> took the visitor's season away. The home page
  * now tells the nav where it is.
  */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 const where = vi.hoisted(() => ({ path: "/" as string | null }));
 vi.mock("next/navigation", () => ({ usePathname: () => where.path }));
-// animation runs in effects, which a server render never reaches
-vi.mock("@/lib/gsap", () => ({ gsap: {} }));
+// the nav's entrance is GSAP's, and none of these tests watch it
+vi.mock("@/lib/gsap", () => ({ gsap: { context: () => ({ revert() {} }) } }));
+vi.mock("@/lib/analytics", () => ({ EVENTS: {}, track: vi.fn() }));
+vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
 
 import { Nav } from "./Nav";
 
@@ -47,5 +54,84 @@ describe("the nav, as served", () => {
     expect(served(false)).toEqual({ hrefs: ["/#intro", "/work", "/about", "/field-notes"], current: ["About"] });
     where.path = "/field-notes/haunting-the-grid";
     expect(served(false).current).toEqual(["Field Notes"]);
+  });
+});
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe("the phone menu", () => {
+  let mounted: Root | null = null;
+  const root = document.documentElement;
+
+  /** The nav on About, with the page beneath it. */
+  function open() {
+    where.path = "/about";
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia;
+    const host = document.body.appendChild(document.createElement("div"));
+    const main = document.body.appendChild(document.createElement("main"));
+    mounted = createRoot(host);
+    act(() => mounted!.render(<Nav words={DEFAULT_COPY} />));
+    const button = host.querySelector<HTMLButtonElement>('button[aria-controls="nav-menu"]')!;
+    act(() => button.click());
+    return { host, main, button };
+  }
+
+  afterEach(() => {
+    act(() => mounted?.unmount());
+    mounted = null;
+    document.body.innerHTML = "";
+    root.removeAttribute("style");
+  });
+
+  it("is a contents page: the four chapters in order, the page the reader is on marked", () => {
+    const { button } = open();
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(button.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.menu.close"]);
+    const menu = document.getElementById("nav-menu")!;
+    expect(menu.querySelector("h2")!.textContent).toBe(DEFAULT_COPY["nav.menu.contents"]);
+    const chapters = [...menu.querySelectorAll("ol > li > a")];
+    expect(chapters.map((a) => a.textContent)).toEqual(["Intro", "Work", "About", "Field Notes"]);
+    expect(chapters.map((a) => a.getAttribute("href"))).toEqual(["/#intro", "/work", "/about", "/field-notes"]);
+    expect(chapters.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["About"]);
+    // the season picker at its foot; Festive is not in it, but in the corner
+    expect(menu.querySelector('[data-season-controls="menu"]')).not.toBeNull();
+    expect(menu.querySelector("[data-festive-button]")).toBeNull();
+  });
+
+  it("holds the page beneath it still and out of reach, the Festive guest too, until it closes", () => {
+    const { main, button } = open();
+    expect(root.dataset.menu).toBe("open");
+    expect(root.style.overflow).toBe("hidden");
+    expect(main.hasAttribute("inert")).toBe(true);
+    expect(document.querySelector("[data-festive-button]")!.hasAttribute("inert")).toBe(true);
+    expect(document.querySelector("nav")!.closest("[inert]")).toBeNull();
+
+    act(() => button.click());
+    expect(root.dataset.menu).toBeUndefined();
+    expect(root.style.overflow).toBe("");
+    expect(document.querySelectorAll("[inert]")).toHaveLength(0);
+  });
+
+  it("closes with Escape, handing the keyboard back to its button", () => {
+    const { button } = open();
+    act(() => void document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+    expect(root.dataset.menu).toBeUndefined();
+  });
+
+  it("closes as a chapter is chosen", () => {
+    const { button } = open();
+    const work = [...document.querySelectorAll<HTMLAnchorElement>("#nav-menu a")].find((a) => a.textContent === "Work")!;
+    // the link itself is the browser's to follow
+    work.addEventListener("click", (event) => event.preventDefault());
+    act(() => work.click());
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(root.dataset.menu).toBeUndefined();
   });
 });

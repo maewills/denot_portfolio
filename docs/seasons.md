@@ -47,23 +47,21 @@ from the nav. Their choice is remembered in their browser.
    switches, whose focus ring is the site's pumpkin ring drawn round the
    switch's track.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is in the menu.
-   **Festive** is an easter egg: a little party popper on a round paper
-   sticker, an item of its own after **Field Notes** in the nav, as far
-   from it as the links are from each other (on a phone, after Field Notes
-   in the menu). The nav's four links stay at the centre of the page; a
-   blank as wide as the sticker before **Intro** balances it. The popper is
-   drawn as a popper usually is: a cone with two bold stripes wrapping it,
-   its open mouth, and a burst flying clear of it (two curling streamers, a
-   streak, a star, dots and a triangle of confetti). It is a switch with no
-   words of its own; its tooltip names what the season brings out (in
-   autumn, "Eyes, pumpkins and a bat"). Off, it is drawn in the nav's quiet
-   ink on paper. Turned on, the stripes and stitching take the season's
-   accent and the cone its deep ink, and the confetti is a gold star with
-   violet and blue beside the season's colours, the same in every season, so
-   spring's and summer's coral or orange with green never make it a carrot.
-   It pops with a puff of that confetti (no pop and no confetti with reduced
-   motion).
+   phone it is at the foot of the menu ([nav.md](nav.md)).
+   **Festive** is an easter egg, and not in the nav: the owner's party guest
+   (a round face in a paper hat, blowing a horn, `public/festive/party.png`),
+   small, in the bottom right-hand corner of every page, where a chat helper
+   usually sits (`FestiveButton.tsx`). It is a switch with no words of its
+   own; its tooltip names what the season brings out (in autumn, "Eyes,
+   pumpkins and a bat"). Turned on, a halo of the season's colour rings the
+   guest's face, and it pops and blows a puff of confetti out of its horn: a
+   gold, a violet and a blue, the same in every season, beside the season's
+   own colours. Once a visitor has **scrolled past the storybook** (the home
+   page's Selected Works book, marked `data-festive-nudge`), the guest
+   pulses twice, a ring of the season's colour going out from its face each
+   time: once a page, only while Festive is off. No pop, no confetti and no
+   pulse with reduced motion. While the phone menu is open the guest is
+   under it, out of reach.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -384,6 +382,7 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
+| `src/components/season/FestiveButton.tsx`, `public/festive/party.png` | The Festive guest in the corner, and its nudge past the storybook |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/data/illustrations.ts` | Characters and their `OUTFITS` |
 
@@ -398,9 +397,12 @@ or `escape` when answered; `clicked_away`, `scrolled`, `tabbed_away` or
   and never returns; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
-  and carries to Field Notes; the popper's drawing and colours; Festive in
+  and carries to Field Notes; the Festive guest in its corner, its halo,
+  confetti and keyboard, and its two pulses past the storybook (and none
+  before it, none when Festive is on, none with reduced motion); Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
-  analytics only after consent.
+  analytics only after consent. `FestiveButton.test.tsx` holds the guest's
+  nudge in isolation.
 
 ## Troubleshooting
 

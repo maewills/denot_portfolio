@@ -1736,7 +1736,8 @@ a.pg-folio-shots:hover {
   .pg-follow,
   main.fn-page ~ section,
   [class*="cookie"],
-  [data-cookie-banner] {
+  [data-cookie-banner],
+  [data-festive-button] {
     display: none !important;
   }
   html,

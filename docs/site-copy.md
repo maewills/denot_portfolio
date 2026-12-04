@@ -97,7 +97,7 @@ Titles are `area.name`, so rows sort into groups:
 | `portfolio.ui.` | The Work page's own headings and labels |
 | `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`… |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
-| `nav.` | The top bar, its links and the phone menu's button labels; `nav.season.*` is the season picker, the Festive popper (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
+| `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive guest in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |

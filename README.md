@@ -159,6 +159,12 @@ and never sent anywhere.
 
 [docs/seasons.md](docs/seasons.md) explains all of it.
 
+## The nav
+
+Four links at the centre of the page on a desktop; on a phone, a menu that
+opens as one full-height sheet laid out as a book's contents page, with the
+season picker at its foot. **[docs/nav.md](docs/nav.md)** covers both.
+
 ## Type
 
 Three typefaces, all served from denot.app itself: **Fraunces** for display,
@@ -219,7 +225,7 @@ Everything lives in `src/lib/analytics/`:
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
-| `decorations_toggled` | Festive turned on or off: the nav's party popper (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
+| `decorations_toggled` | Festive turned on or off: the party guest in the corner (`source` `picker`) or the bookmark's switch (`prompt`) | `on`, `season`, `source` |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
 | `season_prompt_closed` | The opening bookmark was put away | `how` (`done` / `escape`, or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |

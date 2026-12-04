@@ -49,8 +49,8 @@ export function Switch({ on, label, onChange, className = "" }: { on: boolean; l
 
 /**
  * The season picker. `id` keeps the radio group of the nav's copy apart from
- * the mobile menu's. (Festive is a party popper beside Field Notes:
- * FestivePopper.tsx.)
+ * the mobile menu's. (Festive is the party guest in the bottom right-hand
+ * corner: FestiveButton.tsx.)
  */
 export function SeasonControls({ id, words }: { id: string; words: Words }) {
   const t = makeT(words);

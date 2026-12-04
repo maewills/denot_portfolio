@@ -1226,6 +1226,137 @@ a:hover > .pencil-arrow::after,
   z-index: 20;
   pointer-events: none;
 }
+/* ─── The phone menu ──────────────────────────────────────────────────────── */
+/* One sheet with the bar above it (Nav.tsx): while it is open the bar takes
+   the sheet's paper and loses its shadow, and the sheet runs from the bar to
+   the foot of the screen, so no part of the page shows round it. The page
+   holds still beneath it (src/lib/page-hold.ts). It is laid out as a book's
+   contents page: the chapters numbered in roman, a dotted rule between
+   them, and the season picker at the foot, under the site's floral
+   ornaments, where a thumb reaches it. */
+.nav-menu {
+  position: fixed;
+  inset: 4rem 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--nav-bg);
+}
+.nav-menu-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-top: 1.5rem;
+  padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+}
+.nav-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0;
+  font: 700 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+}
+/* the tracking after the last letter, given back so the words sit centred */
+.nav-menu-words {
+  margin-right: -0.24em;
+}
+.nav-menu-contents {
+  counter-reset: chapter;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--color-slip-line);
+}
+.nav-menu-contents li {
+  counter-increment: chapter;
+  border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
+}
+.nav-menu-link {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-items: baseline;
+  min-height: 4.25rem;
+  padding: 1.05rem 0.25rem 0.95rem;
+  color: var(--color-charcoal);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The chapter's number, in roman: drawn, not read out (the list numbers itself) */
+.nav-menu-link::before {
+  content: counter(chapter, upper-roman);
+  content: counter(chapter, upper-roman) / "";
+  font: 500 0.85rem/1 var(--font-display);
+  letter-spacing: 0.08em;
+  color: var(--color-ash);
+}
+.nav-menu-title {
+  justify-self: start;
+  font: 300 1.875rem/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  transition: color 0.2s;
+}
+/* The page the reader is on: its number in the season's ink, its title
+   underlined in pencil */
+.nav-menu-link[aria-current="page"] {
+  color: var(--color-ink);
+}
+.nav-menu-link[aria-current="page"]::before {
+  color: var(--color-pumpkin);
+}
+.nav-menu-link[aria-current="page"] .nav-menu-title {
+  padding-bottom: 0.14em;
+  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+}
+@media (hover: hover) {
+  .nav-menu-link:hover .nav-menu-title {
+    color: var(--color-pumpkin);
+  }
+}
+.nav-menu-link:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: -2px;
+}
+.nav-menu-foot {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+/* A fleuron either side of a four-petal bullet */
+.nav-menu-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+}
+.nav-menu-ornament .orn-bullet {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+/* The menu button: a target a thumb can find (44 px), its lines where they were */
+.nav-menu-button {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+}
+/* While the menu is open: on the home page the logo is in the bar even
+   before the title has flown up to it, and the cookie pop-up waits for the
+   menu to close rather than lie over it */
+html[data-menu="open"] [data-nav-logo] {
+  visibility: visible;
+}
+html[data-menu="open"] .title-flight,
+html[data-menu="open"] .cookie-pocket {
+  visibility: hidden;
+}
+
 /* The first scroll: the hero title travels up into the nav and becomes the
    logo. components/TitleFlight.tsx moves the copy and sets data-title on
    <html>; with no attribute (other pages, reduced motion, no scripting) the

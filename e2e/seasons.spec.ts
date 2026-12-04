@@ -12,8 +12,8 @@ const html = (page: Page) => page.locator("html");
 const bookmark = (page: Page) => page.getByRole("dialog", { name: /Autumn\s*is where/i });
 const navControls = (page: Page) => page.locator('[data-season-controls="nav"]');
 const pick = (page: Page, season: string) => navControls(page).getByRole("radio", { name: season }).click({ force: true });
-/** Festive: the party popper beside Field Notes in the nav (the phone menu has its own). */
-const popper = (page: Page, id = "nav") => page.locator(`[data-festive-popper="${id}"]`);
+/** Festive: the party guest in the bottom right-hand corner. */
+const guest = (page: Page) => page.locator("[data-festive-button]");
 
 /**
  * Runs `change` and waits for the page to start again: on the home page a
@@ -295,7 +295,7 @@ test.describe("the picker", () => {
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");
-    const festive = popper(page);
+    const festive = guest(page);
     await expect(festive).toHaveAttribute("aria-checked", "false", { timeout: 15_000 });
     await expect(page.locator(".season-scene")).toHaveCount(0);
     await expect(page.locator(".season-bat")).toHaveCount(0);
@@ -335,63 +335,91 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
   });
 
-  test("Festive is an easter egg: a party popper on a sticker of its own, after Field Notes", async ({ page }) => {
+  test("Festive is an easter egg: the party guest, small, in the bottom right-hand corner and not in the nav", async ({ page }) => {
     await returning(page);
     await page.goto("/about");
-    const festive = popper(page);
+    const festive = guest(page);
     await expect(festive).toBeVisible({ timeout: 15_000 });
     // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
-    await expect(page.locator("nav").getByRole("switch", { name: "Festive", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("switch", { name: "Festive", exact: true })).toHaveCount(1);
+    await expect(page.locator("nav").getByRole("switch")).toHaveCount(0);
     await expect(festive).toHaveAttribute("title", DEFAULT_COPY["nav.season.festive.autumn"]);
     await expect(festive).toHaveText("");
-    // After Field Notes, on its line, but its own item: as far from the link
-    // as the links are from each other, on a paper sticker. Nothing left beside the picker.
-    const link = page.locator('.festive-beside:has([data-festive-popper="nav"])').getByRole("link");
-    await expect(link).toHaveText("Field Notes");
-    const [at, by] = [(await festive.boundingBox())!, (await link.boundingBox())!];
-    // The gap between Field Notes and the link before it
-    const linkGap = await link.evaluate((a) => a.getBoundingClientRect().left - a.parentElement!.previousElementSibling!.getBoundingClientRect().right);
-    expect(linkGap).toBeGreaterThan(16);
-    expect(Math.abs(at.x - (by.x + by.width) - linkGap)).toBeLessThanOrEqual(2);
-    expect(Math.abs(at.y + at.height / 2 - (by.y + by.height / 2))).toBeLessThanOrEqual(4);
-    await expect(festive).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(festive).toHaveCSS("border-radius", "50%");
-    await expect(navControls(page).getByRole("switch")).toHaveCount(0);
+    // the owner's drawing, loaded
+    const picture = festive.locator("img");
+    await expect(picture).toHaveAttribute("alt", "");
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(await picture.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain("festive%2Fparty.png");
 
-    // Drawn as a party popper is usually drawn (it once read as a carrot): a
-    // cone with two bold stripes, its open mouth, and a burst of streamers, a
-    // star and confetti, flying clear of the mouth.
-    const svg = festive.locator("svg");
-    await expect(svg.locator(".festive-band")).toHaveCount(2);
-    await expect(svg.locator(".festive-mouth")).toHaveCount(1);
-    await expect(svg.locator(".festive-star")).toHaveCount(1);
-    await expect(svg.locator(".festive-curl")).toHaveCount(2);
-    await expect(svg.locator(".festive-bit")).toHaveCount(4);
-    // the colours it is drawn in: off, the nav's ink on paper; on, confetti colours
-    const inks = () =>
-      svg.evaluate((el) => {
-        const all = [...el.querySelectorAll("*")].flatMap((part) => {
-          const style = getComputedStyle(part);
-          return [style.fill, style.stroke];
-        });
-        return new Set(all.filter((c) => c && c !== "none")).size;
-      });
-    expect(await inks()).toBeLessThanOrEqual(2);
+    // Where a chat helper sits: in the corner, small, and there wherever the page is scrolled
+    const { width, height } = page.viewportSize()!;
+    const at = (await festive.boundingBox())!;
+    expect(at.width).toBeLessThanOrEqual(56);
+    expect(at.width).toBeGreaterThanOrEqual(44);
+    expect(width - (at.x + at.width)).toBeGreaterThanOrEqual(12);
+    expect(width - (at.x + at.width)).toBeLessThanOrEqual(28);
+    expect(height - (at.y + at.height)).toBeGreaterThanOrEqual(12);
+    expect(height - (at.y + at.height)).toBeLessThanOrEqual(28);
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+    expect(await festive.boundingBox()).toEqual(at);
 
-    // On: it takes the season's colour and pops, with a puff of confetti.
-    const off = await festive.evaluate((el) => getComputedStyle(el).color);
+    // On: a halo of the season's colour round the guest's face, a pop and a puff of confetti.
+    const halo = festive.locator(".festive-ring");
+    await expect(halo).toHaveCSS("box-shadow", "none");
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(festive.locator(".festive-confetti i")).toHaveCount(8);
-    await expect.poll(() => festive.evaluate((el) => getComputedStyle(el).color)).not.toBe(off);
-    // the season's stripes and outline, a gold star, violet and blue confetti
-    await expect.poll(inks).toBeGreaterThanOrEqual(6);
+    const accent = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = "var(--season-accent)";
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    await expect.poll(() => halo.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(accent);
     // The keyboard turns it off again.
     await festive.focus();
     await page.keyboard.press("Space");
     await expect(festive).toHaveAttribute("aria-checked", "false");
     await expect(html(page)).toHaveAttribute("data-deco", "off");
+
+    await expect(page.locator(".season-night")).toBeHidden();
+  });
+
+  test("the guest pulses twice once the visitor has scrolled past the storybook, and not before", async ({ page }) => {
+    await returning(page);
+    await page.goto("/");
+    const festive = guest(page);
+    await expect(festive).toBeVisible({ timeout: 15_000 });
+    const storybook = page.locator("#work");
+    await expect(storybook).toHaveAttribute("data-festive-nudge", "");
+    // reading the storybook: still
+    await storybook.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await expect(festive).not.toHaveAttribute("data-nudging");
+    // past it: two pulses, then rest
+    await page.evaluate(() => {
+      const book = document.querySelector("#work")!;
+      window.scrollBy({ top: book.getBoundingClientRect().bottom + 40, behavior: "instant" });
+    });
+    await expect(festive).toHaveAttribute("data-nudging", "");
+    await expect(festive).toHaveCSS("animation-name", "festive-nudge");
+    await expect(festive).toHaveCSS("animation-iteration-count", "2");
+    await expect(festive).not.toHaveAttribute("data-nudging", { timeout: 5_000 });
+    // once a page: back up and past it again, it stays still
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(600);
+    await expect(festive).not.toHaveAttribute("data-nudging");
+
+    // With Festive already on, there is nothing to point out.
+    await festive.click();
+    await page.reload();
+    await expect(festive).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(800);
+    await expect(festive).not.toHaveAttribute("data-nudging");
   });
 
   test("keeps festive pieces inside the hero at phone, tablet and desktop widths", async ({ page }) => {
@@ -430,18 +458,12 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     // Away from the home page, choosing a season leaves the menu open.
     await expect(menu).toBeVisible();
-    // Festive's popper follows Field Notes in the menu, roomy enough for a thumb.
-    const festive = popper(page, "menu");
-    await expect(festive).toBeVisible();
-    await expect(festive).toHaveAttribute("title", "Christmas lights in the trees");
-    const target = (await festive.boundingBox())!;
-    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
-    const link = page.locator('.festive-beside:has([data-festive-popper="menu"])').getByRole("link");
-    await expect(link).toHaveText("Field Notes");
-    const by = (await link.boundingBox())!;
-    expect(target.x - (by.x + by.width)).toBeGreaterThanOrEqual(16);
-    expect(Math.abs(target.y + target.height / 2 - (by.y + by.height / 2))).toBeLessThanOrEqual(4);
-    await festive.click();
+    // Festive is not in the menu: the guest stays in its corner, under the menu while it is open.
+    await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
+    await expect(guest(page)).toHaveAttribute("inert", "");
+    await page.getByRole("button", { name: "Close menu" }).click();
+    await expect(guest(page)).not.toHaveAttribute("inert");
+    await guest(page).click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
     // On the home page it starts the page again, from the top.
@@ -491,16 +513,25 @@ test.describe("reduced motion", () => {
   });
 });
 
-test.describe("the Festive popper with reduced motion", () => {
+test.describe("the Festive guest with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("turns Festive on with no pop and no confetti", async ({ page }) => {
     await returning(page);
     await page.goto("/about");
-    await popper(page).click({ timeout: 15_000 });
+    await guest(page).click({ timeout: 15_000 });
     await expect(html(page)).toHaveAttribute("data-deco", "on");
-    await expect(popper(page).locator("svg")).toHaveCSS("animation-name", "none");
-    await expect(popper(page).locator(".festive-confetti")).toBeHidden();
+    await expect(guest(page).locator("img")).toHaveCSS("animation-name", "none");
+    await expect(guest(page).locator(".festive-confetti")).toBeHidden();
+  });
+
+  test("never pulses", async ({ page }) => {
+    await returning(page);
+    await page.goto("/");
+    await expect(guest(page)).toBeVisible({ timeout: 15_000 });
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(800);
+    await expect(guest(page)).not.toHaveAttribute("data-nudging");
   });
 });
 
@@ -905,7 +936,7 @@ test.describe("analytics", () => {
     await expect.poll(() => rec.gaEvent("season_changed")).toBeTruthy();
     expect(rec.gaEvent("season_changed")!.params.get("ep.season")).toBe("winter");
 
-    await popper(page).click();
+    await guest(page).click();
     await expect.poll(() => rec.posthogEvent("decorations_toggled")).toBeTruthy();
     expect(rec.posthogEvent("decorations_toggled")!.properties).toMatchObject({ on: true, season: "winter" });
     expect(rec.failures).toEqual([]);
