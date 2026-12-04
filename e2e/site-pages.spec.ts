@@ -302,3 +302,76 @@ test.describe("with JavaScript off", () => {
     await expect(page.locator(".bio-link").first()).toBeVisible();
   });
 });
+
+/** Google's font hosts: the stylesheet API and the files it points to. */
+const GOOGLE_FONTS = /^fonts\.(googleapis|gstatic)\.com$/;
+
+test.describe("the fonts", () => {
+  // src/app/fonts.ts: next/font fetches them at build time and the site serves them
+  test("come from the site itself: no page asks Google for anything", async ({ page, request }) => {
+    const requests: URL[] = [];
+    page.on("request", (req) => requests.push(new URL(req.url())));
+    for (const path of ["/", "/about", "/field-notes"]) {
+      const html = await (await request.get(path)).text();
+      expect(html.match(/https?:\/\/fonts\.(googleapis|gstatic)\.com[^"'\s)]*/g) ?? [], path).toEqual([]);
+      // the faces every page opens with are preloaded from the site
+      expect(html, path).toMatch(/<link rel="preload" href="\/_next\/static\/media\/[^"]+\.woff2" as="font"/);
+
+      requests.length = 0;
+      await page.goto(path);
+      const families = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...new Set([...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family))];
+      });
+      expect(families, path).toEqual(expect.arrayContaining(["Fraunces", "Ysabeau Office"]));
+      expect(requests.filter((url) => GOOGLE_FONTS.test(url.hostname)).map(String), path).toEqual([]);
+      const files = requests.filter((url) => /\.woff2$/.test(url.pathname));
+      expect(files.length, path).toBeGreaterThan(0);
+      for (const file of files) expect(`${file.origin}${file.pathname}`, path).toMatch(new RegExp(`^${new URL(page.url()).origin}/_next/static/media/`));
+    }
+  });
+
+  test("keep Fraunces's optical size and softness, and its weights and italic", async ({ page }) => {
+    await page.goto("/about");
+    const specimen = (id: string, css: string) =>
+      page.evaluate(
+        ([id, css]) => {
+          const p = document.createElement("p");
+          p.id = id;
+          p.dataset.specimen = "";
+          p.textContent = "Hamburgefonstiv Denot";
+          p.style.cssText = `position:fixed;left:0;top:0;z-index:9999;margin:0;background:#fff;color:#000;font:400 48px/1.2 var(--font-display);letter-spacing:0;${css}`;
+          document.body.append(p);
+        },
+        [id, css],
+      );
+    await specimen("soft0", 'font-variation-settings: "SOFT" 0');
+    await specimen("soft100", 'font-variation-settings: "SOFT" 100');
+    await specimen("opsz9", 'font-optical-sizing: none; font-variation-settings: "opsz" 9');
+    await specimen("opsz144", 'font-optical-sizing: none; font-variation-settings: "opsz" 144');
+    await specimen("light", "font-weight: 300");
+    await specimen("black", "font-weight: 900");
+    await specimen("italic", "font-style: italic");
+    const width = (id: string) =>
+      page.evaluate(async (id) => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById(id)!);
+        return range.getBoundingClientRect().width;
+      }, id);
+    const look = async (id: string) => {
+      await page.evaluate((id) => document.querySelectorAll<HTMLElement>("[data-specimen]").forEach((p) => (p.style.visibility = p.id === id ? "visible" : "hidden")), id);
+      return page.locator(`#${id}`).screenshot({ animations: "disabled" });
+    };
+
+    // the hero title's flight sets "opsz" (src/components/TitleFlight.tsx): small sizes are drawn wider
+    expect(await width("opsz9")).toBeGreaterThan((await width("opsz144")) * 1.1);
+    // softness rounds the same letters without moving them much: it shows in the pixels
+    expect((await look("soft0")).equals(await look("soft100"))).toBe(false);
+    expect(await width("black")).toBeGreaterThan((await width("light")) * 1.05);
+    expect(await page.evaluate(() => document.fonts.check('italic 400 48px "Fraunces"'))).toBe(true);
+    expect(
+      await page.evaluate(() => [...document.fonts].some((face) => face.family === "Fraunces" && face.style === "italic" && face.status === "loaded")),
+    ).toBe(true);
+  });
+});

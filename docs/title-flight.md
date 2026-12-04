@@ -14,6 +14,9 @@ screen readers are untouched. A third, decorative copy does the flying.
 | The copy | `src/components/TitleFlight.tsx` | Mounted by `Hero.tsx`. Measures `[data-hero-title]` and `[data-nav-logo]` on every scrolled frame, moves the copy from wherever the page has carried the heading (never higher than the nav) to the logo, and sets `data-title` on `<html>` |
 | The hand-offs | `src/app/globals.css`, "The first scroll" | Which of the three is showing |
 
+The optical size is Fraunces's `opsz` axis, which the site loads with the
+font (`src/app/fonts.ts`).
+
 `data-title` on `<html>`:
 
 | Value | Heading | Flying copy | Nav logo |

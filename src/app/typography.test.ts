@@ -39,24 +39,32 @@ const sources = (dir: string): string[] =>
   });
 
 describe("the fonts the site loads", () => {
-  const href = /href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/.exec(layout)?.[1] ?? "";
-  const families = [...href.matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " "));
-
-  it("asks Google Fonts for Fraunces, Ysabeau Office and the pencil's handwriting face, and nothing else", () => {
-    expect(families).toEqual(["Fraunces", "Ysabeau Office", "Reenie Beanie"]);
-    expect(href).toContain("display=swap");
+  it("are served from the site itself: nothing in the source links to Google Fonts", () => {
+    // src/app/fonts.ts loads them with next/font (src/app/fonts.test.ts)
+    const linked = sources("src").filter((file) => /fonts\.(googleapis|gstatic)\.com/.test(read(file)) && !file.endsWith("fonts.ts"));
+    expect(linked).toEqual([]);
+    expect(layout).not.toMatch(/<link[^>]*fonts\./);
   });
 
-  it("loads every weight the site sets: Fraunces to 900, Ysabeau Office 300 to 700, both with italics", () => {
-    expect(href).toMatch(/Fraunces:ital,opsz,wght,SOFT@0,9\.\.144,300\.\.900,[^&]*;1,9\.\.144,300\.\.900/);
-    expect(href).toMatch(/Ysabeau\+Office:ital,wght@0,300\.\.700;1,300\.\.700/);
+  it("put their variables on <html>, where the theme's tokens are read", () => {
+    expect(layout).toMatch(/import \{ fontVariables \} from "\.\/fonts";/);
+    expect(layout).toMatch(/<html lang="en" className=\{fontVariables\}/);
   });
 
-  it("names them in the display and sans tokens, and defines the serif token pages use", () => {
-    expect(css).toMatch(/--font-display:\s*"Fraunces"/);
-    expect(css).toMatch(/--font-sans:\s*"Ysabeau Office"/);
+  it("are named by the display, sans and hand tokens: the variable first, the family by name if it is missing", () => {
+    expect(css).toMatch(/--font-display:\s*var\(--font-fraunces, "Fraunces"\), "Iowan Old Style", "Palatino Linotype", serif;/);
+    expect(css).toMatch(/--font-sans:\s*var\(--font-ysabeau-office, "Ysabeau Office"\), system-ui, -apple-system, sans-serif;/);
     expect(css).toMatch(/--font-serif:\s*var\(--font-display\)/);
-    expect(css).toMatch(/--font-hand:\s*"Reenie Beanie"/);
+    expect(css).toMatch(/--font-hand:\s*var\(--font-reenie-beanie, "Reenie Beanie"\), "Bradley Hand", cursive;/);
+  });
+
+  it("are set through the tokens only: no rule or component names a family itself", () => {
+    const named = sources("src").filter((file) => {
+      if (file.endsWith("fonts.ts")) return false;
+      const code = read(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+      return /["'](Fraunces|Ysabeau Office|Reenie Beanie)["']/.test(code.replace(/--font-[a-z-]+:[^;]*;/g, ""));
+    });
+    expect(named).toEqual([]);
   });
 
   it("leaves no earlier or hard-coded face behind in the source", () => {
