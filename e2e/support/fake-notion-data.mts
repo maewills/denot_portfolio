@@ -318,10 +318,9 @@ function rows(base: string): Row[] {
       cover: { type: "external", external: { url: `${base}/files/merge-cover.jpg` } },
       created: "2026-11-02T09:00:00.000Z",
     },
-    // Case studies of client work on the Work page (`caseStudy` in
-    // src/lib/site/portfolio.ts): Waymo's is live, so its plate links to it;
-    // Compute with Google's is scheduled, so its plate does not yet; Google
-    // Retail Training's is not here at all, so its plate does not either.
+    // Stories of client work told on the Work page: Waymo's is live and
+    // Compute with Google's is scheduled. The Work page's plates do not link
+    // to them (e2e/site-pages.spec.ts).
     {
       id: fakeId("note:waymo"),
       kind: "Post",

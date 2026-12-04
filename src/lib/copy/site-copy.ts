@@ -490,7 +490,6 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
-  "portfolio.ui.note": "Read the full story in Field Notes",
   "portfolio.ui.client": "Client",
 
   // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
