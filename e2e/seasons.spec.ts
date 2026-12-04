@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/lights";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 
 /**
@@ -90,6 +91,13 @@ test.describe("a first visit", () => {
       return ["--night-rgb", "--strip", "--slider-after-rgb", "--hero-grade", "--color-paper", "--color-ink"].map((name) => style.getPropertyValue(name).replace(/\s+/g, " ").trim());
     });
     expect(tokens).toEqual(["21 12 42", "#4a3b32", "255 146 69", "contrast(1.05)saturate(1.1)", "#f2e4c4", "#1a0f02"]);
+    // the canvas is the paper, as the body's was; the slider's wash, autumn's orange
+    const [canvas, veil] = await page.evaluate(() => [
+      getComputedStyle(document.documentElement).backgroundColor,
+      getComputedStyle(document.querySelector(".xd-veil")!).backgroundImage,
+    ]);
+    expect(canvas).toBe("rgb(242, 228, 196)");
+    expect(veil).toContain("rgba(246, 150, 84, 0.86)");
     await expect(page.locator("#hero > div").first()).toHaveCSS("filter", "contrast(1.05) saturate(1.1)");
     await expect(page.locator(".hero-overlay")).toHaveCSS("background-image", /rgba\(21, 12, 42, 0\.85\).*rgba\(21, 12, 42, 0\.92\)/);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ECDBA9");
@@ -187,9 +195,59 @@ test.describe("a returning visitor", () => {
       const style = getComputedStyle(document.documentElement);
       return ["--color-paper", "--night-rgb", "--strip"].map((name) => style.getPropertyValue(name).trim());
     });
-    expect([paper, night, strip]).toEqual(["#efe4d2", "21 29 33", "#151d21"]);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#EFE4D2");
+    expect([paper, night, strip]).toEqual(["#e9eef0", "21 29 33", "#151d21"]);
+    // the browser's bars take the nav bar's colour, not the paper's
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F6FCFD");
   });
+
+  test("in winter, the browser, the nav bar and a phone's system bar are one colour", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    // Chrome on Android paints its system bar from the canvas
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(246, 252, 253)");
+    await scrollDown(page, 900);
+    // the nav bar, once scrolled (it fades in over half a second)
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector("nav")!).backgroundColor)).toBe("rgb(246, 252, 253)");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F6FCFD");
+  });
+
+  test("in winter, the slider's panel is the owner's red, its words snow-white, never pink", async ({ page }) => {
+    await returning(page, { "denot-season": "winter" });
+    await page.goto("/");
+    const panel = page.locator(".img-wrap.is-after");
+    await panel.scrollIntoViewIfNeeded();
+    const [fill, veil, words] = await panel.evaluate((el) => [
+      getComputedStyle(el).backgroundColor,
+      getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+      getComputedStyle(el.querySelector(".xd-words p")!).color,
+    ]);
+    expect(fill).toBe("rgba(200, 75, 67, 0.7)"); // #C84B43
+    expect(veil).toContain("rgba(179, 55, 50, 0.86)"); // the same red, deepened for the words
+    expect(words).toBe("rgb(246, 252, 253)");
+  });
+
+  for (const [season, panelRgb, title, label] of [
+    ["spring", "229, 122, 109", "rgb(37, 50, 33)", "rgba(24, 38, 24, 0.88)"], // #E57A6D
+    ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(19, 39, 21, 0.88)"], // #E47E2C
+  ] as const) {
+    test(`in ${season}, the slider's panel is the owner's colour, not a paler wash, and its label reads`, async ({ page }) => {
+      await returning(page, { "denot-season": season });
+      await page.goto("/");
+      const panel = page.locator(".img-wrap.is-after");
+      await panel.scrollIntoViewIfNeeded();
+      const [fill, veil, titleColor, labelColor] = await panel.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+        getComputedStyle(el.querySelector(".xd-words p")!).color,
+        getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
+      ]);
+      expect(fill).toBe(`rgba(${panelRgb}, 0.7)`);
+      expect(veil).toContain(`rgba(${panelRgb}, 0.86)`); // the wash is the panel's own colour
+      expect(titleColor).toBe(title);
+      expect(labelColor).toBe(label); // the slider's other colour, darkened to read
+    });
+  }
 
   test("an unknown stored value falls back to autumn", async ({ page }) => {
     await returning(page, { "denot-season": "monsoon" });
@@ -459,8 +517,10 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(7);
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(6);
+    // One pair of eyes, in the hero's trees; none in the band.
+    await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(1);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"]')).toBeAttached();
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(0);
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
     await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
     await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
@@ -496,9 +556,9 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
   });
 
-  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner and not in the nav", async ({ page }) => {
+  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner of the home page and not in the nav", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toBeVisible({ timeout: 15_000 });
     // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
@@ -548,6 +608,13 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "off");
 
     await expect(page.locator(".season-night")).toBeHidden();
+
+    // The home page only, where the Festive pieces are: no bulb on any other page.
+    for (const path of ["/about", "/work", "/field-notes"]) {
+      await page.goto(path);
+      await expect(page.locator("nav").first(), path).toBeVisible({ timeout: 15_000 });
+      await expect(bulb(page), path).toHaveCount(0);
+    }
   });
 
   test("the bulb pulses twice once the visitor has scrolled past the storybook, and not before", async ({ page }) => {
@@ -686,11 +753,12 @@ test.describe("the picker", () => {
     for (const [width, height] of [[390, 780], [820, 1000], [1280, 800], [1920, 1000]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
-      const lights = page.locator("#hero .season-twinkle");
+      const lights = page.locator("#hero .season-light");
       await expect(lights.first()).toBeAttached({ timeout: 15_000 });
       const inside = await page.evaluate(() => {
         const hero = document.querySelector("#hero")!.getBoundingClientRect();
-        return [...document.querySelectorAll("#hero .season-twinkle circle:nth-child(2)")].every((dot) => {
+        // each bulb's glass
+        return [...document.querySelectorAll("#hero .season-light > circle:first-child")].every((dot) => {
           const box = dot.getBoundingClientRect();
           // tree tops: the upper half of the hero, never over the lower text
           return box.left >= hero.left - 30 && box.right <= hero.right + 30 && box.top < hero.top + hero.height * 0.55;
@@ -703,21 +771,77 @@ test.describe("the picker", () => {
     }
   });
 
-  test("lives in the menu on a phone", async ({ page }) => {
+  test("winter's Christmas lights blink in a pattern: each circuit's bulbs in step, running the program", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    // every bulb wired to one of the circuits, and every circuit with bulbs
+    const wired = await lit.evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-circuit"))));
+    expect(wired.length).toBeGreaterThan(20);
+    expect(new Set(wired)).toEqual(new Set([...Array(CIRCUITS).keys()]));
+    // each bulb runs its circuit's part of the program, and every bulb keeps one clock
+    const clocks = await page.evaluate(() =>
+      document.getAnimations().flatMap((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (!target?.matches("#hero .season-light-lit")) return [];
+        return [[target.getAttribute("data-circuit"), (animation as CSSAnimation).animationName, Number(animation.currentTime), getComputedStyle(target).animationDuration]];
+      }),
+    );
+    expect(clocks).toHaveLength(wired.length);
+    for (const [circuit, name, , duration] of clocks) {
+      expect(name).toBe(lightAnimation(Number(circuit)));
+      expect(duration).toBe(`${LIGHT_CYCLE}s`);
+    }
+    const times = clocks.map(([, , time]) => Number(time));
+    expect(Math.max(...times) - Math.min(...times)).toBeLessThan(20);
+    // stopped at moments through the program, every bulb is as bright as its circuit should be:
+    // the flash both ways, the chase, the fill's first circuit, all lit, and the low glow
+    for (const seconds of [0.35, 1.05, 5.775, 8.65, 10.6, 12.9]) {
+      const seen = await page.evaluate((ms) => {
+        const els = [...document.querySelectorAll("#hero .season-light-lit")];
+        for (const animation of document.getAnimations()) {
+          if (!els.includes((animation.effect as KeyframeEffect | null)?.target as Element)) continue;
+          animation.pause();
+          animation.currentTime = ms;
+        }
+        return els.map((el) => [Number(el.getAttribute("data-circuit")), Number(getComputedStyle(el).opacity)]);
+      }, seconds * 1000);
+      for (const [circuit, opacity] of seen) expect(opacity, `circuit ${circuit} at ${seconds}s`).toBeCloseTo(levelAt(circuit, seconds), 2);
+      // the glass is always there, lit or not
+      await expect(page.locator("#hero .season-light > circle:first-child").first()).toHaveCSS("opacity", "1");
+    }
+  });
+
+  test("sits in the bar on a phone, just left of the menu button, and not in the menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await returning(page);
     await page.goto("/about");
-    await expect(navControls(page)).toBeHidden();
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
-    const menu = page.locator('[data-season-controls="menu"]');
-    await expect(menu).toBeVisible();
-    const size = await menu.locator(".season-picker span").first().boundingBox();
-    expect(size!.width).toBeGreaterThanOrEqual(44);
-    await menu.getByRole("radio", { name: "Winter" }).click({ force: true });
+    const controls = navControls(page);
+    await expect(controls).toBeVisible();
+    const [picker, button] = await Promise.all([controls.boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    expect(picker!.x + picker!.width).toBeLessThan(button!.x);
+    // each season 44 px tall to tap
+    const target = await controls.getByRole("radio", { name: "Winter" }).boundingBox();
+    expect(target!.height).toBeGreaterThanOrEqual(44);
+    // One tap, with no menu to open first.
+    await controls.getByRole("radio", { name: "Winter" }).click({ force: true });
     await expect(html(page)).toHaveAttribute("data-season", "winter");
-    // Away from the home page, choosing a season leaves the menu open.
-    await expect(menu).toBeVisible();
-    // Festive is not in the menu: the bulb stays in its corner, under the menu while it is open.
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
+    await expect(page.locator("#nav-menu [data-season-controls]")).toHaveCount(0);
+    // With the menu open it is still there, in the bar; away from the home
+    // page, choosing a season leaves the menu open.
+    await controls.getByRole("radio", { name: "Spring" }).click({ force: true });
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    await expect(page.locator("#nav-menu")).toBeVisible();
+    // Festive is not in the menu, and away from the home page there is no bulb at all.
+    await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
+    await expect(bulb(page)).toHaveCount(0);
+
+    // On the home page the bulb stays in its corner, under the menu while it is open.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
     await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
     await expect(bulb(page)).toHaveAttribute("inert", "");
     await page.getByRole("button", { name: "Close menu" }).click();
@@ -725,10 +849,8 @@ test.describe("the picker", () => {
     await bulb(page).click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
-    // On the home page it starts the page again, from the top.
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
-    await startsAgain(page, () => menu.getByRole("radio", { name: "Summer" }).click({ force: true }));
+    // There, choosing a season starts the page again, from the top.
+    await startsAgain(page, () => controls.getByRole("radio", { name: "Summer" }).click({ force: true }));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
   });
 });
@@ -924,9 +1046,19 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     }
   });
 
+  test("winter's Christmas lights stay lit, steady, with no blinking", async ({ page }) => {
+    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await page.goto("/");
+    const lit = page.locator("#hero .season-light-lit");
+    await expect(lit.first()).toBeAttached({ timeout: 15_000 });
+    const all = await lit.evaluateAll((els) => els.map((el) => [getComputedStyle(el).animationName, getComputedStyle(el).opacity]));
+    expect(all.length).toBeGreaterThan(8);
+    expect(new Set(all.map(([name, opacity]) => `${name} ${opacity}`))).toEqual(new Set(["none 1"]));
+  });
+
   test("turns Festive on with no flicker and no sparkles", async ({ page }) => {
     await returning(page);
-    await page.goto("/about");
+    await page.goto("/");
     await bulb(page).click({ timeout: 15_000 });
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(bulb(page).locator("img")).toHaveCSS("animation-name", "none");
@@ -1071,18 +1203,21 @@ test.describe("the bookmark hangs from the top of the page", () => {
     });
   }
 
-  test("on a phone, it hangs from the top under the menu button", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await firstVisit(page);
-    const at = await layout(page);
-    expect(at.picker).toBeNull(); // the picker is in the closed menu
-    expect(at.ribbon.top).toBe(0);
-    expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
-    // The whole sheet is on screen.
-    const sheet = await bookmark(page).boundingBox();
-    expect(sheet!.x).toBeGreaterThanOrEqual(0);
-    expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(390);
-  });
+  for (const width of [390, 320]) {
+    test(`on a phone ${width} px wide too, it is threaded through the picker in the bar, the whole sheet on screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await firstVisit(page);
+      const at = await layout(page);
+      expect(at.picker).not.toBeNull(); // in the bar, not in a menu
+      expect(Math.abs(at.ribbon.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
+      expect(at.ribbon.top).toBe(0);
+      expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+      const sheet = await bookmark(page).boundingBox();
+      expect(sheet!.x).toBeGreaterThanOrEqual(0);
+      expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(width);
+    });
+  }
 });
 
 /** How many pixels of a season's drift canvas have anything drawn on them. */
@@ -1448,7 +1583,9 @@ test.describe("analytics", () => {
     await expect.poll(() => rec.gaEvent("season_changed")).toBeTruthy();
     expect(rec.gaEvent("season_changed")!.params.get("ep.season")).toBe("winter");
 
-    await bulb(page).click();
+    // The bulb is on the home page.
+    await page.goto("/");
+    await bulb(page).click({ timeout: 15_000 });
     await expect.poll(() => rec.posthogEvent("decorations_toggled")).toBeTruthy();
     expect(rec.posthogEvent("decorations_toggled")!.properties).toMatchObject({ on: true, season: "winter" });
     expect(rec.failures).toEqual([]);

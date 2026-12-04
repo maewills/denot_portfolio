@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { findProject, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
-import { cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { cvWithWords, cvWorkWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { cvJsonLd } from "@/lib/site/jsonld";
@@ -33,6 +33,7 @@ export default async function CvPage() {
   const { copy, people } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["cv.", "profile.", "meta.site.author"]));
   const cv = cvWithWords(t);
+  const [lede, ...profile] = introShown(cv.intro);
   const person = personWithWords(t);
   const profiles = profilesWithWords(t);
   const linkedin = profiles[0];
@@ -75,8 +76,8 @@ export default async function CvPage() {
             {t("cv.ui.heading.profile")}
           </h2>
           <div data-fn-reveal="">
-            <p className="pg-lede">{cv.intro[1]}</p>
-            {cv.intro.slice(2).map((paragraph) => (
+            <p className="pg-lede">{lede}</p>
+            {profile.map((paragraph) => (
               <p key={paragraph} className="pg-body">
                 {paragraph}
               </p>
@@ -124,12 +125,16 @@ export default async function CvPage() {
             <ol className="pg-cv-jobs">
               {cv.experience.map((job) => (
                 <li key={`${job.title}-${job.organisation}`} data-fn-reveal="">
+                  {/* a job a Page row's body adds may name no organisation, or one year alone */}
                   <h3>
-                    {`${job.title}, `}
-                    <span>{job.organisation}</span>
+                    {job.organisation ? `${job.title}, ` : job.title}
+                    {job.organisation ? <span>{job.organisation}</span> : null}
                   </h3>
                   <p className="pg-cv-dates">
-                    {[job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "", fillIn(t("cv.ui.dates"), { from: job.from, to: job.to })]
+                    {[
+                      job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "",
+                      job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>

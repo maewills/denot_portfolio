@@ -298,7 +298,7 @@ export function MergeGame({ words }: { words: Words }) {
       className="min-h-screen w-full"
       style={{
         background:
-          "linear-gradient(180deg, #f2e4c4 0%, #e8d0a0 55%, #e0c48e 100%)",
+          "linear-gradient(180deg, var(--k-f2e4c4) 0%, var(--k-e8d0a0) 55%, var(--k-e0c48e) 100%)",
         color: "var(--color-ink)",
         fontFamily: "var(--font-sans)",
       }}
@@ -351,7 +351,7 @@ export function MergeGame({ words }: { words: Words }) {
             </span>
             <div
               className="h-2 flex-1 overflow-hidden rounded-full"
-              style={{ background: "rgba(26,15,2,0.12)" }}
+              style={{ background: "rgb(var(--k-26-15-2) / 0.12)" }}
             >
               <div
                 className="h-full rounded-full transition-all duration-500"
@@ -381,7 +381,7 @@ export function MergeGame({ words }: { words: Words }) {
                   linear-gradient(180deg, #4f93c9 0%, #3b7db4 55%, #2f6ba0 100%)`,
                 border: "3px double var(--color-ink)",
                 boxShadow:
-                  "inset 0 0 30px rgba(21,12,42,0.2), 0 8px 30px rgba(26,15,2,0.2)",
+                  "inset 0 0 30px rgb(var(--k-21-12-42) / 0.2), 0 8px 30px rgb(var(--k-26-15-2) / 0.2)",
                 paddingTop: "9%",
                 paddingBottom: "30%",
               }}
@@ -445,10 +445,10 @@ export function MergeGame({ words }: { words: Words }) {
                     const faceRight = col === COLS - 1 || !isLand(idx + 1);
                     const ring =
                       isHover && mergeHint === "merge"
-                        ? "0 0 0 3px rgba(255,255,255,0.95) inset, 0 0 12px rgba(240,120,32,0.8)"
+                        ? "0 0 0 3px rgba(255,255,255,0.95) inset, 0 0 12px rgb(var(--k-240-120-32) / 0.8)"
                         : isHover
                           ? "0 0 0 3px rgba(255,255,255,0.85) inset"
-                          : "inset 0 0 0 1px rgba(26,15,2,0.05)";
+                          : "inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.05)";
                     const meadow = (row + col) % 2 ? "#66c23a" : "#74ce46";
                     const deadland = (row + col) % 2 ? "#3d3d45" : "#46464f";
                     return (
@@ -534,7 +534,7 @@ export function MergeGame({ words }: { words: Words }) {
                                 lineHeight: 1,
                                 filter: dead
                                   ? "grayscale(1) brightness(0.3)"
-                                  : "drop-shadow(0 2px 2px rgba(21,12,42,0.35))",
+                                  : "drop-shadow(0 2px 2px rgb(var(--k-21-12-42) / 0.35))",
                                 transform: "translateY(-12%)",
                               }}
                             >
@@ -552,7 +552,7 @@ export function MergeGame({ words }: { words: Words }) {
                                 bottom: "8%",
                                 width: "58%",
                                 height: "20%",
-                                background: "rgba(21,12,42,0.3)",
+                                background: "rgb(var(--k-21-12-42) / 0.3)",
                                 borderRadius: "50%",
                                 filter: "blur(2px)",
                                 pointerEvents: "none",
@@ -586,14 +586,14 @@ export function MergeGame({ words }: { words: Words }) {
                                 inset: "10%",
                                 borderRadius: "50%",
                                 border: `2px solid ${fx.color}`,
-                                boxShadow: "0 0 14px rgba(255,248,230,0.8)",
+                                boxShadow: "0 0 14px rgb(var(--k-255-248-230) / 0.8)",
                                 animation: "mm-burst 0.6s ease-out forwards",
                               }}
                             />
                             <span
                               style={{
                                 position: "absolute",
-                                color: "#fff8e6",
+                                color: "var(--k-fff8e6)",
                                 fontSize: "1.05rem",
                                 textShadow: `0 0 6px ${fx.color}`,
                                 animation: "mm-burst 0.7s ease-out forwards",
@@ -671,7 +671,7 @@ export function MergeGame({ words }: { words: Words }) {
                             top: "12%",
                             width: m.width,
                             height: "70%",
-                            background: "rgba(250,248,240,0.55)",
+                            background: "rgb(var(--k-250-248-240) / 0.55)",
                             borderRadius: "9999px",
                             filter: "blur(6px)",
                             animation: `mm-drift 11s ease-in-out ${m.delay} infinite`,
@@ -689,7 +689,7 @@ export function MergeGame({ words }: { words: Words }) {
                       className="pointer-events-none absolute"
                       style={{
                         ...m,
-                        background: "rgba(250,248,240,0.35)",
+                        background: "rgb(var(--k-250-248-240) / 0.35)",
                         borderRadius: "9999px",
                         filter: "blur(8px)",
                         animation: "mm-drift 13s ease-in-out infinite",
@@ -721,7 +721,7 @@ export function MergeGame({ words }: { words: Words }) {
                   cursor: "pointer",
                   opacity: resting ? 0.5 : 1,
                   transition: "opacity 0.4s",
-                  color: "#2c1d0a",
+                  color: "var(--k-2c1d0a)",
                 }}
               >
                 {hatched ? (
@@ -738,7 +738,7 @@ export function MergeGame({ words }: { words: Words }) {
                     style={{
                       fontSize: "2rem",
                       animation: "mm-bob 4.5s ease-in-out infinite",
-                      filter: "drop-shadow(0 4px 4px rgba(21,12,42,0.3))",
+                      filter: "drop-shadow(0 4px 4px rgb(var(--k-21-12-42) / 0.3))",
                     }}
                   >
                     🥚
@@ -784,8 +784,8 @@ export function MergeGame({ words }: { words: Words }) {
                   background: nestDone
                     ? "var(--color-ash)"
                     : "linear-gradient(135deg, var(--color-pumpkin), var(--color-pumpkin-glow))",
-                  color: "#fff8e6",
-                  boxShadow: "0 4px 16px rgba(196,82,10,0.4)",
+                  color: "var(--k-fff8e6)",
+                  boxShadow: "0 4px 16px rgb(var(--k-196-82-10) / 0.4)",
                   letterSpacing: "0.08em",
                 }}
               >
@@ -814,7 +814,7 @@ export function MergeGame({ words }: { words: Words }) {
                   key={chain.id}
                   className="rounded-lg p-3"
                   style={{
-                    background: "rgba(242,228,196,0.6)",
+                    background: "rgb(var(--k-242-228-196) / 0.6)",
                     border: `1px solid ${chain.color}44`,
                     borderLeft: `4px solid ${chain.color}`,
                   }}
@@ -900,7 +900,7 @@ export function MergeGame({ words }: { words: Words }) {
             transform: "translate(-50%, -60%) scale(1.15) rotate(3deg)",
             width: "56px",
             height: "56px",
-            filter: "drop-shadow(0 12px 8px rgba(21,12,42,0.35))",
+            filter: "drop-shadow(0 12px 8px rgb(var(--k-21-12-42) / 0.35))",
           }}
         >
           <ItemToken item={ghost.item} />
@@ -937,9 +937,9 @@ export function MergeGame({ words }: { words: Words }) {
           <div
             className="mm-card w-full max-w-lg rounded-xl p-8 text-center"
             style={{
-              background: "linear-gradient(180deg, #f7ecd2 0%, #efdcb2 100%)",
+              background: "linear-gradient(180deg, var(--k-f7ecd2) 0%, var(--k-efdcb2) 100%)",
               border: "3px double var(--color-ink)",
-              boxShadow: "0 20px 60px rgba(21,12,42,0.5)",
+              boxShadow: "0 20px 60px rgb(var(--k-21-12-42) / 0.5)",
             }}
           >
             <div className="text-5xl">🌟🐉</div>
@@ -977,7 +977,7 @@ export function MergeGame({ words }: { words: Words }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full px-5 py-2 text-sm font-semibold"
-                style={{ background: "var(--color-pumpkin)", color: "#fff8e6" }}
+                style={{ background: "var(--color-pumpkin)", color: "var(--k-fff8e6)" }}
               >
                 {t("merge.finale.linkedin")}
               </a>
@@ -986,7 +986,7 @@ export function MergeGame({ words }: { words: Words }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full px-5 py-2 text-sm font-semibold"
-                style={{ background: "var(--color-purple)", color: "#fff8e6" }}
+                style={{ background: "var(--color-purple)", color: "var(--k-fff8e6)" }}
               >
                 {t("merge.finale.starboard")}
               </a>

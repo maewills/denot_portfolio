@@ -57,7 +57,7 @@ export function llmsText(copy: SiteCopy, notes: { title: string; path: string; d
     "",
     ...cv.experience.map(
       (job) =>
-        `- ${job.title}, ${job.organisation}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${fillIn(t("cv.ui.dates"), { from: job.from, to: job.to })}.`,
+        `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to}.`,
     ),
     `- ${cv.earlier}`,
     "",
