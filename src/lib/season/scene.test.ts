@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, seeded } from "./cover";
 import sharp from "sharp";
-import { GROUND_ART, drawGround, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { GROUND_ART, PILE_STRIP, drawGround, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
@@ -784,6 +784,61 @@ describe("ground artwork", () => {
         expect(piece.bottom + height, kind).toBeGreaterThan(lowerBody / 0.6);
       }
     }
+  });
+
+  it("summer glows behind its grass and clocks: from the footer's edge, hidden among the blades, to a little above every head", async () => {
+    const { width, height } = await sharp(join(process.cwd(), "public/seasons/summer/front-thick.webp")).metadata();
+    const aspect = height! / width!;
+    for (const [kind, widths] of [
+      ["desktop", [768, 1024, 1280, 1440, 1920, 2560]],
+      ["mobile", [320, 360, 390, 430, 600, 767]],
+    ] as const) {
+      const { height: strip, overFooter } = PILE_STRIP[kind];
+      const glow = GROUND_ART.summer!.glow![kind];
+      const behind = GROUND_ART.summer!.behind![kind];
+      const higher = GROUND_ART.summer!.front![kind].filter((piece) => piece.src.includes("thick") && piece.bottom > 0);
+      for (const vw of widths) {
+        const where = `${kind} ${vw} px`;
+        const tuft = (piece: Tuft) => (parseFloat(piece.width) / 100) * vw * aspect;
+        // its foot is on the footer's top edge (Footer.tsx sets it there), so
+        // nothing glows on the footer, and that edge, where it is brightest,
+        // lies inside the thick lower 60 % of the front row, never seen
+        const top = overFooter + cssLength(glow.height, vw, strip);
+        const frontBody = Math.min(...higher.map((piece) => piece.bottom + 0.6 * tuft(piece)));
+        expect(overFooter, where).toBeLessThan(frontBody);
+        // it lights well above the grass behind the clocks
+        const grassTop = Math.max(...behind.map((piece) => piece.bottom + tuft(piece)));
+        expect(top - grassTop, where).toBeGreaterThanOrEqual(60);
+        // and fades out a little above the tallest clock's head: high enough
+        // to be behind every head, low enough to stay down by the ground
+        const heads = GROUND_ART.summer!.standing![kind].map((clock) => standingAt(clock, vw, strip).top);
+        expect(top - Math.max(...heads), where).toBeGreaterThanOrEqual(40);
+        expect(top - Math.max(...heads), where).toBeLessThanOrEqual(90);
+      }
+    }
+  });
+
+  it("the glow is warm, soft and fades to nothing; each clock in it has a halo", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const rule = /\.season-ground-glow \{([^}]*)\}/.exec(css)![1];
+    // behind everything in the ground, and never in the way of a click
+    expect(rule).toMatch(/z-index: 0;/);
+    expect(rule).toMatch(/pointer-events: none;/);
+    // a warm light: more red than green, more green than blue
+    const [r, g, b] = /--glow: (\d+) (\d+) (\d+);/.exec(rule)!.slice(1).map(Number);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b + 50);
+    // soft: never more than two thirds opaque, and every layer fading to nothing
+    const alphas = [...rule.matchAll(/\/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...alphas)).toBeLessThanOrEqual(0.66);
+    const fade = /--glow-fade: ([^;]*);/.exec(rule)![1];
+    expect(fade.trim()).toMatch(/\/ 0\)$/);
+    const layers = /background:([^;]*);/.exec(rule)![1];
+    expect(layers.match(/radial-gradient\([^)]*var\(--glow-fade\)\)/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(layers.trim()).toMatch(/\/ 0\) 60%\)$/);
+    // a halo round each clock, of the same warm light, soft enough to gather round its head
+    const halo = /\.season-ground-glow ~ \.season-ground-standing \{([^}]*)\}/.exec(css)![1];
+    expect(halo).toMatch(/filter: drop-shadow\(0 0 [4-9]px rgb\(255 \d+ \d+ \/ 0\.\d+\)\);/);
   });
 
   it("no pile is faded: they sit over the footer as autumn's do", () => {

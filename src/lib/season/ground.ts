@@ -25,8 +25,10 @@ export const GROUND_HEIGHT = 190;
  * higher, to fill whatever lies in front of them (summer's thick grass, a
  * back row the clocks stand in). `front` adds low pieces in front of the
  * piles, along the very foot, where they overlap the footer strip (summer's
- * tufts of grass). `standing`, `behind` and `front` each have one list for a desktop
- * (768 px and wider) and one for a phone.
+ * tufts of grass). `glow` adds a soft light behind all of them, and a halo
+ * round each standing piece (summer's evening light behind the grass and the
+ * clocks). `standing`, `behind`, `front` and `glow` each have one for a
+ * desktop (768 px and wider) and one for a phone.
  */
 /** A single piece standing in the grass (a dandelion clock): where its left
  *  edge is, as a fraction of the page; how far its foot is above the bottom
@@ -45,6 +47,21 @@ export interface Tuft { src: string; left: string; width: string; bottom: number
 /** One row of pieces for a desktop, one for a phone. */
 export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
 
+/** The strip the ground stands in, along the foot of the page (Footer.tsx):
+ *  how tall it is, in px, and how far its foot reaches below the top of the
+ *  footer strip, so the ground overlaps the footer's edge. */
+export const PILE_STRIP = {
+  desktop: { height: 160, overFooter: 40 },
+  mobile: { height: 100, overFooter: 50 },
+} as const;
+
+/** A soft light behind the ground: how tall it is, as any CSS length (a part
+ *  in vw rises with the grass, which is sized by the page's width). Its foot
+ *  is on the top of the footer strip, PILE_STRIP.overFooter above the pile
+ *  strip's, so nothing glows on the footer. Brightest at its foot, it fades
+ *  to nothing at its top (seasons.css, .season-ground-glow). */
+export interface Glow { height: string }
+
 interface GroundArt {
   main?: string | string[];
   second?: string;
@@ -52,6 +69,7 @@ interface GroundArt {
   standing?: { desktop: Standing[]; mobile: Standing[] };
   behind?: Tufts;
   front?: Tufts;
+  glow?: { desktop: Glow; mobile: Glow };
 }
 
 const THICK = "/seasons/summer/front-thick.webp";
@@ -194,6 +212,14 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
         { src: SPARSE, left: "18%", width: "28%", bottom: -8 },
         { src: SPARSE, left: "58%", width: "26%", bottom: -8, flip: true },
       ],
+    },
+    // warm evening light behind the grass and the clocks, brightest down
+    // among the blades and fading out some 55 to 70 px above the tallest
+    // clock's head, at any width (the clocks rise by 8.8vw on a desktop, 16vw
+    // on a phone)
+    glow: {
+      desktop: { height: "calc(70px + 9vw)" },
+      mobile: { height: "calc(60px + 15vw)" },
     },
   },
 };

@@ -448,6 +448,74 @@ test.describe("the picker", () => {
     }
   });
 
+  test("summer's grass and clocks glow softly, from the footer's edge to above every head, on a phone and a desktop", async ({ page }) => {
+    // the rising seeds hold still, so two pictures of the page differ only in the glow
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await returning(page, { "denot-season": "summer" });
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const ground = page.locator('[data-ground="summer"]');
+      await ground.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => ground.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true);
+      // the phone's arrangement once script has run (Footer.tsx, isMobile)
+      await expect(ground.locator("img.season-ground-standing")).toHaveCount(width < 768 ? 5 : 11);
+      const where = `${width} px`;
+      const glow = ground.locator(".season-ground-glow");
+      await expect(glow, where).toHaveCount(1);
+      await expect(glow, where).toBeVisible();
+      const seen = await page.evaluate(() => {
+        const ground = document.querySelector('[data-ground="summer"]')!;
+        const glow = ground.querySelector(".season-ground-glow")!;
+        const clocks = [...ground.querySelectorAll("img.season-ground-standing")];
+        return {
+          glow: glow.getBoundingClientRect().toJSON() as DOMRect,
+          footerTop: document.querySelector("footer")!.getBoundingClientRect().top,
+          heads: clocks.map((img) => img.getBoundingClientRect().top),
+          glowZ: Number(getComputedStyle(glow).zIndex),
+          clockZ: Number(getComputedStyle(clocks[0]).zIndex),
+          events: getComputedStyle(glow).pointerEvents,
+          layers: getComputedStyle(glow).backgroundImage,
+          halos: clocks.map((img) => getComputedStyle(img).filter),
+          grassTop: Math.min(...[...ground.querySelectorAll("img.season-ground-behind")].map((img) => img.getBoundingClientRect().top)),
+        };
+      });
+      // its foot on the footer's top edge: nothing glows on the footer
+      expect(Math.abs(seen.glow.bottom - seen.footerTop), where).toBeLessThanOrEqual(1);
+      // from edge to edge, up past every clock's head
+      expect(seen.glow.left, where).toBeLessThanOrEqual(0);
+      expect(seen.glow.right, where).toBeGreaterThanOrEqual(width);
+      for (const head of seen.heads) expect(head - seen.glow.top, where).toBeGreaterThanOrEqual(30);
+      // behind the clocks and the grass, and never in the way of a click
+      expect(seen.glowZ, where).toBeLessThan(seen.clockZ);
+      expect(seen.events, where).toBe("none");
+      expect(seen.layers, where).toContain("radial-gradient");
+      // each clock wears a halo of it
+      for (const halo of seen.halos) expect(halo, where).toContain("drop-shadow");
+
+      // and it is there to see: just above the grass the page is lighter and
+      // warmer with it than without it
+      const band = { x: 0, y: Math.round(seen.glow.top + (seen.grassTop - seen.glow.top) * 0.8), width, height: 12 };
+      const average = async () => {
+        const { data, info } = await sharp(await page.screenshot({ clip: band })).raw().toBuffer({ resolveWithObject: true });
+        const sum = [0, 0, 0];
+        for (let i = 0; i < data.length; i += info.channels) for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+        return sum.map((total) => total / (data.length / info.channels));
+      };
+      const lit = await average();
+      await glow.evaluate((el) => ((el as HTMLElement).style.visibility = "hidden"));
+      const unlit = await average();
+      const light = (rgb: number[]) => rgb[0] + rgb[1] + rgb[2];
+      expect(light(lit) - light(unlit), `${where}: lighter`).toBeGreaterThan(15);
+      // warm, golden rather than a cold white: it adds more green than blue
+      expect(lit[1] - unlit[1], `${where}: warmer`).toBeGreaterThan(lit[2] - unlit[2]);
+    }
+    // a light of summer's evenings only
+    await expect(page.locator('[data-ground="spring"] .season-ground-glow, [data-ground="winter"] .season-ground-glow')).toHaveCount(0);
+  });
+
   test("Festive is off by default, shows the season's pieces, and survives a reload and a change of season", async ({ page }) => {
     await returning(page);
     await page.goto("/");

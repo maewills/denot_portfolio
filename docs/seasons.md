@@ -296,6 +296,23 @@ Spring's blossom piles, winter's snow piles and
 summer's grass and clocks are the owner's. Spring's and winter's are laid out exactly as the autumn piles are, and the
 drawn stand-in for a season with illustrations disappears.
 
+`glow` adds a soft light behind all of it: summer's warm evening light
+rising from the grass, behind the tufts and the clocks, with a halo of the
+same light round each clock (its stem is thin enough to hold almost none, so
+the halo gathers round the head). It gives only its height, one for a desktop
+and one for a phone, as any CSS length: part px and part vw, as the clocks'
+are, so it fades out some 55 to 70 px above the tallest head at every width
+(`calc(70px + 9vw)` on a desktop, `calc(60px + 15vw)` on a phone). Its foot
+is always on the top of the footer strip, `PILE_STRIP.overFooter` above the
+pile strip's (`ground.ts`, which `Footer.tsx` lays the strip out from), so
+nothing glows on the footer, and that edge, where the light is brightest, is
+hidden in the thick of the front grass. How it looks is in `seasons.css`
+(`.season-ground-glow`): one warm colour, `--glow`, in overlapping pools risen
+from the foot, so its top rises and falls as the grass does, over a low band
+that keeps the light even between them; never more than two thirds opaque,
+and every layer fading to nothing. Over the slider it reads as golden light on
+the orange and the green; on the paper of the other pages, as a warm haze.
+
 ### What falls
 
 Spring's blossom and petals, winter's snowballs and snowflakes and summer's
@@ -526,8 +543,10 @@ season, and always `picker` for Festive (the lightbulb).
   edge, and the blossom pictures' sizes read from the files), the
   generated colours and their contrast, autumn's literals, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
-  half-blown one refused; sparse from edge to edge; and their sizes, worked
-  through at every width against the grass and the closing words).
+  half-blown one refused; sparse from edge to edge; their sizes, worked
+  through at every width against the grass and the closing words; and the
+  glow behind them, its foot hidden in the front grass and its top a little
+  above every head at every width, warm, soft and fading to nothing).
 - `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
@@ -546,7 +565,10 @@ season, and always `picker` for Festive (the lightbulb).
   band's dew hidden on a phone; summer's grass with no piles and whole
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
-  usual height), every head showing above the grass;
+  usual height), every head showing above the grass; and its glow, from the
+  footer's edge to above every head, behind the clocks, each clock with a
+  halo, the page lighter and warmer just above the grass with it than
+  without, and no glow in any other season;
   Festive in
   both landscapes and at four widths; the phone menu; reduced motion;
   analytics only after consent. `e2e/entrances.spec.ts` films the home
