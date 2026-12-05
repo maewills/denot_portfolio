@@ -123,7 +123,10 @@ Without them, Field Notes is simply empty and every word comes from the code.
 The `#work` section is a book that fills the section: each project is a spread
 (one page on a phone) and moving between projects turns a page. Visitors can
 click or tap a page, drag or swipe it, use the arrow keys, or the controls
-underneath. "Read the case study" opens `/work/<id>`: as a panel over the book
+underneath. A dragged page turns when it is let go past a third of the way,
+or flicked; held still and then let go, it is not flicked, however fast it
+was brought there (`releaseVelocity` in `src/components/folio/flip-math.ts`).
+"Read the case study" opens `/work/<id>`: as a panel over the book
 when clicked from the site, and as a full page when the address is opened
 directly, so every study can be shared and found by search.
 

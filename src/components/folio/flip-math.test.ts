@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  FLICK_WITHIN_MS,
   castShadows,
   clickDirection,
   dragProgress,
@@ -8,6 +9,7 @@ import {
   leafOpacity,
   leafReach,
   modeForWidth,
+  releaseVelocity,
   roman,
   settleDuration,
   settles,
@@ -105,6 +107,25 @@ describe("dragging", () => {
     expect(settles(0.95, 0.8, -1)).toBe(true);
     expect(settles(0.6, 0.5, 1)).toBe(false);
     expect(settles(0.9, -2, 1, true)).toBe(false);
+  });
+
+  it("lets go at the speed of the last move, or at none once the pointer has rested", () => {
+    expect(releaseVelocity(-0.8, 0)).toBe(-0.8);
+    expect(releaseVelocity(-0.8, 16)).toBe(-0.8);
+    expect(releaseVelocity(0.8, FLICK_WITHIN_MS)).toBe(0.8);
+    expect(releaseVelocity(-0.8, FLICK_WITHIN_MS + 1)).toBe(0);
+    expect(releaseVelocity(0.8, 150)).toBe(0);
+  });
+
+  it("a nudge brought quickly, held still and let go falls back; let go at once it is a flick", () => {
+    // 14 px in 16 ms is a flick's speed: the nudge of e2e/selected-works.spec.ts.
+    const fast = -14.4 / 16;
+    expect(settles(0.05, releaseVelocity(fast, 8), 1)).toBe(true);
+    expect(settles(0.05, releaseVelocity(fast, 150), 1)).toBe(false);
+    // Past a third of the way it finishes without one, and a rest forgives a move back.
+    expect(settles(0.4, releaseVelocity(fast, 150), 1)).toBe(true);
+    expect(settles(0.4, releaseVelocity(0.5, 8), 1)).toBe(false);
+    expect(settles(0.4, releaseVelocity(0.5, 150), 1)).toBe(true);
   });
 
   it("settles quickly but never instantly", () => {
