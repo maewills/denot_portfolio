@@ -1,7 +1,7 @@
 /**
  * No em dashes in the site's own words. The code holds none
  * (src/lib/no-em-dash.test.ts says so), and a Site Copy row's words have
- * them taken out as they are read (./posts.ts, readContent), so a dash typed
+ * them taken out as they are read (./rows.ts, readContent), so a dash typed
  * into a slot never shows. The Field Notes intro, when it is the database's
  * description, is read the same way (./client.ts).
  *

@@ -2,22 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { ArtPicture } from "@/components/ArtPicture";
-import { ArtPlate } from "@/components/ArtPlate";
-import { ArtVideo } from "@/components/ArtVideo";
+import { ArtPicture } from "@/components/art/ArtPicture";
+import { ArtPlate } from "@/components/art/ArtPlate";
+import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
 import { chapterVideo, elsewhereUrl, placesOf, SECTIONS } from "@/lib/site/art";
-import { chapterPictures } from "@/lib/site/art-pictures";
-import { artJsonLd } from "@/lib/site/jsonld";
+import { chapterPictures } from "@/lib/content/art-pictures";
+import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 
 /** Chapter numbers, as a book sets them. */
@@ -38,7 +39,7 @@ const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
 export default async function ArtPage() {
   const { copy, links, artPictures } = await getSiteContent();
   const t = makeT(resolveCopy(copy, ["art.", "meta.site.author"]));
-  // the pictures set in Notion, each chapter's from its row (src/lib/site/art-pictures.ts)
+  // the pictures set in Notion, each chapter's from its row (src/lib/content/art-pictures.ts)
   const described = (chapter: string) => (n: number) => fillIn(t("art.picture.alt"), { chapter, n });
   const drawings = drawingsWithWords(t);
   const hung = await chapterPictures(artPictures, "drawings", described(t("art.ui.drawings.heading")));

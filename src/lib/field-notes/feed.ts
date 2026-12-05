@@ -5,7 +5,7 @@
  *
  * Pure: it takes the notes and the site's address and returns the XML.
  */
-import type { FieldNote } from "@/lib/notion/posts"
+import type { FieldNote } from "@/lib/notion/rows"
 import { FIELD_NOTES_PATH, noteDate } from "./select"
 
 /** Escaped for XML, with the control characters XML 1.0 cannot hold at all

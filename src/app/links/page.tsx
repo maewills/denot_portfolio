@@ -5,17 +5,18 @@ import Link from "next/link";
 import "./links.css";
 import { BioMotion } from "@/components/links/BioMotion";
 import { BioScene } from "@/components/links/BioScene";
-import { SocialIcon, type IconName } from "@/components/SocialIcon";
+import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/media/media-sizes";
 import { portraitOf } from "@/lib/site/author";
-import { breadcrumbJsonLd } from "@/lib/site/jsonld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";
 import { LINKS_PATH, PERSON } from "@/lib/site/person";
 
@@ -131,7 +132,7 @@ export default async function LinksPage() {
                   data-social={profile.id}
                   aria-label={fillIn(t("links.ui.profile"), { label: profile.label, handle: profile.handle })}
                 >
-                  <SocialIcon name={profile.id as IconName} />
+                  <SocialIcon name={profile.id} />
                 </a>
               </li>
             ))}

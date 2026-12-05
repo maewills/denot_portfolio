@@ -88,7 +88,7 @@ const named = files.flatMap((file) => {
 describe("the files the code names", () => {
   it("are read from the whole site, the components and the stylesheets", () => {
     const at = (p: string) => named.filter((n) => n.path === p).map((n) => n.at.replace(/:\d+$/, ""));
-    expect(at("/slide-sign.png")).toContain("src/components/BeforeAfterSlider.tsx");
+    expect(at("/slide-sign.png")).toContain("src/components/home/BeforeAfterSlider.tsx");
     expect(at("/moon.png")).toContain("src/app/seasons.css");
     expect(named.length).toBeGreaterThan(50);
   });

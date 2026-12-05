@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
-import { SocialIcon, type IconName } from "@/components/SocialIcon";
+import { SocialIcon } from "@/components/SocialIcon";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
 
@@ -84,7 +84,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
                 aria-label={t(`profile.social.${profile.id}.label` as SlotKey)}
                 title={t(`profile.social.${profile.id}.label` as SlotKey)}
               >
-                <SocialIcon name={profile.id as IconName} />
+                <SocialIcon name={profile.id} />
               </a>
             </li>
           ))}

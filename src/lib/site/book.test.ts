@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { projects } from "@/data/projects";
-import type { Project } from "@/types";
+import { projects } from "@/lib/site/projects";
+import type { Project } from "@/lib/site/project-types";
 import { bookOrder, projectsById, studyOrder, type WorkOrder } from "./book";
 
 const ids = (list: Project[]) => list.map((project) => project.id);

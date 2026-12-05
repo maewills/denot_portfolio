@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { findProject } from "@/data/projects";
+import { findProject } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
@@ -8,8 +8,8 @@ import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { findEntry } from "@/lib/site/portfolio";
 import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
-import { workShots } from "@/lib/site/work-pictures";
-import { filedUnder } from "@/lib/site/work-words";
+import { workShots } from "@/lib/content/work-pictures";
+import { filedUnder } from "@/lib/pages/work-words";
 import { CaseStudyContent } from "./CaseStudyContent";
 import { EntryStudyContent } from "./EntryStudyContent";
 

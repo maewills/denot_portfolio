@@ -3,16 +3,18 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { findProject, workUrl } from "@/data/projects";
+import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, cvWorkWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
-import { cvJsonLd } from "@/lib/site/jsonld";
+import { cvJsonLd } from "@/lib/seo/jsonld";
 import { entryUrl } from "@/lib/site/portfolio";
-import { ABOUT_PATH, CV_PATH, PERSON, SITE_URL, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, CV_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
+import { SITE_URL } from "@/lib/site-url";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;

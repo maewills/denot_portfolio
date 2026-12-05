@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const panel = (page: Page) => page.locator("dialog[open]");
-/** Figures client work never shows (src/lib/site/site.test.ts keeps the same rule). */
+/** Figures client work never shows (src/lib/seo/site.test.ts keeps the same rule). */
 const FIGURE = /\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/;
 const CLIENT = ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"];
 

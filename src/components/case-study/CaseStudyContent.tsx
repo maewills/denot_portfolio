@@ -1,11 +1,12 @@
 import Link from "next/link";
 
 import { roman } from "@/components/folio/flip-math";
-import { workUrl } from "@/data/projects";
+import { workUrl } from "@/lib/site/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/support";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
@@ -14,7 +15,7 @@ import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
 import styles from "./CaseStudy.module.css";
 
 interface CaseStudyContentProps {
-  /** Which project, by its id in src/data/projects.ts. */
+  /** Which project, by its id in src/lib/site/projects.ts. */
   id: string;
   /** The study's words: Site Copy slots under `study.` and `book.project.`. */
   words: Words;

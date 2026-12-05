@@ -5,10 +5,10 @@
 import type { SiteContent } from "@/lib/content/store"
 import { resolveCopy } from "@/lib/copy/slots"
 import { makeT, type T } from "@/lib/copy/words"
-import { SITE_URL } from "@/lib/notion/config"
-import type { FieldNote } from "@/lib/notion/posts"
+import { SITE_URL } from "@/lib/site-url"
+import type { FieldNote } from "@/lib/notion/rows"
 import { isSiteAuthorName } from "@/lib/site/author"
-import { mediaUrl } from "./media"
+import { mediaUrl } from "@/lib/media/media"
 import { FIELD_NOTES_PATH, isoDate, noteDate, noteUrl } from "./select"
 
 /** The site's own people and organisation, as layout.tsx's JSON-LD names them. */

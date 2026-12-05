@@ -491,8 +491,8 @@ season: the witch (Starboard), the ghost (Dead Good Club), the diver
 (Sea-Buddies), the owl (How to Puzzle Out AI Writing), the squirrel (Mobile
 Free Mondays) and the car (REPO THEM); the dog (WagScouts) and the alien
 (Jungr.Dryas) wait with their hidden projects. Which project has which is the `illustration` of each project
-in `src/data/projects.ts`; the pictures are listed in
-`src/data/illustrations.ts`.
+in `src/lib/site/projects.ts`; the pictures are listed in
+`src/lib/site/illustrations.ts`.
 
 To replace one, save the transparent original in `art/storybook/` under the
 character's name and run `python3 scripts/storybook-art.py`. It drops the
@@ -507,10 +507,10 @@ The characters never change: each belongs to a project. A season may dress
 one differently.
 
 1. Draw the **same character, pose and canvas size** (see
-   `src/data/illustrations.ts` for each one's size), changing only what it
+   `src/lib/site/illustrations.ts` for each one's size), changing only what it
    wears and the ground under its feet.
 2. Save it as `public/seasons/<season>/<character>.webp`.
-3. List it in `OUTFITS` in `src/data/illustrations.ts`:
+3. List it in `OUTFITS` in `src/lib/site/illustrations.ts`:
 
    ```ts
    export const OUTFITS = {
@@ -710,7 +710,7 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
-| `src/data/illustrations.ts` | Characters and their `OUTFITS` |
+| `src/lib/site/illustrations.ts` | Characters and their `OUTFITS` |
 
 ## Tests
 

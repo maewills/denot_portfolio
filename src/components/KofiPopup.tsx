@@ -33,7 +33,7 @@ const forTheBrowser = (event: MouseEvent) => event.button !== 0 || event.metaKey
  *   or pressed with a modifier key or the middle button, it opens Ko-fi in a
  *   new tab, as it always did.
  * - Nothing loads from Ko-fi until it is pressed (this site's browser
- *   contacts nobody else unasked: src/lib/field-notes/media.ts). The panel
+ *   contacts nobody else unasked: src/lib/media/media.ts). The panel
  *   then stays loaded, so closing the popup and opening it again keeps
  *   whatever was typed into it.
  * - A native modal dialog: the page behind holds still and out of reach

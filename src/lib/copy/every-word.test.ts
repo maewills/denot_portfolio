@@ -22,7 +22,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { BLOCK_LABELS } from "@/components/field-notes/context";
 import { pagesCopyDefaults } from "./pages";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
@@ -132,7 +132,7 @@ describe("the slot keys in the code", () => {
 
   it("follow the pages to the components they draw", () => {
     const names = FILES.map(rel);
-    for (const file of ["src/components/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
+    for (const file of ["src/components/home/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
       expect(names).toContain(file);
     }
   });
@@ -222,11 +222,10 @@ const ALLOWED: RegExp[] = [
   // the cookies' own names, as the browser stores them, set in a <code> inside privacy's sentences
   /^src\/app\/privacy\/page\.tsx:\d+ text "(ph_&lt;id&gt;_posthog|_ga|_ga_&lt;id&gt;)"$/,
   // Notion's property names, which the site reads by name (PROPS)
-  /^src\/lib\/notion\/posts\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
-  // the data files' own words are each slot's fallback (projectCopyDefaults)
-  /^src\/data\/projects\.ts:/,
-  // and so are the words of the pages about Megan (pagesCopyDefaults; site.test.ts checks they rebuild exactly)
-  /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
+  /^src\/lib\/notion\/rows\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
+  // the site's facts are each slot's fallback: the case studies (projectCopyDefaults) and the pages
+  // about Megan (pagesCopyDefaults; lib/seo/site.test.ts checks they rebuild exactly)
+  /^src\/lib\/site\/(projects|person|cv|portfolio|art|links)\.ts:/,
   // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
   /^src\/components\/field-notes\/context\.ts:\d+ /,
   // the unlisted style sample stands in for a note, and a note's words are written in Notion, not in Site Copy

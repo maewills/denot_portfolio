@@ -6,14 +6,15 @@ import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { workUrl } from "@/data/projects";
+import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { resolveCopy, type SlotKey } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
-import { breadcrumbJsonLd } from "@/lib/site/jsonld";
-import type { Project } from "@/types";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import type { Project } from "@/lib/site/project-types";
 import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */

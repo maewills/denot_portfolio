@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({
   unstable_cache: (fn: () => unknown) => fn,
 }));
 
-import { forgetCallers } from "@/lib/field-notes/rate-limit";
+import { forgetCallers } from "@/lib/http/rate-limit";
 import { POST as webhook } from "./notion-webhook/route";
 import { POST as revalidate } from "./revalidate/route";
 

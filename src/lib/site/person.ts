@@ -13,9 +13,8 @@
  * Privacy rule: `email` is the only address the site ever shows. Never add a
  * personal address, a phone number, a street address or a date of birth.
  */
-import { SITE_URL } from "@/lib/notion/config";
-
-export { SITE_URL };
+import { SITE_URL } from "@/lib/site-url";
+import type { IconName } from "./icons";
 
 /** Stable ids other structured data points at. Never change these. */
 export const PERSON_ID = `${SITE_URL}/#megan-williams`;
@@ -43,6 +42,13 @@ export interface Question {
   a: string;
 }
 
+/**
+ * A portrait, as a path under /public (for example "/megan-aileen-williams.jpg",
+ * square, at least 1200px). Use the same photo as on LinkedIn. Left empty,
+ * the pages and the structured data simply go without.
+ */
+const PORTRAIT: string = "";
+
 export const PERSON = {
   name: "Megan Aileen Williams",
   givenName: "Megan",
@@ -52,12 +58,7 @@ export const PERSON = {
   city: "London",
   country: "GB",
   email: "hello@denot.app",
-  /**
-   * A portrait, as a path under /public (for example "/megan-aileen-williams.jpg",
-   * square, at least 1200px). Use the same photo as on LinkedIn. Left empty,
-   * the pages and the structured data simply go without.
-   */
-  image: "" as string,
+  image: PORTRAIT,
   /** The four words the site is built to be found for, in this order. */
   roles: ["Founder", "Builder", "Designer", "Artist"],
   jobTitle: "Product, UX and Web Designer",
@@ -111,7 +112,7 @@ export const PERSON = {
       href: ART_PATH,
       more: "See her art",
     },
-  ] as Facet[],
+  ] satisfies Facet[] as Facet[],
   /**
    * Plain questions, plainly answered, in sentences that stand on their own.
    * Shown on the About page and repeated in /llms.txt: this is the form an AI
@@ -142,18 +143,18 @@ export const PERSON = {
       q: "How can I contact Megan Aileen Williams?",
       a: "Email hello@denot.app, or message @maewills on LinkedIn.",
     },
-  ] as Question[],
+  ] satisfies Question[] as Question[],
 };
 
 export type PersonWords = Pick<typeof PERSON, "roles" | "jobTitle" | "description" | "tagline" | "knowsAbout" | "facets" | "questions">;
 
 export interface Profile {
-  /** A short key, sent with social_clicked as `network`. */
-  id: string;
+  /** A short key, sent with social_clicked as `network`, and the name of
+   *  its mark (src/components/SocialIcon.tsx). */
+  id: IconName;
   href: string;
   /** The three shown as "Follow" buttons (FollowBlock.tsx, the home page's
-   *  About). Every profile has its mark in src/components/SocialIcon.tsx,
-   *  under its id. */
+   *  About). */
   primary?: boolean;
   label: string;
   handle: string;

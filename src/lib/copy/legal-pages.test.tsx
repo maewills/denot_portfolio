@@ -2,7 +2,7 @@
  * The privacy and terms pages drawn from Site Copy: with no Notion they say
  * what they said before, Notion's words replace the code's, and a ticked row
  * left blank removes a list item without leaving a gap. A Page row's body
- * (src/lib/notion/page-outlines.ts) gives a list whole, however long, a
+ * (src/lib/pages/page-outlines.ts) gives a list whole, however long, a
  * section a new title and an item a new bold label.
  */
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SiteContent } from "@/lib/content/store";
 import type { NBlock } from "@/lib/notion/blocks";
-import { readPageBody } from "@/lib/notion/page-body";
-import { withPageWords } from "@/lib/site/page-words";
+import { readPageBody } from "@/lib/pages/page-body";
+import { withPageWords } from "@/lib/pages/page-words";
 import { DEFAULT_COPY } from "./site-copy";
 
 const content = vi.hoisted(() => ({ current: { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} } as SiteContent }));

@@ -10,11 +10,11 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { getSiteContent } from "@/lib/content/store";
-import { pagePicture } from "@/lib/copy/metadata";
-import { fillIn } from "@/lib/copy/words";
+import { pagePicture } from "@/lib/seo/metadata";
+import { fillIn } from "@/lib/copy/reader";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
-import { mediaUrl } from "@/lib/field-notes/media";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/media-sizes";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import {
   findNote,

@@ -14,15 +14,17 @@ import { unstable_cache } from "next/cache"
 
 import type { SiteCopy } from "@/lib/copy/slots"
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
-import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
+import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client"
+import { calmDashes } from "@/lib/notion/dashes"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { isPageSlug, readPageBody, pageSaysAnything, type PageBody } from "@/lib/notion/page-body"
-import { readContent, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
+import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body"
+import type { PageBody } from "@/lib/pages/page-outline"
+import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows"
 import type { MediaRef } from "@/lib/notion/types"
-import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/notion/work-body"
-import { withPageWords } from "@/lib/site/page-words"
-import { withWorkWords } from "@/lib/site/work-words"
+import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body"
+import { withPageWords } from "@/lib/pages/page-words"
+import { withWorkWords } from "@/lib/pages/work-words"
 
 export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords }
 
@@ -41,8 +43,8 @@ export type SiteContent = {
   /** the authors notes can name */
   people: Person[]
   /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
-   *  with the Work rows' words laid over their work's slots (src/lib/site/work-words.ts)
-   *  and the Page rows' bodies over their page's (src/lib/site/page-words.ts) */
+   *  with the Work rows' words laid over their work's slots (src/lib/pages/work-words.ts)
+   *  and the Page rows' bodies over their page's (src/lib/pages/page-words.ts) */
   copy: SiteCopy
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>
@@ -51,12 +53,12 @@ export type SiteContent = {
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>
   /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
-   *  in its computer and phone frames (src/lib/site/work-pictures.ts) */
+   *  in its computer and phone frames (src/lib/content/work-pictures.ts) */
   workPictures: Record<string, WorkPictures>
   /** Work rows' words by the work's id; already in `copy`, and their Theme
-   *  files the work on the Work page (src/lib/site/work-words.ts, filedUnder) */
+   *  files the work on the Work page (src/lib/pages/work-words.ts, filedUnder) */
   workWords: Record<string, WorkWords>
-  /** Art rows' pictures by the chapter's id (src/lib/site/art-pictures.ts) */
+  /** Art rows' pictures by the chapter's id (src/lib/content/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
 }
 
@@ -85,7 +87,7 @@ async function workBodies(pages: Record<string, WorkPage>): Promise<Record<strin
 /**
  * A Page row's body, as written, cached by the row's last edit as a Work
  * row's is: it is read as the page's slots against Site Copy as it is now,
- * each time the rows are (src/lib/site/page-words.ts).
+ * each time the rows are (src/lib/pages/page-words.ts).
  */
 function getPageBody(page: RowPage): Promise<PageBody> {
   return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
@@ -103,9 +105,12 @@ async function pageBodies(rows: Record<string, RowPage>): Promise<Record<string,
 }
 
 async function fetchSiteContent(): Promise<SiteContent> {
-  const { schema, description } = await describeDatabase()
-  const { workPages, pageRows, ...content } = readContent(await queryContent(schema))
-  // a notes-only database has no Site Copy: its own description is Field Notes' intro
+  const source = await retrieveDataSource()
+  const schema = schemaOf(source.properties)
+  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)))
+  // a notes-only database has no Site Copy: its own description is Field Notes'
+  // intro, and site copy, so it loses its em dashes
+  const description = calmDashes(source.description)
   if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)])
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';

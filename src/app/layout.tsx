@@ -10,7 +10,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { getSiteContent } from "@/lib/content/store";
-import { siteMetadata, structuredData } from "@/lib/copy/metadata";
+import { siteMetadata, structuredData } from "@/lib/seo/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
@@ -21,7 +21,7 @@ import { SeasonNight } from "@/components/season/SeasonNight";
 import { SeasonKeeper } from "@/components/season/SeasonKeeper";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
- *  (src/lib/copy/metadata.ts). */
+ *  (src/lib/seo/metadata.ts). */
 export async function generateMetadata(): Promise<Metadata> {
   return siteMetadata(await getSiteContent());
 }

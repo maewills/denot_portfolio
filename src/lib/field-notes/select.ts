@@ -5,7 +5,7 @@
  * Pure functions over plain data, so tests load them as they are.
  */
 import { slugify, wordSlug } from "@/lib/notion/properties"
-import type { FieldNote } from "@/lib/notion/posts"
+import type { FieldNote } from "@/lib/notion/rows"
 import type { Tag } from "@/lib/notion/types"
 
 /** Where Field Notes lives on the site. */

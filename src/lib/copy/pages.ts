@@ -20,7 +20,7 @@ import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/per
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 import { siteOf } from "@/lib/site/web-address"
-import { itemsOf, slotPath, type Reader } from "./words"
+import { itemsOf, slotPath, type Reader } from "./reader"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -147,7 +147,7 @@ const read = (t: Read, key: PageKey): string => (t.has && !t.has(key) ? "" : (t(
 /**
  * The numbers of a list of entries (`cv.job.<n>`): the code's, then on as long
  * as the reader was given the next one's `first` field, so a Page row's body
- * can add a job (src/lib/site/page-words.ts). A reader with no `has` (a plain
+ * can add a job (src/lib/pages/page-words.ts). A reader with no `has` (a plain
  * one, over Site Copy) is asked for the words themselves.
  */
 function entries(t: Read, codeCount: number, first: (n: number) => PageKey): number[] {
@@ -191,7 +191,7 @@ export function profilesWithWords(t: Read): Profile[] {
 /**
  * The CV, with its words from `t`. Its jobs, skills and qualifications are as
  * many as the reader has (a Page row's body can add or remove them,
- * src/lib/site/page-words.ts); one whose title, area or award is blank is
+ * src/lib/pages/page-words.ts); one whose title, area or award is blank is
  * left out whole, and a job or a qualification shows a client or a place only
  * when it has one.
  */
@@ -243,7 +243,7 @@ export function cvWorkWithWords(t: Read) {
 export { shotAlt }
 
 /** Which chapter each piece of work is filed under, by its id, when a Work
- *  row in Notion moves it (src/lib/site/work-words.ts, filedUnder). */
+ *  row in Notion moves it (src/lib/pages/work-words.ts, filedUnder). */
 export type Filing = Record<string, string>
 
 /** The Work page's themes, with their words from `t`; each case study under
@@ -260,7 +260,7 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
 }
 
 /** The Work page's entries, with their words from `t`, their pictures (those
- *  set in Notion, `shots`, src/lib/site/work-pictures.ts, before the code's
+ *  set in Notion, `shots`, src/lib/content/work-pictures.ts, before the code's
  *  files) and their theme (a Work row's, `filed`, before the code's). */
 export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry[] {
   return ENTRIES.map((entry) => {

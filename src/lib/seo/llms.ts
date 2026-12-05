@@ -1,0 +1,96 @@
+/**
+ * /llms.txt: the site in plain text, for AI assistants. It is an emerging
+ * convention (llmstxt.org), not a standard every assistant reads, so it only
+ * repeats what the pages already say, in the same Site Copy words.
+ */
+import { projects, workUrl } from "@/lib/site/projects";
+import { commaList } from "@/lib/seo/metadata";
+import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
+import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { fillIn } from "@/lib/copy/reader";
+import { elsewhereUrl } from "@/lib/site/art";
+import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
+import { SITE_URL } from "@/lib/site-url";
+import { entryUrl } from "@/lib/site/portfolio";
+
+/** A link line; its note on the one line, however many paragraphs it has. */
+const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note.replace(/\s+/g, " ").trim()}` : ""}`;
+
+/** `filed`: the chapter a Work row in Notion files each piece of work under
+ *  (src/lib/pages/work-words.ts, filedUnder). `links`: the Site Copy rows'
+ *  Links, where Notion has moved her art elsewhere (src/lib/site/art.ts):
+ *  a chapter whose art is off this site links there. */
+export function llmsText(
+  copy: SiteCopy,
+  notes: { title: string; path: string; description?: string }[] = [],
+  filed: Filing = {},
+  links: Record<string, string> = {},
+): string {
+  const t = (key: SlotKey) => copyText(copy, key);
+  const name = t("meta.site.author");
+  const person = personWithWords(t);
+  const cv = cvWithWords(t);
+  const entries = entriesWithWords(t, {}, filed);
+  const lines = [
+    `# ${name}`,
+    "",
+    `> ${person.description}`,
+    "",
+    `Also known as ${commaList(t("jsonld.person.alternateNames")).join(" and ")}. Posts as ${PERSON.handle}. Based in ${t("profile.ui.facts.basedValue")}. Contact: ${PERSON.email}.`,
+    `${t("jsonld.organization.description")} Its website is ${SITE_URL}.`,
+    "",
+    "## Pages",
+    "",
+    link(t("meta.about.title"), ABOUT_PATH),
+    link(t("meta.cv.title"), CV_PATH),
+    link(t("meta.portfolio.title"), WORK_PATH),
+    link(t("meta.art.title"), ART_PATH),
+    link(t("meta.field-notes.title"), "/field-notes"),
+    link(t("meta.links.title"), LINKS_PATH),
+    "",
+    "## Questions",
+    "",
+    ...person.questions.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]),
+    "## Work",
+    "",
+    ...themesWithWords(t, filed).flatMap((theme) => [
+      `### ${theme.title}`,
+      "",
+      ...theme.projects
+        .map((id) => projects.find((project) => project.id === id))
+        .filter((project) => project !== undefined)
+        .map((project) => link(t(`book.project.${project.id}.name`), workUrl(project), t(`book.project.${project.id}.hook`))),
+      ...entries.filter((entry) => entry.theme === theme.id).map((entry) => link(entry.name, entryUrl(entry), entry.summary)),
+      "",
+    ]),
+    "## Experience",
+    "",
+    ...cv.experience.map(
+      (job) =>
+        `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to}.`,
+    ),
+    `- ${cv.earlier}`,
+    "",
+    "## Education",
+    "",
+    ...cv.education.map((q) => `- ${q.award}, ${[q.school, q.place].filter(Boolean).join(", ")}.`),
+    "",
+    "## Profiles",
+    "",
+    ...profilesWithWords(t).map((profile) => `- [${profile.label}](${profile.href})`),
+    "",
+    `## ${t("art.ui.title")}`,
+    "",
+    link(t("art.ui.drawings.heading"), `${ART_PATH}#drawings`, t("art.ui.drawings.intro")),
+    ...artSectionsWithWords(t).map((section) =>
+      section.place
+        ? `- [${section.title}](${elsewhereUrl(section.place, links)}): ${section.body.join(" ").replace(/\s+/g, " ").trim()}`
+        : link(section.title, `${ART_PATH}#${section.id}`, section.body.join(" ")),
+    ),
+    "",
+  ];
+  if (notes.length) {
+    lines.push(`## ${t("meta.field-notes.title")}`, "", ...notes.map((n) => link(n.title, n.path, n.description)), "");
+  }
+  return lines.join("\n");
+}

@@ -11,14 +11,14 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { hasIcon } from "@/components/SocialIcon";
+import { hasIcon } from "./icons";
 import { artSectionsWithWords } from "@/lib/copy/pages";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 import { chapterVideo, ELSEWHERE, elsewhereUrl, placesOf, SECTIONS } from "./art";
-import { artJsonLd } from "./jsonld";
-import { llmsText } from "./llms";
+import { artJsonLd } from "@/lib/seo/jsonld";
+import { llmsText } from "@/lib/seo/llms";
 
 const CHANNEL = "https://www.youtube.com/@MidoriNoteDreamwave";
 const SHOP = "https://www.etsy.com/shop/ilfuoco";

@@ -1,6 +1,6 @@
 /**
  * Puts every Site Copy slot into the Notion database, with the code's words,
- * and reports what the database holds against the code (src/lib/copy/seed.ts).
+ * and reports what the database holds against the code (src/lib/pages/seed.ts).
  *
  *   npm run notion:seed-copy -- --dry-run   # say what would be added; change nothing
  *   npm run notion:seed-copy                # add a row for every slot that has none
@@ -12,8 +12,8 @@
  * docs/site-copy.md has the whole story.
  */
 import { findDataSource, notionWith } from "@/lib/notion/client"
-import { schemaOf } from "@/lib/notion/posts"
-import { publishedStatus, seedCopy } from "@/lib/copy/seed"
+import { schemaOf } from "@/lib/notion/rows"
+import { publishedStatus, seedCopy } from "@/lib/pages/seed"
 
 const dryRun = process.argv.includes("--dry-run")
 const token = process.env.NOTION_SEED_TOKEN?.trim() || process.env.NOTION_TOKEN?.trim()

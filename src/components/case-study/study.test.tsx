@@ -20,7 +20,7 @@ const content = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { STUDY_SLOTS } from "@/lib/copy/surfaces";

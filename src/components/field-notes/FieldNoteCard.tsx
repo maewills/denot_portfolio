@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { mediaUrl } from "@/lib/field-notes/media";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/media-sizes";
 import { formatDate, isoDate, noteDate, noteUrl } from "@/lib/field-notes/select";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import type { T } from "@/lib/copy/words";
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 
 /**
  * A note on the Field Notes shelf, drawn as one of the site's book pages

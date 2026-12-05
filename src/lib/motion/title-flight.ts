@@ -2,7 +2,7 @@
  * The first scroll of the home page: the hero's title shrinks and travels up
  * into the nav, where it becomes the logo. These are the sums; the component
  * that measures the page and moves the travelling copy is
- * src/components/TitleFlight.tsx.
+ * src/components/home/TitleFlight.tsx.
  */
 
 import { clamp } from "@/lib/links/parallax";

@@ -641,7 +641,7 @@ test.describe("the fonts", () => {
       return page.locator(`#${id}`).screenshot({ animations: "disabled" });
     };
 
-    // the hero title's flight sets "opsz" (src/components/TitleFlight.tsx): small sizes are drawn wider
+    // the hero title's flight sets "opsz" (src/components/home/TitleFlight.tsx): small sizes are drawn wider
     expect(await width("opsz9")).toBeGreaterThan((await width("opsz144")) * 1.1);
     // softness rounds the same letters without moving them much: it shows in the pixels
     expect((await look("soft0")).equals(await look("soft100"))).toBe(false);

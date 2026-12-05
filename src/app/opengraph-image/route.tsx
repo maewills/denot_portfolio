@@ -6,7 +6,7 @@ import { copyText, type SlotKey } from "@/lib/copy/slots";
 
 /**
  * The share card a page uses when Notion has no picture for it
- * (drawnPicture, src/lib/copy/metadata.ts): her name, the four roles and the
+ * (drawnPicture, src/lib/seo/metadata.ts): her name, the four roles and the
  * studio, on the site's paper. Its words are Site Copy slots.
  *
  * A route of its own, not Next's `opengraph-image` file: that file would be

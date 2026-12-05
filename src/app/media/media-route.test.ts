@@ -22,9 +22,9 @@ vi.mock("next/cache", () => ({
 }));
 
 import { startFakeNotion, type FakeNotion } from "../../../e2e/support/fake-notion.mts";
-import { mediaUrl } from "@/lib/field-notes/media";
-import { forgetCallers } from "@/lib/field-notes/rate-limit";
-import { readPost } from "@/lib/notion/posts";
+import { mediaUrl } from "@/lib/media/media";
+import { forgetCallers } from "@/lib/http/rate-limit";
+import { readNote } from "@/lib/notion/rows";
 import type { MediaRef, NotionRow } from "@/lib/notion/types";
 import { GET } from "./[...parts]/route";
 
@@ -57,7 +57,7 @@ const notionApi = (path: string) =>
 
 /** The grid note as the site reads it now. */
 async function gridNote() {
-  return { note: readPost((await notionApi(`/v1/pages/${GRID}`)) as NotionRow)! };
+  return { note: readNote((await notionApi(`/v1/pages/${GRID}`)) as NotionRow)! };
 }
 
 let GRID = "";

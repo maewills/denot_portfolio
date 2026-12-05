@@ -100,7 +100,7 @@ export const CV = {
       to: "2011",
       summary: ["I managed the subscriber email programme, and grew both engagement and revenue."],
     },
-  ] as Job[],
+  ] satisfies Job[] as Job[],
   earlier: "Earlier in my career, I worked as a ballet dancer, dance teacher, and Assistant Director of a modern dance company.",
   skills: [
     {
@@ -129,12 +129,12 @@ export const CV = {
       detail:
         "Tone of voice, dialogue design, chatbots, HTML email design, communication strategy, lifecycle email, Mailchimp, OneSignal, and Brevo.",
     },
-  ] as Skill[],
+  ] satisfies Skill[] as Skill[],
   education: [
     { award: "MSc Digital Marketing", school: "London School of Business and Finance" },
     { award: "Professional Development: Designing for the Internet", school: "UAL: Central Saint Martins" },
     { award: "BFA Dance", school: "Cornish College of the Arts", place: "Seattle" },
-  ] as Qualification[],
+  ] satisfies Qualification[] as Qualification[],
   closing: {
     heading: "Let’s make something people want to move through",
     body: "If you’re working on a digital product, learning experience, website, AI-assisted tool, or communication system, I’m interested in the details that make it useful, legible, and worth returning to.",

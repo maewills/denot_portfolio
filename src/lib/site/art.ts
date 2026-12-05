@@ -9,7 +9,7 @@
  * Two chapters are her art elsewhere, each with a button to it under its
  * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
  * holds one of its films (`video`, played from YouTube only when pressed:
- * src/components/ArtVideo.tsx), and her Etsy shop.
+ * src/components/art/ArtVideo.tsx), and her Etsy shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
  * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
@@ -18,13 +18,13 @@
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
  * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`,
  * `youtube`, `etsy`), with its words in the row's Text
- * (src/lib/site/art-pictures.ts). In Image-making Notion's pictures take the
+ * (src/lib/content/art-pictures.ts). In Image-making Notion's pictures take the
  * drawings' place; in another chapter the film or the plate gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  */
-import type { IconName } from "@/components/SocialIcon";
-import { videoFor } from "@/lib/field-notes/embeds";
+import type { IconName } from "./icons";
+import { videoFor } from "@/lib/media/embeds";
 
 export interface Picture {
   src: string;

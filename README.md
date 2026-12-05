@@ -15,6 +15,9 @@ npm run links:scene  # cut the landscape behind /links into parallax layers (doc
 npm run build
 ```
 
+Where the code lives, and which way its packages may import one another:
+**[docs/architecture.md](docs/architecture.md)**.
+
 ## Every word is edited in Notion
 
 Every word on the site is a **Site Copy** row in the **🎃 Denot content**
@@ -146,10 +149,10 @@ directly, so every study can be shared and found by search.
   has a case study all the same, shorter, at `/work/<slug>`
   (`EntryStudyContent`), read in the Work page's order. With no numbers at
   all, the book holds every Selected Work study in the order of
-  `src/data/projects.ts`. Changes show within a minute, with no
+  `src/lib/site/projects.ts`. Changes show within a minute, with no
   deploy (`src/lib/site/book.ts`).
-- **Adding a project.** Add it to `src/data/projects.ts` (the fields are
-  described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
+- **Adding a project.** Add it to `src/lib/site/projects.ts` (the fields are
+  described in `src/lib/site/project-types.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
 - **Adding other work.** Add it to `ENTRIES` in `src/lib/site/portfolio.ts`,
   then run `npm run notion:seed-copy`. Its plate on the Work page, its case
@@ -324,6 +327,7 @@ went:
 | WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
 | LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
 | Contact | `git checkout c8a0965 -- src/components/Contact.tsx` |
+| The inline-SVG Bat, Cat, Ghost, Moon and Pumpkin | `git checkout 552eec6 -- src/components/illustrations` |
 
 Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
 letters with `.char`; both rules went with them, and are still in

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
 
 /**
- * The home page's first scroll (src/components/TitleFlight.tsx): the hero
+ * The home page's first scroll (src/components/home/TitleFlight.tsx): the hero
  * title travels up into the nav and becomes the logo.
  */
 

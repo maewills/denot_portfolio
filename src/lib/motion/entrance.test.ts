@@ -92,7 +92,7 @@ describe("the stylesheet hides exactly what script brings in", () => {
   });
 
   it("leaves the line above the title to opacity alone: no inline clip that only script could undo", () => {
-    const prehead = /<div\s+ref=\{preheadRef\}[^>]*>/.exec(read("src/components/Hero.tsx"))?.[0];
+    const prehead = /<div\s+ref=\{preheadRef\}[^>]*>/.exec(read("src/components/home/Hero.tsx"))?.[0];
     expect(prehead).toContain('data-enter=""');
     expect(prehead).not.toMatch(/clip/i);
   });
@@ -163,14 +163,14 @@ describe("with reduced motion", () => {
   it("draws no night over the hero at all, so it never waits to lift", () => {
     const block = mediaBlock(globals, "(prefers-reduced-motion: reduce)");
     expect(rule(block, ".hero-overlay, .hero-moon")).toEqual({ display: "none" });
-    expect(read("src/components/MoonMinimal.tsx")).toContain('className="hero-moon"');
+    expect(read("src/components/home/MoonMinimal.tsx")).toContain('className="hero-moon"');
   });
 });
 
 describe("the home page starting again", () => {
   it("falls to exactly the night the page opens on: the hero's overlay, stop for stop", () => {
     const stops = (css: string) => [...css.matchAll(/rgb\(var\(--[\w-]+(?:, [\d ]+)?\) \/ ([\d.]+)\) (\d+%)/g)].map((m) => `${m[1]} ${m[2]}`);
-    const hero = read("src/components/Hero.tsx");
+    const hero = read("src/components/home/Hero.tsx");
     const overlay = /radial-gradient\(ellipse at center, (rgb[^"]+)"/.exec(hero);
     expect(overlay).not.toBeNull();
     const restart = rule(seasons, ".season-night[data-restart]").background;

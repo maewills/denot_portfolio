@@ -1,6 +1,6 @@
 /**
  * How long what falls across the home page lasts
- * (src/components/season/SeasonalParticles.tsx, src/components/FallingLeaves.tsx).
+ * (src/components/season/SeasonalParticles.tsx, src/components/season/FallingLeaves.tsx).
  *
  * Leaves, snow and blossom fall in two waves, then stop: every piece falls
  * twice and is gone. Snow and blossom fall at many speeds, so their slowest

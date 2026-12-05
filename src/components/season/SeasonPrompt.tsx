@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { flushSync } from "react-dom";
 import { CONSENT_CLOSED_EVENT, EVENTS, readConsent, track } from "@/lib/analytics";
 import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/leaving";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";

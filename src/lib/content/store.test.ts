@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn }));
 
 const client = vi.hoisted(() => ({
-  describeDatabase: vi.fn(),
-  queryContent: vi.fn(),
+  retrieveDataSource: vi.fn(),
+  queryRows: vi.fn(),
   listChildren: vi.fn(),
 }));
 vi.mock("@/lib/notion/client", () => client);
@@ -37,8 +37,8 @@ describe("getSiteContent", () => {
   beforeEach(() => {
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
     vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
-    client.describeDatabase.mockResolvedValue({ schema: { hasKind: true, titleProperty: "Title" }, description: "Denot content" });
-    client.queryContent.mockResolvedValue([row("a", "Post", "A note"), row("c", "Site Copy", "field-notes.intro", "From Notion.")]);
+    client.retrieveDataSource.mockResolvedValue({ properties: { Title: { type: "title" }, Kind: { type: "select" } }, description: "Denot content" });
+    client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("c", "Site Copy", "field-notes.intro", "From Notion.")]);
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -49,7 +49,7 @@ describe("getSiteContent", () => {
     vi.stubEnv("NOTION_TOKEN", "");
     const { getSiteContent } = await load();
     expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} });
-    expect(client.queryContent).not.toHaveBeenCalled();
+    expect(client.queryRows).not.toHaveBeenCalled();
   });
 
   it("reads the notes, and Notion's words for the slots it has", async () => {
@@ -61,7 +61,7 @@ describe("getSiteContent", () => {
   });
 
   it("lays a Page row's body over its page's slots, over their Site Copy rows, and never reads a row for a page the site lacks", async () => {
-    client.queryContent.mockResolvedValue([
+    client.queryRows.mockResolvedValue([
       row("c", "Site Copy", "cv.range", "From Site Copy."),
       row("c2", "Site Copy", "cv.earlier", "Earlier, from Site Copy."),
       row("p1", "Page", "CV", "", "cv"),
@@ -84,8 +84,9 @@ describe("getSiteContent", () => {
   });
 
   it("uses a notes-only database's description as Field Notes' intro", async () => {
-    client.describeDatabase.mockResolvedValue({ schema: { hasKind: false, titleProperty: "Name" }, description: "Notes, from the shed." });
-    client.queryContent.mockResolvedValue([]);
+    // an em dash in the description is taken out: the intro is site copy
+    client.retrieveDataSource.mockResolvedValue({ properties: { Name: { type: "title" } }, description: "Notes \u2014 from the shed." });
+    client.queryRows.mockResolvedValue([]);
     const { getSiteContent } = await load();
     expect((await getSiteContent()).copy["field-notes.intro"]).toBe("Notes, from the shed.");
   });
@@ -95,17 +96,17 @@ describe("getSiteContent", () => {
     const { getSiteContent } = await load();
     // React's cache() only dedupes inside a render; here each call reads afresh
     expect((await getSiteContent()).notes).toHaveLength(1);
-    client.queryContent.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
+    client.queryRows.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
     expect((await getSiteContent()).notes).toHaveLength(1);
     expect(error).toHaveBeenCalled();
     const signal = Object.assign(new Error("bail"), { digest: "DYNAMIC_SERVER_USAGE" });
-    client.queryContent.mockRejectedValueOnce(signal);
+    client.queryRows.mockRejectedValueOnce(signal);
     await expect(getSiteContent()).rejects.toBe(signal);
   });
 
   it("is empty, not broken, when Notion fails before it ever answered", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    client.queryContent.mockRejectedValue(new Error("down"));
+    client.queryRows.mockRejectedValue(new Error("down"));
     const { getSiteContent } = await load();
     expect((await getSiteContent()).notes).toEqual([]);
   });

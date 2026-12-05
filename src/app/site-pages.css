@@ -1417,7 +1417,7 @@ a.pg-folio-shots:hover {
   width: 1.15rem;
   height: 1.15rem;
 }
-/* A film hung in a chapter's frame (src/components/ArtVideo.tsx): its still,
+/* A film hung in a chapter's frame (src/components/art/ArtVideo.tsx): its still,
    a play mark on it, then the player in its place, at 16:9 */
 .pg-mount > .pg-video {
   position: relative;

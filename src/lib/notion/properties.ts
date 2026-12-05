@@ -133,7 +133,7 @@ export function offsetIn(zone: string, wall: string): string {
 }
 
 /**
- * A file's version, for its address on this site (src/lib/field-notes/media.ts),
+ * A file's version, for its address on this site (src/lib/media/media.ts),
  * which browsers and the CDN keep for a year: it changes when the file does,
  * and only then. Notion's address for a file it hosts keeps its path (the
  * workspace, the file's own id, its name) and changes only its signature,

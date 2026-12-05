@@ -6,7 +6,7 @@ import { NotionBody } from "@/components/field-notes/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { blockLabels, makeContext } from "@/components/field-notes/context";
 import { getSiteContent } from "@/lib/content/store";
-import { fillIn } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import { formatDate, isoDate, readingMinutes } from "@/lib/field-notes/select";

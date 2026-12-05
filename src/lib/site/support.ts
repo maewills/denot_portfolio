@@ -15,7 +15,7 @@
  * - Ko-fi's button opens Ko-fi's own panel in a popup over the page, made
  *   from the Ko-fi address (src/components/KofiPopup.tsx). Nothing loads
  *   from Ko-fi until the visitor presses it (this site's browser contacts
- *   nobody else unasked: src/lib/field-notes/media.ts).
+ *   nobody else unasked: src/lib/media/media.ts).
  * - Sponsoring a project is through GitHub Sponsors: REPO THEM, the one
  *   project open to sponsors, has a button straight there. No button opens
  *   an email.
@@ -27,7 +27,7 @@
  *
  * The words are Site Copy slots (`support.*`, src/lib/copy/site-copy.ts).
  */
-import type { IconName } from "@/components/SocialIcon";
+import type { IconName } from "./icons";
 
 export const SPONSOR_PATH = "/sponsor";
 
@@ -74,7 +74,7 @@ export function kofiPanelUrl(kofiUrl: string): string | undefined {
 }
 
 /**
- * The work a sponsor can back, by its id in src/data/projects.ts. REPO THEM,
+ * The work a sponsor can back, by its id in src/lib/site/projects.ts. REPO THEM,
  * free and open source, is the one open to sponsors now.
  */
 export const SPONSORED = ["repothem"] as const;

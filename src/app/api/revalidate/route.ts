@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { rateLimit } from "@/lib/field-notes/rate-limit";
-import { refreshSite } from "@/lib/field-notes/revalidate";
+import { rateLimit } from "@/lib/http/rate-limit";
+import { refreshSite } from "@/lib/content/revalidate";
 import { revalidationSecret } from "@/lib/notion/config";
 import { secretMatches } from "@/lib/notion/secret";
 

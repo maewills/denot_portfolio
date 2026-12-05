@@ -2,7 +2,7 @@
  * The Work page (src/app/work): everything Megan has made, by theme.
  *
  * Every piece of work on it has a case study of its own, at /work/<id>:
- *  - the Selected Work case studies (src/data/projects.ts): a page in the
+ *  - the Selected Work case studies (src/lib/site/projects.ts): a page in the
  *    home page's book too, and the long story (problem, decisions, proof);
  *  - the entries below: the rest of the work from her CV, told shorter (what
  *    it is, what she did, what came of it) by EntryStudyContent
@@ -18,7 +18,7 @@
  * percentages, scores, head-counts or reach; outcomes in words only; the
  * client named once, plainly. Its case study's title and share card name no
  * client, and search engines are asked to leave it out of their results
- * (src/lib/copy/metadata.ts). (Checked by site.test.ts.)
+ * (src/lib/seo/metadata.ts). (Checked by site.test.ts.)
  */
 export interface WorkTheme {
   id: string;
@@ -28,7 +28,7 @@ export interface WorkTheme {
   projects: string[];
 }
 
-import type { ProjectShot } from "@/types";
+import type { ProjectShot } from "@/lib/site/project-types";
 import type { Device } from "./shots";
 
 export { DEVICES, type Device } from "./shots";

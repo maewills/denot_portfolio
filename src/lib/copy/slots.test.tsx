@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { fillNodes } from "./nodes";
 import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
 import { copyText, isHideable, resolveCopy, type SiteCopy } from "./slots";
-import { fillIn, makeT } from "./words";
+import { fillIn } from "./reader";
+import { makeT } from "./words";
 import { COOKIE_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, STUDY_SLOTS } from "./surfaces";
 
 describe("a slot's words", () => {

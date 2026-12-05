@@ -1,11 +1,11 @@
 import { revalidateTag, unstable_cache } from "next/cache"
 import type { NextRequest } from "next/server"
 
-import { FRESH_MS, stillFresh, verifyMedia } from "@/lib/field-notes/media"
-import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/field-notes/media-resize"
-import { mediaWidth } from "@/lib/field-notes/media-sizes"
-import { fetchPublic } from "@/lib/field-notes/outbound"
-import { rateLimit } from "@/lib/field-notes/rate-limit"
+import { FRESH_MS, stillFresh, verifyMedia } from "@/lib/media/media"
+import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/media/media-resize"
+import { mediaWidth } from "@/lib/media/media-sizes"
+import { fetchPublic } from "@/lib/http/outbound"
+import { rateLimit } from "@/lib/http/rate-limit"
 import { retrieveBlock, retrievePage } from "@/lib/notion/client"
 import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config"
 import { FILE_VERSION, fileVersion } from "@/lib/notion/properties"
@@ -16,10 +16,10 @@ export const dynamic = "force-dynamic"
 
 /**
  * `/media/<token>/<name>`: a picture or file from Notion, served from this
- * site. With `?w=<width>`, a picture at that width (src/lib/field-notes/media-sizes.ts).
+ * site. With `?w=<width>`, a picture at that width (src/lib/media/media-sizes.ts).
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/media/[...parts]/route.ts).
  *
- * The token is signed by src/lib/field-notes/media.ts when a page is rendered, so
+ * The token is signed by src/lib/media/media.ts when a page is rendered, so
  * this serves only files the site printed. It asks Notion for the file's
  * current address (Notion's expire after an hour), fetches it here, and
  * sends it on, so a reader's browser never contacts Notion's file host or
@@ -36,7 +36,7 @@ export const dynamic = "force-dynamic"
  * address anyway (Notion's says 403 once one has expired), or can't be
  * reached, is tried once more, with an address Notion is asked for afresh.
  *
- * The file is fetched as src/lib/field-notes/outbound.ts allows: https, a public host,
+ * The file is fetched as src/lib/http/outbound.ts allows: https, a public host,
  * every redirect checked the same way, and each connection made to the
  * address that was checked.
  */

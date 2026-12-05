@@ -9,7 +9,7 @@
  * own pages, as its full address or as a path Notion kept on its app, becomes
  * the path (./links.ts). Anything else must pass `safeHref`.
  */
-import { SITE_URL } from "./config"
+import { SITE_URL } from "@/lib/site-url"
 import { notionPageIdFromHref, sitePathFromHref } from "./links"
 
 /**

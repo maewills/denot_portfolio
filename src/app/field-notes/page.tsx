@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { getSiteContent } from "@/lib/content/store";
-import { ownXCard, pagePicture } from "@/lib/copy/metadata";
+import { ownXCard, pagePicture } from "@/lib/seo/metadata";
 import { blogJsonLd, fieldNotesT } from "@/lib/field-notes/meta";
 import { featuredFirst, liveNotes, tags } from "@/lib/field-notes/select";
 

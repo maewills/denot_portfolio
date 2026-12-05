@@ -461,7 +461,7 @@ const WRITTEN = {
   "art.ui.newTab": "{label} (opens in a new tab)",
   "art.link.youtube": "Watch on YouTube",
   "art.link.etsy": "Shop on Etsy",
-  // A film in a chapter's frame (src/components/ArtVideo.tsx): what its play button is called
+  // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
 
   // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
@@ -523,11 +523,11 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // the lists on the pages about Megan: what she does, and her four roles
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^(cv\.do|profile\.role)\.\d+$/.test(key)),
   // the lists in a piece of work's story: a Work row's body that has fewer
-  // items blanks the rest (src/lib/site/work-words.ts, bodyCopy), and so does
+  // items blanks the rest (src/lib/pages/work-words.ts, bodyCopy), and so does
   // a ticked Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^portfolio\.entry\.[^.]+\.(did|outcome)\.\d+$/.test(key)),
   // the CV's and the About page's lists a Page row's body gives whole: one
-  // with fewer items blanks the rest (src/lib/site/page-words.ts), and so does
+  // with fewer items blanks the rest (src/lib/pages/page-words.ts), and so does
   // a ticked Site Copy row left blank. A job, a skill, a qualification or a
   // question with no title, area, award or question is left out whole; a job
   // or a qualification may go without its client or its place
@@ -538,7 +538,7 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // the lists a Page row's body gives whole on the other pages: an Art
   // chapter's paragraphs, and the Experience Design section's "If..." lines
   // (BeforeAfterSlider.tsx draws only those with words). One with fewer
-  // items blanks the rest (src/lib/site/page-words.ts), and so does a ticked
+  // items blanks the rest (src/lib/pages/page-words.ts), and so does a ticked
   // Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
   "xd.if.1",

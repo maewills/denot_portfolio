@@ -240,7 +240,7 @@ The words are Notion's. The shape of the page stays in code, so an edit can
 never break the layout:
 
 - where links go, including each project's link to its live site
-  (`site.url` in `src/data/projects.ts`);
+  (`site.url` in `src/lib/site/projects.ts`);
 - which words are bold, and the `<code>` around cookie names;
 - the ornaments around words, such as ✦, ◆, ← and →;
 - capital letters the design applies (some labels are set in capitals
@@ -322,7 +322,7 @@ from the code, so nothing is missing in the meantime.
 
 1. Add the key and today's words to `WRITTEN` in
    [`src/lib/copy/site-copy.ts`](../src/lib/copy/site-copy.ts).
-   - The book's projects come from `src/data/projects.ts`
+   - The book's projects come from `src/lib/site/projects.ts`
      (`src/lib/copy/projects.ts`). A new project there gets its slots by
      itself; its pictures (`illustration`, `shots`) and its place in the
      order stay in the data file.
@@ -355,19 +355,19 @@ them out to the pixel as before.
 | `src/lib/copy/slots.ts` | The rules: `copyText`, `resolveCopy` (server) |
 | `src/lib/copy/words.ts` | `makeT`, `fillIn`: reading final words in a component (no registry, so the browser never downloads it) |
 | `src/lib/copy/nodes.tsx` | `fillNodes`: blanks filled with elements (`{button}`, `{cookie}`) |
-| `src/lib/copy/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
+| `src/lib/seo/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
-| `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
+| `src/lib/pages/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' and Page rows' words laid over it), pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
-| `src/lib/notion/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
-| `src/lib/site/page-words.ts` | The Page rows' words laid over their page's slots |
-| `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
-| `src/lib/site/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
-| `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
+| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
+| `src/lib/pages/page-words.ts` | The Page rows' words laid over their page's slots |
+| `src/lib/content/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
+| `src/lib/pages/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
+| `src/lib/content/art-pictures.ts`, `src/lib/media/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
 | `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
-| `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
+| `src/lib/content/revalidate.ts` | Webhooks clear the copy and redraw every page |
 
 Tests:
 
@@ -430,14 +430,14 @@ names no chapter leaves the work where the code files it.
 Image** and **Mobile Image** are its pictures (below). Every piece of work
 has a case study at `/work/<slug>`, so the site does not read **Case
 Study**: it is ticked on every Work row as a record. A Selected Work study's
-story and shape are in `src/data/projects.ts`; the rest of the work is told
+story and shape are in `src/lib/site/projects.ts`; the rest of the work is told
 by its Site Copy slots, shorter (`EntryStudyContent`).
 
 ### The row's page: the work's story
 
 The Work row's page itself tells the work's story, written as the case study
 reads: the opening paragraphs, then a heading for each part. The site knows
-these headings, whatever their level or case (`src/lib/notion/work-body.ts`):
+these headings, whatever their level or case (`src/lib/pages/work-body.ts`):
 
 | Heading | A case study's slot | Other work's slot |
 |---|---|---|
@@ -458,7 +458,7 @@ words off the site; a part with no heading stays as the row and the code have
 it. Text is plain, with no em dashes.
 
 The page wins over the row's fields, which win over the slots' own Site Copy
-rows, which win over the code (`src/lib/site/work-words.ts`). Edits show
+rows, which win over the code (`src/lib/pages/work-words.ts`). Edits show
 within a minute, with no deploy.
 
 ## A page's own row
@@ -472,7 +472,7 @@ document that reads as the page does. Edit the document and the page says the
 new words within a minute, with no deploy.
 
 **The page wins.** What the row's page says wins over the slots' own Site
-Copy rows, which win over the code (`src/lib/site/page-words.ts`), as a Work
+Copy rows, which win over the code (`src/lib/pages/page-words.ts`), as a Work
 row's page does for its work. A row is read when **Published** is ticked and
 **Hidden** is not; its other fields are not read.
 
@@ -483,7 +483,7 @@ any part the page leaves out, or for the whole page if the row is unticked.
 
 ### How the page is read
 
-The same rules hold on every page (`src/lib/notion/page-body.ts`):
+The same rules hold on every page (`src/lib/pages/page-body.ts`):
 
 - **A Heading 1 or 2 starts a part of the page.** The site knows the part by
   its name, in any case, with or without a colon at the end: the name the
@@ -927,7 +927,7 @@ the Work page. Each frame's picture is the first of these that has one
 2. the **Image** of the frame's Site Copy row: `book.project.<id>.shot.desktop`
    or `.phone` for a case study, `portfolio.entry.<slug>.shot.desktop` or
    `.phone` for other work (the way pictures were first set from Notion);
-3. the file the code names under `shots` (`src/data/projects.ts`,
+3. the file the code names under `shots` (`src/lib/site/projects.ts`,
    `src/lib/site/portfolio.ts`), a file under `public/work/`.
 
 A frame with none says "Coming soon"; a Work-page entry with no picture at
@@ -951,7 +951,7 @@ from the top, so a screenshot of a page's top shows as it was taken.
 Each chapter of the Art page has a row (Kind = Art), its **Slug** the
 chapter's: `drawings` (Image-making), `dance`, `world-zombie-day`,
 `fiction`, `youtube` (Midori Note) and `etsy` (The Etsy shop)
-(`src/lib/site/art-pictures.ts`).
+(`src/lib/content/art-pictures.ts`).
 
 - In **Image-making** they take the place of the drawings the code holds,
   in their order, each in a carved frame of its own. The site's nine are

@@ -66,8 +66,8 @@ let shapes: Set<string> | undefined
 /** Whether a slot is an item of one of the code's lists past its last item
  *  (`book.project.starboard.decision.4` when the code has three), or a field
  *  of one (`cv.job.6.title` when the code has five jobs): a Work row's body
- *  can make a list longer (src/lib/site/work-words.ts, `bodyCopy`), and so can
- *  a Page row's (src/lib/site/page-words.ts). The slot is one the code has
+ *  can make a list longer (src/lib/pages/work-words.ts, `bodyCopy`), and so can
+ *  a Page row's (src/lib/pages/page-words.ts). The slot is one the code has
  *  for another item of the list: `cv.job.1.client` is one, as job 3 has a client. */
 export function extendsList(key: string): boolean {
   if (key in DEFAULT_COPY) return false

@@ -16,10 +16,11 @@
  * pages go without (PERSON.image, a file under /public, is the fallback).
  * docs/field-notes.md, "People", says how to fill the row in.
  */
-import { mediaUrl } from "@/lib/field-notes/media";
-import { sizedMedia } from "@/lib/field-notes/media-sizes";
-import { personNamed, type Person } from "@/lib/notion/posts";
-import { ABOUT_PATH, PERSON, SITE_URL } from "@/lib/site/person";
+import { mediaUrl } from "@/lib/media/media";
+import { sizedMedia } from "@/lib/media/media-sizes";
+import { personNamed, type Person } from "@/lib/notion/rows";
+import { ABOUT_PATH, PERSON } from "@/lib/site/person";
+import { SITE_URL } from "@/lib/site-url";
 
 /** The names her row may go by. */
 export const AUTHOR_NAMES = [PERSON.name, `${PERSON.givenName} ${PERSON.familyName}`] as const;

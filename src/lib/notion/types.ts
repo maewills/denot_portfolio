@@ -81,7 +81,7 @@ export type Tag = { name: string; color: NotionColor }
 /**
  * Where a picture or a file lives in Notion, without its address: Notion's
  * own file addresses expire after an hour, so the site never prints one.
- * `src/lib/field-notes/media.ts` signs one of these into a /media/ URL on this
+ * `src/lib/media/media.ts` signs one of these into a /media/ URL on this
  * site, and the media route asks Notion for a fresh address when it is fetched.
  * An outside (external) address is kept, because it does not expire; the
  * route fetches it too, so a reader's browser never contacts the host.

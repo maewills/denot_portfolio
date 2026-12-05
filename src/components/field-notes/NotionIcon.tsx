@@ -1,5 +1,5 @@
-import { mediaUrl } from "@/lib/field-notes/media";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/media-sizes";
 import type { Icon } from "@/lib/notion/types";
 
 /** A page's or a callout's icon: an emoji as text, a picture through /media/. */

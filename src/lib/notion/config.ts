@@ -120,6 +120,3 @@ export const revalidationSecret = (): string | undefined => process.env.REVALIDA
  *  created; every event after it is signed with it. Unset, the webhook route
  *  refuses events (and logs the token it is sent, so it can be set). */
 export const notionWebhookSecret = (): string | undefined => process.env.NOTION_WEBHOOK_SECRET?.trim() || undefined
-
-/** The site's own address, for absolute links (feeds, share cards). */
-export const SITE_URL = "https://denot.app"

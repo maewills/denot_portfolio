@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-import { pictureProps } from "@/lib/field-notes/media-sizes";
-import type { ProjectShot } from "@/types";
+import { pictureProps } from "@/lib/media/media-sizes";
+import type { ProjectShot } from "@/lib/site/project-types";
 import styles from "./Folio.module.css";
 
 interface ProductShotProps {
@@ -19,7 +19,7 @@ interface ProductShotProps {
  * A product screenshot in a browser or phone frame. Work without one keeps the
  * frame, which says the screenshot is coming. A picture uploaded in Notion
  * (`remote`) comes through the site's media route, which sends it at the width
- * the frame is shown (src/lib/field-notes/media-sizes.ts), so a screenshot
+ * the frame is shown (src/lib/media/media-sizes.ts), so a screenshot
  * uploaded at full size is not downloaded at full size into a phone's frame.
  */
 export function ProductShot({ shots, device, soon, eager = false, sizes: shown }: ProductShotProps) {

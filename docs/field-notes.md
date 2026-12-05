@@ -348,7 +348,7 @@ names the REPO THEM file it came from.
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |
-| `src/lib/field-notes/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
+| `src/lib/media/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
 | `src/app/media/[...parts]/route.ts` | Serves pictures and files from Notion |
 | `src/app/field-notes/` | The index, a note, a tag, the RSS feed |
 | `src/app/api/notion-webhook`, `src/app/api/revalidate` | The two ways Notion can say something changed |

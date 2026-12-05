@@ -1,5 +1,5 @@
 import type { T } from "@/lib/copy/words";
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 import { FieldNoteCard } from "./FieldNoteCard";
 
 /**

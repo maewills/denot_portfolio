@@ -11,11 +11,11 @@
 import { createElement } from "react";
 import type React from "react";
 
-import { videoFor, type Video } from "@/lib/field-notes/embeds";
-import { fillIn } from "@/lib/copy/words";
+import { videoFor, type Video } from "@/lib/media/embeds";
+import { fillIn } from "@/lib/copy/reader";
 import { hostOf } from "@/lib/site/web-address";
-import { mediaUrl } from "@/lib/field-notes/media";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/media-sizes";
 import { splitCaption } from "@/lib/notion/alt-text";
 import type { NBlock } from "@/lib/notion/blocks";
 import { outsideLink } from "@/lib/notion/href";

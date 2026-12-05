@@ -11,7 +11,7 @@ screen readers are untouched. A third, decorative copy does the flying.
 | Part | File | Job |
 | --- | --- | --- |
 | The sums | `src/lib/motion/title-flight.ts` | `flightProgress` turns scroll into 0–1 over 55% of a screen (`FLIGHT_SPAN`); `flightAt` gives the copy's place, scale, letter-spacing, weight and optical size between the heading and the logo |
-| The copy | `src/components/TitleFlight.tsx` | Mounted by `Hero.tsx`. Measures `[data-hero-title]` and `[data-nav-logo]` on every scrolled frame, moves the copy from wherever the page has carried the heading (never higher than the nav) to the logo, and sets `data-title` on `<html>` |
+| The copy | `src/components/home/TitleFlight.tsx` | Mounted by `Hero.tsx`. Measures `[data-hero-title]` and `[data-nav-logo]` on every scrolled frame, moves the copy from wherever the page has carried the heading (never higher than the nav) to the logo, and sets `data-title` on `<html>` |
 | The hand-offs | `src/app/globals.css`, "The first scroll" | Which of the three is showing |
 
 The optical size is Fraunces's `opsz` axis, which the site loads with the
@@ -71,7 +71,7 @@ same word, since one becomes the other.
 - The line above the title fades as the title rises through it
   (`.hero-prehead`, by `--title-p`).
 
-Tests: `src/lib/motion/title-flight.test.ts`, `src/components/TitleFlight.test.tsx`,
+Tests: `src/lib/motion/title-flight.test.ts`, `src/components/home/TitleFlight.test.tsx`,
 `e2e/title-flight.spec.ts` (on a desktop, a phone-sized window and a touch
 phone; and on a touch phone, scrolled 6 px at a time, flying at every step,
 the heading hidden at once, the line above in step, the copy only ever rising

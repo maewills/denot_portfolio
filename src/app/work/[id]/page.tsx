@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 
 import styles from "@/components/case-study/CaseStudy.module.css";
 import { loadStudy } from "@/components/case-study/study";
-import { findProject, projects, workUrl } from "@/data/projects";
+import { findProject, projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { entryMetadata, workMetadata } from "@/lib/copy/metadata";
+import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { entriesWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS } from "@/lib/copy/surfaces";

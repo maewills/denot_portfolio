@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 import {
   featuredFirst,
   findNote,

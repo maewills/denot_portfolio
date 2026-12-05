@@ -10,16 +10,16 @@
  *  2. the one uploaded to the Image of the frame's Site Copy row
  *     (`book.project.<id>.shot.desktop`, `portfolio.entry.<slug>.shot.phone`…),
  *     the way pictures were first set from Notion;
- *  3. the file the code names (src/data/projects.ts, src/lib/site/portfolio.ts).
+ *  3. the file the code names (src/lib/site/projects.ts, src/lib/site/portfolio.ts).
  *
  * Whichever it is, that Site Copy row's Text is what the picture shows, for
- * people who can't see it. src/lib/site/work-pictures.ts turns Notion's into
+ * people who can't see it. src/lib/content/work-pictures.ts turns Notion's into
  * addresses on this site.
  *
  * Imports nothing that reaches the server alone: the book is a client
  * component.
  */
-import type { ProjectShot } from "@/types";
+import type { ProjectShot } from "@/lib/site/project-types";
 
 /** The two screens every piece of work is shown on. */
 export const DEVICES = ["desktop", "phone"] as const;
@@ -29,7 +29,7 @@ export type Device = (typeof DEVICES)[number];
 export type Shots = Partial<Record<Device, ProjectShot>>;
 
 /** The pictures uploaded in Notion, by the work's id and then its screen:
- *  each one's address on this site (src/lib/site/work-pictures.ts). */
+ *  each one's address on this site (src/lib/content/work-pictures.ts). */
 export type WorkShots = Record<string, Partial<Record<Device, string>>>;
 
 /** The alt text of a screen's picture that the code has no file for: a

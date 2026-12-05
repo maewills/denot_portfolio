@@ -13,8 +13,6 @@ import * as sdk from "@notionhq/client"
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config"
 import { limiter } from "./limit"
 import { everyRow } from "./properties"
-import { calmDashes } from "./dashes"
-import { contentQuery, schemaOf, type Schema } from "./posts"
 import type { ChildrenPage } from "./blocks"
 import type { NotionRow, RichRun, RowsPage } from "./types"
 
@@ -139,32 +137,29 @@ export async function dataSourceId(): Promise<string> {
   return found.id
 }
 
+/** A database's properties, by name, as Notion describes them. */
+export type DataSourceProperties = Record<string, { type?: string } | undefined>
+
 /**
- * What the query needs to know about the database (its Kind and title
- * property, `schemaOf`) and its description: one request to the data source.
- * The description is the Field Notes intro in a notes-only database, where
- * there is no Site Copy row to hold it.
+ * The database as Notion describes it: its properties and its description's
+ * words, as written. One request to the data source.
  */
-export async function describeDatabase(): Promise<{ schema: Schema; description: string }> {
+export async function retrieveDataSource(): Promise<{ properties: DataSourceProperties; description: string }> {
   const id = await dataSourceId()
   const source = (await run(() => notion().dataSources.retrieve({ data_source_id: id }))) as {
-    properties?: Record<string, { type?: string } | undefined>
+    properties?: DataSourceProperties
     description?: RichRun[]
   }
-  // the Field Notes intro: site copy, so no em dashes
-  const description = calmDashes((source.description ?? []).map((r) => r.plain_text ?? "").join("").trim())
-  return { schema: schemaOf(source.properties), description }
+  return { properties: source.properties ?? {}, description: (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim() }
 }
 
-/** Every row Field Notes reads (contentQuery), a hundred to a request, in
- *  order. */
-export async function queryContent(schema: Schema): Promise<NotionRow[]> {
+/** Every row a query matches, a hundred to a request, in order. */
+export async function queryRows(query: (cursor?: string) => Record<string, unknown>): Promise<NotionRow[]> {
   const id = await dataSourceId()
-  const rows = await everyRow(
+  return everyRow(
     (body) => run(() => notion().dataSources.query({ data_source_id: id, ...body } as never)) as unknown as Promise<RowsPage>,
-    contentQuery(schema),
+    query,
   )
-  return rows
 }
 
 /** One page of a block's children, as written. */

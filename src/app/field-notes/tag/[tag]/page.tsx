@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
-import { fillIn } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
 import { getSiteContent } from "@/lib/content/store";
-import { ownXCard, pagePicture } from "@/lib/copy/metadata";
+import { ownXCard, pagePicture } from "@/lib/seo/metadata";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
 

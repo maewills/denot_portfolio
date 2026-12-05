@@ -2,7 +2,7 @@
  * The order of the work, set in Notion.
  *
  * Each piece of work has a row in Notion's database with Kind = Work, its
- * Slug the work's id here (src/data/projects.ts). Its **Order** decides two
+ * Slug the work's id here (src/lib/site/projects.ts). Its **Order** decides two
  * things:
  *
  *  - **The book.** The Selected Work book on the home page shows the case
@@ -26,8 +26,8 @@
  * Imports nothing that reaches the server alone: the book is a client
  * component.
  */
-import { projects } from "@/data/projects"
-import type { Project } from "@/types"
+import { projects } from "@/lib/site/projects"
+import type { Project } from "@/lib/site/project-types"
 
 /** A Work row's Order, by the work's id: what `readContent` reads from Notion. */
 export type WorkOrder = Record<string, number>

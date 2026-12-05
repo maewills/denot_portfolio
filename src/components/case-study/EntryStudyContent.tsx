@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
@@ -22,7 +23,7 @@ interface EntryStudyContentProps {
   /** The pictures of the work set in Notion (src/lib/site/shots.ts). */
   shots?: WorkShots;
   /** The chapter each Work row in Notion files its work under
-   *  (src/lib/site/work-words.ts): the kicker, and the reading order. */
+   *  (src/lib/pages/work-words.ts): the kicker, and the reading order. */
   filed?: Filing;
 }
 

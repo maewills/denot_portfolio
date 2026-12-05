@@ -1446,7 +1446,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* The first scroll: the hero title travels up into the nav and becomes the
-   logo. components/TitleFlight.tsx moves the copy and sets data-title on
+   logo. components/home/TitleFlight.tsx moves the copy and sets data-title on
    <html>; with no attribute (other pages, reduced motion, no scripting) the
    logo is simply there. */
 .title-flight {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FallingLeaves } from "@/components/FallingLeaves";
+import { FallingLeaves } from "@/components/season/FallingLeaves";
 import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/drift";
 import { FALLING_ART, makeBlossom, makeSnowball } from "@/lib/season/sprites";
 import { useSeason } from "@/lib/season/store";

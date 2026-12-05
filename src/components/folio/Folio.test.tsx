@@ -24,7 +24,7 @@ vi.mock("next/link", () => ({
 vi.mock("framer-motion", () => ({ useReducedMotion: () => true }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { workPageTurned: "work_page_turned" }, track }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { Folio } from "./Folio";

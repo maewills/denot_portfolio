@@ -1,8 +1,9 @@
-import { SocialIcon, type IconName } from "@/components/SocialIcon";
+import { SocialIcon } from "@/components/SocialIcon";
 import { getSiteContent } from "@/lib/content/store";
 import { profilesWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
 import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
 import { PERSON } from "@/lib/site/person";
 
@@ -27,7 +28,7 @@ export async function FollowBlock() {
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
                 <span className="pg-follow-name">{profile.label}</span>
                 <span className="pg-follow-handle">
-                  <SocialIcon name={profile.id as IconName} className="pg-follow-icon" />
+                  <SocialIcon name={profile.id} className="pg-follow-icon" />
                   {profile.handle}
                 </span>
                 <span className="pg-follow-note">{profile.note}</span>

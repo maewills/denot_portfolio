@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ProductShot } from "@/components/folio/ProductShot";
-import { fillIn, type T } from "@/lib/copy/words";
-import type { ProjectShot } from "@/types";
+import { fillIn } from "@/lib/copy/reader";
+import { type T } from "@/lib/copy/words";
+import type { ProjectShot } from "@/lib/site/project-types";
 import styles from "./CaseStudy.module.css";
 
 /** What a link out to the work's own site carries: it opens in a new tab,

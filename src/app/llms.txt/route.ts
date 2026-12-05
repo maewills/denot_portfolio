@@ -1,7 +1,7 @@
 import { getSiteContent } from "@/lib/content/store";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { llmsText } from "@/lib/site/llms";
-import { filedUnder } from "@/lib/site/work-words";
+import { llmsText } from "@/lib/seo/llms";
+import { filedUnder } from "@/lib/pages/work-words";
 
 /** The words and the notes change from Notion, so the file is drawn again within the minute. */
 export const revalidate = 60;

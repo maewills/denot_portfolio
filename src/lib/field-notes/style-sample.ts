@@ -9,7 +9,7 @@
  * search engines. Its pictures and files are the site's own public files.
  */
 import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks"
-import { SITE_URL } from "@/lib/notion/config"
+import { SITE_URL } from "@/lib/site-url"
 
 type Run = Record<string, unknown>
 type Style = { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean; underline?: boolean; color?: string; link?: string }

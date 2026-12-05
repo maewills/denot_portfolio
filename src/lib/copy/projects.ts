@@ -1,20 +1,20 @@
 /**
- * The Selected Work book's projects (src/data/projects.ts) as Site Copy
+ * The Selected Work book's projects (src/lib/site/projects.ts) as Site Copy
  * slots: `book.project.<id>.<field>`. The data file keeps each project's
  * shape, id, picture and screenshots; every word a reader sees, in the book
  * and in its case study, comes from Notion, with the data file's words as the
  * fallback, and so can its screenshots (src/lib/site/shots.ts). Its Work
  * row in Notion fills its name, tagline, hook, year, role and link over
- * both (src/lib/site/work-words.ts).
+ * both (src/lib/pages/work-words.ts).
  *
  * Imports nothing that reaches the server alone, so the book (a client
  * component) and the registry share it.
  */
-import { projects } from "@/data/projects"
+import { projects } from "@/lib/site/projects"
 import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 import { siteOf } from "@/lib/site/web-address"
-import { itemsOf, type Reader } from "./words"
-import type { Project } from "@/types"
+import { itemsOf, type Reader } from "./reader"
+import type { Project } from "@/lib/site/project-types"
 
 type ProjectKey = `book.project.${string}`
 
@@ -40,7 +40,7 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
     out[k("shotCaption")] = p.shotCaption
     p.stack.forEach((s, i) => (out[k(`stack.${i + 1}`)] = s))
     // The live work's address and how the link names it, for a project
-    // that has one: a Work row's Link can move it (src/lib/site/work-words.ts).
+    // that has one: a Work row's Link can move it (src/lib/pages/work-words.ts).
     if (p.site) {
       out[k("url")] = p.site.url
       out[k("site")] = p.site.label
@@ -54,7 +54,7 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
 }
 
 /** The projects with their words from `t` and their pictures: those set in
- *  Notion (`shots`, src/lib/site/work-pictures.ts) before the data file's;
+ *  Notion (`shots`, src/lib/content/work-pictures.ts) before the data file's;
  *  everything else as the data file has it. */
 export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {

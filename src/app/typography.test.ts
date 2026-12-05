@@ -102,7 +102,7 @@ describe("large Fraunces headings", () => {
   });
 
   it("hold where a heading sets its own type inline", () => {
-    const hero = read("src/components/Hero.tsx");
+    const hero = read("src/components/home/Hero.tsx");
     expect(hero.match(/letterSpacing: "-0\.03em",\s*lineHeight: 1,/g)).toHaveLength(2);
     // Privacy and Terms: both titles are the legal page's
     expect(read("src/components/LegalPage.tsx")).toMatch(/letterSpacing: '-0\.03em',[\s\S]{0,80}lineHeight: 1,/);

@@ -379,7 +379,7 @@ function rows(base: string): Row[] {
 
 /** Page rows beside the About row: the CV's, the Links page's, Privacy's
  *  and the home page's, whose bodies are those pages' words
- *  (src/lib/notion/page-body.ts); an unticked CV row, never fetched; and a
+ *  (src/lib/pages/page-body.ts); an unticked CV row, never fetched; and a
  *  row for a page the site does not have, never read. */
 const PAGE_ROWS: Row[] = [
   { id: fakeId("page:cv"), kind: "Page", title: "CV", published: true, slug: "cv", created: "2026-11-05T09:00:00.000Z" },
@@ -519,7 +519,7 @@ function artRows(base: string): Row[] {
 export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
 
 /** Each Work row's Title: the work's name, as the site already has it, so a
- *  row that changes nothing else changes nothing (src/lib/site/work-words.ts). */
+ *  row that changes nothing else changes nothing (src/lib/pages/work-words.ts). */
 const WORK_NAMES: Record<string, string> = {
   starboard: "Starboard Manifest",
   repothem: "REPO THEM",

@@ -1,5 +1,5 @@
 /**
- * Prints each page's body as a Page row holds it (src/lib/notion/page-body.ts,
+ * Prints each page's body as a Page row holds it (src/lib/pages/page-body.ts,
  * `pageBodyBlocks`): Notion's blocks, as JSON, written from the page's words,
  * which the site reads back to the same words. It talks to nothing, Notion
  * included.
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs"
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots"
 import { makeT } from "@/lib/copy/words"
 import { calmDashes } from "@/lib/notion/dashes"
-import { PAGE_SLUGS, isPageSlug, pageBodyBlocks, pageSlots } from "@/lib/notion/page-body"
+import { PAGE_SLUGS, isPageSlug, pageBodyBlocks, pageSlots } from "@/lib/pages/page-body"
 
 const args = process.argv.slice(2)
 const at = args.indexOf("--copy")

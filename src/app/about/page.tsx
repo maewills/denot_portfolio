@@ -4,15 +4,16 @@ import Link from "next/link";
 import { FollowBlock } from "@/components/FollowBlock";
 import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/field-notes/JsonLd";
-import { projects, workUrl } from "@/data/projects";
+import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { commaList, sitePageMetadata } from "@/lib/copy/metadata";
+import { commaList, sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import { resolveCopy } from "@/lib/copy/slots";
-import { fillIn, makeT } from "@/lib/copy/words";
-import { pictureProps } from "@/lib/field-notes/media-sizes";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT } from "@/lib/copy/words";
+import { pictureProps } from "@/lib/media/media-sizes";
 import { portraitOf } from "@/lib/site/author";
-import { profilePageJsonLd } from "@/lib/site/jsonld";
+import { profilePageJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */

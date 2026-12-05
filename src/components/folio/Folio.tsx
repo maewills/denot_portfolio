@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
-import { illustrationFor } from "@/data/illustrations";
+import { illustrationFor } from "@/lib/site/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { PageLeaf } from "./PageLeaf";
 import { roman, type TurnMethod } from "./flip-math";
