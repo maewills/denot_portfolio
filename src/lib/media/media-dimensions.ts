@@ -74,8 +74,9 @@ async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null>
  *  Throws for anything that says nothing of the file itself (the header
  *  comment lists them), so `pictureSize` never keeps it. */
 export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
-  // as Notion gives it this moment: an address kept for another request may be near its hour
-  const address = await upstreamFor(ref, true)
+  // as Notion gives it this moment: an address kept for another request may be
+  // near its hour. Read during a render, so the kept answer is left be.
+  const address = await upstreamFor(ref, "now")
   if (!address) throw new Error("Notion no longer lists the file")
   const response = await fetchPublic(
     address,

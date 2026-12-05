@@ -8,6 +8,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 /** Next's data cache, in memory: kept by key, let go by tag. */
 const store = vi.hoisted(() => new Map<string, { value: Promise<unknown>; tags: string[] }>());
+/** While a page renders, Next refuses revalidateTag, as here. */
+const render = vi.hoisted(() => ({ on: false }));
 vi.mock("next/cache", () => ({
   unstable_cache:
     (fn: () => Promise<unknown>, key: string[], options: { tags?: string[] } = {}) =>
@@ -17,6 +19,7 @@ vi.mock("next/cache", () => ({
       return store.get(k)!.value;
     },
   revalidateTag: (tag: string) => {
+    if (render.on) throw new Error(`Route used "revalidateTag ${tag}" during render which is unsupported`);
     for (const [k, entry] of store) if (entry.tags.includes(tag)) store.delete(k);
   },
 }));
@@ -41,6 +44,7 @@ afterAll(async () => {
   await fake.close();
 });
 beforeEach(() => {
+  render.on = false;
   store.clear();
   fake.requests.length = 0;
 });
@@ -87,6 +91,20 @@ describe("/media", () => {
     const bytes = Buffer.from(await res.arrayBuffer());
     const sharp = (await import("sharp")).default;
     expect((await sharp(bytes).metadata()).width).toBe(640);
+  });
+
+  it("reads a picture's size during a render, asking Notion afresh and leaving the kept answer be", async () => {
+    const { note } = await gridNote();
+    expect((await get(mediaUrl(note.cover!, "cover"))).status).toBe(200);
+    const kept = [...store.keys()];
+    fake.requests.length = 0;
+    render.on = true;
+    const { measurePicture } = await import("@/lib/media/media-dimensions");
+    const size = await measurePicture(note.cover!);
+    expect(size?.width).toBeGreaterThan(0);
+    expect(size?.height).toBeGreaterThan(0);
+    expect(pageLookups()).toBe(1);
+    expect([...store.keys()]).toEqual(kept);
   });
 
   it("asks Notion once for all of a page's pictures, whatever their versions", async () => {

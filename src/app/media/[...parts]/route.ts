@@ -170,7 +170,7 @@ async function fetchWithRetry(
     let again: string | undefined = url
     if (!ref.external) {
       try {
-        again = await upstreamFor(ref, true)
+        again = await upstreamFor(ref, "replace")
       } catch (error) {
         console.error(`[media] Notion could not be asked again for a file: ${notionSaid(error)}`)
         again = undefined

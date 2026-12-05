@@ -72,9 +72,11 @@ const ownerTag = (ref: MediaRef) => `media-owner:${ref.owner}:${ref.id}`
  * a new one behind, and an address past its expiry is refused. So each
  * answer carries when it was given, and one no longer `stillFresh` is not
  * used: Notion is asked there and then, and the kept one is let go, so the
- * next request keeps the new. `fresh` skips the kept answer outright.
+ * next request keeps the new. `fresh` skips the kept answer outright:
+ * "replace" also lets it go, which Next allows only outside a render (a route
+ * handler); "now" leaves it, so a render may ask.
  */
-function cachedOwnerFiles(ref: MediaRef, fresh = false): Promise<OwnerFiles> {
+function cachedOwnerFiles(ref: MediaRef, fresh?: Fresh): Promise<OwnerFiles> {
   // one answer for all of an owner's files, whatever each one's version
   const key = `${ref.owner}:${ref.id}${fresh ? ":fresh" : ""}`
   let pending = asking.get(key)
@@ -86,15 +88,15 @@ function cachedOwnerFiles(ref: MediaRef, fresh = false): Promise<OwnerFiles> {
       asked = true
       return { at: Date.now(), files: await ownerFiles(ref.owner, ref.id) }
     }
-    const now = async () => {
-      revalidateTag(ownerTag(ref), { expire: 0 })
+    const now = async (forget: boolean) => {
+      if (forget) revalidateTag(ownerTag(ref), { expire: 0 })
       return (await ask()).files
     }
     pending = (
       fresh
-        ? now()
+        ? now(fresh === "replace")
         : unstable_cache(ask, ["media-owner-v4", ref.owner, ref.id], { revalidate: FRESH_MS / 1000, tags: [ownerTag(ref)] })().then((kept) =>
-            asked || stillFresh(kept.at, kept.files.until) ? kept.files : now(),
+            asked || stillFresh(kept.at, kept.files.until) ? kept.files : now(true),
           )
     ).finally(() => asking.delete(key))
     asking.set(key, pending)
@@ -111,8 +113,15 @@ function fileIn(files: OwnerFiles, ref: MediaRef): string | undefined {
   return undefined
 }
 
+/** How fresh an address must be: as Notion says it this moment, letting the
+ *  kept answer go ("replace", route handlers only) or leaving it ("now",
+ *  safe in a render). */
+export type Fresh = "now" | "replace"
+
 /**
- * Where the file is right now; `fresh`: as Notion says this moment.
+ * Where the file is right now; `fresh`: as Notion says this moment. Without
+ * `fresh`, a kept answer found stale is replaced, so call it from a route
+ * handler, never a render.
  *
  * The kept answer is the owner's, for all its files, and an address names its
  * own file's version (fileVersion). So a file replaced since the answer was
@@ -122,7 +131,7 @@ function fileIn(files: OwnerFiles, ref: MediaRef): string | undefined {
  * every cache would then keep for a year, nor refused for the 50 minutes the
  * kept answer has left.
  */
-export async function upstreamFor(ref: MediaRef, fresh = false): Promise<string | undefined> {
+export async function upstreamFor(ref: MediaRef, fresh?: Fresh): Promise<string | undefined> {
   if (ref.external) return ref.external
   if (!notionConfigured()) return undefined
   const url = fileIn(await cachedOwnerFiles(ref, fresh), ref)
@@ -130,5 +139,5 @@ export async function upstreamFor(ref: MediaRef, fresh = false): Promise<string 
   // not in the kept answer at all (a cover given to a page that had none, a
   // fourth file added to a property), or there as another version
   const stale = !url || (FILE_VERSION.test(ref.v) && fileVersion(url, "") !== ref.v)
-  return stale ? fileIn(await cachedOwnerFiles(ref, true), ref) : url
+  return stale ? fileIn(await cachedOwnerFiles(ref, "replace"), ref) : url
 }
