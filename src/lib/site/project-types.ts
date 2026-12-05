@@ -5,15 +5,14 @@ export interface ProjectProof {
   caption: string;
 }
 
-export interface ProjectShot {
-  /** Path under /public, e.g. "/work/starboard-desktop.png". */
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  /** A picture from Notion, at the site's media route: drawn as it is served. */
-  remote?: boolean;
-}
+/**
+ * A product shot: a file in /public with its size, e.g.
+ * "/work/starboard-desktop.png"; or a picture from Notion (`remote`), at a
+ * /media address, which has no size the page knows and is drawn as served.
+ */
+export type ProjectShot =
+  | { src: string; alt: string; width: number; height: number; remote?: false }
+  | { src: string; alt: string; remote: true };
 
 export interface ProjectSite {
   /** Where the work lives, e.g. "https://www.starboardmanifest.com/". */

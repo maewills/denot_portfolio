@@ -50,7 +50,7 @@ export function shotsFor(own: Shots | undefined, uploaded: Partial<Record<Device
   for (const device of DEVICES) {
     const src = uploaded?.[device];
     const file = own?.[device];
-    if (src) out[device] = { src, alt: alt(device), width: 0, height: 0, remote: true };
+    if (src) out[device] = { src, alt: alt(device), remote: true };
     else if (file) out[device] = { ...file, alt: alt(device) };
   }
   return out.desktop || out.phone ? out : undefined;

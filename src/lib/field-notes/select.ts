@@ -85,8 +85,10 @@ export const noteUrl = (note: Pick<FieldNote, "slug">): string => `${FIELD_NOTES
 export const tagUrl = (slug: string): string => `${FIELD_NOTES_PATH}/tag/${slug}`
 
 /**
- * The site address for a Notion page ID, when that page is a live note: what
- * a page mention or a "link to page" block in a note becomes. Notion IDs
+ * The site address for a Notion page ID, when that page is among `notes`:
+ * what a page mention or a "link to page" block in a note becomes. Only a
+ * live note should be linked to, so the caller hands in the live ones
+ * (liveNotes); this does not check. Notion IDs
  * arrive with and without dashes, so both are compared without.
  */
 export function urlForNotionId(notes: FieldNote[], id: string): string | undefined {

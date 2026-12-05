@@ -210,6 +210,8 @@ describe("client work is low key", () => {
       expect(existsSync(join(process.cwd(), "public", entry.image)), entry.slug).toBe(true);
       for (const shot of Object.values(entry.shots ?? {})) {
         expect(existsSync(join(process.cwd(), "public", shot!.src)), shot!.src).toBe(true);
+        // the code's own files: in /public, with their size
+        if (shot!.remote) throw new Error(`${shot!.src} is a Notion picture in the code's data`);
         expect(shot!.width).toBeGreaterThan(0);
         expect(shot!.height).toBeGreaterThan(0);
         expect(shot!.alt.length).toBeGreaterThan(12);
@@ -237,6 +239,7 @@ describe("client work is low key", () => {
     const shots = [...ENTRIES, ...projects].flatMap((item) => Object.values(item.shots ?? {}));
     expect(shots.length).toBeGreaterThan(20);
     for (const shot of shots) {
+      if (shot!.remote) throw new Error(`${shot!.src} is a Notion picture in the code's data`);
       const { width, height } = await sharp(join(process.cwd(), "public", shot!.src)).metadata();
       expect({ width, height }, shot!.src).toEqual({ width: shot!.width, height: shot!.height });
     }

@@ -87,8 +87,9 @@ export const notionConfigured = (): boolean => Boolean(notionToken() && notionDa
 
 /**
  * What is wrong with the Notion connection, in words, or undefined when
- * nothing is. Names the variable and how long its value is, never the value,
- * so it is safe in a log.
+ * nothing is. Names the variable and, for the token, how long it is, never
+ * its value, so it is safe in a log. The database ID, which is no secret, is
+ * shown as it was set.
  */
 export function notionSetupProblem(): string | undefined {
   const where = `this deployment (environment: ${process.env.VERCEL_ENV?.trim() || process.env.NODE_ENV || "unknown"})`
@@ -106,7 +107,7 @@ export function notionSetupProblem(): string | undefined {
 
 /**
  * A stand-in for api.notion.com, for the end-to-end tests
- * (e2e/support/fake-notion.ts), which also serves the stand-in's files. Never
+ * (e2e/support/fake-notion.mts), which also serves the stand-in's files. Never
  * set it on a live deployment: the site would read its notes from wherever
  * it points.
  */

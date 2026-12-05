@@ -94,6 +94,7 @@ function trim(raw: RawBlock): NBlock | null {
 export async function fetchBlockTree(rootId: string, list: ListChildren): Promise<NBlock[]> {
   let count = 0
   let warned = false
+  let warnedDeep = false
 
   const children = async (blockId: string, depth: number): Promise<NBlock[]> => {
     const raws: RawBlock[] = []
@@ -123,7 +124,13 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
       blocks.map(async (block, i) => {
         const raw = raws.find((r) => r.id === block.id)
         if (!raw?.has_children || NO_DESCENT.has(block.type)) return
-        if (depth + 1 > MAX_DEPTH) return
+        if (depth + 1 > MAX_DEPTH) {
+          if (!warnedDeep) {
+            warnedDeep = true
+            console.warn(`[notion] ${rootId} nests deeper than ${MAX_DEPTH} levels; the blocks below are left out`)
+          }
+          return
+        }
         const syncedFrom =
           block.type === "synced_block"
             ? ((block.synced_block as { synced_from?: { block_id?: string } | null })?.synced_from?.block_id ?? undefined)

@@ -222,7 +222,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
     fetchPublic(
       range ? address : sourceAt(address, width),
       { headers: { Accept: "*/*", ...(range ? { Range: range } : {}) }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
-      // a stand-in Notion under test (e2e/support/fake-notion.ts); production has none
+      // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
       { standIn: notionApiBaseUrl() },
     ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))))
 

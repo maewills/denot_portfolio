@@ -39,7 +39,7 @@ export function pagePicture(content: Pick<SiteContent, "copy" | "pictures">, key
 }
 
 /**
- * The card drawn from her name and roles (src/app/opengraph-image.tsx): what a
+ * The card drawn from her name and roles (src/app/opengraph-image/route.tsx): what a
  * page shares when Notion has no picture for it, so no link to the site ever
  * shares bare.
  */

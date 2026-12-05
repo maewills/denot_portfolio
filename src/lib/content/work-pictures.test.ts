@@ -38,7 +38,7 @@ describe("which picture a frame shows", () => {
     const shots = shotsFor({ desktop: file }, { phone: "/media/t.s/phone.png" }, (device) => `slot ${device}`);
     expect(shots).toEqual({
       desktop: { ...file, alt: "slot desktop" },
-      phone: { src: "/media/t.s/phone.png", alt: "slot phone", width: 0, height: 0, remote: true },
+      phone: { src: "/media/t.s/phone.png", alt: "slot phone", remote: true },
     });
     expect(shotsFor({ desktop: file }, { desktop: "/media/t.s/new.png" }, () => "")?.desktop).toMatchObject({ src: "/media/t.s/new.png", remote: true });
   });
@@ -85,7 +85,7 @@ describe("the work, drawn with them", () => {
   it("gives a case study's frames Notion's pictures, described by its slots", () => {
     const shots = { starboard: { desktop: "/media/t.s/board.png" } };
     const [starboard] = projectsWithWords(words({ "book.project.starboard.shot.desktop": "The new home page" }), projects.filter((p) => p.id === "starboard"), shots);
-    expect(starboard.shots?.desktop).toEqual({ src: "/media/t.s/board.png", alt: "The new home page", width: 0, height: 0, remote: true });
+    expect(starboard.shots?.desktop).toEqual({ src: "/media/t.s/board.png", alt: "The new home page", remote: true });
     expect(starboard.shots?.phone?.src).toBe(projects.find((p) => p.id === "starboard")?.shots?.phone?.src);
   });
 

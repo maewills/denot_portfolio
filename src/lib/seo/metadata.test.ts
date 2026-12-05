@@ -3,7 +3,7 @@
  * The metadata, built from slots: each expected value below is what a page
  * says with nothing in Notion. The site names Megan Aileen Williams in its
  * title, description and structured data, and a page with no picture in
- * Notion shares the card drawn from her name (src/app/opengraph-image.tsx).
+ * Notion shares the card drawn from her name (src/app/opengraph-image/route.tsx).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
