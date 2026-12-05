@@ -1,0 +1,290 @@
+/* The Experience Design slider (BeforeAfterSlider.tsx): the "before" world
+   of shouted words, the drawn cat, and the paper page whose edge is moved
+   (use-slide-edge.ts). A phone (below 768px, use-is-mobile.ts) gets the
+   smaller sizes in the media query at the foot. The global class names on the
+   same elements (draggable-area, img-wrap, xd-words…) are for tests and for
+   globals.css (the veil, the keyboard focus ring, the sign). */
+
+.section {
+  position: relative;
+  /* A stacking context of its own: the area (10) and sign (11) stay local to
+     it, and at 1 it stays under the footer (20), the leaf pile (GROUND_LAYER)
+     and the falling leaves (12), so the slider hides none of them. */
+  z-index: 1;
+  min-height: 100vh;
+  padding-bottom: 40px;
+  background-color: var(--color-paper);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 70vh;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.outer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The whole slider is the control, above everything; on a computer it stops
+   200px short of the foot, so the leaf pile on top does not fight the grab
+   cursor. Vertical scrolling is left to the browser. */
+.area {
+  position: absolute;
+  inset: 0 0 200px;
+  z-index: 10;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+.area[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The sign at the page's edge: drawn only, never the control */
+.dragger {
+  position: absolute;
+  top: 10%;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  height: 300px;
+  border-radius: 15px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The world before: the season's colour behind six shouted words */
+.before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: visible;
+  background-color: rgb(var(--slider-before-rgb) / 0.88);
+}
+
+.shout {
+  width: calc(100% - 80px);
+  min-width: auto;
+  margin-left: 40px;
+  padding-top: 20px;
+  text-align: left;
+}
+
+.word {
+  overflow: visible;
+  color: var(--color-paper);
+  text-align: left;
+  text-transform: uppercase;
+}
+.word1 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(6rem, 16vw, 12rem);
+  font-weight: 900;
+  line-height: 0.65;
+  letter-spacing: -0.04em;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 80px rgba(255, 255, 255, 0.1);
+  transform: perspective(500px) rotateY(-2deg);
+}
+.word2 {
+  margin-bottom: 0.25rem;
+  font-size: clamp(7rem, 18vw, 14rem);
+  font-weight: 900;
+  line-height: 0.55;
+  letter-spacing: -0.05em;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 120px rgba(255, 255, 255, 0.15);
+  transform: perspective(500px) rotateY(2deg);
+}
+.word3 {
+  margin-top: 1rem;
+  font-size: clamp(4rem, 12vw, 8rem);
+  font-weight: 800;
+  line-height: 0.7;
+  letter-spacing: -0.03em;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+  transform: perspective(500px) rotateY(-1deg);
+}
+/* The last three, set alike */
+.closingWord {
+  font-size: clamp(5rem, 14vw, 10rem);
+  font-weight: 800;
+  line-height: 0.65;
+  letter-spacing: -0.04em;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.3), 0 0 60px rgba(255, 255, 255, 0.2);
+  transform: perspective(500px) rotateY(1deg);
+}
+
+/* The cat, between the world and the page */
+.cat {
+  position: absolute;
+  right: -200px;
+  bottom: -300px;
+  z-index: 2;
+  width: 1152px;
+  height: 1152px;
+}
+.cat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgb(var(--k-26-15-2) / 0.4)) drop-shadow(0 0 20px rgb(var(--k-212-184-96) / 0.3));
+}
+
+/* The page, cut at its edge (use-slide-edge.ts sets the clip as it moves) */
+.after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  clip-path: inset(0 25% 0 0);
+  background: rgb(var(--slider-after-rgb) / 0.7);
+  box-shadow: inset 0 0 30px rgb(var(--k-26-15-2) / 0.07), 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.corner {
+  top: 8px;
+  left: 8px;
+  background: rgb(var(--slider-mark-rgb) / 0.55);
+}
+
+/* The page's words, over the veil (globals.css, .xd-veil) */
+.words {
+  position: absolute;
+  top: 50%;
+  left: 2rem;
+  z-index: 10;
+  max-width: 40%;
+  transform: translateY(-50%);
+}
+.column {
+  overflow-y: hidden;
+}
+.stack {
+  max-width: 100%;
+}
+
+/* "Experience design", as the site labels its sections */
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 30px;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(var(--slider-label-rgb) / 0.88);
+}
+.label :global(.orn-fleuron) {
+  font-size: 0.8rem;
+  background: rgb(var(--slider-label-rgb) / 0.88);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+}
+.kicker {
+  margin-bottom: 0.5rem;
+  color: var(--slider-ink);
+}
+.title {
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--slider-title);
+}
+.line {
+  color: var(--slider-ink);
+}
+.closing {
+  margin-bottom: 80px;
+}
+
+.rules {
+  padding-block: 1.5rem;
+}
+.flourish {
+  width: min(100%, 16rem);
+  margin-inline: 0;
+  color: rgb(var(--slider-mark-rgb) / 0.8);
+}
+.flourishAbove {
+  margin-bottom: 2rem;
+}
+.flourishBelow {
+  margin-top: 2rem;
+}
+.ifs {
+  margin-top: 1rem;
+}
+
+@media (max-width: 767px) {
+  .section {
+    min-height: 70vh;
+    padding-bottom: 0;
+  }
+  .stage {
+    height: 65vh;
+  }
+  .outer {
+    height: 70vh;
+  }
+  .area {
+    bottom: 0;
+  }
+  .shout {
+    min-width: 200px;
+  }
+  .word1 {
+    font-size: clamp(4.5rem, 12vw, 9rem);
+  }
+  .word2 {
+    font-size: clamp(5rem, 13vw, 10rem);
+  }
+  .cat {
+    right: -40px;
+    bottom: -40px;
+    width: 380px;
+    height: 380px;
+  }
+  .words {
+    left: 1rem;
+    max-width: 62%;
+  }
+  /* the kicker sits right on the title */
+  .kicker {
+    margin-bottom: 0;
+  }
+  .title {
+    font-size: 2rem;
+  }
+  .line {
+    font-size: 1rem;
+  }
+  .closing {
+    margin-bottom: 0;
+  }
+}
