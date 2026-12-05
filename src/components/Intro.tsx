@@ -1,8 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
+import { useSeen } from "@/lib/motion/use-seen";
 import { makeT, type Words } from "@/lib/copy/words";
+
+const BUILDS = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5"] as const;
 
 const RISE: Rise = { y: 30, duration: 1, ease: "power2.out", pieces: ".intro-element", stagger: 0.2 };
 
@@ -11,7 +14,13 @@ export function Intro({ words }: { words: Words }) {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const buildsRef = useRef<HTMLUListElement>(null);
+
   useScrollEntrance(sectionRef, contentRef, RISE);
+  useSeen(buildsRef);
+
+  // a line with no words is left out, and the rest are numbered as shown
+  const builds = BUILDS.map((slot) => t(slot)).filter(Boolean);
 
   return (
     <section
@@ -56,15 +65,19 @@ export function Intro({ words }: { words: Words }) {
                 <p className="text-body text-lg lg:text-xl leading-relaxed font-medium" style={{ color: "var(--color-ink)" }}>
                   {t("intro.builds.heading")}
                 </p>
-                <ul className="space-y-3 text-body text-lg lg:text-xl leading-relaxed">
-                  {(["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5"] as const).map((k) =>
-                    t(k) ? (
-                      <li key={k} className="flex items-start gap-3">
-                        <span className="orn-bullet" aria-hidden="true" style={{ marginTop: "0.5em" }} />
-                        <span>{t(k)}</span>
-                      </li>
-                    ) : null,
-                  )}
+                {/* What Denot builds, as a book's list of plates: each line
+                    numbered, ruled in pencil, a fleuron at its end. As the
+                    list is reached its lines are set one after another: its
+                    number (drawn by CSS, so the words are the list's only text), the words rising, the rule drawn under them and
+                    the fleuron spun into place (globals.css, "What Denot
+                    builds"). */}
+                <ul ref={buildsRef} className="builds">
+                  {builds.map((words, i) => (
+                    <li key={words} className="builds-item" style={{ "--i": i } as CSSProperties}>
+                      <span className="builds-words">{words}</span>
+                      <span className="orn-bullet builds-mark" aria-hidden="true" />
+                    </li>
+                  ))}
                 </ul>
               </div>
 

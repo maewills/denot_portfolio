@@ -15,7 +15,7 @@ import { studyOrder } from "@/lib/site/book";
 import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/site/jsonld";
-import { ABOUT_PATH, CV_PATH, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, WORK_PATH } from "@/lib/site/person";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/site/work-pictures";
 import { filedUnder } from "@/lib/site/work-words";
@@ -173,9 +173,6 @@ export default async function WorkPage() {
             </ol>
           </div>
         ))}
-        <Link href={CV_PATH} className="pg-more-link pencil-arrow">
-          {t("portfolio.ui.cv")}
-        </Link>
       </nav>
 
       {chapters.map(({ theme, label, plates }) => (

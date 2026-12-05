@@ -12,6 +12,7 @@ import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
+import { onceInView } from "@/lib/motion/once-in-view";
 import { PageLeaf } from "./PageLeaf";
 import { roman, type TurnMethod } from "./flip-math";
 import { useFlip } from "./useFlip";
@@ -62,22 +63,17 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
     onTurned,
   });
 
-  // Lift the first page's corner once, the first time the book is in view.
+  // Lift the first page's corner once, the first time the book is in view
+  // (even when it is scrolled to as the page loads: once-in-view.ts).
   useEffect(() => {
     const el = book.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el) return;
     let timer = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting) return;
-        observer.disconnect();
-        timer = window.setTimeout(peek, 700);
-      },
-      { threshold: 0.6 }
-    );
-    observer.observe(el);
+    const stop = onceInView(el, 0.6, () => {
+      timer = window.setTimeout(peek, 700);
+    });
     return () => {
-      observer.disconnect();
+      stop();
       window.clearTimeout(timer);
     };
   }, [book, peek]);
