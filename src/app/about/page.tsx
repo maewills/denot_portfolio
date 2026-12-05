@@ -12,7 +12,7 @@ import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
 import { picture } from "@/lib/field-notes/media-sizes";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/site/jsonld";
-import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -114,9 +114,6 @@ export default async function AboutPage() {
             <Link href={WORK_PATH} className="btn btn-primary">
               {t("profile.ui.cta.work")}
             </Link>
-            <Link href={CV_PATH} className="btn btn-secondary">
-              {t("profile.ui.cta.cv")}
-            </Link>
             <a href={`mailto:${PERSON.email}`} className="btn btn-secondary btn-arrow">
               {t("profile.ui.cta.hello")}
             </a>
@@ -157,9 +154,11 @@ export default async function AboutPage() {
                   {paragraph}
                 </p>
               ))}
-              <Link href={facet.href} className="pg-more-link pencil-arrow">
-                {facet.more}
-              </Link>
+              {facet.href ? (
+                <Link href={facet.href} className="pg-more-link pencil-arrow">
+                  {facet.more}
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>

@@ -117,6 +117,23 @@ steps 3 and 4 with one line: `useScrollEntrance(sectionRef, contentRef, RISE)`
 and `e2e/entrances.spec.ts` checks that no piece is still waiting for the
 clock a second before it runs out.
 
+## Small pieces set as they are reached
+
+Below the fold, a small piece can have a CSS entrance of its own, played once
+as it comes into view, on touch screens too: `useSeen(ref)`
+(`src/lib/motion/use-seen.ts`) sets `data-seen="wait"` on the element when
+script runs and `data-seen="in"` when it is reached; CSS hides its pieces
+under `wait` and animates them in under `in`. With reduced motion or no script
+the attribute is never set, so the piece is simply there: it needs no clock.
+The home page's "Denot builds" list (`Intro.tsx`; globals.css, "What Denot
+builds") and the footer's marks (`UnderLeafSection.tsx`) are set this way.
+Not for what can be on screen at the first paint: that would show, go and
+come back.
+
+The footer's marks move as the link-in-bio page's do ([links.md](links.md)):
+a press drops a ring of ink with the same `dropRipple`
+(`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces.
+
 ## Where the code is
 
 | | |

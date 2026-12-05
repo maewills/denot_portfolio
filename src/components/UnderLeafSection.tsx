@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, type CSSProperties } from "react";
 import Link from "next/link";
+import { dropRipple } from "@/lib/motion/ripple";
 import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
+import { useSeen } from "@/lib/motion/use-seen";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
@@ -32,7 +34,18 @@ export function UnderLeafSection({ words }: { words: Words }) {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const marksRef = useRef<HTMLUListElement>(null);
+
   useScrollEntrance(sectionRef, contentRef, RISE);
+  // the marks pop in one after another as the footer is reached
+  useSeen(marksRef, 0.6);
+
+  /** A press drops a ring of ink in the mark, as on the link-in-bio page. */
+  const onPress = (event: React.PointerEvent<HTMLUListElement>) => {
+    const mark = (event.target as Element).closest<HTMLElement>(".footer-icon");
+    if (!mark || event.button > 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    dropRipple(mark, event, "footer-ripple");
+  };
 
   return (
     <section
@@ -62,34 +75,26 @@ export function UnderLeafSection({ words }: { words: Words }) {
 
         {/* Where to find her, as marks: her address first (a click is
             contact_clicked), then her profiles in their order
-            (src/lib/site/person.ts). Each is named for a screen reader, and
-            on hover, by its slot. */}
-        <ul className="footer-social" data-track-location="footer">
-          <li>
-            <a
-              href={`mailto:${PERSON.email}`}
-              className="footer-icon"
-              aria-label={t("footer.links.email")}
-              title={t("footer.links.email")}
-            >
+            (src/lib/site/person.ts). Each is named for a screen reader by its
+            slot, and on hover or focus on a slip beneath it (data-tip). They
+            move as the link-in-bio page's do: popped in one by one, pumpkin
+            swelling from the middle, a lift and a tilt, ink where pressed. */}
+        <ul ref={marksRef} className="footer-social" data-track-location="footer" onPointerDown={onPress}>
+          <li data-tip={t("footer.links.email")} style={{ "--j": 0 } as CSSProperties}>
+            <a href={`mailto:${PERSON.email}`} className="footer-icon" aria-label={t("footer.links.email")}>
               <SocialIcon name="mail" />
             </a>
           </li>
-          {PROFILES.map((profile) => (
-            <li key={profile.id}>
-              <a
-                href={profile.href}
-                target="_blank"
-                rel="me noopener"
-                data-social={profile.id}
-                className="footer-icon"
-                aria-label={t(`profile.social.${profile.id}.label` as SlotKey)}
-                title={t(`profile.social.${profile.id}.label` as SlotKey)}
-              >
-                <SocialIcon name={profile.id as IconName} />
-              </a>
-            </li>
-          ))}
+          {PROFILES.map((profile, j) => {
+            const label = t(`profile.social.${profile.id}.label` as SlotKey);
+            return (
+              <li key={profile.id} data-tip={label} style={{ "--j": j + 1 } as CSSProperties}>
+                <a href={profile.href} target="_blank" rel="me noopener" data-social={profile.id} className="footer-icon" aria-label={label}>
+                  <SocialIcon name={profile.id as IconName} />
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         {/* The endpaper: MW signed in chalk, as if just written, and a swash beneath */}

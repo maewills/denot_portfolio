@@ -1429,6 +1429,70 @@ test.describe("summer's dandelion seeds", () => {
 
 });
 
+test.describe("the ground stays under all that floats over the page", () => {
+  /**
+   * What is drawn on top at a point, were everything there to take clicks:
+   * the ground and the bat take none, so each is first made to.
+   */
+  const onTop = (page: Page, at: { x: number; y: number }, owners: string[]) =>
+    page.evaluate(({ at, owners }) => {
+      for (const el of document.querySelectorAll<HTMLElement>("footer *, .season-bat, .season-bat *")) el.style.pointerEvents = "auto";
+      const top = document.elementFromPoint(at.x, at.y);
+      return owners.find((owner) => top?.closest(owner)) ?? top?.tagName ?? null;
+    }, { at, owners });
+
+  const SITE_NAV = "nav[data-entrance]";
+  const STRIP = "footer + section";
+
+  /** What is drawn on top in the middle of the footer strip's top edge, which the pile lies across. */
+  async function onTopOfThePile(page: Page) {
+    const strip = page.locator(STRIP);
+    await strip.scrollIntoViewIfNeeded();
+    await expect(page.locator('footer img[src*="pile of leaves"]').first()).toBeInViewport();
+    const at = await strip.evaluate((el) => ({ x: innerWidth / 2, y: el.getBoundingClientRect().top + 8 }));
+    return onTop(page, at, [SITE_NAV, "footer", STRIP]);
+  }
+
+  test("the leaf pile is over the footer strip, and under the phone menu", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    await returning(page);
+    await page.goto("/about");
+    await expect.poll(() => onTopOfThePile(page)).toBe("footer");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator(".nav-menu")).toBeVisible();
+    await expect.poll(() => onTopOfThePile(page)).toBe(SITE_NAV);
+  });
+
+  test("the leaf pile is under the bookmark, the Festive bulb and the bat", async ({ page }) => {
+    await returning(page, { "denot-decorations": "on" });
+    await page.goto("/");
+    const bat = page.locator(".season-bat");
+    await expect(bat).toBeVisible();
+    // every layer, as numbers: the ground between the footer strip and what floats
+    const layers = await page.evaluate(() => {
+      const z = (selector: string) => Number(getComputedStyle(document.querySelector(selector)!).zIndex);
+      return { strip: z("footer + section"), ground: z("footer"), bat: z(".season-bat"), bulb: z("[data-festive-button]"), nav: z("nav[data-entrance]") };
+    });
+    expect(layers.ground).toBeGreaterThan(layers.strip);
+    for (const floating of [layers.bat, layers.bulb, layers.nav]) expect(floating).toBeGreaterThan(layers.ground);
+    // and as drawn: the pile scrolled up to where the bat hangs
+    await expect.poll(() => bat.evaluate((el) => el.getAnimations().every((a) => a.playState === "finished"))).toBe(true);
+    const hang = (await bat.boundingBox())!;
+    const at = { x: hang.x + hang.width * 0.4, y: hang.y + hang.height * 0.6 };
+    await page.evaluate((y) => {
+      const pile = document.querySelector('footer img[src*="pile of leaves 2"]')!.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + pile.top + pile.height / 2 - y);
+    }, at.y);
+    await expect
+      .poll(() => page.evaluate((at) => document.elementsFromPoint(at.x, at.y).length && [...document.querySelectorAll("footer img")].some((img) => {
+        const r = img.getBoundingClientRect();
+        return r.left <= at.x && at.x <= r.right && r.top <= at.y && at.y <= r.bottom;
+      }), at))
+      .toBe(true);
+    expect(await onTop(page, at, [".season-bat", "footer"])).toBe(".season-bat");
+  });
+});
+
 test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
   for (const season of ["autumn", "winter", "spring"] as const) {
     test(`${season}: still falling at twenty seconds, over by forty`, async ({ page }) => {

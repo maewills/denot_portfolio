@@ -2,9 +2,11 @@
 
 /* ── Footer: leaf pile anchor ────────────────────────────────────────────────
    The pile renders inside this zero-height footer rather than inside the
-   BeforeAfterSlider section so it lives at z:200 in the root stacking context
-   (> slider section's z:1) and can therefore overlay the slider images on both
-   mobile and desktop without fighting the section's own stacking context.
+   BeforeAfterSlider section so it lives at GROUND_LAYER in the root stacking
+   context (> slider section's z:1) and can therefore overlay the slider images
+   on both mobile and desktop without fighting the section's own stacking
+   context. GROUND_LAYER keeps it under everything that floats over the page:
+   the nav with its phone menu and bookmark, the Festive bulb and bat.
 
    The pile container uses a negative top to reach upward into the section
    above (pileH pixels), so the pile straddles the section/footer boundary:
@@ -21,7 +23,7 @@ import type { CSSProperties } from "react";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
-import { GROUND_ART, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
+import { GROUND_ART, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
 
 /* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
    the dip between its neighbours; none sits high enough to show the edge of
@@ -76,7 +78,7 @@ export function Footer() {
         height:          0,
         backgroundColor: "transparent",
         position:        "relative",
-        zIndex:          200,
+        zIndex:          GROUND_LAYER,
         overflow:        "visible",
       }}
     >

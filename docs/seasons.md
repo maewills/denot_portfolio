@@ -334,6 +334,12 @@ piece below replaces one, with no other code to change.
 
 ### The pile at the foot of the page
 
+The ground sits at `GROUND_LAYER` (`src/lib/season/ground.ts`) in the page's
+stack: over the page's sections and the footer strip it spills onto, under
+everything that floats over the page (the nav with its phone menu and the
+bookmark, the Festive bulb and bat, any pop-up). Anything new that floats
+goes above it.
+
 Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
 `public/pile of leaves 2.png` (one). For a season:
 
