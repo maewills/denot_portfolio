@@ -902,8 +902,8 @@ test.describe("the picker", () => {
     // and above the library stamp, no line between them, each lit and
     // swaying in its own time.
     const lanterns = page.locator("#hero .season-paper-lantern");
-    expect(await lanterns.count()).toBeGreaterThanOrEqual(5);
-    expect(await lanterns.count()).toBeLessThanOrEqual(16);
+    expect(await lanterns.count()).toBeGreaterThanOrEqual(3);
+    expect(await lanterns.count()).toBeLessThanOrEqual(12);
     await expect(page.locator("#hero .season-lantern-line, #hero .season-scene polyline:not(defs polyline)")).toHaveCount(0);
     const hung = await page.evaluate(() => {
       const hero = document.querySelector("#hero")!.getBoundingClientRect();
@@ -919,12 +919,14 @@ test.describe("the picker", () => {
     // right of the words, which end before the middle of the hero
     expect(hung.left).toBeGreaterThan(0.5);
     expect(hung.bottom).toBeLessThan(0.42);
-    // small: a lantern with its strip of paper is under 40 px tall on a laptop, and taller than wide
-    expect(hung.tallest).toBeLessThan(40);
-    expect(hung.tallest).toBeGreaterThan(18);
+    // small: a lantern with its strip of paper is under 32 px tall on a laptop, and taller than wide
+    expect(hung.tallest).toBeLessThan(32);
+    expect(hung.tallest).toBeGreaterThan(16);
     expect(hung.slim).toBe(true);
     // at many heights, not in a row
-    expect(Math.max(...hung.tops) - Math.min(...hung.tops)).toBeGreaterThan(60);
+    expect(Math.max(...hung.tops) - Math.min(...hung.tops)).toBeGreaterThan(40);
+    // and a soft light in the trees under the signature
+    await expect(page.locator("#hero .season-soft-glow")).toHaveCount(1);
     const sways = await page.locator("#hero .season-paper-sway").evaluateAll((all) => all.map((el) => {
       const style = getComputedStyle(el);
       return { name: style.animationName, cycle: style.animationDuration };
@@ -954,7 +956,9 @@ test.describe("the picker", () => {
     await expect(page.locator("#about .season-blossom-tree")).toHaveCount(7);
     expect(await page.locator("#about .season-blossom-tree").evaluateAll((all) => all.every((tree) => tree.querySelectorAll("image").length > 3))).toBe(true);
     await expect(page.locator("#about .season-crown-glow")).toHaveCount(7);
-    expect(await page.locator("#about .season-paper-lantern").count()).toBeGreaterThanOrEqual(5);
+    expect(await page.locator("#about .season-paper-lantern").count()).toBeGreaterThanOrEqual(3);
+    // the two trees in flower behind the words glow softly
+    await expect(page.locator("#about .season-soft-glow")).toHaveCount(2);
     expect(await page.locator("#about .season-dewdrop").count()).toBeGreaterThan(15);
     await expect(page.locator("#about .season-dewdrop").first()).toBeVisible();
 
@@ -1310,7 +1314,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
     await expect(page.locator("#hero .season-paper-lantern").first()).toBeAttached({ timeout: 15_000 });
-    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) {
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-soft-glow", ".season-uplight"]) {
       const first = page.locator(`#hero ${piece}`).first();
       await expect(first).toHaveCSS("animation-name", "none");
       await expect(first).toHaveCSS("opacity", "1");

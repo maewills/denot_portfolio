@@ -373,7 +373,7 @@ describe("drawScene", () => {
       const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
       const tall = land.height * map.scale * land.lanternSize;
       // small: a fiftieth of the picture's height or so, well under a tree-top cell and a half
-      expect(land.lanternSize).toBeLessThan(0.025);
+      expect(land.lanternSize).toBeLessThan(0.016);
       for (const lantern of lanterns) {
         const label = `${w}x${h} at ${lantern.x},${lantern.y}`;
         expect(lantern.size, label).toBeGreaterThan(tall * 0.79);
@@ -408,10 +408,10 @@ describe("drawScene", () => {
       expect(drawScene("spring", land, "t", w, h)).toBe(html);
       // a few wherever the trees are on screen (a phone crops the band's away), never a crowd
       const shown = land.lanternTrees.some(([x0, x1]) => map.x((x0 + x1) / 2) > 0 && map.x((x0 + x1) / 2) < w);
-      if (shown && w >= 1280) expect(lanterns.length, `${w}x${h}`).toBeGreaterThanOrEqual(5);
-      expect(lanterns.length, `${w}x${h}`).toBeLessThanOrEqual(16);
+      if (shown && w >= 1280) expect(lanterns.length, `${w}x${h}`).toBeGreaterThanOrEqual(3);
+      expect(lanterns.length, `${w}x${h}`).toBeLessThanOrEqual(12);
       // not in a row: they hang at many heights
-      if (lanterns.length >= 5) expect(Math.max(...lanterns.map((l) => l.y)) - Math.min(...lanterns.map((l) => l.y))).toBeGreaterThan(tall * 2.5);
+      if (lanterns.length >= 4) expect(Math.max(...lanterns.map((l) => l.y)) - Math.min(...lanterns.map((l) => l.y))).toBeGreaterThan(tall * 2.5);
     }
   });
 
@@ -423,6 +423,57 @@ describe("drawScene", () => {
       expect(x0 >= 0.87 ? y0 : 1).toBeGreaterThanOrEqual(0.2);
     }
     expect(lanternsIn(drawScene("spring", HERO_LANDSCAPE, "t", 390, 844)).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it.each(LANDS)("spring: no lantern hangs in the tree tops of %s, only from the middle and lower boughs", (_name, land) => {
+    // the top quarter of the tree in flower's crown is clear of lanterns
+    const [, ty, , ry] = land.blossomTree;
+    const top = ty - ry + (ry * 2) / 4;
+    for (const [w, h] of BOXES) {
+      for (const lantern of lanternsIn(drawScene("spring", land, "t", w, h))) {
+        expect(toPicture(land, w, h, lantern.x, lantern.y)[1], `${w}x${h} at ${lantern.x},${lantern.y}`).toBeGreaterThanOrEqual(top);
+      }
+    }
+  });
+
+  it.each(LANDS)("spring: a soft light in the trees of %s where the owner asked, subtle, breathing with the rest", (_name, land) => {
+    const [w, h] = [1440, 900];
+    const html = drawScene("spring", land, "t", w, h);
+    const glows = [...html.matchAll(/<g class="season-soft-glow">(.*?)<\/g>/g)];
+    expect(glows).toHaveLength(land.glows.length);
+    expect(land.glows.length).toBeGreaterThan(0);
+    land.glows.forEach(([x, y, rx, ry, strength], i) => {
+      const layers = [...glows[i][1].matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="[\d.]+" ry="[\d.]+" fill="url\(#t-crown\)" fill-opacity="([\d.]+)"\/>/g)];
+      expect(layers).toHaveLength(Math.ceil(strength));
+      // the layers together give its strength
+      expect(layers.reduce((sum, m) => sum + Number(m[3]), 0)).toBeCloseTo(strength, 1);
+      for (const m of layers) expect(Number(m[3])).toBeLessThanOrEqual(1);
+      const [fx, fy] = toPicture(land, w, h, Number(layers[0][1]), Number(layers[0][2]));
+      expect(fx).toBeCloseTo(x, 2);
+      expect(fy).toBeCloseTo(y, 2);
+      // a soft light in the trees, never a flood: smaller than the tree in flower's crown
+      expect(rx * ry).toBeLessThan(land.blossomTree[2] * land.blossomTree[3]);
+    });
+    // behind the blossom, with the rest of the trees' glow
+    expect(html.indexOf('class="season-soft-glow"')).toBeLessThan(html.indexOf('class="season-blossom-tree"'));
+  });
+
+  it("spring's soft light: under the hero's signature, and on the band's two trees behind the words, laid on more there as the words dim it", () => {
+    expect(HERO_LANDSCAPE.glows).toHaveLength(1);
+    const [hx, hy, , , hs] = HERO_LANDSCAPE.glows[0];
+    expect(hx).toBeGreaterThan(0.85);
+    expect(hy).toBeLessThan(0.34);
+    expect(hs).toBeLessThanOrEqual(1);
+    // the band's are on its two left-bank trees in flower, under the words' veil
+    expect(ABOUT_LANDSCAPE.glows).toHaveLength(2);
+    for (const [x, y, , , strength] of ABOUT_LANDSCAPE.glows) {
+      expect(ABOUT_LANDSCAPE.blossomMore.some((crown) => ellipseDistance(crown, x, y) < 0.3)).toBe(true);
+      expect(x).toBeLessThan(0.4);
+      expect(strength).toBeGreaterThan(1);
+    }
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    expect(css).toMatch(/\.season-soft-glow,\n\.season-uplight \{\n  animation/);
+    expect(css.slice(css.indexOf("/* ── Reduced motion"))).toContain(".season-soft-glow,");
   });
 
   it("the wood of each picture is a full mask, with trunks and leaves both in the tree tops", () => {
@@ -528,7 +579,7 @@ describe("drawScene", () => {
     // never out, nor near it: a light breathing, not a flash
     expect(Math.min(...dims)).toBeGreaterThan(0.75);
     const still = css.slice(css.indexOf("/* ── Reduced motion"));
-    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) expect(still, piece).toContain(`${piece},`);
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-soft-glow", ".season-uplight"]) expect(still, piece).toContain(`${piece},`);
   });
 
   it("spring's light belongs to spring only", () => {
