@@ -20,7 +20,6 @@
   },
   "dependencies": {
     "@notionhq/client": "5.31.1",
-    "@types/three": "^0.183.0",
     "framer-motion": "^12.34.2",
     "gsap": "^3.14.2",
     "katex": "^0.19.1",
@@ -39,11 +38,13 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.183.1",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "jsdom": "^31.0.1",
     "tailwindcss": "^4",
     "typescript": "5.9.3",
+    "vite-node": "^3.2.4",
     "vitest": "^3.2.7"
   }
 }

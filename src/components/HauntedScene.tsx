@@ -29,7 +29,6 @@ export function HauntedScene() {
   const blendMode = isTouch ? "normal" : "screen";
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 

@@ -37,7 +37,6 @@ export function Hero({ words }: { words: Words }) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
 
     // The words wait, unseen from the first paint, for this opening to bring
     // them in (globals.css, "Entrances"), unless motion is unwelcome or
