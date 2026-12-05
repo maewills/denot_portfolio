@@ -145,7 +145,6 @@ Tests fail if these are broken (`src/lib/site/site.test.ts`,
    leave it out (`noindex`, `src/lib/copy/metadata.ts`) and is not in the
    sitemap. The tests check the code's words; keep to the rule in Notion too.
 3. **Education has no years.**
-4. **`/merge` is not linked** from any of these pages.
 
 ### AI crawlers
 

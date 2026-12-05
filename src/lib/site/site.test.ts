@@ -366,7 +366,6 @@ describe("AI search", () => {
     for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
     for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work/${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
-    expect(text).not.toContain("/merge");
     expect(llmsText({ "profile.description": "A bio, from Notion." })).toContain("> A bio, from Notion.");
   });
 });
@@ -377,6 +376,5 @@ describe("the link-in-bio page", () => {
     expect(BIO_LINKS.at(-2)!.href).toBe("mailto:hello@denot.app");
     expect(BIO_LINKS.at(-1)!.href).toBe("/sponsor");
     expect(BIO_LINKS.filter((link) => link.featured)).toHaveLength(1);
-    expect(BIO_LINKS.some((link) => link.href.includes("merge"))).toBe(false);
   });
 });

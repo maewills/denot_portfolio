@@ -32,8 +32,6 @@
   --k-240-120-32: 240 120 32;
   --k-242-228-196: 242 228 196;
   --k-246-150-84: 246 150 84;
-  --k-250-248-240: 250 248 240;
-  --k-255-248-230: 255 248 230;
   --k-26-15-2: 26 15 2;
   --k-2c1810: #2c1810;
   --k-2c1d0a: #2c1d0a;
@@ -51,11 +49,9 @@
   --k-a8430a: #a8430a;
   --k-c4520a: #c4520a;
   --k-c8a868: #c8a868;
-  --k-e0c48e: #e0c48e;
   --k-e3cf9d: #e3cf9d;
   --k-e6cc98: #e6cc98;
   --k-e6d2a2: #e6d2a2;
-  --k-e8d0a0: #e8d0a0;
   --k-e9d5a6: #e9d5a6;
   --k-e9dcc0: #e9dcc0;
   --k-ebdaa9: #ebdaa9;
@@ -63,7 +59,6 @@
   --k-ecd9a8: #ecd9a8;
   --k-eddba9: #eddba9;
   --k-eddca9: #eddca9;
-  --k-efdcb2: #efdcb2;
   --k-efdfb6: #efdfb6;
   --k-efe0bb: #efe0bb;
   --k-f0c98a: #f0c98a;
@@ -73,12 +68,10 @@
   --k-f4e7c6: #f4e7c6;
   --k-f4e8cb: #f4e8cb;
   --k-f6ead0: #f6ead0;
-  --k-f7ecd2: #f7ecd2;
   --k-f7edd3: #f7edd3;
   --k-fbf3dc: #fbf3dc;
   --k-fdf8ea: #fdf8ea;
   --k-fff6de: #fff6de;
-  --k-fff8e6: #fff8e6;
   --k-fffdf6: #fffdf6;
 }
 
@@ -130,8 +123,6 @@
   --k-240-120-32: 200 75 67;
   --k-242-228-196: 233 238 240;
   --k-246-150-84: 208 106 96;
-  --k-250-248-240: 252 254 254;
-  --k-255-248-230: 251 254 255;
   --k-26-15-2: 28 36 40;
   --k-2c1810: #1c2429;
   --k-2c1d0a: #1f282c;
@@ -149,11 +140,9 @@
   --k-a8430a: #ad473f;
   --k-c4520a: #c9554c;
   --k-c8a868: #a5b2b8;
-  --k-e0c48e: #c5cfd3;
   --k-e3cf9d: #d0d8dc;
   --k-e6cc98: #ced7db;
   --k-e6d2a2: #d4dcdf;
-  --k-e8d0a0: #d2dbde;
   --k-e9d5a6: #d7dfe2;
   --k-e9dcc0: #e1e5e7;
   --k-ebdaa9: #dbe3e7;
@@ -161,7 +150,6 @@
   --k-ecd9a8: #dbe3e6;
   --k-eddba9: #dde5e8;
   --k-eddca9: #dde5e9;
-  --k-efdcb2: #e0e6e9;
   --k-efdfb6: #e2e9eb;
   --k-efe0bb: #e4eaec;
   --k-f0c98a: #ccd8dc;
@@ -171,12 +159,10 @@
   --k-f4e7c6: #ecf1f3;
   --k-f4e8cb: #edf2f4;
   --k-f6ead0: #f0f4f6;
-  --k-f7ecd2: #f2f6f8;
   --k-f7edd3: #f3f7f9;
   --k-fbf3dc: #f9fdfe;
   --k-fdf8ea: #fcfeff;
   --k-fff6de: #fbfeff;
-  --k-fff8e6: #fbfeff;
   --k-fffdf6: #fcfefe;
 }
 
@@ -228,8 +214,6 @@
   --k-240-120-32: 229 122 109;
   --k-242-228-196: 246 239 224;
   --k-246-150-84: 238 149 137;
-  --k-250-248-240: 255 253 250;
-  --k-255-248-230: 255 253 249;
   --k-26-15-2: 55 70 54;
   --k-2c1810: #384634;
   --k-2c1d0a: #374633;
@@ -247,11 +231,9 @@
   --k-a8430a: #a55046;
   --k-c4520a: #c06054;
   --k-c8a868: #b8b28c;
-  --k-e0c48e: #d8cfb2;
   --k-e3cf9d: #e1d8bf;
   --k-e6cc98: #e0d7bc;
   --k-e6d2a2: #e5dcc4;
-  --k-e8d0a0: #e4dbc2;
   --k-e9d5a6: #e8dfc8;
   --k-e9dcc0: #ece6d9;
   --k-ebdaa9: #ede3cc;
@@ -259,7 +241,6 @@
   --k-ecd9a8: #ede3cb;
   --k-eddba9: #efe5cd;
   --k-eddca9: #f0e5cd;
-  --k-efdcb2: #f0e7d2;
   --k-efdfb6: #f2e9d6;
   --k-efe0bb: #f2ead9;
   --k-f0c98a: #e3d7b5;
@@ -269,12 +250,10 @@
   --k-f4e7c6: #f9f2e3;
   --k-f4e8cb: #f9f3e6;
   --k-f6ead0: #fbf6e9;
-  --k-f7ecd2: #fdf8eb;
   --k-f7edd3: #fef8ec;
   --k-fbf3dc: #fffdf9;
   --k-fdf8ea: #fffdf9;
   --k-fff6de: #fffdf9;
-  --k-fff8e6: #fffdf9;
   --k-fffdf6: #fffdfa;
 }
 
@@ -326,8 +305,6 @@
   --k-240-120-32: 228 126 44;
   --k-242-228-196: 243 230 205;
   --k-246-150-84: 237 152 93;
-  --k-250-248-240: 253 250 244;
-  --k-255-248-230: 255 251 242;
   --k-26-15-2: 30 51 32;
   --k-2c1810: #1f331d;
   --k-2c1d0a: #1f331c;
@@ -345,11 +322,9 @@
   --k-a8430a: #9b4f0c;
   --k-c4520a: #b66015;
   --k-c8a868: #baaf72;
-  --k-e0c48e: #d9c999;
   --k-e3cf9d: #e2d1a8;
   --k-e6cc98: #e1d0a3;
   --k-e6d2a2: #e5d4ad;
-  --k-e8d0a0: #e4d3ab;
   --k-e9d5a6: #e8d7b1;
   --k-e9dcc0: #e9dec8;
   --k-ebdaa9: #eddbb4;
@@ -357,7 +332,6 @@
   --k-ecd9a8: #ecdbb4;
   --k-eddba9: #eedcb5;
   --k-eddca9: #efddb5;
-  --k-efdcb2: #eedebd;
   --k-efdfb6: #f0e1c0;
   --k-efe0bb: #f0e2c5;
   --k-f0c98a: #e5d097;
@@ -367,11 +341,9 @@
   --k-f4e7c6: #f6e9cf;
   --k-f4e8cb: #f6ead3;
   --k-f6ead0: #f7ecd8;
-  --k-f7ecd2: #f9eeda;
   --k-f7edd3: #f9efdb;
   --k-fbf3dc: #fef5e3;
   --k-fdf8ea: #fffaf1;
   --k-fff6de: #fff8ec;
-  --k-fff8e6: #fffbf2;
   --k-fffdf6: #fffdfa;
 }

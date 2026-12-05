@@ -11,8 +11,8 @@
  * - No words are written straight into what renders: JSX text, the
  *   attributes a reader or a screen reader meets (alt, aria-label, title…),
  *   or the words of metadata. Ornaments, arrows and numbers are not words.
- * - The words made from data files (the book's projects, the merge game)
- *   rebuild those files exactly, so moving them into slots changed nothing.
+ * - The words made from data files (the book's projects) rebuild those
+ *   files exactly, so moving them into slots changed nothing.
  *
  * Ported from REPO THEM's every-word scan (github.com/maewills/repo-them-cms).
  */
@@ -23,8 +23,6 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { projects } from "@/data/projects";
-import { mergeCopyDefaults, mergeText } from "@/components/merge-game/copy";
-import { CHAINS, GAME_TITLE, PROFILE, REGIONS } from "@/components/merge-game/data";
 import { BLOCK_LABELS } from "@/components/field-notes/context";
 import { pagesCopyDefaults } from "./pages";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
@@ -99,7 +97,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links", "support"];
+const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links", "support"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 
@@ -134,7 +132,7 @@ describe("the slot keys in the code", () => {
 
   it("follow the pages to the components they draw", () => {
     const names = FILES.map(rel);
-    for (const file of ["src/components/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/merge-game/cards.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
+    for (const file of ["src/components/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
       expect(names).toContain(file);
     }
   });
@@ -150,7 +148,7 @@ describe("the slot keys in the code", () => {
   });
 
   it("use every word the registry holds", () => {
-    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
+    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
     const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
@@ -225,9 +223,8 @@ const ALLOWED: RegExp[] = [
   /^src\/app\/privacy\/page\.tsx:\d+ text "(ph_&lt;id&gt;_posthog|_ga|_ga_&lt;id&gt;)"$/,
   // Notion's property names, which the site reads by name (PROPS)
   /^src\/lib\/notion\/posts\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
-  // the data files' own words are each slot's fallback (projectCopyDefaults, mergeCopyDefaults)
+  // the data files' own words are each slot's fallback (projectCopyDefaults)
   /^src\/data\/projects\.ts:/,
-  /^src\/components\/merge-game\/data\.ts:/,
   // and so are the words of the pages about Megan (pagesCopyDefaults; site.test.ts checks they rebuild exactly)
   /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
   // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
@@ -286,22 +283,5 @@ describe("the words made from data files", () => {
     expect(starboard?.approach).toBe(original?.approach);
     expect(starboard?.shots?.desktop?.src).toBe(original?.shots?.desktop?.src);
     expect(starboard?.proof).toEqual(original?.proof);
-  });
-
-  it("rebuild the merge game's chains, map and profile exactly", () => {
-    const text = mergeText(mergeCopyDefaults() as Words);
-    expect(text.title).toBe(GAME_TITLE);
-    expect(text.chains).toEqual(CHAINS);
-    expect(text.regions).toEqual(REGIONS);
-    expect(text.profile).toEqual(PROFILE);
-    expect(text.cardType("Proof")).toBe("Proof");
-  });
-
-  it("count the merge game's tiers and regions from 1, as the game does", () => {
-    const words = { ...mergeCopyDefaults(), "merge.chain.systems.tier.1.name": "First, from Notion", "merge.region.1.name": "Bottom row, from Notion" } as Words;
-    const text = mergeText(words);
-    expect(text.chainById("systems").tiers[0].name).toBe("First, from Notion");
-    expect(text.regions[0].name).toBe("Bottom row, from Notion");
-    expect(Object.keys(mergeCopyDefaults())).not.toContain("merge.chain.systems.tier.0.name");
   });
 });

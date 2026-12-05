@@ -5,12 +5,10 @@
  * writes into the database. The words were taken from the components as they
  * were converted, so they are exactly what rendered.
  *
- * Generated words for the Selected Work book's projects (./projects.ts) and
- * the merge game's cards and map (src/components/merge-game/copy.ts) come
- * from their data files and are added below. docs/site-copy.md explains the
+ * Generated words for the Selected Work book's projects (./projects.ts) come
+ * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { mergeCopyDefaults } from "@/components/merge-game/copy"
 import { pagesCopyDefaults, type PageKey } from "./pages"
 import { projectCopyDefaults } from "./projects"
 
@@ -320,45 +318,6 @@ const WRITTEN = {
   "meta.terms.description": "Terms of service for Denot website and services.",
   "meta.terms.image": "Terms of Service - Denot",
 
-  // /merge: the game's own words; its cards and map are merge.chain.*, merge.region.*, merge.profile.* (merge-game/copy.ts)
-  "merge.notice.released": "Released. The nest takes it back.",
-  "merge.notice.full": "The healed land is full: merge something to make room.",
-  "merge.notice.stirs": "The familiar egg stirs. Make your first merge to hatch it.",
-  "merge.notice.resting": "Your familiar is resting after its last flight.",
-  "merge.notice.fetched": "Your familiar fetched an egg. ✦",
-  "merge.back": "denot.app",
-  "merge.intro": "Merge your way through Megan Williams' career story. Three matching pieces make a merge; five make two, and every discovery heals more of the map.",
-  "merge.progress.discoveries": "discoveries",
-  "merge.familiar.ready": "Your familiar can fetch an egg",
-  "merge.familiar.egg": "A familiar egg: make your first merge to hatch it",
-  "merge.region.waiting": "{region} waits in the dead land, and heals at {threshold} discoveries",
-  "merge.nest.done": "The nest rests",
-  "merge.nest.summon": "Summon Eggs",
-  "merge.nest.hint": "The nest offers new eggs: merge the dragon lines to heal the map. Drag a piece onto the nest to release it.",
-  "merge.chronicle.title": "The Chronicle",
-  "merge.chronicle.locked": "An unmerged memory…",
-  "merge.complete.view": "Career Map Complete: view",
-  "merge.footnote": "Every card is real, drawn from the actual career. No dragons were harmed in the hatching of this CV.",
-  "merge.finale.title": "Career Map Complete",
-  "merge.finale.healed": "Healed in {merges} merges · ✦ {clarity} clarity",
-  "merge.finale.linkedin": "LinkedIn",
-  "merge.finale.starboard": "Starboard Manifest",
-  "merge.finale.portfolio": "Portfolio",
-  "merge.finale.keepMerging": "Keep merging",
-  "merge.card.regionHealed": "Region healed",
-  "merge.card.continue": "Continue",
-  "merge.card.newDiscovery": "New discovery",
-  "merge.card.add": "Add to the Chronicle",
-  "merge.card.close": "Close",
-
-  // /merge's title, description, keywords and share text
-  "meta.merge.title": "Merge Me:gan · A Playable CV",
-  "meta.merge.description": "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
-  "meta.merge.keywords": "Megan Williams, playable CV, interactive resume, merge game, Starboard Manifest, Denot",
-  "meta.merge.share.title": "Merge Me:gan · A Playable CV",
-  "meta.merge.share.description": "Merge your way through Megan Williams' career story: eggs, dragons, and a map that heals as you play.",
-  "meta.merge.image": "Merge Me:gan · A Playable CV",
-
   // Field Notes' own words
   "field-notes.name": "Field Notes",
   "field-notes.intro": "Notes from the workbench: process, experiments and the odd strange thing found along the way.",
@@ -546,13 +505,12 @@ const WRITTEN = {
   "links.ui.home": "denot.app",
 } as const
 
-/** A slot's key: one written above, or one made from a project's or the merge game's data. */
-export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | `merge.${string}` | PageKey
+/** A slot's key: one written above, or one made from a project's data. */
+export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey
 
 export const DEFAULT_COPY: Record<SlotKey, string> = {
   ...WRITTEN,
   ...projectCopyDefaults(),
-  ...mergeCopyDefaults(),
   ...pagesCopyDefaults(),
 }
 

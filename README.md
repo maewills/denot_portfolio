@@ -19,7 +19,7 @@ npm run build
 
 Every word on the site is a **Site Copy** row in the **🎃 Denot content**
 Notion database. That includes page titles, share text and share pictures,
-the privacy and terms pages and the merge game. Change a row's **Text** and
+the privacy and terms pages. Change a row's **Text** and
 the site follows within a minute, with no deploy.
 
 An unticked row, or no row, shows the words in the code, so the site never

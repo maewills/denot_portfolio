@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { fillNodes } from "./nodes";
 import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
 import { copyText, fillIn, isHideable, makeT, resolveCopy, type SiteCopy } from "./slots";
-import { COOKIE_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, MERGE_SLOTS, STUDY_SLOTS } from "./surfaces";
+import { COOKIE_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, STUDY_SLOTS } from "./surfaces";
 
 describe("a slot's words", () => {
   it("are a ticked row's words", () => {
@@ -34,7 +34,7 @@ describe("a slot's words", () => {
 
   it("are the code's words for a slot made from a data file, too", () => {
     expect(copyText({}, "book.project.starboard.name")).toBe(DEFAULT_COPY["book.project.starboard.name"]);
-    expect(copyText({ "merge.title": "Merge, from Notion" }, "merge.title")).toBe("Merge, from Notion");
+    expect(copyText({ "book.project.starboard.name": "Starboard, from Notion" }, "book.project.starboard.name")).toBe("Starboard, from Notion");
   });
 });
 
@@ -60,7 +60,7 @@ describe("resolveCopy", () => {
   });
 
   it("gives each surface its slots, and every slot is drawn by some surface or page", () => {
-    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links.", "support."];
+    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links.", "support."];
     const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => (p.endsWith(".") ? k.startsWith(p) : k === p)));
     expect(unclaimed).toEqual([]);
   });
@@ -105,8 +105,8 @@ describe("fillNodes", () => {
   });
 
   it("keeps each piece of the sentence its own text node, as the JSX it replaced", () => {
-    const pieces = fillNodes("Healed in {merges} merges · ✦ {clarity} clarity", { merges: 12, clarity: 40 }) as unknown[];
-    expect(pieces.filter((p) => typeof p === "string")).toEqual(["Healed in ", " merges · ✦ ", " clarity"]);
+    const pieces = fillNodes("Kept for {months} months · up to {years} years", { months: 12, years: 2 }) as unknown[];
+    expect(pieces.filter((p) => typeof p === "string")).toEqual(["Kept for ", " months · up to ", " years"]);
     // JSX's `{" "}` before a button: the space is a node of its own
     const apart = fillNodes("At any time: {button}.", { button: <button>Settings</button> }, { spaceApart: ["button"] }) as unknown[];
     expect(apart.filter((p) => typeof p === "string")).toEqual(["At any time:", " ", "."]);

@@ -368,7 +368,6 @@ test.describe("no em dashes in the site's own words", () => {
     "/field-notes/notes-on-the-merge-game",
     "/privacy",
     "/terms",
-    "/merge",
   ];
 
   test("in any page's title, words, share card or structured data", async ({ page }) => {

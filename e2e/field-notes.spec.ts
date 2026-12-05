@@ -141,7 +141,7 @@ test.describe("Field Notes", () => {
     expect(xml).not.toContain("From the future");
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/", "/merge", "/privacy", "/terms", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/design"]) {
+    for (const path of ["/", "/privacy", "/terms", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/design"]) {
       expect(sitemap, path).toContain(`<loc>https://denot.app${path}</loc>`);
     }
     expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /api/");

@@ -189,25 +189,6 @@ export function ownXCard(
   }
 }
 
-/** The merge game's metadata (/merge): its own title, keywords and share
- *  card, with its own share picture, else the site's. */
-export function mergeMetadata(content: Pick<SiteContent, "copy" | "pictures">): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key)
-  return {
-    title: t("meta.merge.title"),
-    description: t("meta.merge.description"),
-    alternates: { canonical: "/merge" },
-    keywords: listOf(t("meta.merge.keywords")),
-    openGraph: {
-      title: t("meta.merge.share.title"),
-      description: t("meta.merge.share.description"),
-      type: "website",
-      ...images(pagePicture(content, "meta.merge.image") ?? drawnPicture(content.copy)),
-    },
-    ...ownXCard(content, "meta.merge.image", { title: t("meta.merge.share.title"), description: t("meta.merge.share.description") }),
-  }
-}
-
 /**
  * A page about Megan (/about, /cv, /work, /art, /links): its own title and
  * description, its canonical address, and a share card with its own picture

@@ -95,7 +95,7 @@ const EM = "\u2014";
 /** The share pictures the stand-in's Site Copy rows hold, by slot. */
 export const SHARE_PICTURES: Record<string, string> = {
   "meta.site.image": "share-site.jpg",
-  "meta.merge.image": "share-merge.jpg",
+  "meta.terms.image": "share-terms.jpg",
 };
 
 /** Pictures uploaded to a frame's Site Copy row, by slot: the way pictures of
@@ -720,7 +720,7 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#150c2a"/><circle cx="${w * 0.7}" cy="${h * 0.42}" r="${h * 0.22}" fill="#d4b860"/><circle cx="${w * 0.74}" cy="${h * 0.38}" r="${h * 0.2}" fill="#150c2a"/></svg>`,
   },
-  "share-merge.jpg": {
+  "share-terms.jpg": {
     w: 1200,
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${150 + i * 240}" y="${h / 2 - 80}" width="160" height="160" rx="24" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515"][i]}"/>`).join("")}</svg>`,

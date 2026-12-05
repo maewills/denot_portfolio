@@ -328,13 +328,13 @@ describe("readContent", () => {
   it("reads a Site Copy row's Image as that slot's picture, never Notion's file address", () => {
     const content = readContent([
       row({ id: "a", kind: "Site Copy", title: "meta.site.image", text: "Denot", image: [{ type: "file", name: "share.png", file: { url: "https://s3.example/share.png?sig" } }] }),
-      row({ id: "b", kind: "Site Copy", title: "meta.merge.image", text: "Merge", image: [{ type: "external", external: { url: "https://example.com/merge.png" } }] }),
+      row({ id: "b", kind: "Site Copy", title: "meta.terms.image", text: "Terms", image: [{ type: "external", external: { url: "https://example.com/terms.png" } }] }),
       row({ id: "c", kind: "Site Copy", title: "meta.home.image", text: "No picture yet" }),
       row({ id: "d", kind: "Site Copy", title: "meta.site.image", text: "Loses", image: [{ type: "external", external: { url: "https://example.com/loses.png" } }] }),
     ]);
     expect(content.pictures["meta.site.image"]).toMatchObject({ owner: "page", id: "a", field: "prop", prop: "Image", index: 0 });
-    expect(content.pictures["meta.merge.image"]).toMatchObject({ external: "https://example.com/merge.png" });
-    expect(Object.keys(content.pictures)).toEqual(["meta.site.image", "meta.merge.image"]);
+    expect(content.pictures["meta.terms.image"]).toMatchObject({ external: "https://example.com/terms.png" });
+    expect(Object.keys(content.pictures)).toEqual(["meta.site.image", "meta.terms.image"]);
     expect(content.copy["meta.site.image"]).toBe("Denot");
     expect(JSON.stringify(content)).not.toContain("s3.example");
   });

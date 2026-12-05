@@ -322,8 +322,8 @@ changes with the season: write it as its token (`var(--k-efe0bb)`,
 code blocks do this through shiki (`SEASONED_CODE` in
 `src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
 season, and the syntax colours stay apart in every season. Left warm on
-purpose: the festive lights, the links page's sunlight, the wooden SLIDE
-sign's lettering and the merge game's board.
+purpose: the festive lights, the links page's sunlight and the wooden SLIDE
+sign's lettering.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 

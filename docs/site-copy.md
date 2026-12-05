@@ -2,8 +2,7 @@
 
 Every word on the site is a row in the **🎃 Denot content** database. That
 covers the home page, the nav, the footer and the cookie banner. It also
-covers the privacy and terms pages, the merge game (its cards and map
-included) and Field Notes' own labels. Page titles, descriptions, keywords,
+covers the privacy and terms pages and Field Notes' own labels. Page titles, descriptions, keywords,
 share text and share pictures, and what search engines are told about Denot,
 are rows too.
 
@@ -101,7 +100,7 @@ Titles are `area.name`, so rows sort into groups:
 | Starts with | Where it shows |
 |---|---|
 | `meta.site.` | The whole site's title, description, keywords, author and share card |
-| `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.merge.`, `meta.field-notes.` | One page's title, description and share picture |
+| `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.field-notes.` | One page's title, description and share picture |
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
@@ -128,11 +127,6 @@ Titles are `area.name`, so rows sort into groups:
 | `cookie.` | The cookie banner, its pocket's label, and the "Cookie settings" link |
 | `legal.` | Words the privacy and terms pages share: "Back to Home", "Last updated:", "Email:" |
 | `privacy.`, `terms.` | The two pages, heading by heading and paragraph by paragraph |
-| `merge.` | The merge game: its buttons, notices and finale |
-| `merge.chain.<chain>.` | A dragon line: `title`, `family`, then `tier.1` to `tier.5`, each with `name`, `flavor`, and on later tiers `object`, `region`, `heading`, `unlock` and `bullet.1`… Tiers count from 1, as the game does |
-| `merge.region.1.` to `merge.region.6.` | The map's regions, bottom row first: `name`, `intro` |
-| `merge.profile.` | The finale's name, location, summary and quote |
-| `merge.cardType.` | The card labels: Capability, Milestone, Proof, Identity |
 | `field-notes.` | Field Notes' own words: the intro, the empty state, labels, and `field-notes.blocks.*`, the words the note renderer adds (Copy, Contents, Play video…) |
 
 ## Blanks in curly brackets
@@ -158,8 +152,6 @@ or reword around it, freely.
 | `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline) |
 | `meta.work.client.title` | `{kind}`: the kind of client work ("Learning programme"), its page title in place of a name, so no title names a client |
 | `study.entry.kicker` | `{chapter}`: the Work page chapter a piece of work is filed under |
-| `merge.region.waiting` | `{region}`, `{threshold}` |
-| `merge.finale.healed` | `{merges}`, `{clarity}` |
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
 | `privacy.cookies.ga` | `{cookie}`, `{cookie2}` |
 | `privacy.cookies.choice` | `{button}`: the "Cookie settings" button, whose words are `cookie.settings` |
@@ -176,7 +168,6 @@ or on X. To set one, put a picture in the **Image** property of these rows:
 | `meta.site.image` | Every page without its own |
 | `meta.home.image` | The home page |
 | `meta.privacy.image`, `meta.terms.image` | Those pages |
-| `meta.merge.image` | The merge game |
 | `meta.field-notes.image` | Field Notes and its tag pages. A note shares its own cover |
 
 - **Size.** Use 1200 × 630 pixels, as a JPG or PNG, under 5 MB. It is sent as
@@ -278,8 +269,8 @@ page on a phone and on a wide screen:
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
   the reports from that day.
-- **`meta.site.keywords`, `meta.merge.keywords`,
-  `jsonld.person.alternateNames` and `profile.knowsAbout`** are lists:
+- **`meta.site.keywords`, `jsonld.person.alternateNames` and
+  `profile.knowsAbout`** are lists:
   separate items with commas.
 - **`meta.site.author` is Megan's name everywhere**: the About page's
   heading, the CV, the link-in-bio page, the share card and what search
@@ -335,8 +326,6 @@ from the code, so nothing is missing in the meantime.
      (`src/lib/copy/projects.ts`). A new project there gets its slots by
      itself; its pictures (`illustration`, `shots`) and its place in the
      order stay in the data file.
-   - The merge game's cards and map come from
-     `src/components/merge-game/data.ts` (`src/components/merge-game/copy.ts`).
    - For a slot that may be emptied, add it to `HIDEABLE` too.
 2. Draw it with `t("the.key")`.
    - A client component receives its words as a `words` prop, which the
@@ -390,7 +379,8 @@ Tests:
   that share pictures reach `og:image` and are served.
 
 When the words moved to Notion, the site was compared to the version before
-on `/`, `/privacy`, `/terms` and `/merge`. Two builds were checked: one with
+on `/`, `/privacy`, `/terms` and the merge game (then at `/merge`, since
+moved to a repo of its own). Two builds were checked: one with
 Notion off, and one reading every slot from the stand-in.
 
 | What was compared | How | Result |

@@ -23,6 +23,3 @@ export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const
 
 /** The cookie banner, on every page. */
 export const COOKIE_SLOTS = ["cookie."] as const
-
-/** The merge game. */
-export const MERGE_SLOTS = ["merge."] as const

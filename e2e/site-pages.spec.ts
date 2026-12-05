@@ -51,7 +51,6 @@ test.describe("pages about Megan", () => {
       // a share picture always: Notion's when it has one, else the card drawn from her name
       expect(html).toMatch(/property="og:image" content="https:\/\/denot\.app\/(opengraph-image|media\/)/);
       expect(html).not.toMatch(personalMail);
-      expect(html).not.toContain('href="/merge"');
       const blocks = jsonLd(html);
       expect(blocks.length).toBeGreaterThan(0);
       expect(JSON.stringify(blocks)).toContain('"name":"Megan Aileen Williams"');
@@ -151,7 +150,6 @@ test.describe("pages about Megan", () => {
     expect(html).toContain("Megan Aileen Williams");
     expect(html).toContain('href="/about"');
     expect(html).toContain('href="/work"');
-    expect(html).not.toContain('href="/merge"');
     expect(html).not.toMatch(personalMail);
   });
 
@@ -955,7 +953,7 @@ test.describe("the phone menu", () => {
  * and looked low resolution.
  */
 test.describe("background pictures on a phone", () => {
-  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/merge", "/sponsor", "/privacy", "/terms"];
+  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/sponsor", "/privacy", "/terms"];
 
   for (const season of ["autumn", "winter", "spring", "summer"]) {
     test(`are never stretched, in ${season}`, async ({ browser }) => {

@@ -536,10 +536,10 @@ describe("conversion link tracking", () => {
   });
 
   it("tracks portfolio clicks, falling back to the page path", () => {
-    history.replaceState(null, "", "/merge");
+    history.replaceState(null, "", "/cv");
     document.body.innerHTML = `<a href="/portfolio" target="_blank">Portfolio</a>`;
     click(document.querySelector("a")!);
-    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "/merge", label: "Portfolio" });
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "/cv", label: "Portfolio" });
   });
 
   it("ignores other links", () => {

@@ -6,7 +6,7 @@
  * slot's, edited in Notion. A blank the code doesn't fill is left as written.
  *
  * Each piece of the sentence is a text node of its own, as it was when the
- * sentence was JSX (`Healed in {merges} merges`), so the browser lays it out
+ * sentence was JSX (`Kept for {months} months`), so the browser lays it out
  * exactly as before. `spaceApart` names the blanks whose space before them
  * was a node of its own too (JSX's `{" "}`).
  */
