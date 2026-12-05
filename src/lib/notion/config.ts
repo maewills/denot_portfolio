@@ -113,10 +113,20 @@ export function notionSetupProblem(): string | undefined {
 export const notionApiBaseUrl = (): string | undefined =>
   process.env.NOTION_API_BASE_URL?.trim().replace(/\/+$/, "") || undefined
 
+/**
+ * What the site's /media addresses are signed from (src/lib/media/media.ts):
+ * MEDIA_SIGNING_KEY, or else the Notion token as the variable holds it. The
+ * token is taken as written, not cleaned as `notionToken` cleans it: the key
+ * need only be the same each time, and a change in how it is read would
+ * retire every address already printed.
+ */
+export const mediaSigningSecret = (): string | undefined => process.env.MEDIA_SIGNING_KEY?.trim() || process.env.NOTION_TOKEN?.trim() || undefined
+
 /** The secret /api/revalidate requires. Unset, the route refuses every call. */
 export const revalidationSecret = (): string | undefined => process.env.REVALIDATION_SECRET?.trim() || undefined
 
 /** The verification token Notion sends when an integration webhook is
  *  created; every event after it is signed with it. Unset, the webhook route
- *  refuses events (and logs the token it is sent, so it can be set). */
+ *  refuses events, and logs the token a handshake sends so it can be set;
+ *  once set, no handshake's token is logged. */
 export const notionWebhookSecret = (): string | undefined => process.env.NOTION_WEBHOOK_SECRET?.trim() || undefined

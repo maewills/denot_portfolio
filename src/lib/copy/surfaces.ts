@@ -21,5 +21,12 @@ export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "
 /** "Follow @maewills": its heading and her profiles' words. */
 export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const
 
+/** A page that is not there (src/app/not-found.tsx). */
+export const NOT_FOUND_SLOTS = ["legal.back", "notfound.", "meta.notfound."] as const
+
+/** A page that could not be drawn (src/app/error.tsx): handed down from the
+ *  layout, as an error page cannot ask for words itself. */
+export const ERROR_SLOTS = ["legal.back", "error."] as const
+
 /** The cookie banner, on every page. */
 export const COOKIE_SLOTS = ["cookie."] as const

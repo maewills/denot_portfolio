@@ -61,6 +61,8 @@ export type FakeNotion = {
   requests: string[];
   /** Upload a new cover to a page, as an editor would: Notion gives it a new path. */
   replaceCover: (pageId: string, fileName: string) => void;
+  /** Take a page's cover away, as an editor would. */
+  removeCover: (pageId: string) => void;
   close: () => Promise<void>;
 };
 
@@ -81,6 +83,9 @@ export async function startFakeNotion({ port = 0, pageSize }: { port?: number; p
     // the files: Notion's addresses carry a signature and expire; these
     // answer whatever the query, as long as the name is one of the pictures
     if (url.pathname.startsWith("/files/")) {
+      // a file host that is refusing or failing: /files/status/503 answers 503
+      const failing = url.pathname.match(/^\/files\/status\/(\d{3})$/);
+      if (failing) return send({ status: Number(failing[1]), body: "", type: "text/plain" });
       const made = await picture(url.pathname.slice("/files/".length));
       return made ? send({ status: 200, body: made.bytes, type: made.type }) : send(notFound());
     }
@@ -176,6 +181,11 @@ export async function startFakeNotion({ port = 0, pageSize }: { port?: number; p
       const page = db().pages.find((p) => p.id === pageId);
       if (!page) throw new Error(`no page ${pageId}`);
       page.cover = { type: "file", file: { url: `${base}/files/${fileName}?X-Amz-Signature=new`, expiry_time: new Date(Date.now() + 3600_000).toISOString() } };
+    },
+    removeCover: (pageId) => {
+      const page = db().pages.find((p) => p.id === pageId);
+      if (!page) throw new Error(`no page ${pageId}`);
+      page.cover = null;
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };

@@ -124,6 +124,9 @@ test.describe("Field Notes", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Process" })).toBeVisible();
     expect(await page.locator(".fn-card-title").allTextContents()).toEqual(["Notes on the merge game", "Haunting the grid"]);
     expect((await page.goto("/field-notes/tag/nothing"))?.status()).toBe(404);
+    // the site's own page, in its own words, with a way on
+    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Read Field Notes" })).toHaveAttribute("href", "/field-notes");
   });
 
   test("a scheduled note, a draft, and a page that is not a note are not found", async ({ page }) => {

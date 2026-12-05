@@ -1,6 +1,8 @@
 import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationRaw } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
+import { orElse } from "@/lib/notion/next-signal"
+
 /**
  * Code in a note, highlighted on the server by shiki for the Notion code
  * block (src/components/field-notes/CodeBlock.tsx): the colours arrive as
@@ -120,15 +122,13 @@ export async function highlight(code: string, language: string): Promise<string 
   const lang = languageFor(language)
   const load = LANGS[lang]
   if (!load) return null
-  try {
+  const draw = async () => {
     const h = await getHighlighter()
     if (!loaded.has(lang)) {
       await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0])
       loaded.add(lang)
     }
     return h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE })
-  } catch (error) {
-    console.warn(`[field-notes] could not highlight ${language}:`, error instanceof Error ? error.message : error)
-    return null
   }
+  return orElse<string | null>(draw, null, `[field-notes] could not highlight ${language}`)
 }

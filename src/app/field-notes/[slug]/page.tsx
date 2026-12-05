@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { blockLabels, makeContext } from "@/components/field-notes/context";
 import { FollowBlock } from "@/components/FollowBlock";
@@ -9,7 +8,8 @@ import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
-import { getSiteContent } from "@/lib/content/store";
+import { noSuchPage } from "@/lib/content/missing";
+import { getNoteBody, getSiteContent } from "@/lib/content/store";
 import { pagePicture } from "@/lib/seo/metadata";
 import { fillIn } from "@/lib/copy/reader";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
@@ -29,7 +29,7 @@ import {
   tagUrl,
   urlForNotionId,
 } from "@/lib/field-notes/select";
-import { getNoteBody } from "@/lib/content/store";
+import { orElse } from "@/lib/notion/next-signal";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
@@ -61,7 +61,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const t = fieldNotesT(content);
   const note = findNote(content.notes, await slugOf(props));
   if (!note) return { title: t("meta.field-notes.title"), robots: { index: false } };
-  const description = note.description || blocksExcerpt(await getNoteBody(note).catch(() => [])) || undefined;
+  // a body that cannot be read costs the description alone; the page itself asks again, and says so
+  const description = note.description || blocksExcerpt(await orElse(() => getNoteBody(note), [], "[field-notes] a note's body could not be read for its description")) || undefined;
   const image = coverImage(note) ?? pagePicture(content, "meta.field-notes.image")?.url;
   const title = fillIn(t("meta.field-notes.note.title"), { title: note.title });
   return {
@@ -106,7 +107,7 @@ export default async function FieldNotePage(props: Props) {
   const t = fieldNotesT(content);
   const live = liveNotes(notes);
   const note = findNote(notes, await slugOf(props));
-  if (!note) notFound();
+  if (!note) noSuchPage(content);
 
   const blocks = await getNoteBody(note);
   const ctx = makeContext(blocks, (id) => urlForNotionId(live, id), blockLabels(t));

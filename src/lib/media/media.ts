@@ -19,15 +19,17 @@
  *
  * Node's crypto only, so tests load it as it is (media.test.ts).
  */
-import { createHash, createHmac, timingSafeEqual } from "node:crypto"
+import { createHash, createHmac } from "node:crypto"
 
+import { mediaSigningSecret } from "@/lib/notion/config"
+import { secretMatches } from "@/lib/notion/secret"
 import type { MediaRef } from "@/lib/notion/types"
 
 const SIG_BYTES = 16
 
 /** The signing key, or null when the site has no secret to make one from. */
 function key(): Buffer | null {
-  const secret = process.env.MEDIA_SIGNING_KEY?.trim() || process.env.NOTION_TOKEN?.trim()
+  const secret = mediaSigningSecret()
   return secret ? createHash("sha256").update(`media-v1:${secret}`).digest() : null
 }
 
@@ -65,7 +67,7 @@ export function verifyMedia(token: string): MediaRef | null {
   if (!secret || !body || !sig || token.length > 4096) return null
   const expected = createHmac("sha256", secret).update(body).digest().subarray(0, SIG_BYTES)
   const given = Buffer.from(sig, "base64url")
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null
+  if (!secretMatches(given, expected)) return null
   try {
     const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Payload
     if (!/^[0-9a-f]{32}$/.test(p.i) || !(p.f in FIELD_BACK) || (p.o !== "p" && p.o !== "b")) return null

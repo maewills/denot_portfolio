@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { fillIn } from "@/lib/copy/reader";
+import { noSuchPage } from "@/lib/content/missing";
 import { getSiteContent } from "@/lib/content/store";
 import { ownXCard, pagePicture } from "@/lib/seo/metadata";
 import { fieldNotesT } from "@/lib/field-notes/meta";
@@ -52,7 +52,7 @@ export default async function FieldNotesTagPage(props: Props) {
   const t = fieldNotesT(content);
   const live = liveNotes(content.notes);
   const found = taggedWith(live, await tagOf(props));
-  if (!found) notFound();
+  if (!found) noSuchPage(content);
   return (
     <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">

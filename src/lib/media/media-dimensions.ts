@@ -8,9 +8,12 @@
  * it (src/app/media/[...parts]/route.ts), and its header read with `sharp`.
  *
  * The answer is kept as long as the file is the same: the key carries the
- * file's version (MediaRef.v), which a new upload changes. A failure to
- * reach Notion or the file is not kept, so the next render asks again; a
- * file that is not a picture `sharp` can read is kept as unknown.
+ * file's version (MediaRef.v), which a new upload changes. Only an answer
+ * about the file itself is kept: its size, or unknown for a file that is not
+ * a picture `sharp` can read (or is gone, a 404). A failure that says nothing
+ * of the file (Notion or its host not reached, the fetch refused, Notion no
+ * longer listing it, `sharp` not loading) is not kept, so the next render
+ * asks again.
  *
  * Server only: it asks Notion, and fetches.
  */
@@ -18,31 +21,19 @@ import { unstable_cache } from "next/cache"
 
 import { MAX_RESIZE_BYTES } from "@/lib/media/media-resize"
 import { fetchPublic } from "@/lib/http/outbound"
-import { retrievePage } from "@/lib/notion/client"
 import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config"
+import { orElse } from "@/lib/notion/next-signal"
 import type { MediaRef } from "@/lib/notion/types"
+import { upstreamFor } from "./media-upstream"
 
 export type PixelSize = { width: number; height: number }
-
-type FileValue = { type?: string; file?: { url?: string }; external?: { url?: string } }
-
-/** The file's address now: an outside one as it is, Notion's asked for afresh. */
-async function addressOf(ref: MediaRef): Promise<string | undefined> {
-  if (ref.external) return ref.external
-  if (ref.owner !== "page" || ref.field !== "prop" || !ref.prop) return undefined
-  const page = (await retrievePage(ref.id)) as { properties?: Record<string, { files?: FileValue[] } | undefined> }
-  const file = page.properties?.[ref.prop]?.files?.[ref.index ?? 0]
-  return file?.type === "external" ? file.external?.url : file?.file?.url
-}
 
 /** The size a header says, turned upright when the picture is stored on its
  *  side (EXIF orientations 5 to 8, as a phone's photographs are). */
 async function sizeOf(bytes: Buffer): Promise<PixelSize | null> {
   const sharp = await import("sharp").then(
     (module) => (module as { default?: typeof import("sharp").default }).default ?? (module as unknown as typeof import("sharp").default),
-    () => null,
   )
-  if (!sharp) return null
   try {
     // the header only: nothing is decoded
     const { width, height, orientation } = await sharp(bytes, { failOn: "none" }).metadata()
@@ -80,17 +71,19 @@ async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null>
 }
 
 /** The picture's size, or null when it is not a picture that can be read.
- *  Throws when Notion or the file's host could not be reached. */
+ *  Throws for anything that says nothing of the file itself (the header
+ *  comment lists them), so `pictureSize` never keeps it. */
 export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
-  const address = await addressOf(ref)
-  if (!address) return null
+  // as Notion gives it this moment: an address kept for another request may be near its hour
+  const address = await upstreamFor(ref, true)
+  if (!address) throw new Error("Notion no longer lists the file")
   const response = await fetchPublic(
     address,
     { headers: { Accept: "image/*" }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
     // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
     { standIn: notionApiBaseUrl() },
   )
-  if (!response) return null
+  if (!response) throw new Error("the file's address may not be fetched")
   if (!response.ok || !response.body) {
     await response.body?.cancel().catch(() => {})
     if (response.status === 404 || response.status === 415) return null
@@ -104,10 +97,5 @@ export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
 export async function pictureSize(ref: MediaRef): Promise<PixelSize | null> {
   if (!ref.external && !notionConfigured()) return null
   const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""]
-  try {
-    return await unstable_cache(() => measurePicture(ref), key, { revalidate: false })()
-  } catch (error) {
-    console.warn(`[media] a picture's size could not be read: ${error instanceof Error ? error.message : String(error)}`)
-    return null
-  }
+  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, "[media] a picture's size could not be read")
 }

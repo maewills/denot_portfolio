@@ -14,7 +14,8 @@ import { secretMatches } from "@/lib/notion/secret";
  *
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/api/revalidate).
  * The check fails closed: with REVALIDATION_SECRET unset the route refuses
- * everything, and a request without the secret is refused.
+ * everything, and a request without the secret is refused. The header is the
+ * one way in: a secret in a body is kept in an automation's payload history.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,14 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Revalidation is not configured" }, { status: 503 });
   }
 
-  let body: Record<string, unknown> = {};
-  try {
-    const parsed: unknown = JSON.parse((await request.text()) || "{}");
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
-  } catch {
-    // a body that is not JSON (or none): the header alone decides
-  }
-  const given = request.headers.get("x-revalidation-secret") ?? (typeof body.secret === "string" ? body.secret : "");
+  const given = request.headers.get("x-revalidation-secret") ?? "";
   if (!given || !secretMatches(given, expected)) return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
 
   refreshSite({ allBodies: true });

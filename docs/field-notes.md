@@ -285,7 +285,9 @@ changed).
 5. Set the token as `NOTION_WEBHOOK_SECRET` in Vercel, and redeploy.
 
 From then on, every event is signed with that token. Anything unsigned or
-wrongly signed is refused.
+wrongly signed is refused, and a verification token sent here is no longer
+written to the log (anyone can send one). To point a new subscription at the
+site, unset `NOTION_WEBHOOK_SECRET` first, then follow the steps again.
 
 **B. A database automation.**
 

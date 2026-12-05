@@ -37,6 +37,14 @@ describe("/api/notion-webhook", () => {
     expect(cache.tags).toEqual([]);
   });
 
+  it("answers a handshake once a secret is set, but writes no stranger's token to the log", async () => {
+    vi.stubEnv("NOTION_WEBHOOK_SECRET", SECRET);
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect((await webhook(post("/api/notion-webhook", JSON.stringify({ verification_token: "secret_from_anyone" })))).status).toBe(200);
+    expect(log).not.toHaveBeenCalled();
+    expect(cache.tags).toEqual([]);
+  });
+
   it("refuses events until NOTION_WEBHOOK_SECRET is set", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const body = JSON.stringify({ type: "page.content_updated" });
@@ -88,11 +96,12 @@ describe("/api/revalidate", () => {
     expect(cache.tags).toEqual([]);
   });
 
-  it("refreshes everything with the right secret, in the header or the body", async () => {
+  it("refreshes everything with the right secret in its header, and takes none from a body", async () => {
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     expect((await revalidate(post("/api/revalidate", "", { "x-revalidation-secret": "s3cret" }))).status).toBe(200);
-    expect((await revalidate(post("/api/revalidate", JSON.stringify({ secret: "s3cret" })))).status).toBe(200);
-    expect(cache.tags.map(([tag]) => tag)).toEqual(["notion", "field-notes-bodies", "notion", "field-notes-bodies"]);
+    expect((await revalidate(post("/api/revalidate", JSON.stringify({ secret: "s3cret" })))).status).toBe(401);
+    // once: the body's secret refreshed nothing
+    expect(cache.tags.map(([tag]) => tag)).toEqual(["notion", "field-notes-bodies"]);
   });
 
   it("is rate limited", async () => {

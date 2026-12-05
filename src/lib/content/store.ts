@@ -60,10 +60,17 @@ export type SiteContent = {
   workWords: Record<string, WorkWords>
   /** Art rows' pictures by the chapter's id (src/lib/content/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
+  /** Notion could not be read and this instance has no earlier answer: what
+   *  is here is the code's alone, so a note that seems missing may only be
+   *  unread (./missing.ts) */
+  unread?: true
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
 export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} }
+
+/** Notion is there but gave no answer, and none was kept. */
+const UNREAD: SiteContent = { ...EMPTY, unread: true }
 
 let warnedUnconfigured = false
 
@@ -78,11 +85,26 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
   })()
 }
 
-/** Every Work row's body that says something, by the work's id. */
-async function workBodies(pages: Record<string, WorkPage>): Promise<Record<string, WorkBody>> {
-  const read = await Promise.all(Object.entries(pages).map(async ([slug, page]) => [slug, await getWorkBody(page)] as const))
-  return Object.fromEntries(read.filter(([, body]) => workSaysAnything(body)))
+/**
+ * Each row's body by its key, read side by side. One body that cannot be
+ * read is left out (its page then shows its fields' words, or the code's)
+ * and said in the log; the rows, and every other body, are kept.
+ */
+async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>, says: (body: B) => boolean): Promise<Record<string, B>> {
+  const settled = await Promise.allSettled(rows.map(([, row]) => read(row)))
+  const out: Record<string, B> = {}
+  settled.forEach((result, i) => {
+    const key = rows[i][0]
+    if (result.status === "rejected") {
+      rethrowNextSignal(result.reason)
+      console.error(`[notion] The page body of "${key}" could not be read: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`)
+    } else if (says(result.value)) out[key] = result.value
+  })
+  return out
 }
+
+/** Every Work row's body that says something, by the work's id. */
+const workBodies = (pages: Record<string, WorkPage>) => bodiesOf(Object.entries(pages), getWorkBody, workSaysAnything)
 
 /**
  * A Page row's body, as written, cached by the row's last edit as a Work
@@ -98,11 +120,12 @@ function getPageBody(page: RowPage): Promise<PageBody> {
 
 /** Every Page row's body that says something, by the page's Slug; a row for
  *  a page the site does not have is never read. */
-async function pageBodies(rows: Record<string, RowPage>): Promise<Record<string, PageBody>> {
-  const pages = Object.entries(rows).filter(([slug]) => isPageSlug(slug))
-  const read = await Promise.all(pages.map(async ([slug, page]) => [slug, await getPageBody(page)] as const))
-  return Object.fromEntries(read.filter(([, body]) => pageSaysAnything(body)))
-}
+const pageBodies = (rows: Record<string, RowPage>) =>
+  bodiesOf(
+    Object.entries(rows).filter(([slug]) => isPageSlug(slug)),
+    getPageBody,
+    pageSaysAnything,
+  )
 
 async function fetchSiteContent(): Promise<SiteContent> {
   const source = await retrieveDataSource()
@@ -134,8 +157,11 @@ let lastGood: SiteContent | null = null
 
 /**
  * The site's content, with a fallback behind it: Notion → this instance's last
- * good answer → none (every slot then shows the code's words). Shared by
- * everything that renders in one request.
+ * good answer → none (every slot then shows the code's words, and the
+ * content is marked `unread`). A page of the site's own still draws then; a
+ * page for one of Notion's notes cannot tell a missing note from an unread
+ * one, and fails as `getNoteBody` does (./missing.ts). Shared by everything
+ * that renders in one request.
  */
 export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
@@ -153,7 +179,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
     rethrowNextSignal(error)
     const refusal = notionRefusal(error)
     console.error(`[notion] ${refusal ?? `Notion could not be read: ${error instanceof Error ? error.message : String(error)}`} Showing the last good content until then.`)
-    return lastGood ?? EMPTY
+    return lastGood ?? UNREAD
   }
 })
 

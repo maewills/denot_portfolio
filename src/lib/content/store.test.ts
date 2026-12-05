@@ -104,10 +104,41 @@ describe("getSiteContent", () => {
     await expect(getSiteContent()).rejects.toBe(signal);
   });
 
-  it("is empty, not broken, when Notion fails before it ever answered", async () => {
+  it("is empty, not broken, and marked unread when Notion fails before it ever answered", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     client.queryRows.mockRejectedValue(new Error("down"));
     const { getSiteContent } = await load();
-    expect((await getSiteContent()).notes).toEqual([]);
+    const content = await getSiteContent();
+    expect(content.notes).toEqual([]);
+    expect(content.unread).toBe(true);
+  });
+
+  it("is not marked unread when Notion answers, or is not set up", async () => {
+    const { getSiteContent, EMPTY } = await load();
+    expect((await getSiteContent()).unread).toBeUndefined();
+    expect(EMPTY.unread).toBeUndefined();
+  });
+
+  it("keeps the rows and every other body when one row's body cannot be read", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("p1", "Page", "CV", "", "cv"), row("p2", "Page", "About", "", "about")]);
+    client.listChildren.mockImplementation(async (id: string) => {
+      if (id === "p2") throw new Error("body down");
+      return { results: [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this")], has_more: false, next_cursor: null };
+    });
+    const { getSiteContent } = await load();
+    const content = await getSiteContent();
+    expect(content.notes.map((n) => n.title)).toEqual(["A note"]);
+    expect(content.copy["cv.do.1"]).toBe("Only this");
+    expect(content.unread).toBeUndefined();
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "about" could not be read: body down'));
+  });
+});
+
+describe("noSuchPage", () => {
+  it("is a 404 when Notion was read, and a failure when it could not be", async () => {
+    const { noSuchPage } = await import("./missing");
+    expect(() => noSuchPage({})).toThrow(expect.objectContaining({ digest: expect.stringContaining("NEXT_") }));
+    expect(() => noSuchPage({ unread: true })).toThrow("Notion could not be read");
   });
 });

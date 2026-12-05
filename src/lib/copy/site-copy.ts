@@ -225,6 +225,18 @@ const WRITTEN = {
   "cookie.settings": "Cookie settings",
   "cookie.pocket.label": "Denot · London branch",
 
+  // A page that is not there (src/app/not-found.tsx), and one that could not
+  // be drawn (src/app/error.tsx); both sit in the legal pages' frame (legal.back)
+  "notfound.title": "Page not found",
+  "notfound.body": "There is no page at this address. It may have moved, or the link may be mistyped.",
+  "notfound.notes": "Read Field Notes",
+  "notfound.footnote": "If a link on this site brought you here, write to hello@denot.app and it will be mended.",
+  "meta.notfound.title": "Page not found - Denot",
+  "error.title": "This page could not be drawn",
+  "error.body": "Something went wrong on our side while fetching this page. Nothing you did caused it.",
+  "error.retry": "Try again",
+  "error.footnote": "If it keeps happening, write to hello@denot.app.",
+
   // Shared by /privacy and /terms
   "legal.back": "Back to Home",
   "legal.updated.label": "Last updated:",

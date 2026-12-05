@@ -9,10 +9,11 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
+import { ErrorWords } from "@/components/providers/ErrorWords";
 import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata, structuredData } from "@/lib/seo/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
-import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
+import { COOKIE_SLOTS, ERROR_SLOTS } from "@/lib/copy/surfaces";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
@@ -74,8 +75,11 @@ export default async function RootLayout({
         <SeasonKeeper />
         <OrnamentDefs />
         <SmoothScroll>
-          {children}
-          {modal}
+          {/* A page that fails draws src/app/error.tsx, in these words */}
+          <ErrorWords words={resolveCopy(copy, ERROR_SLOTS)}>
+            {children}
+            {modal}
+          </ErrorWords>
         </SmoothScroll>
         <SeasonNight />
         <AnalyticsProvider />

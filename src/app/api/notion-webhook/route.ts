@@ -16,6 +16,10 @@ import { notionSignature, secretMatches } from "@/lib/notion/secret";
  * into Notion to verify the subscription, and set it as NOTION_WEBHOOK_SECRET.
  * From then on every event carries `X-Notion-Signature`, an HMAC of the raw
  * body keyed with that token, and an event without a matching one is refused.
+ *
+ * Once NOTION_WEBHOOK_SECRET is set, a handshake is answered but its token is
+ * no longer written anywhere: to point a new subscription here, unset the
+ * variable first.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,18 +44,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Malformed request" }, { status: 400 });
   }
 
+  const secret = notionWebhookSecret();
+
   // The one-time handshake when a subscription is made: it is unsigned, and
   // the token it carries is what signs everything after it. Anybody can post
-  // one, so it is printed only when it is shaped like a token: a line break in
-  // it would let a stranger write lines of their own into the server log.
+  // one, so it is printed only while the site has no secret yet (after that a
+  // stranger's token would sit in the log asking to be installed), and only
+  // when it is shaped like a token: a line break in it would let a stranger
+  // write lines of their own into the server log.
   if (typeof body.verification_token === "string" && !request.headers.get("x-notion-signature")) {
-    if (TOKEN_SHAPE.test(body.verification_token)) {
+    if (!secret && TOKEN_SHAPE.test(body.verification_token)) {
       console.log(`[notion-webhook] verification token (paste into Notion, set as NOTION_WEBHOOK_SECRET): ${body.verification_token}`);
     }
     return NextResponse.json({ received: true });
   }
 
-  const secret = notionWebhookSecret();
   if (!secret) {
     console.error("[notion-webhook] NOTION_WEBHOOK_SECRET is not set; refusing events");
     return NextResponse.json({ message: "Webhooks are not configured" }, { status: 503 });

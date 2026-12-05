@@ -6,7 +6,7 @@ import { createHmac, timingSafeEqual } from "node:crypto"
  * Node's crypto only, so tests load it.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/secret.ts).
  */
-export function secretMatches(given: string, expected: string): boolean {
+export function secretMatches(given: string | Buffer, expected: string | Buffer): boolean {
   const a = Buffer.from(given)
   const b = Buffer.from(expected)
   return a.length === b.length && timingSafeEqual(a, b)

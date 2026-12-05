@@ -9,7 +9,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const page = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
-vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn, revalidateTag: () => {} }));
 vi.mock("@/lib/notion/client", () => ({ retrievePage: vi.fn(async () => page.current) }));
 
 import { verifyMedia } from "@/lib/media/media";
@@ -83,7 +83,13 @@ describe("a picture's size", () => {
     files["https://files.example/wide.png?sig=1"] = Buffer.from("%PDF-1.4 not a picture");
     expect(await measurePicture(ref("Desktop Image", 0))).toBeNull();
     expect(await measurePicture(ref("Desktop Image", 1))).toBeNull(); // 404
-    expect(await measurePicture(ref("Desktop Image", 5))).toBeNull(); // no such file
+  });
+
+  it("is not kept as unknown when the failure says nothing of the file", async () => {
+    // Notion no longer lists it: the page that named it is about to be drawn again
+    await expect(measurePicture(ref("Desktop Image", 5))).rejects.toThrow("no longer lists");
+    // an address that may not be fetched (a private one) is refused, not measured
+    await expect(measurePicture(ref("Desktop Image", 0, { external: "http://127.0.0.1/a.png" }))).rejects.toThrow("may not be fetched");
   });
 
   it("is unknown, and asked again later, when the host fails", async () => {
