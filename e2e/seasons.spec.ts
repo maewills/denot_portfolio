@@ -5,7 +5,7 @@ import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/seaso
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
-import { returning } from "./support/visitor";
+import { returning, starsGone } from "./support/visitor";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -517,8 +517,11 @@ test.describe("the picker", () => {
     return sum.map((total) => total / (data.length / info.channels));
   }
   /** The mean colours of strips of the window once the page has come to rest:
-   *  as it opens, its colours fade in, so two looks a quarter of a second apart must agree. */
+   *  the opening's stars have gone from over it (they hold still until they
+   *  go, so looks alone cannot tell), and, as its colours fade in while it
+   *  opens, two looks a quarter of a second apart agree. */
   async function restingColours(page: Page, clips: Clip[]) {
+    await starsGone(page);
     const look = () => Promise.all(clips.map((clip) => meanColour(page, clip)));
     let last = await look();
     await expect
@@ -1778,6 +1781,22 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await expect(bookmark(page)).toHaveCount(0);
   });
 
+  test("the site's storage emptied by the browser with it out, then a reload: nothing is written back, and it is a first visit again", async ({ page }) => {
+    // As the owner tests a first visit: the browser's own "Delete browsing
+    // data" with the home page open, then a reload. The page that was open
+    // must not put its answer back into the storage just emptied.
+    await bookmarkOut(page);
+    await page.clock.fastForward(READ_MS); // out long enough to be read: a reload alone would put it away for good
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Storage.clearDataForOrigin", { origin: new URL(page.url()).origin, storageTypes: "local_storage" });
+    await expect.poll(() => page.evaluate(() => window.localStorage.length)).toBe(0);
+    await page.reload();
+    expect(await asked(page)).toBeNull();
+    // A first visit again: the cookie banner, and once it is answered, the bookmark.
+    await acceptAll(page);
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+  });
+
   test("a reload the page's own code asks for is told apart from the browser's, with where it asked", async ({ page }) => {
     const rec = await bookmarkOut(page);
     const loaded = page.waitForEvent("load", { timeout: 20_000 });
@@ -1889,6 +1908,14 @@ test.describe("analytics", () => {
     await startsAgain(page, () => pick(page, "Summer"));
     await expect.poll(() => rec.posthogEvent("season_changed")).toBeTruthy();
     expect(rec.posthogEvent("season_changed")!.properties).toMatchObject({ season: "summer", from: "winter", source: "picker" });
+    // The page that started again says how it came about: the site's own
+    // reload, asked for by startAgain (page_reloaded, reloads.ts).
+    await expect.poll(() => rec.posthogEvent("page_reloaded")).toBeTruthy();
+    expect(rec.posthogEvent("page_reloaded")!.properties).toMatchObject({
+      left_by: "script",
+      left_as: "reload",
+      left_from: expect.stringContaining("startAgain"),
+    });
     // Elsewhere the page stays, and GA4's copy is sent as usual.
     await page.goto("/about");
     await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
