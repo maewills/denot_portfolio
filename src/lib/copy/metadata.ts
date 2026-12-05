@@ -15,12 +15,13 @@ import { mediaUrl } from "@/lib/field-notes/media"
 import { SITE_URL } from "@/lib/notion/config"
 import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID } from "@/lib/site/person"
 import { personWithWords } from "./pages"
-import { copyText, fillIn, type SiteCopy, type SlotKey } from "./slots"
+import { copyText, type SiteCopy, type SlotKey } from "./slots"
+import { fillIn } from "./words"
 
 export type SharePicture = { url: string; alt: string }
 
 /** A comma-separated slot as a list ("a, b, c"). */
-export const listOf = (text: string): string[] =>
+export const commaList = (text: string): string[] =>
   text
     .split(",")
     .map((s) => s.trim())
@@ -83,7 +84,7 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
     alternates: { canonical: "/" },
     // No icons here: src/app/favicon.ico, icon.svg and apple-icon.png are the
     // stamp's (docs/brand.md), and Next writes their links itself.
-    keywords: listOf(t("meta.site.keywords")),
+    keywords: commaList(t("meta.site.keywords")),
     authors: [{ name: t("meta.site.author"), url: `${SITE_URL}${ABOUT_PATH}` }, { name: t("meta.site.name") }],
     // Set these on Vercel to prove the site is yours to Google Search Console
     // and Bing Webmaster Tools (docs/seo.md). Unset, no tag is written.
@@ -236,7 +237,7 @@ export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}
     givenName: PERSON.givenName,
     additionalName: PERSON.additionalName,
     familyName: PERSON.familyName,
-    alternateName: listOf(t("jsonld.person.alternateNames")),
+    alternateName: commaList(t("jsonld.person.alternateNames")),
     description: person.description,
     jobTitle: person.jobTitle,
     url: `${SITE_URL}${ABOUT_PATH}`,
@@ -246,7 +247,7 @@ export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}
     worksFor: { "@id": ORGANIZATION_ID },
     homeLocation: { "@type": "City", name: t("jsonld.person.locality") },
     address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
-    knowsAbout: listOf(person.knowsAbout),
+    knowsAbout: commaList(person.knowsAbout),
     sameAs: [...SAME_AS],
     ...extra,
   }

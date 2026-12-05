@@ -3,7 +3,8 @@
  * place so every page says it the same way.
  */
 import type { SiteContent } from "@/lib/content/store"
-import { makeT, resolveCopy, type T } from "@/lib/copy/slots"
+import { resolveCopy } from "@/lib/copy/slots"
+import { makeT, type T } from "@/lib/copy/words"
 import { SITE_URL } from "@/lib/notion/config"
 import type { FieldNote } from "@/lib/notion/posts"
 import { isSiteAuthorName } from "@/lib/site/author"

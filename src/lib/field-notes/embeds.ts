@@ -46,12 +46,3 @@ export function videoFor(raw: string | undefined): Video | undefined {
   }
   return undefined
 }
-
-/** "https://www.example.com/a/b" → "example.com", for a link card. */
-export function hostOf(raw: string): string {
-  try {
-    return new URL(raw).hostname.replace(/^www\./, "")
-  } catch {
-    return raw
-  }
-}

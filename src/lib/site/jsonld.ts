@@ -6,7 +6,8 @@
 import { projects, workUrl } from "@/data/projects";
 import { personJsonLd } from "@/lib/copy/metadata";
 import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/pages";
-import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { fillIn } from "@/lib/copy/words";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, SITE_URL, WEBSITE_ID, WORK_PATH } from "./person";
 import { sizedMedia } from "@/lib/field-notes/media-sizes";
 import { entryUrl } from "./portfolio";

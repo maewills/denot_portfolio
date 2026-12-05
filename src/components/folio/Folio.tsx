@@ -14,7 +14,7 @@ import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { PageLeaf } from "./PageLeaf";
 import { roman, type TurnMethod } from "./flip-math";
-import { useFlip } from "./useFlip";
+import { useFlip } from "./use-flip";
 import styles from "./Folio.module.css";
 
 const WORK_PATH = /^\/work\/([^/]+)/;

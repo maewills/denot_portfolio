@@ -40,7 +40,7 @@ export type WorkBody = {
 
 /** A heading's words, to match by: no case, plain apostrophes, no closing colon.
  *  A Page row's body names its parts the same way (./page-body.ts). */
-export const named = (text: string) =>
+export const headingKey = (text: string) =>
   text
     .replace(/[‘’]/g, "'")
     .trim()
@@ -107,7 +107,7 @@ export function readWorkBody(blocks: NBlock[]): WorkBody {
   }
   for (const block of blocks) {
     if (HEADING.test(block.type)) {
-      part = HEADINGS[named(plainText(runsOf(block)))]
+      part = HEADINGS[headingKey(plainText(runsOf(block)))]
       into = part ? (body.parts[part] ??= []) : null
       for (const child of block.children ?? []) take(child)
       continue
@@ -119,4 +119,4 @@ export function readWorkBody(blocks: NBlock[]): WorkBody {
 }
 
 /** Whether a body says anything the site shows. */
-export const saysAnything = (body: WorkBody) => body.intro.length > 0 || Object.keys(body.parts).length > 0
+export const workSaysAnything = (body: WorkBody) => body.intro.length > 0 || Object.keys(body.parts).length > 0

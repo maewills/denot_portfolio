@@ -33,8 +33,11 @@ export function makeT(words: Words) {
 
 export type T = ReturnType<typeof makeT>
 
+/** A slot's key from its parts: `slotPath("cv", "job", 2, "title")` is `cv.job.2.title`. */
+export const slotPath = (...parts: (string | number)[]) => parts.join(".")
+
 /** A slot reader, as `makeT` makes one or a plain function (tests). */
-type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) => boolean }
+export type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) => boolean }
 
 /**
  * A list's items: `prefix.1` to the last the code has (`count`), then on as

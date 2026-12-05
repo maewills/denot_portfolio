@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 
 import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/pages";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { makeT, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/words";
+import { resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { listOf, makeT } from "@/lib/copy/words";
 import { SECTIONS } from "@/lib/site/art";
 import { withPageWords } from "@/lib/site/page-words";
 import { THEMES } from "@/lib/site/portfolio";

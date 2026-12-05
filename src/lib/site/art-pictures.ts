@@ -10,7 +10,7 @@
  *    holds (DRAWINGS in ./art.ts), which show while the row has none;
  *  - in any other chapter, its pictures, in place of the film in its frame
  *    (Midori Note's) or the drawn plate that stands in until it has some
- *    (src/components/ArtPlates.tsx).
+ *    (src/components/ArtPlate.tsx).
  *
  * Each has a Desktop Image and, when it should be cut differently for a
  * phone, a Mobile Image (src/components/ArtPicture.tsx). Its words come from

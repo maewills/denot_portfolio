@@ -25,8 +25,11 @@ export type { SlotKey, Words }
  *  unticked row, or none, is absent. */
 export type SiteCopy = Partial<Record<string, string>>
 
+/** Whether a key is `pattern` itself or, for one ending in a dot, starts with it. */
+const matches = (key: string, pattern: string) => (pattern.endsWith(".") ? key.startsWith(pattern) : key === pattern)
+
 /** Whether a slot may be hidden by a ticked row left blank. */
-export const isHideable = (key: string): boolean => HIDEABLE.some((pattern: string) => (pattern.endsWith(".") ? key.startsWith(pattern) : key === pattern))
+export const isHideable = (key: string): boolean => HIDEABLE.some((pattern: string) => matches(key, pattern))
 
 /** A slot's words: Notion's, else the code's. */
 export function copyText(copy: SiteCopy, key: SlotKey): string {
@@ -41,7 +44,7 @@ export function copyText(copy: SiteCopy, key: SlotKey): string {
  *  (or is one of them), for a component to draw. */
 export function resolveCopy(copy: SiteCopy, prefixes: readonly string[]): Words {
   const out: Words = {}
-  const wanted = (key: string) => prefixes.some((p) => (p.endsWith(".") ? key.startsWith(p) : key === p))
+  const wanted = (key: string) => prefixes.some((prefix) => matches(key, prefix))
   for (const key of Object.keys(DEFAULT_COPY) as SlotKey[]) {
     if (wanted(key)) out[key] = copyText(copy, key)
   }
@@ -73,5 +76,3 @@ export function extendsList(key: string): boolean {
   shapes ??= new Set(Object.keys(DEFAULT_COPY).map(shapeOf))
   return shapes.has(shape)
 }
-
-export { fillIn, makeT, type T } from "./words"

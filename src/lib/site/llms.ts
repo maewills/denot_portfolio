@@ -4,9 +4,10 @@
  * repeats what the pages already say, in the same Site Copy words.
  */
 import { projects, workUrl } from "@/data/projects";
-import { listOf } from "@/lib/copy/metadata";
+import { commaList } from "@/lib/copy/metadata";
 import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
-import { copyText, fillIn, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { fillIn } from "@/lib/copy/words";
 import { elsewhereUrl } from "./art";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, SITE_URL, WORK_PATH } from "./person";
 import { entryUrl } from "./portfolio";
@@ -34,7 +35,7 @@ export function llmsText(
     "",
     `> ${person.description}`,
     "",
-    `Also known as ${listOf(t("jsonld.person.alternateNames")).join(" and ")}. Posts as ${PERSON.handle}. Based in ${t("profile.ui.facts.basedValue")}. Contact: ${PERSON.email}.`,
+    `Also known as ${commaList(t("jsonld.person.alternateNames")).join(" and ")}. Posts as ${PERSON.handle}. Based in ${t("profile.ui.facts.basedValue")}. Contact: ${PERSON.email}.`,
     `${t("jsonld.organization.description")} Its website is ${SITE_URL}.`,
     "",
     "## Pages",

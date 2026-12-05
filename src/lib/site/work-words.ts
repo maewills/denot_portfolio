@@ -34,7 +34,7 @@ import type { BodyPart, WorkBody } from "@/lib/notion/work-body"
 import { copyText, type SiteCopy } from "@/lib/copy/slots"
 import { DEFAULT_COPY } from "@/lib/copy/site-copy"
 import { ENTRIES, THEMES } from "./portfolio"
-import { hostOf, webAddress } from "./work-site"
+import { hostOf, webAddress } from "./web-address"
 
 /** Each field of a Work row and the slot it fills, by the kind of work
  *  (pairs, so no field's name reads as words to the every-word scan). */
@@ -158,7 +158,7 @@ export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, 
 }
 
 /** A chapter's name, to match a Theme by: no case, no outer spaces. */
-const named = (name: string) => name.trim().toLocaleLowerCase("en-GB")
+const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB")
 
 /**
  * Which chapter of the Work page each Work row files its work under, by the
@@ -171,7 +171,7 @@ export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue
     const theme = THEMES.find(
-      (theme) => named(theme.title) === named(row.theme!) || named(copyText(copy, `portfolio.theme.${theme.id}.title`)) === named(row.theme!),
+      (theme) => themeKey(theme.title) === themeKey(row.theme!) || themeKey(copyText(copy, `portfolio.theme.${theme.id}.title`)) === themeKey(row.theme!),
     )
     if (theme) out[id] = theme.id
   }

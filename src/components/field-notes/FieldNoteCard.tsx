@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import { formatDate, isoDate, noteDate, noteUrl } from "@/lib/field-notes/select";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import type { T } from "@/lib/copy/words";
@@ -36,7 +36,7 @@ export function FieldNoteCard({
           <span className="fn-card-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...picture(mediaUrl(note.cover, "cover"), feature ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw", {
+              {...pictureProps(mediaUrl(note.cover, "cover"), feature ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw", {
                 eager: lead,
               })}
               alt=""

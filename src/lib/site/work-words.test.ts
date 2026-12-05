@@ -7,11 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { copyText, makeT, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { copyText, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { makeT } from "@/lib/copy/words";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { llmsText } from "./llms";
 import { filedUnder, withWorkWords, workCopy } from "./work-words";
-import { hostOf, siteOf, webAddress } from "./work-site";
+import { hostOf, siteOf, webAddress } from "./web-address";
 
 /** Every slot as a page reads it, from these words. */
 const reader = (copy: SiteCopy) => makeT(resolveCopy(copy, ["portfolio.", "book.project."]));
@@ -115,6 +116,8 @@ describe("where the work links out", () => {
 
   it("is named by its host, without www, when it has no words", () => {
     expect(hostOf("https://www.mobilefreemondays.com/pledge")).toBe("mobilefreemondays.com");
+    // words that are not an address are given back, never thrown on
+    expect(hostOf("not an address")).toBe("not an address");
     expect(siteOf("https://crossword.deadgoodclub.com/", "")).toEqual({ url: "https://crossword.deadgoodclub.com/", label: "crossword.deadgoodclub.com" });
     expect(siteOf("https://crossword.deadgoodclub.com/", "the puzzles")).toEqual({ url: "https://crossword.deadgoodclub.com/", label: "the puzzles" });
     expect(siteOf("", "words")).toBeUndefined();

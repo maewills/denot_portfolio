@@ -11,7 +11,7 @@
  */
 import { Carver, cove, flat, ogee, ramp, torus, type Point, type Profile } from "./carving";
 import { frameSvg } from "./build";
-import { el, hp, n, pts, seeded } from "./svg";
+import { el, hp, n, pts, carvingRandom } from "./svg";
 import { woodFilter, type Wood } from "./woods";
 
 /** The ring's width, as a share of the frame's width: the mount's padding (site-pages.css). */
@@ -146,7 +146,7 @@ function rosette(c: Carver, s: Spot) {
 
 /** The grain: lines running round the ring, each a sum of whole waves, so it closes on itself. */
 function grain(seed: number) {
-  const rand = seeded(seed);
+  const rand = carvingRandom(seed);
   const out: string[] = [];
   for (let j = 0; j < 30; j++) {
     const base = (j + rand()) * (T / 30);

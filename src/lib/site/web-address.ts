@@ -1,8 +1,8 @@
 /**
- * Where a piece of work links out to, from its `.url` and `.site` slots
- * (src/lib/copy/projects.ts, src/lib/copy/pages.ts): the web only, so a slot
- * reworded in Notion can never make the link run a script, and named by its
- * host when its words are empty.
+ * Addresses on the web, as the site links out to them: the web only, so a
+ * slot reworded in Notion can never make a link run a script, and a link with
+ * no words of its own named by its host. A piece of work's link comes from
+ * its `.url` and `.site` slots (src/lib/copy/projects.ts, src/lib/copy/pages.ts).
  *
  * Imports nothing that reaches the server alone: the book, a client
  * component, links out with it.
@@ -22,9 +22,14 @@ export function webAddress(raw: string | undefined): string | undefined {
   }
 }
 
-/** How a link names the place it goes: its host, without "www.". */
-export function hostOf(href: string): string {
-  return new URL(href).hostname.replace(/^www\./, "")
+/** How a link names the place it goes: "https://www.example.com/a/b" is
+ *  "example.com". Words that are not an address are given back as they are. */
+export function hostOf(raw: string): string {
+  try {
+    return new URL(raw).hostname.replace(/^www\./, "")
+  } catch {
+    return raw
+  }
 }
 
 /** The live work, from its slots' words: none when the address is empty or

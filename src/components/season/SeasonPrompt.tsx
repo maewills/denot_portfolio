@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { EVENTS, readConsent, track } from "@/lib/analytics";
-import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
+import { CONSENT_CLOSED_EVENT, EVENTS, readConsent, track } from "@/lib/analytics";
 import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/leaving";
 import { fillIn, makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";

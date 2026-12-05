@@ -10,7 +10,7 @@
  *   summer  fireflies
  */
 
-import { coverMap, seeded } from "./cover";
+import { coverMap, sceneRandom } from "./cover";
 import { CIRCUITS } from "./lights";
 import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "./season";
@@ -93,7 +93,7 @@ const EYE_COLOUR = "#ffd45e";
  * white on it and its glow in the leaves round it.
  */
 function winter(id: string, land: Landscape, w: number, h: number): string {
-  const random = seeded(71);
+  const random = sceneRandom(71);
   const { unit } = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
   const points = spreadOnFoliage(land, w, h, 0.3, 20 * unit, random);
   const circuit = new Map(
@@ -294,9 +294,9 @@ function spring(id: string, land: Landscape, w: number, h: number): string {
   // a seed for each part, so changing one never reshuffles another
   const body =
     `<defs>${dewDefs(id)}</defs>` +
-    blossomTree(land, id, map, w, h, seeded(83)) +
-    leafDew(id, land, map, w, h, seeded(89)) +
-    grassDew(id, land, map, w, h, seeded(97));
+    blossomTree(land, id, map, w, h, sceneRandom(83)) +
+    leafDew(id, land, map, w, h, sceneRandom(89)) +
+    grassDew(id, land, map, w, h, sceneRandom(97));
   return svg(id, w, h, map.unit, body);
 }
 
@@ -334,7 +334,7 @@ export const CANDLE_CYCLE: [number, number] = [2.6, 4.4];
  * flickering together as a flame does. A soft shadow sits under it.
  */
 function pumpkins(id: string, land: Landscape, map: ReturnType<typeof coverMap>): string {
-  const random = seeded(61);
+  const random = sceneRandom(61);
   const hundredths = (value: number) => Math.round(value * 100) / 100;
   let body =
     `<defs><radialGradient id="${id}-lantern-halo"><stop offset="0" stop-color="#ffb347" stop-opacity=".62"/>` +
@@ -365,7 +365,7 @@ function pumpkins(id: string, land: Landscape, map: ReturnType<typeof coverMap>)
 }
 
 function summer(land: Landscape, w: number, h: number): string {
-  const random = seeded(97);
+  const random = sceneRandom(97);
   const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
   let body = "";
   for (let i = 0; i < 46; i++) {

@@ -83,7 +83,7 @@ export function hemisphereForTimeZone(timeZone: string | null | undefined): Hemi
 }
 
 /** The season to show: the visitor's remembered choice, or autumn. */
-export function resolve({ stored }: { stored?: unknown }): Season {
+export function storedSeason({ stored }: { stored?: unknown }): Season {
   return isSeason(stored) ? stored : DEFAULT_SEASON;
 }
 

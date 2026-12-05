@@ -11,9 +11,11 @@
 import { createElement } from "react";
 import type React from "react";
 
-import { hostOf, videoFor, type Video } from "@/lib/field-notes/embeds";
+import { videoFor, type Video } from "@/lib/field-notes/embeds";
+import { fillIn } from "@/lib/copy/words";
+import { hostOf } from "@/lib/site/web-address";
 import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import { splitCaption } from "@/lib/notion/alt-text";
 import type { NBlock } from "@/lib/notion/blocks";
 import { outsideLink } from "@/lib/notion/href";
@@ -21,7 +23,7 @@ import { fileVersion, iconFileUrl, iconFrom } from "@/lib/notion/properties";
 import type { IconValue, MediaRef, RichRun } from "@/lib/notion/types";
 import { colorClass } from "@/lib/field-notes/notion-colors";
 import { CodeBlock } from "./CodeBlock";
-import { fillIn, type RenderContext } from "./context";
+import type { RenderContext } from "./context";
 import { BlockEquation } from "./Equation";
 import { NotionIcon } from "./NotionIcon";
 import { Anchor, resolveHref, RichText, runsPlain } from "./RichText";
@@ -320,7 +322,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
       return (
         <Figure block={block} ctx={ctx} caption={caption} className="n-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...picture(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} alt={alt ?? ""} />
+          <img {...pictureProps(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} alt={alt ?? ""} />
         </Figure>
       );
     }

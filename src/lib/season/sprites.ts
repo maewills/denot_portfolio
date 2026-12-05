@@ -4,11 +4,11 @@
  * Browser only.
  */
 
-import { seeded } from "./cover";
+import { sceneRandom } from "./cover";
 
 /** A small snowball: a slightly lumpy round, nearly flat white, a faint outline, no shadow. */
 export function makeSnowball(seed: number, blur: number): HTMLCanvasElement {
-  const r = seeded(seed);
+  const r = sceneRandom(seed);
   const R = 30;
   const pad = 14;
   const canvas = document.createElement("canvas");
@@ -99,7 +99,7 @@ function petal(g: CanvasRenderingContext2D, r: () => number, length: number, wid
 
 /** A whole cherry blossom (five petals, stamens, calyx and stem), or one loose petal. */
 export function makeBlossom(seed: number, single: boolean): HTMLCanvasElement {
-  const r = seeded(seed);
+  const r = sceneRandom(seed);
   const canvas = document.createElement("canvas");
   const g = canvas.getContext("2d")!;
   canvas.width = canvas.height = 128;

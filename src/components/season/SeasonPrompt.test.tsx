@@ -25,7 +25,7 @@ vi.mock("@/lib/analytics", () => ({
 }));
 
 import { track } from "@/lib/analytics";
-import { page, setSeason } from "@/lib/season/store";
+import { pageReload, setSeason } from "@/lib/season/store";
 import { ASKED_KEY, GLIMPSED, READ_MS } from "@/lib/season/storage";
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
 import { PROMPT_AFTER_MS, SeasonPrompt } from "./SeasonPrompt";
@@ -154,7 +154,7 @@ describe("changing season while it is out answers it", () => {
 
   it("on the home page it rolls up as night falls, its switch showing the choice, and the page starts again without it", () => {
     document.body.appendChild(document.createElement("section")).setAttribute("data-season-opening", "");
-    const startAgain = vi.spyOn(page, "startAgain").mockImplementation(() => {});
+    const startAgain = vi.spyOn(pageReload, "startAgain").mockImplementation(() => {});
     rollingUpNeverEnds();
     out();
     act(() => seasonSwitch().click());

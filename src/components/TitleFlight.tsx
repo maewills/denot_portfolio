@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { entrancePlays } from "@/lib/motion/entrance";
-import { flightAt, flightProgress, flightState, type Type } from "@/lib/motion/title-flight";
+import { flightAt, flightProgress, flightState, type LineOfType } from "@/lib/motion/title-flight";
 
 /**
  * The home page's first scroll: the hero title shrinks and travels up into the
@@ -16,7 +16,7 @@ import { flightAt, flightProgress, flightState, type Type } from "@/lib/motion/t
  * logo is simply in the nav. See docs/title-flight.md.
  */
 
-function typeOf(el: HTMLElement): Type {
+function typeOf(el: HTMLElement): LineOfType {
   const box = el.getBoundingClientRect();
   const style = getComputedStyle(el);
   const fontSize = parseFloat(style.fontSize) || 0;

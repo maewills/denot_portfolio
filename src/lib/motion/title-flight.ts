@@ -5,9 +5,11 @@
  * src/components/TitleFlight.tsx.
  */
 
+import { clamp } from "@/lib/links/parallax";
+
 /** Where a line of type sits: its left edge, its vertical middle, and its
  *  size, spacing and weight. */
-export type Type = {
+export type LineOfType = {
   left: number;
   centerY: number;
   /** px */
@@ -33,7 +35,6 @@ export type Flight = {
 /** The share of a screen's height the flight is spread over. */
 export const FLIGHT_SPAN = 0.55;
 
-const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const mix = (from: number, to: number, at: number) => from + (to - from) * at;
 /** Slow away, slow to land. */
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -49,7 +50,7 @@ export function flightProgress(scrollY: number, viewportHeight: number): number 
 
 /** The travelling copy at `progress`, between the heading and the logo. At 0
  *  it lies exactly on the heading, at 1 exactly on the logo. */
-export function flightAt(progress: number, from: Type, to: Type): Flight {
+export function flightAt(progress: number, from: LineOfType, to: LineOfType): Flight {
   const at = ease(clamp(Number.isFinite(progress) ? progress : 0, 0, 1));
   const landed = from.fontSize > 0 ? to.fontSize / from.fontSize : 1;
   const scale = mix(1, landed, at);

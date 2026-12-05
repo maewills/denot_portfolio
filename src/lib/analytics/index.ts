@@ -22,7 +22,7 @@ import { ANALYTICS_CONSENT_KEY, readConsent, writeConsent } from "./consent";
 import { deleteCookies, disableGA, loadGA, sendGAEvent } from "./ga";
 import { isPostHogStorageKey } from "./posthog-storage";
 
-export { openConsentSettings, readConsent, OPEN_CONSENT_EVENT } from "./consent";
+export { openConsentSettings, readConsent, CONSENT_CLOSED_EVENT, OPEN_CONSENT_EVENT } from "./consent";
 export { isPostHogStorageKey } from "./posthog-storage";
 export type { ConsentState } from "./consent";
 

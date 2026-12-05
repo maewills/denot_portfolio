@@ -1,7 +1,8 @@
 import { SocialIcon, type IconName } from "@/components/SocialIcon";
 import { getSiteContent } from "@/lib/content/store";
 import { profilesWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT } from "@/lib/copy/words";
 import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
 import { PERSON } from "@/lib/site/person";
 

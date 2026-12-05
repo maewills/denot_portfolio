@@ -4,7 +4,7 @@
  * until the owner's illustrations arrive (GROUND_ART below; docs/seasons.md).
  */
 
-import { seeded } from "./cover";
+import { sceneRandom } from "./cover";
 import type { Season } from "./season";
 
 export const GROUND_WIDTH = 1200;
@@ -289,7 +289,7 @@ const n = (value: number) => Math.round(value * 10) / 10;
 export function drawGround(season: Exclude<Season, "autumn">, ink: string): string {
   const W = GROUND_WIDTH;
   const H = GROUND_HEIGHT;
-  const r = seeded(season.length * 7919);
+  const r = sceneRandom(season.length * 7919);
   let s = "";
 
   if (season === "winter") {

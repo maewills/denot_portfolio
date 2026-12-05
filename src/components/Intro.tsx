@@ -24,17 +24,13 @@ export function Intro({ words }: { words: Words }) {
         paddingBottom: "1rem"
       }}
     >
-      {/* No gradient overlay - seamless blend with Hero fade */}
 
-      {/* Main content */}
       <div ref={contentRef} className="container relative z-10 w-full">
         <div className="space-y-12">
-          {/* Section label */}
           <div className="section-label intro-element" data-enter="">
             {t("intro.label")}
           </div>
 
-          {/* Main statement */}
           <div className="intro-element" data-enter="">
             <div className="max-w-[100%] lg:max-w-[85%] pb-16">
               <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
@@ -46,9 +42,7 @@ export function Intro({ words }: { words: Words }) {
               </p>
             </div>
 
-            {/* Two-column layout */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-              {/* Left column - existing content */}
               <div className="intro-element space-y-6 pt-8" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
@@ -68,7 +62,6 @@ export function Intro({ words }: { words: Words }) {
                 </ul>
               </div>
 
-              {/* Right column - new content block */}
               <div className="content-block intro-element" data-enter="" style={{ marginTop: "0" }}>
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.card.1")}

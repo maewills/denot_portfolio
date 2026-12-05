@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { FLIGHT_SPAN, flightAt, flightProgress, flightState, type Type } from "./title-flight";
+import { FLIGHT_SPAN, flightAt, flightProgress, flightState, type LineOfType } from "./title-flight";
 
-const heading: Type = { left: 64, centerY: 420, fontSize: 176, letterSpacing: -0.03, weight: 400 };
-const logo: Type = { left: 24, centerY: 32, fontSize: 20, letterSpacing: 0.04, weight: 500 };
+const heading: LineOfType = { left: 64, centerY: 420, fontSize: 176, letterSpacing: -0.03, weight: 400 };
+const logo: LineOfType = { left: 24, centerY: 32, fontSize: 20, letterSpacing: 0.04, weight: 500 };
 
 describe("the title's flight into the nav", () => {
   it("starts lying exactly on the heading", () => {
@@ -36,7 +36,7 @@ describe("the title's flight into the nav", () => {
   });
 
   it("never divides by a heading that has no size yet", () => {
-    const nothing: Type = { left: 0, centerY: 0, fontSize: 0, letterSpacing: 0, weight: 400 };
+    const nothing: LineOfType = { left: 0, centerY: 0, fontSize: 0, letterSpacing: 0, weight: 400 };
     for (const value of Object.values(flightAt(0.5, nothing, logo))) expect(Number.isFinite(value)).toBe(true);
   });
 

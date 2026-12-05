@@ -19,7 +19,7 @@
  *   quote     a quote block, in one slot
  *
  * A part's heading is known by its name, whatever its case or closing colon
- * (`named`): the words the code and Site Copy give the part's `title` slot
+ * (`headingKey`): the words the code and Site Copy give the part's `title` slot
  * (or its `names` slots), or one of its other names (`also`). A heading no
  * name matches is taken for the part at its own place in the page (renamed in
  * place), unless that one is named elsewhere (`matchByName`). With a `title`,
@@ -29,10 +29,10 @@
  * Leaving a part, a piece or a field out leaves its slots as they were.
  */
 import { DEFAULT_COPY } from "@/lib/copy/site-copy"
-import { itemsOf } from "@/lib/copy/words"
-import type { SiteCopy, SlotKey, T } from "@/lib/copy/slots"
+import { itemsOf, slotPath, type T } from "@/lib/copy/words"
+import type { SiteCopy, SlotKey } from "@/lib/copy/slots"
 import type { PageBody, PageLine, PageSection, PageWords } from "./page-body"
-import { named } from "./work-body"
+import { headingKey } from "./work-body"
 
 // ---------------------------------------------------------------- outlines
 
@@ -94,9 +94,6 @@ export const quote = (slot: SlotKey, { after }: { after?: SlotKey } = {}): Quote
 
 // ---------------------------------------------------------------- shared
 
-/** A list's key and an item's number (`cv.do`, 1: cv.do.1). */
-export const path = (...parts: (string | number)[]) => parts.join(".")
-
 /** The words a slot has now: the code's, and its Site Copy row's. */
 export const namesOf = (copy: SiteCopy, key: string): string[] =>
   [DEFAULT_COPY[key as SlotKey], copy[key]].filter((name): name is string => Boolean(name?.trim()))
@@ -117,10 +114,10 @@ export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => li
  * The site's entries the body does not name keep their words.
  */
 export function matchByName(written: readonly string[], names: readonly (readonly string[])[]): (number | undefined)[] {
-  const keys = names.map((list) => new Set(list.map(named)))
+  const keys = names.map((list) => new Set(list.map(headingKey)))
   const taken = new Set<number>()
   const byName = written.map((name) => {
-    const key = named(name)
+    const key = headingKey(name)
     const at = key ? keys.findIndex((set, i) => !taken.has(i) && set.has(key)) : -1
     if (at < 0) return undefined
     taken.add(at)
@@ -143,7 +140,7 @@ export function gather() {
   const list = (key: string, items: readonly string[]) => {
     const kept = items.filter(Boolean)
     if (!kept.length) return
-    kept.forEach((item, i) => (words.slots[path(key, i + 1)] = item))
+    kept.forEach((item, i) => (words.slots[slotPath(key, i + 1)] = item))
     words.lists[key] = kept.length
   }
   return { words, put, list }
@@ -220,9 +217,9 @@ function startsWithLabel(text: string, labels: readonly string[]): { name: strin
 /** A field's value on a line: after its bold label, or after `Label:`. */
 function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undefined {
   const bold = boldLabel(line)
-  if (bold && labels.has(named(bold.label))) return bold.rest
+  if (bold && labels.has(headingKey(bold.label))) return bold.rest
   const at = line.text.indexOf(":")
-  if (at >= 1 && labels.has(named(line.text.slice(0, at)))) return line.text.slice(at + 1).trim()
+  if (at >= 1 && labels.has(headingKey(line.text.slice(0, at)))) return line.text.slice(at + 1).trim()
   return undefined
 }
 
@@ -251,7 +248,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
   const claims: (Claim | undefined)[] = lines.map(() => undefined)
   const quoteAt = pieces.findIndex((piece) => piece.kind === "quote")
   const fields = pieces.flatMap((piece, at) =>
-    piece.kind === "field" ? [{ at, labels: new Set([...(piece.label ? namesOf(copy, piece.label) : []), ...piece.also].map(named)) }] : [],
+    piece.kind === "field" ? [{ at, labels: new Set([...(piece.label ? namesOf(copy, piece.label) : []), ...piece.also].map(headingKey)) }] : [],
   )
   lines.forEach((line, i) => {
     if (line.quote && quoteAt >= 0) {
@@ -315,7 +312,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
   pieces.forEach((piece, at) => {
     const words = held[at]
     if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"))
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(path(piece.prefix, n + 1), line))
+    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(slotPath(piece.prefix, n + 1), line))
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words)
   })
 }
@@ -345,12 +342,12 @@ export function readOutline(outline: Outline, body: PageBody, copy: SiteCopy = {
   // with no closing, a divider is only a line across the page
   const { opening, sections } = closing ? body : foldRules(body)
   const names = outline.sections.map((part) => partNames(part, copy))
-  const known = new Set(names.flat().map(named))
-  const closingNames = new Set((closing?.also ?? []).map(named))
+  const known = new Set(names.flat().map(headingKey))
+  const closingNames = new Set((closing?.also ?? []).map(headingKey))
   const closed: PageLine[] = []
   const headed: PageSection[] = []
   for (const section of sections) {
-    if (section.rule || (!known.has(named(section.name)) && closingNames.has(named(section.name)))) closed.push(...linesOf(section))
+    if (section.rule || (!known.has(headingKey(section.name)) && closingNames.has(headingKey(section.name)))) closed.push(...linesOf(section))
     else headed.push(section)
   }
   readPieces(outline.opening, linesOf(opening), copy, out)
@@ -415,11 +412,11 @@ function writePieces(pieces: readonly Piece[], t: T): NotionBlock[] {
       }
     } else if (piece.kind === "list") {
       const items = itemsOf(t, piece.prefix, 0)
-      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(path(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)))
+      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(slotPath(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)))
     } else if (piece.kind === "seq") {
       for (let n = 1; n <= piece.count; n++) {
-        const line = t(path(piece.prefix, n) as SlotKey)
-        if (line) push(path(piece.prefix, n), p(line))
+        const line = t(slotPath(piece.prefix, n) as SlotKey)
+        if (line) push(slotPath(piece.prefix, n), p(line))
       }
     } else {
       const words = t(piece.slot)

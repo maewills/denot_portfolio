@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { RESTART_GRACE_MS, SEASON_NIGHT_EVENT, page, type NightDetail } from "@/lib/season/store";
+import { RESTART_GRACE_MS, SEASON_NIGHT_EVENT, pageReload, type NightDetail } from "@/lib/season/store";
 import { NIGHT_RGB } from "@/lib/season/season";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
@@ -28,7 +28,7 @@ export function SeasonNight() {
   const ref = useRef<HTMLDivElement>(null);
 
   // The page that a change of season started again has loaded: settle it.
-  useEffect(() => page.settle(), []);
+  useEffect(() => pageReload.settle(), []);
 
   useEffect(() => {
     const el = ref.current;

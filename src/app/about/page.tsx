@@ -6,10 +6,11 @@ import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/field-notes/JsonLd";
 import { projects, workUrl } from "@/data/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
+import { commaList, sitePageMetadata } from "@/lib/copy/metadata";
 import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT } from "@/lib/copy/words";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/site/jsonld";
 import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
@@ -42,7 +43,7 @@ export default async function AboutPage() {
   const person = personWithWords(t);
   const facts = [
     { term: t("profile.ui.facts.name"), detail: name },
-    { term: t("profile.ui.facts.aka"), detail: listOf(t("jsonld.person.alternateNames")).join(", ") },
+    { term: t("profile.ui.facts.aka"), detail: commaList(t("jsonld.person.alternateNames")).join(", ") },
     { term: t("profile.ui.facts.handle"), detail: fillIn(t("profile.ui.facts.handleValue"), { handle: PERSON.handle }) },
     { term: t("profile.ui.facts.based"), detail: t("profile.ui.facts.basedValue") },
     { term: t("profile.ui.facts.work"), detail: person.jobTitle },
@@ -78,7 +79,7 @@ export default async function AboutPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="pg-portrait"
-              {...picture(portrait.src, 208, { eager: true })}
+              {...pictureProps(portrait.src, 208, { eager: true })}
               alt={fillIn(t("profile.ui.portrait"), { name })}
               width={208}
               height={208}

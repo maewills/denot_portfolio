@@ -17,10 +17,10 @@ import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
 import { describeDatabase, listChildren, queryContent } from "@/lib/notion/client"
 import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
 import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { isPageSlug, readPageBody, saysAnything as pageSaysAnything, type PageBody } from "@/lib/notion/page-body"
+import { isPageSlug, readPageBody, pageSaysAnything, type PageBody } from "@/lib/notion/page-body"
 import { readContent, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/posts"
 import type { MediaRef } from "@/lib/notion/types"
-import { readWorkBody, saysAnything, type WorkBody } from "@/lib/notion/work-body"
+import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/notion/work-body"
 import { withPageWords } from "@/lib/site/page-words"
 import { withWorkWords } from "@/lib/site/work-words"
 
@@ -79,7 +79,7 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
 /** Every Work row's body that says something, by the work's id. */
 async function workBodies(pages: Record<string, WorkPage>): Promise<Record<string, WorkBody>> {
   const read = await Promise.all(Object.entries(pages).map(async ([slug, page]) => [slug, await getWorkBody(page)] as const))
-  return Object.fromEntries(read.filter(([, body]) => saysAnything(body)))
+  return Object.fromEntries(read.filter(([, body]) => workSaysAnything(body)))
 }
 
 /**

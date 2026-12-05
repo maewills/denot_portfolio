@@ -4,13 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
 import { makeT, type Words } from "@/lib/copy/words";
-import {
-  OPEN_CONSENT_EVENT,
-  readConsent,
-  setAnalyticsConsent,
-  type ConsentState,
-} from "@/lib/analytics";
-import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
+import { CONSENT_CLOSED_EVENT, OPEN_CONSENT_EVENT, readConsent, setAnalyticsConsent, type ConsentState } from "@/lib/analytics";
 
 /**
  * Cookie banner. Shows once for undecided visitors; "Cookie settings" links

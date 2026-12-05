@@ -15,7 +15,7 @@
  * On every page:
  *
  *  - a Heading 1 or 2 starts a part of the page, known by its name whatever
- *    its case, closing colon or apostrophes (`named`): the name the page gives
+ *    its case, closing colon or apostrophes (`headingKey`): the name the page gives
  *    that part (its `cv.ui.heading.*` or `profile.ui.*` slot, its title, as
  *    the code words it or as its Site Copy row rewords it), or one of a few
  *    other names for it. On the CV, About and the home page the heading only
@@ -50,7 +50,8 @@ import { CV_WORK } from "@/lib/site/portfolio"
 import { BIO_LINKS } from "@/lib/site/links"
 import { PERSON, PROFILES } from "@/lib/site/person"
 import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages"
-import type { SiteCopy, SlotKey, T } from "@/lib/copy/slots"
+import type { SiteCopy, SlotKey } from "@/lib/copy/slots"
+import { slotPath, type T } from "@/lib/copy/words"
 import { calmDashes } from "./dashes"
 import {
   foldRules,
@@ -64,14 +65,13 @@ import {
   outlineSlots,
   p,
   paragraphs,
-  path,
   readOutline,
   writeOutline,
   type NotionBlock,
 } from "./page-outline"
 import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines"
 import type { RichRun } from "./types"
-import { named } from "./work-body"
+import { headingKey } from "./work-body"
 
 export { matchByName, type NotionBlock }
 
@@ -177,7 +177,7 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
 
 /** Whether a body says anything a page could show: a line, an entry, or a
  *  heading with words (a closing's heading may be all there is of it). */
-export const saysAnything = (body: PageBody) =>
+export const pageSaysAnything = (body: PageBody) =>
   [body.opening, ...body.sections].some((section) => section.name !== "" || section.lines.length > 0 || section.entries.length > 0)
 
 // ---------------------------------------------------------------- reading
@@ -201,10 +201,10 @@ type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
 function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: SiteCopy) {
   const sections = body.sections.filter((section) => !section.rule)
   const which = (section: PageSection): P | undefined => {
-    const name = named(section.name)
+    const name = headingKey(section.name)
     if (!name) return undefined
-    const own = parts.find(({ slot }) => namesOf(copy, slot).map(named).includes(name))
-    return (own ?? parts.find(({ also }) => also.map(named).includes(name)))?.part
+    const own = parts.find(({ slot }) => namesOf(copy, slot).map(headingKey).includes(name))
+    return (own ?? parts.find(({ also }) => also.map(headingKey).includes(name)))?.part
   }
   const at = sections.map(which)
   const known: Partial<Record<P, PageSection>> = {}
@@ -221,11 +221,11 @@ function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: 
 }
 
 /** A line `Label: value` as the field its label names (`labels`, keyed by
- *  `named` words) and its value; undefined for any other line. */
+ *  `headingKey` words) and its value; undefined for any other line. */
 function fieldOf<F extends string>(text: string, labels: Readonly<Record<string, F>>): [F, string] | undefined {
   const at = text.indexOf(":")
   if (at < 1) return undefined
-  const field = labels[named(text.slice(0, at))]
+  const field = labels[headingKey(text.slice(0, at))]
   return field ? [field, text.slice(at + 1).trim()] : undefined
 }
 
@@ -235,8 +235,8 @@ function splitAt(text: string): [string, string] {
   return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()]
 }
 
-/** A label's names, `named` as a line's label is, for `fieldOf`. */
-const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [named(label), field]))
+/** A label's names, `headingKey` as a line's label is, for `fieldOf`. */
+const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [headingKey(label), field]))
 
 // ---------------------------------------------------------------- the CV
 
@@ -272,7 +272,7 @@ const SCHOOL_FIELDS = labels<"school" | "place">([
 ])
 
 /** The names of the Experience entry that holds the line about her earlier career. */
-const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(named))
+const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(headingKey))
 
 /** How a Dates line may join its two years, tried in turn. */
 const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/]
@@ -308,10 +308,10 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put, list } = gather()
   const { known, closing } = sortSections(body, CV_PARTS, copy)
 
-  list(path("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text))
+  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text))
 
   const what = linesOf(known.what)
-  list(path("cv", "do"), what.filter((line) => line.item).map((line) => line.text))
+  list(slotPath("cv", "do"), what.filter((line) => line.item).map((line) => line.text))
   put("cv.range", paragraphs(what.filter((line) => !line.item)))
 
   const works = known.work?.entries ?? []
@@ -325,8 +325,8 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   })
 
   const experience = known.experience?.entries ?? []
-  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(named(entry.name))).flatMap((entry) => entry.lines)))
-  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(named(entry.name)))
+  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)))
+  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)))
   jobs.forEach((job, i) => {
     const k = (field: string) => `cv.job.${i + 1}.${field}`
     put(k("title"), job.name)
@@ -346,9 +346,9 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
     words.slots[k("client")] = client
-    list(path("cv", "job", i + 1, "summary"), lines)
+    list(slotPath("cv", "job", i + 1, "summary"), lines)
   })
-  if (jobs.length) words.lists[path("cv", "job")] = jobs.length
+  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length
 
   const skills = linesOf(known.skills)
   skills.forEach((line, i) => {
@@ -356,7 +356,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     put(`cv.skill.${i + 1}.area`, area)
     put(`cv.skill.${i + 1}.detail`, detail)
   })
-  if (skills.length) words.lists[path("cv", "skill")] = skills.length
+  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name)
   education.forEach((entry, i) => {
@@ -371,7 +371,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     // as a client: the place only this qualification names
     words.slots[k("place")] = place
   })
-  if (education.length) words.lists[path("cv", "education")] = education.length
+  if (education.length) words.lists[slotPath("cv", "education")] = education.length
 
   if (closing) {
     put("cv.closing.heading", closing.name)
@@ -434,7 +434,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
     const field = fieldOf(line.text, OPENING_FIELDS)
     if (!field) tagline.push(line)
     else if (field[0] === "jobTitle") put("profile.jobTitle", field[1])
-    else list(path("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/))
+    else list(slotPath("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/))
   }
   put("profile.tagline", paragraphs(tagline))
   put("profile.description", paragraphs(linesOf(known.short)))
@@ -453,7 +453,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
       if (!field) lines.push(line.text)
       else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1])
     }
-    list(path("profile", "facet", n, "body"), lines)
+    list(slotPath("profile", "facet", n, "body"), lines)
   })
 
   const questions = (known.questions?.entries ?? []).filter((entry) => entry.name)
@@ -461,7 +461,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
     put(`profile.question.${i + 1}.q`, question.name)
     put(`profile.question.${i + 1}.a`, paragraphs(question.lines))
   })
-  if (questions.length) words.lists[path("profile", "question")] = questions.length
+  if (questions.length) words.lists[slotPath("profile", "question")] = questions.length
 
   // list items only: a paragraph there is a note to herself, never a profile
   const profiles = linesOf(known.elsewhere)

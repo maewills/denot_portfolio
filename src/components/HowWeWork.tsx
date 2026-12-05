@@ -43,17 +43,14 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("ex.stamp.3")}
           </p>
 
-          {/* Section label */}
           <div className="section-label mb-12">
             {t("about.label")}
           </div>
 
-          {/* Main statement */}
           <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ color: "var(--color-ink)", fontWeight: 300, paddingBottom: "4rem" }}>
             {t("about.title")}
           </p>
 
-          {/* Main content */}
           <div className="space-y-8">
             <div className="space-y-6">
               <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">

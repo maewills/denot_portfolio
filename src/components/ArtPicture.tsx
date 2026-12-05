@@ -1,4 +1,4 @@
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import type { NotionArtPicture } from "@/lib/site/art-pictures";
 
 /** The screens a picture's Mobile Image is shown on: a phone's, as the
@@ -16,9 +16,9 @@ export function ArtPicture({ art, sizes }: { art: NotionArtPicture; sizes: strin
   return (
     <picture>
       {art.mobile ? (
-        <source media={PHONE_SCREENS} srcSet={picture(art.mobile.src, sizes).srcSet} sizes={sizes} width={art.mobile.width} height={art.mobile.height} />
+        <source media={PHONE_SCREENS} srcSet={pictureProps(art.mobile.src, sizes).srcSet} sizes={sizes} width={art.mobile.width} height={art.mobile.height} />
       ) : null}
-      <img {...picture(art.desktop.src, sizes)} alt={art.alt} width={art.desktop.width} height={art.desktop.height} loading="lazy" decoding="async" />
+      <img {...pictureProps(art.desktop.src, sizes)} alt={art.alt} width={art.desktop.width} height={art.desktop.height} loading="lazy" decoding="async" />
     </picture>
   );
 }

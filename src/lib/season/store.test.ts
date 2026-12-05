@@ -37,7 +37,7 @@ beforeEach(async () => {
   track = (await import("@/lib/analytics")).track as unknown as ReturnType<typeof vi.fn>;
   track.mockClear();
   startAgain = vi.fn();
-  vi.spyOn(store.page, "startAgain").mockImplementation(startAgain);
+  vi.spyOn(store.pageReload, "startAgain").mockImplementation(startAgain);
   nights = [];
   window.addEventListener(store.SEASON_NIGHT_EVENT, takeNight);
   document.documentElement.setAttribute("data-season", "autumn");
@@ -106,10 +106,10 @@ describe("a change of season on the home page", () => {
   });
 
   it("knows the page has an opening", () => {
-    vi.mocked(store.page.startAgain).mockRestore();
-    expect(store.page.hasOpening()).toBe(true);
+    vi.mocked(store.pageReload.startAgain).mockRestore();
+    expect(store.pageReload.hasOpening()).toBe(true);
     document.body.innerHTML = "";
-    expect(store.page.hasOpening()).toBe(false);
+    expect(store.pageReload.hasOpening()).toBe(false);
   });
 
   it("falls to night, then starts the page again instead of swapping in place", async () => {
@@ -162,17 +162,17 @@ describe("a change of season on the home page", () => {
 
 describe("starting again", () => {
   it("reloads without the browser putting back the scroll, then settles once loaded", async () => {
-    vi.mocked(store.page.startAgain).mockRestore();
+    vi.mocked(store.pageReload.startAgain).mockRestore();
     const reload = vi.fn();
     vi.stubGlobal("location", { ...window.location, reload });
     window.history.scrollRestoration = "auto";
-    store.page.startAgain();
+    store.pageReload.startAgain();
     expect(window.history.scrollRestoration).toBe("manual");
     expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBe("1");
     expect(reload).toHaveBeenCalledOnce();
 
     // the page loads again (document.readyState is "complete" here)
-    store.page.settle();
+    store.pageReload.settle();
     expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBeNull();
     await settle();
     expect(window.history.scrollRestoration).toBe("auto");
@@ -180,7 +180,7 @@ describe("starting again", () => {
 
   it("leaves the browser's scroll alone on an ordinary visit", async () => {
     window.history.scrollRestoration = "manual";
-    store.page.settle();
+    store.pageReload.settle();
     await settle();
     expect(window.history.scrollRestoration).toBe("manual");
     window.history.scrollRestoration = "auto";

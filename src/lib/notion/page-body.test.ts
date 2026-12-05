@@ -7,9 +7,10 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { makeT, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
+import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
+import { makeT } from "@/lib/copy/words";
 import type { NBlock } from "./blocks";
-import { PAGE_SLUGS, datesOf, matchByName, pageBodyBlocks, pageSlots, pageWords, readPageBody, saysAnything, type PageSlug } from "./page-body";
+import { PAGE_SLUGS, datesOf, matchByName, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -120,10 +121,10 @@ describe("readPageBody", () => {
   });
 
   it("says whether a body says anything", () => {
-    expect(saysAnything(readPageBody([]))).toBe(false);
-    expect(saysAnything(readPageBody([p(""), block("divider", [])]))).toBe(false);
-    expect(saysAnything(readPageBody([h2("Profile")]))).toBe(true);
-    expect(saysAnything(readPageBody([p("words")]))).toBe(true);
+    expect(pageSaysAnything(readPageBody([]))).toBe(false);
+    expect(pageSaysAnything(readPageBody([p(""), block("divider", [])]))).toBe(false);
+    expect(pageSaysAnything(readPageBody([h2("Profile")]))).toBe(true);
+    expect(pageSaysAnything(readPageBody([p("words")]))).toBe(true);
   });
 });
 

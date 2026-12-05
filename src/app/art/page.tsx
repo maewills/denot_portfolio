@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArtPicture } from "@/components/ArtPicture";
-import { ArtPlate } from "@/components/ArtPlates";
+import { ArtPlate } from "@/components/ArtPlate";
 import { ArtVideo } from "@/components/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -12,7 +12,8 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT } from "@/lib/copy/words";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
 import { chapterVideo, elsewhereUrl, placesOf, SECTIONS } from "@/lib/site/art";
 import { chapterPictures } from "@/lib/site/art-pictures";

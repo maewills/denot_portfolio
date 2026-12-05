@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import type { ProjectShot } from "@/types";
 import styles from "./Folio.module.css";
 
@@ -36,7 +36,7 @@ export function ProductShot({ shots, device, soon, eager = false, sizes: shown }
       {shot?.remote ? (
         <div className={styles.screen}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the media route sizes it, not next/image */}
-          <img {...picture(shot.src, sizes)} loading={eager ? "eager" : "lazy"} alt={shot.alt} className={styles.fill} draggable={false} />
+          <img {...pictureProps(shot.src, sizes)} loading={eager ? "eager" : "lazy"} alt={shot.alt} className={styles.fill} draggable={false} />
         </div>
       ) : shot ? (
         <div className={styles.screen}>

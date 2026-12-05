@@ -363,7 +363,7 @@ them out to the pixel as before.
 | `src/lib/notion/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
 | `src/lib/site/page-words.ts` | The Page rows' words laid over their page's slots |
 | `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
-| `src/lib/site/work-words.ts`, `src/lib/site/work-site.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
+| `src/lib/site/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
 | `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
 | `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |

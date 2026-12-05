@@ -2,7 +2,7 @@ import { revalidateTag, unstable_cache } from "next/cache"
 import type { NextRequest } from "next/server"
 
 import { FRESH_MS, stillFresh, verifyMedia } from "@/lib/field-notes/media"
-import { MAX_RESIZE_BYTES, RESIZABLE, resized, sourceAt } from "@/lib/field-notes/media-resize"
+import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/field-notes/media-resize"
 import { mediaWidth } from "@/lib/field-notes/media-sizes"
 import { fetchPublic } from "@/lib/field-notes/outbound"
 import { rateLimit } from "@/lib/field-notes/rate-limit"
@@ -166,7 +166,7 @@ function retryable(upstream: Response | Error | null): boolean {
 }
 
 /** A host, for a log line: never the address, whose query holds a signature. */
-function hostOf(url: string): string {
+function logHost(url: string): string {
   try {
     return new URL(url).host.replace(/[^\w.:-]/g, "")
   } catch {
@@ -304,7 +304,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
     if (again) upstream = await fetchFrom(again)
   }
   if (upstream instanceof Error || (upstream && (!upstream.ok || !upstream.body) && upstream.status !== 404)) {
-    console.warn(`[media] the file's host ${upstream instanceof Error ? `could not be reached (${upstream.name})` : `answered ${upstream.status}`}, twice: ${hostOf(url)}`)
+    console.warn(`[media] the file's host ${upstream instanceof Error ? `could not be reached (${upstream.name})` : `answered ${upstream.status}`}, twice: ${logHost(url)}`)
   }
   if (upstream instanceof Error) return badGateway()
   // an address, or a redirect from it, that may not be fetched
@@ -335,7 +335,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
       return badGateway()
     }
     if ("whole" in read) {
-      const made = await resized(read.whole, width)
+      const made = await resizeToWebp(read.whole, width)
       const headers = made ? fileHeaders("image/webp", `${filename.replace(/\.[a-z0-9]+$/i, "")}.webp`) : fileHeaders(type, filename)
       const bytes = made ?? read.whole
       headers.set("Content-Length", String(bytes.length))

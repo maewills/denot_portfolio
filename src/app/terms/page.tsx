@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/copy/metadata";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/words";
+import { resolveCopy } from "@/lib/copy/slots";
+import { listOf, makeT } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;

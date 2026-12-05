@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEASON_BOOT_SCRIPT } from "./boot";
-import { coverMap, seeded } from "./cover";
+import { coverMap, sceneRandom } from "./cover";
 import {
   DEFAULT_SEASON,
   NIGHT_RGB,
@@ -8,7 +8,7 @@ import {
   THEME_COLOR,
   hemisphereForTimeZone,
   isSeason,
-  resolve,
+  storedSeason,
   seasonForDate,
 } from "./season";
 import { FESTIVE_KEY, SEASON_KEY } from "./storage";
@@ -47,11 +47,11 @@ describe("hemisphereForTimeZone", () => {
   );
 });
 
-describe("resolve", () => {
+describe("storedSeason", () => {
   it("returns a stored season and autumn for anything else", () => {
-    for (const season of SEASONS) expect(resolve({ stored: season })).toBe(season);
+    for (const season of SEASONS) expect(storedSeason({ stored: season })).toBe(season);
     for (const junk of [null, undefined, "", "Winter", "october", 3, {}]) {
-      expect(resolve({ stored: junk })).toBe(DEFAULT_SEASON);
+      expect(storedSeason({ stored: junk })).toBe(DEFAULT_SEASON);
     }
     expect(DEFAULT_SEASON).toBe("autumn");
   });
@@ -108,10 +108,10 @@ describe("the pre-paint boot script", () => {
     expect(SEASON_BOOT_SCRIPT).not.toMatch(/=>|`|\bconst\b|\blet\b/);
   });
 
-  it("agrees with resolve() for every stored value", () => {
+  it("agrees with storedSeason() for every stored value", () => {
     for (const stored of [...SEASONS, "nonsense", "", "AUTUMN", undefined]) {
       const { attrs, metas } = boot(stored === undefined ? {} : { [SEASON_KEY]: stored });
-      const season = resolve({ stored });
+      const season = storedSeason({ stored });
       expect(attrs["data-season"]).toBe(season);
       expect(attrs["data-deco"]).toBe("off");
       expect(metas).toEqual([{ name: "theme-color", content: THEME_COLOR[season] }]);
@@ -156,9 +156,9 @@ describe("coverMap", () => {
     expect(coverMap(1275, 850, 1536, 1024).unit).toBeCloseTo(1, 1);
   });
 
-  it("seeded() repeats", () => {
-    const a = seeded(71);
-    const b = seeded(71);
+  it("sceneRandom() repeats", () => {
+    const a = sceneRandom(71);
+    const b = sceneRandom(71);
     const run = [a(), a(), a()];
     expect([b(), b(), b()]).toEqual(run);
     run.forEach((n) => {

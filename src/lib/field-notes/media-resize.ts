@@ -93,7 +93,7 @@ async function still(input: Buffer) {
 
 /** The picture at `width` pixels wide (never wider than it is) as WebP, or
  *  null when the original should be sent instead. */
-export async function resized(input: Buffer, width: number): Promise<Buffer | null> {
+export async function resizeToWebp(input: Buffer, width: number): Promise<Buffer | null> {
   try {
     const image = await still(input)
     if (!image) return null

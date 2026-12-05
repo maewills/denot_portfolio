@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { mediaName, mediaUrl, signMedia, stillFresh, verifyMedia, FRESH_MS } from "./media";
-import { mediaWidth, picture } from "./media-sizes";
+import { mediaWidth, pictureProps } from "./media-sizes";
 import { fetchable, isPrivateAddress } from "./outbound";
 import type { MediaRef } from "@/lib/notion/types";
 
@@ -59,17 +59,17 @@ describe("picture sizes", () => {
   });
 
   it("offers a media picture at every width, and leaves other addresses alone", () => {
-    const p = picture("/media/abc.def/cover", "100vw");
+    const p = pictureProps("/media/abc.def/cover", "100vw");
     expect(p.srcSet).toContain("/media/abc.def/cover?w=64 64w");
     expect(p.loading).toBe("lazy");
-    expect(picture("/moon.png", 200)).toEqual({ src: "/moon.png", loading: "lazy", decoding: "async" });
-    expect(picture("/media/a.b/c", 72, { eager: true }).srcSet).toBe("/media/a.b/c?w=128 1x, /media/a.b/c?w=256 2x");
+    expect(pictureProps("/moon.png", 200)).toEqual({ src: "/moon.png", loading: "lazy", decoding: "async" });
+    expect(pictureProps("/media/a.b/c", 72, { eager: true }).srcSet).toBe("/media/a.b/c?w=128 1x, /media/a.b/c?w=256 2x");
   });
 
   it("fetches the picture a page opens on first, and every other one lazily", () => {
-    expect(picture("/media/a.b/c", "100vw", { eager: true })).toMatchObject({ loading: "eager", fetchPriority: "high" });
-    expect(picture("/media/a.b/c", "100vw")).not.toHaveProperty("fetchPriority");
-    expect(picture("/media/a.b/c", "100vw").loading).toBe("lazy");
+    expect(pictureProps("/media/a.b/c", "100vw", { eager: true })).toMatchObject({ loading: "eager", fetchPriority: "high" });
+    expect(pictureProps("/media/a.b/c", "100vw")).not.toHaveProperty("fetchPriority");
+    expect(pictureProps("/media/a.b/c", "100vw").loading).toBe("lazy");
   });
 });
 
@@ -83,11 +83,11 @@ describe("outbound fetches", () => {
 
   it("fetches https on public hosts only, and the stand-in Notion under test", async () => {
     const resolve = async (host: string) => (host === "inside.example" ? ["10.0.0.5"] : ["93.184.216.34"]);
-    expect(await fetchable("https://files.example/a.png", undefined, resolve)).toBe(true);
-    expect(await fetchable("http://files.example/a.png", undefined, resolve)).toBe(false);
-    expect(await fetchable("https://inside.example/a.png", undefined, resolve)).toBe(false);
-    expect(await fetchable("https://localhost/a.png", undefined, resolve)).toBe(false);
-    expect(await fetchable("https://user:pass@files.example/", undefined, resolve)).toBe(false);
-    expect(await fetchable("http://127.0.0.1:3199/files/a.png", "http://127.0.0.1:3199", resolve)).toBe(true);
+    expect(await fetchable("https://files.example/a.png", { resolve })).toBe(true);
+    expect(await fetchable("http://files.example/a.png", { resolve })).toBe(false);
+    expect(await fetchable("https://inside.example/a.png", { resolve })).toBe(false);
+    expect(await fetchable("https://localhost/a.png", { resolve })).toBe(false);
+    expect(await fetchable("https://user:pass@files.example/", { resolve })).toBe(false);
+    expect(await fetchable("http://127.0.0.1:3199/files/a.png", { standIn: "http://127.0.0.1:3199", resolve })).toBe(true);
   });
 });

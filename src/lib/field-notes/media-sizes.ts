@@ -62,7 +62,7 @@ export type PictureProps = {
  * else on it (`fetchpriority="high"`), since it is what a reader is waiting to
  * see. A page has at most one (e2e/field-notes.spec.ts checks every page).
  */
-export function picture(src: string, shown: number | string, { eager = false }: { eager?: boolean } = {}): PictureProps {
+export function pictureProps(src: string, shown: number | string, { eager = false }: { eager?: boolean } = {}): PictureProps {
   const how = eager ? ({ loading: "eager", decoding: "async", fetchPriority: "high" } as const) : ({ loading: "lazy", decoding: "async" } as const)
   if (!resizable(src)) return { src, ...how }
   if (typeof shown === "number") {

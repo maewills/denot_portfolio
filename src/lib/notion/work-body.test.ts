@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { NBlock } from "./blocks";
-import { readWorkBody, saysAnything } from "./work-body";
+import { readWorkBody, workSaysAnything } from "./work-body";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -57,7 +57,7 @@ describe("readWorkBody", () => {
       },
       proof: { figure: "4", caption: "kit packets, added in order" },
     });
-    expect(saysAnything(body)).toBe(true);
+    expect(workSaysAnything(body)).toBe(true);
   });
 
   it("knows a heading whatever its level, case, apostrophe or closing colon", () => {
@@ -107,8 +107,8 @@ describe("readWorkBody", () => {
   it("leaves a part out when its heading has nothing under it, and empty lines out", () => {
     const body = readWorkBody([h2("The problem"), p("   "), h2("What I did"), p(""), h2("Built with")]);
     expect(body).toEqual({ intro: [], parts: {} });
-    expect(saysAnything(body)).toBe(false);
-    expect(saysAnything(readWorkBody([]))).toBe(false);
+    expect(workSaysAnything(body)).toBe(false);
+    expect(workSaysAnything(readWorkBody([]))).toBe(false);
   });
 
   it("reads plain text: runs joined, spaces collapsed, no em dashes", () => {

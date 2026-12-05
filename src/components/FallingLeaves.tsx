@@ -16,43 +16,31 @@ import { gsap } from "@/lib/gsap";
 import { WAVES } from "@/lib/season/drift";
 import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
 
-/* ── 14 individual leaf PNGs ─────────────────────────────────────────────── */
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
 
-/* ── One leaf's fall; it falls again until its waves are used up ────────── */
-function startFall(
-  el:         HTMLImageElement,
-  containerH: number,
-  delay:      number,
-  falls:      { left: number },
-  isDesktop:  boolean,
-  done:       () => void,
-) {
+/** One leaf's fall; it falls again until its waves are used up. */
+function startFall(el: HTMLImageElement, finalY: number, delay: number, wavesLeft: number, done: () => void) {
   gsap.killTweensOf(el);
 
   el.style.left = `${-5 + Math.random() * 110}%`;
   const startRot = (Math.random() - 0.5) * 360;
   gsap.set(el, { opacity: 0, y: 0, x: 0, rotation: startRot });
 
-  const actualFallDur = 12 + Math.random() * 4.0;     // 12-16 s: same on all devices
+  const actualFallDur = 12 + Math.random() * 4.0; // 12-16 s: same on all devices
   const swayAmt = 35 + Math.random() * 75;
   const swayDur = 2.5 + Math.random() * 2.0;
   const swayDir = Math.random() > 0.5 ? 1 : -1;
-  const endRot  = startRot + (Math.random() - 0.5) * 220;
+  const endRot = startRot + (Math.random() - 0.5) * 220;
 
   gsap.to(el, { opacity: 0.88, duration: 0.9, delay, ease: "power1.out" });
 
-  // Move pile up 40px on desktop (larger screens)
-  const finalY = containerH + (isDesktop ? 120 : 160);
-
   gsap.to(el, {
-    y:          finalY,
-    duration:   actualFallDur,
+    y: finalY,
+    duration: actualFallDur,
     delay,
-    ease:       "none",
+    ease: "none",
     onComplete: () => {
-      falls.left -= 1;
-      if (falls.left > 0) return startFall(el, containerH, 0, falls, isDesktop, done);
+      if (wavesLeft > 1) return startFall(el, finalY, 0, wavesLeft - 1, done);
       // Its last fall: fade at the bottom and go.
       gsap.to(el, {
         opacity: 0,
@@ -68,40 +56,38 @@ function startFall(
   });
 
   gsap.to(el, {
-    x:        `+=${swayAmt * swayDir}`,
-    ease:     "sine.inOut",
-    yoyo:     true,
-    repeat:   -1,
+    x: `+=${swayAmt * swayDir}`,
+    ease: "sine.inOut",
+    yoyo: true,
+    repeat: -1,
     duration: swayDur,
     delay,
   });
 
   gsap.to(el, {
     rotation: endRot,
-    ease:     "sine.inOut",
-    yoyo:     true,
-    repeat:   -1,
+    ease: "sine.inOut",
+    yoyo: true,
+    repeat: -1,
     duration: swayDur * 1.15,
     delay,
   });
 }
 
-/* ── Props ────────────────────────────────────────────────────────────────── */
 interface FallingLeavesProps {
-  count?:   number;
+  count?: number;
   isFixed?: boolean;
   minSize?: number;
   maxSize?: number;
-  zIndex?:  number;
+  zIndex?: number;
 }
 
-/* ── Component ────────────────────────────────────────────────────────────── */
 export function FallingLeaves({
-  count   = 40,
+  count = 40,
   isFixed = false,
   minSize = 22,
   maxSize = 68,
-  zIndex  = 15,
+  zIndex = 15,
 }: FallingLeavesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -110,13 +96,14 @@ export function FallingLeaves({
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    const container  = containerRef.current;
+    const container = containerRef.current;
     // Fixed overlay lives in viewport coordinate space: leaves only need to
     // traverse the viewport height, not the full document scroll height.
     const containerH = isFixed
       ? window.innerHeight
       : (container.clientHeight || window.innerHeight);
-    const isDesktop  = !isMobileWidth();
+    // Past the foot of the container, onto the pile, which sits 40px higher on a wide screen.
+    const finalY = containerH + (isMobileWidth() ? 160 : 120);
     // Once the last leaf has made its last fall, the leaves are over.
     let falling = count;
     const done = () => {
@@ -134,13 +121,13 @@ export function FallingLeaves({
     const leaves: HTMLImageElement[] = [];
 
     for (let i = 0; i < count; i++) {
-      const t    = Math.pow(Math.random(), 1.5);
+      const t = Math.pow(Math.random(), 1.5);
       const size = Math.round(minSize + t * (maxSize - minSize));
 
       const img = document.createElement("img");
-      img.src       = LEAF_SRCS[imgAssignments[i]];
+      img.src = LEAF_SRCS[imgAssignments[i]];
       img.draggable = false;
-      img.alt       = "";
+      img.alt = "";
       img.style.cssText = `
         position: absolute;
         pointer-events: none;
@@ -154,7 +141,7 @@ export function FallingLeaves({
         filter: drop-shadow(1px 2px 5px rgba(30,16,4,0.20));
       `;
       container.appendChild(img);
-      startFall(img, containerH, (i / count) * 5, { left: WAVES }, isDesktop, done);
+      startFall(img, finalY, (i / count) * 5, WAVES, done);
       leaves.push(img);
     }
 
@@ -170,10 +157,10 @@ export function FallingLeaves({
       data-falling-leaves=""
       aria-hidden="true"
       style={{
-        position:      isFixed ? "fixed" : "absolute",
-        inset:         0,
+        position: isFixed ? "fixed" : "absolute",
+        inset: 0,
         pointerEvents: "none",
-        overflow:      "hidden",
+        overflow: "hidden",
         zIndex,
       }}
     />

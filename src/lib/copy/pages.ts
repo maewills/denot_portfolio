@@ -19,15 +19,14 @@ import { BIO_LINKS, type BioLink } from "@/lib/site/links"
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person"
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
-import { siteOf } from "@/lib/site/work-site"
-import { itemsOf } from "./words"
+import { siteOf } from "@/lib/site/web-address"
+import { itemsOf, slotPath, type Reader } from "./words"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
-type Read = ((key: PageKey) => string) & { has?: (key: PageKey) => boolean }
+type Read = Reader<PageKey>
 
 /** A list's key without its number ("cv", "intro" for cv.intro.1, cv.intro.2…). */
-const path = (...parts: (string | number)[]) => parts.join(".")
 
 /** Every slot made from the pages' data files, with their words. */
 export function pagesCopyDefaults(): Record<PageKey, string> {
@@ -39,12 +38,12 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   out["profile.tagline"] = PERSON.tagline
   out["profile.jobTitle"] = PERSON.jobTitle
   out["profile.knowsAbout"] = PERSON.knowsAbout
-  list(path("profile", "role"), PERSON.roles)
+  list(slotPath("profile", "role"), PERSON.roles)
   PERSON.facets.forEach((facet, i) => {
     out[`profile.facet.${i + 1}.role`] = facet.role
     out[`profile.facet.${i + 1}.heading`] = facet.heading
     out[`profile.facet.${i + 1}.more`] = facet.more
-    list(path("profile", "facet", i + 1, "body"), facet.body)
+    list(slotPath("profile", "facet", i + 1, "body"), facet.body)
   })
   PERSON.questions.forEach((question, i) => {
     out[`profile.question.${i + 1}.q`] = question.q
@@ -57,8 +56,8 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   }
 
   // The CV (src/lib/site/cv.ts)
-  list(path("cv", "intro"), CV.intro)
-  list(path("cv", "do"), CV.whatIDo)
+  list(slotPath("cv", "intro"), CV.intro)
+  list(slotPath("cv", "do"), CV.whatIDo)
   out["cv.range"] = CV.range
   CV.experience.forEach((job, i) => {
     const k = (field: string) => `cv.job.${i + 1}.${field}` as PageKey
@@ -67,7 +66,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     if (job.client) out[k("client")] = job.client
     out[k("from")] = job.from
     out[k("to")] = job.to
-    list(path("cv", "job", i + 1, "summary"), job.summary)
+    list(slotPath("cv", "job", i + 1, "summary"), job.summary)
   })
   out["cv.earlier"] = CV.earlier
   CV.skills.forEach((skill, i) => {
@@ -108,8 +107,8 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
       out[k("url")] = entry.site.url
       out[k("site")] = entry.site.label
     }
-    list(path("portfolio", "entry", entry.slug, "did"), entry.did)
-    list(path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes)
+    list(slotPath("portfolio", "entry", entry.slug, "did"), entry.did)
+    list(slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes)
   }
 
   // The Art page (src/lib/site/art.ts)
@@ -121,10 +120,10 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   })
   for (const section of SECTIONS) {
     out[`art.section.${section.id}.title`] = section.title
-    list(path("art", "section", section.id, "body"), section.body)
+    list(slotPath("art", "section", section.id, "body"), section.body)
     section.pictures.forEach((picture, i) => {
-      out[path("art", "section", section.id, "picture", i + 1, "alt") as PageKey] = picture.alt
-      out[path("art", "section", section.id, "picture", i + 1, "caption") as PageKey] = picture.caption
+      out[slotPath("art", "section", section.id, "picture", i + 1, "alt") as PageKey] = picture.alt
+      out[slotPath("art", "section", section.id, "picture", i + 1, "caption") as PageKey] = picture.caption
     })
     // a film in the chapter's frame: its caption (the row's Link can change the film)
     if (section.video) out[`art.section.${section.id}.video`] = section.video.caption
@@ -164,13 +163,13 @@ export function personWithWords(t: Read): PersonWords {
     tagline: t("profile.tagline"),
     jobTitle: t("profile.jobTitle"),
     knowsAbout: t("profile.knowsAbout"),
-    roles: each(t, path("profile", "role"), PERSON.roles),
+    roles: each(t, slotPath("profile", "role"), PERSON.roles),
     facets: PERSON.facets.map((facet, i) => ({
       ...facet,
       role: t(`profile.facet.${i + 1}.role`),
       heading: t(`profile.facet.${i + 1}.heading`),
       more: t(`profile.facet.${i + 1}.more`),
-      body: each(t, path("profile", "facet", i + 1, "body"), facet.body),
+      body: each(t, slotPath("profile", "facet", i + 1, "body"), facet.body),
     })),
     // a question with no words is left out: a Page row's body that has fewer blanks the rest
     questions: entries(t, PERSON.questions.length, (n) => `profile.question.${n}.q`)
@@ -198,8 +197,8 @@ export function profilesWithWords(t: Read): Profile[] {
  */
 export function cvWithWords(t: Read): CvWords {
   return {
-    intro: each(t, path("cv", "intro"), CV.intro),
-    whatIDo: each(t, path("cv", "do"), CV.whatIDo),
+    intro: each(t, slotPath("cv", "intro"), CV.intro),
+    whatIDo: each(t, slotPath("cv", "do"), CV.whatIDo),
     range: t("cv.range"),
     experience: entries(t, CV.experience.length, (n) => `cv.job.${n}.title`).flatMap((n) => {
       const k = (field: string) => `cv.job.${n}.${field}` as PageKey
@@ -213,7 +212,7 @@ export function cvWithWords(t: Read): CvWords {
           ...(client ? { client } : {}),
           from: read(t, k("from")),
           to: read(t, k("to")),
-          summary: itemsOf(t, path("cv", "job", n, "summary"), CV.experience[n - 1]?.summary.length ?? 0),
+          summary: itemsOf(t, slotPath("cv", "job", n, "summary"), CV.experience[n - 1]?.summary.length ?? 0),
           // her own venture, as the code's job at this place in the list is
           ...(CV.experience[n - 1]?.founded ? { founded: true } : {}),
         },
@@ -278,8 +277,8 @@ export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing =
       shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
       ...(entry.credit ? { credit: t(k("credit")) } : {}),
       site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
-      did: each(t, path("portfolio", "entry", entry.slug, "did"), entry.did),
-      outcomes: each(t, path("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
+      did: each(t, slotPath("portfolio", "entry", entry.slug, "did"), entry.did),
+      outcomes: each(t, slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
     }
   })
 }
@@ -293,11 +292,11 @@ export function artSectionsWithWords(t: Read): ArtSection[] {
   return SECTIONS.map((section) => ({
     ...section,
     title: t(`art.section.${section.id}.title`),
-    body: each(t, path("art", "section", section.id, "body"), section.body),
+    body: each(t, slotPath("art", "section", section.id, "body"), section.body),
     pictures: section.pictures.map((picture, i) => ({
       ...picture,
-      alt: t(path("art", "section", section.id, "picture", i + 1, "alt") as PageKey),
-      caption: t(path("art", "section", section.id, "picture", i + 1, "caption") as PageKey),
+      alt: t(slotPath("art", "section", section.id, "picture", i + 1, "alt") as PageKey),
+      caption: t(slotPath("art", "section", section.id, "picture", i + 1, "caption") as PageKey),
     })),
     ...(section.video ? { video: { ...section.video, caption: t(`art.section.${section.id}.video`) } } : {}),
   }))

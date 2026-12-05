@@ -3,7 +3,7 @@
  *
  * The drawings are the site's own, made by Megan with AI image tools and
  * credited that way. The dance, World Zombie Day and fiction sections have
- * no real pictures yet, so each shows a drawn plate (ArtPlates.tsx): a
+ * no real pictures yet, so each shows a drawn plate (ArtPlate.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
  * Two chapters are her art elsewhere, each with a button to it under its
@@ -68,7 +68,7 @@ export interface ArtVideo {
 export interface ArtSection {
   id: string;
   title: string;
-  /** Which drawn plate to show while there are no pictures: see ArtPlates.tsx. */
+  /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
   plate: "stage" | "route" | "chart" | "screen" | "shop";
   body: string[];
   pictures: Picture[];

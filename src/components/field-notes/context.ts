@@ -60,7 +60,3 @@ export function makeContext(blocks: NBlock[], pageUrl: RenderContext["pageUrl"],
     labels,
   }
 }
-
-/** `{name}` in a label, filled in. */
-export const fillIn = (text: string, values: Record<string, string>): string =>
-  text.replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole)

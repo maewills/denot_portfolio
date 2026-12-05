@@ -14,7 +14,8 @@
  */
 import { readFileSync } from "node:fs"
 
-import { makeT, resolveCopy, type SiteCopy } from "@/lib/copy/slots"
+import { resolveCopy, type SiteCopy } from "@/lib/copy/slots"
+import { makeT } from "@/lib/copy/words"
 import { calmDashes } from "@/lib/notion/dashes"
 import { PAGE_SLUGS, isPageSlug, pageBodyBlocks, pageSlots } from "@/lib/notion/page-body"
 

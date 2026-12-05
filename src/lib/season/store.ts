@@ -51,7 +51,7 @@ export const RESTART_GRACE_MS = 5000;
 export const STARTED_AGAIN_KEY = "denot-started-again";
 
 /** How a page starts again. An object, so the tests can stand in for it. */
-export const page = {
+export const pageReload = {
   hasOpening: (): boolean => document.querySelector(OPENING_SELECTOR) !== null,
   /** Reload, at the very top: the browser is told not to put back the scroll
    *  it leaves the page at (smooth scrolling may still be moving it). */
@@ -192,7 +192,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
   if (from === next) return;
   pending = next;
   writeStoredSeason(next);
-  const restart = page.hasOpening();
+  const restart = pageReload.hasOpening();
   // Starting again, the event must leave before the page does.
   track(EVENTS.seasonChanged, { season: next, from, source }, { beforeUnload: restart });
   window.dispatchEvent(new CustomEvent<ChosenDetail>(SEASON_CHOSEN_EVENT, { detail: { season: next, source } }));
@@ -206,7 +206,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
       applySeason(next);
       return;
     }
-    page.startAgain();
+    pageReload.startAgain();
     window.setTimeout(() => {
       if (pending !== next) return;
       pending = null;

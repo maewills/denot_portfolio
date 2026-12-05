@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { coverMap, seeded } from "./cover";
+import { coverMap, sceneRandom } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { CIRCUITS } from "./lights";
@@ -110,7 +110,7 @@ describe("the landscapes", () => {
 describe("spreadOnFoliage", () => {
   it.each(LANDS)("keeps every piece on the tree tops of %s at every screen size", (_name, land) => {
     for (const [w, h] of BOXES) {
-      const points = spreadOnFoliage(land, w, h, 0.3, 20, seeded(71));
+      const points = spreadOnFoliage(land, w, h, 0.3, 20, sceneRandom(71));
       expect(points.length, `${w}x${h}`).toBeGreaterThan(5);
       for (const [x, y] of points) {
         expect(x).toBeGreaterThanOrEqual(-w / MASK_COLS);
@@ -122,8 +122,8 @@ describe("spreadOnFoliage", () => {
   });
 
   it("keeps pieces apart and lays out the same every time", () => {
-    const a = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, seeded(71));
-    const b = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, seeded(71));
+    const a = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, sceneRandom(71));
+    const b = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, sceneRandom(71));
     expect(a).toEqual(b);
     for (let i = 0; i < a.length; i++) {
       for (let j = i + 1; j < a.length; j++) {
@@ -134,7 +134,7 @@ describe("spreadOnFoliage", () => {
 
   it.each(LANDS)("keeps to the ellipse it is given in %s", (_name, land) => {
     for (const [w, h] of BOXES) {
-      for (const [x, y] of spreadOnFoliage(land, w, h, 1.5, 8, seeded(5), land.blossomTree)) {
+      for (const [x, y] of spreadOnFoliage(land, w, h, 1.5, 8, sceneRandom(5), land.blossomTree)) {
         const [fx, fy] = toPicture(land, w, h, x, y);
         // a point may sit anywhere in a cell whose middle is inside
         expect(ellipseDistance(land.blossomTree, fx, fy), `${w}x${h}`).toBeLessThan(1.25);
@@ -144,11 +144,11 @@ describe("spreadOnFoliage", () => {
   });
 
   it("is denser for lights than for blossom, and empty with no box", () => {
-    const lights = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, seeded(1)).length;
-    const blossom = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.13, 46, seeded(1)).length;
+    const lights = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.3, 20, sceneRandom(1)).length;
+    const blossom = spreadOnFoliage(HERO_LANDSCAPE, 1280, 800, 0.13, 46, sceneRandom(1)).length;
     expect(lights).toBeGreaterThan(blossom);
     expect(blossom).toBeGreaterThan(5);
-    expect(spreadOnFoliage(HERO_LANDSCAPE, 0, 0, 0.3, 20, seeded(1))).toEqual([]);
+    expect(spreadOnFoliage(HERO_LANDSCAPE, 0, 0, 0.3, 20, sceneRandom(1))).toEqual([]);
   });
 });
 

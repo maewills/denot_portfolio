@@ -91,7 +91,10 @@ const resolveAll: Resolve = async (host) => (await lookup(host, { all: true })).
  * reach, and the connection, which looks it up again and checks that
  * answer (`checkedLookup`), fails on its own.
  */
-export async function fetchable(raw: string, standIn?: string, resolve: Resolve = resolveAll): Promise<boolean> {
+export async function fetchable(
+  raw: string,
+  { standIn, resolve = resolveAll }: { standIn?: string; resolve?: Resolve } = {},
+): Promise<boolean> {
   let url: URL
   try {
     url = new URL(raw)
@@ -233,7 +236,7 @@ export async function fetchPublic(
 ): Promise<Response | null> {
   let url = raw
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!(await fetchable(url, standIn, resolve))) return null
+    if (!(await fetchable(url, { standIn, resolve }))) return null
     // the stand-in Notion under test is local by design, and fetched as it is
     const toStandIn = standIn !== undefined && sameOrigin(url, standIn)
     const sender: Send = toStandIn ? (u, i) => fetch(u, i) : (send ?? outbound.send ?? ((u, i) => pinnedFetch(u, i, resolve)))

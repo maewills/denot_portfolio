@@ -14,7 +14,7 @@ import { pagePicture } from "@/lib/copy/metadata";
 import { fillIn } from "@/lib/copy/words";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
 import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import {
   findNote,
@@ -162,7 +162,7 @@ export default async function FieldNotePage(props: Props) {
           <figure className="container fn-cover" data-fn-reveal="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...picture(mediaUrl(note.cover, "cover"), "(min-width: 1100px) 1000px, 100vw", { eager: true })}
+              {...pictureProps(mediaUrl(note.cover, "cover"), "(min-width: 1100px) 1000px, 100vw", { eager: true })}
               alt=""
               style={note.coverAt !== undefined ? { objectPosition: `50% ${note.coverAt}%` } : undefined}
             />
@@ -179,7 +179,7 @@ export default async function FieldNotePage(props: Props) {
               {author.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  {...picture(mediaUrl(author.image, "portrait"), 72)}
+                  {...pictureProps(mediaUrl(author.image, "portrait"), 72)}
                   alt=""
                   width={72}
                   height={72}

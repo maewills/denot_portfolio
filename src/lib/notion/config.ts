@@ -62,7 +62,7 @@ export function notionId(raw: string | undefined): string | undefined {
 
 /** A value as it can be printed in a log: every character outside plain
  *  printable ASCII spelled out, so an invisible one shows. */
-export const visible = (value: string): string =>
+export const printable = (value: string): string =>
   value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
 
 /**
@@ -100,7 +100,7 @@ export function notionSetupProblem(): string | undefined {
   if (!raw) return `NOTION_DATABASE_ID is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
   if (!notionDatabaseId())
     // the database's ID is not a secret (it opens nothing without the token), so it is shown
-    return `NOTION_DATABASE_ID is set for ${where} but has no Notion ID in it. It reads "${visible(raw)}" (${raw.length} characters). Paste the 32-character ID from the database's link (Share → Copy link) again.`
+    return `NOTION_DATABASE_ID is set for ${where} but has no Notion ID in it. It reads "${printable(raw)}" (${raw.length} characters). Paste the 32-character ID from the database's link (Share → Copy link) again.`
   return undefined
 }
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { seeded } from "@/lib/season/cover";
+import { sceneRandom } from "@/lib/season/cover";
 import { SCENE_LAYERS, layerSrc } from "@/lib/links/parallax";
 
 /** The pieces that drift down through the picture (up, in summer): where
@@ -8,7 +8,7 @@ import { SCENE_LAYERS, layerSrc } from "@/lib/links/parallax";
  *  starts, how far it sways and how near it is. Near pieces are larger, a
  *  little soft, and fall faster. The same every time the page is drawn. */
 export const DRIFT = (() => {
-  const random = seeded(20261204);
+  const random = sceneRandom(20261204);
   return Array.from({ length: 8 }, (_, i) => {
     const near = i % 3 === 0;
     return {

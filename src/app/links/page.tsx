@@ -10,9 +10,10 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/copy/metadata";
 import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { resolveCopy } from "@/lib/copy/slots";
+import { fillIn, makeT } from "@/lib/copy/words";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import { portraitOf } from "@/lib/site/author";
 import { breadcrumbJsonLd } from "@/lib/site/jsonld";
 import type { BioLink } from "@/lib/site/links";
@@ -73,7 +74,7 @@ export default async function LinksPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 className="bio-avatar"
-                {...picture(portrait.src, 96, { eager: true })}
+                {...pictureProps(portrait.src, 96, { eager: true })}
                 alt={name}
                 width={96}
                 height={96}

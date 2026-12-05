@@ -4,8 +4,8 @@ import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, 
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/copy/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/words";
+import { resolveCopy } from "@/lib/copy/slots";
+import { listOf, makeT } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;

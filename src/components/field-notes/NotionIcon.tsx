@@ -1,5 +1,5 @@
 import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/field-notes/media-sizes";
 import type { Icon } from "@/lib/notion/types";
 
 /** A page's or a callout's icon: an emoji as text, a picture through /media/. */
@@ -14,7 +14,7 @@ export function NotionIcon({ icon, size = 22, className = "" }: { icon: Icon; si
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      {...picture(mediaUrl(icon.media, "icon"), size)}
+      {...pictureProps(mediaUrl(icon.media, "icon"), size)}
       alt=""
       width={size}
       height={size}
