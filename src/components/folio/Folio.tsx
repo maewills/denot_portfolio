@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 
 import { illustrationFor } from "@/lib/site/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
@@ -36,7 +36,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
   const projects = useMemo(() => projectsWithWords(t, projectsById(ids), shots), [t, ids, shots]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useReducedMotion();
 
   // When a case study is open over the book (or stepped through from inside
   // it), rest the book on that work, so closing the study returns to it.

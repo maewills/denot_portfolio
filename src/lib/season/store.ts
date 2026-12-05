@@ -13,6 +13,7 @@ import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** Fired on window after the season (the picker, or the bookmark's switch) or Festive (the lightbulb in the corner) changes. */
 export const SEASON_CHANGE_EVENT = "denot:season-change";
@@ -162,7 +163,7 @@ export function restoreStoredSeason(): boolean {
 
 function motionAllowed(): boolean {
   try {
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return !prefersReducedMotion();
   } catch {
     return false;
   }

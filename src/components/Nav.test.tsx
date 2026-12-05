@@ -73,10 +73,10 @@ describe("the phone menu", () => {
   const root = document.documentElement;
 
   /** The nav on About (or the home page), with the page beneath it. */
-  function open(home = false) {
+  function open(home = false, still = false) {
     where.path = home ? "/" : "/about";
     window.matchMedia = ((query: string) => ({
-      matches: false,
+      matches: still && query === "(prefers-reduced-motion: reduce)",
       media: query,
       addEventListener() {},
       removeEventListener() {},
@@ -134,10 +134,26 @@ describe("the phone menu", () => {
     expect(document.querySelector("[data-festive-button]")!.hasAttribute("inert")).toBe(true);
     expect(document.querySelector("nav")!.closest("[inert]")).toBeNull();
 
+    vi.useFakeTimers();
     act(() => button.click());
     expect(root.dataset.menu).toBeUndefined();
     expect(root.style.overflow).toBe("");
+    // only the sheet, fading out (globals.css, "The phone menu"), out of reach
+    const sheet = document.getElementById("nav-menu")!;
+    expect(sheet.hasAttribute("data-leaving")).toBe(true);
+    expect([...document.querySelectorAll("[inert]")]).toEqual([sheet]);
+    act(() => vi.advanceTimersByTime(200));
+    expect(document.getElementById("nav-menu")).toBeNull();
     expect(document.querySelectorAll("[inert]")).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it("is taken out at once, with no fade, for a visitor who asks for less motion", () => {
+    const { button } = open(false, true);
+    const sheet = document.getElementById("nav-menu")!;
+    expect(sheet.hasAttribute("data-leaving")).toBe(false);
+    act(() => button.click());
+    expect(document.getElementById("nav-menu")).toBeNull();
   });
 
   it("closes with Escape, handing the keyboard back to its button", () => {

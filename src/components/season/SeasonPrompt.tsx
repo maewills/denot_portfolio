@@ -11,6 +11,7 @@ import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
 import { ASKED_KEY, READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
 export const PROMPT_AFTER_MS = 5600;
@@ -32,7 +33,6 @@ const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
 const ROLL_UP_MS = 900;
 const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Left behind with its page: put away for good, with nothing to roll up,
@@ -134,7 +134,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // Wait for the opening, then for the cookie banner, then send the leaf.
   useEffect(() => {
     if (wasAsked()) return;
-    const reduced = reducedMotion();
+    const reduced = prefersReducedMotion();
     let cancelled = false;
     const timers: number[] = [];
     const cleanups: (() => void)[] = [];
@@ -235,7 +235,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
     }
     const body = bodyRef.current;
     const roll = rollRef.current;
-    if (!card || !body || !roll || reducedMotion() || typeof card.animate !== "function") return setOpen(false);
+    if (!card || !body || !roll || prefersReducedMotion() || typeof card.animate !== "function") return setOpen(false);
 
     leavingRef.current = true;
     setLeaving(true);
@@ -287,7 +287,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // bookmark itself takes it, so a screen reader reads it out and Tab goes
     // on to its first switch, with no ring drawn round a switch nobody chose.
     if (document.activeElement === document.body) card.focus({ preventScroll: true });
-    if (reducedMotion() || typeof card.animate !== "function") return;
+    if (prefersReducedMotion() || typeof card.animate !== "function") return;
     const ease = "cubic-bezier(.33,.7,.25,1)";
     const height = card.offsetHeight;
     const runs = [

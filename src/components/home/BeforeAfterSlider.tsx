@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { EVENTS, track } from "@/lib/analytics";
 import { makeT, type Words } from "@/lib/copy/words";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** What every word over the "before" world shares. */
 const BEFORE_WORD: CSSProperties = {
@@ -51,7 +52,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
     if (!beforeAfterWrap || !afterImgWrap || !dragger || !draggableArea) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
 
     // Where the page's edge sits, as a share of the width (0 = all world,
     // 1 = all page), so it holds through a resize or a turned phone.

@@ -10,6 +10,7 @@ import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 type FooterLink = { slot: SlotKey; href: string };
 
@@ -41,7 +42,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
   /** A press drops a ring of ink in the mark, as on the link-in-bio page. */
   const onPress = (event: React.PointerEvent<HTMLUListElement>) => {
     const mark = (event.target as Element).closest<HTMLElement>(".footer-icon");
-    if (!mark || event.button > 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!mark || event.button > 0 || prefersReducedMotion()) return;
     dropRipple(mark, event, "footer-ripple");
   };
 

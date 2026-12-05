@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { WAVES } from "@/lib/season/drift";
 import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
 
@@ -93,7 +94,7 @@ export function FallingLeaves({
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = prefersReducedMotion();
     if (prefersReduced) return;
 
     const container = containerRef.current;

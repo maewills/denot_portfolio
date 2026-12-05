@@ -1294,6 +1294,16 @@ a:hover > .pencil-arrow::after,
      draws the page under its floating toolbar, below where a fixed sheet
      ends, and would show a strip of it there otherwise. */
   box-shadow: 0 50vh 0 var(--nav-bg);
+  /* It fades in as it is drawn and out before it is taken away (Nav.tsx, MENU_FADE_MS) */
+  transition: opacity 0.2s;
+}
+.nav-menu[data-leaving] {
+  opacity: 0;
+}
+@starting-style {
+  .nav-menu {
+    opacity: 0;
+  }
 }
 .nav-menu-page {
   position: relative;
@@ -1346,6 +1356,21 @@ a:hover > .pencil-arrow::after,
 .nav-menu-contents li {
   counter-increment: chapter;
   border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
+  /* the chapters come in one after another, rising a little (--i: its place) */
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.05s + var(--i, 0) * 0.05s);
+}
+@starting-style {
+  .nav-menu-contents li {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-menu-contents li {
+    transition: none;
+  }
 }
 /* Each chapter: its number in a column of its own, then its title */
 .nav-menu-link {

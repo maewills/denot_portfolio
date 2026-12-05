@@ -6,6 +6,7 @@ import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/drift
 import { FALLING_ART, makeBlossom, makeSnowball } from "@/lib/season/sprites";
 import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/season";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /**
  * What drifts across the home page.
@@ -54,7 +55,7 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || prefersReducedMotion()) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const { kind, count } = PARTICLE_PROFILE[season];
