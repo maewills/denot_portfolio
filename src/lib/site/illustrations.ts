@@ -12,7 +12,7 @@ export interface Illustration {
  * season. Those in /storybook are fitted to the book's canvas by
  * scripts/storybook-art.py from the originals in art/storybook/.
  */
-const ILLUSTRATIONS: Partial<Record<Project["illustration"], Illustration>> = {
+const ILLUSTRATIONS: Record<Project["illustration"], Illustration> = {
   witch: { src: "/witch 3.png", width: 864, height: 1184 },
   doggo: { src: "/doggo 3.png", width: 864, height: 1184 },
   skelington: { src: "/skellington1.png", width: 864, height: 1184 },
@@ -33,7 +33,7 @@ const ILLUSTRATIONS: Partial<Record<Project["illustration"], Illustration>> = {
  */
 export const OUTFITS: Partial<Record<Exclude<Season, "autumn">, Partial<Record<Project["illustration"], Illustration>>>> = {};
 
-export function illustrationFor(project: Pick<Project, "illustration">, season: Season = "autumn"): Illustration | undefined {
+export function illustrationFor(project: Pick<Project, "illustration">, season: Season = "autumn"): Illustration {
   const outfit = season === "autumn" ? undefined : OUTFITS[season]?.[project.illustration];
   return outfit ?? ILLUSTRATIONS[project.illustration];
 }

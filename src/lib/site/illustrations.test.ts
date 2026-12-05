@@ -9,7 +9,7 @@ const SEASONS = ["autumn", "winter", "spring", "summer"] as const;
 describe("the book's characters", () => {
   // WagScouts (the dog) and Jungr.Dryas (the alien) are hidden from the book for now.
   it("each project has the character drawn for it", () => {
-    const cast = Object.fromEntries(projects.map((project) => [project.id, illustrationFor(project)?.src]));
+    const cast = Object.fromEntries(projects.map((project) => [project.id, illustrationFor(project).src]));
     expect(cast).toEqual({
       starboard: "/witch 3.png",
       deadgoodclub: "/storybook/ghost.webp",
@@ -22,7 +22,7 @@ describe("the book's characters", () => {
 
   it("every picture is in public/ with a real size", () => {
     for (const project of projects) {
-      const art = illustrationFor(project)!;
+      const art = illustrationFor(project);
       expect(existsSync(join(process.cwd(), "public", art.src)), art.src).toBe(true);
       expect(art.width).toBeGreaterThan(0);
       expect(art.height).toBeGreaterThan(0);

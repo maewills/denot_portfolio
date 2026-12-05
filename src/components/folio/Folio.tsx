@@ -196,7 +196,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         <div className={styles.preload} aria-hidden="true">
           {projects.map((project) => {
             const art = illustrationFor(project);
-            return art ? (
+            return (
               <Image
                 key={project.id}
                 src={art.src}
@@ -206,7 +206,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
                 sizes="(min-width: 900px) 22vw, 48vw"
                 loading="eager"
               />
-            ) : null;
+            );
           })}
         </div>
       </div>

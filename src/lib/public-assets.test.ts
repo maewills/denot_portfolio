@@ -10,6 +10,10 @@
  * It reads the strings in the TypeScript (comments are not read) and every
  * url() in the CSS. A path built from a template (`/leaf ${i}.png`) is left
  * to the test of the data that builds it.
+ *
+ * The other way round: every file in public/ is named by something, a string,
+ * a url() or a template that can build its path, in the site or its scripts.
+ * A file nothing names is dead weight shipped with every deploy.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -85,6 +89,40 @@ const named = files.flatMap((file) => {
   return isCss(file) ? pathsInCss(source, name) : pathsInCode(source, name);
 });
 
+const SCRIPTS = path.join(ROOT, "scripts");
+
+/** A template that builds a path in public/ (`/leaf ${i}.png`), as a pattern: each ${} stands for anything. */
+function templatePattern(node: ts.TemplateExpression): RegExp | undefined {
+  if (!/^\/[^/]/.test(node.head.text)) return undefined;
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${[node.head.text, ...node.templateSpans.map((span) => span.literal.text)].map(escape).join(".+")}$`);
+}
+
+/** Every string, url() and path-building template in a file: what it could name. */
+function namesIn(source: string, name: string): { strings: string[]; patterns: RegExp[] } {
+  if (isCss(name)) return { strings: pathsInCss(source, name).map((n) => n.path), patterns: [] };
+  const file = ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true, name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const strings: string[] = [];
+  const patterns: RegExp[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) strings.push(node.text);
+    if (ts.isTemplateExpression(node)) {
+      const pattern = templatePattern(node);
+      if (pattern) patterns.push(pattern);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return { strings, patterns };
+}
+
+/** The files in public/ (as served paths) that nothing in the site or its scripts names. */
+function unnamed(publicFiles: string[], names: { strings: string[]; patterns: RegExp[] }): string[] {
+  const decode = (text: string) => { try { return decodeURI(text); } catch { return text; } };
+  const strings = names.strings.map((text) => decode(text.replace(/[?#].*$/, "")));
+  return publicFiles.filter((file) => !strings.some((text) => text === file || text.endsWith(file)) && !names.patterns.some((p) => p.test(file)));
+}
+
 describe("the files the code names", () => {
   it("are read from the whole site, the components and the stylesheets", () => {
     const at = (p: string) => named.filter((n) => n.path === p).map((n) => n.at.replace(/:\d+$/, ""));
@@ -124,5 +162,21 @@ describe("the files the code names", () => {
 
   it("are all there", () => {
     expect(named.filter((n) => !served(n.path)).map((n) => `${n.path} (${n.at})`)).toEqual([]);
+  });
+});
+
+describe("the files in public/", () => {
+  it("count a file named by a string, a url() or a template that builds its path", () => {
+    const names = namesIn(["const a = \"/cat 1.png\";", "const b = `/leaf ${n}.png`;", "const c = `${base}/x.png`;", "const d = 'public/brand/og.png';"].join("\n"), "a.ts");
+    expect(unnamed(["/cat 1.png", "/leaf 7.png", "/brand/og.png", "/x.png", "/cat 2.png"], names)).toEqual(["/x.png", "/cat 2.png"]);
+    expect(unnamed(["/bat 1.png"], namesIn(`.a { mask: url("/bat%201.png"); }`, "a.css"))).toEqual([]);
+  });
+
+  it("are each named by the site or its scripts", () => {
+    const sources = [...walk(SRC), ...walk(SCRIPTS)].filter((f) => isCode(f) || isCss(f));
+    const all = sources.map((file) => namesIn(readFileSync(file, "utf8"), path.relative(ROOT, file)));
+    const names = { strings: all.flatMap((n) => n.strings), patterns: all.flatMap((n) => n.patterns) };
+    const publicFiles = walk(PUBLIC).map((file) => `/${path.relative(PUBLIC, file).split(path.sep).join("/")}`);
+    expect(unnamed(publicFiles, names)).toEqual([]);
   });
 });

@@ -34,7 +34,6 @@ const plate = (t: T, index: number, count: number) => fillIn(t("book.plate"), { 
 function Mascot({ project, eager }: { project: Project; eager: boolean }) {
   // dressed for the season when an approved outfit exists (src/lib/site/illustrations.ts)
   const art = illustrationFor(project, useSeason());
-  if (!art) return null;
   return (
     <Image
       className={styles.mascot}

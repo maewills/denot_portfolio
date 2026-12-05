@@ -22,11 +22,6 @@
   --color-blood: #8b1515;
   --color-olive: #4a5420;
   --color-midnight: #150c2a;
-  --color-fog: rgba(200, 168, 104, 0.12);
-
-  /* Legacy aliases (used in older components) */
-  --color-seal: var(--color-blood);
-  --color-seal-light: #f5eded;
 
   /* Typography */
   /* Fraunces for display, Ysabeau Office for body and UI. Both are served from
@@ -50,19 +45,11 @@
   --text-narrow: 520px;
   
   /* Spacing scale */
-  --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;
   --space-lg: 2rem;
   --space-xl: 3rem;
   --space-2xl: 4rem;
-  --space-3xl: 6rem;
-  --space-4xl: 8rem;
-
-  /* Legacy spacing */
-  --spacing-18: 4.5rem;
-  --spacing-22: 5.5rem;
-  --spacing-26: 6.5rem;
 
   /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -704,22 +691,10 @@ h2.text-display,
   .text-ink        { color: var(--color-ink); }
   .text-charcoal   { color: var(--color-charcoal); }
   .text-ash        { color: var(--color-ash); }
-  .text-mist       { color: var(--color-mist); }
-  .text-seal       { color: var(--color-blood); }
   .text-pumpkin    { color: var(--color-pumpkin); }
-  .text-moon       { color: var(--color-moon); }
-  .text-purple     { color: var(--color-purple); }
 
   /* Background tokens */
   .bg-paper        { background-color: var(--color-paper); }
-  .bg-paper-dark   { background-color: var(--color-paper-dark); }
-  .bg-midnight     { background-color: var(--color-midnight); }
-  .bg-seal         { background-color: var(--color-blood); }
-  .bg-seal-light   { background-color: var(--color-seal-light); }
-  .bg-pumpkin      { background-color: var(--color-pumpkin); }
-
-  /* Border */
-  .border-rule     { border-color: var(--color-rule); }
 
   /* Storybook tarot divider */
   /* The swash, wherever a rule divided; any glyph inside is not drawn */

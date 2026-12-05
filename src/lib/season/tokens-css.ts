@@ -83,13 +83,11 @@ export function buildSeasonTokens(root: string): string {
       "--color-purple": p.deep.toLowerCase(),
       "--color-midnight": p.night.toLowerCase(),
     };
-    const fog = mapColor([200, 168, 104], season).join(" ");
     const panel = sliderPanel(season);
     lines.push(
       "",
       `:root[data-season="${season}"] {`,
       ...theme.map(([name, hex]) => `  ${name}: ${fixed[name] ?? rgbToHex(mapColor(hexToRgb(hex), season))};`),
-      `  --color-fog: rgb(${fog} / 0.12);`,
       `  --night-rgb: ${NIGHT_RGB[season].replace(/,/g, " ")};`,
       `  --strip: ${p.strip.toLowerCase()};`,
       `  --nav-bg: ${p.nav.toLowerCase()};`,

@@ -228,7 +228,7 @@ describe("a season's own colours", () => {
   it("treat a warm white as paper, and leave greys and the wax seal alone", () => {
     expect(roleOf(hexToRgb("#f1ece6"))).toBe("neutral");
     expect(roleOf(hexToRgb("#fffdf6"))).toBe("neutral");
-    expect(roleOf(hexToRgb("#f5eded"))).toBe("other"); // --color-seal-light: pink, not paper
+    expect(roleOf(hexToRgb("#f5eded"))).toBe("other"); // a pale pink, not paper
     expect(roleOf(hexToRgb("#f1f1f1"))).toBe("other");
     expect(tokenValue("--k-f1ece6", "autumn")).toBe("#f1ece6");
   });
