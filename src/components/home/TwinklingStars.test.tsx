@@ -45,6 +45,8 @@ function hydrate() {
 }
 
 const starStyles = () => [...container.querySelectorAll<HTMLElement>(".star")].map((s) => s.style.cssText);
+/** What a test waiting for the stars to go looks for (e2e/support/visitor.ts, `starsGone`). */
+const MARK = "[data-opening-stars]";
 
 describe("TwinklingStars", () => {
   it("draws no stars on the server", () => {
@@ -72,5 +74,21 @@ describe("TwinklingStars", () => {
     expect(container.querySelector(".star")).not.toBeNull();
     act(() => vi.advanceTimersByTime(600));
     expect(container.querySelector(".star")).toBeNull();
+  });
+
+  it("is marked for as long as it is in the page: as the server draws it, while it fades, and not once removed", () => {
+    const drawn = document.createElement("div");
+    drawn.innerHTML = renderToString(<TwinklingStars />);
+    // the layer itself, with its wash, before any star is drawn
+    expect(drawn.querySelector(MARK)).toBe(drawn.firstElementChild);
+    expect(drawn.querySelector(".star")).toBeNull();
+
+    hydrate();
+    expect(container.querySelector(MARK)).toBe(container.firstElementChild);
+    act(() => vi.advanceTimersByTime(800 + 599));
+    expect(container.querySelector(MARK)).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(container.querySelector(MARK)).toBeNull();
+    expect(container.childElementCount).toBe(0);
   });
 });

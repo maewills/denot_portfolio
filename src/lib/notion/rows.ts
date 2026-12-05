@@ -25,6 +25,7 @@
  * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
  *   Mobile Image are the chapter's pictures, the second the first as a phone
  *   shows it, and its Text their words (src/lib/content/art-pictures.ts).
+ *   Unticked (and not Hidden), it takes its chapter off the Art page.
  * - **Page**: one of the site's pages, by its Slug (`cv`, `about`, `links`,
  *   `sponsor`, `privacy`, `terms`, `art`, `work`, `home`): the row's page
  *   body is that page's words, laid over its Site Copy slots
@@ -211,6 +212,9 @@ export type DatabaseContent = {
   /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
    *  with none is left out */
   artPictures: Record<string, ArtPicture[]>
+  /** The Art page's chapters taken off it, by Slug: each has an unticked Art
+   *  row that is not Hidden, and no ticked one (src/lib/site/art.ts, chaptersOn) */
+  artOff: string[]
 }
 
 /** The row's Kind, or undefined in a database without one. */
@@ -300,6 +304,9 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
   const workPages: Record<string, WorkPage> = {}
   const pageRows: Record<string, RowPage> = {}
   const artPictures: Record<string, ArtPicture[]> = {}
+  // the Art rows' chapters, ticked and unticked: an unticked one is off the page
+  const artOn = new Set<string>()
+  const artUnticked = new Set<string>()
   for (const row of rows) {
     const note = readNote(row)
     if (note) {
@@ -324,11 +331,18 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
       continue
     }
     // Work, Art and Page: a ticked row that is not Hidden, tied to its work,
-    // chapter or page by its Slug; the first such row wins, as for Site Copy
-    if (!usable(row) || !checkboxOf(row, PROPS.published) || checkboxOf(row, PROPS.hidden)) continue
-    const slug = textOf(row, PROPS.slug).trim()
-    if (!slug) continue
+    // chapter or page by its Slug; the first such row wins, as for Site Copy.
+    // An unticked Art row that is not Hidden takes its chapter off the Art
+    // page (unless a ticked row for it says otherwise); a Hidden row, ticked
+    // or not, is passed over, so its chapter shows the code's pictures.
+    if (!usable(row) || checkboxOf(row, PROPS.hidden)) continue
     const kind = kindOf(row)
+    const slug = textOf(row, PROPS.slug).trim()
+    if (!checkboxOf(row, PROPS.published)) {
+      if (kind === KINDS.art && slug) artUnticked.add(slug)
+      continue
+    }
+    if (!slug) continue
     if (kind === KINDS.work) {
       const order = numberOf(row, PROPS.order)
       if (order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
@@ -338,14 +352,18 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
       const words = readWorkWords(row)
       if (Object.keys(words).length && !(slug in workWords)) workWords[slug] = words
       if (!(slug in workPages)) workPages[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
-    } else if (kind === KINDS.art && !(slug in artPictures)) {
-      const art = readArtPictures(row)
-      if (art.length) artPictures[slug] = art
+    } else if (kind === KINDS.art) {
+      artOn.add(slug)
+      if (!(slug in artPictures)) {
+        const art = readArtPictures(row)
+        if (art.length) artPictures[slug] = art
+      }
     } else if (kind === KINDS.page && !(slug in pageRows)) {
       pageRows[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     }
   }
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures }
+  const artOff = [...artUnticked].filter((slug) => !artOn.has(slug))
+  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff }
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
@@ -441,9 +459,10 @@ export function schemaOf(properties: DataSourceProperties | undefined): Schema {
 
 /**
  * The body of a data-source query for what the site reads, a page at a time.
- * In a REPO THEM database: ticked posts, people, Site Copy, Work, Art and Page rows;
- * anything else in the database (pages, products, plans) is never fetched. An unticked
- * Site Copy row isn't either: its slot shows the code's words. In a
+ * In a REPO THEM database: ticked posts, people, Site Copy, Work and Page rows, and
+ * every Art row, ticked or not, since an unticked one takes its chapter off the Art
+ * page; anything else in the database (pages, products, plans) is never fetched. An
+ * unticked Site Copy row isn't either: its slot shows the code's words. In a
  * notes-only database: every ticked row.
  */
 export function contentQuery(schema: Schema) {
@@ -456,7 +475,8 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.person)] },
           { and: [published, kind(KINDS.copy)] },
           { and: [published, kind(KINDS.work)] },
-          { and: [published, kind(KINDS.art)] },
+          // unticked too: an unticked Art row takes its chapter off the page
+          kind(KINDS.art),
           { and: [published, kind(KINDS.page)] },
         ],
       }

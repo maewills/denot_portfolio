@@ -50,6 +50,12 @@ export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
 /** The strip the ground stands in, along the foot of the page (Footer.tsx):
  *  how tall it is, in px, and how far its foot reaches below the top of the
  *  footer strip, so the ground overlaps the footer's edge. */
+/** Where the ground sits in the page's stack: over the page's sections and
+ *  the footer strip it spills onto (20, UnderLeafSection.tsx), under all that
+ *  floats over the page: the Festive bat (35) and bulb (40, seasons.css), any
+ *  pop-up (40) and the nav with its phone menu and bookmark (50, Nav.tsx). */
+export const GROUND_LAYER = 30;
+
 export const PILE_STRIP = {
   desktop: { height: 160, overFooter: 40 },
   mobile: { height: 100, overFooter: 50 },

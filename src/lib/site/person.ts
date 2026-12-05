@@ -32,8 +32,10 @@ export interface Facet {
   role: string;
   heading: string;
   body: string[];
-  /** Where this role is shown in full. */
-  href: string;
+  /** Where this role is shown in full; without it the facet has no link, and
+   *  its `more` (still a slot, for when it has one again) is not shown. The
+   *  CV is linked from the footer alone. */
+  href?: string;
   more: string;
 }
 
@@ -99,7 +101,6 @@ export const PERSON = {
         "From 2021 to 2026 she was Digital Experience Designer and Enablement Lead at Quadmark, working for Google across Waymo, Chromebook, Made by Google and Google Retail Training.",
         "Before that she spent ten years as a digital product designer and transformation lead, with organisations including Mastercard, Unilever, Coca-Cola, Diageo and PwC.",
       ],
-      href: CV_PATH,
       more: "Read the CV",
     },
     {
@@ -153,8 +154,7 @@ export interface Profile {
    *  its mark (src/components/SocialIcon.tsx). */
   id: IconName;
   href: string;
-  /** The three shown as "Follow" buttons (FollowBlock.tsx, the home page's
-   *  About). */
+  /** The three shown as "Follow" buttons (FollowBlock.tsx). */
   primary?: boolean;
   label: string;
   handle: string;

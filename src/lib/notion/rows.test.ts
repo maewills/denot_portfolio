@@ -316,6 +316,27 @@ describe("readContent", () => {
     expect(content.artPictures.fiction).toEqual([{ desktop: expect.objectContaining({ prop: "Mobile Image", index: 0 }), caption: "", alt: null }]);
   });
 
+  it("takes a chapter off the Art page when its Art row is unticked, and never otherwise", () => {
+    const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: slug, slug, ...more });
+    const content = readContent([
+      art("a1", "world-zombie-day", { published: false }), // unticked: off
+      art("a2", " drawings ", { published: false, desktopImage: [upload("cat.jpg")] }), // unticked, spaces around its Slug: off, its pictures unread
+      art("a3", "dance", { published: false, hidden: true }), // unticked but Hidden: passed over, so the chapter stays
+      art("a4", "fiction", { published: false }), // unticked, but a ticked row for it below keeps it on
+      art("a5", "fiction", { desktopImage: [upload("chart.jpg")] }),
+      art("a6", "", { published: false }), // no Slug to tie it to
+      art("a7", "youtube", { published: false, in_trash: true }), // in the bin
+      row({ id: "w1", kind: "Work", title: "etsy", slug: "etsy", published: false }), // an unticked Work row is not an Art row
+      row({ id: "c1", kind: "Site Copy", title: "art.section.etsy.title", published: false }),
+    ]);
+    expect(content.artOff).toEqual(["world-zombie-day", "drawings"]);
+    expect(Object.keys(content.artPictures)).toEqual(["fiction"]);
+    // ticked rows alone: nothing is off
+    expect(readContent([art("b1", "dance"), art("b2", "drawings", { hidden: true })]).artOff).toEqual([]);
+    // the ticked row wins wherever it comes
+    expect(readContent([art("c1", "dance"), art("c2", "dance", { published: false })]).artOff).toEqual([]);
+  });
+
   it("reads pictures' words a paragraph each: the caption, and an Alt: line", () => {
     expect(pictureWords("")).toEqual([]);
     expect(pictureWords("One\r\n\r\nTwo\nmore\n  \nalt text: Three's alt")).toEqual([
@@ -390,17 +411,19 @@ describe("readContent", () => {
 });
 
 describe("the query", () => {
-  it("asks a REPO THEM database for ticked posts, people and Site Copy only", () => {
+  it("asks a REPO THEM database for ticked posts, people, Site Copy, Work and Page rows, and every Art row", () => {
     const schema = schemaOf({ Title: { type: "title" }, Kind: { type: "select" } });
     expect(schema).toEqual({ hasKind: true, titleProperty: "Title" });
     const body = contentQuery(schema)("cursor-2");
     expect(body.start_cursor).toBe("cursor-2");
     expect(body.page_size).toBe(100);
     const ticked = { property: "Published", checkbox: { equals: true } };
-    const kind = (name: string) => ({ and: [ticked, { property: "Kind", select: { equals: name } }] });
+    const ofKind = (name: string) => ({ property: "Kind", select: { equals: name } });
+    const kind = (name: string) => ({ and: [ticked, ofKind(name)] });
     // every slot, not only Field Notes': all the site's words are Site Copy rows
-    // and the Work and Art rows, for the book's order and their pictures, and the Page rows, for their bodies
-    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), kind("Art"), kind("Page")] });
+    // and the Work and Art rows, for the book's order and their pictures, and the Page rows, for their bodies;
+    // every Art row, ticked or not, since an unticked one takes its chapter off the Art page
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), ofKind("Art"), kind("Page")] });
     expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 

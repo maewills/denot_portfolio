@@ -16,7 +16,7 @@ import { artSectionsWithWords } from "@/lib/copy/pages";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
-import { chapterVideo, ELSEWHERE, elsewhereUrl, placesOf, SECTIONS } from "./art";
+import { chaptersOn, chapterVideo, DRAWINGS_CHAPTER, ELSEWHERE, elsewhereUrl, isChapterOn, placesOf, SECTIONS } from "./art";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { llmsText } from "@/lib/seo/llms";
 
@@ -148,5 +148,39 @@ describe("what search engines and assistants are told", () => {
     const fromNotion = llmsText({ "art.section.etsy.title": "Il Fuoco" }, [], {}, { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" });
     expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@MidoriNoteDreamwave/videos): ");
     expect(fromNotion).toContain(`- [Il Fuoco](${SHOP}): `);
+  });
+});
+
+describe("a chapter Notion takes off the page", () => {
+  it("is every chapter but those an unticked Art row takes off, each keeping its place among them all", () => {
+    expect(chaptersOn(SECTIONS, undefined).map(({ id, at }) => [id, at])).toEqual(SECTIONS.map(({ id }, at) => [id, at]));
+    const on = chaptersOn(SECTIONS, ["world-zombie-day", "etsy", "no-such-chapter"]);
+    expect(on.map(({ id, at }) => [id, at])).toEqual([
+      ["dance", 0],
+      ["fiction", 2],
+      ["youtube", 3],
+    ]);
+    expect(isChapterOn(DRAWINGS_CHAPTER, [])).toBe(true);
+    expect(isChapterOn(DRAWINGS_CHAPTER, ["drawings"])).toBe(false);
+    expect(isChapterOn("dance", undefined)).toBe(true);
+  });
+
+  it("leaves its place off the page's related links, and Image-making's artworks off its structured data", () => {
+    const [collection] = artJsonLd({}, [], placesOf(chaptersOn(SECTIONS, ["youtube"]), undefined), false) as Record<string, unknown>[];
+    expect(collection.relatedLink).toEqual([SHOP]);
+    expect(collection).not.toHaveProperty("hasPart");
+    const [whole] = artJsonLd({}) as Record<string, unknown>[];
+    expect((whole.hasPart as unknown[]).length).toBeGreaterThan(0);
+  });
+
+  it("leaves it out of llms.txt, Image-making too", () => {
+    const art = (text: string) => text.slice(text.indexOf("## Art\n"), text.indexOf("\n\n", text.indexOf("## Art\n") + 8));
+    const off = art(llmsText({}, [], {}, {}, ["drawings", "world-zombie-day", "etsy"]));
+    expect(off).not.toContain("Image-making");
+    expect(off).not.toContain("World Zombie Day");
+    expect(off).not.toContain("Etsy");
+    expect(off).toContain("- [Dance](https://denot.app/art#dance)");
+    expect(off).toContain(`- [Midori Note](${CHANNEL})`);
+    expect(art(llmsText({}))).toContain("- [World Zombie Day: London](https://denot.app/art#world-zombie-day)");
   });
 });

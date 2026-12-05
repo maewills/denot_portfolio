@@ -55,7 +55,7 @@ const WRITTEN = {
   "nav.season.festive": "Festive",
   "nav.season.festive.autumn": "Eyes, jack-o'-lanterns and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
-  "nav.season.festive.spring": "Blossom and glittering dew",
+  "nav.season.festive.spring": "Blossom, paper lanterns and glittering dew",
   "nav.season.festive.summer": "Fireflies",
   "nav.season.prompt.motto.1": "Autumn",
   "nav.season.prompt.motto.2": "is where",
@@ -158,8 +158,6 @@ const WRITTEN = {
   "about.body.6": "A maker at heart, she embraces AI as part of the process.",
   "about.body.7": "She can vibe code a prototype in hours, but cares most about what happens after the demo, like adoption, quality, and maintenance.",
   "about.more": "More about Megan",
-  "about.cv": "Read the CV",
-  "about.follow": "{handle} on",
   "about.body.8": "After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.",
 
   // Home: Experience Design (BeforeAfterSlider.tsx)
@@ -413,7 +411,6 @@ const WRITTEN = {
   "profile.ui.short": "In short",
   "profile.ui.quoteBy": "In her words",
   "profile.ui.cta.work": "See the work",
-  "profile.ui.cta.cv": "Read the CV",
   "profile.ui.cta.hello": "Say hello",
   "profile.ui.facts.name": "Full name",
   "profile.ui.facts.aka": "Also known as",
@@ -455,7 +452,6 @@ const WRITTEN = {
   "portfolio.ui.title": "Work",
   "portfolio.ui.intro": "Digital experiences people can move through, by {name}.",
   "portfolio.ui.themes": "Themes",
-  "portfolio.ui.cv": "CV",
   "portfolio.ui.contents": "Contents",
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",

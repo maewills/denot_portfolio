@@ -9,6 +9,8 @@
  * tree and dew checked against it.
  */
 
+import { ABOUT_TRUNKS, HERO_TRUNKS } from "./trunks";
+
 export const MASK_COLS = 64;
 export const MASK_ROWS = 43;
 
@@ -34,6 +36,18 @@ export interface Landscape {
    *  across, radius down] round its crown. Blossom sits on the foliage cells
    *  inside it, and nowhere else. */
   blossomTree: [number, number, number, number];
+  /** More trees in flower besides, the same way: an ellipse round each crown. */
+  blossomMore: [number, number, number, number][];
+  /** Where that tree stands on the grass: [x, y]. Its lamps sit either side
+   *  and their light pools there. */
+  blossomFoot: [number, number];
+  /** TRUNK_ROWS rows of TRUNK_COLS cells; "1" is wood, a trunk or a bough (trunks.ts). */
+  trunks: string;
+  /** The trees spring's paper lanterns hang in, as boxes [x0, x1, y0, y1]:
+   *  they hang at random from the foliage inside them, never over the wood. */
+  lanternTrees: [number, number, number, number][];
+  /** A lantern's height, as a fraction of the picture's height. */
+  lanternSize: number;
   /** Spring's dew in the grass, catching the low sun: most of it, with a
    *  little on the leaves besides. Boxes [x0, x1, y0, y1] and how many drops
    *  each holds. */
@@ -167,6 +181,7 @@ export const HERO_LANDSCAPE: Landscape = {
   focusX: 0.5,
   focusY: 0.6,
   mask: HERO_MASK,
+  trunks: HERO_TRUNKS,
   zones: [
     [0.56, 0.74, 0.1, 0.28], [0.7, 0.9, 0.09, 0.3], [0.86, 1, 0.1, 0.34], [0, 0.28, 0.1, 0.34],
     [0.6, 1, 0.3, 0.46], [0, 0.14, 0.3, 0.52],
@@ -178,6 +193,13 @@ export const HERO_LANDSCAPE: Landscape = {
   pumpkins: [[0.635, 0.5, 0.05, 1], [0.665, 0.8, 0.115, 0], [0.065, 0.83, 0.125, 1]],
   // the lit crown right of the gap in the trees, over the path
   blossomTree: [0.625, 0.205, 0.088, 0.115],
+  blossomMore: [],
+  blossomFoot: [0.628, 0.452],
+  // the trees right of the words (not the great leaves in the corner, which
+  // are too near to hang a lantern this size from), below the nav and clear
+  // of the signature in the top corner
+  lanternTrees: [[0.52, 0.87, 0.04, 0.34], [0.87, 1, 0.2, 0.34]],
+  lanternSize: 0.019,
   // most of the dew, in the grass: the meadow right of the path, under the
   // trees above the library stamp and beside it, the near grass right of the
   // path and below the stamp, and the foot of the picture under the words;
@@ -196,6 +218,7 @@ export const ABOUT_LANDSCAPE: Landscape = {
   focusX: 0.5,
   focusY: 0.5,
   mask: ABOUT_MASK,
+  trunks: ABOUT_TRUNKS,
   zones: [
     [0, 0.18, 0.3, 0.52], [0.15, 0.4, 0.3, 0.56], [0.66, 0.8, 0.42, 0.6], [0.78, 1, 0.3, 0.56], [0.55, 0.68, 0.38, 0.56],
     [0.1, 0.4, 0.55, 0.62], [0.7, 1, 0.55, 0.64],
@@ -206,6 +229,16 @@ export const ABOUT_LANDSCAPE: Landscape = {
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river
   blossomTree: [0.722, 0.495, 0.064, 0.105],
+  // the owner's choice: the two round trees on the left bank (behind the
+  // words), the bush at the tree's foot, and the three trees to its right
+  blossomMore: [
+    [0.235, 0.48, 0.04, 0.068], [0.35, 0.488, 0.05, 0.064], [0.7, 0.57, 0.048, 0.064],
+    [0.808, 0.503, 0.045, 0.086], [0.883, 0.503, 0.02, 0.06], [0.95, 0.42, 0.03, 0.083],
+  ],
+  blossomFoot: [0.726, 0.632],
+  // the trees of the right bank (the left bank's are behind the words)
+  lanternTrees: [[0.64, 0.99, 0.3, 0.62]],
+  lanternSize: 0.019,
   // most of the dew, in the grass: the right bank, its tongue between the
   // bends, the far bank past the bridge and the near bank by the reeds
   // (further left is under the words)

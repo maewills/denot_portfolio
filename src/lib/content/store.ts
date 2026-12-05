@@ -60,6 +60,8 @@ export type SiteContent = {
   workWords: Record<string, WorkWords>
   /** Art rows' pictures by the chapter's id (src/lib/content/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
+  /** The Art page's chapters an unticked Art row takes off it, by id (src/lib/site/art.ts) */
+  artOff: string[]
   /** Notion could not be read and this instance has no earlier answer: what
    *  is here is the code's alone, so a note that seems missing may only be
    *  unread (./missing.ts) */
@@ -67,7 +69,7 @@ export type SiteContent = {
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] }
 
 /** Notion is there but gave no answer, and none was kept. */
 const UNREAD: SiteContent = { ...EMPTY, unread: true }
@@ -147,7 +149,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v10"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })

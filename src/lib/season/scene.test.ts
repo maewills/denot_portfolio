@@ -5,8 +5,9 @@ import { coverMap, sceneRandom } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { CIRCUITS } from "./lights";
-import { CANDLE_CYCLE, GLITTER_CYCLE, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
+import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
+import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 
 /** Phone, tablet, laptop, wide desktop: the sizes the placement was checked at. */
@@ -30,6 +31,13 @@ function cellAt(land: Landscape, w: number, h: number, x: number, y: number): st
  *  of a pixel, which can tip it just over the edge of its cell. */
 function onFoliage(land: Landscape, w: number, h: number, x: number, y: number): boolean {
   return [[0, 0], [0.06, 0], [-0.06, 0], [0, 0.06], [0, -0.06]].some(([dx, dy]) => cellAt(land, w, h, x + dx, y + dy) === "1");
+}
+
+/** Whether a box point is over the wood of the picture, a trunk or a bough. */
+function woodAt(land: Landscape, w: number, h: number, x: number, y: number): boolean {
+  const [fx, fy] = toPicture(land, w, h, x, y);
+  if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) return false;
+  return land.trunks.charAt(Math.floor(fy * TRUNK_ROWS) * TRUNK_COLS + Math.floor(fx * TRUNK_COLS)) === "1";
 }
 
 /** The foliage cells whose middle is inside the ellipse. */
@@ -299,11 +307,19 @@ describe("drawScene", () => {
     }
   });
 
-  it.each(LANDS)("spring: one tree in %s heavy with the owner's blossom, and none anywhere else", (_name, land) => {
+  it.each(LANDS)("spring: one tree in %s heavy with the owner's blossom, and none off the trees chosen to flower", (_name, land) => {
     const pictures: string[] = [...BLOSSOM_ART, ...PETAL_ART].map((art) => art.src);
     for (const [w, h] of BOXES) {
       const html = drawScene("spring", land, "t", w, h);
-      const blossom = blossomIn(html);
+      const all = blossomIn(html);
+      // the heavy tree is drawn first; the other trees in flower follow it
+      const blossom = blossomIn(html.match(/<g class="season-blossom-tree"[\s\S]*?<\/g><\/g>/)![0]);
+      for (const [src, x, y] of all) {
+        expect(pictures).toContain(src);
+        const [fx, fy] = toPicture(land, w, h, x, y);
+        expect([land.blossomTree, ...land.blossomMore].some((crown) => ellipseDistance(crown, fx, fy) < 1.25), `${w}x${h} at ${x},${y}`).toBe(true);
+        expect(onFoliage(land, w, h, x, y), `${w}x${h} at ${x},${y}`).toBe(true);
+      }
       // Heavy wherever the tree is on screen. A phone crops the sides of the
       // picture: it shows part of the hero's crown, and the band's tree not at all.
       const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
@@ -321,6 +337,203 @@ describe("drawScene", () => {
       expect(blossom.slice(0, blossom.filter(([src]) => src === soft).length).every(([src]) => src === soft)).toBe(true);
       // no drawn flowers of the old kind
       expect(html).not.toContain('fill="#e2a93b"');
+    }
+  });
+
+  it("spring: more trees flower in the band, the ones the owner chose, and only the one in the hero", () => {
+    expect(HERO_LANDSCAPE.blossomMore).toEqual([]);
+    expect(ABOUT_LANDSCAPE.blossomMore).toHaveLength(6);
+    const html = drawScene("spring", ABOUT_LANDSCAPE, "t", 1440, 900);
+    expect(html.match(/<g class="season-blossom-tree"/g)).toHaveLength(7);
+    const flowers = blossomIn(html).map(([, x, y]) => toPicture(ABOUT_LANDSCAPE, 1440, 900, x, y));
+    ABOUT_LANDSCAPE.blossomMore.forEach((crown, i) => {
+      // each has foliage to flower on, and flowers
+      expect(flowers.filter(([fx, fy]) => ellipseDistance(crown, fx, fy) < 1.25).length, `tree ${i}`).toBeGreaterThan(3);
+      // none is the heavy tree over again
+      expect(ellipseDistance(ABOUT_LANDSCAPE.blossomTree, crown[0], crown[1]), `tree ${i}`).toBeGreaterThan(0.6);
+    });
+    // two of them on the left bank, behind the words
+    expect(ABOUT_LANDSCAPE.blossomMore.filter(([x]) => x < 0.4)).toHaveLength(2);
+    expect(drawScene("spring", ABOUT_LANDSCAPE, "t", 1440, 900)).toBe(html);
+  });
+
+  /** Spring's paper lanterns: where each hangs, its cord, its size, and its sway. */
+  const lanternsIn = (html: string) =>
+    [...html.matchAll(/<g class="season-paper-lantern" transform="translate\(([-\d.]+) ([-\d.]+)\)"><circle class="season-paper-bloom" cy="([\d.]+)" r="([\d.]+)" fill="url\(#t-paper-bloom\)" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s"\/><g class="season-paper-sway" style="animation-duration:([\d.]+)s;animation-delay:([-\d.]+)s"><line y2="([\d.]+)"[^>]*\/><use href="#t-lantern" transform="translate\(0 ([\d.]+)\) scale\(([\d.]+)\)"\/>/g)].map((m) => ({
+      x: Number(m[1]), y: Number(m[2]), bloom: Number(m[4]), cycle: Number(m[5]), delay: Number(m[6]), swayCycle: Number(m[7]), cord: Number(m[9]), size: Number(m[11]),
+    }));
+
+  it.each(LANDS)("spring: small paper lanterns hang at random in the leaves of %s, never on a line or on the wood", (_name, land) => {
+    for (const [w, h] of BOXES) {
+      const html = drawScene("spring", land, "t", w, h);
+      const lanterns = lanternsIn(html);
+      expect(html.match(/class="season-paper-lantern"/g) ?? []).toHaveLength(lanterns.length);
+      // no line strung between them
+      expect(html).not.toMatch(/season-lantern-line|<polyline points="[^"]{40,}"/);
+      const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+      const tall = land.height * map.scale * land.lanternSize;
+      // small: a fiftieth of the picture's height or so, well under a tree-top cell and a half
+      expect(land.lanternSize).toBeLessThan(0.025);
+      for (const lantern of lanterns) {
+        const label = `${w}x${h} at ${lantern.x},${lantern.y}`;
+        expect(lantern.size, label).toBeGreaterThan(tall * 0.79);
+        expect(lantern.size, label).toBeLessThan(tall * 1.21);
+        // on a short cord, its light well beyond its paper
+        expect(lantern.cord, label).toBeLessThan(lantern.size * 0.81);
+        expect(lantern.bloom, label).toBeGreaterThan(lantern.size * 2);
+        // in one of the trees chosen for them
+        const [fx, fy] = toPicture(land, w, h, lantern.x, lantern.y);
+        expect(land.lanternTrees.some(([x0, x1, y0, y1]) => fx >= x0 && fx <= x1 && fy >= y0 && fy <= y1), label).toBe(true);
+        // among the leaves from where it hangs to its foot, and nowhere over the wood
+        for (const part of [0, 0.5, 1]) {
+          const y = lantern.y + lantern.cord + lantern.size * part;
+          expect(onFoliage(land, w, h, lantern.x, y), `${label} leaves ${part}`).toBe(true);
+          for (const side of [-0.4, 0, 0.4]) expect(woodAt(land, w, h, lantern.x + lantern.size * side, y), `${label} wood ${part} ${side}`).toBe(false);
+        }
+        // whole on screen
+        expect(lantern.x - lantern.size / 2, label).toBeGreaterThan(0);
+        expect(lantern.x + lantern.size / 2, label).toBeLessThan(w);
+        // its sway and its light keep one time, its own
+        expect(lantern.swayCycle).toBe(lantern.cycle);
+        expect(lantern.cycle).toBeGreaterThanOrEqual(LANTERN_SWAY[0]);
+        expect(lantern.cycle).toBeLessThanOrEqual(LANTERN_SWAY[1]);
+        expect(lantern.delay).toBeLessThanOrEqual(0);
+        expect(lantern.delay).toBeGreaterThanOrEqual(-lantern.cycle);
+      }
+      // scattered: no two nearer than LANTERN_GAP tree-top cells
+      const cell = (land.width / MASK_COLS) * map.scale;
+      lanterns.forEach((a, i) => lanterns.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(cell * LANTERN_GAP - 0.2)));
+      // (to the hundredth of a second, two may chance on the same)
+      expect(new Set(lanterns.map((lantern) => lantern.cycle)).size).toBeGreaterThanOrEqual(lanterns.length - 1);
+      expect(drawScene("spring", land, "t", w, h)).toBe(html);
+      // a few wherever the trees are on screen (a phone crops the band's away), never a crowd
+      const shown = land.lanternTrees.some(([x0, x1]) => map.x((x0 + x1) / 2) > 0 && map.x((x0 + x1) / 2) < w);
+      if (shown && w >= 1280) expect(lanterns.length, `${w}x${h}`).toBeGreaterThanOrEqual(5);
+      expect(lanterns.length, `${w}x${h}`).toBeLessThanOrEqual(16);
+      // not in a row: they hang at many heights
+      if (lanterns.length >= 5) expect(Math.max(...lanterns.map((l) => l.y)) - Math.min(...lanterns.map((l) => l.y))).toBeGreaterThan(tall * 2.5);
+    }
+  });
+
+  it("spring: the hero's lanterns keep right of the words and above the library stamp, and a phone shows some of them", () => {
+    for (const [x0, , y0, y1] of HERO_LANDSCAPE.lanternTrees) {
+      expect(x0).toBeGreaterThan(0.5);
+      expect(y1).toBeLessThan(0.4);
+      // below the nav, and the corner with the signature is left clear
+      expect(x0 >= 0.87 ? y0 : 1).toBeGreaterThanOrEqual(0.2);
+    }
+    expect(lanternsIn(drawScene("spring", HERO_LANDSCAPE, "t", 390, 844)).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("the wood of each picture is a full mask, with trunks and leaves both in the tree tops", () => {
+    for (const [, land] of LANDS) {
+      expect(land.trunks).toHaveLength(TRUNK_COLS * TRUNK_ROWS);
+      expect(land.trunks).toMatch(/^[01]+$/);
+      // some of the foliage is over wood (a lantern must not hang there), and most of the tree in flower is clear of it
+      let wood = 0;
+      let clear = 0;
+      for (let i = 0; i < land.mask.length; i++) {
+        if (land.mask.charAt(i) !== "1") continue;
+        const fx = ((i % MASK_COLS) + 0.5) / MASK_COLS;
+        const fy = (Math.floor(i / MASK_COLS) + 0.5) / MASK_ROWS;
+        const isWood = land.trunks.charAt(Math.floor(fy * TRUNK_ROWS) * TRUNK_COLS + Math.floor(fx * TRUNK_COLS)) === "1";
+        if (isWood) wood++;
+        else if (ellipseDistance(land.blossomTree, fx, fy) <= 1) clear++;
+      }
+      expect(wood).toBeGreaterThan(10);
+      expect(clear).toBeGreaterThan(cellsInCrown(land) * 0.6);
+    }
+  });
+
+  it("spring: the paper lantern is the festival's: wider at the top, three faces, a blossom crest, a strip of paper below", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1280, 800);
+    const lantern = html.match(/<g id="t-lantern">([\s\S]*?)<\/g><\/defs>/)![1];
+    const [body] = [...lantern.matchAll(/<polygon points="([^"]+)" fill="url\(#t-paper\)"\/>/g)].map((m) => m[1].split(" ").map((point) => point.split(",").map(Number)));
+    const [topLeft, topRight, footRight, footLeft] = body;
+    expect(topRight[0] - topLeft[0]).toBeGreaterThan((footRight[0] - footLeft[0]) * 1.4);
+    expect(footLeft[1] - topLeft[1]).toBeGreaterThan(topRight[0] - topLeft[0]);
+    // two side faces turned from the light, either side of the lit middle one
+    expect(lantern.match(/<polygon points="[^"]+" fill="#e8668a" fill-opacity="\.26"\/>/g)).toHaveLength(2);
+    expect(lantern).toContain('fill="url(#t-lamp)"');
+    // five petals
+    expect(lantern.match(/<ellipse cy="-\.07"[^>]*transform="rotate\(\d+\)"\/>/g)).toHaveLength(5);
+    // the strip hangs below the foot
+    expect(lantern).toMatch(/<rect x="-\.034" y="1\.055" width="\.068" height="\.7"/);
+    // no writing on it: no festival's name to get wrong
+    expect(html).not.toContain("<text");
+  });
+
+  it.each(LANDS)("spring: the trees glow in %s: light in the tree tops, brighter nearer the tree in flower, its crown lit, a pool at its foot", (_name, land) => {
+    const [w, h] = [1440, 900];
+    const html = drawScene("spring", land, "t", w, h);
+    // behind the blossom, the lanterns in front of it
+    expect(html.indexOf('class="season-tree-glow"')).toBeLessThan(html.indexOf('class="season-blossom-tree"'));
+    expect(html.lastIndexOf('class="season-blossom-tree"')).toBeLessThan(html.indexOf('class="season-uplight"'));
+    expect(html.indexOf('class="season-uplight"')).toBeLessThan(html.indexOf('class="season-paper-lantern"'));
+    const tops = [...html.match(/<g class="season-tree-tops"[^>]*>(.*?)<\/g>/)![1].matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="[\d.]+" fill-opacity="([\d.]+)"\/>/g)].map((m) => {
+      const [fx, fy] = toPicture(land, w, h, Number(m[1]), Number(m[2]));
+      const [tx, ty, rx, ry] = land.blossomTree;
+      return { x: Number(m[1]), y: Number(m[2]), off: Math.hypot((fx - tx) / rx, (fy - ty) / ry), light: Number(m[3]) };
+    });
+    expect(tops.length).toBeGreaterThan(8);
+    for (const top of tops) {
+      expect(onFoliage(land, w, h, top.x, top.y), `${top.x},${top.y}`).toBe(true);
+      // soft: never more than half opaque, and gone GLOW_REACH tree-widths off
+      expect(top.light).toBeLessThan(0.5);
+      expect(top.off).toBeLessThan(GLOW_REACH);
+    }
+    const mean = (list: typeof tops) => list.reduce((sum, top) => sum + top.light, 0) / list.length;
+    expect(mean(tops.filter((top) => top.off < 2))).toBeGreaterThan(mean(tops.filter((top) => top.off > 3)));
+    // one crown glow for each tree in flower, the heavy tree's first and widest
+    const crowns = [...html.matchAll(/<ellipse class="season-crown-glow" cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)"/g)];
+    expect(crowns).toHaveLength(1 + land.blossomMore.length);
+    const [fx, fy] = toPicture(land, w, h, Number(crowns[0][1]), Number(crowns[0][2]));
+    expect(fx).toBeCloseTo(land.blossomTree[0], 2);
+    expect(fy).toBeCloseTo(land.blossomTree[1], 2);
+    // the pool on the grass under it, below the crown, and a lamp either side
+    const pool = html.match(/<ellipse class="season-ground-pool" cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/)!;
+    expect(toPicture(land, w, h, Number(pool[1]), Number(pool[2]))[1]).toBeGreaterThan(land.blossomTree[1] + land.blossomTree[3]);
+    expect(Number(pool[3])).toBeGreaterThan(Number(pool[4]) * 2);
+    const lamps = [...html.matchAll(/<circle class="season-ground-lamp" cx="([-\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(lamps).toHaveLength(2);
+    expect(lamps[0]).toBeLessThan(Number(pool[1]));
+    expect(lamps[1]).toBeGreaterThan(Number(pool[1]));
+  });
+
+  it("spring: the light is warm and pale, never a hard colour, and fades to nothing", () => {
+    const html = drawScene("spring", HERO_LANDSCAPE, "t", 1280, 800);
+    for (const name of ["paper-bloom", "crown", "pool", "lamp"]) {
+      const stops = [...html.match(new RegExp(`<radialGradient id="t-${name}"[^>]*>(.*?)</radialGradient>`))![1].matchAll(/stop-color="#([0-9a-f]{6})" stop-opacity="([\d.]+)"/g)];
+      expect(stops.length, name).toBeGreaterThan(2);
+      expect(Number(stops[stops.length - 1][2]), name).toBe(0);
+      for (const [, hex, opacity] of stops) {
+        const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        // pale and warm: red the strongest, nothing dark
+        expect(r, name).toBeGreaterThanOrEqual(Math.max(g, b));
+        expect(Math.min(r, g, b), name).toBeGreaterThan(170);
+        expect(Number(opacity), name).toBeLessThan(1);
+      }
+    }
+  });
+
+  it("spring: lanterns sway and the light breathes gently, and hold still with reduced motion", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
+    const turns = [...css.match(/@keyframes season-paper-sway \{([\s\S]*?)\n\}/)![1].matchAll(/rotate\((-?[\d.]+)deg\)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...turns)).toBeLessThanOrEqual(3);
+    expect(Math.min(...turns)).toBeGreaterThanOrEqual(-3);
+    expect(Math.max(...turns)).toBe(-Math.min(...turns));
+    // from where it hangs
+    expect(css).toMatch(/\.season-paper-sway \{[^}]*transform-origin: 50% 0;/);
+    const dims = [...css.match(/@keyframes season-paper-breathe \{([\s\S]*?)\n\}/)![1].matchAll(/opacity: ([\d.]+)/g)].map((m) => Number(m[1]));
+    // never out, nor near it: a light breathing, not a flash
+    expect(Math.min(...dims)).toBeGreaterThan(0.75);
+    const still = css.slice(css.indexOf("/* ── Reduced motion"));
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) expect(still, piece).toContain(`${piece},`);
+  });
+
+  it("spring's light belongs to spring only", () => {
+    for (const season of ["autumn", "winter", "summer"] as const) {
+      for (const [, land] of LANDS) expect(drawScene(season, land, "t", 1280, 800)).not.toMatch(/season-paper|season-tree-glow|season-crown-glow|season-uplight/);
     }
   });
 
@@ -367,7 +580,7 @@ describe("drawScene", () => {
     for (const m of html.matchAll(/<image [^>]*opacity="([\d.]+)"/g)) expect(Number(m[1])).toBeLessThanOrEqual(0.9);
   });
 
-  it("spring: dew, mostly in the grass and a little on the leaves, and nothing else: no beams, no clouds", () => {
+  it("spring: dew, mostly in the grass and a little on the leaves, and nothing in the sky: no beams, no clouds", () => {
     for (const [, land] of LANDS) {
       const html = drawScene("spring", land, "t", 1280, 800);
       expect(drawScene("spring", land, "t", 1280, 800)).toBe(html);

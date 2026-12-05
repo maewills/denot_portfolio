@@ -91,8 +91,25 @@ export function dragProgress(dx: number, dir: 1 | -1, span: number): number {
 }
 
 /**
+ * A pointer that lets go this long after it last moved had come to rest (ms).
+ * A flick lets go within a frame or two of its last move, and nobody holds
+ * still on purpose for less.
+ */
+export const FLICK_WITHIN_MS = 100;
+
+/**
+ * The speed a drag is let go at, in px/ms: that of its last move, unless the
+ * pointer has rested since (`rested`, in ms). A page held still and let go is
+ * not flicked, however fast it was brought there.
+ */
+export function releaseVelocity(velocity: number, rested: number): number {
+  return rested > FLICK_WITHIN_MS ? 0 : velocity;
+}
+
+/**
  * Whether a released drag finishes the turn or falls back.
- * `velocity` is pointer speed in px/ms (negative is leftward).
+ * `velocity` is pointer speed in px/ms (negative is leftward), as the drag
+ * was let go (`releaseVelocity`).
  * A flick in the turn's direction always finishes it; otherwise it needs to be
  * about a third of the way and not moving back.
  */

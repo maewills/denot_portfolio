@@ -11,6 +11,7 @@ import {
   easeOut,
   linear,
   modeForWidth,
+  releaseVelocity,
   settleDuration,
   settles,
   turnDuration,
@@ -333,7 +334,9 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       window.setTimeout(() => {
         swallowClick.current = false;
       }, 60);
-      const go = settles(progress.current, d.velocity, d.dir, event.type === "pointercancel");
+      // The speed of the last move counts only if the pointer was still moving as it let go.
+      const velocity = releaseVelocity(d.velocity, event.timeStamp - d.lastT);
+      const go = settles(progress.current, velocity, d.dir, event.type === "pointercancel");
       const to = go ? (d.dir > 0 ? 1 : 0) : d.dir > 0 ? 0 : 1;
       animate(progress.current, to, settleDuration(to - progress.current, d.mode), easeOut, () =>
         finish(go ? d.target : d.origin, "drag")

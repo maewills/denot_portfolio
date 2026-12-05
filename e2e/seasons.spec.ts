@@ -5,7 +5,7 @@ import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/seaso
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
-import { returning } from "./support/visitor";
+import { returning, starsGone } from "./support/visitor";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -517,8 +517,11 @@ test.describe("the picker", () => {
     return sum.map((total) => total / (data.length / info.channels));
   }
   /** The mean colours of strips of the window once the page has come to rest:
-   *  as it opens, its colours fade in, so two looks a quarter of a second apart must agree. */
+   *  the opening's stars have gone from over it (they hold still until they
+   *  go, so looks alone cannot tell), and, as its colours fade in while it
+   *  opens, two looks a quarter of a second apart agree. */
   async function restingColours(page: Page, clips: Clip[]) {
+    await starsGone(page);
     const look = () => Promise.all(clips.map((clip) => meanColour(page, clip)));
     let last = await look();
     await expect
@@ -825,7 +828,7 @@ test.describe("the picker", () => {
     await expect(festive).not.toHaveAttribute("data-nudging");
   });
 
-  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, and dew that glitters", async ({ page }) => {
+  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, lit as for yozakura with paper lanterns, and dew that glitters", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
@@ -895,9 +898,63 @@ test.describe("the picker", () => {
     expect(spark.peak).toBeGreaterThan(0.95);
     expect(spark.after).toBe(0);
 
-    // The "How we work" band: its own tree by the river, and dew on its banks.
+    // Small paper lanterns hung at random in the leaves, right of the words
+    // and above the library stamp, no line between them, each lit and
+    // swaying in its own time.
+    const lanterns = page.locator("#hero .season-paper-lantern");
+    expect(await lanterns.count()).toBeGreaterThanOrEqual(5);
+    expect(await lanterns.count()).toBeLessThanOrEqual(16);
+    await expect(page.locator("#hero .season-lantern-line, #hero .season-scene polyline:not(defs polyline)")).toHaveCount(0);
+    const hung = await page.evaluate(() => {
+      const hero = document.querySelector("#hero")!.getBoundingClientRect();
+      const boxes = [...document.querySelectorAll("#hero .season-paper-sway use")].map((el) => el.getBoundingClientRect());
+      return {
+        left: Math.min(...boxes.map((b) => b.left)) / hero.width,
+        bottom: Math.max(...boxes.map((b) => b.bottom)) / hero.height,
+        tops: boxes.map((b) => b.top),
+        tallest: Math.max(...boxes.map((b) => b.height)),
+        slim: boxes.every((b) => b.height > b.width * 1.5),
+      };
+    });
+    // right of the words, which end before the middle of the hero
+    expect(hung.left).toBeGreaterThan(0.5);
+    expect(hung.bottom).toBeLessThan(0.42);
+    // small: a lantern with its strip of paper is under 40 px tall on a laptop, and taller than wide
+    expect(hung.tallest).toBeLessThan(40);
+    expect(hung.tallest).toBeGreaterThan(18);
+    expect(hung.slim).toBe(true);
+    // at many heights, not in a row
+    expect(Math.max(...hung.tops) - Math.min(...hung.tops)).toBeGreaterThan(60);
+    const sways = await page.locator("#hero .season-paper-sway").evaluateAll((all) => all.map((el) => {
+      const style = getComputedStyle(el);
+      return { name: style.animationName, cycle: style.animationDuration };
+    }));
+    expect(sways.every((sway) => sway.name === "season-paper-sway")).toBe(true);
+    expect(new Set(sways.map((sway) => sway.cycle)).size).toBeGreaterThanOrEqual(sways.length - 1);
+    // every lantern is drawn (the one drawing they share has a size on the page)
+    expect(await page.locator("#hero .season-paper-sway use").evaluateAll((all) => all.every((use) => (use as SVGUseElement).getBBox().width > 0))).toBe(true);
+    await expect(page.locator("#hero .season-paper-bloom").first()).toHaveCSS("animation-name", "season-paper-breathe");
+    // The trees glow: light in the tree tops behind the blossom, the crown lit, a pool and two lamps at its foot.
+    expect(await page.locator("#hero .season-tree-tops circle").count()).toBeGreaterThan(8);
+    await expect(page.locator("#hero .season-crown-glow")).toHaveCount(1);
+    await expect(page.locator("#hero .season-ground-lamp")).toHaveCount(2);
+    const lit = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const [crown, glow, pool] = [box("#hero .season-blossom-tree"), box("#hero .season-crown-glow"), box("#hero .season-ground-pool")];
+      return { round: glow.left < crown.left && glow.right > crown.right, under: pool.top > crown.top + crown.height * 0.9 };
+    });
+    expect(lit).toEqual({ round: true, under: true });
+    // nothing pushes the page sideways
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // The "How we work" band: its tree by the river and the six others chosen
+    // to flower with it, lanterns in their leaves, and dew on its banks.
     await page.locator("#about").scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator("#about .season-blossom-tree image").count()).toBeGreaterThan(40);
+    await expect(page.locator("#about .season-blossom-tree")).toHaveCount(7);
+    expect(await page.locator("#about .season-blossom-tree").evaluateAll((all) => all.every((tree) => tree.querySelectorAll("image").length > 3))).toBe(true);
+    await expect(page.locator("#about .season-crown-glow")).toHaveCount(7);
+    expect(await page.locator("#about .season-paper-lantern").count()).toBeGreaterThanOrEqual(5);
     expect(await page.locator("#about .season-dewdrop").count()).toBeGreaterThan(15);
     await expect(page.locator("#about .season-dewdrop").first()).toBeVisible();
 
@@ -1249,6 +1306,18 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     }
   });
 
+  test("spring's lanterns and its light hold still: lit, hanging straight, steady", async ({ page }) => {
+    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await page.goto("/");
+    await expect(page.locator("#hero .season-paper-lantern").first()).toBeAttached({ timeout: 15_000 });
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) {
+      const first = page.locator(`#hero ${piece}`).first();
+      await expect(first).toHaveCSS("animation-name", "none");
+      await expect(first).toHaveCSS("opacity", "1");
+    }
+    await expect(page.locator("#hero .season-paper-sway").first()).toHaveCSS("transform", "none");
+  });
+
   test("never pulses", async ({ page }) => {
     await returning(page);
     await page.goto("/");
@@ -1424,6 +1493,70 @@ test.describe("summer's dandelion seeds", () => {
     expect(await inked(page)).toBe(0);
   });
 
+});
+
+test.describe("the ground stays under all that floats over the page", () => {
+  /**
+   * What is drawn on top at a point, were everything there to take clicks:
+   * the ground and the bat take none, so each is first made to.
+   */
+  const onTop = (page: Page, at: { x: number; y: number }, owners: string[]) =>
+    page.evaluate(({ at, owners }) => {
+      for (const el of document.querySelectorAll<HTMLElement>("footer *, .season-bat, .season-bat *")) el.style.pointerEvents = "auto";
+      const top = document.elementFromPoint(at.x, at.y);
+      return owners.find((owner) => top?.closest(owner)) ?? top?.tagName ?? null;
+    }, { at, owners });
+
+  const SITE_NAV = "nav[data-entrance]";
+  const STRIP = "footer + section";
+
+  /** What is drawn on top in the middle of the footer strip's top edge, which the pile lies across. */
+  async function onTopOfThePile(page: Page) {
+    const strip = page.locator(STRIP);
+    await strip.scrollIntoViewIfNeeded();
+    await expect(page.locator('footer img[src*="pile of leaves"]').first()).toBeInViewport();
+    const at = await strip.evaluate((el) => ({ x: innerWidth / 2, y: el.getBoundingClientRect().top + 8 }));
+    return onTop(page, at, [SITE_NAV, "footer", STRIP]);
+  }
+
+  test("the leaf pile is over the footer strip, and under the phone menu", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    await returning(page);
+    await page.goto("/about");
+    await expect.poll(() => onTopOfThePile(page)).toBe("footer");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator(".nav-menu")).toBeVisible();
+    await expect.poll(() => onTopOfThePile(page)).toBe(SITE_NAV);
+  });
+
+  test("the leaf pile is under the bookmark, the Festive bulb and the bat", async ({ page }) => {
+    await returning(page, { "denot-decorations": "on" });
+    await page.goto("/");
+    const bat = page.locator(".season-bat");
+    await expect(bat).toBeVisible();
+    // every layer, as numbers: the ground between the footer strip and what floats
+    const layers = await page.evaluate(() => {
+      const z = (selector: string) => Number(getComputedStyle(document.querySelector(selector)!).zIndex);
+      return { strip: z("footer + section"), ground: z("footer"), bat: z(".season-bat"), bulb: z("[data-festive-button]"), nav: z("nav[data-entrance]") };
+    });
+    expect(layers.ground).toBeGreaterThan(layers.strip);
+    for (const floating of [layers.bat, layers.bulb, layers.nav]) expect(floating).toBeGreaterThan(layers.ground);
+    // and as drawn: the pile scrolled up to where the bat hangs
+    await expect.poll(() => bat.evaluate((el) => el.getAnimations().every((a) => a.playState === "finished"))).toBe(true);
+    const hang = (await bat.boundingBox())!;
+    const at = { x: hang.x + hang.width * 0.4, y: hang.y + hang.height * 0.6 };
+    await page.evaluate((y) => {
+      const pile = document.querySelector('footer img[src*="pile of leaves 2"]')!.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + pile.top + pile.height / 2 - y);
+    }, at.y);
+    await expect
+      .poll(() => page.evaluate((at) => document.elementsFromPoint(at.x, at.y).length && [...document.querySelectorAll("footer img")].some((img) => {
+        const r = img.getBoundingClientRect();
+        return r.left <= at.x && at.x <= r.right && r.top <= at.y && at.y <= r.bottom;
+      }), at))
+      .toBe(true);
+    expect(await onTop(page, at, [".season-bat", "footer"])).toBe(".season-bat");
+  });
 });
 
 test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
@@ -1778,6 +1911,22 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await expect(bookmark(page)).toHaveCount(0);
   });
 
+  test("the site's storage emptied by the browser with it out, then a reload: nothing is written back, and it is a first visit again", async ({ page }) => {
+    // As the owner tests a first visit: the browser's own "Delete browsing
+    // data" with the home page open, then a reload. The page that was open
+    // must not put its answer back into the storage just emptied.
+    await bookmarkOut(page);
+    await page.clock.fastForward(READ_MS); // out long enough to be read: a reload alone would put it away for good
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Storage.clearDataForOrigin", { origin: new URL(page.url()).origin, storageTypes: "local_storage" });
+    await expect.poll(() => page.evaluate(() => window.localStorage.length)).toBe(0);
+    await page.reload();
+    expect(await asked(page)).toBeNull();
+    // A first visit again: the cookie banner, and once it is answered, the bookmark.
+    await acceptAll(page);
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+  });
+
   test("a reload the page's own code asks for is told apart from the browser's, with where it asked", async ({ page }) => {
     const rec = await bookmarkOut(page);
     const loaded = page.waitForEvent("load", { timeout: 20_000 });
@@ -1889,6 +2038,14 @@ test.describe("analytics", () => {
     await startsAgain(page, () => pick(page, "Summer"));
     await expect.poll(() => rec.posthogEvent("season_changed")).toBeTruthy();
     expect(rec.posthogEvent("season_changed")!.properties).toMatchObject({ season: "summer", from: "winter", source: "picker" });
+    // The page that started again says how it came about: the site's own
+    // reload, asked for by startAgain (page_reloaded, reloads.ts).
+    await expect.poll(() => rec.posthogEvent("page_reloaded")).toBeTruthy();
+    expect(rec.posthogEvent("page_reloaded")!.properties).toMatchObject({
+      left_by: "script",
+      left_as: "reload",
+      left_from: expect.stringContaining("startAgain"),
+    });
     // Elsewhere the page stays, and GA4's copy is sent as usual.
     await page.goto("/about");
     await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();

@@ -6,7 +6,9 @@
  *   autumn  a pair of small glowing eyes that open, glance about and close; jack-o'-lanterns
  *           on the ground, lit by a flickering candle
  *   winter  loose Christmas lights, no strings, blinking in a pattern
- *   spring  one tree in heavy blossom; dew glittering, mostly in the grass
+ *   spring  one tree in heavy blossom, lit from below as for yozakura, the
+ *           trees round it glowing pink; paper lanterns in the leaves; dew
+ *           glittering, mostly in the grass
  *   summer  fireflies
  */
 
@@ -14,6 +16,7 @@ import { coverMap, sceneRandom } from "./cover";
 import { CIRCUITS } from "./lights";
 import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "./season";
+import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 
 type Point = [number, number];
 
@@ -127,6 +130,14 @@ function onFoliage(land: Landscape, map: ReturnType<typeof coverMap>, x: number,
   return land.mask.charAt(Math.floor(fy * MASK_ROWS) * MASK_COLS + Math.floor(fx * MASK_COLS)) === "1";
 }
 
+/** Whether a point of the box is on the wood of the picture: a trunk or a bough. */
+function onWood(land: Landscape, map: ReturnType<typeof coverMap>, x: number, y: number): boolean {
+  const fx = (x - map.x(0)) / (map.x(1) - map.x(0));
+  const fy = (y - map.y(0)) / (map.y(1) - map.y(0));
+  if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) return false;
+  return land.trunks.charAt(Math.floor(fy * TRUNK_ROWS) * TRUNK_COLS + Math.floor(fx * TRUNK_COLS)) === "1";
+}
+
 /** A drop of dew's light: clear in the middle, darker at the rim where it
  *  bends the light, bright low on the far side where it gathers it; and the
  *  soft white of its glint. */
@@ -229,19 +240,19 @@ function grassDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>,
  *  them. Most flowers are small and a few nearer ones larger, the soft,
  *  out-of-focus one at the back, loose petals among them, and fewer and
  *  smaller towards a ragged edge. A pink haze sits behind each clump. */
-function blossomTree(land: Landscape, id: string, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+function blossomTree(land: Landscape, id: string, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number, crown: Ellipse = land.blossomTree): string {
   // A mask cell's width on screen: the blossom is sized to the picture, so
   // the crown is as full on a phone as on a wide screen.
   const cell = (land.width / MASK_COLS) * map.scale;
   const across = map.x(1) - map.x(0);
   const down = map.y(1) - map.y(0);
-  const reach = (x: number, y: number) => ellipseDistance(land.blossomTree, (x - map.x(0)) / across, (y - map.y(0)) / down);
+  const reach = (x: number, y: number) => ellipseDistance(crown, (x - map.x(0)) / across, (y - map.y(0)) / down);
   const soft = BLOSSOM_ART.filter((art) => art.soft);
   const sharp = BLOSSOM_ART.filter((art) => !art.soft);
   type Piece = { art: { src: string; width: number; height: number }; x: number; y: number; size: number; opacity: number; back: boolean };
   const pieces: Piece[] = [];
   let haze = "";
-  for (const [cx, cy] of spreadOnFoliage(land, w, h, 1.6, cell * 0.5, random, land.blossomTree)) {
+  for (const [cx, cy] of spreadOnFoliage(land, w, h, 1.6, cell * 0.5, random, crown)) {
     // 0 in the middle of the crown, rising towards its edge
     const edge = Math.max(0, reach(cx, cy) - 0.6);
     // a ragged rim, and gaps inside where the leaves show through
@@ -283,9 +294,149 @@ function blossomTree(land: Landscape, id: string, map: ReturnType<typeof coverMa
   // (the back, and the smaller) more so than the near.
   const far = Math.ceil(pieces.length / 2);
   return (
-    `<g class="season-blossom-tree" opacity=".88"><g filter="url(#${id}-haze)" fill="#f7c3d0" fill-opacity=".5">${haze}</g>` +
+    `<g class="season-blossom-tree" opacity=".96"><g filter="url(#${id}-haze)" fill="#f7c3d0" fill-opacity=".5">${haze}</g>` +
     `<g filter="url(#${id}-far)">${pieces.slice(0, far).map(draw).join("")}</g>` +
     `<g filter="url(#${id}-near)">${pieces.slice(far).map(draw).join("")}</g></g>`
+  );
+}
+
+/** How long a paper lantern takes to sway there and back, and its light to
+ *  breathe, in seconds: each its own, so a string never moves as one. */
+export const LANTERN_SWAY: [number, number] = [4.2, 7.4];
+
+/**
+ * Spring's light, drawn once: the paper lantern of a cherry blossom festival
+ * (wider at the top than the foot, three faces showing, a rim top and bottom,
+ * a blossom crest where the festival's name would be, and a strip of paper
+ * hanging from it), one unit tall and hung from 0 0; the light it throws; and
+ * the light of the tree lit from below.
+ */
+function lanternDefs(id: string): string {
+  const petals = [0, 72, 144, 216, 288].map((turn) => `<ellipse cy="-.07" rx=".042" ry=".066" transform="rotate(${turn})"/>`).join("");
+  return (
+    // the paper, lit from inside: white-gold at the heart, pink at the edges
+    `<radialGradient id="${id}-paper" cx=".5" cy=".5" r=".66"><stop offset="0" stop-color="#fffbee"/>` +
+    `<stop offset=".3" stop-color="#ffe9e2"/><stop offset=".7" stop-color="#fbb5c3"/><stop offset="1" stop-color="#f08aa5"/></radialGradient>` +
+    `<radialGradient id="${id}-paper-bloom"><stop offset="0" stop-color="#fff6e2" stop-opacity=".85"/>` +
+    `<stop offset=".28" stop-color="#ffd9d6" stop-opacity=".5"/><stop offset=".62" stop-color="#ffb9c9" stop-opacity=".17"/>` +
+    `<stop offset="1" stop-color="#ffb9c9" stop-opacity="0"/></radialGradient>` +
+    // the crown lit from below: white-gold low in it, pink above and around
+    `<radialGradient id="${id}-crown" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#fffbea" stop-opacity=".92"/>` +
+    `<stop offset=".3" stop-color="#fff0df" stop-opacity=".66"/><stop offset=".64" stop-color="#ffe2d6" stop-opacity=".2"/>` +
+    `<stop offset="1" stop-color="#ffe2d6" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="${id}-uplight" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3d2" stop-opacity=".7"/>` +
+    `<stop offset=".55" stop-color="#ffd9e0" stop-opacity=".3"/><stop offset="1" stop-color="#ffd9e0" stop-opacity="0"/></linearGradient>` +
+    `<radialGradient id="${id}-pool"><stop offset="0" stop-color="#fff4d6" stop-opacity=".72"/>` +
+    `<stop offset=".5" stop-color="#ffd3d2" stop-opacity=".32"/><stop offset="1" stop-color="#ffc9d2" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${id}-lamp"><stop offset="0" stop-color="#fffdf2" stop-opacity=".95"/>` +
+    `<stop offset=".5" stop-color="#fff3d9" stop-opacity=".5"/><stop offset="1" stop-color="#fff3d9" stop-opacity="0"/></radialGradient>` +
+    `<g id="${id}-lantern">` +
+    `<polygon points="-.43,.07 .43,.07 .27,1 -.27,1" fill="url(#${id}-paper)"/>` +
+    // the two side faces, turned from the light
+    `<polygon points="-.43,.07 -.17,.07 -.105,1 -.27,1" fill="#e8668a" fill-opacity=".26"/>` +
+    `<polygon points=".43,.07 .17,.07 .105,1 .27,1" fill="#e8668a" fill-opacity=".26"/>` +
+    // the lamp inside, showing through the middle face
+    `<ellipse cy=".53" rx=".2" ry=".36" fill="url(#${id}-lamp)"/>` +
+    `<g fill="none" stroke="#dc4f78" stroke-width=".024" stroke-linejoin="round">` +
+    `<polygon points="-.43,.07 .43,.07 .27,1 -.27,1"/><polyline points="-.17,.07 -.105,1"/><polyline points=".17,.07 .105,1"/></g>` +
+    `<rect x="-.37" width=".74" height=".075" rx=".02" fill="#cf4a72"/>` +
+    `<rect x="-.25" y=".995" width=".5" height=".06" rx=".02" fill="#cf4a72"/>` +
+    `<g transform="translate(0 .53)" fill="#d8527a" fill-opacity=".8">${petals}<circle r=".022" fill="#fff3d6"/></g>` +
+    `<rect x="-.034" y="1.055" width=".068" height=".7" fill="#f7a9bd" fill-opacity=".92"/>` +
+    `</g>`
+  );
+}
+
+/** How far apart the lanterns hang, in tree-top cells: few, and scattered. */
+export const LANTERN_GAP = 2.2;
+
+/**
+ * Paper lanterns in the trees, as hung for yozakura: small, each on its own
+ * short cord from a leafy bough, here and there at random, never on a line
+ * and never on a trunk. One hangs only where the leaves are (the landscape's
+ * `lanternTrees` say which trees), and only where the whole of it, cord to
+ * foot, is over foliage. Each is lit pink from inside, sways a little in its
+ * own time, and throws its light on the leaves round it.
+ */
+function paperLanterns(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+  const hundredths = (value: number) => Math.round(value * 100) / 100;
+  const cell = (land.width / MASK_COLS) * map.scale;
+  const across = map.x(1) - map.x(0);
+  const down = map.y(1) - map.y(0);
+  const tall = down * land.lanternSize;
+  let lit = "";
+  for (const [x, y] of spreadOnFoliage(land, w, h, 0.7, cell * LANTERN_GAP, random)) {
+    const size = tall * (0.8 + random() * 0.4);
+    const cord = size * (0.3 + random() * 0.5);
+    const sway = LANTERN_SWAY[0] + random() * (LANTERN_SWAY[1] - LANTERN_SWAY[0]);
+    const timing = `animation-duration:${hundredths(sway)}s;animation-delay:${hundredths(-random() * sway)}s`;
+    const [fx, fy] = [(x - map.x(0)) / across, (y - map.y(0)) / down];
+    if (!land.lanternTrees.some(([x0, x1, y0, y1]) => fx >= x0 && fx <= x1 && fy >= y0 && fy <= y1)) continue;
+    // among the leaves from where it hangs to its foot, and whole on screen
+    if (![0, 0.5, 1].every((part) => onFoliage(land, map, x, y + cord + size * part))) continue;
+    // and clear of the wood, the whole width of it
+    if ([-0.45, 0, 0.45].some((side) => [0, 0.5, 1].some((part) => onWood(land, map, x + size * side, y + cord + size * part)))) continue;
+    if (x < size || x > w - size || y + cord + size * 1.8 > h) continue;
+    lit +=
+      `<g class="season-paper-lantern" transform="translate(${n(x)} ${n(y)})">` +
+      `<circle class="season-paper-bloom" cy="${n(cord + size * 0.5)}" r="${n(size * 2.6)}" fill="url(#${id}-paper-bloom)" style="${timing}"/>` +
+      `<g class="season-paper-sway" style="${timing}">` +
+      `<line y2="${n(cord)}" stroke="#6b3f4a" stroke-opacity=".7" stroke-width="${n(Math.max(0.5, size * 0.03))}"/>` +
+      `<use href="#${id}-lantern" transform="translate(0 ${n(cord)}) scale(${n(size)})"/></g></g>`;
+  }
+  return lit;
+}
+
+/** How far the light of the tree in flower reaches into the tree tops round
+ *  it, in the tree's own widths. */
+export const GLOW_REACH = 5;
+
+function treeGlow(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+  const cell = (land.width / MASK_COLS) * map.scale;
+  const across = map.x(1) - map.x(0);
+  const down = map.y(1) - map.y(0);
+  const [tx, ty, rx, ry] = land.blossomTree;
+  const tops = spreadOnFoliage(land, w, h, 0.2, cell * 1.3, random)
+    .map(([x, y]) => {
+      // how far off the tree in flower, in its own widths: its light falls
+      // away, and is gone GLOW_REACH of them off
+      const off = Math.hypot((x - map.x(tx)) / across / rx, (y - map.y(ty)) / down / ry);
+      const light = 0.44 * (1 - off / GLOW_REACH);
+      const r = cell * (0.9 + random() * 0.7);
+      return light < 0.08 ? "" : `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill-opacity="${Math.round(light * 100) / 100}"/>`;
+    })
+    .join("");
+  const [fx, fy] = land.blossomFoot;
+  const [px, py] = [map.x(fx), map.y(fy)];
+  const pool = across * rx;
+  const lamp = (side: number) => {
+    const x = px + side * pool * 0.62;
+    const r = Math.max(1.4, map.unit * 2);
+    return (
+      `<circle cx="${n(x)}" cy="${n(py)}" r="${n(r * 4.5)}" fill="url(#${id}-pool)"/>` +
+      `<circle class="season-ground-lamp" cx="${n(x)}" cy="${n(py)}" r="${n(r)}" fill="#fffbe9"/>`
+    );
+  };
+  return (
+    `<g class="season-tree-glow"><g class="season-tree-tops" filter="url(#${id}-haze)" fill="#ffd0d9">${tops}</g>` +
+    `<ellipse class="season-crown-glow" cx="${n(map.x(tx))}" cy="${n(map.y(ty))}" rx="${n(across * rx * 1.45)}" ry="${n(down * ry * 1.45)}" fill="url(#${id}-crown)"/>` +
+    land.blossomMore
+      .map(([x, y, mx, my]) => `<ellipse class="season-crown-glow" cx="${n(map.x(x))}" cy="${n(map.y(y))}" rx="${n(across * mx * 1.5)}" ry="${n(down * my * 1.5)}" fill="url(#${id}-crown)" fill-opacity=".7"/>`)
+      .join("") +
+    `<ellipse class="season-ground-pool" cx="${n(px)}" cy="${n(py)}" rx="${n(pool * 1.7)}" ry="${n(pool * 0.42)}" fill="url(#${id}-pool)"/>` +
+    `${lamp(-1)}${lamp(1)}</g>`
+  );
+}
+
+/** The light the lamps throw up into the tree in flower, laid over its
+ *  blossom: brightest low in the crown, gone by its top. */
+function uplight(id: string, land: Landscape, map: ReturnType<typeof coverMap>): string {
+  const [tx, ty, rx, ry] = land.blossomTree;
+  const across = map.x(1) - map.x(0);
+  const down = map.y(1) - map.y(0);
+  return (
+    `<ellipse class="season-uplight" cx="${n(map.x(tx))}" cy="${n(map.y(ty))}" rx="${n(across * rx * 1.05)}" ry="${n(down * ry * 1.05)}" ` +
+    `fill="url(#${id}-uplight)" filter="url(#${id}-halo)"/>`
   );
 }
 
@@ -293,8 +444,13 @@ function spring(id: string, land: Landscape, w: number, h: number): string {
   const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
   // a seed for each part, so changing one never reshuffles another
   const body =
-    `<defs>${dewDefs(id)}</defs>` +
+    `<defs>${dewDefs(id)}${lanternDefs(id)}</defs>` +
+    treeGlow(id, land, map, w, h, sceneRandom(101)) +
     blossomTree(land, id, map, w, h, sceneRandom(83)) +
+    // the other trees in flower, each from its own seed
+    land.blossomMore.map((crown, i) => blossomTree(land, id, map, w, h, sceneRandom(107 + i * 6), crown)).join("") +
+    uplight(id, land, map) +
+    paperLanterns(id, land, map, w, h, sceneRandom(103)) +
     leafDew(id, land, map, w, h, sceneRandom(89)) +
     grassDew(id, land, map, w, h, sceneRandom(97));
   return svg(id, w, h, map.unit, body);

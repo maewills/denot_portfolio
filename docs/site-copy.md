@@ -911,8 +911,9 @@ Pictures are set on the rows of the work and the art themselves, in the
 | **Mobile Image** | The picture in the phone's frame | The same pictures cut for a phone: the file at the same place in the list. Empty: the Desktop Image on every screen |
 
 A row is read when **Published** is ticked and **Hidden** is not, and is tied
-to its work or chapter by its **Slug**. Changes show within a minute, with no
-deploy. Upload pictures as large as you like: the site sends each at the
+to its work or chapter by its **Slug**. An Art row with **Published**
+unticked takes its chapter off the Art page (see [Art](#art)). Changes show
+within a minute, with no deploy. Upload pictures as large as you like: the site sends each at the
 width it is shown, as WebP.
 
 ### Work
@@ -958,6 +959,16 @@ chapter's: `drawings` (Image-making), `dance`, `world-zombie-day`,
   already there: replace one, reorder them, or add more.
 - In any other chapter they take the place of the drawn plate that stands in
   until the chapter has pictures.
+
+**Taking a chapter off the page.** Untick **Published** on its row and the
+chapter leaves the Art page within a minute, words, pictures and all; tick
+it again to bring it back. The chapters after it close up and renumber,
+each keeping its own frame, and the page's structured data and `/llms.txt`
+leave it out too. Unticking Image-making takes the drawings off. Tick
+**Hidden** instead to keep the chapter but have the site pass over the row,
+so the chapter shows the code's pictures (a row ticked Hidden is passed over
+whether Published is ticked or not). A chapter with no row at all stays. A
+chapter is added only in the code (`SECTIONS` in `src/lib/site/art.ts`).
 
 On a phone (a screen under 768 pixels wide), each picture's **Mobile Image**
 shows instead of its Desktop Image: crop a wide photograph tall for it, or

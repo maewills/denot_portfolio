@@ -216,8 +216,8 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
         zIndex: 1,  /* Creates a self-contained stacking context so all child
                        z-indices (draggableArea:10, dragger:11) stay local to
                        this section. Global z-index 1 keeps the section below
-                       the footer (z-index 20) and falling leaves (z-index 12),
-                       so the leaf pile and footer are never hidden by the slider. */
+                       the footer (z-index 20), the leaf pile (GROUND_LAYER) and
+                       falling leaves (z-index 12), so none is hidden by the slider. */
       }}
     >
       {/* Slider Content - full width without container padding */}

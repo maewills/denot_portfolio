@@ -61,6 +61,13 @@ export const EVENTS = {
    *  Always with out_ms (how long it was out) and actions (the visitor's
    *  scrolls, clicks elsewhere and Tabs out of it meanwhile). */
   seasonPromptClosed: "season_prompt_closed",
+  /** A page was reloaded: said by the page that loaded, with what the one
+   *  before it saw as it went (src/lib/analytics/reloads.ts). Who asked for
+   *  it (left_by, left_as, left_from, pulled_down, as above), whether it
+   *  could have been the visitor's own hands (reload_key, pointer, focused,
+   *  idle_ms), and whether that page was the tab in front (visible) and how
+   *  long it had been there (lived_ms). */
+  pageReloaded: "page_reloaded",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, Ko-fi's being the button that opens its panel in a popup on
    *  /sponsor; "involved" for joining a project in, or "page" for a link to

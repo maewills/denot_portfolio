@@ -9,7 +9,7 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
-import { READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
+import { ASKED_KEY, READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
 
 /** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
@@ -41,11 +41,15 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * once (`markGlimpsed`), and says so (`drops_again`). Said with how the page
  * went, as far as it can tell (leaving.ts), how long it had been out
  * (`out_ms`) and the visitor's actions on the page meanwhile (`actions`).
+ *
+ * `cleared`: the site's storage was emptied under the page while it was
+ * there. The visitor is to be asked afresh, so nothing is written back into
+ * the storage they have just emptied, and it drops again on the next load.
  */
-function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number, actions: number): void {
+function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number, actions: number, cleared: boolean): void {
   watch?.stop();
   const out_ms = Date.now() - shownAt;
-  const drops_again = out_ms < READ_MS ? markGlimpsed() : (markAsked(), false);
+  const drops_again = cleared || (out_ms < READ_MS ? markGlimpsed() : (markAsked(), false));
   const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
   track(
     EVENTS.seasonPromptClosed,
@@ -102,13 +106,29 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const watchRef = useRef<LeavingWatch | null>(null);
   const shownAtRef = useRef(0);
   const actionsRef = useRef(0);
+  /** The site's storage was emptied under the page: by the browser's own "Delete browsing data", its developer tools, or another tab. */
+  const clearedRef = useRef(false);
   /** Its page went with it out: put away for good, said with how the page went. */
   const leaveBehind = useCallback((going: Going) => {
     if (!outRef.current) return;
     outRef.current = false;
     const watch = watchRef.current;
     watchRef.current = null;
-    leftBehind(going, watch, shownAtRef.current, actionsRef.current);
+    leftBehind(going, watch, shownAtRef.current, actionsRef.current, clearedRef.current);
+  }, []);
+
+  // Emptied storage tells every open page of the site, with no key (all of
+  // it went) or with this one's key and no value. A page that then went on to
+  // write "asked" as it left would put back what the visitor had just
+  // cleared: the reload after "Delete browsing data" found the bookmark
+  // already answered, and never dropped it.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      if (event.key === null || (event.key === ASKED_KEY && event.newValue === null)) clearedRef.current = true;
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   // Wait for the opening, then for the cookie banner, then send the leaf.

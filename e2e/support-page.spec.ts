@@ -326,7 +326,9 @@ test.describe("the ways to it", () => {
     await expect(icons).toHaveCount(5);
     for (const icon of await icons.all()) {
       await expect(icon).toHaveAttribute("aria-label", /\S/);
-      await expect(icon).toHaveAttribute("title", /\S/);
+      // named on a slip above it, not by the browser's own tooltip as well
+      await expect(icon).not.toHaveAttribute("title");
+      await expect(icon.locator("xpath=..")).toHaveAttribute("data-tip", (await icon.getAttribute("aria-label"))!);
       await expect(icon.locator("svg[data-icon]")).toHaveCount(1);
       const box = await icon.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);

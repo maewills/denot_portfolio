@@ -30,6 +30,15 @@ const subscribeNever = () => () => {};
 /** The stars show long enough to be seen first, then go quickly. */
 const FADING: FadeAway = { after: 800, transition: "opacity 0.5s ease-out, visibility 0.5s ease-out", goneAfter: 600, hideAtOnce: true };
 
+/**
+ * The stars over the home page as it opens: a faint wash across the whole
+ * window and sixty stars, there for its first second or so, then gone.
+ *
+ * `data-opening-stars` marks the layer for as long as it is in the page, from
+ * the server's drawing of it until script takes it out: a test that compares
+ * pictures of the home page waits for it to go first (`starsGone`,
+ * e2e/support/visitor.ts).
+ */
 export function TwinklingStars() {
   // The stars are random, so the server draws none and they appear once hydrated.
   const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
@@ -45,6 +54,7 @@ export function TwinklingStars() {
   return (
     <div
       ref={containerRef}
+      data-opening-stars=""
       className="fixed inset-0 pointer-events-none z-50"
       style={{
         background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.03) 0%, rgba(21, 12, 42, 0.01) 100%)",

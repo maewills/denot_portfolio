@@ -66,6 +66,8 @@
 
   /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* overshoots and settles: what pops or springs into place */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
@@ -1634,8 +1636,11 @@ html[data-menu="open"] .cookie-pocket {
   width: 100%;
   padding-inline: 1rem;
 }
-/* Her profiles, as their marks: rings of paper-coloured pencil, filled with
-   pumpkin when pointed at */
+/* Her profiles, as their marks: rings of paper-coloured pencil. They move
+   as the link-in-bio page's do (links.css, "Her profiles"): popped in one
+   after another as the footer is reached (use-seen.ts), pumpkin swelling from
+   the middle under the mouse, a lift and a tilt, its name on a slip beneath,
+   and a ring of ink where pressed (ripple.ts). */
 .footer-social {
   display: flex;
   flex-wrap: wrap;
@@ -1645,7 +1650,25 @@ html[data-menu="open"] .cookie-pocket {
   padding: 0;
   list-style: none;
 }
+.footer-social li {
+  position: relative;
+}
+.footer-social[data-seen="wait"] li {
+  opacity: 0;
+}
+.footer-social[data-seen="in"] li {
+  animation: footer-pop 0.8s var(--ease-spring) calc(var(--j, 0) * 70ms) both;
+}
+@keyframes footer-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
 .footer-icon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1655,21 +1678,241 @@ html[data-menu="open"] .cookie-pocket {
   border-radius: 50%;
   color: var(--k-f2e4c4);
   font-size: 1.1rem;
-  transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    translate 0.55s var(--ease-spring),
+    rotate 0.55s var(--ease-spring),
+    box-shadow 0.45s var(--ease-out-expo);
 }
-.footer-icon:hover,
-.footer-icon:focus-visible {
+.footer-icon::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
   background: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
-  color: #fff;
-  transform: translateY(-2px);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-spring);
 }
-@media (prefers-reduced-motion: reduce) {
-  .footer-icon:hover,
-  .footer-icon:focus-visible {
-    transform: none;
+.footer-icon svg {
+  transition: scale 0.55s var(--ease-spring);
+}
+/* Its name, on a slip below it, clear of the pages' names above */
+.footer-social li::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.55rem);
+  z-index: 1;
+  translate: -50% -6px;
+  padding: 0.3rem 0.6rem;
+  background: var(--k-f2e4c4);
+  color: var(--strip);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    translate 0.45s var(--ease-spring);
+}
+@media (hover: hover) {
+  .footer-icon:hover {
+    border-color: var(--color-pumpkin);
+    color: #fff;
+    translate: 0 -4px;
+    rotate: -8deg;
+    box-shadow: 0 16px 26px -12px rgb(var(--k-196-82-10) / 0.7);
+  }
+  .footer-icon:hover::before {
+    transform: scale(1);
+  }
+  .footer-icon:hover svg {
+    scale: 1.12;
+  }
+  .footer-social li:hover::after {
+    opacity: 1;
+    translate: -50% 0;
   }
 }
+.footer-icon:focus-visible {
+  border-color: var(--color-pumpkin);
+  color: #fff;
+}
+.footer-icon:focus-visible::before {
+  transform: scale(1);
+}
+.footer-social li:has(.footer-icon:focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+.footer-icon:active {
+  translate: 0 0;
+  transition-duration: 0.12s;
+}
+.footer-ripple {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--k-242-228-196) / 0.4), rgb(var(--k-242-228-196) / 0.15) 62%, transparent 72%);
+  transform: scale(0);
+  animation: footer-ripple 0.8s var(--ease-out-expo) forwards;
+}
+@keyframes footer-ripple {
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-icon,
+  .footer-icon::before,
+  .footer-icon svg,
+  .footer-social li::after {
+    transition-property: opacity, color, border-color, background-color, box-shadow;
+  }
+  .footer-icon:hover,
+  .footer-icon:active,
+  .footer-icon:hover svg {
+    translate: none;
+    rotate: none;
+    scale: none;
+  }
+  .footer-icon::before {
+    transition: none;
+  }
+}
+
+/* ── What Denot builds ───────────────────────────────────────────────────
+   The home page's list (Intro.tsx), set as a book's list of plates: each line
+   numbered, in the display face, ruled in pencil, a fleuron at its end.
+   Reached, its lines are set one after another (use-seen.ts sets data-seen):
+   the number fades up, the words rise, the rule is drawn from the left and
+   the fleuron spins into place. Under the mouse a line steps in and its
+   fleuron turns. With reduced motion, or no script, it is simply there. */
+.builds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(var(--k-26-15-2) / 0.14);
+  counter-reset: builds;
+}
+.builds-item {
+  --at: calc(0.15s + var(--i, 0) * 0.12s);
+  counter-increment: builds;
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.95rem 0.15rem 1.15rem;
+}
+/* the pencil rule under each line */
+.builds-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.36em;
+  background: var(--orn-pencil-line) left center / 100% 100% no-repeat;
+  opacity: 0.55;
+  transform-origin: 0 50%;
+  transition: opacity 0.35s;
+}
+.builds-item::before {
+  content: counter(builds, decimal-leading-zero);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-pumpkin);
+}
+.builds-words {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1.25;
+  color: var(--color-ink);
+  transition: translate 0.5s var(--ease-out-expo);
+}
+.builds-mark {
+  align-self: center;
+  width: 1rem;
+  height: 1rem;
+  transition: rotate 0.7s var(--ease-spring), scale 0.5s var(--ease-spring);
+}
+@media (hover: hover) {
+  .builds-item:hover .builds-words {
+    translate: 0.5rem 0;
+  }
+  .builds-item:hover .builds-mark {
+    rotate: 90deg;
+    scale: 1.25;
+  }
+  .builds-item:hover::after {
+    opacity: 1;
+  }
+}
+.builds[data-seen="wait"] .builds-item > *,
+.builds[data-seen="wait"] .builds-item::before,
+.builds[data-seen="wait"] .builds-item::after {
+  opacity: 0;
+}
+.builds[data-seen="wait"] .builds-item::after {
+  transform: scaleX(0);
+}
+.builds[data-seen="in"] .builds-item::before {
+  animation: builds-fade 0.6s ease-out var(--at) both;
+}
+.builds[data-seen="in"] .builds-words {
+  animation: builds-rise 0.9s var(--ease-out-expo) var(--at) both;
+}
+.builds[data-seen="in"] .builds-item::after {
+  animation: builds-rule 1.1s var(--ease-out-expo) calc(var(--at) + 0.1s) both;
+}
+.builds[data-seen="in"] .builds-mark {
+  animation: builds-mark 0.9s var(--ease-spring) calc(var(--at) + 0.45s) both;
+}
+@keyframes builds-fade {
+  from { opacity: 0; }
+}
+@keyframes builds-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9em);
+  }
+}
+@keyframes builds-rule {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes builds-mark {
+  from {
+    opacity: 0;
+    transform: rotate(-200deg) scale(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .builds-words,
+  .builds-mark {
+    transition: none;
+  }
+  .builds-item:hover .builds-words,
+  .builds-item:hover .builds-mark {
+    translate: none;
+    rotate: none;
+    scale: none;
+  }
+}
+
 .footer-link {
   padding-bottom: 0.3em;
   font-size: 0.875rem;
