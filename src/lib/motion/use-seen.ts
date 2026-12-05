@@ -2,6 +2,8 @@
 
 import { useEffect, type RefObject } from "react";
 
+import { onceInView } from "./once-in-view";
+
 /**
  * Marks an element for a CSS entrance that plays once, as it comes into view:
  * `data-seen="wait"` from the moment script runs, `data-seen="in"` once
@@ -20,17 +22,9 @@ export function useSeen(element: RefObject<HTMLElement | null>, share = 0.35): v
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     el.setAttribute("data-seen", "wait");
-    const watch = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        el.setAttribute("data-seen", "in");
-        watch.disconnect();
-      },
-      { threshold: share },
-    );
-    watch.observe(el);
+    const stop = onceInView(el, share, () => el.setAttribute("data-seen", "in"));
     return () => {
-      watch.disconnect();
+      stop();
       el.removeAttribute("data-seen");
     };
   }, [element, share]);

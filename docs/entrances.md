@@ -127,6 +127,9 @@ under `wait` and animates them in under `in`. With reduced motion or no script
 the attribute is never set, so the piece is simply there: it needs no clock.
 The home page's "Denot builds" list (`Intro.tsx`; globals.css, "What Denot
 builds") and the footer's marks (`UnderLeafSection.tsx`) are set this way.
+Both it and the book's corner lift (`Folio.tsx`) wait with `onceInView`
+(`src/lib/motion/once-in-view.ts`), which reads every entry an observer hands
+over: reading only the first misses a piece scrolled to as the page loads.
 Not for what can be on screen at the first paint: that would show, go and
 come back.
 
