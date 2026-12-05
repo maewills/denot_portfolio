@@ -670,6 +670,11 @@ bookmark's motto, questions and button. `{season}` in
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
 
+A page whose storage is emptied under it (the browser's "Delete browsing
+data", the developer tools' "Clear site data", another tab) writes nothing
+back as it goes: the bookmark it had out is not counted as asked, and the
+next load is a first visit, as the visitor meant it to be.
+
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
@@ -690,6 +695,14 @@ top in the moment before (a trackpad pull down); `drops_again` is true when `out
 and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
 
+Every page of the site also says how it came to be reloaded, bookmark or
+no bookmark: `page_reloaded`, sent by the page that loads, with what the
+page before it saw as it went (`src/lib/analytics/reloads.ts`). A change
+of season on the home page reads `left_by` `script`, `left_from`
+`Object.startAgain …`. The README's
+[Why did a page reload?](../README.md#why-did-a-page-reload) has the
+whole table.
+
 ## Where the code is
 
 | | |
@@ -706,7 +719,8 @@ season, and always `picker` for Festive (the lightbulb).
 | `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
 | `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
-| `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
+| `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
+| `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
@@ -800,9 +814,12 @@ season, and always `picker` for Festive (the lightbulb).
   for good on a reload, another page and the back/forward cache, said with
   how the page went (`leaving.test.ts` holds that telling in isolation);
   and, taken away before it could be read, its dropping once more, up to
-  `READ_MS` and no further, and never a third time. `e2e/seasons.spec.ts`
+  `READ_MS` and no further, and never a third time; and, its storage
+  emptied under the page, its writing nothing back. `e2e/seasons.spec.ts`
   reloads it the moment it drops, as seen live, and sees it drop again on
-  the page that loads and stay there.
+  the page that loads and stay there; empties the site's storage as the
+  browser does, with it out, and sees a first visit again; and sees the
+  page a change of season started again say so (`page_reloaded`).
 
 ## Troubleshooting
 
@@ -828,25 +845,49 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 `background-position` did. Regenerate the mask, and check `focusX` /
 `focusY` in `scenery.ts` match the CSS.
 
-**The bookmark does not appear.** It shows once per browser. Clear
-`denot-season-asked` from the site's local storage (or use a private window);
-it also waits for the cookie banner to be answered. A reload with it out
-puts it away too, as going to another page does, once it has been out
-for `READ_MS`.
+**The bookmark does not appear.** It shows once per browser. To see it
+again, open the site in a private window, which starts with nothing stored
+(and, unless they are allowed there, runs no extensions); or clear
+`denot-season-asked` from the site's local storage, or delete the site's
+data, and reload. It also waits for
+the cookie banner to be answered. A reload with it out puts it away too,
+as going to another page does, once it has been out for `READ_MS`.
 
-**The bookmark goes the moment it comes, and the page reloads.** Seen live
-in December 2026, on a Mac in Chrome, on every first visit after "Accept
-All": the page reloaded once, 3 to 13 s after the choice, with nothing
-pressed, scrolled or swiped, and the reloaded page never did it again.
-Nothing in the site's code, PostHog or GA4 reloads a page there (the only
-`location.reload()` is a change of season, which sends `season_changed`
-first). Whatever reloads it, the bookmark is not lost to it: gone within
-`READ_MS` of coming out, it drops again on the next load. To name the
-cause, look at that visit's `season_prompt_closed`: `left_by` `script`
-names the code that reloaded it in `left_from` (a `chrome-extension://`
-file there is an extension); `browser` is the reload button, the keys, a
-trackpad's pull (`pulled_down` true), or an extension reloading the tab
-from outside the page.
+**The bookmark goes the moment it comes, and the page reloads.** Seen in
+December 2026 in the owner's Chrome on a Mac, testing a first visit (the
+site's data deleted with Chrome's "Delete browsing data", a reload, then
+"Accept All"): in eight tests on 4 December the page reloaded by itself,
+0.8 to 9.8 s after the choice. What is known:
+
+- Nothing on the page was touched first. PostHog's own account of each of
+  those page views has no click, the page still at the very top (scrolled
+  0 px), and no `season_changed`.
+- It does not follow the leaf or the bookmark. Twice it came before the
+  bookmark was out (once 0.8 s after the choice; the bookmark cannot drop
+  sooner than 2.3 s after it), the other times 0.1 to 6.7 s after it
+  dropped. And in four of the tests the page it reloaded into flew the same
+  leaf and dropped the same bookmark 8 s later, and stayed.
+- It may follow the deletion instead: in the two tests where the recording
+  of the visit before shows when the data went, the reload came about 18
+  and 19 s later.
+- The same steps in a clean Chrome 158 never reload it, on a local build
+  and on denot.app itself: Chrome's own "Delete browsing data" dialog, a
+  real reload key, "Accept All", and the data deleted a second time under
+  the accepted page.
+- Of everything the home page runs after "Accept All" (23 scripts: the
+  site, Google's tag, PostHog and its add-ons), two calls can reload a
+  page: a change of season (`startAgain`, which sends `season_changed`
+  first: none was sent, and the season stayed) and Next's router on a
+  history entry it did not write (the site writes none).
+
+So it is asked for from outside the page's code, in that browser: an
+extension, the developer tools, or the browser itself. The page that
+loads now says which, as far as a page can know: read that visit's
+`page_reloaded` with the README's
+[Why did a page reload?](../README.md#why-did-a-page-reload). The quickest
+check by hand is a private window: extensions do not run there unless
+allowed to. Whatever reloads it, the bookmark is not lost to it: gone
+within `READ_MS` of coming out, it drops again on the next load.
 
 **The bookmark stays out while I scroll.** As it should, for 8 s
 (`STAY_MS`); after that it rolls up on the third scroll, click elsewhere or

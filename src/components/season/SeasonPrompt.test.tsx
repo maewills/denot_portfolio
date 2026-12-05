@@ -6,6 +6,8 @@
  * while they keep still; a reload, the tab closed or a link out with it out
  * puts it away for good, so it never flies in and unrolls a second time.
  * Unless the page went before it could be read: then it drops once more.
+ * And unless the site's storage was emptied under the page: then the page
+ * writes nothing back as it goes, and the next load is a first visit.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -333,6 +335,95 @@ describe("the page going before the bookmark could be read", () => {
     pageHide();
     nextLoad();
     expect(bookmark()).toBeNull();
+  });
+});
+
+describe("the site's storage emptied under the page, with the bookmark out", () => {
+  /** What every open page of the site hears when storage changes somewhere else. */
+  function storageSays(init: StorageEventInit) {
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", init));
+    });
+  }
+  /** The browser's own "Delete browsing data", or its developer tools: all of the site's local storage, gone. */
+  function cleared() {
+    window.localStorage.clear();
+    storageSays({ key: null, newValue: null, storageArea: window.localStorage });
+  }
+
+  it("the reload that follows writes nothing back: the next load is a first visit, and the bookmark drops", () => {
+    out();
+    wait(READ_MS + 3_000); // read, as far as the page knows: it would have put it away for good
+    cleared();
+    pageHide();
+    expect(asked()).toBeNull();
+    expect(calls("season_prompt_closed")).toEqual([
+      [
+        "season_prompt_closed",
+        { how: "left_page", left_by: "unknown", pulled_down: false, out_ms: READ_MS + 3_000, actions: 0, drops_again: true },
+        { beforeUnload: true },
+      ],
+    ]);
+
+    unmount();
+    render();
+    wait(PROMPT_AFTER_MS);
+    expect(bookmark()).not.toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(2);
+  });
+
+  it("nor does a page that goes moments after it came: nothing counts it as seen once already", () => {
+    out();
+    cleared();
+    wait(80);
+    pageHide();
+    expect(asked()).toBeNull();
+    expect(calls("season_prompt_closed")[0][1]).toMatchObject({ out_ms: 80, drops_again: true });
+  });
+
+  it("cleared before it came out, the same", () => {
+    render();
+    cleared();
+    wait(PROMPT_AFTER_MS);
+    expect(bookmark()).not.toBeNull();
+    wait(READ_MS);
+    pageHide();
+    expect(asked()).toBeNull();
+  });
+
+  it("going to another page of the site after it, the same", () => {
+    out();
+    wait(READ_MS);
+    cleared();
+    unmount();
+    expect(asked()).toBeNull();
+    expect(calls("season_prompt_closed")[0][1]).toMatchObject({ how: "left_page", drops_again: true });
+  });
+
+  it("only its own answer taken out of storage (the developer tools), the same", () => {
+    out();
+    wait(READ_MS);
+    storageSays({ key: ASKED_KEY, oldValue: GLIMPSED, newValue: null, storageArea: window.localStorage });
+    pageHide();
+    expect(asked()).toBeNull();
+  });
+
+  it("answered on the page after that, it is answered: that is the visitor's choice now", () => {
+    out();
+    cleared();
+    escape();
+    expect(asked()).toBe("1");
+  });
+
+  it("is not another key changing, its answer written in another tab, or the tab's session storage emptied", () => {
+    out();
+    wait(READ_MS);
+    storageSays({ key: "denot-season", oldValue: "autumn", newValue: null, storageArea: window.localStorage });
+    storageSays({ key: ASKED_KEY, oldValue: null, newValue: GLIMPSED, storageArea: window.localStorage });
+    storageSays({ key: null, newValue: null, storageArea: window.sessionStorage });
+    pageHide();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")[0][1]).toMatchObject({ drops_again: false });
   });
 });
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { GA4_MEASUREMENT_ID, POSTHOG_KEY } from "../src/lib/analytics/config";
 import {
   AnalyticsRecorder,
@@ -251,5 +251,101 @@ test.describe("what a page sends as it goes (a reload, a link out)", () => {
     const pageLeave = (await rec.sentAsPagesWent()).find((e) => e.event === "$pageleave")!;
     expect(pageLeave.properties.token).toBe(POSTHOG_KEY);
     expect(Number(await page.evaluate((key) => sessionStorage.getItem(key), GA_DROPPED_KEY))).toBeGreaterThanOrEqual(1);
+  });
+});
+
+test.describe("a page that was reloaded says how it came about (page_reloaded)", () => {
+  /** What a page going leaves for the one that loads next (src/lib/analytics/reloads.ts). */
+  const leftWord = (page: Page) => page.evaluate(() => window.sessionStorage.getItem("denot-left"));
+
+  /** A visitor who accepted analytics, on the home page, their first page view counted. */
+  async function accepted(page: Page) {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.goto("/");
+    await acceptAll(page);
+    await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
+    return rec;
+  }
+
+  test("the browser's own reload, no key pressed: the page that loads says it was the browser's, in both tools", async ({ page }) => {
+    const rec = await accepted(page);
+    expect(rec.posthogEvent("page_reloaded")).toBeUndefined(); // a first load says nothing
+    // As Chromium's reload button does it, or an extension, or the developer
+    // tools: from outside the page, which hears no navigate event.
+    await page.reload();
+    await expect.poll(() => rec.posthogEvent("page_reloaded")).toBeTruthy();
+    const { properties } = rec.posthogEvent("page_reloaded")!;
+    expect(properties).toMatchObject({
+      left_by: "browser",
+      pulled_down: false,
+      reload_key: false,
+      pointer: "in", // on "Accept All", where it was last pressed
+      focused: expect.any(Boolean),
+      visible: true,
+      idle_ms: expect.any(Number),
+      lived_ms: expect.any(Number),
+    });
+    expect(properties).not.toHaveProperty("left_from");
+    await expect.poll(() => rec.gaEvent("page_reloaded")).toBeTruthy();
+    expect(rec.gaEvent("page_reloaded")!.params.get("ep.left_by")).toBe("browser");
+    // Said once, and what the page left is gone.
+    expect(await leftWord(page)).toBeNull();
+    expect(rec.posthog.filter((e) => e.event === "page_reloaded")).toHaveLength(1);
+    expect(rec.failures).toEqual([]);
+  });
+
+  test("a reload the page's own code asked for comes with where it asked", async ({ page }) => {
+    const rec = await accepted(page);
+    const loaded = page.waitForEvent("load", { timeout: 20_000 });
+    await page.evaluate(() => {
+      function reloadsThePage() {
+        location.reload();
+      }
+      setTimeout(reloadsThePage, 0);
+    });
+    await loaded;
+    await expect.poll(() => rec.posthogEvent("page_reloaded")).toBeTruthy();
+    expect(rec.posthogEvent("page_reloaded")!.properties).toMatchObject({
+      left_by: "script",
+      left_as: "reload",
+      left_from: expect.stringContaining("reloadsThePage"),
+      reload_key: false,
+    });
+  });
+
+  test("the visitor's own reload shows the key they pressed", async ({ page }) => {
+    const rec = await accepted(page);
+    // The key reaches the page first (the test's own does not go on to the
+    // browser, so the browser's reload follows by hand).
+    await page.keyboard.press("F5");
+    await page.reload();
+    await expect.poll(() => rec.posthogEvent("page_reloaded")).toBeTruthy();
+    expect(rec.posthogEvent("page_reloaded")!.properties).toMatchObject({ left_by: "browser", reload_key: true });
+  });
+
+  test("coming another way says nothing: a link to another page, then Back", async ({ page }) => {
+    const rec = await accepted(page);
+    await page.goto("/about");
+    await expect.poll(() => rec.posthog.filter((e) => e.event === "$pageview").length).toBeGreaterThanOrEqual(2);
+    expect(await leftWord(page)).toBeNull(); // what the home page left was not for this page
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(2_000);
+    expect(await leftWord(page)).toBeNull();
+    expect(rec.posthogEvent("page_reloaded")).toBeUndefined();
+    expect(rec.gaEvent("page_reloaded")).toBeUndefined();
+  });
+
+  test("without analytics accepted nothing is kept as a page goes, and nothing is said", async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    await page.addInitScript(() => addEventListener("pagehide", () => window.sessionStorage.setItem("e2e-left-at-pagehide", String(window.sessionStorage.getItem("denot-left")))));
+    await page.goto("/");
+    await page.reload(); // undecided
+    expect(await page.evaluate(() => window.sessionStorage.getItem("e2e-left-at-pagehide"))).toBe("null");
+    await essentialOnly(page);
+    await page.reload(); // refused
+    expect(await page.evaluate(() => window.sessionStorage.getItem("e2e-left-at-pagehide"))).toBe("null");
+    await page.waitForTimeout(2_000);
+    expect(rec.requests.map(String)).toEqual([]);
   });
 });
