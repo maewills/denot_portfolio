@@ -22,6 +22,8 @@ import { BRAND_FILES, type BrandFile } from "@/lib/brand/files"
 import { icoFrom } from "@/lib/brand/ico"
 import { MANIFEST_PATH, drawnFrom, type Manifest } from "@/lib/brand/manifest"
 
+import { fail, run } from "./run"
+
 const ROOT = path.resolve(__dirname, "..")
 const check = process.argv.includes("--check")
 const manifestFile = path.join(ROOT, MANIFEST_PATH)
@@ -76,8 +78,7 @@ async function main() {
   await browser?.close()
   if (check) {
     if (stale.length) {
-      console.error(`Stale or missing:\n  ${stale.join("\n  ")}\nRun npm run brand.`)
-      process.exit(1)
+      fail(`Stale or missing:\n  ${stale.join("\n  ")}\nRun npm run brand.`)
     }
     console.log("Every brand file is up to date.")
     return
@@ -86,7 +87,4 @@ async function main() {
   writeFileSync(manifestFile, JSON.stringify(kept, null, 2) + "\n")
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+run(main)

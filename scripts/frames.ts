@@ -17,6 +17,8 @@ import sharp from "sharp"
 import { FRAME_NAMES, FRAMES_DIR, frameSize, frameSvg, type FrameName } from "@/lib/frames"
 import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "@/lib/frames/manifest"
 
+import { fail, run } from "./run"
+
 const ROOT = path.resolve(__dirname, "..")
 const args = process.argv.slice(2)
 const check = args.includes("--check")
@@ -25,8 +27,7 @@ const named = args.filter((arg) => !arg.startsWith("--"))
 
 for (const name of named) {
   if (!FRAME_NAMES.includes(name as FrameName)) {
-    console.error(`No frame called "${name}". The frames: ${FRAME_NAMES.join(", ")}.`)
-    process.exit(1)
+    fail(`No frame called "${name}". The frames: ${FRAME_NAMES.join(", ")}.`)
   }
 }
 
@@ -58,8 +59,7 @@ async function main() {
   }
   if (check) {
     if (stale.length) {
-      console.error(`Stale or missing: ${stale.join(", ")}. Run npm run frames.`)
-      process.exit(1)
+      fail(`Stale or missing: ${stale.join(", ")}. Run npm run frames.`)
     }
     console.log("Every frame's picture is up to date.")
     return
@@ -69,7 +69,4 @@ async function main() {
   if (changedWood.length) console.log(`\nA frame's colour has moved: set it in site-pages.css ("The frames"), under the carving:\n  ${changedWood.join("\n  ")}`)
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+run(main)

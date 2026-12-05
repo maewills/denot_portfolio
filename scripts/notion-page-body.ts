@@ -18,16 +18,12 @@ import { resolveCopy, type SiteCopy } from "@/lib/copy/slots"
 import { makeT } from "@/lib/copy/words"
 import { calmDashes } from "@/lib/notion/dashes"
 import { PAGE_SLUGS, isPageSlug, pageBodyBlocks, pageSlots } from "@/lib/pages/page-body"
+import { fail } from "./run"
 
 const args = process.argv.slice(2)
 const at = args.indexOf("--copy")
 const copyFile = at >= 0 ? args[at + 1] : undefined
 const asked = args.filter((arg, i) => !arg.startsWith("--") && !(at >= 0 && i === at + 1))
-
-function fail(message: string): never {
-  console.error(message)
-  process.exit(1)
-}
 
 /** Site Copy from a file, as the site reads its rows: words by slot, no em dashes. */
 function readCopy(file: string): SiteCopy {

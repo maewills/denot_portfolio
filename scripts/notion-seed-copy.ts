@@ -15,6 +15,8 @@ import { findDataSource, notionWith } from "@/lib/notion/client"
 import { schemaOf } from "@/lib/notion/rows"
 import { publishedStatus, seedCopy } from "@/lib/pages/seed"
 
+import { fail, run } from "./run"
+
 const dryRun = process.argv.includes("--dry-run")
 const token = process.env.NOTION_SEED_TOKEN?.trim() || process.env.NOTION_TOKEN?.trim()
 const databaseId = process.env.NOTION_DATABASE_ID?.trim()
@@ -27,8 +29,7 @@ function list(title: string, keys: string[], hint: string) {
 
 async function main() {
   if (!token || !databaseId) {
-    console.error("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.")
-    process.exit(1)
+    fail("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.")
   }
   const client = notionWith(token)
   const source = await findDataSource(client, databaseId)
@@ -52,7 +53,4 @@ async function main() {
   console.log(dryRun ? "\nDry run: nothing changed." : "\nDone.")
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error)
-  process.exit(1)
-})
+run(main)
