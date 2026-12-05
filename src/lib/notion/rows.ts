@@ -253,7 +253,7 @@ export function readNote(row: NotionRow): FieldNote | null {
   const featureBlock = numberOf(row, PROPS.featureBlock)
   const author = textOf(row, PROPS.author)
   return {
-    id: row.id as string,
+    id: row.id,
     title,
     slug,
     description: textOf(row, PROPS.description),
@@ -351,7 +351,7 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
       if ((desktop || phone) && !(slug in workPictures)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
       const words = readWorkWords(row)
       if (Object.keys(words).length && !(slug in workWords)) workWords[slug] = words
-      if (!(slug in workPages)) workPages[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
+      if (!(slug in workPages)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     } else if (kind === KINDS.art) {
       artOn.add(slug)
       if (!(slug in artPictures)) {
@@ -359,7 +359,7 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
         if (art.length) artPictures[slug] = art
       }
     } else if (kind === KINDS.page && !(slug in pageRows)) {
-      pageRows[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
+      pageRows[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     }
   }
   const artOff = [...artUnticked].filter((slug) => !artOn.has(slug))

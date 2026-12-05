@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, sceneRandom } from "./cover";
 import sharp from "sharp";
-import { GROUND_ART, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { SEASONS } from "./season";
 import { CIRCUITS } from "./lights";
 import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
@@ -861,6 +862,11 @@ async function clockHead(file: string) {
 }
 
 describe("ground artwork", () => {
+  it("lists every season with art, in the seasons' order, each with its own", () => {
+    expect(GROUND_ART_SEASONS.map(([season]) => season)).toEqual(SEASONS.filter((s) => s !== "autumn" && GROUND_ART[s]));
+    for (const [season, art] of GROUND_ART_SEASONS) expect(art).toBe(GROUND_ART[season]);
+  });
+
   it("every listed pile is in public/", () => {
     for (const art of Object.values(GROUND_ART)) {
       const front = [art.front, art.behind].flatMap((row) => [...(row?.desktop ?? []), ...(row?.mobile ?? [])]);

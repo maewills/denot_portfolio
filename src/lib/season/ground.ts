@@ -5,7 +5,7 @@
  */
 
 import { sceneRandom } from "./cover";
-import type { Season } from "./season";
+import { SEASONS, type Season } from "./season";
 
 export const GROUND_WIDTH = 1200;
 export const GROUND_HEIGHT = 190;
@@ -237,6 +237,13 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
     },
   },
 };
+
+/** The seasons with illustrated ground, each with its art, in the seasons' order. */
+export const GROUND_ART_SEASONS: readonly (readonly [Exclude<Season, "autumn">, GroundArt])[] = SEASONS.flatMap((season) => {
+  if (season === "autumn") return [];
+  const art = GROUND_ART[season];
+  return art ? [[season, art] as const] : [];
+});
 
 /** A box on screen, in px. */
 export interface Box { left: number; right: number; top: number; bottom: number }

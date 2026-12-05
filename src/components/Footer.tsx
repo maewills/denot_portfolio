@@ -23,7 +23,7 @@ import type { CSSProperties } from "react";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
-import { GROUND_ART, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
+import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
 
 /* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
    the dip between its neighbours; none sits high enough to show the edge of
@@ -185,9 +185,9 @@ export function Footer() {
         </div>
 
         {/* Other seasons: illustrated piles when the owner has supplied them
-            (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
-        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => {
-          const glow = GROUND_ART[season]!.glow?.[isMobile ? "mobile" : "desktop"];
+            (GROUND_ART_SEASONS), in the same places as autumn's; else the drawn stand-in. */}
+        {GROUND_ART_SEASONS.map(([season, art]) => {
+          const glow = art.glow?.[isMobile ? "mobile" : "desktop"];
           return (
           <div
             key={season}
@@ -199,7 +199,7 @@ export function Footer() {
                 the words above it, which also gives each standing piece after
                 it its halo (seasons.css). */}
             {glow && <GroundGlow bottom={strip.overFooter} height={glow.height} />}
-            {(GROUND_ART[season]!.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-standing-${i}`}
@@ -221,7 +221,7 @@ export function Footer() {
               />
             ))}
             {/* Over the standing clocks' feet, under the piles (which stack at 2). */}
-            {(GROUND_ART[season]!.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-behind-${i}`}
@@ -242,7 +242,7 @@ export function Footer() {
             ))}
             <div className="season-ground-piles">
             {/* A season with no pile pictures (summer) has its tufts for ground. */}
-            {GROUND_ART[season]!.main && piles.map((pile, i) => (
+            {art.main && piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-${i}`}
@@ -255,14 +255,14 @@ export function Footer() {
                   left: pile.left,
                   width: pile.w,
                   height: "auto",
-                  opacity: GROUND_ART[season]!.solid ? 1 : pile.op * 0.85,
+                  opacity: art.solid ? 1 : pile.op * 0.85,
                   transform: pile.flip ? "scaleX(-1)" : undefined,
                   zIndex: 2 + (i % 2),
                 }}
               />
             ))}
             </div>
-            {(GROUND_ART[season]!.front?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.front?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-front-${i}`}

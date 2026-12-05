@@ -13,10 +13,10 @@
  * show), rows that name no slot (a typo in a key, or a slot the site no
  * longer has), and slots with two rows (the first ticked one wins).
  */
-import type { NotionClient } from "@/lib/notion/client"
+import { createRow, queryDataSource, type NotionClient } from "@/lib/notion/client"
 import { checkboxOf, everyRow, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties"
 import { KINDS, PROPS, type Schema } from "@/lib/notion/rows"
-import type { NotionRow, RowsPage } from "@/lib/notion/types"
+import type { NotionRow } from "@/lib/notion/types"
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy"
 
@@ -72,7 +72,7 @@ export function planSeed(rows: CopyRow[], defaults: Record<string, string> = DEF
 /** Every Site Copy row, ticked or not. */
 export async function readSiteCopyRows(client: NotionClient, dataSourceId: string): Promise<CopyRow[]> {
   const rows = await everyRow(
-    (body) => client.dataSources.query({ data_source_id: dataSourceId, ...body } as never) as unknown as Promise<RowsPage>,
+    (body) => queryDataSource(client, dataSourceId, body),
     (cursor?: string) => ({
       filter: { property: PROPS.kind, select: { equals: KINDS.copy } },
       ...(cursor ? { start_cursor: cursor } : {}),
@@ -125,7 +125,7 @@ export async function seedCopy(
   const created: string[] = []
   if (!dryRun) {
     for (const [key, words] of plan.missing) {
-      await client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties: copyRowProperties(schema, key, words, status) } as never)
+      await createRow(client, dataSourceId, copyRowProperties(schema, key, words, status))
       created.push(key)
       onCreate?.(key, created.length, plan.missing.length)
     }

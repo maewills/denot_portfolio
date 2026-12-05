@@ -11,7 +11,7 @@
  * seeding keeps the site's read-only. Rows that exist are never changed.
  * docs/site-copy.md has the whole story.
  */
-import { findDataSource, notionWith } from "@/lib/notion/client"
+import { describeDataSource, findDataSource, notionWith } from "@/lib/notion/client"
 import { schemaOf } from "@/lib/notion/rows"
 import { publishedStatus, seedCopy } from "@/lib/pages/seed"
 
@@ -33,7 +33,7 @@ async function main() {
   }
   const client = notionWith(token)
   const source = await findDataSource(client, databaseId)
-  const { properties } = (await client.dataSources.retrieve({ data_source_id: source.id })) as { properties?: Parameters<typeof publishedStatus>[0] }
+  const { properties } = await describeDataSource(client, source.id)
   const schema = schemaOf(properties)
   const report = await seedCopy(client, {
     dataSourceId: source.id,

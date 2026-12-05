@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
 import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person } from "./rows";
-import { noteSlug, offsetIn, slugify, zonedTime } from "./properties";
+import { everyRow, isPageRow, noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
 
 const text = (s: string): RichRun[] => (s ? [{ type: "text", plain_text: s, text: { content: s } }] : []);
@@ -492,5 +492,22 @@ describe("a picture's version", () => {
   it("falls back to the last edit only where there is no address to read", () => {
     const r = row({ cover: { type: "file", file: {} as { url: string } } });
     expect(readNote({ ...r, last_edited_time: "2026-11-27T10:00:00.000Z" })!.cover!.v).toBe("2026-11-27T10:00:00.000Z");
+  });
+});
+
+describe("everyRow", () => {
+  it("keeps the page rows of every page of results, and drops data sources and results with no id", async () => {
+    const pages = [
+      { results: [{ object: "page", id: "a" }, { object: "data_source", id: "ds" }, { object: "page" }], has_more: true, next_cursor: "c1" },
+      { results: [{ object: "page", id: "b" }, null, "nonsense"], has_more: false, next_cursor: null },
+    ];
+    const asked: (string | undefined)[] = [];
+    const rows = await everyRow(
+      async (body: { cursor?: string }) => pages[asked.push(body.cursor) - 1],
+      (cursor) => ({ cursor }),
+    );
+    expect(rows.map((r) => r.id)).toEqual(["a", "b"]);
+    expect(asked).toEqual([undefined, "c1"]);
+    expect(isPageRow({ id: 7 })).toBe(false);
   });
 });

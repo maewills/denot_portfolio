@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { findDataSource, type NotionClient } from "./client";
+import { createRow, describeDataSource, findDataSource, queryDataSource, type NotionClient } from "./client";
 
 const status = (n: number) => Object.assign(new Error(`status ${n}`), { status: n });
 
@@ -83,5 +83,28 @@ describe("findDataSource", () => {
       await expect(findDataSource(client, "db")).rejects.toMatchObject({ status: code });
       expect(calls).toEqual(["database"]);
     }
+  });
+});
+
+describe("the typed calls", () => {
+  const asked: unknown[] = [];
+  const client = {
+    dataSources: {
+      query: async (body: unknown) => (asked.push(["query", body]), { results: [], has_more: false, next_cursor: null }),
+      retrieve: async (body: unknown) => (asked.push(["retrieve", body]), { properties: { Name: { type: "title" } }, description: [{ plain_text: "Hi" }] }),
+    },
+    pages: { create: async (body: unknown) => (asked.push(["create", body]), { id: "new" }) },
+  } as unknown as NotionClient;
+
+  it("query a data source, add a row and describe a source, each naming the source", async () => {
+    asked.length = 0;
+    expect(await queryDataSource(client, "ds", { page_size: 100, start_cursor: "c" })).toEqual({ results: [], has_more: false, next_cursor: null });
+    await createRow(client, "ds", { Name: { title: [{ type: "text", text: { content: "k" } }] } });
+    expect((await describeDataSource(client, "ds")).properties).toEqual({ Name: { type: "title" } });
+    expect(asked).toEqual([
+      ["query", { data_source_id: "ds", page_size: 100, start_cursor: "c" }],
+      ["create", { parent: { type: "data_source_id", data_source_id: "ds" }, properties: { Name: { title: [{ type: "text", text: { content: "k" } }] } } }],
+      ["retrieve", { data_source_id: "ds" }],
+    ]);
   });
 });

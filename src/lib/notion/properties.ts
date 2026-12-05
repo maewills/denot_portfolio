@@ -293,6 +293,11 @@ export function noteSlug(slug: string, title: string): string {
 
 // ---------------------------------------------------------------- queries
 
+/** A page row: what a query's results hold besides data sources (which a
+ *  search can return), and with the id every row is known by. */
+export const isPageRow = (result: unknown): result is NotionRow =>
+  typeof result === "object" && result !== null && (result as { object?: unknown }).object !== "data_source" && typeof (result as { id?: unknown }).id === "string"
+
 /** Every row a query's pages hold, a hundred to a request: `body` gives the
  *  query for each page's cursor. Pages are asked for one after another, never
  *  in parallel: Notion allows about three requests a second per integration. */
@@ -301,7 +306,7 @@ export async function everyRow<B>(query: (body: B) => Promise<RowsPage>, body: (
   let cursor: string | undefined
   do {
     const page = await query(body(cursor))
-    rows.push(...(page.results as NotionRow[]).filter((r) => (r as { object?: string }).object !== "data_source"))
+    rows.push(...page.results.filter(isPageRow))
     cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined
   } while (cursor)
   return rows

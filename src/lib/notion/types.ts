@@ -57,7 +57,8 @@ export type IconValue =
 
 /** A page from a data-source query, as far as the site cares. */
 export type NotionRow = {
-  id?: string
+  /** Always there: rows without one are dropped where they are read (everyRow). */
+  id: string
   object?: string
   url?: string
   created_time?: string
