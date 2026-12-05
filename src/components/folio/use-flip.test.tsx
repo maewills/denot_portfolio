@@ -25,9 +25,9 @@ function Leaf({ ref }: { ref: Ref<LeafHandle> }) {
 }
 
 /** The book as Folio wires it, open at the middle work, so a page turns either way. */
-function Book() {
+function Book({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const [index, setIndex] = useState(1);
-  const { book, staged, leaf, bookHandlers } = useFlip({ count: WORKS, index, setIndex, reducedMotion: false, onTurned: turned });
+  const { book, staged, leaf, bookHandlers } = useFlip({ count: WORKS, index, setIndex, reducedMotion, onTurned: turned });
   return (
     <div ref={book} data-book data-index={index} {...bookHandlers}>
       {staged && <Leaf ref={leaf} />}
@@ -168,5 +168,37 @@ describe("a page let go in mid-air", () => {
     await settle();
     expect(at()).toBe(1);
     expect(turned).not.toHaveBeenCalled();
+  });
+});
+
+describe("the click after a drag", () => {
+  const click = (x: number) =>
+    act(() => {
+      book().dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x }));
+    });
+
+  it("the click a drag ends with is swallowed, and the next one turns a page", async () => {
+    await dragTo(0.9, 0.3, 12);
+    await pointer("pointerup", 0.3 * BOOK_WIDTH, 8);
+    await settle();
+    expect(at()).toBe(2);
+    await click(0.2 * BOOK_WIDTH);
+    expect(at()).toBe(2);
+    await click(0.2 * BOOK_WIDTH);
+    await settle();
+    expect(at()).toBe(1);
+  });
+
+  it("with reduced motion, a drag turns at once and, let go off the book, swallows no later click", async () => {
+    await act(() => root.render(<Book reducedMotion />));
+    await dragTo(0.9, 0.8, 3);
+    expect(at()).toBe(2);
+    // the pointer is let go elsewhere: the book hears no click from it
+    await act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    await click(0.2 * BOOK_WIDTH);
+    await settle();
+    expect(at()).toBe(1);
   });
 });

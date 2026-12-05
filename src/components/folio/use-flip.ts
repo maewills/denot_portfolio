@@ -93,11 +93,26 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   const queued = useRef<number | null>(null);
   const drag = useRef<Drag | null>(null);
   const swallowClick = useRef(false);
+  const unswallow = useRef(0);
   const turnRef = useRef<(dir: 1 | -1, method: TurnMethod, riffle?: boolean) => boolean>(() => false);
 
   useEffect(() => {
     if (!busy.current) at.current = index;
   }, [index]);
+
+  /**
+   * The drag is over, however it ended (let go, turned at once for reduced
+   * motion, cut short by a resize). The click a locked drag ends with is
+   * swallowed, and only that one: a moment later a click turns pages again.
+   */
+  const endDrag = useCallback(() => {
+    drag.current = null;
+    if (!swallowClick.current) return;
+    window.clearTimeout(unswallow.current);
+    unswallow.current = window.setTimeout(() => {
+      swallowClick.current = false;
+    }, 60);
+  }, []);
 
   const pose = useCallback((value: number) => {
     progress.current = value;
@@ -247,14 +262,20 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       if (!busy.current) return;
       const current = plan.current;
       queued.current = null;
-      drag.current = null;
+      endDrag();
       finish(current?.kind === "play" ? current.target : at.current);
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [finish]);
+  }, [endDrag, finish]);
 
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current);
+      window.clearTimeout(unswallow.current);
+    },
+    []
+  );
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
     if (event.button > 0 || (busy.current && plan.current?.kind !== "peek")) return;
@@ -298,7 +319,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
         }
         swallowClick.current = true;
         if (reducedMotion) {
-          drag.current = null;
+          endDrag();
           finish(target, "drag");
           return;
         }
@@ -321,19 +342,15 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       d.lastT = event.timeStamp;
       pose(dragProgress(dx, d.dir, d.span));
     },
-    [count, finish, free, pose, reducedMotion]
+    [count, endDrag, finish, free, pose, reducedMotion]
   );
 
   const onPointerEnd = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
       const d = drag.current;
       if (!d || event.pointerId !== d.id) return;
-      drag.current = null;
+      endDrag();
       if (!d.locked) return;
-      // The click that follows a drag must not also turn a page.
-      window.setTimeout(() => {
-        swallowClick.current = false;
-      }, 60);
       // The speed of the last move counts only if the pointer was still moving as it let go.
       const velocity = releaseVelocity(d.velocity, event.timeStamp - d.lastT);
       const go = settles(progress.current, velocity, d.dir, event.type === "pointercancel");
@@ -342,7 +359,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
         finish(go ? d.target : d.origin, "drag")
       );
     },
-    [animate, finish]
+    [animate, endDrag, finish]
   );
 
   /**
