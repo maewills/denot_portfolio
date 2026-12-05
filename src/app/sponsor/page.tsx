@@ -10,7 +10,7 @@ import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { resolveCopy, type SlotKey } from "@/lib/copy/slots";
+import { resolveCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT } from "@/lib/copy/words";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
@@ -54,7 +54,7 @@ export default async function SponsorPage() {
   // each tipping page whose Site Copy row has its address in Link
   const ways = WAYS.flatMap((way) => {
     const url = wayUrl(way, links?.[`support.way.${way}`] ?? "");
-    return url ? [{ way, url, label: t(`support.way.${way}` as SlotKey) }] : [];
+    return url ? [{ way, url, label: t(`support.way.${way}`) }] : [];
   });
   const kofi = kofiPanelUrl(links?.["support.way.kofi"] ?? "");
   const projects = projectsWithWords(t);

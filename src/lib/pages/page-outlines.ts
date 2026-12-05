@@ -56,7 +56,7 @@ const privacy: Outline = {
         ["privacy.collect.analytics.label", "privacy.collect.analytics"],
       ]),
     ),
-    titled("privacy.use.title", text("privacy.use.intro"), list(slotPath("privacy", "use"))),
+    titled("privacy.use.title", text("privacy.use.intro"), list("privacy.use")),
     titled(
       "privacy.cookies.title",
       text("privacy.cookies.intro"),
@@ -73,7 +73,7 @@ const privacy: Outline = {
     ),
     titled("privacy.security.title", text("privacy.security.body")),
     titled("privacy.thirdParty.title", text("privacy.thirdParty.body")),
-    titled("privacy.rights.title", text("privacy.rights.intro"), list(slotPath("privacy", "rights"))),
+    titled("privacy.rights.title", text("privacy.rights.intro"), list("privacy.rights")),
     titled("privacy.contact.title", text("privacy.contact.intro"), email("privacy.contact.email")),
   ],
   closing: footnote("privacy.footnote"),
@@ -84,7 +84,7 @@ const terms: Outline = {
   opening: [updated("terms.updated"), text("terms.welcome")],
   sections: [
     titled("terms.services.title", text("terms.services.body")),
-    titled("terms.responsibilities.title", text("terms.responsibilities.intro"), list(slotPath("terms", "responsibilities"))),
+    titled("terms.responsibilities.title", text("terms.responsibilities.intro"), list("terms.responsibilities")),
     titled("terms.ip.title", text("terms.ip.body")),
     titled("terms.clientWork.title", text("terms.clientWork.body")),
     titled("terms.liability.title", text("terms.liability.body")),
@@ -138,9 +138,9 @@ const home: Outline = {
       pieces: [field("intro.title", ["Title"]), text("intro.body")],
       entries: [
         // "Denot builds:" and its five places
-        titled("intro.builds.heading", list(slotPath("intro", "builds"), { max: 5 })),
+        titled("intro.builds.heading", list("intro.builds", { max: 5 })),
         // the card's four lines
-        { also: ["Cards", "Card"], pieces: [seq(slotPath("intro", "card"), 4)] },
+        { also: ["Cards", "Card"], pieces: [seq("intro.card", 4)] },
       ],
     },
     { names: ["work.label"], also: ["Selected work", "Work"], pieces: [field("work.title", ["Title"])] },
@@ -148,12 +148,12 @@ const home: Outline = {
       names: ["about.label"],
       also: ["About"],
       // eight paragraphs, and the pull quote after the fifth, as the design has them
-      pieces: [field("about.title", ["Title"]), seq(slotPath("about", "body"), 8), quote("about.pullquote", { after: "about.body.5" })],
+      pieces: [field("about.title", ["Title"]), seq("about.body", 8), quote("about.pullquote", { after: "about.body.5" })],
     },
     {
       names: ["xd.label"],
       also: ["Builds", "Experience design"],
-      pieces: [field("xd.title", ["Title"]), text("xd.lead"), list(slotPath("xd", "if"), { max: 3 }), text("xd.closing")],
+      pieces: [field("xd.title", ["Title"]), text("xd.lead"), list("xd.if", { max: 3 }), text("xd.closing")],
     },
   ],
 }

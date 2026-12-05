@@ -112,10 +112,10 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
  */
 export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, page: "home" | "privacy" | "terms", path: string): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key)
-  const own = sharePicture(content, `meta.${page}.image` as SlotKey)
+  const own = sharePicture(content, `meta.${page}.image`)
   const share = own ? siteShare(content.copy) : undefined
   return {
-    ...(page !== "home" ? { title: t(`meta.${page}.title` as SlotKey), description: t(`meta.${page}.description` as SlotKey) } : {}),
+    ...(page !== "home" ? { title: t(`meta.${page}.title`), description: t(`meta.${page}.description`) } : {}),
     alternates: { canonical: path },
     ...(share && own ? { openGraph: { ...share.openGraph, images: [own] }, twitter: { ...share.twitter, images: [own] } } : {}),
   }
@@ -202,11 +202,11 @@ export function sitePageMetadata(
   type: "website" | "profile" = "website",
 ): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key)
-  const title = t(`meta.${page}.title` as SlotKey)
+  const title = t(`meta.${page}.title`)
   // The About page is described by her one-sentence bio, the same words everywhere.
-  const description = page === "about" ? t("profile.description") : t(`meta.${page}.description` as SlotKey)
+  const description = page === "about" ? t("profile.description") : t(`meta.${page}.description`)
   const share = siteShare(content.copy)
-  const picture = images(pagePicture(content, `meta.${page}.image` as SlotKey) ?? drawnPicture(content.copy))
+  const picture = images(pagePicture(content, `meta.${page}.image`) ?? drawnPicture(content.copy))
   return {
     title,
     description,

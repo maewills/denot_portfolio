@@ -49,11 +49,12 @@ export type SeedPlan = {
 }
 
 /** What seeding would do, and what the database holds against the code. */
-export function planSeed(rows: CopyRow[], defaults: Record<string, string> = DEFAULT_COPY): SeedPlan {
+export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, string>> = DEFAULT_COPY): SeedPlan {
   const byKey = new Map<string, CopyRow[]>()
   for (const row of rows.filter((r) => r.key)) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row])
   const plan: SeedPlan = { missing: [], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [] }
   for (const [key, words] of Object.entries(defaults)) {
+    if (words === undefined) continue
     const found = byKey.get(key)
     if (!found) {
       plan.missing.push([key, words])

@@ -137,8 +137,9 @@ describe("the slot keys in the code", () => {
     }
   });
 
-  it("are all in the registry", () => {
-    const missing = literals.filter(({ key }) => !(key in DEFAULT_COPY)).map(({ key, at }) => `${key} (${at})`);
+  it("are all in the registry, as a slot or as a list whose first item is one", () => {
+    const named = (key: string) => key in DEFAULT_COPY || `${key}.1` in DEFAULT_COPY;
+    const missing = literals.filter(({ key }) => !named(key)).map(({ key, at }) => `${key} (${at})`);
     expect(missing).toEqual([]);
   });
 

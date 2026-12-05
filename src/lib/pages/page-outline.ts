@@ -28,8 +28,8 @@
  *
  * Leaving a part, a piece or a field out leaves its slots as they were.
  */
-import { DEFAULT_COPY } from "@/lib/copy/site-copy"
-import { itemsOf, slotPath } from "@/lib/copy/reader"
+import { defaultWords, type ListName } from "@/lib/copy/site-copy"
+import { itemKey, itemsOf } from "@/lib/copy/reader"
 import { type T } from "@/lib/copy/words"
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots"
 import { headingKey } from "./work-body"
@@ -69,9 +69,9 @@ export type LabelledItem = { label: SlotKey; value: SlotKey }
 export type LabelledPiece = { kind: "labelled"; as: "item" | "paragraph"; items: readonly LabelledItem[] }
 /** A whole list, `prefix.1`…: the part's bullets, or its paragraphs. Past
  *  `max` (the places a designed component has), items are not read. */
-export type ListPiece = { kind: "list"; prefix: string; from: "items" | "paragraphs"; max?: number }
+export type ListPiece = { kind: "list"; prefix: ListName; from: "items" | "paragraphs"; max?: number }
 /** Paragraphs in order into `prefix.1` to `prefix.<count>`: fewer leave the rest as they were. */
-export type SeqPiece = { kind: "seq"; prefix: string; count: number }
+export type SeqPiece = { kind: "seq"; prefix: ListName; count: number }
 /** A quote block. The writer puts it after the block of slot `after`, where
  *  the page shows it. */
 export type QuotePiece = { kind: "quote"; slot: SlotKey; after?: SlotKey }
@@ -108,15 +108,15 @@ export const labelled = (as: LabelledPiece["as"], items: readonly (readonly [Slo
   as,
   items: items.map(([label, value]) => ({ label, value })),
 })
-export const list = (prefix: string, { from = "items", max }: { from?: ListPiece["from"]; max?: number } = {}): ListPiece => ({ kind: "list", prefix, from, ...(max ? { max } : {}) })
-export const seq = (prefix: string, count: number): SeqPiece => ({ kind: "seq", prefix, count })
+export const list = (prefix: ListName, { from = "items", max }: { from?: ListPiece["from"]; max?: number } = {}): ListPiece => ({ kind: "list", prefix, from, ...(max ? { max } : {}) })
+export const seq = (prefix: ListName, count: number): SeqPiece => ({ kind: "seq", prefix, count })
 export const quote = (slot: SlotKey, { after }: { after?: SlotKey } = {}): QuotePiece => ({ kind: "quote", slot, ...(after ? { after } : {}) })
 
 // ---------------------------------------------------------------- shared
 
 /** The words a slot has now: the code's, and its Site Copy row's. */
 export const namesOf = (copy: SiteCopy, key: string): string[] =>
-  [DEFAULT_COPY[key as SlotKey], copy[key]].filter((name): name is string => Boolean(name?.trim()))
+  [defaultWords(key), copy[key]].filter((name): name is string => Boolean(name?.trim()))
 
 /** A section's lines, its entries' included, for a part that has no entries. */
 export const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : [])
@@ -160,7 +160,7 @@ export function gather() {
   const list = (key: string, items: readonly string[]) => {
     const kept = items.filter(Boolean)
     if (!kept.length) return
-    kept.forEach((item, i) => (words.slots[slotPath(key, i + 1)] = item))
+    kept.forEach((item, i) => (words.slots[itemKey(key, i + 1)] = item))
     words.lists[key] = kept.length
   }
   return { words, put, list }
@@ -332,7 +332,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
   pieces.forEach((piece, at) => {
     const words = held[at]
     if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"))
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(slotPath(piece.prefix, n + 1), line))
+    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line))
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words)
   })
 }
@@ -432,11 +432,11 @@ function writePieces(pieces: readonly Piece[], t: T): NotionBlock[] {
       }
     } else if (piece.kind === "list") {
       const items = itemsOf(t, piece.prefix, 0)
-      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(slotPath(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)))
+      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)))
     } else if (piece.kind === "seq") {
       for (let n = 1; n <= piece.count; n++) {
-        const line = t(slotPath(piece.prefix, n) as SlotKey)
-        if (line) push(slotPath(piece.prefix, n), p(line))
+        const line = t(itemKey(piece.prefix, n))
+        if (line) push(itemKey(piece.prefix, n), p(line))
       }
     } else {
       const words = t(piece.slot)

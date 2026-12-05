@@ -85,7 +85,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
             </a>
           </li>
           {PROFILES.map((profile, j) => {
-            const label = t(`profile.social.${profile.id}.label` as SlotKey);
+            const label = t(`profile.social.${profile.id}.label`);
             return (
               <li key={profile.id} data-tip={label} style={{ "--j": j + 1 } as CSSProperties}>
                 <a href={profile.href} target="_blank" rel="me noopener" data-social={profile.id} className="footer-icon" aria-label={label}>

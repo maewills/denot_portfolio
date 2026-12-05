@@ -20,7 +20,7 @@ import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/per
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio"
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
 import { siteOf } from "@/lib/site/web-address"
-import { itemsOf, slotPath, type Reader } from "./reader"
+import { itemKey, itemsOf, slotPath, type Reader } from "./reader"
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -31,7 +31,7 @@ type Read = Reader<PageKey>
 /** Every slot made from the pages' data files, with their words. */
 export function pagesCopyDefaults(): Record<PageKey, string> {
   const out: Record<PageKey, string> = {}
-  const list = (prefix: string, items: readonly string[]) => items.forEach((item, i) => (out[`${prefix}.${i + 1}` as PageKey] = item))
+  const list = (prefix: PageKey, items: readonly string[]) => items.forEach((item, i) => (out[itemKey(prefix, i + 1)] = item))
 
   // Who she is (src/lib/site/person.ts)
   out["profile.description"] = PERSON.description
@@ -60,7 +60,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   list(slotPath("cv", "do"), CV.whatIDo)
   out["cv.range"] = CV.range
   CV.experience.forEach((job, i) => {
-    const k = (field: string) => `cv.job.${i + 1}.${field}` as PageKey
+    const k = (field: string): PageKey => `cv.job.${i + 1}.${field}`
     out[k("title")] = job.title
     out[k("organisation")] = job.organisation
     if (job.client) out[k("client")] = job.client
@@ -91,7 +91,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     out[`portfolio.theme.${theme.id}.intro`] = theme.intro
   }
   for (const entry of ENTRIES) {
-    const k = (field: string) => `portfolio.entry.${entry.slug}.${field}` as PageKey
+    const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`
     out[k("name")] = entry.name
     out[k("tagline")] = entry.tagline
     out[k("kind")] = entry.kind
@@ -122,8 +122,8 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
     out[`art.section.${section.id}.title`] = section.title
     list(slotPath("art", "section", section.id, "body"), section.body)
     section.pictures.forEach((picture, i) => {
-      out[slotPath("art", "section", section.id, "picture", i + 1, "alt") as PageKey] = picture.alt
-      out[slotPath("art", "section", section.id, "picture", i + 1, "caption") as PageKey] = picture.caption
+      out[slotPath("art", "section", section.id, "picture", i + 1, "alt")] = picture.alt
+      out[slotPath("art", "section", section.id, "picture", i + 1, "caption")] = picture.caption
     })
     // a film in the chapter's frame: its caption (the row's Link can change the film)
     if (section.video) out[`art.section.${section.id}.video`] = section.video.caption
@@ -138,7 +138,7 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
 }
 
 /** A list's words; a line a ticked row leaves blank drops out. */
-const each = (t: Read, prefix: string, items: readonly unknown[]) => itemsOf(t, prefix, items.length)
+const each = (t: Read, prefix: PageKey, items: readonly unknown[]) => itemsOf(t, prefix, items.length)
 
 /** A slot's words, or "" when the reader was not given it: a field only some
  *  entries have (a job's client), or one of an entry past the code's last. */
@@ -201,7 +201,7 @@ export function cvWithWords(t: Read): CvWords {
     whatIDo: each(t, slotPath("cv", "do"), CV.whatIDo),
     range: t("cv.range"),
     experience: entries(t, CV.experience.length, (n) => `cv.job.${n}.title`).flatMap((n) => {
-      const k = (field: string) => `cv.job.${n}.${field}` as PageKey
+      const k = (field: string): PageKey => `cv.job.${n}.${field}`
       const title = read(t, k("title"))
       if (!title) return []
       const client = read(t, k("client"))
@@ -264,7 +264,7 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
  *  files) and their theme (a Work row's, `filed`, before the code's). */
 export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry[] {
   return ENTRIES.map((entry) => {
-    const k = (field: string) => `portfolio.entry.${entry.slug}.${field}` as PageKey
+    const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`
     return {
       ...entry,
       theme: filed[entry.slug] ?? entry.theme,
@@ -295,8 +295,8 @@ export function artSectionsWithWords(t: Read): ArtSection[] {
     body: each(t, slotPath("art", "section", section.id, "body"), section.body),
     pictures: section.pictures.map((picture, i) => ({
       ...picture,
-      alt: t(slotPath("art", "section", section.id, "picture", i + 1, "alt") as PageKey),
-      caption: t(slotPath("art", "section", section.id, "picture", i + 1, "caption") as PageKey),
+      alt: t(slotPath("art", "section", section.id, "picture", i + 1, "alt")),
+      caption: t(slotPath("art", "section", section.id, "picture", i + 1, "caption")),
     })),
     ...(section.video ? { video: { ...section.video, caption: t(`art.section.${section.id}.video`) } } : {}),
   }))

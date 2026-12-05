@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { fillNodes } from "./nodes";
-import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
-import { copyText, isHideable, resolveCopy, type SiteCopy } from "./slots";
+import { DEFAULT_COPY, HIDEABLE, defaultWords, type SlotKey } from "./site-copy";
+import { copyText, hasDefault, isHideable, resolveCopy, type SiteCopy } from "./slots";
 import { fillIn } from "./reader";
 import { makeT } from "./words";
 import { COOKIE_SLOTS, ERROR_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, NOT_FOUND_SLOTS, STUDY_SLOTS } from "./surfaces";
@@ -72,7 +72,7 @@ describe("the registry", () => {
   it("holds every slot's words, trimmed, never blank", () => {
     const entries = Object.entries(DEFAULT_COPY);
     expect(entries.length).toBeGreaterThan(450);
-    for (const [key, value] of entries) {
+    for (const [key, value = ""] of entries) {
       expect(key, key).toMatch(/^[a-z][a-zA-Z0-9-]*(\.[a-zA-Z0-9-]+)+$/);
       expect(value.trim(), key).toBe(value);
       expect(value, key).not.toBe("");
@@ -117,5 +117,26 @@ describe("fillNodes", () => {
 
   it("leaves a blank it has no element for as written", () => {
     expect(renderToStaticMarkup(<p>{fillNodes("At {place}.", {})}</p>)).toBe("<p>At {place}.</p>");
+  });
+});
+
+describe("the slot keys", () => {
+  it("are the written keys, the keys made from data, and the items of the written lists, and no others", () => {
+    const written: SlotKey = "privacy.use.title";
+    const item: SlotKey = "privacy.use.7";
+    const made: SlotKey = "cv.job.3.title";
+    // @ts-expect-error a list the code never wrote
+    const misspelt: SlotKey = "privacy.uses.3";
+    // @ts-expect-error a key nothing makes
+    const unknown: SlotKey = "hero.nothing";
+    expect([written, item, made, misspelt, unknown]).toHaveLength(5);
+  });
+
+  it("read as text, find the code's words only for a slot it has", () => {
+    expect(hasDefault("hero.title")).toBe(true);
+    expect(hasDefault("privacy.use.99")).toBe(false);
+    expect(hasDefault("toString")).toBe(false);
+    expect(defaultWords("hero.title")).toBe(DEFAULT_COPY["hero.title"]);
+    expect(defaultWords("constructor")).toBeUndefined();
   });
 });

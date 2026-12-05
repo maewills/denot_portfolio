@@ -380,14 +380,19 @@ const WRITTEN = {
   "meta.field-notes.tag.description": "Field notes tagged {tag}.",
   // The pages about Megan: titles and descriptions for search and share cards
   "meta.about.title": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
+  "meta.about.image": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
   "meta.cv.title": "CV · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.cv.description": "The CV of Megan Aileen Williams, a London-based product, UX and web designer: selected work, experience, skills and education.",
+  "meta.cv.image": "CV · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.portfolio.title": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
+  "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
   "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
+  "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
+  "meta.links.image": "Megan Aileen Williams · Links",
   "meta.share.alt": "{name}: {roles}",
 
   // The trail search engines show above a result (breadcrumbs)
@@ -478,6 +483,7 @@ const WRITTEN = {
   // site; with no Link it is not.
   "meta.support.title": "Sponsor · Megan Aileen Williams",
   "meta.support.description": "Buy Megan Aileen Williams a coffee, sponsor REPO THEM, or join in with The Dead Good Club and Mobile Free Mondays.",
+  "meta.support.image": "Sponsor · Megan Aileen Williams",
   "support.ui.label": "Sponsor",
   "support.ui.title": "Sponsor the work",
   "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM and these field notes. If any of it has been useful to you, you can help it carry on.",
@@ -513,13 +519,43 @@ const WRITTEN = {
   "links.ui.home": "denot.app",
 } as const
 
-/** A slot's key: one written above, or one made from a project's data. */
-export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey
+/** A key written above, which always has the code's words. */
+export type WrittenKey = keyof typeof WRITTEN
 
-export const DEFAULT_COPY: Record<SlotKey, string> = {
+/** The list a written key is an item of (`privacy.use` for `privacy.use.3`),
+ *  or never for a key that is not a list's item. */
+type ListOf<K extends string, Before extends string = ""> = K extends `${infer Head}.${infer Rest}`
+  ? ListOf<Rest, Before extends "" ? Head : `${Before}.${Head}`>
+  : K extends `${number}`
+    ? Before
+    : never
+
+/** An item of one of the written lists, `privacy.use.3`. A list may run on
+ *  past the code's last item (a Site Copy row: ./slots.ts, `extendsList`), so
+ *  its items are keys the code never wrote; a list it never wrote is not one. */
+export type ListItemKey = `${ListOf<keyof typeof WRITTEN>}.${number}`
+
+/** A list's key: one of the written lists, or one made from a page's data
+ *  (`cv.intro`), whose items are `<list>.1`, `<list>.2`… */
+export type ListName = ListOf<keyof typeof WRITTEN> | PageKey
+
+/** A slot's key: one written above, one made from a project's or a page's
+ *  data, or an item of a list. */
+export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey | ListItemKey
+
+/** The code's words for every slot it has. A key the type allows may have
+ *  none (an item past a list's last, a misspelt key), so a lookup can miss. */
+export const DEFAULT_COPY: Readonly<Record<WrittenKey, string> & Partial<Record<SlotKey, string>>> = {
   ...WRITTEN,
   ...projectCopyDefaults(),
   ...pagesCopyDefaults(),
+}
+
+/** The code's words for a key read as text (a Notion row's, a heading's): none
+ *  for a key it has no slot for. */
+export function defaultWords(key: string): string | undefined {
+  const words: Partial<Record<string, string>> = DEFAULT_COPY
+  return Object.hasOwn(words, key) ? words[key] : undefined
 }
 
 /**

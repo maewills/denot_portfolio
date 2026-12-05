@@ -167,6 +167,7 @@ or on X. To set one, put a picture in the **Image** property of these rows:
 |---|---|
 | `meta.site.image` | Every page without its own |
 | `meta.home.image` | The home page |
+| `meta.about.image`, `meta.cv.image`, `meta.portfolio.image`, `meta.art.image`, `meta.links.image`, `meta.support.image` | Those pages |
 | `meta.privacy.image`, `meta.terms.image` | Those pages |
 | `meta.field-notes.image` | Field Notes and its tag pages. A note shares its own cover |
 

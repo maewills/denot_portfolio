@@ -18,8 +18,8 @@ const STAMPS = [
  *  (src/lib/site/person.ts). */
 const LINKS: { slot: SlotKey; href: string; social?: string }[] = [
   { slot: "footer.links.email", href: `mailto:${PERSON.email}` },
-  ...PROFILES.map((profile) => ({
-    slot: `profile.social.${profile.id}.label` as SlotKey,
+  ...PROFILES.map((profile): { slot: SlotKey; href: string; social: string } => ({
+    slot: `profile.social.${profile.id}.label`,
     href: profile.href,
     social: profile.id,
   })),

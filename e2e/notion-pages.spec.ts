@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { DEFAULT_COPY, type WrittenKey } from "../src/lib/copy/site-copy";
 
 /**
  * A Page row's body in Notion (src/lib/pages/page-body.ts,
@@ -33,7 +33,7 @@ const PRIVACY = {
 };
 const HOME = { subtitle: "Lanterns for the strange.", about: "Led by Megan Aileen Williams, who still trims every wick herself." };
 
-const words = (key: keyof typeof DEFAULT_COPY) => DEFAULT_COPY[key];
+const words = (key: WrittenKey) => DEFAULT_COPY[key];
 
 test.describe("a Page row's body set in Notion", () => {
   test("the CV's body gives What I do whole, adds a job before the code's, and closes in its own words", async ({ page }) => {

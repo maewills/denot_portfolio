@@ -40,16 +40,19 @@ export function copyText(copy: SiteCopy, key: SlotKey): string {
   return value
 }
 
+/** Whether the code has words for a key: one of its slots. */
+export const hasDefault = (key: string): key is SlotKey => Object.hasOwn(DEFAULT_COPY, key)
+
 /** The final words of every slot whose key starts with one of `prefixes`
  *  (or is one of them), for a component to draw. */
 export function resolveCopy(copy: SiteCopy, prefixes: readonly string[]): Words {
   const out: Words = {}
   const wanted = (key: string) => prefixes.some((prefix) => matches(key, prefix))
-  for (const key of Object.keys(DEFAULT_COPY) as SlotKey[]) {
+  for (const key of Object.keys(DEFAULT_COPY).filter(hasDefault)) {
     if (wanted(key)) out[key] = copyText(copy, key)
   }
   // a list Notion makes longer than the code's: its items past the code's last
-  for (const key of Object.keys(copy) as SlotKey[]) {
+  for (const key of Object.keys(copy)) {
     if (key in out || !wanted(key) || !extendsList(key)) continue
     const value = copy[key]?.trim()
     if (value) out[key] = value
@@ -69,7 +72,7 @@ let shapes: Set<string> | undefined
  *  can make a list longer (src/lib/pages/work-words.ts, `bodyCopy`), and so can
  *  a Page row's (src/lib/pages/page-words.ts). The slot is one the code has
  *  for another item of the list: `cv.job.1.client` is one, as job 3 has a client. */
-export function extendsList(key: string): boolean {
+export function extendsList(key: string): key is SlotKey {
   if (key in DEFAULT_COPY) return false
   const shape = shapeOf(key)
   if (shape === key) return false

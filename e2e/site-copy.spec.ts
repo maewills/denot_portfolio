@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { DEFAULT_COPY, type SlotKey } from "../src/lib/copy/site-copy";
 import { AnalyticsRecorder } from "./support/analytics";
 
 /**
@@ -12,7 +12,12 @@ import { AnalyticsRecorder } from "./support/analytics";
 const EDITED_PULLQUOTE = "Every word on this page is a row in Notion.";
 const UNPUBLISHED_TERMS_TITLE = "Words nobody published";
 
-const words = (key: keyof typeof DEFAULT_COPY) => DEFAULT_COPY[key];
+/** The code's words for a slot; a slot the code has no words for is a mistake in the test. */
+const words = (key: SlotKey): string => {
+  const written = DEFAULT_COPY[key];
+  if (written === undefined) throw new Error(`the code has no words for "${key}"`);
+  return written;
+};
 
 // nothing reaches PostHog or GA from these checks
 test.beforeEach(async ({ page }) => {
