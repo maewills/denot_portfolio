@@ -610,6 +610,31 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   100% { opacity: 0; transform: scale(0.2) rotate(20deg); }
 }
 
+/* Spring: paper lanterns on their lines, each swaying a little from where it
+   hangs and its light breathing, in its own time (scene.ts); and the tree in
+   flower lit from below, its light breathing slowly too. */
+.season-paper-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: season-paper-sway 5.6s ease-in-out infinite;
+}
+@keyframes season-paper-sway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+.season-paper-bloom,
+.season-crown-glow,
+.season-uplight {
+  animation: season-paper-breathe 5.6s ease-in-out infinite;
+}
+.season-crown-glow,
+.season-uplight { animation-duration: 7.5s; }
+.season-uplight { mix-blend-mode: soft-light; }
+@keyframes season-paper-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+
 /* Autumn: each pumpkin a jack-o'-lantern, its candle flickering as a flame
    does, unevenly, never going out; the lit face and the light it throws
    flicker together. Every lantern has its own cycle (scene.ts). */
@@ -817,6 +842,10 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 
 @media (prefers-reduced-motion: reduce) {
   .season-glitter,
+  .season-paper-sway,
+  .season-paper-bloom,
+  .season-crown-glow,
+  .season-uplight,
   .season-lantern,
   .season-lantern-light,
   .season-eyes,
