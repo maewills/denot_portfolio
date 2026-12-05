@@ -828,7 +828,7 @@ test.describe("the picker", () => {
     await expect(festive).not.toHaveAttribute("data-nudging");
   });
 
-  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, and dew that glitters", async ({ page }) => {
+  test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, lit as for yozakura with paper lanterns, and dew that glitters", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
@@ -898,9 +898,63 @@ test.describe("the picker", () => {
     expect(spark.peak).toBeGreaterThan(0.95);
     expect(spark.after).toBe(0);
 
-    // The "How we work" band: its own tree by the river, and dew on its banks.
+    // Small paper lanterns hung at random in the leaves, right of the words
+    // and above the library stamp, no line between them, each lit and
+    // swaying in its own time.
+    const lanterns = page.locator("#hero .season-paper-lantern");
+    expect(await lanterns.count()).toBeGreaterThanOrEqual(5);
+    expect(await lanterns.count()).toBeLessThanOrEqual(16);
+    await expect(page.locator("#hero .season-lantern-line, #hero .season-scene polyline:not(defs polyline)")).toHaveCount(0);
+    const hung = await page.evaluate(() => {
+      const hero = document.querySelector("#hero")!.getBoundingClientRect();
+      const boxes = [...document.querySelectorAll("#hero .season-paper-sway use")].map((el) => el.getBoundingClientRect());
+      return {
+        left: Math.min(...boxes.map((b) => b.left)) / hero.width,
+        bottom: Math.max(...boxes.map((b) => b.bottom)) / hero.height,
+        tops: boxes.map((b) => b.top),
+        tallest: Math.max(...boxes.map((b) => b.height)),
+        slim: boxes.every((b) => b.height > b.width * 1.5),
+      };
+    });
+    // right of the words, which end before the middle of the hero
+    expect(hung.left).toBeGreaterThan(0.5);
+    expect(hung.bottom).toBeLessThan(0.42);
+    // small: a lantern with its strip of paper is under 40 px tall on a laptop, and taller than wide
+    expect(hung.tallest).toBeLessThan(40);
+    expect(hung.tallest).toBeGreaterThan(18);
+    expect(hung.slim).toBe(true);
+    // at many heights, not in a row
+    expect(Math.max(...hung.tops) - Math.min(...hung.tops)).toBeGreaterThan(60);
+    const sways = await page.locator("#hero .season-paper-sway").evaluateAll((all) => all.map((el) => {
+      const style = getComputedStyle(el);
+      return { name: style.animationName, cycle: style.animationDuration };
+    }));
+    expect(sways.every((sway) => sway.name === "season-paper-sway")).toBe(true);
+    expect(new Set(sways.map((sway) => sway.cycle)).size).toBeGreaterThanOrEqual(sways.length - 1);
+    // every lantern is drawn (the one drawing they share has a size on the page)
+    expect(await page.locator("#hero .season-paper-sway use").evaluateAll((all) => all.every((use) => (use as SVGUseElement).getBBox().width > 0))).toBe(true);
+    await expect(page.locator("#hero .season-paper-bloom").first()).toHaveCSS("animation-name", "season-paper-breathe");
+    // The trees glow: light in the tree tops behind the blossom, the crown lit, a pool and two lamps at its foot.
+    expect(await page.locator("#hero .season-tree-tops circle").count()).toBeGreaterThan(8);
+    await expect(page.locator("#hero .season-crown-glow")).toHaveCount(1);
+    await expect(page.locator("#hero .season-ground-lamp")).toHaveCount(2);
+    const lit = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const [crown, glow, pool] = [box("#hero .season-blossom-tree"), box("#hero .season-crown-glow"), box("#hero .season-ground-pool")];
+      return { round: glow.left < crown.left && glow.right > crown.right, under: pool.top > crown.top + crown.height * 0.9 };
+    });
+    expect(lit).toEqual({ round: true, under: true });
+    // nothing pushes the page sideways
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // The "How we work" band: its tree by the river and the six others chosen
+    // to flower with it, lanterns in their leaves, and dew on its banks.
     await page.locator("#about").scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator("#about .season-blossom-tree image").count()).toBeGreaterThan(40);
+    await expect(page.locator("#about .season-blossom-tree")).toHaveCount(7);
+    expect(await page.locator("#about .season-blossom-tree").evaluateAll((all) => all.every((tree) => tree.querySelectorAll("image").length > 3))).toBe(true);
+    await expect(page.locator("#about .season-crown-glow")).toHaveCount(7);
+    expect(await page.locator("#about .season-paper-lantern").count()).toBeGreaterThanOrEqual(5);
     expect(await page.locator("#about .season-dewdrop").count()).toBeGreaterThan(15);
     await expect(page.locator("#about .season-dewdrop").first()).toBeVisible();
 
@@ -1250,6 +1304,18 @@ test.describe("the Festive lightbulb with reduced motion", () => {
       await expect(glitter).toHaveCSS("animation-name", "none");
       await expect(glitter).toHaveCSS("opacity", "0");
     }
+  });
+
+  test("spring's lanterns and its light hold still: lit, hanging straight, steady", async ({ page }) => {
+    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await page.goto("/");
+    await expect(page.locator("#hero .season-paper-lantern").first()).toBeAttached({ timeout: 15_000 });
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) {
+      const first = page.locator(`#hero ${piece}`).first();
+      await expect(first).toHaveCSS("animation-name", "none");
+      await expect(first).toHaveCSS("opacity", "1");
+    }
+    await expect(page.locator("#hero .season-paper-sway").first()).toHaveCSS("transform", "none");
   });
 
   test("never pulses", async ({ page }) => {
