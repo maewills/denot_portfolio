@@ -789,7 +789,9 @@ whole table.
   fifths of the way up it and each clock's halo two fifths of its head on a
   phone and on desktops, the page as much lighter and warmer just above the
   grass on a desktop as on a phone, the words of the home page and of About,
-  Sponsor and Work exactly as without it in eight windows, its top never
+  Sponsor and Work exactly as without it in eight windows (its pictures
+  taken once the opening's stars have gone from over the page: `starsGone`,
+  `e2e/support/visitor.ts`), its top never
   behind the nav scrolled to the foot of a short window, and no glow in any
   other season;
   Festive in
@@ -901,6 +903,16 @@ only once. Otherwise it should not: a reload puts it away (`pagehide` in
 `SEASON_CHOSEN_EVENT`). If it flies in again after the home
 page starts again, the change did not come through `setSeason`, which
 sends that event.
+
+**A test comparing pictures of the home page fails now and then, by a few
+shades.** The opening's stars (`TwinklingStars.tsx`) lie over the whole
+window, with a faint wash, until a second or so after script has run. With
+reduced motion they hold still and then go at once, so the page looks at
+rest while they are there, and a picture taken before they go differs from
+one taken after by about 4 in 255 all over. Wait for them first:
+`starsGone(page)` (`e2e/support/visitor.ts`), as `restingColours` in
+`e2e/seasons.spec.ts` does. Before it did, "summer's glow keeps clear of
+words" failed 6 runs in 12; since, none in 12.
 
 **A visitor is stuck on a season.** Clearing the site's data resets it; so
 does picking autumn.

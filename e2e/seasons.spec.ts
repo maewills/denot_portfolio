@@ -5,7 +5,7 @@ import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/seaso
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
-import { returning } from "./support/visitor";
+import { returning, starsGone } from "./support/visitor";
 
 /**
  * Seasons (docs/seasons.md): the site always opens in autumn; a bookmark then
@@ -517,8 +517,11 @@ test.describe("the picker", () => {
     return sum.map((total) => total / (data.length / info.channels));
   }
   /** The mean colours of strips of the window once the page has come to rest:
-   *  as it opens, its colours fade in, so two looks a quarter of a second apart must agree. */
+   *  the opening's stars have gone from over it (they hold still until they
+   *  go, so looks alone cannot tell), and, as its colours fade in while it
+   *  opens, two looks a quarter of a second apart agree. */
   async function restingColours(page: Page, clips: Clip[]) {
+    await starsGone(page);
     const look = () => Promise.all(clips.map((clip) => meanColour(page, clip)));
     let last = await look();
     await expect
