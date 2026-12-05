@@ -30,6 +30,18 @@ describe("signed media addresses", () => {
     expect(verifyMedia(token)).toBeNull();
   });
 
+  it("refuses a signed token whose field is a name every object has", async () => {
+    vi.stubEnv("MEDIA_SIGNING_KEY", "a key");
+    const { createHash, createHmac } = await import("node:crypto");
+    const secret = createHash("sha256").update("media-v1:a key").digest();
+    const body = Buffer.from(JSON.stringify({ o: "p", i: "0".repeat(32), f: "toString", v: "x" })).toString("base64url");
+    const sig = createHmac("sha256", secret).update(body).digest().subarray(0, 16).toString("base64url");
+    expect(verifyMedia(`${body}.${sig}`)).toBeNull();
+    // the same, with a real field, is let through: the signature is right
+    const real = Buffer.from(JSON.stringify({ o: "p", i: "0".repeat(32), f: "c", v: "x" })).toString("base64url");
+    expect(verifyMedia(`${real}.${createHmac("sha256", secret).update(real).digest().subarray(0, 16).toString("base64url")}`)).not.toBeNull();
+  });
+
   it("signs nothing without a secret, so no address verifies", () => {
     vi.stubEnv("NOTION_TOKEN", "");
     vi.stubEnv("MEDIA_SIGNING_KEY", "");

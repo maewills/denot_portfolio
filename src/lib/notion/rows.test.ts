@@ -197,6 +197,18 @@ describe("readContent", () => {
     expect(content.notes.map((note) => note.slug)).toEqual(["a-note"]);
   });
 
+  it("reads a row whose key is also a name every object has (constructor, toString) like any other", () => {
+    const content = readContent([
+      row({ id: "a", kind: "Site Copy", title: "constructor", text: "Kept." }),
+      row({ id: "w1", kind: "Work", title: "toString", slug: "toString", order: 1 }),
+      row({ id: "w2", kind: "Work", title: "valueOf", slug: "valueOf", order: 2 }),
+    ]);
+    expect(Object.hasOwn(content.copy, "constructor")).toBe(true);
+    expect(content.copy.constructor).toBe("Kept.");
+    expect(Object.hasOwn(content.workOrder, "tostring") || Object.hasOwn(content.workOrder, "toString")).toBe(true);
+    expect(Object.values(content.workOrder)).toEqual([1, 2]);
+  });
+
   it("reads no Work rows in a notes-only database", () => {
     expect(readContent([row({ kind: null, title: "A note", order: 1 })]).workOrder).toEqual({});
   });

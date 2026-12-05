@@ -411,6 +411,17 @@ describe("track", () => {
     expect(dataLayer().at(-1)).toEqual(["event", "case_study_opened", { project: "Starboard", project_index: 0 }]);
   });
 
+  it("sent with consent before analytics has started, starts it and is sent", () => {
+    writeConsent(true);
+    expect(ph.init).not.toHaveBeenCalled();
+    track(EVENTS.caseStudyOpened, { project: "Starboard", project_index: 0 });
+    expect(ph.init).toHaveBeenCalledOnce();
+    expect(ph.capture).toHaveBeenCalledWith("case_study_opened", { project: "Starboard", project_index: 0 });
+    expect(dataLayer().at(-1)).toEqual(["event", "case_study_opened", { project: "Starboard", project_index: 0 }]);
+    track(EVENTS.contactClicked, { location: "hero" });
+    expect(ph.init).toHaveBeenCalledOnce();
+  });
+
   it("sends an event at once, by beacon, when the page is about to go", () => {
     setAnalyticsConsent(true);
     const props = { season: "winter", from: "autumn", source: "picker" };

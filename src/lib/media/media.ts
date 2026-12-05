@@ -70,7 +70,7 @@ export function verifyMedia(token: string): MediaRef | null {
   if (!secretMatches(given, expected)) return null
   try {
     const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Payload
-    if (!/^[0-9a-f]{32}$/.test(p.i) || !(p.f in FIELD_BACK) || (p.o !== "p" && p.o !== "b")) return null
+    if (!/^[0-9a-f]{32}$/.test(p.i) || !Object.hasOwn(FIELD_BACK, p.f) || (p.o !== "p" && p.o !== "b")) return null
     const id = `${p.i.slice(0, 8)}-${p.i.slice(8, 12)}-${p.i.slice(12, 16)}-${p.i.slice(16, 20)}-${p.i.slice(20)}`
     return {
       owner: p.o === "p" ? "page" : "block",

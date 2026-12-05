@@ -82,8 +82,11 @@ export function notionWith(token: string | undefined): NotionClient {
 }
 
 /** One client per token and address, made on first use. */
+/** Which Notion the site is talking to: the token and the address it asks. */
+const connectionKey = () => `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`
+
 export function notion(): NotionClient {
-  const key = `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`
+  const key = connectionKey()
   if (!client || key !== clientKey) {
     client = notionWith(notionToken())
     clientKey = key
@@ -155,18 +158,20 @@ async function databaseOnPage(notionClient: NotionClient, pageId: string, call: 
   return undefined
 }
 
-let dataSource: { databaseId: string; id: string } | null = null
+let dataSource: { key: string; id: string } | null = null
 
 /** The data source behind NOTION_DATABASE_ID (findDataSource), looked up
- *  once per database. */
+ *  once per database and connection: the same ID asked of another Notion
+ *  (another token, the stand-in) is looked up afresh, as the client is. */
 export async function dataSourceId(): Promise<string> {
   const databaseId = notionDatabaseId()
   if (!databaseId) throw new Error("NOTION_DATABASE_ID is not set")
-  if (dataSource?.databaseId === databaseId) return dataSource.id
+  const key = `${connectionKey()}|${databaseId}`
+  if (dataSource?.key === key) return dataSource.id
   const found = await findDataSource(notion(), databaseId, run)
   if (found.count > 1) console.warn(`[notion] the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`)
   if (found.via === "page") console.info("[notion] NOTION_DATABASE_ID is a page; the site reads the database on it")
-  dataSource = { databaseId, id: found.id }
+  dataSource = { key, id: found.id }
   return found.id
 }
 

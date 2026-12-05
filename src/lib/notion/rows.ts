@@ -321,7 +321,7 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
     if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
       const key = rowTitle(row)
       // the first ticked row for a slot wins, as in REPO THEM
-      if (!key || key in copy) continue
+      if (!key || Object.hasOwn(copy, key)) continue
       // the site's own words: no em dashes (./dashes.ts)
       copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim())
       const picture = filesOf(row, PROPS.image)[0]
@@ -345,20 +345,20 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
     if (!slug) continue
     if (kind === KINDS.work) {
       const order = numberOf(row, PROPS.order)
-      if (order !== undefined && Number.isFinite(order) && !(slug in workOrder)) workOrder[slug] = order
+      if (order !== undefined && Number.isFinite(order) && !Object.hasOwn(workOrder, slug)) workOrder[slug] = order
       const desktop = filesOf(row, PROPS.desktopImage)[0]
       const phone = filesOf(row, PROPS.mobileImage)[0]
-      if ((desktop || phone) && !(slug in workPictures)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
+      if ((desktop || phone) && !Object.hasOwn(workPictures, slug)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
       const words = readWorkWords(row)
-      if (Object.keys(words).length && !(slug in workWords)) workWords[slug] = words
-      if (!(slug in workPages)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
+      if (Object.keys(words).length && !Object.hasOwn(workWords, slug)) workWords[slug] = words
+      if (!Object.hasOwn(workPages, slug)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     } else if (kind === KINDS.art) {
       artOn.add(slug)
-      if (!(slug in artPictures)) {
+      if (!Object.hasOwn(artPictures, slug)) {
         const art = readArtPictures(row)
         if (art.length) artPictures[slug] = art
       }
-    } else if (kind === KINDS.page && !(slug in pageRows)) {
+    } else if (kind === KINDS.page && !Object.hasOwn(pageRows, slug)) {
       pageRows[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     }
   }

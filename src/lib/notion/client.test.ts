@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { createRow, describeDataSource, findDataSource, queryDataSource, type NotionClient } from "./client";
+import { startFakeNotion } from "../../../e2e/support/fake-notion.mts";
+
+import { createRow, dataSourceId, describeDataSource, findDataSource, queryDataSource, type NotionClient } from "./client";
 
 const status = (n: number) => Object.assign(new Error(`status ${n}`), { status: n });
 
@@ -106,5 +108,26 @@ describe("the typed calls", () => {
       ["create", { parent: { type: "data_source_id", data_source_id: "ds" }, properties: { Name: { title: [{ type: "text", text: { content: "k" } }] } } }],
       ["retrieve", { data_source_id: "ds" }],
     ]);
+  });
+});
+
+describe("dataSourceId", () => {
+  it("is looked up once per database and Notion: the same database asked of another Notion is looked up there", async () => {
+    const [first, second] = await Promise.all([startFakeNotion(), startFakeNotion()]);
+    try {
+      vi.stubEnv("NOTION_TOKEN", "ntn_test");
+      vi.stubEnv("NOTION_DATABASE_ID", first.databaseId);
+      vi.stubEnv("NOTION_API_BASE_URL", first.url);
+      const id = await dataSourceId();
+      expect(await dataSourceId()).toBe(id);
+      expect(first.requests.filter((r) => r.startsWith("GET /v1/databases/"))).toHaveLength(1);
+
+      vi.stubEnv("NOTION_API_BASE_URL", second.url);
+      expect(await dataSourceId()).toBe(id);
+      expect(second.requests.filter((r) => r.startsWith("GET /v1/databases/"))).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      await Promise.all([first.close(), second.close()]);
+    }
   });
 });

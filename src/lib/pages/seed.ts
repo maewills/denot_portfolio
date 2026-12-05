@@ -66,7 +66,7 @@ export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, strin
     else if (ticked.text !== words) plan.edited.push(key)
     if (ticked?.picture) plan.pictures.push(key)
   }
-  for (const key of byKey.keys()) if (!(key in defaults)) plan.unknown.push(key)
+  for (const key of byKey.keys()) if (!Object.hasOwn(defaults, key)) plan.unknown.push(key)
   return plan
 }
 

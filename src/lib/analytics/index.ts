@@ -174,9 +174,14 @@ export type TrackOptions = {
   beforeUnload?: boolean;
 };
 
-/** Send a custom event to PostHog and GA4 (only with consent). */
+/**
+ * Send a custom event to PostHog and GA4 (only with consent). An event sent
+ * before the providers have started (a page's own mount effect runs before
+ * AnalyticsProvider's) starts them first, so it is never dropped.
+ */
 export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
+  if (!posthog.__loaded) startAnalytics();
   if (posthog.__loaded) {
     if (beforeUnload) posthog.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
     else posthog.capture(event, properties);

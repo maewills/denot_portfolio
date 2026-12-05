@@ -32,7 +32,7 @@ import { projects } from "@/lib/site/projects"
 import type { WorkWords } from "@/lib/notion/rows"
 import type { BodyPart, WorkBody } from "@/lib/pages/work-body"
 import { copyText, type SiteCopy } from "@/lib/copy/slots"
-import { DEFAULT_COPY } from "@/lib/copy/site-copy"
+import { DEFAULT_COPY, defaultWords } from "@/lib/copy/site-copy"
 import { ENTRIES, THEMES } from "@/lib/site/portfolio"
 import { hostOf, webAddress } from "@/lib/site/web-address"
 
@@ -65,7 +65,7 @@ export function workCopy(words: Record<string, WorkWords>, copy: SiteCopy = {}):
     for (const [field, slot] of SLOTS[work.kind]) {
       const key = `${work.prefix}.${slot}`
       const value = row[field]
-      if (!value || !(key in DEFAULT_COPY)) continue
+      if (!value || defaultWords(key) === undefined) continue
       if (field !== "link") {
         out[key] = value
         continue
@@ -76,7 +76,7 @@ export function workCopy(words: Record<string, WorkWords>, copy: SiteCopy = {}):
       // a link somewhere new is named by where it goes, unless its words were written in Notion
       const label = `${work.prefix}.site`
       const written = copy[label]
-      const reworded = written !== undefined && written.trim() !== "" && written !== DEFAULT_COPY[label as keyof typeof DEFAULT_COPY]
+      const reworded = written !== undefined && written.trim() !== "" && written !== defaultWords(label)
       if (work.url && hostOf(work.url) !== hostOf(href) && !reworded) out[label] = hostOf(href)
     }
   }
