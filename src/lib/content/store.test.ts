@@ -28,13 +28,12 @@ const row = (id: string, kind: string, title: string, text = "", slug = "") => (
 /** A block of a row's page body, as Notion lists it. */
 const child = (id: string, type: string, text: string) => ({ object: "block", id, type, has_children: false, [type]: { rich_text: [{ plain_text: text }] } });
 
-async function load() {
-  vi.resetModules();
-  return import("./store");
-}
+import * as store from "./store";
 
 describe("getSiteContent", () => {
   beforeEach(() => {
+    // each test is a fresh server instance: no last good answer, nothing said yet
+    store.resetForTests();
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
     vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
     client.retrieveDataSource.mockResolvedValue({ properties: { Title: { type: "title" }, Kind: { type: "select" } }, description: "Denot content" });
@@ -47,13 +46,34 @@ describe("getSiteContent", () => {
 
   it("is empty, so every slot shows the code's words, and asks Notion nothing when Notion is not connected", async () => {
     vi.stubEnv("NOTION_TOKEN", "");
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] });
     expect(client.queryRows).not.toHaveBeenCalled();
   });
 
+  it("says once per server instance, in production, that Notion is not connected", async () => {
+    vi.stubEnv("NOTION_TOKEN", "");
+    vi.stubEnv("NODE_ENV", "production");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await store.getSiteContent();
+    await store.getSiteContent();
+    expect(warn).toHaveBeenCalledOnce();
+    store.resetForTests();
+    await store.getSiteContent();
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it("forgets its last good answer when reset, as a fresh instance would", async () => {
+    await store.getSiteContent();
+    client.queryRows.mockRejectedValue(new Error("throttled"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await store.getSiteContent()).notes.map((n) => n.title)).toEqual(["A note"]);
+    store.resetForTests();
+    expect((await store.getSiteContent()).unread).toBe(true);
+  });
+
   it("reads the notes, and Notion's words for the slots it has", async () => {
-    const { getSiteContent, getSiteCopy } = await load();
+    const { getSiteContent, getSiteCopy } = store;
     const data = await getSiteContent();
     expect(data.notes.map((n) => n.title)).toEqual(["A note"]);
     expect(data.copy).toEqual({ "field-notes.intro": "From Notion." });
@@ -72,7 +92,7 @@ describe("getSiteContent", () => {
       has_more: false,
       next_cursor: null,
     }));
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     const { copy } = await getSiteContent();
     expect(copy["cv.range"]).toBe("From the body.");
     expect(copy["cv.do.1"]).toBe("Only this");
@@ -88,7 +108,7 @@ describe("getSiteContent", () => {
     const work = { ...plain, properties: { ...plain.properties, Theme: { type: "select", select: { name: "Renamed in Notion" } } } };
     client.queryRows.mockResolvedValue([row("c", "Site Copy", "portfolio.theme.small-worlds.title", "Renamed in Notion"), work]);
     client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     expect((await getSiteContent()).filed).toEqual({ "learn-chromebook": "small-worlds" });
   });
 
@@ -96,13 +116,13 @@ describe("getSiteContent", () => {
     // an em dash in the description is taken out: the intro is site copy
     client.retrieveDataSource.mockResolvedValue({ properties: { Name: { type: "title" } }, description: "Notes \u2014 from the shed." });
     client.queryRows.mockResolvedValue([]);
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     expect((await getSiteContent()).copy["field-notes.intro"]).toBe("Notes, from the shed.");
   });
 
   it("serves the last good notes when Notion fails, and passes Next's own signals through", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     // React's cache() only dedupes inside a render; here each call reads afresh
     expect((await getSiteContent()).notes).toHaveLength(1);
     client.queryRows.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
@@ -116,14 +136,14 @@ describe("getSiteContent", () => {
   it("is empty, not broken, and marked unread when Notion fails before it ever answered", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     client.queryRows.mockRejectedValue(new Error("down"));
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     const content = await getSiteContent();
     expect(content.notes).toEqual([]);
     expect(content.unread).toBe(true);
   });
 
   it("is not marked unread when Notion answers, or is not set up", async () => {
-    const { getSiteContent, EMPTY } = await load();
+    const { getSiteContent, EMPTY } = store;
     expect((await getSiteContent()).unread).toBeUndefined();
     expect(EMPTY.unread).toBeUndefined();
   });
@@ -135,7 +155,7 @@ describe("getSiteContent", () => {
       if (id === "p2") throw new Error("body down");
       return { results: [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this")], has_more: false, next_cursor: null };
     });
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     const content = await getSiteContent();
     expect(content.notes.map((n) => n.title)).toEqual(["A note"]);
     expect(content.copy["cv.do.1"]).toBe("Only this");
@@ -148,7 +168,7 @@ describe("getSiteContent", () => {
     client.queryRows.mockResolvedValue([row("c", "Site Copy", "cv.range", "From Site Copy."), row("p1", "Page", "CV", "", "cv")]);
     const cv = (words: string) => ({ results: [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this"), child("b3", "paragraph", words)], has_more: false, next_cursor: null });
     client.listChildren.mockResolvedValue(cv("From the body."));
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     expect((await getSiteContent()).copy["cv.range"]).toBe("From the body.");
     // her body is edited, and the read of it is throttled
     client.listChildren.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
@@ -162,7 +182,7 @@ describe("getSiteContent", () => {
   it("never reads the body of a Work row for work the site does not have", async () => {
     client.queryRows.mockResolvedValue([row("w1", "Work", "Starboard", "", "starboard"), row("w2", "Work", "Elsewhere", "", "no-such-work")]);
     client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
-    const { getSiteContent } = await load();
+    const { getSiteContent } = store;
     await getSiteContent();
     expect(client.listChildren.mock.calls.map(([id]) => id)).toEqual(["w1"]);
   });

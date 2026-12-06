@@ -77,7 +77,18 @@ export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {
 /** Notion is there but gave no answer, and none was kept. */
 const UNREAD: SiteContent = { ...EMPTY, unread: true };
 
-let warnedUnconfigured = false;
+/**
+ * What this server instance remembers between requests: the last answer
+ * Notion gave it, and whether it has said Notion is not connected. In one
+ * object, so the tests can start each from a fresh instance (`resetForTests`).
+ */
+const instance: { lastGood: SiteContent | null; warnedUnconfigured: boolean } = { lastGood: null, warnedUnconfigured: false };
+
+/** Tests only: forgets the last good answer and the warning, as a fresh server instance would. */
+export function resetForTests(): void {
+  instance.lastGood = null;
+  instance.warnedUnconfigured = false;
+}
 
 /**
  * A Work row's body, read as its work's story, cached by the row's last edit
@@ -179,9 +190,6 @@ const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v12
   tags: [SITE_TAG],
 });
 
-/** The last answer Notion gave this server instance. */
-let lastGood: SiteContent | null = null;
-
 /**
  * The site's content, with a fallback behind it: Notion → this instance's last
  * good answer → none (every slot then shows the code's words, and the
@@ -192,15 +200,15 @@ let lastGood: SiteContent | null = null;
  */
 export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
-    if (process.env.NODE_ENV === "production" && !warnedUnconfigured) {
-      warnedUnconfigured = true;
+    if (process.env.NODE_ENV === "production" && !instance.warnedUnconfigured) {
+      instance.warnedUnconfigured = true;
       log.warn(`${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`);
     }
     return EMPTY;
   }
   try {
     const live = await getSiteContentCached();
-    lastGood = live;
+    instance.lastGood = live;
     return live;
   } catch (error) {
     rethrowNextSignal(error);
@@ -208,11 +216,11 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
       // each body that failed is already in the log; an earlier whole answer,
       // her bodies in it, is better than this one with a body missing, and
       // this one is better than none
-      lastGood ??= error.content;
-      return lastGood;
+      instance.lastGood ??= error.content;
+      return instance.lastGood;
     }
     log.error(`Notion could not be read: ${notionErrorText(error)} Showing the last good content until then.`);
-    return lastGood ?? UNREAD;
+    return instance.lastGood ?? UNREAD;
   }
 });
 
