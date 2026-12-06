@@ -82,9 +82,10 @@ export function hemisphereForTimeZone(timeZone: string | null | undefined): Hemi
   return "north";
 }
 
-/** The season to show: the visitor's remembered choice, or autumn. */
-export function storedSeason({ stored }: { stored?: unknown }): Season {
-  return isSeason(stored) ? stored : DEFAULT_SEASON;
+/** A season, if `value` is one, and autumn for anything else: what the boot
+ *  script makes of the visitor's remembered choice (boot.ts). */
+export function seasonOrDefault(value: unknown): Season {
+  return isSeason(value) ? value : DEFAULT_SEASON;
 }
 
 /** The season outside the visitor's window right now. */

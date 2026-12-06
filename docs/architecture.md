@@ -25,9 +25,11 @@ phone's width); what moves something, brings it in or takes it away, or
 holds the page still under a sheet (`page-hold.ts`), is `motion`'s, and may
 lean on `hooks` to ask.
 
-`src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts` and
-`src/lib/clamp.ts` (a number held between two bounds) import nothing from
-`src/lib` and may be read by any layer; `layers.test.ts` holds them to it,
+`src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts`,
+`src/lib/clamp.ts` (a number held between two bounds) and
+`src/lib/safe-storage.ts` (the browser's storage, safe where it is blocked;
+every use of storage but the season's boot script goes through it) import nothing from `src/lib` and may
+be read by any layer; `layers.test.ts` holds them to it,
 and to being the only modules at the root.
 
 Nothing in `src/lib` imports a component, but for `brand/stamp.ts`, which

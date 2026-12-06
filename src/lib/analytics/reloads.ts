@@ -27,6 +27,8 @@
  * Kept, and sent, only with analytics accepted.
  */
 
+import { session } from "@/lib/safe-storage";
+
 import { EVENTS, canTrack, track } from "./index";
 import { watchLeaving, type Hands, type Leaving, type LeavingWatch } from "./leaving";
 
@@ -54,35 +56,32 @@ export type Left = Leaving &
  * back from the back/forward cache, and analytics were refused on it) goes.
  */
 export function leaveWord(watch: LeavingWatch): void {
-  try {
-    if (!canTrack()) {
-      window.sessionStorage.removeItem(LEFT_KEY);
-      return;
-    }
-    const left: Left = {
-      ...watch.read("page"),
-      ...watch.hands(),
-      at: Date.now(),
-      path: window.location.pathname,
-      visible: document.visibilityState === "visible",
-      lived_ms: Math.round(performance.now()),
-    };
-    window.sessionStorage.setItem(LEFT_KEY, JSON.stringify(left));
-  } catch {
-    // storage blocked: the reload goes unexplained
+  if (!canTrack()) {
+    session.remove(LEFT_KEY);
+    return;
   }
+  const left: Left = {
+    ...watch.read("page"),
+    ...watch.hands(),
+    at: Date.now(),
+    path: window.location.pathname,
+    visible: document.visibilityState === "visible",
+    lived_ms: Math.round(performance.now()),
+  };
+  // storage blocked, the reload goes unexplained
+  session.set(LEFT_KEY, JSON.stringify(left));
 }
 
 /** What the page before this one left, taken out of storage: it is read once. */
 function takeWord(): Partial<Left> | null {
+  const value = session.get(LEFT_KEY);
+  if (value === null) return null; // none left, or storage blocked
+  session.remove(LEFT_KEY);
   try {
-    const value = window.sessionStorage.getItem(LEFT_KEY);
-    if (value === null) return null;
-    window.sessionStorage.removeItem(LEFT_KEY);
     const left: unknown = JSON.parse(value);
     return left && typeof left === "object" ? (left as Partial<Left>) : null;
   } catch {
-    return null; // storage blocked, or not what a page left
+    return null; // not what a page left
   }
 }
 

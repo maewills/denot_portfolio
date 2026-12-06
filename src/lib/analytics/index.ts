@@ -11,6 +11,8 @@
  */
 
 import posthog from "posthog-js";
+
+import { local, session } from "@/lib/safe-storage";
 import {
   GA4_MEASUREMENT_ID,
   POSTHOG_API_HOST,
@@ -260,17 +262,6 @@ export function handleLinkClick(event: MouseEvent): void {
 
 /** Remove matching keys from localStorage and sessionStorage. */
 function removeStorage(predicate: (key: string) => boolean): void {
-  for (const area of ["localStorage", "sessionStorage"] as const) {
-    try {
-      const storage = window[area];
-      const keys: string[] = [];
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key && predicate(key)) keys.push(key);
-      }
-      keys.forEach((key) => storage.removeItem(key));
-    } catch {
-      // Storage blocked: nothing was stored there.
-    }
-  }
+  // storage blocked, nothing was stored there
+  for (const area of [local, session]) area.keys().filter(predicate).forEach(area.remove);
 }

@@ -8,7 +8,7 @@ import {
   THEME_COLOR,
   hemisphereForTimeZone,
   isSeason,
-  storedSeason,
+  seasonOrDefault,
   seasonForDate,
 } from "./season";
 import { FESTIVE_KEY, SEASON_KEY } from "./storage";
@@ -47,11 +47,11 @@ describe("hemisphereForTimeZone", () => {
   );
 });
 
-describe("storedSeason", () => {
+describe("seasonOrDefault", () => {
   it("returns a stored season and autumn for anything else", () => {
-    for (const season of SEASONS) expect(storedSeason({ stored: season })).toBe(season);
+    for (const season of SEASONS) expect(seasonOrDefault(season)).toBe(season);
     for (const junk of [null, undefined, "", "Winter", "october", 3, {}]) {
-      expect(storedSeason({ stored: junk })).toBe(DEFAULT_SEASON);
+      expect(seasonOrDefault(junk)).toBe(DEFAULT_SEASON);
     }
     expect(DEFAULT_SEASON).toBe("autumn");
   });
@@ -108,10 +108,10 @@ describe("the pre-paint boot script", () => {
     expect(SEASON_BOOT_SCRIPT).not.toMatch(/=>|`|\bconst\b|\blet\b/);
   });
 
-  it("agrees with storedSeason() for every stored value", () => {
+  it("agrees with seasonOrDefault() for every stored value", () => {
     for (const stored of [...SEASONS, "nonsense", "", "AUTUMN", undefined]) {
       const { attrs, metas } = boot(stored === undefined ? {} : { [SEASON_KEY]: stored });
-      const season = storedSeason({ stored });
+      const season = seasonOrDefault(stored);
       expect(attrs["data-season"]).toBe(season);
       expect(attrs["data-deco"]).toBe("off");
       expect(metas).toEqual([{ name: "theme-color", content: THEME_COLOR[season] }]);
