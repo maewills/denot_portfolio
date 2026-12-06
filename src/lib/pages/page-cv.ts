@@ -1,0 +1,187 @@
+/**
+ * The CV's Page row: its body read as the CV's words, and written back.
+ * It has a reader of its own (./page-own.ts); ./page-body.ts says how
+ * every Page row's body reads.
+ */
+import { CV_WORK } from "@/lib/site/portfolio";
+import { cvWithWords, cvWorkWithWords } from "@/lib/copy/pages";
+import type { SiteCopy } from "@/lib/copy/slots";
+import { slotPath } from "@/lib/copy/reader";
+import type { T } from "@/lib/copy/words";
+import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
+import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
+import { headingKey } from "./work-body";
+
+type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education"
+
+const CV_PARTS: Part<CvPart>[] = [
+  { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
+  { part: "what", slot: "cv.ui.heading.what", also: ["What I do", "What I can do", "Services"] },
+  { part: "work", slot: "cv.ui.heading.work", also: ["Selected work", "Work", "Projects"] },
+  { part: "experience", slot: "cv.ui.heading.experience", also: ["Experience", "Work experience", "Career", "Employment"] },
+  { part: "skills", slot: "cv.ui.heading.skills", also: ["Skills and tools", "Skills", "Tools", "Skills & tools"] },
+  { part: "education", slot: "cv.ui.heading.education", also: ["Education", "Qualifications"] },
+];
+
+/** A job's fields, by the labels a body may give them. */
+const JOB_FIELDS = labels<"organisation" | "client" | "dates">([
+  ["Organisation", "organisation"],
+  ["Organization", "organisation"],
+  ["Company", "organisation"],
+  ["Employer", "organisation"],
+  ["Client", "client"],
+  ["Dates", "dates"],
+  ["Years", "dates"],
+]);
+
+/** A qualification's fields. */
+const SCHOOL_FIELDS = labels<"school" | "place">([
+  ["School", "school"],
+  ["University", "school"],
+  ["College", "school"],
+  ["Place", "place"],
+  ["Where", "place"],
+]);
+
+/** The names of the Experience entry that holds the line about her earlier career. */
+const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(headingKey));
+
+/** How a Dates line may join its two years, tried in turn. */
+const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/];
+
+/** A Dates line's two ends: "2021 to 2026", "2021–2026", "2026 to present".
+ *  One alone is when it began. (A spaced en dash or an em dash has already
+ *  become a comma, ./dashes.ts.) */
+export function datesOf(value: string): { from?: string; to?: string } {
+  for (const pattern of DATES) {
+    const at = pattern.exec(value);
+    if (at) return { from: at[1].trim(), to: at[2].trim() };
+  }
+  return value.trim() ? { from: value.trim() } : {};
+}
+
+/**
+ * A CV body's slots. It reads as the CV does:
+ *
+ *  - the opening words, and the lines under Profile: `cv.intro.*`;
+ *  - What I do: its list items are `cv.do.*`, a paragraph is `cv.range`;
+ *  - Selected work: each Heading 3 a piece of work's name, its lines its summary;
+ *  - Experience: each Heading 3 a job's title, with `Organisation:`, `Client:`
+ *    and `Dates:` lines, its other lines the job's; an entry called Earlier
+ *    (or Earlier in my career) holds `cv.earlier`. The body's jobs are the CV's
+ *    whole list, in order: more or fewer than the code's;
+ *  - Skills and tools: each line `Area: detail`, the whole list;
+ *  - Education: each Heading 3 an award, with `School:` and `Place:` lines, the whole list;
+ *  - and the closing: a last heading the CV does not know, after its own
+ *    parts, is the closing's heading (`cv.closing.heading`), its lines the
+ *    closing's words.
+ */
+function cvWords(body: PageBody, copy: SiteCopy): PageWords {
+  const { words, put, list } = gather();
+  const { known, closing } = sortSections(body, CV_PARTS, copy);
+
+  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text));
+
+  const what = linesOf(known.what);
+  list(slotPath("cv", "do"), what.filter((line) => line.item).map((line) => line.text));
+  put("cv.range", paragraphs(what.filter((line) => !line.item)));
+
+  const works = known.work?.entries ?? [];
+  matchByName(
+    works.map((work) => work.name),
+    CV_WORK.map((_, i) => namesOf(copy, `cv.work.${i + 1}.name`)),
+  ).forEach((at, j) => {
+    if (at === undefined) return;
+    put(`cv.work.${at + 1}.name`, works[j].name);
+    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines));
+  });
+
+  const experience = known.experience?.entries ?? [];
+  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)));
+  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
+  jobs.forEach((job, i) => {
+    const k = (field: string) => `cv.job.${i + 1}.${field}`;
+    put(k("title"), job.name);
+    let client = "";
+    const lines: string[] = [];
+    for (const line of job.lines) {
+      const field = fieldOf(line.text, JOB_FIELDS);
+      if (!field) lines.push(line.text);
+      else if (field[0] === "organisation") put(k("organisation"), field[1]);
+      else if (field[0] === "client") client = field[1];
+      else {
+        const { from, to } = datesOf(field[1]);
+        put(k("from"), from);
+        put(k("to"), to);
+      }
+    }
+    // a job names a client only when the body says so: the code's client for
+    // this place in the list may be another job's
+    words.slots[k("client")] = client;
+    list(slotPath("cv", "job", i + 1, "summary"), lines);
+  });
+  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length;
+
+  const skills = linesOf(known.skills);
+  skills.forEach((line, i) => {
+    const [area, detail] = splitAt(line.text);
+    put(`cv.skill.${i + 1}.area`, area);
+    put(`cv.skill.${i + 1}.detail`, detail);
+  });
+  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length;
+
+  const education = (known.education?.entries ?? []).filter((entry) => entry.name);
+  education.forEach((entry, i) => {
+    const k = (field: string) => `cv.education.${i + 1}.${field}`;
+    put(k("award"), entry.name);
+    let place = "";
+    for (const line of entry.lines) {
+      const field = fieldOf(line.text, SCHOOL_FIELDS);
+      if (field?.[0] === "school") put(k("school"), field[1]);
+      else if (field?.[0] === "place") place = field[1];
+    }
+    // as a client: the place only this qualification names
+    words.slots[k("place")] = place;
+  });
+  if (education.length) words.lists[slotPath("cv", "education")] = education.length;
+
+  if (closing) {
+    put("cv.closing.heading", closing.name);
+    put("cv.closing.body", paragraphs(closing.lines));
+  }
+  return words;
+}
+
+// ---------------------------------------------------------------- writing
+
+function cvBlocks(t: T): NotionBlock[] {
+  const cv = cvWithWords(t);
+  return [
+    h2(t("cv.ui.heading.profile")),
+    ...cv.intro.map(p),
+    h2(t("cv.ui.heading.what")),
+    ...cv.whatIDo.map(li),
+    p(cv.range),
+    h2(t("cv.ui.heading.work")),
+    ...cvWorkWithWords(t).flatMap((work) => [h3(work.name), p(work.summary)]),
+    h2(t("cv.ui.heading.experience")),
+    ...cv.experience.flatMap((job) => [
+      h3(job.title),
+      ...(job.organisation ? [field("Organisation", job.organisation)] : []),
+      ...(job.client ? [field("Client", job.client)] : []),
+      field("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
+      ...job.summary.map(p),
+    ]),
+    h3("Earlier"),
+    p(cv.earlier),
+    h2(t("cv.ui.heading.skills")),
+    ...cv.skills.map((skill) => li(`${skill.area}: ${skill.detail}`)),
+    h2(t("cv.ui.heading.education")),
+    ...cv.education.flatMap((q) => [h3(q.award), field("School", q.school), ...(q.place ? [field("Place", q.place)] : [])]),
+    h2(cv.closing.heading),
+    p(cv.closing.body),
+  ];
+}
+
+/** The CV, as ./page-body.ts reads and writes it. */
+export const CV_PAGE: OwnPage = { words: cvWords, blocks: cvBlocks, slots: ["cv.", "profile."] };
