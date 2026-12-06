@@ -10,7 +10,6 @@ import {
   leafReach,
   modeForWidth,
   releaseVelocity,
-  roman,
   settleDuration,
   settles,
   stripAngles,
@@ -152,9 +151,5 @@ describe("navigation", () => {
     expect(modeForWidth(900)).toBe("spread");
     expect(modeForWidth(899)).toBe("leaf");
     expect(stripCount("spread")).toBeGreaterThan(stripCount("leaf"));
-  });
-
-  it("numbers plates in roman numerals", () => {
-    expect([1, 2, 3, 4, 5, 9, 14].map(roman)).toEqual(["I", "II", "III", "IV", "V", "IX", "XIV"]);
   });
 });

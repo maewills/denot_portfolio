@@ -15,7 +15,8 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { onceInView } from "@/lib/motion/once-in-view";
 import { PageLeaf } from "./PageLeaf";
-import { roman, type TurnMethod } from "./flip-math";
+import { type TurnMethod } from "./flip-math";
+import { roman } from "@/components/work/roman";
 import { useFlip } from "./use-flip";
 import styles from "./Folio.module.css";
 

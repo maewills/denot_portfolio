@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { pictureProps } from "@/lib/media/media-sizes";
 import type { ProjectShot } from "@/lib/site/project-types";
-import styles from "./Folio.module.css";
+import styles from "./ProductShot.module.css";
 
 interface ProductShotProps {
   /** The work's screenshots, by screen (Project.shots, WorkEntry.shots). */

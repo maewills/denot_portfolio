@@ -29,9 +29,12 @@ draws the bookplate into the brand's files at build time.
 ## `src/components`
 
 Shared pieces of every page sit at the root (the nav, the footer, the page
-frame, the cookie banner). Each part of the site has a folder: `home`,
-`folio` and `case-study` (the work), `art`, `field-notes`, `links`,
-`season`, `ornaments`.
+frame and its entrance, `Reveal`, the cookie banner). Each part of the site
+has a folder: `home`, `folio` and `case-study` (the work), `art`,
+`field-notes`, `links`, `season`, `ornaments`. `work` holds the pieces the
+book, the studies and the Work page all draw (the screenshot frames, the
+paragraphs, roman numbers), so `folio` and `case-study` lean on it and never
+on each other.
 
 ## `src/app`
 

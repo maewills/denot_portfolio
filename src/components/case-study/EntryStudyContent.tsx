@@ -6,7 +6,7 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "./Paragraphs";
+import { Paragraphs } from "@/components/work/Paragraphs";
 import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
 import styles from "./CaseStudy.module.css";
 

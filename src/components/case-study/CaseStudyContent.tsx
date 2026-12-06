@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { roman } from "@/components/folio/flip-math";
+import { roman } from "@/components/work/roman";
 import { workUrl } from "@/lib/site/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
@@ -10,7 +10,7 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "./Paragraphs";
+import { Paragraphs } from "@/components/work/Paragraphs";
 import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
 import styles from "./CaseStudy.module.css";
 

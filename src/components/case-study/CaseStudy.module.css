@@ -152,7 +152,7 @@
   color: var(--color-charcoal);
 }
 
-/* The shots reuse the book's frames, sized here by their own --u. */
+/* The shots reuse the book's frames (work/ProductShot.tsx), sized here by their own --u. */
 .shots {
   --u: clamp(4px, 0.95vw, 7px);
   --shade: var(--k-40-20-4);

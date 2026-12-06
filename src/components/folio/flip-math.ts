@@ -143,24 +143,3 @@ export function turnTarget(index: number, dir: 1 | -1, count: number): number | 
 export function modeForWidth(width: number): FolioMode {
   return width >= SPREAD_MIN_WIDTH ? "spread" : "leaf";
 }
-
-const NUMERALS: [number, string][] = [
-  [10, "X"],
-  [9, "IX"],
-  [5, "V"],
-  [4, "IV"],
-  [1, "I"],
-];
-
-/** Plate numbers are set in roman numerals. */
-export function roman(value: number): string {
-  let rest = Math.max(0, Math.floor(value));
-  let out = "";
-  for (const [amount, numeral] of NUMERALS) {
-    while (rest >= amount) {
-      out += numeral;
-      rest -= amount;
-    }
-  }
-  return out;
-}
