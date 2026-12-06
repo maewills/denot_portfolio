@@ -314,10 +314,11 @@ A page is never told who reloads it. So every page keeps watch while it is there
 | `script` | no `left_from` | Asked for from where the page cannot see: a browser extension's own content script, or a `<meta http-equiv="refresh">` |
 | `browser` | `reload_key` true | The visitor, from the keyboard |
 | `browser` | `pointer` `top` | The visitor, most likely: the pointer had gone up to the browser's own buttons |
-| `browser` | neither | Not the page and not the visitor's hands: an extension reloading the tab from its background (`chrome.tabs.reload`), the developer tools, or the browser itself |
+| `browser` | `pointer` `in`, `focused` true, `reload_key` false | Not the page, and not a reload key or the browser's buttons: the pointer was on the page and the page had the keyboard. An extension reloading the tab from its background (`chrome.tabs.reload`), the developer tools, the browser itself, or a way of asking the page never sees (its own right-click menu's Reload, a Touch Bar) |
+| `browser` | anything else | The hands cannot tell. The pointer can reach the reload button without crossing the page's top edge: from another window, or before it ever came over a page just loaded (`out`, `unseen`). And a reload key pressed while the address bar has the keyboard never reaches the page (`focused` false). Read `idle_ms` and `lived_ms` with it |
 | `unknown` | | A browser without the Navigation API (older Safari and Firefox): only the hands can be read |
 
-Each row but the last was checked in a real Chrome with a real extension, real key presses and a real click on the reload button. `e2e/reload-causes.spec.ts` keeps the extension's three ways checked (it loads one into Chromium), and `e2e/analytics.spec.ts` the page's own side. To rule extensions in or out by hand, load the page in a private window: they do not run there unless allowed to.
+The `script` rows, the reload key, the `top` pointer and an extension's background were each checked in a real Chrome with a real extension, real key presses and a real click on the reload button. `e2e/reload-causes.spec.ts` keeps the extension's three ways checked (it loads one into Chromium), and `e2e/analytics.spec.ts` the page's own side. To rule extensions in or out by hand, load the page in a private window: they do not run there unless allowed to.
 
 ### Tests
 
