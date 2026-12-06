@@ -21,21 +21,21 @@ import {
 } from "./flip-math";
 
 /** The turn being drawn: the page between work `a` and work `a + 1` is in the air. */
-export interface StagedTurn {
+export type StagedTurn = {
   a: number;
   mode: FolioMode;
   /** Width of one page in px, measured when the turn began. */
   width: number;
   /** The pose the page mounts in. */
   start: number;
-}
+};
 
 type Plan =
   | { kind: "play"; from: number; to: number; duration: number; ease: (t: number) => number; target: number; method: TurnMethod }
   | { kind: "drag" }
   | { kind: "peek" };
 
-interface Drag {
+type Drag = {
   x: number;
   y: number;
   id: number;
@@ -48,16 +48,16 @@ interface Drag {
   lastX: number;
   lastT: number;
   velocity: number;
-}
+};
 
-interface FlipOptions {
+type FlipOptions = {
   count: number;
   index: number;
   setIndex: (index: number) => void;
   /** With reduced motion a turn is an instant swap. */
   reducedMotion: boolean;
   onTurned?: (index: number, method: TurnMethod) => void;
-}
+};
 
 /** A drag has to move this far sideways before it counts as a turn, not a tap. */
 const DRAG_LOCK = 8;

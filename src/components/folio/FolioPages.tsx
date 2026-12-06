@@ -12,7 +12,7 @@ import { Paragraphs } from "@/components/work/Paragraphs";
 import { ProductShot } from "@/components/work/ProductShot";
 import styles from "./Folio.module.css";
 
-export interface PageProps {
+export type PageProps = {
   project: Project;
   /** Position in the book, from 0. */
   index: number;
@@ -27,7 +27,7 @@ export interface PageProps {
    */
   interactive?: boolean;
   onNext?: () => void;
-}
+};
 
 const plate = (t: T, index: number, count: number) => fillIn(t("book.plate"), { n: roman(index + 1), count: roman(count) });
 

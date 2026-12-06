@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SocialIcon } from "@/components/SocialIcon";
 import { holdPage } from "@/lib/motion/page-hold";
 
-interface KofiPopupProps {
+type KofiPopupProps = {
   /** The Ko-fi page (https://ko-fi.com/<name>): where the button goes when
    *  the popup cannot open. */
   href: string;
@@ -20,7 +20,7 @@ interface KofiPopupProps {
     close: string;
   };
   className?: string;
-}
+};
 
 /** A press meant for the browser itself: a new tab or window, a download. */
 const forTheBrowser = (event: MouseEvent) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;

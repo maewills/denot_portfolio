@@ -4,7 +4,7 @@ import { pictureProps } from "@/lib/media/media-sizes";
 import type { ProjectShot } from "@/lib/site/project-types";
 import styles from "./ProductShot.module.css";
 
-interface ProductShotProps {
+type ProductShotProps = {
   /** The work's screenshots, by screen (Project.shots, WorkEntry.shots). */
   shots: Partial<Record<"desktop" | "phone", ProjectShot>> | undefined;
   device: "desktop" | "phone";
@@ -13,7 +13,7 @@ interface ProductShotProps {
   /** Load at once (used for the copies on a turning page, which must not pop in). */
   eager?: boolean;
   sizes?: string;
-}
+};
 
 /**
  * A product screenshot in a browser or phone frame. Work without one keeps the

@@ -75,13 +75,13 @@ function startFall(el: HTMLImageElement, finalY: number, delay: number, wavesLef
   });
 }
 
-interface FallingLeavesProps {
+type FallingLeavesProps = {
   count?: number;
   isFixed?: boolean;
   minSize?: number;
   maxSize?: number;
   zIndex?: number;
-}
+};
 
 export function FallingLeaves({
   count = 40,
