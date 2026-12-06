@@ -21,3 +21,8 @@ picture on the site. The code's words are only the fallback.
 
 - No em dashes in code, docs or site words (tests write it as the escape `\u2014`).
 - Run `npx tsc --noEmit`, `npx vitest run` and `npm run lint` before pushing.
+- For a change to a page, its motion or how Notion is read, also run
+  `npm run test:e2e -- --trace off` (it builds the site against stand-in
+  Notion and PostHog; no account needed). CI (`.github/workflows/checks.yml`)
+  runs the first three on every push and the end-to-end suite on pull
+  requests and nightly.
