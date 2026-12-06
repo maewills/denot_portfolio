@@ -8,7 +8,7 @@ import { useLeaving } from "@/lib/motion/use-leaving";
 import { entrancePlays } from "@/lib/motion/entrance";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
-import { holdPage } from "@/lib/page-hold";
+import { holdPage } from "@/lib/motion/page-hold";
 import { FestiveButton } from "@/components/season/FestiveButton";
 import { SeasonControls } from "@/components/season/SeasonControls";
 import { SeasonPrompt } from "@/components/season/SeasonPrompt";

@@ -21,7 +21,7 @@ const ticker = vi.hoisted(() => ({ add: vi.fn(), remove: vi.fn(), lagSmoothing: 
 const update = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/gsap", () => ({ gsap: { ticker }, ScrollTrigger: { update } }));
 const setSmoothScroll = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/page-hold", () => ({ setSmoothScroll }));
+vi.mock("@/lib/motion/page-hold", () => ({ setSmoothScroll }));
 
 import { SmoothScroll } from "./SmoothScroll";
 

@@ -661,7 +661,7 @@ test.describe("the fonts", () => {
 test.describe("the phone menu", () => {
   // One sheet with the bar, from the bar to the foot of the screen, laid out
   // as a book's contents page, over a page that holds still beneath it
-  // (Nav.tsx, src/lib/page-hold.ts).
+  // (Nav.tsx, src/lib/motion/page-hold.ts).
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   const sheet = (page: Page) => page.locator("#nav-menu");
