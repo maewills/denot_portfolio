@@ -89,6 +89,13 @@ const LIGHTS = ["#ff5a4d", "#ffc14a", "#fff2c4", "#58c7b5", "#ff8a3c", "#7fb2ff"
 const EYE_COLOUR = "#ffd45e";
 
 /**
+ * The scene being drawn: the ids its defs go by, the landscape, how that
+ * picture covers the box, and the box's size. Every season and each of its
+ * parts draws onto the same one; a part's own `random` is passed beside it.
+ */
+type Stage = { id: string; land: Landscape; map: ReturnType<typeof coverMap>; w: number; h: number };
+
+/**
  * Loose Christmas lights in the trees, no strings, blinking in a pattern
  * (lights.ts). The bulbs are wired to the circuits in turn from left to
  * right, as if along a string draped across the trees, so every circuit has
@@ -96,9 +103,9 @@ const EYE_COLOUR = "#ffd45e";
  * out; and its light, which the circuit switches: the bulb lit, a point of
  * white on it and its glow in the leaves round it.
  */
-function winter(id: string, land: Landscape, w: number, h: number): string {
+function winter(stage: Stage): string {
+  const { id, land, map: { unit }, w, h } = stage;
   const random = sceneRandom(71);
-  const { unit } = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
   const points = spreadOnFoliage(land, w, h, 0.3, 20 * unit, random);
   const circuit = new Map(
     points
@@ -211,7 +218,8 @@ function dewDrop(id: string, on: "leaf" | "grass", x: number, y: number, r: numb
 }
 
 /** A little dew on the leaves and the blossom: most of it is in the grass. */
-function leafDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+function leafDew(stage: Stage, random: () => number): string {
+  const { id, land, map, w, h } = stage;
   const cell = (land.width / MASK_COLS) * map.scale;
   return spreadOnFoliage(land, w, h, 0.045, cell * 2.2, random)
     .map(([x, y]) => dewDrop(id, "leaf", x, y, map.unit * (1.8 + random() * 1.3), random))
@@ -220,7 +228,8 @@ function leafDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>, 
 
 /** Dew in the grass, in the landscape's `dew` boxes: smaller further off,
  *  higher up the picture, and larger near the foot. */
-function grassDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+function grassDew(stage: Stage, random: () => number): string {
+  const { id, land, map, w, h } = stage;
   let body = "";
   for (const [x0, x1, y0, y1, count] of land.dew) {
     for (let k = 0; k < count; k++) {
@@ -241,7 +250,8 @@ function grassDew(id: string, land: Landscape, map: ReturnType<typeof coverMap>,
  *  them. Most flowers are small and a few nearer ones larger, the soft,
  *  out-of-focus one at the back, loose petals among them, and fewer and
  *  smaller towards a ragged edge. A pink haze sits behind each clump. */
-function blossomTree(land: Landscape, id: string, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number, crown: Ellipse = land.blossomTree): string {
+function blossomTree(stage: Stage, random: () => number, crown: Ellipse = stage.land.blossomTree): string {
+  const { id, land, map, w, h } = stage;
   // A mask cell's width on screen: the blossom is sized to the picture, so
   // the crown is as full on a phone as on a wide screen.
   const cell = (land.width / MASK_COLS) * map.scale;
@@ -359,7 +369,8 @@ export const LANTERN_GAP = 2.2;
  * foot, is over foliage. Each is lit pink from inside, sways a little in its
  * own time, and throws its light on the leaves round it.
  */
-function paperLanterns(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+function paperLanterns(stage: Stage, random: () => number): string {
+  const { id, land, map, w, h } = stage;
   const hundredths = (value: number) => Math.round(value * 100) / 100;
   const cell = (land.width / MASK_COLS) * map.scale;
   const across = map.x(1) - map.x(0);
@@ -392,7 +403,8 @@ function paperLanterns(id: string, land: Landscape, map: ReturnType<typeof cover
  *  it, in the tree's own widths. */
 export const GLOW_REACH = 5;
 
-function treeGlow(id: string, land: Landscape, map: ReturnType<typeof coverMap>, w: number, h: number, random: () => number): string {
+function treeGlow(stage: Stage, random: () => number): string {
+  const { id, land, map, w, h } = stage;
   const cell = (land.width / MASK_COLS) * map.scale;
   const across = map.x(1) - map.x(0);
   const down = map.y(1) - map.y(0);
@@ -431,7 +443,7 @@ function treeGlow(id: string, land: Landscape, map: ReturnType<typeof coverMap>,
 
 /** The light the lamps throw up into the tree in flower, laid over its
  *  blossom: brightest low in the crown, gone by its top. */
-function uplight(id: string, land: Landscape, map: ReturnType<typeof coverMap>): string {
+function uplight({ id, land, map }: Stage): string {
   const [tx, ty, rx, ry] = land.blossomTree;
   const across = map.x(1) - map.x(0);
   const down = map.y(1) - map.y(0);
@@ -441,26 +453,26 @@ function uplight(id: string, land: Landscape, map: ReturnType<typeof coverMap>):
   );
 }
 
-function spring(id: string, land: Landscape, w: number, h: number): string {
-  const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+function spring(stage: Stage): string {
+  const { id, land, map, w, h } = stage;
   // a seed for each part, so changing one never reshuffles another
   const body =
     `<defs>${dewDefs(id)}${lanternDefs(id)}</defs>` +
-    treeGlow(id, land, map, w, h, sceneRandom(101)) +
-    blossomTree(land, id, map, w, h, sceneRandom(83)) +
+    treeGlow(stage, sceneRandom(101)) +
+    blossomTree(stage, sceneRandom(83)) +
     // the other trees in flower, each from its own seed
-    land.blossomMore.map((crown, i) => blossomTree(land, id, map, w, h, sceneRandom(107 + i * 6), crown)).join("") +
-    uplight(id, land, map) +
-    paperLanterns(id, land, map, w, h, sceneRandom(103)) +
-    leafDew(id, land, map, w, h, sceneRandom(89)) +
-    grassDew(id, land, map, w, h, sceneRandom(97));
+    land.blossomMore.map((crown, i) => blossomTree(stage, sceneRandom(107 + i * 6), crown)).join("") +
+    uplight(stage) +
+    paperLanterns(stage, sceneRandom(103)) +
+    leafDew(stage, sceneRandom(89)) +
+    grassDew(stage, sceneRandom(97));
   return svg(id, w, h, map.unit, body);
 }
 
 /** Autumn's eyes in the trees: a pair of slanted almonds, glowing, with slit
  *  pupils that glance about as the eyes open, blink and close. */
-function autumn(id: string, land: Landscape, w: number, h: number): string {
-  const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+function autumn(stage: Stage): string {
+  const { id, land, map, w, h } = stage;
   let body = "";
   land.eyes.forEach(([fx, fy, radius], i) => {
     const x = map.x(fx);
@@ -477,7 +489,7 @@ function autumn(id: string, land: Landscape, w: number, h: number): string {
     }
     body += "</g>";
   });
-  return svg(id, w, h, map.unit, body + pumpkins(id, land, map));
+  return svg(id, w, h, map.unit, body + pumpkins(stage));
 }
 
 /** How long each lantern's candle takes to go round its flicker, in seconds:
@@ -490,7 +502,7 @@ export const CANDLE_CYCLE: [number, number] = [2.6, 4.4];
  * the air round it and throws a pool of light on the ground, all
  * flickering together as a flame does. A soft shadow sits under it.
  */
-function pumpkins(id: string, land: Landscape, map: ReturnType<typeof coverMap>): string {
+function pumpkins({ id, land, map }: Stage): string {
   const random = sceneRandom(61);
   const hundredths = (value: number) => Math.round(value * 100) / 100;
   let body =
@@ -521,9 +533,8 @@ function pumpkins(id: string, land: Landscape, map: ReturnType<typeof coverMap>)
   return body;
 }
 
-function summer(land: Landscape, w: number, h: number): string {
+function summer({ land, map }: Stage): string {
   const random = sceneRandom(97);
-  const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
   let body = "";
   for (let i = 0; i < 46; i++) {
     const zone = land.zones[Math.floor(random() * land.zones.length)];
@@ -540,9 +551,10 @@ function summer(land: Landscape, w: number, h: number): string {
 /** The markup for `season`'s Festive pieces over `land`, in a box of w x h. */
 export function drawScene(season: Season, land: Landscape, id: string, w: number, h: number): Markup {
   if (w <= 0 || h <= 0) return madeHere("");
+  const stage: Stage = { id, land, map: coverMap(w, h, land.width, land.height, land.focusX, land.focusY), w, h };
   // shapes from the code's own numbers and colours
-  if (season === "winter") return madeHere(winter(id, land, w, h));
-  if (season === "spring") return madeHere(spring(id, land, w, h));
-  if (season === "summer") return madeHere(summer(land, w, h));
-  return madeHere(autumn(id, land, w, h));
+  if (season === "winter") return madeHere(winter(stage));
+  if (season === "spring") return madeHere(spring(stage));
+  if (season === "summer") return madeHere(summer(stage));
+  return madeHere(autumn(stage));
 }
