@@ -32,6 +32,6 @@ export function run(main: () => Promise<void> | void): void {
     .then(main)
     .catch((error: unknown) => {
       if (process.env.DEBUG) console.error(error);
-      fail(notionErrorText(error));
+      fail(notionErrorText(error, "anything"));
     });
 }

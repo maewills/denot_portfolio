@@ -105,7 +105,7 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
     const key = rows[i][0];
     if (result.status === "rejected") {
       rethrowNextSignal(result.reason);
-      log.error(`The page body of "${key}" could not be read: ${notionErrorText(result.reason)}`);
+      log.error(`The page body of "${key}" could not be read: ${notionErrorText(result.reason, "page")}`);
       out.unread.push(key);
     } else if (says(result.value)) out.read[key] = result.value;
   });
@@ -211,7 +211,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
       lastGood ??= error.content;
       return lastGood;
     }
-    log.error(`Notion could not be read: ${notionErrorText(error)} Showing the last good content until then.`);
+    log.error(`Notion could not be read: ${notionErrorText(error, "database")} Showing the last good content until then.`);
     return lastGood ?? UNREAD;
   }
 });

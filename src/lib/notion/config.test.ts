@@ -106,10 +106,21 @@ describe("the token", () => {
   });
 
   it("names what Notion's refusal means, never the token", () => {
-    expect(notionRefusal({ status: 401, code: "unauthorized" })).toMatch(/^Notion refused NOTION_TOKEN/);
-    expect(notionRefusal({ status: 404, code: "object_not_found" })).toMatch(/Connections/);
-    expect(notionRefusal({ status: 403, code: "restricted_resource" })).toMatch(/Read content/);
-    expect(notionRefusal(new Error("socket hang up"))).toBeUndefined();
+    expect(notionRefusal({ status: 401, code: "unauthorized" }, "database")).toMatch(/^Notion refused NOTION_TOKEN/);
+    expect(notionRefusal({ status: 404, code: "object_not_found" }, "database")).toMatch(/Connections/);
+    expect(notionRefusal({ status: 403, code: "restricted_resource" }, "page")).toMatch(/Read content/);
+    expect(notionRefusal(new Error("socket hang up"), "database")).toBeUndefined();
+  });
+
+  it("says what a 404 means by what was asked for: only the database's is a missing connection", () => {
+    const gone = Object.assign(new Error("Could not find block with ID: b1."), { status: 404, code: "object_not_found" });
+    expect(notionRefusal(gone, "database")).toMatch(/isn't connected to it/);
+    for (const asked of ["page", "block"] as const) {
+      const text = notionRefusal(gone, asked)!;
+      expect(text).toMatch(new RegExp(`^Notion can't find the ${asked} \\(Could not find block with ID: b1\\.\\): it has been deleted`));
+      expect(text).not.toMatch(/isn't connected/);
+    }
+    expect(notionRefusal(gone, "anything")).toMatch(/^Notion can't find what was asked for \(Could not find block with ID: b1\.\)\. If that is the database/);
   });
 
   it("tells a page or block that is gone from other failures, and words any failure", () => {
@@ -117,8 +128,8 @@ describe("the token", () => {
     expect(isNotionNotFound({ code: "object_not_found" })).toBe(true);
     expect(isNotionNotFound({ status: 429 })).toBe(false);
     expect(isNotionNotFound(null)).toBe(false);
-    expect(notionErrorText({ status: 401, code: "unauthorized" })).toMatch(/^Notion refused NOTION_TOKEN/);
-    expect(notionErrorText(new Error("socket hang up"))).toBe("socket hang up");
+    expect(notionErrorText({ status: 401, code: "unauthorized" }, "database")).toMatch(/^Notion refused NOTION_TOKEN/);
+    expect(notionErrorText(new Error("socket hang up"), "page")).toBe("socket hang up");
   });
 });
 
