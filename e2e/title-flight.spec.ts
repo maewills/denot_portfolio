@@ -31,7 +31,13 @@ async function home(page: Page) {
           const h = document.querySelector<HTMLElement>("[data-hero-title]")!;
           const letters = h.querySelectorAll<HTMLElement>(".split-char");
           const last = letters.length ? letters[letters.length - 1] : h;
-          return Number(getComputedStyle(last).opacity) > 0.9 && Number(getComputedStyle(h).opacity) > 0.9;
+          // and stopped moving: a touch screen's fade up carries the heading
+          // the last few pixels after it is all but opaque (Hero.tsx), and a
+          // page that loads quickly is measured while it still rises
+          const rising = document
+            .getAnimations()
+            .some((a) => a instanceof CSSTransition && a.playState === "running" && a.effect instanceof KeyframeEffect && a.effect.target?.contains(h));
+          return Number(getComputedStyle(last).opacity) > 0.9 && Number(getComputedStyle(h).opacity) > 0.9 && !rising;
         }),
       { timeout: 12_000 },
     )

@@ -37,10 +37,15 @@ function pointCloud(count: number, [x, y, z, zOffset]: [number, number, number, 
 
 /**
  * Starts the night on `canvas`, lighter on a phone (`isMobile`). Returns
- * what stops it and gives back everything it made, or undefined where the
+ * what the window's pointer and size are handed to (HauntedScene listens
+ * from the moment it is drawn, so the canvas hears a resize in the order it
+ * always has), and what stops it and gives back everything it made; or
+ * undefined where the
  * browser will not make a WebGL context after all.
  */
-export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): (() => void) | undefined {
+export type Night = { pointer: (e: MouseEvent) => void; resize: () => void; stop: () => void };
+
+export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): Night | undefined {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({
@@ -104,7 +109,6 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): (() =>
     mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
   };
-  window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
   const handleResize = () => {
     const w = window.innerWidth;
@@ -113,7 +117,6 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): (() =>
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   };
-  window.addEventListener("resize", handleResize, { passive: true });
 
   let frameId: number;
   const clock = new Clock();
@@ -146,10 +149,8 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): (() =>
   };
   animate();
 
-  return () => {
+  const stop = () => {
     cancelAnimationFrame(frameId);
-    window.removeEventListener("mousemove", handleMouseMove);
-    window.removeEventListener("resize", handleResize);
     for (const cloud of [stars, fogParticles]) {
       cloud.geometry.dispose();
       cloud.material.dispose();
@@ -159,4 +160,5 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): (() =>
     orbGeometry.dispose();
     renderer.dispose();
   };
+  return { pointer: handleMouseMove, resize: handleResize, stop };
 }

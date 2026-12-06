@@ -1,7 +1,7 @@
 /**
  * The night over the hero (haunted-night.ts), with three.js stood in for:
  * stopping it gives back every geometry and material it made, the orbs' own
- * materials among them, and the renderer, and stops listening.
+ * materials among them, and the renderer.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -105,7 +105,7 @@ describe("startNight", () => {
     ["a desktop", false, 12],
     ["a phone", true, 5],
   ])("on %s, gives back everything it made once stopped, each orb's own material too", (_, isMobile, orbs) => {
-    const stop = startNight(document.createElement("canvas"), isMobile)!;
+    const { stop } = startNight(document.createElement("canvas"), isMobile)!;
     const kinds = made.disposable.map(({ kind }) => kind);
     expect(kinds.filter((kind) => kind === "MeshBasicMaterial")).toHaveLength(orbs);
     expect(kinds.filter((kind) => kind === "PointsMaterial")).toHaveLength(2);
@@ -116,9 +116,11 @@ describe("startNight", () => {
     expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
   });
 
-  it("stops listening to the mouse and the window's size once stopped", () => {
-    const removed = vi.spyOn(window, "removeEventListener");
-    startNight(document.createElement("canvas"), false)!();
-    expect(removed.mock.calls.map(([type]) => type).sort()).toEqual(["mousemove", "resize"]);
+  it("listens to nothing itself: the scene hands it the pointer and the window's size", () => {
+    const added = vi.spyOn(window, "addEventListener");
+    const night = startNight(document.createElement("canvas"), false)!;
+    expect(added).not.toHaveBeenCalled();
+    expect(() => night.pointer(new MouseEvent("mousemove", { clientX: 10, clientY: 10 }))).not.toThrow();
+    expect(() => night.resize()).not.toThrow();
   });
 });

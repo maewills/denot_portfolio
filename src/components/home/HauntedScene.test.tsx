@@ -10,7 +10,7 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const night = vi.hoisted(() => ({ loaded: false, stop: vi.fn(), start: vi.fn() }));
+const night = vi.hoisted(() => ({ loaded: false, stop: vi.fn(), start: vi.fn(), pointer: vi.fn(), resize: vi.fn() }));
 vi.mock("./haunted-night", () => {
   night.loaded = true;
   return { startNight: night.start };
@@ -108,7 +108,9 @@ describe("the night itself", () => {
 
   beforeEach(() => {
     night.loaded = false;
-    night.start.mockReset().mockReturnValue(night.stop);
+    night.start.mockReset().mockReturnValue({ stop: night.stop, pointer: night.pointer, resize: night.resize });
+    night.pointer.mockReset();
+    night.resize.mockReset();
     night.stop.mockReset();
   });
   afterEach(() => {
@@ -117,8 +119,9 @@ describe("the night itself", () => {
   });
 
   // first, before any test here has loaded it
-  it("never loads three.js without WebGL", async () => {
-    hydrate();
+  it("never loads three.js without WebGL, nor sizes the canvas", async () => {
+    const canvas = hydrate();
+    expect(canvas.style.height).toBe("");
     await act(async () => {});
     expect(night.loaded).toBe(false);
     expect(night.start).not.toHaveBeenCalled();
@@ -129,9 +132,29 @@ describe("the night itself", () => {
     const canvas = hydrate();
     await act(async () => {});
     expect(night.start).toHaveBeenCalledWith(canvas, false);
+    window.dispatchEvent(new Event("resize"));
+    expect(night.resize).toHaveBeenCalledTimes(1);
     act(() => root!.unmount());
     root = undefined;
     expect(night.stop).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event("resize"));
+    expect(night.resize).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes the window's size from the first draw, before three.js has come, and keeps it", () => {
+    withWebGL();
+    const added = vi.spyOn(window, "addEventListener");
+    const canvas = hydrate();
+    expect([canvas.style.width, canvas.style.height]).toEqual([`${window.innerWidth}px`, `${window.innerHeight}px`]);
+    const tall = window.innerHeight;
+    Object.defineProperty(window, "innerHeight", { value: tall + 84, configurable: true });
+    window.dispatchEvent(new Event("resize"));
+    expect(canvas.style.height).toBe(`${tall + 84}px`);
+    Object.defineProperty(window, "innerHeight", { value: tall, configurable: true });
+    // in the same commit as the title's flight, not after the import
+    expect(added.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(["resize", "mousemove"]));
+    expect(night.start).not.toHaveBeenCalled();
+    added.mockRestore();
   });
 
   it("does not start a night for a canvas already gone by the time it loads", async () => {

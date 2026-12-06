@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
+import type { Night } from "./haunted-night";
 
 const COARSE_POINTER = "(pointer: coarse)";
 
@@ -45,17 +46,35 @@ export function HauntedScene() {
 
     // three.js comes only now, with WebGL known to be there, and not in the
     // page's first download (haunted-night.ts).
-    let stop: (() => void) | undefined;
+    let night: Night | undefined;
     let gone = false;
     import("./haunted-night").then(
       ({ startNight }) => {
-        if (!gone) stop = startNight(canvas, isMobileWidth());
+        if (!gone) night = startNight(canvas, isMobileWidth());
       },
       () => {}, // not loaded: the CSS backgrounds carry the look, as without WebGL
     );
+    // The canvas takes the window's size now, and on every resize, not once
+    // three.js has come (the renderer sizes it the same way): the page is
+    // laid out as it always was before the title's flight measures it
+    // (TitleFlight.tsx), however long three.js takes to arrive.
+    const fit = () => {
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+    };
+    fit();
+    const onMove = (e: MouseEvent) => night?.pointer(e);
+    const onResize = () => {
+      fit();
+      night?.resize();
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       gone = true;
-      stop?.();
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("resize", onResize);
+      night?.stop();
     };
   }, []);
 
