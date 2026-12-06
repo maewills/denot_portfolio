@@ -362,7 +362,7 @@ them out to the pixel as before.
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' and Page rows' words laid over it), pictures |
 | `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
-| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest |
+| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest. Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two read a divider differently, as [How the page is read](#how-the-page-is-read) says |
 | `src/lib/pages/page-words.ts` | The Page rows' words laid over their page's slots |
 | `src/lib/content/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
 | `src/lib/pages/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
@@ -499,8 +499,10 @@ The same rules hold on every page (`src/lib/pages/page-body.ts`):
   six pages after Links below, a label in bold works too, with or without its
   colon: **Last updated** 28 November 2026.
 - **A divider closes the page.** On Sponsor, Privacy and Terms, the words
-  after a divider are the page's closing words. On a page with no closing
-  words, a divider is only a line across the page and changes nothing.
+  after a divider are the page's closing words. On the other pages, the CV
+  included, a divider is only a line across the page and changes nothing:
+  the words after it belong to the part (and the entry) above it. The CV's
+  closing is the last heading it does not know, never a divider.
 - **Every other paragraph, list item or quote is a line.** Bullets and
   numbers count the same, except where a part below says otherwise.
 
