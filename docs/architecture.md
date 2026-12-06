@@ -15,8 +15,8 @@ other way, so two packages can never come to depend on each other.
 | `notion`, `motion`, `season` | `notion` is Notion as it is: the client, the database's rows (`rows.ts`), blocks and properties. It knows nothing of the site's pages. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
 | `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
-| `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), and the reader a component uses (`words.ts`, `reader.ts`). |
-| `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`); the seed for Site Copy rows. |
+| `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), the reader a component uses (`words.ts`, `reader.ts`), and the seed that adds a Site Copy row for each slot Notion has none for (`seed.ts`). |
+| `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`). |
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
 | `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed and cards; the brand's files. |
 
