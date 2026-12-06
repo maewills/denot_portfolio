@@ -28,13 +28,13 @@
  * chapter's name: as the code has it, or as its `portfolio.theme.<id>.title`
  * row renames it.
  */
-import { projects } from "@/lib/site/projects";
+import { findProject } from "@/lib/site/projects";
 import type { WorkWords } from "@/lib/notion/rows";
 import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
 import { blankListPast, copyText, type SiteCopy } from "@/lib/copy/slots";
 import { defaultWords } from "@/lib/copy/site-copy";
 import { themeKey, type Filing } from "@/lib/copy/profile";
-import { ENTRIES, THEMES } from "@/lib/site/portfolio";
+import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 
 /** Each field of a Work row and the slot it fills, by the kind of work
@@ -46,9 +46,9 @@ const SLOTS: Record<"project" | "entry", [keyof WorkWords, string][]> = {
 
 /** The work an id names, and where its slots are. */
 function workAt(id: string): { prefix: string; kind: "project" | "entry"; url?: string } | undefined {
-  const project = projects.find((p) => p.id === id);
+  const project = findProject(id);
   if (project) return { prefix: `book.project.${id}`, kind: "project", url: project.site?.url };
-  const entry = ENTRIES.find((e) => e.slug === id);
+  const entry = findEntry(id);
   if (entry) return { prefix: `portfolio.entry.${id}`, kind: "entry", url: entry.site?.url };
   return undefined;
 }
