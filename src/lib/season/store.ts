@@ -16,8 +16,6 @@ import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, w
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 import { session } from "@/lib/safe-storage";
 
-/** Fired on window after the season (the picker, or the bookmark's switch) or Festive (the lightbulb in the corner) changes. */
-export const SEASON_CHANGE_EVENT = "denot:season-change";
 /** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */
 export const SEASON_NIGHT_EVENT = "denot:season-night" as const;
 /**
@@ -96,10 +94,15 @@ const listeners = new Set<() => void>();
 
 function emit(): void {
   listeners.forEach((listener) => listener());
-  window.dispatchEvent(new Event(SEASON_CHANGE_EVENT));
 }
 
-function subscribe(listener: () => void): () => void {
+/**
+ * Calls `listener` after the season (the picker, or the bookmark's switch)
+ * or Festive (the lightbulb in the corner) changes, and follows a change
+ * made in another tab. Returns how to stop. useSeason and useFestive are
+ * how React listens; the tests listen here as React does.
+ */
+export function subscribeToSeason(listener: () => void): () => void {
   listeners.add(listener);
   // Another tab changed its mind: follow it.
   const onStorage = (event: StorageEvent) => {
@@ -177,12 +180,12 @@ function motionAllowed(): boolean {
 
 /** The season being shown. Autumn on the server and until hydration. */
 export function useSeason(): Season {
-  return useSyncExternalStore(subscribe, readSeason, () => DEFAULT_SEASON);
+  return useSyncExternalStore(subscribeToSeason, readSeason, () => DEFAULT_SEASON);
 }
 
 /** Whether Festive decorations are on. Off on the server. */
 export function useFestive(): boolean {
-  return useSyncExternalStore(subscribe, readFestiveAttr, () => false);
+  return useSyncExternalStore(subscribeToSeason, readFestiveAttr, () => false);
 }
 
 /**
