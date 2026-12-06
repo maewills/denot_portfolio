@@ -1,6 +1,6 @@
 /**
  * Regenerates src/app/season-tokens.css from the colour tokens used under
- * src/ and the palettes in src/lib/season/palette.ts.
+ * src/ and the palettes in src/lib/season/tokens/palette.ts.
  *
  *   npm run season:tokens
  *
@@ -9,7 +9,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { TOKENS_FILE, buildSeasonTokens, usedTokens } from "../src/lib/season/tokens-css";
+import { TOKENS_FILE, buildSeasonTokens, usedTokens } from "../src/lib/season/tokens/tokens-css";
 
 const root = process.cwd();
 writeFileSync(path.join(root, TOKENS_FILE), buildSeasonTokens(root));

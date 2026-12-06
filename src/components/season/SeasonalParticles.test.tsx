@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DRIFT_FADE_MS, SEED_DRIFT_MS } from "@/lib/season/drift";
+import { DRIFT_FADE_MS, SEED_DRIFT_MS } from "@/lib/season/scene/drift";
 import type { Season } from "@/lib/season/season";
 
 const state = vi.hoisted(() => ({ season: "winter" as Season, reduced: false }));

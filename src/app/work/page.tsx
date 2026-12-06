@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
-import { Paragraphs } from "@/components/case-study/Paragraphs";
+import { Paragraphs } from "@/components/work/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
-import { ProductShot } from "@/components/folio/ProductShot";
+import { ProductShot } from "@/components/work/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { sceneRandom } from "@/lib/season/cover";
-import { SCENE_LAYERS, layerSrc } from "@/lib/links/parallax";
+import { sceneRandom } from "@/lib/season/scene/cover";
+import { SCENE_LAYERS, layerSrc } from "@/lib/bio-scene/parallax";
 
 /** The pieces that drift down through the picture (up, in summer): where
  *  each starts across the screen, its size, how long one fall takes, when it

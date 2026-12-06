@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { SEASONS, type Season } from "@/lib/season/season";
-import { BAT_ART } from "@/lib/season/scenery";
+import { BAT_ART } from "@/lib/season/scene/scenery";
 
 const state = vi.hoisted(() => ({ season: "autumn" as Season, festive: true }));
 vi.mock("@/lib/season/store", () => ({ useSeason: () => state.season, useFestive: () => state.festive }));

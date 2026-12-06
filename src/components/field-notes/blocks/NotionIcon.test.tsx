@@ -1,5 +1,5 @@
 /**
- * A page's or a callout's icon (src/components/field-notes/NotionIcon.tsx):
+ * A page's or a callout's icon (src/components/field-notes/blocks/NotionIcon.tsx):
  * an emoji as text, a picture through the site's /media/ route at the size
  * it is shown.
  */

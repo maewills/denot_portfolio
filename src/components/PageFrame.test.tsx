@@ -18,7 +18,7 @@ const said = (words: Words) => `stamp:${words["ex.stamp.1"]}`;
 vi.mock("@/components/Nav", () => ({ Nav: ({ words }: { words: Words }) => <nav data-words={said(words)} /> }));
 vi.mock("@/components/Footer", () => ({ Footer: () => <footer /> }));
 vi.mock("@/components/UnderLeafSection", () => ({ UnderLeafSection: ({ words }: { words: Words }) => <section data-words={said(words)} /> }));
-vi.mock("@/components/field-notes/Reveal", () => ({ Reveal: ({ children }: { children: ReactNode }) => <div data-reveal="">{children}</div> }));
+vi.mock("@/components/Reveal", () => ({ Reveal: ({ children }: { children: ReactNode }) => <div data-reveal="">{children}</div> }));
 
 import { PageFrame } from "./PageFrame";
 

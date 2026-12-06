@@ -635,7 +635,7 @@
 .pg-folio-figure figcaption {
   text-align: center;
 }
-/* The product's screens, in the book's own frames (folio/ProductShot.tsx),
+/* The product's screens, in the book's own frames (work/ProductShot.tsx),
    sized here by their own --u as a case study does */
 .pg-folio-shots {
   --u: clamp(4px, 0.95vw, 7px);

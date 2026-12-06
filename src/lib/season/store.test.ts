@@ -18,9 +18,9 @@ let nights: CustomEvent<import("./store").NightDetail>[];
 let startAgain: ReturnType<typeof vi.fn>;
 
 /** SeasonNight's part: take the change on and remember it, to swap at "full dark". */
-const takeNight = (event: Event) => {
+const takeNight = (event: CustomEvent<import("./store").NightDetail>) => {
   event.preventDefault();
-  nights.push(event as CustomEvent<import("./store").NightDetail>);
+  nights.push(event);
 };
 
 function motion(allowed: boolean) {
@@ -91,7 +91,7 @@ describe("a change of season on a page without an opening", () => {
 
   it("says a season was chosen at once, before dusk falls, with where it was chosen", () => {
     const chosen: CustomEvent<import("./store").ChosenDetail>[] = [];
-    const onChosen = (event: Event) => chosen.push(event as CustomEvent<import("./store").ChosenDetail>);
+    const onChosen = (event: CustomEvent<import("./store").ChosenDetail>) => chosen.push(event);
     window.addEventListener(store.SEASON_CHOSEN_EVENT, onChosen);
     store.setSeason("winter", "prompt");
     window.removeEventListener(store.SEASON_CHOSEN_EVENT, onChosen);

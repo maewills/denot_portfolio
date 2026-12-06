@@ -1,6 +1,6 @@
 /**
  * A Notion page's body as a tree of blocks, fetched and trimmed for the
- * renderer (src/components/field-notes/NotionBlocks.tsx).
+ * renderer (src/components/field-notes/blocks/NotionBlocks.tsx).
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/blocks.ts).
  *
  * Nothing here talks to Notion directly: the caller hands in the one call

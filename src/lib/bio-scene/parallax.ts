@@ -6,6 +6,8 @@
  * src/components/links/BioMotion.tsx. docs/links.md tells the whole story.
  */
 
+import { clamp } from "@/lib/clamp";
+
 import scene from "./scene.json";
 
 /** One layer of the painting, back to front. `depth` is how far it moves for
@@ -40,8 +42,6 @@ export const TILT_RANGE = { beta: 18, gamma: 22 } as const;
 
 /** How far a button leans towards the pointer, at its edge, in degrees. */
 export const LEAN = 5;
-
-export const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
 /**
  * One step of a value easing towards its target, the same whatever the frame

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { blockLabels, makeContext } from "@/components/field-notes/context";
+import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
 import { FollowBlock } from "@/components/FollowBlock";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
 import { JsonLd } from "@/components/JsonLd";
-import { NotionBody } from "@/components/field-notes/NotionBlocks";
+import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { noSuchPage } from "@/lib/content/missing";
 import { getNoteBody, getSiteContent } from "@/lib/content/store";

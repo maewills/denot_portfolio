@@ -42,8 +42,8 @@ export function SeasonNight() {
       delete root.dataset.night;
     };
 
-    const onNight = (event: Event) => {
-      const { swap, season, restart } = (event as CustomEvent<NightDetail>).detail;
+    const onNight = (event: CustomEvent<NightDetail>) => {
+      const { swap, season, restart } = event.detail;
       event.preventDefault(); // this component makes the swap, at full dark
       running?.cancel();
       unswapped = swap;

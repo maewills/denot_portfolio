@@ -1,9 +1,9 @@
 import { devices, expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
-import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/lights";
+import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/scene/lights";
 import { ACTION_GAP_MS, AFTER_BANNER_MS, PROMPT_AFTER_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
-import { SEED_DRIFT_MS } from "../src/lib/season/drift";
+import { SEED_DRIFT_MS } from "../src/lib/season/scene/drift";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner, essentialOnly } from "./support/analytics";
 import { animationsDone, frames, hydrated, jumpBy, runPast, scrollRest } from "./support/settle";

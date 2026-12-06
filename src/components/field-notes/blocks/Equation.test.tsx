@@ -1,5 +1,5 @@
 /**
- * Equations drawn on the server as MathML (src/components/field-notes/Equation.tsx):
+ * Equations drawn on the server as MathML (src/components/field-notes/blocks/Equation.tsx):
  * inline within words, set apart as a block, and a malformed one shown as
  * its source rather than breaking the page.
  */

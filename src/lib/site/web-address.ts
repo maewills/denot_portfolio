@@ -8,6 +8,8 @@
  * component, links out with it.
  */
 
+import { bareHost } from "@/lib/site-url";
+
 /** An address the work may link out to: http or https, and nothing else. */
 export function webAddress(raw: string | undefined): string | undefined {
   const href = (raw ?? "").trim();
@@ -26,7 +28,7 @@ export function webAddress(raw: string | undefined): string | undefined {
  *  "example.com". Words that are not an address are given back as they are. */
 export function hostOf(raw: string): string {
   try {
-    return new URL(raw).hostname.replace(/^www\./, "");
+    return bareHost(new URL(raw));
   } catch {
     return raw;
   }

@@ -9,7 +9,7 @@
  * own pages, as its full address or as a path Notion kept on its app, becomes
  * the path (./links.ts). Anything else must pass `safeHref`.
  */
-import { SITE_URL } from "@/lib/site-url";
+import { SITE_URL, sameSite } from "@/lib/site-url";
 import { notionPageIdFromHref, sitePathFromHref } from "./links";
 
 /**
@@ -45,7 +45,7 @@ export const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const
 export function leavesSite(href: string): boolean {
   if (!/^(https?:)?\/\//i.test(href.trim())) return false;
   try {
-    return new URL(href.trim(), SITE_URL).host.replace(/^www\./, "") !== new URL(SITE_URL).host;
+    return !sameSite(new URL(href.trim(), SITE_URL), new URL(SITE_URL));
   } catch {
     return false;
   }

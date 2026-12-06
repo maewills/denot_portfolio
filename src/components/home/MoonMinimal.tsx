@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { useFadeAway, type FadeAway } from "@/lib/hooks/use-fade-away";
+import { useFadeAway, type FadeAway } from "@/lib/motion/use-fade-away";
 
 /** The moon shows just long enough to register, then sets. */
 const SETTING: FadeAway = { after: 1500, transition: "opacity 2s cubic-bezier(0.4, 0, 0.6, 1)", goneAfter: 2100 };

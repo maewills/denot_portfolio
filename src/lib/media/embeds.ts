@@ -1,6 +1,6 @@
 /**
  * Recognising a YouTube or Vimeo address, so a Notion video or embed block
- * can become a click-to-load player (src/components/field-notes/VideoEmbed.tsx)
+ * can become a click-to-load player (src/components/field-notes/blocks/VideoEmbed.tsx)
  * rather than an iframe that contacts the host on page load.
  *
  * Imports nothing, so tests load it.

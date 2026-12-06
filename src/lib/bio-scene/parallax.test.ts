@@ -18,7 +18,6 @@ import {
   TILT_RANGE,
   TRAVEL,
   approach,
-  clamp,
   layerShift,
   layerSrc,
   lean,
@@ -233,13 +232,5 @@ describe("lean", () => {
 
   it("is flat for a button with no size", () => {
     expect(lean(5, 5, 0, 0).angle).toBe(0);
-  });
-});
-
-describe("clamp", () => {
-  it("keeps a number between two others", () => {
-    expect(clamp(5, 0, 1)).toBe(1);
-    expect(clamp(-5, 0, 1)).toBe(0);
-    expect(clamp(0.5, 0, 1)).toBe(0.5);
   });
 });

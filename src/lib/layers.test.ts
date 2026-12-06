@@ -15,7 +15,7 @@ const LIB = join(SRC, "lib");
 /** Lowest first. A package may import from any package on an earlier line, never a later one. */
 const LAYERS: string[][] = [
   // on their own: they import no other package of src/lib
-  ["analytics", "frames", "hooks", "html", "http", "links", "log"],
+  ["analytics", "bio-scene", "frames", "hooks", "html", "http", "log"],
   // Notion as it is (the client, rows, blocks and properties); the seasons, which report a change
   ["notion", "motion", "season"],
   // files and pictures kept in Notion, served from this site
@@ -81,6 +81,18 @@ describe("src/lib's layers", () => {
       }
     }
     expect(upward).toEqual([]);
+  });
+
+  it("leave the few modules at src/lib's root importing nothing of src/lib, so any layer may read them", () => {
+    // a root module sits outside every package, so the check above passes it by
+    const roots = SOURCES.filter((path) => dirname(path) === LIB);
+    expect(roots.map((path) => relative(LIB, path)).sort()).toEqual(["clamp.ts", "gsap.ts", "safe-storage.ts", "site-url.ts"]);
+    const reaching = roots.flatMap((path) =>
+      imports(path)
+        .filter((target) => !relative(LIB, target).startsWith(".."))
+        .map((target) => `${relative(SRC, path)} imports ${relative(SRC, target)}`),
+    );
+    expect(reaching).toEqual([]);
   });
 
   it("never import a component, but for the one stamp drawn at build time", () => {

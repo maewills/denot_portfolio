@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { drawScene } from "@/lib/season/scene";
+import { drawScene } from "@/lib/season/scene/scene";
 import { Markup } from "@/components/Markup";
-import type { Landscape } from "@/lib/season/scenery";
+import type { Landscape } from "@/lib/season/scene/scenery";
 import { useFestive, useSeason } from "@/lib/season/store";
 
 /**

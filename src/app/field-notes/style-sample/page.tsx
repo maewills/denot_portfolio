@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
-import { NotionBody } from "@/components/field-notes/NotionBlocks";
+import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
-import { blockLabels, makeContext } from "@/components/field-notes/context";
+import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
 import { getSiteContent } from "@/lib/content/store";
 import { fillIn } from "@/lib/copy/reader";
 import { fieldNotesT } from "@/lib/field-notes/meta";

@@ -1,5 +1,5 @@
 /**
- * Notion's rich text as the site draws it (src/components/field-notes/RichText.tsx):
+ * Notion's rich text as the site draws it (src/components/field-notes/blocks/RichText.tsx):
  * every annotation and colour, links kept on the site or sent to a new tab,
  * unsafe addresses dropped, and mentions of pages, dates and links.
  */

@@ -10,8 +10,11 @@
  * last two back into the path, which keeps a reader on the deployment they
  * are reading (a preview stays a preview) and in the same tab.
  *
- * No imports, so the build scripts and `npm test` can load it as it is.
+ * Imports only how two addresses are told apart (src/lib/site-url.ts, which
+ * imports nothing), by a relative path, so it loads as it is anywhere.
  */
+
+import { sameSite } from "../site-url";
 
 /** Where Notion keeps a path written as a link. */
 export const NOTION_APP = "https://app.notion.com";
@@ -32,8 +35,7 @@ export function sitePathFromHref(href: string, siteUrl: string): string | undefi
     return undefined;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-  const bare = (host: string) => host.toLowerCase().replace(/^www\./, "");
-  const own = bare(url.host) === bare(site.host);
+  const own = sameSite(url, site);
   const keptByNotion = url.origin === NOTION_APP;
   return own || keptByNotion ? `${url.pathname}${url.search}${url.hash}` : undefined;
 }

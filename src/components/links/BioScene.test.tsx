@@ -6,7 +6,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { SCENE_LAYERS, layerSrc } from "@/lib/links/parallax";
+import { SCENE_LAYERS, layerSrc } from "@/lib/bio-scene/parallax";
 import { BioScene, DRIFT } from "./BioScene";
 
 const draw = () => {

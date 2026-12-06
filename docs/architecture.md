@@ -7,11 +7,13 @@ reads it, lays it over its own fallback words, and draws the pages.
 
 Each package imports only from the ones above it in this table.
 `src/lib/layers.test.ts` reads every import and fails if one points the
-other way, so two packages can never come to depend on each other.
+other way, so two packages can never come to depend on each other. `field-notes/blocks` draws a page's Notion blocks (the view
+side of `src/lib/notion/blocks.ts`); the rest of `field-notes` is the notes'
+own cards, shelf and frame.
 
 | Package | What it holds |
 | --- | --- |
-| `analytics`, `frames`, `hooks`, `html`, `http`, `links`, `log` | Stand on their own. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
+| `analytics`, `bio-scene`, `frames`, `hooks`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
 | `notion`, `motion`, `season` | `notion` is Notion as it is: the client, blocks and properties, and the database's rows read by their Kind (`rows.ts`), each Kind meaning what the database says it does (an unticked Art row takes its chapter off the Art page; a Page row's Slug names a page). It imports nothing of the site's: which pages there are, and how their words are laid out, are `pages`' and `site`'s to say. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
 | `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
@@ -20,8 +22,21 @@ other way, so two packages can never come to depend on each other.
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
 | `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed and cards; the brand's files. |
 
-`src/lib/site-url.ts` (the site's own address) and `src/lib/gsap.ts` import
-nothing from `src/lib` and may be read by any layer.
+`hooks` only asks about the visitor's browser (the ask for less motion, a
+phone's width); what moves something, brings it in or takes it away, or
+holds the page still under a sheet (`page-hold.ts`), is `motion`'s, and may
+lean on `hooks` to ask.
+
+`season` keeps the season as the visitor has it at its root (`season.ts`,
+`store.ts`, `storage.ts`, `boot.ts`); `season/scene` draws its scenes and
+what falls, and `season/tokens` makes its colours.
+
+`src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts`,
+`src/lib/clamp.ts` (a number held between two bounds) and
+`src/lib/safe-storage.ts` (the browser's storage, safe where it is blocked;
+every use of storage but the season's boot script goes through it) import nothing from `src/lib` and may
+be read by any layer; `layers.test.ts` holds them to it,
+and to being the only modules at the root.
 
 Nothing in `src/lib` imports a component, but for `brand/stamp.ts`, which
 draws the bookplate into the brand's files at build time.
@@ -29,11 +44,20 @@ draws the bookplate into the brand's files at build time.
 ## `src/components`
 
 Shared pieces of every page sit at the root (the nav, the footer, the page
-frame, the cookie banner). Each part of the site has a folder: `home`,
-`folio` and `case-study` (the work), `art`, `field-notes`, `links`,
-`season`, `ornaments`.
+frame and its entrance, `Reveal`, the cookie banner). Each part of the site
+has a folder: `home`, `folio` and `case-study` (the work), `art`,
+`field-notes`, `links`, `season`, `ornaments`. `work` holds the pieces the
+book, the studies and the Work page all draw (the screenshot frames, the
+paragraphs, roman numbers), so `folio` and `case-study` lean on it and never
+on each other.
 
 ## `src/app`
 
-Routes only: each page reads its words from `src/lib/content/store.ts`,
-resolves the slots it draws, and hands them to components.
+Each page reads its words from `src/lib/content/store.ts` and resolves the
+slots it draws. The home page hands them to one component
+(`src/components/home/HomePage.tsx`), since what it draws moves in the
+browser. The inner pages are drawn on the server only, and each is drawn
+once, so each sets its own markup in its route and borrows components only
+for the pieces more than one page draws: About, CV, Work, Art and Sponsor
+inside `PageFrame`, Privacy and Terms inside `LegalPage`, the links page
+over `BioScene`. Field Notes' pages are made of `field-notes` components.

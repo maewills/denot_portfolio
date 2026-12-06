@@ -23,7 +23,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { projects } from "@/lib/site/projects";
-import { blockLabels } from "@/components/field-notes/context";
+import { blockLabels } from "@/components/field-notes/blocks/context";
 import { pagesCopyDefaults } from "./profile";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";

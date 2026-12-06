@@ -1,5 +1,5 @@
 /**
- * A YouTube or Vimeo video in a note (src/components/field-notes/VideoEmbed.tsx):
+ * A YouTube or Vimeo video in a note (src/components/field-notes/blocks/VideoEmbed.tsx):
  * nothing loads from the video's site until the button is pressed; then its
  * player, in the frame. The link under it opens the video on its own site.
  */

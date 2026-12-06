@@ -243,8 +243,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
       y = window.scrollY;
       if (Math.abs(y - from) > SCROLL_AWAY_PX) acted("scrolled");
     };
-    const onChosen = (event: Event) => {
-      setChosen((event as CustomEvent<ChosenDetail>).detail.season);
+    const onChosen = (event: CustomEvent<ChosenDetail>) => {
+      setChosen(event.detail.season);
       close("switched");
     };
     const onKey = (event: KeyboardEvent) => {

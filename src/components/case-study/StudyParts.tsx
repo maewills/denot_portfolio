@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ProductShot } from "@/components/folio/ProductShot";
+import { ProductShot } from "@/components/work/ProductShot";
 import { fillIn } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { ProjectShot } from "@/lib/site/project-types";
@@ -47,6 +47,34 @@ export function StudyShots({ shots, soon, visit }: { shots: Partial<Record<"desk
     </a>
   ) : (
     <div className={styles.shots}>{pictures}</div>
+  );
+}
+
+/**
+ * The facts as a library card: a date-due slip of rows (SlipRow) in its
+ * pocket, the work's name on the pocket's front (globals.css, "Ex Libris
+ * ornaments").
+ */
+export function StudyCard({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className={`pocket ${styles.card}`}>
+      <dl className={`slip ${styles.ledger}`}>{children}</dl>
+      <div className="pocket-front" aria-hidden="true">
+        <div className="pocket-label">
+          <p>{name}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One line of the card's slip: what it is, then what it says. */
+export function SlipRow({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="slip-row">
+      <dt>{term}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }
 

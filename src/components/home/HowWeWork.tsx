@@ -6,7 +6,7 @@ import Link from "next/link";
 import { makeT, type Words } from "@/lib/copy/words";
 import { LibraryCard } from "@/components/home/LibraryCard";
 import { Decorations } from "@/components/season/Decorations";
-import { ABOUT_LANDSCAPE } from "@/lib/season/scenery";
+import { ABOUT_LANDSCAPE } from "@/lib/season/scene/scenery";
 
 const RISE: Rise = { y: 40, duration: 1.2, ease: "power3.out" };
 

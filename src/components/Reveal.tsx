@@ -7,8 +7,10 @@ import { gsap } from "@/lib/gsap";
 import { entrancePlays } from "@/lib/motion/entrance";
 
 /**
- * Field Notes' entrance, the site's own: each `[data-fn-reveal]` element rises
- * into place as it scrolls into view (GSAP, as the home page's sections do).
+ * The inner pages' entrance, born in Field Notes and now the site's own:
+ * PageFrame wraps every page but the home page in it, so it sits here beside
+ * PageFrame. Each `[data-fn-reveal]` element rises into place as it scrolls
+ * into view (GSAP, as the home page's sections do).
  * Skipped on touch screens and for readers who ask for less motion. Where it
  * plays, each element is unseen from the very first paint until it rises
  * (globals.css, "Entrances"), rather than drawn, hidden once script loads and

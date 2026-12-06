@@ -9,7 +9,7 @@ const tokens = vi.hoisted(() => ({
   buildSeasonTokens: vi.fn((root: string) => `/* tokens from ${root} */`),
   usedTokens: vi.fn(() => ["--k-ink", "--k-paper", "--k-leaf"]),
 }));
-vi.mock("../src/lib/season/tokens-css", () => tokens);
+vi.mock("../src/lib/season/tokens/tokens-css", () => tokens);
 
 beforeEach(() => {
   vi.resetModules();

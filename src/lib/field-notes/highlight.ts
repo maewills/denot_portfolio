@@ -7,7 +7,7 @@ import { logFor } from "@/lib/log/log";
 
 /**
  * Code in a note, highlighted on the server by shiki for the Notion code
- * block (src/components/field-notes/CodeBlock.tsx): the colours arrive as
+ * block (src/components/field-notes/blocks/CodeBlock.tsx): the colours arrive as
  * inline styles in the HTML, so no script and no stylesheet reach the reader.
  * Grammars load only when a note uses one, and the regular expressions run on
  * shiki's JavaScript engine, so nothing needs WebAssembly.

@@ -11,7 +11,7 @@ dropped. Sheets named pile* are the footer piles and are left alone.
 
   python3 scripts/falling-sprites.py spring [preview.png]
 
-Prints the file lists to paste into FALLING_ART (src/lib/season/sprites.ts).
+Prints the file lists to paste into FALLING_ART (src/lib/season/scene/sprites.ts).
 """
 import glob
 import os

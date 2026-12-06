@@ -14,7 +14,7 @@ vi.mock("./CodeBlock", async () => {
   return { ...actual, CodeBlock: (props: Parameters<typeof actual.CodeFigure>[0]) => actual.CodeFigure({ ...props, html: null }) };
 });
 
-import { fixture } from "../../../e2e/support/fake-notion-data.mts";
+import { fixture } from "../../../../e2e/support/fake-notion-data.mts";
 import { fetchBlockTree, type ChildrenPage, type ReadBlock } from "@/lib/notion/blocks";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { makeT } from "@/lib/copy/words";

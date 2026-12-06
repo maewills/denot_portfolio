@@ -6,8 +6,8 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "./Paragraphs";
-import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { Paragraphs } from "@/components/work/Paragraphs";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
 interface EntryStudyContentProps {
@@ -67,29 +67,11 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
       <p className={styles.hook}>{entry.tagline}</p>
       <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card, as a Selected Work study has them */}
-      <div className={`pocket ${styles.card}`}>
-        <dl className={`slip ${styles.ledger}`}>
-          <div className="slip-row">
-            <dt>{t("study.kind")}</dt>
-            <dd>{entry.kind}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.role")}</dt>
-            <dd>{entry.role}</dd>
-          </div>
-          {entry.client ? (
-            <div className="slip-row">
-              <dt>{t("study.client")}</dt>
-              <dd>{entry.client}</dd>
-            </div>
-          ) : null}
-        </dl>
-        <div className="pocket-front" aria-hidden="true">
-          <div className="pocket-label">
-            <p>{entry.name}</p>
-          </div>
-        </div>
-      </div>
+      <StudyCard name={entry.name}>
+        <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow>
+        <SlipRow term={t("study.role")}>{entry.role}</SlipRow>
+        {entry.client ? <SlipRow term={t("study.client")}>{entry.client}</SlipRow> : null}
+      </StudyCard>
 
       <figure className={styles.figure}>
         <StudyShots shots={entry.shots} soon={soon} visit={visit} />

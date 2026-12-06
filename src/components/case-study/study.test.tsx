@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A case study loaded for its page and its panel alike (study.tsx), and the
- * pieces a Selected Work's study and another work's both draw (parts.tsx).
+ * pieces a Selected Work's study and another work's both draw (StudyParts.tsx).
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -29,7 +29,7 @@ import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { ENTRIES } from "@/lib/site/portfolio";
-import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import { loadStudy } from "./study";
 
 const t = makeT(resolveCopy({}, STUDY_SLOTS));
@@ -114,6 +114,18 @@ describe("a study's shared pieces", () => {
       expect(html.match(/data-device="(\w+)"/g)).toEqual(['data-device="desktop"', 'data-device="phone"']);
       expect(html.split("Coming soon").length - 1).toBe(2);
     }
+  });
+
+  it("sets the facts on a library card: the slip's rows in its pocket, the name on its front for the eye only", () => {
+    const card = renderToStaticMarkup(
+      <StudyCard name="Oracle">
+        <SlipRow term="Kind">An app</SlipRow>
+        <SlipRow term="Year">2025</SlipRow>
+      </StudyCard>,
+    );
+    expect(card).toMatch(
+      /^<div class="pocket [^"]*"><dl class="slip [^"]*"><div class="slip-row"><dt>Kind<\/dt><dd>An app<\/dd><\/div><div class="slip-row"><dt>Year<\/dt><dd>2025<\/dd><\/div><\/dl><div class="pocket-front" aria-hidden="true"><div class="pocket-label"><p>Oracle<\/p><\/div><\/div><\/div>$/,
+    );
   });
 
   it("goes on to the next study in the panel's place, or by a full load from a page", () => {

@@ -1,6 +1,6 @@
 /**
  * Regenerates src/app/season-lights.css, the keyframes winter's Christmas
- * lights blink by, from the program in src/lib/season/lights.ts.
+ * lights blink by, from the program in src/lib/season/scene/lights.ts.
  *
  *   npm run season:lights
  *
@@ -9,7 +9,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { CIRCUITS, LIGHTS_FILE, LIGHT_CYCLE, LIGHT_PROGRAM, buildLightsCss } from "../src/lib/season/lights";
+import { CIRCUITS, LIGHTS_FILE, LIGHT_CYCLE, LIGHT_PROGRAM, buildLightsCss } from "../src/lib/season/scene/lights";
 
 writeFileSync(path.join(process.cwd(), LIGHTS_FILE), buildLightsCss());
 console.log(`${LIGHTS_FILE}: ${CIRCUITS} circuits, ${LIGHT_PROGRAM.length} steps, ${LIGHT_CYCLE}s round`);

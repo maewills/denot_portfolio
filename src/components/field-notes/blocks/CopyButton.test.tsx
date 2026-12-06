@@ -1,5 +1,5 @@
 /**
- * The copy button on a code block (src/components/field-notes/CopyButton.tsx):
+ * The copy button on a code block (src/components/field-notes/blocks/CopyButton.tsx):
  * the text goes on the clipboard exactly, the button says so for a moment,
  * or says the clipboard refused, then goes back to its label.
  */

@@ -9,7 +9,7 @@
  * breath of summer as the page opens, not a swarm that never settles.
  */
 
-import type { Season } from "./season";
+import type { Season } from "../season";
 
 /** Summer's dandelion seeds are gone this long after they start. */
 export const SEED_DRIFT_MS = 9000;

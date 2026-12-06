@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { SocialIcon } from "@/components/SocialIcon";
-import { holdPage } from "@/lib/page-hold";
+import { holdPage } from "@/lib/motion/page-hold";
 
 interface KofiPopupProps {
   /** The Ko-fi page (https://ko-fi.com/<name>): where the button goes when
@@ -37,7 +37,7 @@ const forTheBrowser = (event: MouseEvent) => event.button !== 0 || event.metaKey
  *   then stays loaded, so closing the popup and opening it again keeps
  *   whatever was typed into it.
  * - A native modal dialog: the page behind holds still and out of reach
- *   (src/lib/page-hold.ts). It opens with the keyboard's focus on Close, Tab
+ *   (src/lib/motion/page-hold.ts). It opens with the keyboard's focus on Close, Tab
  *   going on into Ko-fi's form. Close, a press on the shade around it, a
  *   phone's Back, or Escape (outside Ko-fi's frame: keys pressed in there
  *   are Ko-fi's alone) closes it, and the focus goes back to the button.

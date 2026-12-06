@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { setSmoothScroll } from "@/lib/page-hold";
+import { setSmoothScroll } from "@/lib/motion/page-hold";
 
 /** GSAP's own lag smoothing, put back when smooth scrolling stops. */
 const LAG_SMOOTHING = [500, 33] as const;
