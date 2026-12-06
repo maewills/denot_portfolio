@@ -17,7 +17,7 @@ import sharp from "sharp";
 import { FRAME_NAMES, FRAMES_DIR, frameSize, frameSvg, type FrameName } from "@/lib/frames";
 import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "@/lib/frames/manifest";
 
-import { fail, readJsonFile, run } from "./run";
+import { fail, readJsonIfPresent, run } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -32,7 +32,7 @@ async function main() {
     }
   }
   const manifestFile = path.join(ROOT, MANIFEST_PATH);
-  const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
+  const manifest: Manifest = readJsonIfPresent<Manifest>(manifestFile, {});
 
   const dir = path.join(ROOT, FRAMES_DIR);
   mkdirSync(dir, { recursive: true });

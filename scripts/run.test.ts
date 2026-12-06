@@ -4,18 +4,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readJsonFile } from "./run";
+import { readJsonIfPresent } from "./run";
 
 const dir = mkdtempSync(path.join(tmpdir(), "run-"));
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("readJsonFile", () => {
+describe("readJsonIfPresent", () => {
   it("reads a JSON file, and gives the fallback for a file that is not there", () => {
     const file = path.join(dir, "ok.json");
     writeFileSync(file, '{"a":1}');
-    expect(readJsonFile(file, {})).toEqual({ a: 1 });
-    expect(readJsonFile(path.join(dir, "none.json"), { b: 2 })).toEqual({ b: 2 });
+    expect(readJsonIfPresent(file, {})).toEqual({ a: 1 });
+    expect(readJsonIfPresent(path.join(dir, "none.json"), { b: 2 })).toEqual({ b: 2 });
   });
 
   it("stops the script, naming a file that is not JSON", () => {
@@ -25,7 +25,7 @@ describe("readJsonFile", () => {
       throw new Error(`exit ${code}`);
     }) as never);
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => readJsonFile(file, {})).toThrow("exit 1");
+    expect(() => readJsonIfPresent(file, {})).toThrow("exit 1");
     expect(exit).toHaveBeenCalledWith(1);
     expect(said.mock.calls[0][0]).toContain(`Could not read ${file} as JSON`);
   });
