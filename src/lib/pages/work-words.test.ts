@@ -189,6 +189,17 @@ describe("a Work row's body", () => {
     expect(project.proof).toEqual({ figure: "", caption: "no figure" });
   });
 
+  it("gives a list whole, past a Site Copy row that makes the code's longer", () => {
+    const decisions = Object.keys(DEFAULT_COPY).filter((key) => /^book\.project\.sea-buddies\.decision\.\d+$/.test(key)).length;
+    const extra = `book.project.sea-buddies.decision.${decisions + 1}`;
+    const rows = { [extra]: "A decision a Site Copy row adds" };
+    // with no body, the row's item shows after the code's
+    expect(projectsWithWords(reader(withWorkWords(rows, {}))).find((p) => p.id === "sea-buddies")!.decisions).toContain("A decision a Site Copy row adds");
+    const copy = withWorkWords(rows, {}, { "sea-buddies": body({ decisions: ["First.", "Second."] }) });
+    expect(projectsWithWords(reader(copy)).find((p) => p.id === "sea-buddies")!.decisions).toEqual(["First.", "Second."]);
+    expect(copy[extra]).toBe("");
+  });
+
   it("fills other work's summary, what she did and what came of it, and nothing it has no place for", () => {
     const copy = withWorkWords({}, {}, { "learn-chromebook": body({ did: ["x", "y", "z", "w", "v", "u"], outcomes: ["A paragraph."], problem: ["no slot"] }, ["New intro."]) });
     const entry = entriesWithWords(reader(copy)).find((e) => e.slug === "learn-chromebook")!;

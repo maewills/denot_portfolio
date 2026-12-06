@@ -80,6 +80,24 @@ export function extendsList(key: string): key is SlotKey {
   return shapes.has(shape);
 }
 
+/**
+ * Every slot of a list past its `count`th item (`cv.job.4.title` and on, past
+ * three jobs), each left blank: the code's, and any a Site Copy row adds
+ * (`copy`, `extendsList`). A Work or Page row's body that gives a list whole
+ * lays these under its own items (src/lib/pages/work-words.ts, `bodyCopy`;
+ * src/lib/pages/page-words.ts), so nothing shows past its last.
+ */
+export function blankListPast(list: string, count: number, copy: SiteCopy): Record<string, string> {
+  const head = `${list}.`;
+  const out: Record<string, string> = {};
+  for (const key of new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(copy)])) {
+    if (!key.startsWith(head)) continue;
+    const n = Number(key.slice(head.length).split(".")[0]);
+    if (Number.isInteger(n) && n > count) out[key] = "";
+  }
+  return out;
+}
+
 /** A page's reader of its slots (`slots`, one of ./surfaces.ts's lists), for a server page that draws its words itself. */
 export function wordsFor(copy: SiteCopy, slots: readonly string[]): T {
   return makeT(resolveCopy(copy, slots));
