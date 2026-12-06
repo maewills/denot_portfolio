@@ -5,6 +5,7 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/headings.ts).
  */
 import type { ReadBlock } from "./blocks";
+import { richTextOf } from "./payloads";
 import { slugify } from "./properties";
 import type { RichRun } from "./types";
 
@@ -40,7 +41,7 @@ export function collectHeadings(blocks: ReadBlock[], under: 1 | 2 = 1): HeadingR
     for (const block of list) {
       const level = HEADING_LEVEL[block.type];
       if (level) {
-        const text = runsText((block[block.type] as { rich_text?: RichRun[] })?.rich_text);
+        const text = runsText(richTextOf(block));
         const base = slugify(text) || "section";
         const n = (used.get(base) ?? 0) + 1;
         used.set(base, n);

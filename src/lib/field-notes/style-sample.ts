@@ -8,7 +8,8 @@
  * The page is kept out of the index, the tag pages, the feed, the sitemap and
  * search engines. Its pictures and files are the site's own public files.
  */
-import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks";
+import { fetchBlockTree } from "@/lib/notion/blocks";
+import type { Paginated } from "@/lib/notion/types";
 import { SITE_URL } from "@/lib/site-url";
 
 type Run = Record<string, unknown>;
@@ -194,6 +195,6 @@ function listing(): Record<string, unknown[]> {
 /** The sample's body, as the same block tree a real note is drawn from. */
 export async function sampleBlocks() {
   const children = listing();
-  const list = async (id: string): Promise<ChildrenPage> => ({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null });
+  const list = async (id: string): Promise<Paginated> => ({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null });
   return fetchBlockTree(ROOT, list);
 }

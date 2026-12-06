@@ -66,12 +66,12 @@ export type NotionRow = {
   in_trash?: boolean;
   archived?: boolean;
   icon?: IconValue | null;
-  cover?: { type?: string; external?: { url?: string }; file?: { url?: string } } | null;
+  cover?: FileValue | null;
   properties?: Record<string, Property | undefined>;
 };
 
-/** One page of a query's answer. */
-export type RowsPage = { results: unknown[]; has_more: boolean; next_cursor: string | null };
+/** One page of a paginated answer: a query's rows, a block's children. */
+export type Paginated<T = unknown> = { results: T[]; has_more: boolean; next_cursor: string | null };
 
 /** Notion's colours for a select option or a run of text. */
 export const NOTION_COLORS = ["default", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"] as const;

@@ -20,7 +20,8 @@ import { splitCaption } from "@/lib/notion/alt-text";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { outsideLink } from "@/lib/notion/href";
 import { fileVersion, iconFileUrl, iconFrom } from "@/lib/notion/properties";
-import type { IconValue, MediaRef, RichRun } from "@/lib/notion/types";
+import { payloadOf } from "@/lib/notion/payloads";
+import type { RichRun } from "@/lib/notion/types";
 import { colorClass } from "@/lib/field-notes/notion-colors";
 import { CodeBlock } from "./CodeBlock";
 import type { RenderContext } from "./context";
@@ -30,31 +31,8 @@ import { Anchor, resolveHref, RichText, runsPlain } from "./RichText";
 import { VideoEmbed } from "./VideoEmbed";
 import { logFor } from "@/lib/log/log";
 
-type Payload = {
-  rich_text?: RichRun[];
-  color?: string;
-  checked?: boolean;
-  is_toggleable?: boolean;
-  icon?: IconValue | null;
-  language?: string;
-  caption?: RichRun[];
-  expression?: string;
-  url?: string;
-  title?: string;
-  has_column_header?: boolean;
-  has_row_header?: boolean;
-  cells?: RichRun[][];
-  width_ratio?: number;
-  media?: MediaRef;
-  name?: string | null;
-  external?: string | null;
-  source?: "file" | "external";
-  page_id?: string;
-  type?: string;
-  list_start_index?: number;
-};
-
-const payload = (block: ReadBlock): Payload => (block[block.type] ?? {}) as Payload;
+/** A block's payload, whatever its type (./payloads.ts). */
+const payload = (block: ReadBlock) => payloadOf(block);
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 

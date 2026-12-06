@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { blocksExcerpt, blocksText, fetchBlockTree, MAX_BLOCKS, MAX_DEPTH, type ChildrenPage } from "./blocks";
+import { blocksExcerpt, blocksText, fetchBlockTree, MAX_BLOCKS, MAX_DEPTH } from "./blocks";
+import type { Paginated } from "./types";
 import { limiter } from "./limit";
 
 type Raw = Record<string, unknown> & { id: string; type: string; has_children?: boolean };
@@ -17,7 +18,7 @@ const para = (id: string, text: string, extra: Partial<Raw> = {}): Raw => ({
 /** A list function over a tree, a page of `size` at a time, recording each call. */
 function lister(tree: Record<string, Raw[]>, size = 100) {
   const calls: string[] = [];
-  const list = async (blockId: string, cursor?: string): Promise<ChildrenPage> => {
+  const list = async (blockId: string, cursor?: string): Promise<Paginated> => {
     calls.push(`${blockId}@${cursor ?? 0}`);
     const all = tree[blockId] ?? [];
     const start = Number(cursor ?? 0);

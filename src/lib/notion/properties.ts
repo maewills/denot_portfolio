@@ -16,7 +16,7 @@ import {
   type NotionRow,
   type Property,
   type RichRun,
-  type RowsPage,
+  type Paginated,
   type Tag,
 } from "./types";
 
@@ -300,7 +300,7 @@ export const isPageRow = (result: unknown): result is NotionRow => {
 /** Every row a query's pages hold, a hundred to a request: `body` gives the
  *  query for each page's cursor. Pages are asked for one after another, never
  *  in parallel: Notion allows about three requests a second per integration. */
-export async function everyRow<B>(query: (body: B) => Promise<RowsPage>, body: (cursor?: string) => B): Promise<NotionRow[]> {
+export async function everyRow<B>(query: (body: B) => Promise<Paginated>, body: (cursor?: string) => B): Promise<NotionRow[]> {
   const rows: NotionRow[] = [];
   let cursor: string | undefined;
   do {

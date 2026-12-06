@@ -16,6 +16,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { retrieveBlock, retrievePage } from "@/lib/notion/client";
 import { notionConfigured } from "@/lib/notion/config";
 import { FILE_VERSION, fileVersion } from "@/lib/notion/properties";
+import { filePayloadOf } from "@/lib/notion/payloads";
 import type { MediaRef } from "@/lib/notion/types";
 import { FRESH_MS, stillFresh } from "./media";
 
@@ -38,15 +39,11 @@ function soonest(values: (FileValue | null | undefined)[]): number | undefined {
 async function ownerFiles(owner: MediaRef["owner"], id: string): Promise<OwnerFiles> {
   if (owner === "block") {
     const block = await retrieveBlock(id);
-    const payload = block.type ? (block[block.type] as (FileValue & { icon?: FileValue | null }) | undefined) : undefined;
+    const payload = filePayloadOf(block);
     // a callout's icon, and the block's own file
     return { icon: fileUrl(payload?.icon), file: fileUrl(payload), until: soonest([payload?.icon, payload]) };
   }
-  const page = (await retrievePage(id)) as {
-    cover?: FileValue | null;
-    icon?: FileValue | null;
-    properties?: Record<string, { files?: (FileValue & { name?: string })[] } | undefined>;
-  };
+  const page = await retrievePage(id);
   const props: Record<string, (string | undefined)[]> = {};
   const all: (FileValue | null | undefined)[] = [page.cover, page.icon];
   for (const [name, value] of Object.entries(page.properties ?? {})) {

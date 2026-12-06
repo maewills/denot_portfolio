@@ -54,6 +54,7 @@
  * Notion's blocks, to start a row with.
  */
 import { calmDashes } from "@/lib/notion/dashes";
+import { richTextOf } from "@/lib/notion/payloads";
 import type { RichRun } from "@/lib/notion/types";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
@@ -99,7 +100,7 @@ const plainOf = (runs: readonly RichRun[]) =>
       .trim(),
   );
 
-const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
+const runsOf = (block: BodyBlock): RichRun[] => richTextOf(block);
 
 /** A block's words. */
 const wordsOf = (block: BodyBlock) => plainOf(runsOf(block));

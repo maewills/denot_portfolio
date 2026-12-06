@@ -15,7 +15,8 @@ vi.mock("./CodeBlock", async () => {
 });
 
 import { fixture } from "../../../../e2e/support/fake-notion-data.mts";
-import { fetchBlockTree, type ChildrenPage, type ReadBlock } from "@/lib/notion/blocks";
+import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
+import type { Paginated } from "@/lib/notion/types";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { makeT } from "@/lib/copy/words";
 import { blockLabels, makeContext } from "./context";
@@ -25,7 +26,7 @@ import { NotionBody } from "./NotionBlocks";
 import { CodeBlock, CodeFigure } from "./CodeBlock";
 
 const data = fixture("http://127.0.0.1:3199");
-const list = async (id: string): Promise<ChildrenPage> => ({ results: data.children[id.replace(/-/g, "")] ?? [], has_more: false, next_cursor: null });
+const list = async (id: string): Promise<Paginated> => ({ results: data.children[id.replace(/-/g, "")] ?? [], has_more: false, next_cursor: null });
 const page = (title: string) => data.pages.find((p) => JSON.stringify(p.properties).includes(`"plain_text":"${title}"`))!;
 
 let html = "";

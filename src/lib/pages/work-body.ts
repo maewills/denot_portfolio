@@ -21,6 +21,7 @@
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
 import { plainText } from "@/lib/notion/properties";
+import { richTextOf } from "@/lib/notion/payloads";
 import type { RichRun } from "@/lib/notion/types";
 import { headingKey } from "./heading";
 
@@ -64,7 +65,7 @@ const HEADING = /^heading_[123]$/;
 /** Blocks whose words are a line of the part they sit in. */
 const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"]);
 
-const runsOf = (block: ReadBlock): RichRun[] => ((block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []);
+const runsOf = (block: ReadBlock): RichRun[] => richTextOf(block);
 const lineOf = (block: ReadBlock) => calmDashes(plainText(runsOf(block)).replace(/\s+/g, " ").trim());
 
 /** The proof's line as figure and caption: the bold runs it opens with, then the rest. */
