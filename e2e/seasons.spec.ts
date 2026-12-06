@@ -495,9 +495,28 @@ test.describe("the picker", () => {
           return count;
         });
       };
-      const shown = await white();
+      // a count once two looks a quarter of a second apart agree: a picture
+      // taken straight after the grass is hidden can still show it
+      const settledWhite = async () => {
+        let last = "";
+        let counts: number[] = [];
+        await expect
+          .poll(
+            async () => {
+              counts = await white();
+              const now = JSON.stringify(counts);
+              const still = now === last;
+              last = now;
+              return still;
+            },
+            { intervals: [250] },
+          )
+          .toBe(true);
+        return counts;
+      };
+      const shown = await settledWhite();
       await ground.locator("img.season-ground-behind, img.season-ground-front").evaluateAll((all) => all.forEach((img) => ((img as HTMLElement).style.visibility = "hidden")));
-      const whole = await white();
+      const whole = await settledWhite();
       for (const [i, count] of whole.entries()) {
         expect(count, `${width} px, clock ${i}: its head is on screen`).toBeGreaterThan(40);
         expect(shown[i] / count, `${width} px, clock ${i}: how much of its head shows`).toBeGreaterThan(0.5);
