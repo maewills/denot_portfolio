@@ -200,7 +200,7 @@ export default async function ArtPage() {
           </section>
         ))}
       </div>
-      <JsonLd data={artJsonLd(copy, hung, placesOf(sections, links), showDrawings)} />
+      <JsonLd data={artJsonLd(copy, { uploaded: hung, elsewhere: placesOf(sections, links), withDrawings: showDrawings })} />
     </PageFrame>
   );
 }

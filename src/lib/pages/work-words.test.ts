@@ -165,7 +165,7 @@ describe("a Work row's Theme", () => {
 
   it("is told to machines too: llms.txt lists the work under its new chapter", () => {
     const copy = withWorkWords({}, { mobilefreemondays: { name: "Mobile Free Mondays, moved" } });
-    const text = llmsText(copy, [], { mobilefreemondays: "public" });
+    const text = llmsText({ copy, filed: { mobilefreemondays: "public" } });
     const publicChapter = text.slice(text.indexOf(`### ${copyText(copy, "portfolio.theme.public.title" as SlotKey)}`));
     expect(publicChapter.slice(0, publicChapter.indexOf("\n### ", 4))).toContain("[Mobile Free Mondays, moved]");
   });

@@ -115,7 +115,7 @@ describe("a Page row's body", () => {
     // the code's client for its third job never moves onto the body's third
     expect(more.experience[2]).not.toHaveProperty("client");
     // structured data and llms.txt read the same jobs
-    expect(llmsText(copy)).toContain("- Job 7, Org 7, 2006 to 2007.");
+    expect(llmsText({ copy })).toContain("- Job 7, Org 7, 2006 to 2007.");
     expect(JSON.stringify(cvJsonLd(copy))).toContain('"roleName":"Job 7"');
   });
 

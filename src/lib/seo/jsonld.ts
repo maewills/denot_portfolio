@@ -6,7 +6,7 @@
 import { projects, workUrl } from "@/lib/site/projects";
 import { personJsonLd } from "@/lib/seo/metadata";
 import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/profile";
-import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
@@ -14,11 +14,9 @@ import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/media-sizes";
 import { entryUrl } from "@/lib/site/portfolio";
 
-const reader = (copy: SiteCopy) => (key: SlotKey) => copyText(copy, key);
-
 /** The trail from the home page down to a page. */
 export function breadcrumbJsonLd(copy: SiteCopy, trail: { name: string; path: string }[]) {
-  const t = reader(copy);
+  const t = copyReader(copy);
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -33,7 +31,7 @@ export function breadcrumbJsonLd(copy: SiteCopy, trail: { name: string; path: st
 
 /** The About page: a profile page whose subject is Megan, and her questions. */
 export function profilePageJsonLd(copy: SiteCopy) {
-  const t = reader(copy);
+  const t = copyReader(copy);
   const person = personWithWords(t);
   const url = `${SITE_URL}${ABOUT_PATH}`;
   return [
@@ -68,7 +66,7 @@ const isYear = (text: string) => /^\d{4}$/.test(text);
 
 /** The CV page: the same person, with her employers and education attached. */
 export function cvJsonLd(copy: SiteCopy, portrait?: string) {
-  const t = reader(copy);
+  const t = copyReader(copy);
   const cv = cvWithWords(t);
   const url = `${SITE_URL}${CV_PATH}`;
   return [
@@ -112,7 +110,7 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
 
 /** The Work page: the case studies and the other work, as one list by her. */
 export function workIndexJsonLd(copy: SiteCopy) {
-  const t = reader(copy);
+  const t = copyReader(copy);
   const items = [
     ...projects.map((project) => ({ name: t(projectKey(project.id, "name")), url: `${SITE_URL}${workUrl(project)}` })),
     ...entriesWithWords(t).map((entry) => ({ name: entry.name, url: `${SITE_URL}${entryUrl(entry)}` })),
@@ -140,18 +138,21 @@ export function workIndexJsonLd(copy: SiteCopy) {
  * The Art page as a collection of her artworks: the image-making as artworks
  * by her. That is the pictures set on the Image-making row in Notion when it
  * has some (src/lib/content/art-pictures.ts), else the site's own drawings.
- * The drawn plates are ornament and claim nothing. `elsewhere`: the addresses
+ * The drawn plates are ornament and claim nothing. `uploaded`: those
+ * pictures. `elsewhere`: the addresses
  * of her art off this site (her YouTube, her Etsy shop: src/lib/site/art.ts),
  * given as the page's related links. `withDrawings`: false when Notion takes
  * Image-making off the page, which then claims no artworks.
  */
 export function artJsonLd(
   copy: SiteCopy,
-  uploaded: readonly { desktop: { src: string }; caption: string; alt: string }[] = [],
-  elsewhere: readonly string[] = [],
-  withDrawings = true,
+  {
+    uploaded = [],
+    elsewhere = [],
+    withDrawings = true,
+  }: { uploaded?: readonly { desktop: { src: string }; caption: string; alt: string }[]; elsewhere?: readonly string[]; withDrawings?: boolean } = {},
 ) {
-  const t = reader(copy);
+  const t = copyReader(copy);
   const url = `${SITE_URL}${ART_PATH}`;
   const works = !withDrawings
     ? []

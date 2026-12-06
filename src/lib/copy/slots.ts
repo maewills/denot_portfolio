@@ -40,6 +40,14 @@ export function copyText(copy: SiteCopy, key: SlotKey): string {
   return value;
 }
 
+/** A reader over Site Copy: each slot's words by `copyText`. Every builder
+ *  that writes from the copy alone (structured data, metadata, llms.txt,
+ *  the share card) reads through one. */
+export const copyReader =
+  (copy: SiteCopy) =>
+  (key: SlotKey): string =>
+    copyText(copy, key);
+
 /** Whether the code has words for a key: one of its slots. */
 export const hasDefault = (key: string): key is SlotKey => Object.hasOwn(DEFAULT_COPY, key);
 

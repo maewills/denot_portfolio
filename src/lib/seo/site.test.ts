@@ -169,7 +169,7 @@ describe("privacy", () => {
   const personalMail = new RegExp(`@g${"mail"}\\.`, "i");
   const published = () =>
     JSON.stringify([structuredData(NO_NOTION), profilePageJsonLd(NO_NOTION), cvJsonLd(NO_NOTION), artJsonLd(NO_NOTION), workIndexJsonLd(NO_NOTION)]) +
-    llmsText(NO_NOTION) +
+    llmsText({ copy: NO_NOTION }) +
     JSON.stringify(DEFAULT_COPY);
 
   it("shows hello@denot.app and no other address, anywhere in the source or docs", () => {
@@ -187,7 +187,7 @@ describe("privacy", () => {
     // the whole site only ever names addresses at denot.app (the legal pages have their own)…
     for (const address of addresses(published())) expect(address).toMatch(/@denot\.app$/);
     // …and the pages about Megan name one
-    const pages = Object.entries(pagesCopyDefaults()).map(([, words]) => words).join(" ") + llmsText(NO_NOTION) + JSON.stringify([structuredData(NO_NOTION), cvJsonLd(NO_NOTION)]);
+    const pages = Object.entries(pagesCopyDefaults()).map(([, words]) => words).join(" ") + llmsText({ copy: NO_NOTION }) + JSON.stringify([structuredData(NO_NOTION), cvJsonLd(NO_NOTION)]);
     expect(addresses(pages)).toEqual(["hello@denot.app"]);
   });
 
@@ -361,7 +361,7 @@ describe("AI search", () => {
   });
 
   it("describes her and links every page in llms.txt, in Notion's words where it has them", () => {
-    const text = llmsText(NO_NOTION, [{ title: "A note", path: "/field-notes/a-note", description: "About something" }]);
+    const text = llmsText({ copy: NO_NOTION }, [{ title: "A note", path: "/field-notes/a-note", description: "About something" }]);
     expect(text.startsWith("# Megan Aileen Williams\n\n> Megan Aileen Williams is")).toBe(true);
     for (const page of ["/about", "/cv", "/work", "/art", "/links", "/field-notes/a-note"]) {
       expect(text).toContain(`(https://denot.app${page})`);
@@ -369,7 +369,7 @@ describe("AI search", () => {
     for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
     for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work/${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
-    expect(llmsText({ "profile.description": "A bio, from Notion." })).toContain("> A bio, from Notion.");
+    expect(llmsText({ copy: { "profile.description": "A bio, from Notion." } })).toContain("> A bio, from Notion.");
   });
 });
 

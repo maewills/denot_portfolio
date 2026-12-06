@@ -15,7 +15,7 @@ import { mediaUrl } from "@/lib/media/media";
 import { SITE_URL } from "@/lib/site-url";
 import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID } from "@/lib/site/person";
 import { personWithWords } from "@/lib/copy/profile";
-import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { copyReader, copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
 
@@ -45,18 +45,18 @@ export function pagePicture(content: Pick<SiteContent, "copy" | "pictures">, key
  * shares bare.
  */
 export function drawnPicture(copy: SiteCopy): SharePicture {
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   const roles = resolveRoles(copy).join(", ");
   return { url: `${SITE_URL}/opengraph-image`, alt: fillIn(t("meta.share.alt"), { name: t("meta.site.author"), roles }) };
 }
 
-const resolveRoles = (copy: SiteCopy): string[] => personWithWords((key) => copyText(copy, key)).roles;
+const resolveRoles = (copy: SiteCopy): string[] => personWithWords(copyReader(copy)).roles;
 
 const images = (picture: SharePicture) => ({ images: [picture] });
 
 /** The share card every page starts from (layout.tsx), as it was written there. */
 function siteShare(copy: SiteCopy) {
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   return {
     openGraph: {
       title: t("meta.site.share.title"),
@@ -75,7 +75,7 @@ function siteShare(copy: SiteCopy) {
 
 /** The whole site's metadata, for the root layout: every page starts from this. */
 export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key);
+  const t = copyReader(content.copy);
   const share = siteShare(content.copy);
   const picture = sharePicture(content, "meta.site.image") ?? drawnPicture(content.copy);
   return {
@@ -112,7 +112,7 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
  * replaces the site's whole); one without keeps the site's.
  */
 export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, page: "home" | "privacy" | "terms", path: string): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key);
+  const t = copyReader(content.copy);
   const own = sharePicture(content, `meta.${page}.image`);
   const share = own ? siteShare(content.copy) : undefined;
   return {
@@ -129,7 +129,7 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
  * picture itself, on Open Graph and on X alike.
  */
 export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key);
+  const t = copyReader(content.copy);
   const values = { name: t(projectKey(project.id, "name")), hook: t(projectKey(project.id, "hook")) };
   return studyMetadata(content, fillIn(t("meta.work.title"), values), fillIn(t("meta.work.description"), values), path);
 }
@@ -146,7 +146,7 @@ export function entryMetadata(
   entry: { name: string; tagline: string; kind: string; clientWork?: boolean },
   path: string,
 ): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key);
+  const t = copyReader(content.copy);
   const values = { name: entry.name, hook: entry.tagline, kind: entry.kind };
   const title = fillIn(t(entry.clientWork ? "meta.work.client.title" : "meta.work.title"), values);
   const metadata = studyMetadata(content, title, fillIn(t("meta.work.description"), values), path);
@@ -202,7 +202,7 @@ export function sitePageMetadata(
   path: string,
   type: "website" | "profile" = "website",
 ): Metadata {
-  const t = (key: SlotKey) => copyText(content.copy, key);
+  const t = copyReader(content.copy);
   const title = t(`meta.${page}.title`);
   // The About page is described by her one-sentence bio, the same words everywhere.
   const description = page === "about" ? t("profile.description") : t(`meta.${page}.description`);
@@ -229,7 +229,7 @@ export function sitePageMetadata(
  *  add employers and education, and the pages her portrait from Notion
  *  (`image`, src/lib/site/author.ts). */
 export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}) {
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   const person = personWithWords(t);
   return {
     "@type": "Person",
@@ -257,7 +257,7 @@ export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}
 /** What search engines are told about Denot, Megan and Starboard (layout.tsx).
  *  `portrait` is her picture's absolute address, when she has one. */
 export function structuredData(copy: SiteCopy, portrait?: string) {
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   return {
     "@context": "https://schema.org",
     "@graph": [

@@ -146,10 +146,15 @@ describe("a chapter's pictures set in Notion", () => {
 
   it("are told to search engines in place of the drawings, as they hang in their place", () => {
     type Collection = { hasPart: { "@type": string; name: string; image: string; description: string }[] };
-    const [collection] = artJsonLd({}, [
-      { desktop: { src: "/media/t.s/moth.png" }, caption: "The moth", alt: "A moth in coloured pencil" },
-      { desktop: { src: "/media/u.v/owl.png" }, caption: "", alt: "An owl in ink" },
-    ]) as unknown as [Collection];
+    const [collection] = artJsonLd(
+      {},
+      {
+        uploaded: [
+          { desktop: { src: "/media/t.s/moth.png" }, caption: "The moth", alt: "A moth in coloured pencil" },
+          { desktop: { src: "/media/u.v/owl.png" }, caption: "", alt: "An owl in ink" },
+        ],
+      },
+    ) as unknown as [Collection];
     expect(collection.hasPart).toHaveLength(2);
     expect(collection.hasPart[0]).toMatchObject({ "@type": "VisualArtwork", name: "The moth", description: "A moth in coloured pencil", image: "https://denot.app/media/t.s/moth.png?w=1280" });
     // a picture with no caption is named by its alt text
