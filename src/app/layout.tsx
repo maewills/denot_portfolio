@@ -55,7 +55,7 @@ export default async function RootLayout({
     // served from the site itself, so no page asks Google for anything.
     <html lang="en" className={fontVariables} data-season="autumn" data-deco="off" suppressHydrationWarning>
       <head>
-        {/* First in <head>: a returning visitor's season, before anything paints.
+        {/* The first script in <head> (React puts the <link>s above it): a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
         <Markup as="script" html={SEASON_BOOT_SCRIPT} />
         {/* What script brings in is drawn unseen until it does (globals.css,
