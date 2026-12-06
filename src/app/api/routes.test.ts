@@ -53,12 +53,18 @@ describe("/api/notion-webhook", () => {
   });
 
   it("refuses an event whose signature is not over these exact bytes", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("NOTION_WEBHOOK_SECRET", SECRET);
     const body = JSON.stringify({ type: "page.content_updated" });
     expect((await webhook(post("/api/notion-webhook", body))).status).toBe(401);
+    expect(warn).toHaveBeenLastCalledWith("[notion-webhook] refused an event: its x-notion-signature header was missing");
     expect((await webhook(post("/api/notion-webhook", body, { "x-notion-signature": sign(`${body} `) }))).status).toBe(401);
     expect((await webhook(post("/api/notion-webhook", body, { "x-notion-signature": sign(body, "other") }))).status).toBe(401);
+    expect(warn).toHaveBeenLastCalledWith("[notion-webhook] refused an event: its x-notion-signature header was not signed with NOTION_WEBHOOK_SECRET");
+    // the signature sent is never written down
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("sha256=");
     expect(cache.tags).toEqual([]);
+    warn.mockRestore();
   });
 
   it("refreshes the notes and that note's body, at once, on a signed page event", async () => {
@@ -90,13 +96,20 @@ describe("/api/revalidate", () => {
   it("fails closed with no secret set, and refuses a wrong or missing one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await revalidate(post("/api/revalidate", "{}", { "x-revalidation-secret": "anything" }))).status).toBe(503);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     expect((await revalidate(post("/api/revalidate", "{}"))).status).toBe(401);
+    expect(warn).toHaveBeenLastCalledWith("[revalidate] refused a call: its x-revalidation-secret header was missing");
     expect((await revalidate(post("/api/revalidate", "{}", { "x-revalidation-secret": "wrong" }))).status).toBe(401);
+    expect(warn).toHaveBeenLastCalledWith("[revalidate] refused a call: its x-revalidation-secret header was not the secret");
+    // the value sent is never written down
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("wrong");
     expect(cache.tags).toEqual([]);
+    warn.mockRestore();
   });
 
   it("refreshes everything with the right secret in its header, and takes none from a body", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     expect((await revalidate(post("/api/revalidate", "", { "x-revalidation-secret": "s3cret" }))).status).toBe(200);
     expect((await revalidate(post("/api/revalidate", JSON.stringify({ secret: "s3cret" })))).status).toBe(401);
@@ -105,6 +118,7 @@ describe("/api/revalidate", () => {
   });
 
   it("is rate limited", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     const statuses: number[] = [];
     for (let i = 0; i < 22; i++) statuses.push((await revalidate(post("/api/revalidate", "", { "x-revalidation-secret": "nope" }))).status);

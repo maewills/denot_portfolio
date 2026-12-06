@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { refreshSite } from "@/lib/content/revalidate";
 import { notionWebhookSecret } from "@/lib/notion/config";
-import { notionSignature, secretMatches } from "@/lib/notion/secret";
+import { secretMatches } from "@/lib/http/secrets";
+import { notionSignature } from "@/lib/notion/secret";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion-webhook");
@@ -68,6 +69,9 @@ export async function POST(request: Request) {
   }
   const given = request.headers.get("x-notion-signature") ?? "";
   if (!given || !secretMatches(given, notionSignature(raw, secret))) {
+    // said as the unset secret is, so a subscription signing with another
+    // token shows in the log; never the signature it sent
+    log.warn(`refused an event: its x-notion-signature header was ${given ? "not signed with NOTION_WEBHOOK_SECRET" : "missing"}`);
     return NextResponse.json({ message: "Invalid signature" }, { status: 401 });
   }
 

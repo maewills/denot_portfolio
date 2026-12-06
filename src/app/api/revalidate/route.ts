@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 
 import { rateLimit } from "@/lib/http/rate-limit";
 import { refreshSite } from "@/lib/content/revalidate";
-import { revalidationSecret } from "@/lib/notion/config";
-import { secretMatches } from "@/lib/notion/secret";
+import { revalidationSecret, secretMatches } from "@/lib/http/secrets";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("revalidate");
@@ -34,7 +33,12 @@ export async function POST(request: Request) {
   }
 
   const given = request.headers.get("x-revalidation-secret") ?? "";
-  if (!given || !secretMatches(given, expected)) return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
+  if (!given || !secretMatches(given, expected)) {
+    // said as the unset secret is, so a misconfigured automation shows in the
+    // log; never the value it sent
+    log.warn(`refused a call: its x-revalidation-secret header was ${given ? "not the secret" : "missing"}`);
+    return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
+  }
 
   refreshSite({ allBodies: true });
   return NextResponse.json({ revalidated: true });
