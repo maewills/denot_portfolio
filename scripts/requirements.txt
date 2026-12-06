@@ -1,0 +1,8 @@
+# What the picture scripts need, pinned to the versions that cut the files in
+# public/links exactly as they are committed (scripts/links-scene.py, run with
+# Python 3.13). The other picture scripts here use the same three.
+#
+#     pip install -r scripts/requirements.txt
+numpy==2.5.3
+pillow==13.0.0
+scipy==1.18.1

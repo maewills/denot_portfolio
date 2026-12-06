@@ -135,8 +135,10 @@ When the painting is replaced, or a seam shows:
 npm run links:scene
 ```
 
-It needs Python 3 with Pillow, NumPy and SciPy (`pip install pillow numpy
-scipy`). Give it a folder to see what it did:
+It needs Python 3 with Pillow, NumPy and SciPy, at the versions in
+`scripts/requirements.txt` (`pip install -r scripts/requirements.txt`): with
+those it cuts the committed layers byte for byte. Give it a folder to see
+what it did:
 
 ```bash
 python3 scripts/links-scene.py /tmp/links-preview

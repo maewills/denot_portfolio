@@ -28,9 +28,10 @@ the site's watercolour leaves, small enough for a phone on mobile data.
 With a preview directory it writes each layer over a checkerboard, the
 layers recomposed at rest (which must match the painting), and the scene
 pulled apart as the page moves it, to check for ghosts by eye.
-Needs Pillow, NumPy and SciPy (npm run links:scene). Re-run it whenever the
-painting is replaced; the zones in covers() are fractions of the painting and
-may need moving. docs/links.md tells the whole story.
+Needs Pillow, NumPy and SciPy at the versions in scripts/requirements.txt
+(pip install -r scripts/requirements.txt; npm run links:scene). Re-run it
+whenever the painting is replaced; the zones in covers() are fractions of the
+painting and may need moving. docs/links.md tells the whole story.
 """
 from __future__ import annotations
 
