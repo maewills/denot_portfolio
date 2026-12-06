@@ -10,7 +10,8 @@ import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
 import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
+import { fieldSet, labelLine, splitLabel } from "./field-lines";
+import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
 type AboutPart = "short" | "facets" | "questions" | "elsewhere";
 
@@ -22,19 +23,15 @@ const ABOUT_PARTS: OwnPart<AboutPart>[] = [
 ];
 
 /** The title page's fields, in the opening words. */
-const OPENING_FIELDS = labels<"jobTitle" | "roles">([
-  ["Job title", "jobTitle"],
-  ["Roles", "roles"],
-]);
+const OPENING_FIELDS = fieldSet({ jobTitle: ["Job title"], roles: ["Roles"] });
 
 /** A facet's fields: its heading, and the words of its link. */
-const FACET_FIELDS = labels<"heading" | "more">([
-  ["Heading", "heading"],
-  ["Link", "more"],
-  ["Link text", "more"],
-]);
+const FACET_FIELDS = fieldSet({ heading: ["Heading"], more: ["Link", "Link text"] });
 
 /** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
+const profileText = (profile: { label: string; handle: string; note: string }) => labelLine(`${profile.label} (${profile.handle})`, profile.note);
+
+/** A profile's line read back: its label, its handle and its note (`profileText`). */
 function profileLine(text: string) {
   const [head, note] = splitLabel(text);
   const handle = /^(.*?)\s*\(([^()]*)\)$/.exec(head);
@@ -61,7 +58,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
 
   const tagline: PageLine[] = [];
   for (const line of linesOf(body.opening)) {
-    const field = fieldOf(line.text, OPENING_FIELDS);
+    const field = OPENING_FIELDS.read(line.text);
     if (!field) tagline.push(line);
     else if (field[0] === "jobTitle") put("profile.jobTitle", field[1]);
     else list(slotPath("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/));
@@ -79,7 +76,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
     put(facetKey(n, "role"), facets[j].name);
     const lines: string[] = [];
     for (const line of facets[j].lines) {
-      const field = fieldOf(line.text, FACET_FIELDS);
+      const field = FACET_FIELDS.read(line.text);
       if (!field) lines.push(line.text);
       else put(facetKey(n, field[0]), field[1]);
     }
@@ -115,17 +112,17 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
 function aboutBlocks(t: T): NewBlock[] {
   const person = personWithWords(t);
   return [
-    fieldLine("Job title", person.jobTitle),
-    fieldLine("Roles", person.roles.join(", ")),
+    OPENING_FIELDS.line("jobTitle", person.jobTitle),
+    OPENING_FIELDS.line("roles", person.roles.join(", ")),
     p(person.tagline),
     h2(t("profile.ui.short")),
     p(person.description),
     h2(t("profile.ui.facets")),
-    ...person.facets.flatMap((facet) => [h3(facet.role), fieldLine("Heading", facet.heading), ...facet.body.map(p), fieldLine("Link", facet.more)]),
+    ...person.facets.flatMap((facet) => [h3(facet.role), FACET_FIELDS.line("heading", facet.heading), ...facet.body.map(p), FACET_FIELDS.line("more", facet.more)]),
     h2(t("profile.ui.questions")),
     ...person.questions.flatMap(({ q, a }) => [h3(q), p(a)]),
     h2(t("profile.ui.elsewhere")),
-    ...profilesWithWords(t).map((profile) => li(`${profile.label} (${profile.handle}): ${profile.note}`)),
+    ...profilesWithWords(t).map((profile) => li(profileText(profile))),
   ];
 }
 

@@ -32,8 +32,9 @@ import { defaultWords, type ListName } from "@/lib/copy/site-copy";
 import { itemKey, itemsOf } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
-import { foldText, headingKey } from "@/lib/text-key";
+import { headingKey } from "@/lib/text-key";
 import { block, divider, h2, h3, li, p, type NewBlock } from "./body-blocks";
+import { boldLabel, fieldLine, labelColon, startsWithLabel } from "./field-lines";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
@@ -211,45 +212,15 @@ const partNames = (part: Part, copy: SiteCopy): string[] => [
   ...(part.also ?? []),
 ];
 
-/**
- * A line's bold label and the words after it: its leading bold run(s), and a
- * colon just after them, when more follows. A line bold all through has none.
- */
-function boldLabel(line: PageLine): { label: string; rest: string } | undefined {
-  const { lead, text } = line;
-  if (!lead || lead.length >= text.length || !text.startsWith(lead)) return undefined;
-  const after = text.slice(lead.length);
-  const colon = /^\s*:/.exec(after);
-  const label = colon ? `${lead}:` : lead;
-  const rest = (colon ? after.slice(colon[0].length) : after).trim();
-  return rest ? { label, rest } : undefined;
-}
-
-/** A line that opens with one of `labels` (a known label's words, a colon
- *  after it optional unless the words end with one): the label as matched,
- *  and the rest. The longest label wins: "Analytics Cookies" over "Analytics". */
-function startsWithLabel(text: string, labels: readonly string[]): { name: string; rest: string } | undefined {
-  const line = foldText(text);
-  let best: { name: string; rest: string } | undefined;
-  for (const label of labels) {
-    const bare = label.trim().replace(/\s*:\s*$/, "");
-    if (!bare || (best && best.name.length >= bare.length) || !line.startsWith(foldText(bare))) continue;
-    const after = text.slice(bare.length);
-    const colon = /^\s*:/.exec(after);
-    if (colon) best = { name: bare, rest: after.slice(colon[0].length).trim() };
-    else if (!/:\s*$/.test(label) && (after === "" || /^[\s(,.;]/.test(after))) best = { name: bare, rest: after.trim() };
-  }
-  return best;
-}
-
-/** A field's value on a line: after its bold label, or after `Label:`. */
+/** A field's value on a line: after its bold label, or after `Label:`
+ *  (./field-lines.ts reads both). */
 function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undefined {
   const bold = boldLabel(line);
   if (bold && labels.has(headingKey(bold.label))) return bold.rest;
-  const at = line.text.indexOf(":");
-  if (at >= 1 && labels.has(headingKey(line.text.slice(0, at)))) return line.text.slice(at + 1).trim();
-  return undefined;
+  const split = labelColon(line.text);
+  return split && labels.has(headingKey(split.label)) ? split.value : undefined;
 }
+
 
 /** A line a structured piece takes (`at`, the piece's place in the part):
  *  its value, and for a labelled item, the item and the label as written. */
@@ -430,7 +401,7 @@ function writePieces(pieces: readonly Piece[], t: T): NewBlock[] {
     if (piece.kind === "text") paragraphsOf(t(piece.slot)).forEach((line) => push(piece.slot, p(line)));
     else if (piece.kind === "field") {
       const value = t(piece.slot);
-      if (value) push(piece.slot, p(`${fieldLabel(piece, t)}: ${value}`));
+      if (value) push(piece.slot, fieldLine(fieldLabel(piece, t), value));
     } else if (piece.kind === "labelled") {
       for (const item of piece.items) {
         const runs = [{ text: t(item.label), bold: true }, { text: ` ${t(item.value)}` }];

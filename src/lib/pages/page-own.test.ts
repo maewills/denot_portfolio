@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PageBody, PageLine, PageSection } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPart } from "./page-own";
+import { sortSections, type OwnPart } from "./page-own";
 
 const line = (text: string, item = false): PageLine => ({ text, item });
 const section = (name: string, lines: string[] = [], extra: Partial<PageSection> = {}): PageSection => ({ name, lines: lines.map((text) => line(text)), entries: [], ...extra });
@@ -66,47 +66,3 @@ describe("sortSections", () => {
   });
 });
 
-describe("fieldOf and labels", () => {
-  const LABELS = labels<"org" | "dates">([
-    ["Organisation", "org"],
-    ["Company", "org"],
-    ["Dates", "dates"],
-  ]);
-
-  it("reads a labelled line by any of its labels, whatever the case, value trimmed", () => {
-    expect(fieldOf("Organisation:  Denot ", LABELS)).toEqual(["org", "Denot"]);
-    expect(fieldOf("company: Acme", LABELS)).toEqual(["org", "Acme"]);
-    expect(fieldOf("DATES: 2021 to 2026", LABELS)).toEqual(["dates", "2021 to 2026"]);
-  });
-
-  it("splits at the first colon only", () => {
-    expect(fieldOf("Dates: 10:00 to 12:00", LABELS)).toEqual(["dates", "10:00 to 12:00"]);
-  });
-
-  it("is undefined for an unknown label, no colon, or a line that opens with one", () => {
-    expect(fieldOf("Client: Google", LABELS)).toBeUndefined();
-    expect(fieldOf("Just words", LABELS)).toBeUndefined();
-    expect(fieldOf(": Dates", LABELS)).toBeUndefined();
-  });
-});
-
-describe("splitLabel", () => {
-  it("splits at the first colon and space, trimming both halves", () => {
-    expect(splitLabel(" Design: Figma: and more ")).toEqual(["Design", "Figma: and more"]);
-  });
-
-  it("keeps everything before with no colon and space", () => {
-    expect(splitLabel(" Design ")).toEqual(["Design", ""]);
-    expect(splitLabel("Time:10")).toEqual(["Time:10", ""]);
-  });
-});
-
-describe("fieldLine", () => {
-  it("writes a paragraph block of `Label: value`", () => {
-    expect(fieldLine("Dates", "2021 to 2026")).toEqual({
-      object: "block",
-      type: "paragraph",
-      paragraph: { rich_text: [{ type: "text", text: { content: "Dates: 2021 to 2026" } }] },
-    });
-  });
-});

@@ -9,7 +9,8 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { li, type NewBlock } from "./body-blocks";
 import { gather, linesOf, matchByName, namesOf, type PageBody, type PageWords } from "./page-outline";
-import { sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
+import { labelLine, splitLabel } from "./field-lines";
+import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
 const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
 
@@ -34,7 +35,7 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
 
 // ---------------------------------------------------------------- writing
 
-const linksBlocks = (t: T): NewBlock[] => bioLinksWithWords(t).map((link) => li(`${link.label}: ${link.note}`));
+const linksBlocks = (t: T): NewBlock[] => bioLinksWithWords(t).map((link) => li(labelLine(link.label, link.note)));
 
 /** The Links page, as ./page-body.ts reads and writes it. */
 export const LINKS_PAGE: OwnPage = { words: linksWords, blocks: linksBlocks, slots: ["links."] };

@@ -363,7 +363,8 @@ them out to the pixel as before.
 | `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
-| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest. Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two read a divider differently, as [How the page is read](#how-the-page-is-read) says |
+| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest. Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings by different rules (a heading neither knows, a part written twice, a divider, a bold label), which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
+| `src/lib/pages/field-lines.ts` | Every page's labelled lines, read and written one way: `Label: value`, a bold label, "Area: detail", and a page's own fields from one table (`fieldSet`), so a line is written with a label it is read back by |
 | `src/lib/pages/page-words.ts` | The Page rows' words laid over their page's slots |
 | `src/lib/content/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
 | `src/lib/pages/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
@@ -511,10 +512,13 @@ The same rules hold on every page (`src/lib/pages/page-body.ts`):
 and Work, a section's heading is its title: write a new heading and the page
 shows it. On the CV, the About page and the home page, the heading only names
 the part, and the page keeps its own heading: to reword it, edit its Site
-Copy row. Either way a heading is known by its name. A heading whose name
-matches no part is taken for the part at its own place on the page, unless
-that one is named elsewhere in the body, so renaming a section where it
-stands works. Keep the sections in the page's order when you rename one.
+Copy row. Either way a heading is known by its name. On Sponsor, Privacy,
+Terms, Art, Work and the home page, a heading whose name matches no part is
+taken for the part at its own place on the page, unless that one is named
+elsewhere in the body, so renaming a section where it stands works. Keep the
+sections in the page's order when you rename one. On the CV, About and Links,
+a heading whose name matches no part is left off the page (the CV's last one
+is its closing), and a part written under two of its names is read as one.
 
 Text is plain: italics and links are not kept, bold only where it marks a
 label (below), and em dashes are taken out, as in Site Copy. Placeholders in

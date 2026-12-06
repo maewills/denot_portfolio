@@ -10,7 +10,8 @@ import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
 import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageWords } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
+import { fieldSet, labelLine, splitLabel } from "./field-lines";
+import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "@/lib/text-key";
 
 type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
@@ -25,27 +26,22 @@ const CV_PARTS: OwnPart<CvPart>[] = [
 ];
 
 /** A job's fields, by the labels a body may give them. */
-const JOB_FIELDS = labels<"organisation" | "client" | "dates">([
-  ["Organisation", "organisation"],
-  ["Organization", "organisation"],
-  ["Company", "organisation"],
-  ["Employer", "organisation"],
-  ["Client", "client"],
-  ["Dates", "dates"],
-  ["Years", "dates"],
-]);
+const JOB_FIELDS = fieldSet({
+  organisation: ["Organisation", "Organization", "Company", "Employer"],
+  client: ["Client"],
+  dates: ["Dates", "Years"],
+});
 
 /** A qualification's fields. */
-const SCHOOL_FIELDS = labels<"school" | "place">([
-  ["School", "school"],
-  ["University", "school"],
-  ["College", "school"],
-  ["Place", "place"],
-  ["Where", "place"],
-]);
+const SCHOOL_FIELDS = fieldSet({
+  school: ["School", "University", "College"],
+  place: ["Place", "Where"],
+});
 
-/** The names of the Experience entry that holds the line about her earlier career. */
-const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(headingKey));
+/** The names of the Experience entry that holds the line about her earlier
+ *  career; the first is the one it is written with. */
+const EARLIER_NAMES = ["Earlier", "Earlier in my career", "Earlier career", "Before that"] as const;
+const EARLIER = new Set(EARLIER_NAMES.map(headingKey));
 
 /** How a Dates line may join its two years, tried in turn. */
 const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/];
@@ -106,7 +102,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     let client = "";
     const lines: string[] = [];
     for (const line of job.lines) {
-      const field = fieldOf(line.text, JOB_FIELDS);
+      const field = JOB_FIELDS.read(line.text);
       if (!field) lines.push(line.text);
       else if (field[0] === "organisation") put(k("organisation"), field[1]);
       else if (field[0] === "client") client = field[1];
@@ -137,7 +133,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     put(k("award"), entry.name);
     let place = "";
     for (const line of entry.lines) {
-      const field = fieldOf(line.text, SCHOOL_FIELDS);
+      const field = SCHOOL_FIELDS.read(line.text);
       if (field?.[0] === "school") put(k("school"), field[1]);
       else if (field?.[0] === "place") place = field[1];
     }
@@ -168,17 +164,17 @@ function cvBlocks(t: T): NewBlock[] {
     h2(t("cv.ui.heading.experience")),
     ...cv.experience.flatMap((job) => [
       h3(job.title),
-      ...(job.organisation ? [fieldLine("Organisation", job.organisation)] : []),
-      ...(job.client ? [fieldLine("Client", job.client)] : []),
-      fieldLine("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
+      ...(job.organisation ? [JOB_FIELDS.line("organisation", job.organisation)] : []),
+      ...(job.client ? [JOB_FIELDS.line("client", job.client)] : []),
+      JOB_FIELDS.line("dates", [job.from, job.to].filter(Boolean).join(" to ")),
       ...job.summary.map(p),
     ]),
-    h3("Earlier"),
+    h3(EARLIER_NAMES[0]),
     p(cv.earlier),
     h2(t("cv.ui.heading.skills")),
-    ...cv.skills.map((skill) => li(`${skill.area}: ${skill.detail}`)),
+    ...cv.skills.map((skill) => li(labelLine(skill.area, skill.detail))),
     h2(t("cv.ui.heading.education")),
-    ...cv.education.flatMap((q) => [h3(q.award), fieldLine("School", q.school), ...(q.place ? [fieldLine("Place", q.place)] : [])]),
+    ...cv.education.flatMap((q) => [h3(q.award), SCHOOL_FIELDS.line("school", q.school), ...(q.place ? [SCHOOL_FIELDS.line("place", q.place)] : [])]),
     h2(cv.closing.heading),
     p(cv.closing.body),
   ];

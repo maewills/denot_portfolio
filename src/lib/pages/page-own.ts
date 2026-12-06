@@ -1,12 +1,34 @@
 /**
  * What the pages with readers of their own (the CV, About and Links: ./page-cv.ts,
  * ./page-about.ts, ./page-links.ts) share in reading a Page row's body: its
- * parts sorted into the page's by name, and its `Label: value` lines.
- * docs/site-copy.md, "A page's own row", says what each body holds.
+ * parts sorted into the page's by name. Their `Label: value` lines are read
+ * and written as every page's are (./field-lines.ts: `fieldSet`, `splitLabel`,
+ * `labelLine`), from one table per page, so a line is always written with a
+ * label it is read back by. docs/site-copy.md, "A page's own row", says what
+ * each body holds.
+ *
+ * The outline (./page-outline.ts) knows a part by the same names and the same
+ * key (`headingKey`), but sorts a body's headings by other rules, and these
+ * pages keep theirs, since the outline's would change what they show:
+ *
+ *  - a heading no name matches is left off the page here (on the CV, the
+ *    last one is its closing); the outline takes it for the part at its own
+ *    place, renamed in place, which here would put a heading she added, such
+ *    as the CV's "Get in touch", over one of the page's own parts;
+ *  - a part written twice is read here as one, its lines and entries
+ *    together; the outline matches the second by its place or leaves it out;
+ *  - every part's own name is tried before any part's other names here, so a
+ *    heading the page gives one part is never taken for another that lists
+ *    it as another name; the outline tries each part's names together, in order;
+ *  - a divider's words are the part's they follow here (`foldRules`); on a
+ *    page whose outline has a closing they are the closing;
+ *  - a field's label is only ever `Label:` here (`labelColon`); the outline
+ *    also reads a bold label (`boldLabel`), which here would take a job's
+ *    line that opens in bold, "**Client** work for...", for its Client.
  */
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { p, type NewBlock } from "./body-blocks";
+import type { NewBlock } from "./body-blocks";
 import { namesOf, type PageBody, type PageSection, type PageWords } from "./page-outline";
 import { headingKey } from "@/lib/text-key";
 
@@ -21,7 +43,6 @@ export type OwnPage = {
   blocks: (t: T) => NewBlock[];
   slots: readonly string[];
 };
-
 
 /** A part of a page a body can tell: the slot the page names it by, and other names for it. */
 export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[] };
@@ -55,25 +76,3 @@ export function sortSections<P extends string>(body: PageBody, parts: OwnPart<P>
   const closing = last > 0 && at[last] === undefined && at.slice(0, last).some(Boolean) ? sections[last] : undefined;
   return { known, closing };
 }
-
-/** A line `Label: value` as the field its label names (`labels`, keyed by
- *  `headingKey` words) and its value; undefined for any other line. */
-export function fieldOf<F extends string>(text: string, labels: Readonly<Record<string, F>>): [F, string] | undefined {
-  const at = text.indexOf(":");
-  if (at < 1) return undefined;
-  const field = labels[headingKey(text.slice(0, at))];
-  return field ? [field, text.slice(at + 1).trim()] : undefined;
-}
-
-/** A line split at its label: the words before and after the first `: `
- *  ("Area: detail"); all of them before, with no `: `. */
-export function splitLabel(text: string): [string, string] {
-  const at = text.indexOf(": ");
-  return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()];
-}
-
-/** A label's names, `headingKey` as a line's label is, for `fieldOf`. */
-export const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [headingKey(label), field]));
-
-/** A `Label: value` line, as a body writes one. */
-export const fieldLine = (label: string, value: string) => p(`${label}: ${value}`);
