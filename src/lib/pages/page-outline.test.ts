@@ -16,7 +16,7 @@ import { withPageWords } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
 import type { NBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
-import { field, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
+import { field, gather, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
 import { OUTLINED_SLUGS } from "./outlined-pages";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
@@ -242,6 +242,23 @@ describe("a list", () => {
     const copy = withPageWords({}, { art: readPageBody([h2("Dance"), p("One paragraph."), li("And a bullet.")]) });
     const dance = artSectionsWithWords(makeT(resolveCopy(copy, ["art."]))).find((section) => section.id === "dance");
     expect(dance?.body).toEqual(["One paragraph.", "And a bullet."]);
+  });
+});
+
+describe("what a body fills, gathered", () => {
+  it("puts only words, sets a slot even to nothing, and counts a list only when it has entries", () => {
+    const { words, put, set, count, list: whole } = gather();
+    put("cv.range", "");
+    put("cv.earlier", "Before that.");
+    set("cv.job.1.client", "");
+    count("cv.skill", 0);
+    count("cv.job", 2);
+    whole("cv.do", ["Design", "", "Build"]);
+    whole("cv.intro", []);
+    expect(words).toEqual({
+      slots: { "cv.earlier": "Before that.", "cv.job.1.client": "", "cv.do.1": "Design", "cv.do.2": "Build" },
+      lists: { "cv.job": 2, "cv.do": 2 },
+    });
   });
 });
 

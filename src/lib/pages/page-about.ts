@@ -55,7 +55,7 @@ function profileLine(text: string) {
  *  - Elsewhere: each list item a profile, "Label (handle): note".
  */
 function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather();
+  const { words, put, count, list } = gather();
   const { known } = sortSections(body, ABOUT_PARTS, copy);
 
   const tagline: PageLine[] = [];
@@ -90,7 +90,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
     put(`profile.question.${i + 1}.q`, question.name);
     put(`profile.question.${i + 1}.a`, paragraphs(question.lines));
   });
-  if (questions.length) words.lists[slotPath("profile", "question")] = questions.length;
+  count(slotPath("profile", "question"), questions.length);
 
   // list items only: a paragraph there is a note to herself, never a profile
   const profiles = linesOf(known.elsewhere)

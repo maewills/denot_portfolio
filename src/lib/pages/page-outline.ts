@@ -156,14 +156,23 @@ export function gather() {
   const put = (key: string, value: string | undefined) => {
     if (value) words.slots[key] = value;
   };
+  /** A slot set as the body has it, even to nothing: a job's client, which
+   *  the code may give another job at the same place in the list. */
+  const set = (key: string, value: string) => {
+    words.slots[key] = value;
+  };
+  /** How many entries a list the body gives whole has (`cv.job`), when the
+   *  body sets each entry's fields itself; none leaves the list as it was. */
+  const count = (key: string, n: number) => {
+    if (n) words.lists[key] = n;
+  };
   /** A list the body gives whole: its items, counted from 1. */
   const list = (key: string, items: readonly string[]) => {
     const kept = items.filter(Boolean);
-    if (!kept.length) return;
     kept.forEach((item, i) => (words.slots[itemKey(key, i + 1)] = item));
-    words.lists[key] = kept.length;
+    count(key, kept.length);
   };
-  return { words, put, list };
+  return { words, put, set, count, list };
 }
 
 type Gathered = ReturnType<typeof gather>

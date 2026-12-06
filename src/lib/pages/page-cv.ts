@@ -77,7 +77,7 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    closing's words.
  */
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather();
+  const { words, put, set, count, list } = gather();
   const { known, closing } = sortSections(body, CV_PARTS, copy);
 
   list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text));
@@ -117,10 +117,10 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     }
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
-    words.slots[k("client")] = client;
+    set(k("client"), client);
     list(slotPath("cv", "job", i + 1, "summary"), lines);
   });
-  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length;
+  count(slotPath("cv", "job"), jobs.length);
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
@@ -128,7 +128,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     put(`cv.skill.${i + 1}.area`, area);
     put(`cv.skill.${i + 1}.detail`, detail);
   });
-  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length;
+  count(slotPath("cv", "skill"), skills.length);
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name);
   education.forEach((entry, i) => {
@@ -141,9 +141,9 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
       else if (field?.[0] === "place") place = field[1];
     }
     // as a client: the place only this qualification names
-    words.slots[k("place")] = place;
+    set(k("place"), place);
   });
-  if (education.length) words.lists[slotPath("cv", "education")] = education.length;
+  count(slotPath("cv", "education"), education.length);
 
   if (closing) {
     put("cv.closing.heading", closing.name);
