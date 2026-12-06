@@ -198,6 +198,22 @@ describe("/media", () => {
     expect((await get("/media/nonsense/x")).status).toBe(404);
   });
 
+  it("is a quiet 404 when the page is gone by the time Notion is asked again", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // an answer kept from before the page was deleted, whose address now fails
+    const id = "00000000-0000-0000-0000-0000000000aa";
+    store.set(`media-owner-v4|page|${id}`, { value: Promise.resolve({ at: Date.now(), files: { cover: `${fake.url}/files/status/403` } }), tags: [] });
+    const res = await get(mediaUrl({ owner: "page", id, field: "cover", v: "x" }, "cover"));
+    expect(res.status).toBe(404);
+    expect(fake.requests).toContain(`GET /v1/pages/${id}`);
+    // nothing of the site's own in the log (Notion's client says its own word)
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/^\[media\]/));
+    error.mockRestore();
+    warn.mockRestore();
+  });
+
   it("is a 404 for a file Notion does not have", async () => {
     const ref: MediaRef = { owner: "page", id: "00000000-0000-0000-0000-000000000000", field: "cover", v: "x" };
     expect((await get(mediaUrl(ref, "cover"))).status).toBe(404);

@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 import { verifyMedia } from "@/lib/media/media";
 import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/media/media-resize";
 import { mediaWidth } from "@/lib/media/media-sizes";
-import { upstreamFor } from "@/lib/media/media-upstream";
-import { fetchPublic } from "@/lib/http/outbound";
+import { upstreamForRoute } from "@/lib/media/media-upstream";
+import { fetchPublic, type Fetched } from "@/lib/http/outbound";
 import { rateLimit } from "@/lib/http/rate-limit";
-import { notionApiBaseUrl, notionRefusal } from "@/lib/notion/config";
+import { isNotionNotFound, notionApiBaseUrl, notionErrorText } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
 import { errorText, logFor } from "@/lib/log/log";
 
@@ -54,9 +54,10 @@ const DANGEROUS = /^(text\/html|application\/(xhtml\+xml|javascript|ecmascript|x
 /** Whether a file host's answer is worth one more try: it could not be
  *  reached, refused an address (expired, or signed for another moment), or
  *  failed on its side. A 404 is an answer, and so is a fetch not allowed. */
-function retryable(upstream: Response | Error | null): boolean {
-  if (upstream instanceof Error) return true;
-  return upstream !== null && (upstream.status === 403 || upstream.status === 400 || upstream.status >= 500);
+function retryable(fetched: Fetched): boolean {
+  if (fetched.kind === "unreachable") return true;
+  const status = fetched.kind === "answer" ? fetched.response.status : 0;
+  return status === 403 || status === 400 || status >= 500;
 }
 
 /** A host, for a log line: never the address, whose query holds a signature. */
@@ -70,6 +71,8 @@ function logHost(url: string): string {
 
 /** A refusal, which nothing may cache: the next request may be answered. */
 const refuse = (status: number, words: string) => new Response(words, { status, headers: { "Cache-Control": "no-store" } });
+const notFound = () => refuse(404, "Not found");
+const badGateway = () => refuse(502, "Bad gateway");
 
 /** An answer that will not be read: let its connection go. */
 const drop = (response: Response) => response.body?.cancel().catch(() => {});
@@ -91,8 +94,6 @@ function capped(body: ReadableStream<Uint8Array>, max: number): ReadableStream<U
     }),
   );
 }
-const notFound = () => refuse(404, "Not found");
-const badGateway = () => refuse(502, "Bad gateway");
 
 /** A file name safe inside a quoted header: letters, digits, dots, dashes. */
 function safeName(raw: string): string {
@@ -151,51 +152,68 @@ async function readWhole(body: ReadableStream<Uint8Array>, max: number): Promise
   };
 }
 
-/** What went wrong asking Notion, in words: what to do about a refusal, or else its message. */
-const notionSaid = (error: unknown) => notionRefusal(error) ?? (error instanceof Error ? error.message : String(error));
+/** A file to send on: an answer that is ok, with a body. */
+type Sendable = Response & { body: ReadableStream<Uint8Array> }
+
+/**
+ * Where Notion says the file is (`url`; none when Notion no longer lists
+ * it), or the refusal to send instead. A page or block Notion no longer has
+ * is a quiet 404: its file is gone too. Anything else that stops Notion
+ * answering is a 502, and said in the log. `replace`: asked afresh, after a
+ * host refused the address Notion gave before.
+ */
+async function askNotion(ref: MediaRef, replace: boolean): Promise<{ url: string | undefined } | { refusal: Response }> {
+  try {
+    return { url: await upstreamForRoute(ref, { replace }) };
+  } catch (error) {
+    if (isNotionNotFound(error)) return { refusal: notFound() };
+    log.error(`Notion could not be asked${replace ? " again" : ""} for a file: ${notionErrorText(error)}`);
+    return { refusal: badGateway() };
+  }
+}
+
+/**
+ * What the host's last answer comes to: the file to send on, or the refusal
+ * to send instead. A failure is said in the log, with how many times the
+ * host was `tried`; a 404 is the host's answer (the file is gone), and that
+ * is not worth a line.
+ */
+function settle(fetched: Fetched, asked: string, tried: "once" | "twice"): { file: Sendable } | { refusal: Response } {
+  // an address, or a redirect from it, that may not be fetched
+  if (fetched.kind === "refused") return { refusal: notFound() };
+  if (fetched.kind === "answer" && fetched.response.ok && fetched.response.body) return { file: fetched.response as Sendable };
+  const gone = fetched.kind === "answer" && fetched.response.status === 404;
+  if (!gone) {
+    const what = fetched.kind === "unreachable" ? `could not be reached (${fetched.error.name})` : `answered ${fetched.response.status}`;
+    log.warn(`the file's host ${what}, ${tried}: ${logHost(asked)}`);
+  }
+  if (fetched.kind === "answer") void drop(fetched.response);
+  return { refusal: gone ? notFound() : badGateway() };
+}
 
 /**
  * The file from its host, tried once more when the first answer is
- * `retryable`, with the address as Notion gives it now. Either the answer to
- * send on (`file`: ok, with a body) or the refusal to send instead.
+ * `retryable` (an address past its time answers 403), with the address as
+ * Notion gives it now. Either the answer to send on (`file`) or the refusal
+ * to send instead.
  */
-async function fetchWithRetry(
-  ref: MediaRef,
-  url: string,
-  fetchFrom: (address: string) => Promise<Response | Error | null>,
-): Promise<{ file: Response & { body: ReadableStream<Uint8Array> } } | { refusal: Response }> {
-  let tries = 1;
-  let asked = url;
-  let upstream = await fetchFrom(url);
-  // refused (an address past its time answers 403), failing, or out of reach
-  if (retryable(upstream)) {
-    if (upstream instanceof Response) void drop(upstream);
-    let again: string | undefined = url;
-    if (!ref.external) {
-      try {
-        again = await upstreamFor(ref, "replace");
-      } catch (error) {
-        log.error(`Notion could not be asked again for a file: ${notionSaid(error)}`);
-        again = undefined;
-      }
+async function fetchWithRetry(ref: MediaRef, url: string, fetchFrom: (address: string) => Promise<Fetched>): Promise<{ file: Sendable } | { refusal: Response }> {
+  const first = await fetchFrom(url);
+  if (!retryable(first)) return settle(first, url, "once");
+  // an outside address does not expire: the same one is tried again
+  let again: string | undefined = url;
+  if (!ref.external) {
+    const asked = await askNotion(ref, true);
+    if ("refusal" in asked && asked.refusal.status === 404) {
+      if (first.kind === "answer") void drop(first.response);
+      return asked;
     }
-    if (again) {
-      tries = 2;
-      asked = again;
-      upstream = await fetchFrom(again);
-    }
+    again = "url" in asked ? asked.url : undefined;
   }
-  // an address, or a redirect from it, that may not be fetched
-  if (upstream === null) return { refusal: notFound() };
-  if (upstream instanceof Response && upstream.ok && upstream.body) return { file: upstream as Response & { body: ReadableStream<Uint8Array> } };
-  // a 404 is the host's answer: the file is gone, and that is not worth a line
-  const gone = upstream instanceof Response && upstream.status === 404;
-  if (!gone) {
-    const what = upstream instanceof Error ? `could not be reached (${upstream.name})` : `answered ${upstream.status}`;
-    log.warn(`the file's host ${what}, ${tries === 2 ? "twice" : "once"}: ${logHost(asked)}`);
-  }
-  if (upstream instanceof Response) void drop(upstream);
-  return { refusal: gone ? notFound() : badGateway() };
+  // Notion could not say where the file is now: the first answer stands
+  if (!again) return settle(first, url, "once");
+  if (first.kind === "answer") void drop(first.response);
+  return settle(await fetchFrom(again), again, "twice");
 }
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ parts: string[] }> }) {
@@ -206,16 +224,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
   const ref = token ? verifyMedia(token) : null;
   if (!ref) return notFound();
 
-  let url: string | undefined;
-  try {
-    url = await upstreamFor(ref);
-  } catch (error) {
-    // the page or block is gone from Notion: so is its file
-    if ((error as { status?: number }).status === 404) return notFound();
-    log.error(`Notion could not be asked for a file: ${notionSaid(error)}`);
-    return badGateway();
-  }
-  if (!url) return notFound();
+  const asked = await askNotion(ref, false);
+  if ("refusal" in asked) return asked.refusal;
+  if (!asked.url) return notFound();
 
   const range = req.headers.get("range");
   // the width asked for, if any: a host that sizes its own pictures is asked
@@ -227,9 +238,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
       { headers: { Accept: "*/*", ...(range ? { Range: range } : {}) }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
       // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
       { standIn: notionApiBaseUrl() },
-    ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+    );
 
-  const fetched = await fetchWithRetry(ref, url, fetchFrom);
+  const fetched = await fetchWithRetry(ref, asked.url, fetchFrom);
   if ("refusal" in fetched) return fetched.refusal;
   const upstream = fetched.file;
 

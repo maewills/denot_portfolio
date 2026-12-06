@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import { errorText } from "../src/lib/log/log";
-import { notionRefusal } from "../src/lib/notion/config";
+import { notionErrorText } from "../src/lib/notion/config";
 
 /** Stop with `message`, and a failing exit code. */
 export function fail(message: string): never {
@@ -32,6 +32,6 @@ export function run(main: () => Promise<void> | void): void {
     .then(main)
     .catch((error: unknown) => {
       if (process.env.DEBUG) console.error(error);
-      fail(notionRefusal(error) ?? errorText(error));
+      fail(notionErrorText(error));
     });
 }

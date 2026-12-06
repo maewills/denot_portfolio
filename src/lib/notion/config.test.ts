@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { cleanToken, notionConfigured, notionDatabaseId, notionId, notionRefusal, notionSetupProblem } from "./config";
+import { cleanToken, isNotionNotFound, notionConfigured, notionDatabaseId, notionErrorText, notionId, notionRefusal, notionSetupProblem } from "./config";
 
 const ID = "1046f6cc-b2c1-826d-8f66-01b419bf949b";
 
@@ -110,5 +110,14 @@ describe("the token", () => {
     expect(notionRefusal({ status: 404, code: "object_not_found" })).toMatch(/Connections/);
     expect(notionRefusal({ status: 403, code: "restricted_resource" })).toMatch(/Read content/);
     expect(notionRefusal(new Error("socket hang up"))).toBeUndefined();
+  });
+
+  it("tells a page or block that is gone from other failures, and words any failure", () => {
+    expect(isNotionNotFound({ status: 404 })).toBe(true);
+    expect(isNotionNotFound({ code: "object_not_found" })).toBe(true);
+    expect(isNotionNotFound({ status: 429 })).toBe(false);
+    expect(isNotionNotFound(null)).toBe(false);
+    expect(notionErrorText({ status: 401, code: "unauthorized" })).toMatch(/^Notion refused NOTION_TOKEN/);
+    expect(notionErrorText(new Error("socket hang up"))).toBe("socket hang up");
   });
 });
