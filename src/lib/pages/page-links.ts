@@ -8,9 +8,9 @@ import { bioLinksWithWords } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { gather, li, linesOf, matchByName, namesOf, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
-import { sortSections, splitAt, type OwnPage, type Part } from "./page-own";
+import { sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 
-const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
+const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
 
 /**
  * A Links body's slots: each list item a button, "Label: note", in the

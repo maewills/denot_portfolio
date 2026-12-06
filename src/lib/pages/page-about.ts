@@ -9,11 +9,11 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NotionBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
-import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 
 type AboutPart = "short" | "facets" | "questions" | "elsewhere"
 
-const ABOUT_PARTS: Part<AboutPart>[] = [
+const ABOUT_PARTS: OwnPart<AboutPart>[] = [
   { part: "short", slot: "profile.ui.short", also: ["In short", "Bio", "Short bio"] },
   { part: "facets", slot: "profile.ui.facets", also: ["Facets", "Four roles", "The four roles"] },
   { part: "questions", slot: "profile.ui.questions", also: ["Questions", "Questions and answers", "FAQ"] },
@@ -114,13 +114,13 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
 function aboutBlocks(t: T): NotionBlock[] {
   const person = personWithWords(t);
   return [
-    field("Job title", person.jobTitle),
-    field("Roles", person.roles.join(", ")),
+    fieldLine("Job title", person.jobTitle),
+    fieldLine("Roles", person.roles.join(", ")),
     p(person.tagline),
     h2(t("profile.ui.short")),
     p(person.description),
     h2(t("profile.ui.facets")),
-    ...person.facets.flatMap((facet) => [h3(facet.role), field("Heading", facet.heading), ...facet.body.map(p), field("Link", facet.more)]),
+    ...person.facets.flatMap((facet) => [h3(facet.role), fieldLine("Heading", facet.heading), ...facet.body.map(p), fieldLine("Link", facet.more)]),
     h2(t("profile.ui.questions")),
     ...person.questions.flatMap(({ q, a }) => [h3(q), p(a)]),
     h2(t("profile.ui.elsewhere")),

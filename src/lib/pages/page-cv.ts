@@ -9,12 +9,12 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
-import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "./heading";
 
 type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education"
 
-const CV_PARTS: Part<CvPart>[] = [
+const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
   { part: "what", slot: "cv.ui.heading.what", also: ["What I do", "What I can do", "Services"] },
   { part: "work", slot: "cv.ui.heading.work", also: ["Selected work", "Work", "Projects"] },
@@ -167,9 +167,9 @@ function cvBlocks(t: T): NotionBlock[] {
     h2(t("cv.ui.heading.experience")),
     ...cv.experience.flatMap((job) => [
       h3(job.title),
-      ...(job.organisation ? [field("Organisation", job.organisation)] : []),
-      ...(job.client ? [field("Client", job.client)] : []),
-      field("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
+      ...(job.organisation ? [fieldLine("Organisation", job.organisation)] : []),
+      ...(job.client ? [fieldLine("Client", job.client)] : []),
+      fieldLine("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
       ...job.summary.map(p),
     ]),
     h3("Earlier"),
@@ -177,7 +177,7 @@ function cvBlocks(t: T): NotionBlock[] {
     h2(t("cv.ui.heading.skills")),
     ...cv.skills.map((skill) => li(`${skill.area}: ${skill.detail}`)),
     h2(t("cv.ui.heading.education")),
-    ...cv.education.flatMap((q) => [h3(q.award), field("School", q.school), ...(q.place ? [field("Place", q.place)] : [])]),
+    ...cv.education.flatMap((q) => [h3(q.award), fieldLine("School", q.school), ...(q.place ? [fieldLine("Place", q.place)] : [])]),
     h2(cv.closing.heading),
     p(cv.closing.body),
   ];
