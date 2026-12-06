@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-type Server = { command: string; url: string; env?: Record<string, string> }
+type Server = { command: string; url: string; env?: Record<string, string> };
 
 async function load(live: boolean) {
   vi.resetModules();
