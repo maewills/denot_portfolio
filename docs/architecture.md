@@ -11,7 +11,7 @@ other way, so two packages can never come to depend on each other.
 
 | Package | What it holds |
 | --- | --- |
-| `analytics`, `frames`, `hooks`, `html`, `http`, `links`, `log` | Stand on their own. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
+| `analytics`, `bio-scene`, `frames`, `hooks`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
 | `notion`, `motion`, `season` | `notion` is Notion as it is: the client, the database's rows (`rows.ts`), blocks and properties. It knows nothing of the site's pages. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
 | `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |

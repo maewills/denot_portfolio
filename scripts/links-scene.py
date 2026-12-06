@@ -46,9 +46,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "public" / "denot background transparent bottonm.png"
 OUT = ROOT / "public" / "links"
 
-# The layers and the leaves, shared with the page (src/lib/links/parallax.ts
+# The layers and the leaves, shared with the page (src/lib/bio-scene/parallax.ts
 # reads the same file, so the two cannot part).
-SCENE = json.loads((ROOT / "src" / "lib" / "links" / "scene.json").read_text())
+SCENE = json.loads((ROOT / "src" / "lib" / "bio-scene" / "scene.json").read_text())
 
 # The leaves that drift down the page: which of public/leaf <n>.png, and the
 # long side each is written at (drawn at about a third of that on screen).

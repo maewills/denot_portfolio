@@ -147,8 +147,8 @@ That writes each layer over a checkerboard, the layers stacked at rest
 check for ghosts by eye. The zones in `covers()` are fractions of the
 painting: a new painting may need them moved. Copy the fade stops it prints
 into the mask on `.bio-scene-frame`. The layers' depths and the drifting
-leaves live in one place, `src/lib/links/scene.json`, which the script and
-`src/lib/links/parallax.ts` both read.
+leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
+`src/lib/bio-scene/parallax.ts` both read.
 
 ## Where the code is
 
@@ -158,13 +158,13 @@ leaves live in one place, `src/lib/links/scene.json`, which the script and
 | `src/app/links/links.css` | Every style on the page: the landscape, the card, the buttons, the drift, reduced motion |
 | `src/components/links/BioScene.tsx` | The landscape's markup, and the drift's pieces (`DRIFT`, the same on every render) |
 | `src/components/links/BioMotion.tsx` | What follows the mouse and the tilt, the scroll fallback, the buttons' lean and the ring of ink |
-| `src/lib/links/parallax.ts` | The layers, their depths, and the sums |
+| `src/lib/bio-scene/parallax.ts` | The layers, their depths, and the sums |
 | `scripts/links-scene.py` | Cuts the layers and the leaf sprites |
 | `public/links/` | The layers and the leaves it writes |
 
 ## Tests
 
-- `src/lib/links/parallax.test.ts`: the sums (easing that is the same at any
+- `src/lib/bio-scene/parallax.test.ts`: the sums (easing that is the same at any
   frame rate, scroll progress, pointer and tilt, each layer's shift, the
   button's lean), and that the script, the stylesheet and the code agree on
   the depths, the order, the scroll travel and the fade, and that every

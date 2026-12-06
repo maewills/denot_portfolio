@@ -13,7 +13,7 @@ import {
   scrollProgress,
   tiltUnit,
   translate,
-} from "@/lib/links/parallax";
+} from "@/lib/bio-scene/parallax";
 import { dropRipple } from "@/lib/motion/ripple";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 

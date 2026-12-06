@@ -174,7 +174,7 @@
 
 /* Walking into the picture as the page scrolls: each layer rises by its
    depth times 90px and grows by its depth times 5% from the top of the page
-   to its foot (TRAVEL and DOLLY in src/lib/links/parallax.ts). */
+   to its foot (TRAVEL and DOLLY in src/lib/bio-scene/parallax.ts). */
 @supports (animation-timeline: scroll()) {
   .bio-layer {
     animation: bio-walk linear both;
