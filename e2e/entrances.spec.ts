@@ -18,7 +18,7 @@ import { returning } from "./support/visitor";
  */
 
 /** Everything an entrance brings in, and the hero title's letters. */
-const PIECES = "[data-enter], [data-fn-reveal], #hero .split-char";
+const PIECES = "[data-enter], #hero .split-char";
 /** How long each frame is recorded for (ms): past the moment CSS stops
  *  waiting for script, so a flash then is caught too. */
 const WATCH_MS = ENTER_ANYWAY_MS + ENTER_ANYWAY_FADE_MS + 700;
@@ -132,7 +132,7 @@ const count = ({ names }: Watched, only: RegExp) => names.filter((name) => only.
  */
 const leftToTheClock = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("[data-entrance] :is([data-enter], [data-fn-reveal]), [data-entrance][data-enter]")]
+    [...document.querySelectorAll<HTMLElement>("[data-entrance] [data-enter], [data-entrance][data-enter]")]
       .filter((el) => el.dataset.enter !== "flight" && el.checkVisibility() && getComputedStyle(el).opacity === "0" && !el.style.opacity)
       .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 24)}"`),
   );
@@ -166,7 +166,7 @@ test.describe("a first load, with motion", () => {
     expect(shownAtFirst(record)).toEqual([]);
     expect(flashes(record)).toEqual([]);
     // what is in view has come in
-    const inView = await page.locator("[data-fn-reveal]").evaluateAll((all) =>
+    const inView = await page.locator("main [data-enter]").evaluateAll((all) =>
       all.filter((el) => el.getBoundingClientRect().bottom < window.innerHeight * 0.8).map((el) => getComputedStyle(el).opacity),
     );
     expect(inView.length).toBeGreaterThan(0);
@@ -345,7 +345,7 @@ test.describe("with scripting off", () => {
     await expect(page.locator(".hero-overlay")).toHaveCSS("opacity", "0", { timeout: 10_000 });
     await expect(page.locator(".hero-moon")).toHaveCSS("opacity", "0", { timeout: 10_000 });
     await page.goto("/about");
-    for (const piece of await page.locator("[data-fn-reveal]").all()) await expect(piece).toHaveCSS("opacity", "1");
+    for (const piece of await page.locator("main [data-enter]").all()) await expect(piece).toHaveCSS("opacity", "1");
   });
 });
 

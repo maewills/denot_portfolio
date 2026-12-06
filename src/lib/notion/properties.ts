@@ -1,10 +1,8 @@
 /**
  * Reading a Notion row's properties into plain values.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/rows.ts):
- * the helpers only, without the many-kinds-in-one-database reader.
- *
- * Nothing here talks to Notion or to Next, so tests load it as it is.
+ * Nothing here talks to Notion or to Next.
  */
+import { parseUrl } from "@/lib/site-url";
 import {
   NOTION_COLORS,
   NOTION_ICON_COLORS,
@@ -143,11 +141,10 @@ export function offsetIn(zone: string, wall: string): string {
  * the host and the path, and the row's or block's last edit only where there
  * is no address to read. An edit to a note's words then leaves its pictures'
  * addresses, and every cache of them, as they were.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/rows.ts).
  */
 export function fileVersion(url: string | undefined, fallback: string): string {
   if (!url) return fallback;
-  const parsed = URL.parse(url);
+  const parsed = parseUrl(url);
   if (!parsed) return fallback;
   const where = `${parsed.host}${parsed.pathname}`;
   // FNV-1a from two starting points: 64 bits, as 16 hex characters

@@ -10,7 +10,7 @@ import { Paragraphs } from "@/components/work/Paragraphs";
 import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
-interface EntryStudyContentProps {
+type EntryStudyContentProps = {
   /** Which piece of work, by its slug in ENTRIES (src/lib/site/portfolio.ts). */
   slug: string;
   /** Its words: Site Copy slots under `study.`, `portfolio.entry.` and
@@ -25,7 +25,7 @@ interface EntryStudyContentProps {
   /** The chapter each Work row in Notion files its work under
    *  (src/lib/pages/work-words.ts): the kicker, and the reading order. */
   filed?: Filing;
-}
+};
 
 /**
  * The work in the order the Work page shows it: chapter by chapter, in the

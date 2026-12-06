@@ -17,7 +17,7 @@ import { WAVES } from "@/lib/season/scene/drift";
 import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
-const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/leaf ${i + 1}.png`);
+const LEAF_SRCS = Array.from({ length: 14 }, (_, i) => `/seasons/autumn/leaf-${i + 1}.png`);
 
 /** One leaf's fall; it falls again until its waves are used up. */
 function startFall(el: HTMLImageElement, finalY: number, delay: number, wavesLeft: number, done: () => void) {
@@ -75,13 +75,13 @@ function startFall(el: HTMLImageElement, finalY: number, delay: number, wavesLef
   });
 }
 
-interface FallingLeavesProps {
+type FallingLeavesProps = {
   count?: number;
   isFixed?: boolean;
   minSize?: number;
   maxSize?: number;
   zIndex?: number;
-}
+};
 
 export function FallingLeaves({
   count = 40,

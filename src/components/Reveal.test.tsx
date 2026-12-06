@@ -1,6 +1,6 @@
 /**
  * The inner pages' entrance (src/components/Reveal.tsx): where the
- * desktop entrance plays, each `[data-fn-reveal]` rises into place as it
+ * desktop entrance plays, each `[data-enter]` rises into place as it
  * scrolls into view, those already on screen in a short stagger; where it
  * does not, nothing is touched. Leaving undoes every tween.
  */
@@ -44,7 +44,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const cards = (n: number) => Array.from({ length: n }, (_, i) => <article key={i} data-fn-reveal="" id={`c${i}`} />);
+const cards = (n: number) => Array.from({ length: n }, (_, i) => <article key={i} data-enter="" id={`c${i}`} />);
 
 describe("Reveal", () => {
   it("wraps its children in the desktop entrance", () => {

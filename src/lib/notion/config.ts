@@ -2,7 +2,6 @@
  * The environment the Notion layer reads: its token, its database and where
  * it asks. The secrets a caller is checked against, the Notion webhook's
  * among them, are src/lib/http/secrets.ts's.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/config.ts).
  *
  * Nothing here runs at import or throws: the site works with no credentials
  * at all (Field Notes is then simply empty), so a missing token is reported

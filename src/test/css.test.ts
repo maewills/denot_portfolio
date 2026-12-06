@@ -2,7 +2,7 @@
 /** The stylesheet reader the tests share (css.ts): it reads what CSS says, whatever its layout. */
 import { describe, expect, it } from "vitest";
 
-import { allRules, css, declared, keyframes, media, property, rule, rules, section, stylesheet, uses } from "./css";
+import { allRules, canonical, css, declared, keyframes, media, property, rule, rules, section, styleOf, stylesheet, uses } from "./css";
 
 const sheet = css(`
   /* a comment */
@@ -39,6 +39,53 @@ describe("rule", () => {
   it("lists every unconditioned rule; allRules adds those under a condition", () => {
     expect(rules(sheet).map(({ selector }) => selector)).toEqual([".a, .b", ".a, .b", ".c", ".e"]);
     expect(allRules(sheet).map(({ selector }) => selector)).toEqual([".a, .b", ".a, .b", ".c", ".a, .b", ".d", ".e"]);
+  });
+});
+
+describe("canonical", () => {
+  it("writes a selector one way, whatever its spacing, quotes or order of its parts", () => {
+    expect(canonical("a.b[data-x = 'y']>.c  ~  .d")).toEqual(canonical('a[data-x="y"].b > .c ~ .d'));
+    expect(canonical("a.b[data-x = 'y']>.c  ~  .d")).toEqual(['a.b[data-x="y"] > .c ~ .d']);
+    expect(canonical("p:hover.y.x::before")).toEqual(["p.x.y:hover::before"]);
+    expect(canonical('[href$=".pdf"].a')).toEqual(['.a[href$=".pdf"]']);
+  });
+
+  it("opens :is() and :where() out into the selectors they stand for", () => {
+    expect(canonical(":root .z :is(.a, [data-b]) > :where(i, b)")).toEqual([
+      ":root .z .a > i",
+      ":root .z .a > b",
+      ":root .z [data-b] > i",
+      ":root .z [data-b] > b",
+    ]);
+  });
+
+  it("leaves :not() as it is, and tells different selectors apart", () => {
+    expect(canonical("a:not(.b, .c)")).toEqual(["a:not(.b, .c)"]);
+    expect(canonical(".a .b")).not.toEqual(canonical(".a > .b"));
+    expect(canonical(".a.b")).not.toEqual(canonical(".a .b"));
+  });
+});
+
+describe("styleOf", () => {
+  const grouped = css(`
+    .b, .a { color: red }
+    :is(.a, .x) { margin: 0 }
+    .z  >  [data-k='v'].a { opacity: 0 }
+    @media (max-width: 767px) { .a { color: green } }
+  `);
+
+  it("gathers what every rule naming a selector gives it, however the rule groups or writes it", () => {
+    expect(styleOf(grouped, ".a")).toEqual({ color: "red", margin: "0" });
+    expect(styleOf(grouped, '.z > .a[data-k="v"]')).toEqual({ opacity: "0" });
+  });
+
+  it("reads only what is directly in its scope, and throws when nothing names the selector", () => {
+    expect(styleOf(media(grouped, "(max-width: 767px)"), ".a")).toEqual({ color: "green" });
+    expect(() => styleOf(grouped, ".c")).toThrow("no rule for .c");
+  });
+
+  it("asks of an :is() that a rule name everything it stands for", () => {
+    expect(styleOf(grouped, ":is(.a, .x)")).toEqual({ margin: "0" });
   });
 });
 

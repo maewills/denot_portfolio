@@ -13,8 +13,6 @@
  *   or the words of metadata. Ornaments, arrows and numbers are not words.
  * - The words made from data files (the book's projects) rebuild those
  *   files exactly, so moving them into slots changed nothing.
- *
- * Ported from REPO THEM's every-word scan (github.com/maewills/repo-them-cms).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";

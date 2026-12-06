@@ -28,9 +28,10 @@ the site's watercolour leaves, small enough for a phone on mobile data.
 With a preview directory it writes each layer over a checkerboard, the
 layers recomposed at rest (which must match the painting), and the scene
 pulled apart as the page moves it, to check for ghosts by eye.
-Needs Pillow, NumPy and SciPy (npm run links:scene). Re-run it whenever the
-painting is replaced; the zones in covers() are fractions of the painting and
-may need moving. docs/links.md tells the whole story.
+Needs Pillow, NumPy and SciPy at the versions in scripts/requirements.txt
+(pip install -r scripts/requirements.txt; npm run links:scene). Re-run it
+whenever the painting is replaced; the zones in covers() are fractions of the
+painting and may need moving. docs/links.md tells the whole story.
 """
 from __future__ import annotations
 
@@ -43,14 +44,14 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "public" / "denot background transparent bottonm.png"
+SOURCE = ROOT / "public" / "scenes" / "hero-landscape.png"
 OUT = ROOT / "public" / "links"
 
 # The layers and the leaves, shared with the page (src/lib/bio-scene/parallax.ts
 # reads the same file, so the two cannot part).
 SCENE = json.loads((ROOT / "src" / "lib" / "bio-scene" / "scene.json").read_text())
 
-# The leaves that drift down the page: which of public/leaf <n>.png, and the
+# The leaves that drift down the page: which of public/seasons/autumn/leaf-<n>.png, and the
 # long side each is written at (drawn at about a third of that on screen).
 LEAVES = SCENE["leaves"]
 LEAF_SIDE = 150
@@ -274,7 +275,7 @@ def compose(parts: dict[str, np.ndarray], shift: dict[str, tuple[int, int]] | No
 
 def write_leaves() -> None:
     for i, n in enumerate(LEAVES, start=1):
-        leaf = Image.open(ROOT / "public" / f"leaf {n}.png").convert("RGBA")
+        leaf = Image.open(ROOT / "public" / "seasons" / "autumn" / f"leaf-{n}.png").convert("RGBA")
         # the leaf itself: its largest piece, without the specks round it
         px = np.array(leaf)
         labels, count = ndimage.label(px[..., 3] > 24)

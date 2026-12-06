@@ -1,45 +1,48 @@
 // @vitest-environment node
 /**
- * The site's type, read from the source itself: Fraunces for display,
+ * The site's type: Fraunces for display,
  * Ysabeau Office for body and UI, and a handwriting face for the few words a
  * previous reader pencilled in. Three rules set the first two.
  *   1. Large Fraunces headings are tracked in (-0.03em) and set solid (1.0).
  *   2. Ysabeau Office paragraphs are tightened slightly (-0.01em).
  *   3. Small UI text is Medium (500) or SemiBold (600), never lighter.
+ * The stylesheets are read parsed, each rule found by what it selects
+ * (src/test/css.ts, styleOf), and the headings that set their type inline are
+ * drawn. A few checks read the source as text: they hold every file to a rule
+ * (no family named outside the tokens, no Google Fonts), which no one page
+ * drawn could show.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Hero } from "@/components/home/Hero";
-import { LegalPage } from "@/components/LegalPage";
+import type { SiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import type { Rule } from "postcss";
 
-import { allRules, css as parse, declarationsOf, declared, rule, section, stylesheet, uses } from "@/test/css";
+import { allRules, css as parse, declarationsOf, declared, section, styleOf, stylesheet, uses } from "@/test/css";
 import { sourceFiles } from "@/test/files";
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const css = stylesheet("src/app/globals.css");
-const layout = read("src/app/layout.tsx");
+
+// Privacy and Terms are drawn with the code's own words
+const empty: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
+vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => empty }));
 
 const sources = (dir: string) => sourceFiles(dir, /\.(tsx?|css)$/);
 
 describe("the fonts the site loads", () => {
   it("are served from the site itself: nothing in the source links to Google Fonts", () => {
-    // src/app/fonts.ts loads them with next/font (src/app/fonts.test.ts)
+    // src/app/fonts.ts loads them with next/font (src/app/fonts.test.ts); the
+    // layout draws their variables on <html> and links no font (layout.test.tsx)
     const linked = sources("src").filter((file) => /fonts\.(googleapis|gstatic)\.com/.test(read(file)) && !file.endsWith("fonts.ts"));
     expect(linked).toEqual([]);
-    expect(layout).not.toMatch(/<link[^>]*fonts\./);
-  });
-
-  it("put their variables on <html>, where the theme's tokens are read", () => {
-    expect(layout).toMatch(/import \{ fontVariables \} from "\.\/fonts";/);
-    expect(layout).toMatch(/<html lang="en" className=\{fontVariables\}/);
   });
 
   it("are named by the display, sans and hand tokens: the variable first, the family by name if it is missing", () => {
@@ -79,20 +82,20 @@ describe("large Fraunces headings", () => {
   const solid = { "letter-spacing": "-0.03em", "line-height": "1" };
 
   it("are tracked in to -0.03em and set solid at 1.0", () => {
-    expect(rule(css, "h1.text-display, h2.text-display, .text-display.leading-tight")).toMatchObject(solid);
-    expect(rule(css, ".fn-title")).toMatchObject(solid);
-    expect(rule(css, ".fn-article-title")).toMatchObject(solid);
+    for (const heading of ["h1.text-display", "h2.text-display", ".text-display.leading-tight", ".page-title", ".fn-article-title"]) {
+      expect(styleOf(css, heading), heading).toMatchObject(solid);
+    }
   });
 
   it("hold in the case study and the Selected Work book too", () => {
     const study = stylesheet("src/components/case-study/CaseStudy.module.css");
     const folio = stylesheet("src/components/folio/Folio.module.css");
-    expect(rule(study, ".title")["letter-spacing"]).toBe("-0.03em");
-    expect(rule(study, ".title").font).toMatch(/\/ 1 var\(--font-display\)$/);
-    expect(rule(folio, ".name")).toMatchObject(solid);
+    expect(styleOf(study, ".title")["letter-spacing"]).toBe("-0.03em");
+    expect(styleOf(study, ".title").font).toMatch(/\/ 1 var\(--font-display\)$/);
+    expect(styleOf(folio, ".name")).toMatchObject(solid);
   });
 
-  it("hold where a heading sets its own type inline", () => {
+  it("hold where a heading sets its own type inline", async () => {
     /** The inline style of each heading drawn, by its tag. */
     const headings = (html: string) => [...html.matchAll(/<(h[12])\b[^>]*style="([^"]*)"/g)].map(([, tag, style]) => ({ tag, style }));
     const set = (style: string) => {
@@ -102,19 +105,18 @@ describe("large Fraunces headings", () => {
     const hero = headings(renderToStaticMarkup(createElement(Hero, { words: resolveCopy({}, HOME_SLOTS) })));
     expect(hero.map(({ tag }) => tag)).toEqual(["h1", "h2"]);
     for (const { style } of hero) expect(set(style), style).toBe(true);
-    // Privacy and Terms: both titles are the legal page's
-    const legal = headings(renderToStaticMarkup(<LegalPage back="Back" title="Title" footnote="">{null}</LegalPage>));
-    expect(legal.map(({ tag }) => tag)).toEqual(["h1"]);
-    expect(set(legal[0].style), legal[0].style).toBe(true);
-    for (const page of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) expect(read(page)).toContain("<LegalPage ");
+    // Privacy and Terms, as they are served
+    for (const page of [await import("@/app/privacy/page"), await import("@/app/terms/page")]) {
+      const titles = headings(renderToStaticMarkup((await page.default()) as ReactElement)).filter(({ tag }) => tag === "h1");
+      expect(titles).toHaveLength(1);
+      expect(set(titles[0].style), titles[0].style).toBe(true);
+    }
   });
 });
 
 describe("Ysabeau Office paragraphs", () => {
   it("are tightened to -0.01em on the body and wherever body copy is set", () => {
-    expect(rule(css, "body")["letter-spacing"]).toBe("-0.01em");
-    expect(rule(css, ".text-body")["letter-spacing"]).toBe("-0.01em");
-    expect(rule(css, ".fn-prose")["letter-spacing"]).toBe("-0.01em");
+    for (const body of ["body", ".text-body", ".fn-prose"]) expect(styleOf(css, body)["letter-spacing"], body).toBe("-0.01em");
   });
 
   it("leave monospace alone", () => {
@@ -130,10 +132,10 @@ describe("small UI text", () => {
 
   it("is Medium or SemiBold in the shared classes", () => {
     for (const selector of [".btn", ".text-small", ".text-caption"]) {
-      expect(Number(rule(css, selector)["font-weight"])).toBeGreaterThanOrEqual(500);
+      expect(Number(styleOf(css, selector)["font-weight"]), selector).toBeGreaterThanOrEqual(500);
     }
-    expect(rule(css, ".btn-small")["font-weight"]).toBe("600");
-    expect(rule(css, ".section-label")["font-weight"]).toBe("600");
+    expect(styleOf(css, ".btn-small")["font-weight"]).toBe("600");
+    expect(styleOf(css, ".section-label")["font-weight"]).toBe("600");
   });
 
   it("is never lighter than Medium anywhere a rule sets type under 0.9rem", () => {

@@ -35,13 +35,13 @@ beforeEach(() => {
 describe("PageFrame", () => {
   it("sets the page between the nav and the leaf pile, its main named for analytics", async () => {
     const html = renderToStaticMarkup(await PageFrame({ location: "about", children: <p>the page</p> }));
-    expect(html).toMatch(/^<nav [^>]*><\/nav><main class="fn-page" data-ground-clear="" data-track-location="about">/);
+    expect(html).toMatch(/^<nav [^>]*><\/nav><main class="page-frame" data-ground-clear="" data-track-location="about">/);
     expect(html).toContain('<div data-reveal=""><p>the page</p></div></main><footer></footer><section');
   });
 
   it("stamps the site's own postmark when the page names none", async () => {
     const html = renderToStaticMarkup(await PageFrame({ location: "cv", children: null }));
-    expect(html).toContain('<div class="fn-ornaments" aria-hidden="true"><svg class="postmark"');
+    expect(html).toContain('<div class="page-ornaments" aria-hidden="true"><svg class="postmark"');
     expect(postmark(html)).toEqual({ ring: [DEFAULT_COPY["ex.stamp.1"], DEFAULT_COPY["ex.stamp.3"]], date: undefined });
   });
 

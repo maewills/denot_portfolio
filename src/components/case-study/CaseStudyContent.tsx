@@ -14,7 +14,7 @@ import { Paragraphs } from "@/components/work/Paragraphs";
 import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
-interface CaseStudyContentProps {
+type CaseStudyContentProps = {
   /** Which project, by its id in src/lib/site/projects.ts. */
   id: string;
   /** The study's words: Site Copy slots under `study.` and `book.project.`. */
@@ -34,7 +34,7 @@ interface CaseStudyContentProps {
   /** Where to get involved with this project (involvedUrl), for the ones
    *  that run on people joining in. */
   involvedUrl?: string;
-}
+};
 
 /** The body of a case study. The same content serves the panel and the page. */
 export function CaseStudyContent({

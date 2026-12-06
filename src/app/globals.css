@@ -984,7 +984,7 @@ h2.text-display,
   }
 }
 @media (prefers-reduced-motion: no-preference) and (not (pointer: coarse)) {
-  [data-entrance="desktop"] :is([data-enter], [data-fn-reveal]) {
+  [data-entrance="desktop"] [data-enter] {
     opacity: var(--enter);
   }
 }
@@ -2037,13 +2037,12 @@ html[data-menu="open"] .cookie-pocket {
   padding-block: 0.55rem 0.45rem;
 }
 
-/* ─── Field Notes ─────────────────────────────────────────────────────────── */
-/* The Notion-written blog at /field-notes (src/app/field-notes,
-   src/components/field-notes). Everything here is new and prefixed fn- / n-,
-   so nothing above changes. Text colours are checked for contrast against the
-   paper they sit on by src/lib/field-notes/styles.test.ts. */
+/* ─── Page frame ──────────────────────────────────────────────────────────── */
+/* What every page but the home page sits in (src/components/PageFrame.tsx):
+   the paper, the postmark in the margin, and a page's title and intro under
+   it. Born in Field Notes, now every inner page's. */
 
-.fn-page {
+.page-frame {
   position: relative;
   min-height: 100vh;
   padding-top: 7.5rem;
@@ -2053,7 +2052,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* Ornaments in the margin */
-.fn-ornaments {
+.page-ornaments {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -2085,12 +2084,8 @@ html[data-menu="open"] .cookie-pocket {
   font-variant-numeric: tabular-nums;
 }
 
-/* Index and tag page header */
-.fn-header {
-  position: relative;
-  max-width: calc(64rem + 2 * var(--content-padding));
-}
-.fn-title {
+/* A page's title, and the line or two under it */
+.page-title {
   margin: 1.25rem 0 1.25rem;
   font-size: clamp(3.2rem, 9vw, 6.5rem);
   font-weight: 300;
@@ -2098,7 +2093,7 @@ html[data-menu="open"] .cookie-pocket {
   letter-spacing: -0.03em;
   color: var(--color-ink);
 }
-.fn-intro {
+.page-intro {
   max-width: 38rem;
   margin: 0;
   font-family: var(--font-display);
@@ -2106,6 +2101,30 @@ html[data-menu="open"] .cookie-pocket {
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
   line-height: 1.4;
   color: var(--color-charcoal);
+}
+@media (max-width: 768px) {
+  .page-frame {
+    padding-top: 6rem;
+    padding-bottom: 9rem;
+  }
+  .postmark {
+    top: 4.6rem;
+    right: 1rem;
+    width: 4.4rem;
+    opacity: 0.7;
+  }
+}
+
+/* ─── Field Notes ─────────────────────────────────────────────────────────── */
+/* The Notion-written blog at /field-notes (src/app/field-notes,
+   src/components/field-notes). Everything here is new and prefixed fn- / n-,
+   so nothing above changes. Text colours are checked for contrast against the
+   paper they sit on by src/lib/field-notes/styles.test.ts. */
+
+/* Index and tag page header */
+.fn-header {
+  position: relative;
+  max-width: calc(64rem + 2 * var(--content-padding));
 }
 .fn-header-foot {
   display: flex;
@@ -3238,16 +3257,6 @@ html[data-menu="open"] .cookie-pocket {
 .n-tag-red { color: #8b1515; border-color: rgba(139, 21, 21, 0.45); }
 
 @media (max-width: 768px) {
-  .fn-page {
-    padding-top: 6rem;
-    padding-bottom: 9rem;
-  }
-  .postmark {
-    top: 4.6rem;
-    right: 1rem;
-    width: 4.4rem;
-    opacity: 0.7;
-  }
   .fn-card-body {
     padding: 1.5rem 1.35rem 1.75rem;
   }
@@ -3265,7 +3274,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ── Experience Design slider: the sign at the page's edge ─────────────────
-   A painted wooden arrow (public/slide-sign.png, 300 × 200, drawn at half
+   A painted wooden arrow (public/slider/sign.png, 300 × 200, drawn at half
    size for sharp screens), lettered by hand in ink: the word sits on the
    plank, between its nails, and the wood shows through it. */
 .slide-sign {

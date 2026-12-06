@@ -58,6 +58,13 @@ const eslintConfig = defineConfig([
       "local/type-semicolons": "error",
     },
   },
+  // A component's props, and the shapes beside it, are a type literal: inline
+  // in the signature when short, a `type` alias when long. Never an interface,
+  // so props are written one way.
+  {
+    files: ["src/components/**/*.{ts,tsx}", "src/app/**/*.{ts,tsx}"],
+    rules: { "@typescript-eslint/consistent-type-definitions": ["error", "type"] },
+  },
   // The site writes to the log only through logFor (src/lib/log/log.ts), so
   // every line says where it comes from.
   {

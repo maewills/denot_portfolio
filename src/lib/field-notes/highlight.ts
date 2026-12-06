@@ -11,8 +11,7 @@ import { logFor } from "@/lib/log/log";
  * inline styles in the HTML, so no script and no stylesheet reach the reader.
  * Grammars load only when a note uses one, and the regular expressions run on
  * shiki's JavaScript engine, so nothing needs WebAssembly.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/highlight.ts),
- * with one theme in the site's own inks instead of four looks.
+ * One theme, in the site's own inks.
  */
 
 /** Notion's language names → shiki's, for the languages bundled. */

@@ -11,7 +11,6 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import robots, { AI_CRAWLERS } from "@/app/robots";
 import { hasIcon } from "@/lib/site/icons";
 import { projects } from "@/lib/site/projects";
 import { entryMetadata, personJsonLd, sitePageMetadata, structuredData } from "@/lib/seo/metadata";
@@ -349,17 +348,7 @@ describe("the art page", () => {
 });
 
 describe("AI search", () => {
-  it("lets the assistants' crawlers in by name, and keeps them out of the private paths", () => {
-    const rules = robots().rules as { userAgent: string | string[]; allow: string; disallow: string[] }[];
-    const named = rules.find((rule) => Array.isArray(rule.userAgent))!;
-    expect(named.userAgent).toEqual([...AI_CRAWLERS]);
-    expect(named.userAgent).toEqual(expect.arrayContaining(["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "OAI-SearchBot"]));
-    for (const rule of rules) {
-      expect(rule.allow).toBe("/");
-      expect(rule.disallow).toEqual(["/ingest/", "/api/"]);
-    }
-  });
-
+  // that the crawlers are let in: src/app/robots.test.ts
   it("describes her and links every page in llms.txt, in Notion's words where it has them", () => {
     const text = llmsText({ copy: NO_NOTION }, [{ title: "A note", path: "/field-notes/a-note", description: "About something" }]);
     expect(text.startsWith("# Megan Aileen Williams\n\n> Megan Aileen Williams is")).toBe(true);

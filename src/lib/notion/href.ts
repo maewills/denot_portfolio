@@ -1,15 +1,14 @@
 /**
  * Where a link in Notion's text goes on this site, so a reader is never sent
  * into somebody's private Notion workspace or to an address that could run
- * a script. Ported from REPO THEM (github.com/maewills/repo-them-cms,
- * lib/notion/href.ts and lib/inline-links.ts).
+ * a script.
  *
  * A link to another Notion page becomes that page's address here when it is a
  * live note, and no link at all when it is not. A link to one of this site's
  * own pages, as its full address or as a path Notion kept on its app, becomes
  * the path (./links.ts). Anything else must pass `safeHref`.
  */
-import { SITE_URL, sameSite } from "@/lib/site-url";
+import { SITE_URL, parseUrl, sameSite } from "@/lib/site-url";
 import { notionPageIdFromHref, sitePathFromHref } from "./links";
 
 /**
@@ -44,11 +43,8 @@ export const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const
 /** Whether `href` goes to another site. */
 export function leavesSite(href: string): boolean {
   if (!/^(https?:)?\/\//i.test(href.trim())) return false;
-  try {
-    return !sameSite(new URL(href.trim(), SITE_URL), new URL(SITE_URL));
-  } catch {
-    return false;
-  }
+  const url = parseUrl(href.trim(), SITE_URL);
+  return url !== null && !sameSite(url, new URL(SITE_URL));
 }
 
 /** Spread onto an `<a>`: a new tab for another site, nothing otherwise. */

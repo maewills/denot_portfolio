@@ -23,8 +23,8 @@ export function readJson(file: string): unknown {
   }
 }
 
-/** A JSON file's contents, or `fallback` when there is no such file (`readJson`). */
-export const readJsonFile = <T>(file: string, fallback: T): T => (existsSync(file) ? (readJson(file) as T) : fallback);
+/** A JSON file's contents, or `fallback` when there is no such file; one there but unreadable stops the script, as `readJson` does. */
+export const readJsonIfPresent = <T>(file: string, fallback: T): T => (existsSync(file) ? (readJson(file) as T) : fallback);
 
 /** Run `main`; if it throws, say so in one line and fail. */
 export function run(main: () => Promise<void> | void): void {

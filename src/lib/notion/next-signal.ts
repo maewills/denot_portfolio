@@ -6,8 +6,7 @@
  * sitting in Notion.
  *
  * Call it first in any catch on a render path, or let `orElse` make the
- * call. It imports only the log, which imports nothing, so tests load it.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/next-signal.ts).
+ * call.
  */
 import { errorText, type Log } from "@/lib/log/log";
 

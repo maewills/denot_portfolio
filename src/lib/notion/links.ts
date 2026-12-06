@@ -1,6 +1,5 @@
 /**
  * Links from Notion's text to this site's own pages.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/links.ts).
  *
  * Notion's API takes only a full address for a link, and Notion keeps a link
  * written as a path (/pricing) as one on its own app
@@ -14,7 +13,7 @@
  * imports nothing), by a relative path, so it loads as it is anywhere.
  */
 
-import { sameSite } from "../site-url";
+import { parseUrl, sameSite } from "../site-url";
 
 /** Where Notion keeps a path written as a link. */
 export const NOTION_APP = "https://app.notion.com";
@@ -26,14 +25,9 @@ export const NOTION_APP = "https://app.notion.com";
  * never one to a Notion page.
  */
 export function sitePathFromHref(href: string, siteUrl: string): string | undefined {
-  let url: URL;
-  let site: URL;
-  try {
-    url = new URL(href.trim());
-    site = new URL(siteUrl);
-  } catch {
-    return undefined;
-  }
+  const url = parseUrl(href.trim());
+  const site = parseUrl(siteUrl);
+  if (!url || !site) return undefined;
   if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
   const own = sameSite(url, site);
   const keptByNotion = url.origin === NOTION_APP;

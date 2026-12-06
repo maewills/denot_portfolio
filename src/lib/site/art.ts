@@ -27,6 +27,7 @@
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
  * renumber; each keeps its own frame.
  */
+import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
 
@@ -47,15 +48,15 @@ export const DRAWINGS_CREDIT =
 
 /** The site's drawings, as a gallery. */
 export const DRAWINGS: Picture[] = [
-  { src: "/cat 1.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
-  { src: "/witch 3.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
-  { src: "/skellington1.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
-  { src: "/doggo 3.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
-  { src: "/alien1.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
-  { src: "/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
-  { src: "/pumpkin 1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
-  { src: "/ghost 1.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
-  { src: "/denot background var.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
+  { src: "/drawings/cat.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
+  { src: "/drawings/witch.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
+  { src: "/drawings/skeleton.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
+  { src: "/drawings/dog.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
+  { src: "/drawings/alien.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
+  { src: "/drawings/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
+  { src: "/drawings/pumpkin-1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
+  { src: "/drawings/ghost.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
+  { src: "/drawings/autumn-river.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
 ];
 
 /** A film that plays in a chapter's frame. */
@@ -166,7 +167,7 @@ export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | unde
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
   // no Link, or not an address: the address in ELSEWHERE
-  const url = URL.parse((links?.[`art.link.${id}`] ?? "").trim());
+  const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
   if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
   if (id === "youtube") url.searchParams.delete("si");
   return url.toString();

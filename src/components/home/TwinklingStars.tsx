@@ -3,14 +3,14 @@
 import { useState, useRef, useSyncExternalStore } from "react";
 import { useFadeAway, type FadeAway } from "@/lib/motion/use-fade-away";
 
-interface Star {
+type Star = {
   id: number;
   x: number;
   y: number;
   size: number;
   delay: number;
   duration: number;
-}
+};
 
 const STAR_COUNT = 60; // Reduced star count for mobile performance
 

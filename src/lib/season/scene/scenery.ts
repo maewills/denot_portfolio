@@ -173,9 +173,9 @@ const ABOUT_MASK = [
     "0000000000000000000000000000000000000000000000000000000000000000",
 ].join("");
 
-/** The hero: /denot background transparent bottonm.png */
+/** The hero: /scenes/hero-landscape.png */
 export const HERO_LANDSCAPE: Landscape = {
-  image: "/denot background transparent bottonm.png",
+  image: "/scenes/hero-landscape.png",
   width: 1536,
   height: 1024,
   focusX: 0.5,
@@ -210,9 +210,9 @@ export const HERO_LANDSCAPE: Landscape = {
   ],
 };
 
-/** "How we work": /denot background var flipped.png */
+/** "How we work": /scenes/autumn-river-flipped.png */
 export const ABOUT_LANDSCAPE: Landscape = {
-  image: "/denot background var flipped.png",
+  image: "/scenes/autumn-river-flipped.png",
   width: 1536,
   height: 1024,
   focusX: 0.5,

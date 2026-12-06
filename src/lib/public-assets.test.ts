@@ -126,8 +126,8 @@ function unnamed(publicFiles: string[], names: { strings: string[]; patterns: Re
 describe("the files the code names", () => {
   it("are read from the whole site, the components and the stylesheets", () => {
     const at = (p: string) => named.filter((n) => n.path === p).map((n) => n.at.replace(/:\d+$/, ""));
-    expect(at("/slide-sign.png")).toContain("src/components/home/BeforeAfterSlider.tsx");
-    expect(at("/moon.png")).toContain("src/app/seasons.css");
+    expect(at("/slider/sign.png")).toContain("src/components/home/BeforeAfterSlider.tsx");
+    expect(at("/scenes/moon.png")).toContain("src/app/seasons.css");
     expect(named.length).toBeGreaterThan(50);
   });
 
@@ -151,8 +151,8 @@ describe("the files the code names", () => {
   });
 
   it("are served from public/, the app's own icons, or a route", () => {
-    expect(served("/slide-sign.png")).toBe(true);
-    expect(served("/pile%20of%20leaves%203.png")).toBe(true);
+    expect(served("/slider/sign.png")).toBe(true);
+    expect(served("/seasons/autumn/pile-main.png")).toBe(true);
     expect(served("/favicon.ico")).toBe(true);
     expect(served("/media/anything.webp")).toBe(true);
     expect(served("/pointer.png")).toBe(false);
@@ -170,6 +170,14 @@ describe("the files in public/", () => {
     const names = namesIn(["const a = \"/cat 1.png\";", "const b = `/leaf ${n}.png`;", "const c = `${base}/x.png`;", "const d = 'public/brand/og.png';"].join("\n"), "a.ts");
     expect(unnamed(["/cat 1.png", "/leaf 7.png", "/brand/og.png", "/x.png", "/cat 2.png"], names)).toEqual(["/x.png", "/cat 2.png"]);
     expect(unnamed(["/bat 1.png"], namesIn(`.a { mask: url("/bat%201.png"); }`, "a.css"))).toEqual([]);
+  });
+
+  it("each sit in a folder named for what they are for, named in lower case with hyphens", () => {
+    // a file at the root, or one with a space in its name, is one nobody filed;
+    // an address with a space in it has to be written %20 wherever it is named
+    const publicFiles = walk(PUBLIC).map((file) => path.relative(PUBLIC, file).split(path.sep).join("/"));
+    expect(publicFiles.filter((file) => !file.includes("/"))).toEqual([]);
+    expect(publicFiles.filter((file) => !/^[a-z0-9-]+(\/[a-z0-9-]+)*\/[a-z0-9-]+(\.[a-z0-9]+)+$/.test(file))).toEqual([]);
   });
 
   it("are each named by the site or its scripts", () => {

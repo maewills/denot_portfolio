@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArtPicture } from "@/components/art/ArtPicture";
+import { roman } from "@/components/work/roman";
 import { ArtPlate } from "@/components/art/ArtPlate";
 import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
@@ -20,9 +21,6 @@ import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, 
 import { chapterPictures } from "@/lib/content/art-pictures";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
-
-/** Chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 /** The words, the pictures, the addresses of her art elsewhere, and which
  *  chapters are on the page come from Notion, read at most once a minute
@@ -62,14 +60,14 @@ export default async function ArtPage() {
       <div className="pg-art">
         {/* The album's title page */}
         <header className="container pg-art-title">
-          <p className="pg-title-label" data-fn-reveal="">
+          <p className="pg-title-label" data-enter="">
             {t("art.ui.label")}
           </p>
-          <h1 className="text-display fn-title" data-fn-reveal="">
+          <h1 className="text-display page-title" data-enter="">
             {t("art.ui.title")}
           </h1>
-          <span className="orn-flourish" aria-hidden="true" data-fn-reveal="" />
-          <p className="fn-intro" data-fn-reveal="">
+          <span className="orn-flourish" aria-hidden="true" data-enter="" />
+          <p className="page-intro" data-enter="">
             {fillNodes(t("art.ui.intro"), { name: <Link href={ABOUT_PATH}>{t("meta.site.author")}</Link> })}
           </p>
         </header>
@@ -77,9 +75,9 @@ export default async function ArtPage() {
         {/* The drawings, each mounted and numbered like a plate in an album */}
         {showDrawings ? (
           <section className="container pg-section pg-chapter" aria-labelledby="drawings">
-            <div className="pg-chapter-head" data-fn-reveal="">
+            <div className="pg-chapter-head" data-enter="">
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[0]}
+                {roman(1)}
               </p>
               <h2 id="drawings" className="pg-h2">
                 {t("art.ui.drawings.heading")}
@@ -93,7 +91,7 @@ export default async function ArtPage() {
                   // the drawings; one whose shape is not known is kept out of the
                   // oval, which only takes a portrait
                   hung.map((art, i) => (
-                    <li key={art.desktop.src} data-fn-reveal="" data-wide={art.shape === "wide" ? "" : undefined} data-from-notion="">
+                    <li key={art.desktop.src} data-enter="" data-wide={art.shape === "wide" ? "" : undefined} data-from-notion="">
                       <figure>
                         <div className="pg-mount" data-frame={frameFor(i, art.shape !== "tall")}>
                           <ArtPicture art={art} sizes={GALLERY_SIZES} />
@@ -103,7 +101,7 @@ export default async function ArtPage() {
                     </li>
                   ))
                 : drawings.map((drawing, i) => (
-                    <li key={drawing.src} data-fn-reveal="" data-wide={drawing.width > drawing.height ? "" : undefined}>
+                    <li key={drawing.src} data-enter="" data-wide={drawing.width > drawing.height ? "" : undefined}>
                       <figure>
                         <div className="pg-mount" data-frame={frameFor(i, drawing.width > drawing.height)}>
                           <Image src={drawing.src} alt={drawing.alt} width={drawing.width} height={drawing.height} sizes={GALLERY_SIZES} />
@@ -113,7 +111,7 @@ export default async function ArtPage() {
                     </li>
                   ))}
             </ul>
-            <p className="pg-credit" data-fn-reveal="">
+            <p className="pg-credit" data-enter="">
               {t("art.credit")}
             </p>
           </section>
@@ -122,9 +120,9 @@ export default async function ArtPage() {
         {sections.map((section, i) => (
           <section key={section.id} className="container pg-section pg-chapter pg-art-row" aria-labelledby={section.id}>
             <span className="orn-flourish" aria-hidden="true" />
-            <div className="pg-art-words" data-fn-reveal="">
+            <div className="pg-art-words" data-enter="">
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[i + firstChapter]}
+                {roman(i + firstChapter + 1)}
               </p>
               <h2 id={section.id} className="pg-h2">
                 {section.title}
@@ -151,7 +149,7 @@ export default async function ArtPage() {
                 </p>
               ) : null}
             </div>
-            <div data-fn-reveal="">
+            <div data-enter="">
               {section.uploaded.length ? (
                 // the chapter's pictures, set in Notion
                 <div className="pg-media" data-from-notion="">

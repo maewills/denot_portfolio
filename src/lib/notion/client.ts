@@ -4,7 +4,6 @@
  * official client retries a 429 after the delay Notion asks for. Rows and
  * blocks come back as Notion holds them: a note keeps its author's dashes.
  * Only the site's own words lose theirs (./dashes.ts).
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
  *
  * Two groups, kept apart below:
  * - **With a client you hold** (`notionWith` makes one; `queryDataSource`,
@@ -18,7 +17,7 @@
  *   `retrieveBlock`, `retrievePage`): the one client for NOTION_TOKEN, every
  *   request through the limiter, each answer read into what the site uses.
  *
- * No Next imports, so tests load it with a fake client.
+ * No Next imports: tests hand it a fake client.
  */
 import * as sdk from "@notionhq/client";
 import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/client";

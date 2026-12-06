@@ -7,6 +7,12 @@ and inks. There is no admin to log in to and no deploy to run.
 The Notion side is [REPO THEM](https://github.com/maewills/repo-them-cms)'s.
 It uses the same database shape, property names and conventions, so the
 **🎃 Denot content** database (a copy of the REPO THEM template) works as it is.
+Much of the code that reads it began as REPO THEM's own, file for file: the
+Notion client, rows, blocks and links (`src/lib/notion`), the media addresses
+and route (`src/lib/media`, `src/app/media`), the outbound fetch and secrets
+(`src/lib/http`), the webhook routes (`src/app/api`), the feed, highlighting
+and selection (`src/lib/field-notes`) and the block renderer
+(`src/components/field-notes/blocks`). A fix there may be worth taking back.
 
 - [Set it up](#set-it-up) (once)
 - [Write a note](#write-a-note)

@@ -83,7 +83,7 @@ describe("the Field Notes index", () => {
   it("uses Notion's words for its slots over the code's", async () => {
     given([], { copy: { "field-notes.intro": "Her own intro." } });
     await draw();
-    expect(document.querySelector(".fn-intro")?.textContent).toBe("Her own intro.");
+    expect(document.querySelector(".page-intro")?.textContent).toBe("Her own intro.");
   });
 
   it("tells search engines of the Blog and its live posts", async () => {

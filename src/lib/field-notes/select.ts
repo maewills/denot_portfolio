@@ -1,8 +1,7 @@
 /**
  * Which notes show, in what order, and how they are filed.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/select.ts).
  *
- * Pure functions over plain data, so tests load them as they are.
+ * Pure functions over plain data.
  */
 import { undashedId } from "@/lib/notion/config";
 import { slugify, wordSlug } from "@/lib/notion/properties";

@@ -34,7 +34,7 @@
  * A database with no Kind property holds notes only: every ticked row is one.
  * docs/field-notes.md says what each property does.
  *
- * Nothing here talks to Notion or to Next, so tests load it as it is.
+ * Nothing here talks to Notion or to Next.
  */
 import {
   checkboxOf,

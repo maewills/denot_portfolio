@@ -26,7 +26,6 @@
  *   `Response` as fetch would answer it.
  *
  * Node only (dns, https, net); tested in src/lib/media/media.test.ts.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/outbound.ts).
  */
 import { lookup } from "node:dns/promises";
 import type { IncomingMessage } from "node:http";
@@ -34,6 +33,8 @@ import { Agent, request } from "node:https";
 import { isIP } from "node:net";
 import { Readable } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+
+import { parseUrl } from "@/lib/site-url";
 
 const MAX_REDIRECTS = 3;
 
@@ -95,10 +96,10 @@ export async function fetchable(
   raw: string,
   { standIn, resolve = resolveAll }: { standIn?: string; resolve?: Resolve } = {},
 ): Promise<boolean> {
-  const url = URL.parse(raw);
+  const url = parseUrl(raw);
   if (!url) return false;
   // a stand-in that is not an address lets nothing through
-  if (standIn && url.origin === URL.parse(standIn)?.origin) return true;
+  if (standIn && url.origin === parseUrl(standIn)?.origin) return true;
   if (url.protocol !== "https:" || url.username || url.password) return false;
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return false;
@@ -113,8 +114,8 @@ export async function fetchable(
 }
 
 const sameOrigin = (url: string, other: string): boolean => {
-  const origin = URL.parse(url)?.origin;
-  return origin !== undefined && origin === URL.parse(other)?.origin;
+  const origin = parseUrl(url)?.origin;
+  return origin !== undefined && origin === parseUrl(other)?.origin;
 };
 
 /** Why a connection was refused at the moment it was made. */
@@ -183,7 +184,7 @@ const pinnedAgent = new Agent({ keepAlive: true, maxSockets: 16 });
  * never redirected on its own. What `fetchPublic` sends with.
  */
 export function pinnedFetch(raw: string, init: Omit<RequestInit, "redirect"> = {}, resolve: Resolve = resolveAll): Promise<Response> {
-  const url = URL.parse(raw);
+  const url = parseUrl(raw);
   if (!url) return Promise.reject(new TypeError("not an address"));
   if (url.protocol !== "https:") return Promise.reject(new TypeError(`${url.protocol} is not fetched`));
   const method = (init.method ?? "GET").toUpperCase();
@@ -247,7 +248,7 @@ export async function fetchPublic(raw: string, init: Omit<RequestInit, "redirect
     if (!location) return { kind: "answer", response };
     // the redirect's own body is not wanted; let the connection go
     await response.body?.cancel().catch(() => {});
-    const next = URL.parse(location, url);
+    const next = parseUrl(location, url);
     if (!next) return REFUSED;
     url = next.toString();
   }

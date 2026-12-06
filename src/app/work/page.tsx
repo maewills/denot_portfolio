@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
+import { roman } from "@/components/work/roman";
 import { Paragraphs } from "@/components/work/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductShot } from "@/components/work/ProductShot";
@@ -31,14 +32,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Labels = { study: string; client: string; soon: string };
 
-/** Plate and chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
-const roman = (n: number) => ROMAN[n - 1] ?? String(n);
-
 /** A Selected Work case study, as a plate: the product's own screens, and the way in to its page. */
 function StudyPlate({ project, plate, labels }: { project: Project; plate: string; labels: Labels }) {
   return (
-    <article className="pg-folio" id={project.id} data-fn-reveal="">
+    <article className="pg-folio" id={project.id} data-enter="">
       <figure className="pg-folio-figure">
         <Link href={workUrl(project)} className="pg-folio-shots" tabIndex={-1} aria-hidden="true">
           <ProductShot shots={project.shots} soon={labels.soon} device="desktop" sizes="(min-width: 900px) 34rem, 92vw" />
@@ -65,7 +62,7 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
 function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
   const pictured = Boolean(entry.shots?.desktop || entry.shots?.phone);
   return (
-    <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-fn-reveal="">
+    <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-enter="">
       {pictured ? (
         <figure className="pg-folio-figure">
           <Link href={entryUrl(entry)} className="pg-folio-shots" tabIndex={-1} aria-hidden="true">
@@ -140,19 +137,19 @@ export default async function WorkPage() {
   return (
     <PageFrame location="work">
       <header className="container pg-header pg-work-header">
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("portfolio.ui.label")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {t("portfolio.ui.title")}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {fillNodes(t("portfolio.ui.intro"), { name: <Link href={ABOUT_PATH}>{t("meta.site.author")}</Link> })}
         </p>
       </header>
 
       {/* The contents page: every chapter and every plate, each a way to it */}
-      <nav className="container pg-toc" aria-label={t("portfolio.ui.themes")} data-fn-reveal="">
+      <nav className="container pg-toc" aria-label={t("portfolio.ui.themes")} data-enter="">
         <h2 className="pg-toc-title">{t("portfolio.ui.contents")}</h2>
         {chapters.map(({ theme, label, plates }) => (
           <div key={theme.id} className="pg-toc-chapter">
@@ -178,7 +175,7 @@ export default async function WorkPage() {
       {chapters.map(({ theme, label, plates }) => (
         <section key={theme.id} className="container pg-section pg-chapter" aria-labelledby={theme.id}>
           <span className="orn-flourish" aria-hidden="true" />
-          <div className="pg-chapter-head" data-fn-reveal="">
+          <div className="pg-chapter-head" data-enter="">
             <p className="pg-chapter-no">{label}</p>
             <h2 id={theme.id} className="pg-h2">
               {theme.title}

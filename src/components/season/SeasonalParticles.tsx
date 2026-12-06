@@ -30,13 +30,13 @@ export const PARTICLE_PROFILE: Record<NonAutumnSeason, { kind: Kind; count: numb
   summer: { kind: "seed", count: 22 },
 };
 
-interface Piece {
+type Piece = {
   x: number; y: number; phase: number; rot: number; size: number;
   vy: number; sway: number; spin: number; alpha: number;
   img?: HTMLImageElement; whole?: boolean;
   /** Which fall this is: those on screen at the start are the first wave. */
   wave: number;
-}
+};
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 

@@ -315,7 +315,7 @@ test.describe("the picker", () => {
 
     await page.goto("/field-notes");
     await expect(html(page)).toHaveAttribute("data-season", "spring");
-    await expect(page.locator("main.fn-page")).toBeVisible();
+    await expect(page.locator("main.page-frame")).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim())).toBe("#f6efe0");
   });
 
@@ -1128,7 +1128,7 @@ test.describe("the \"How we work\" band's picture", () => {
   const pictureReady = (page: Page) =>
     page.evaluate(async () => {
       const picture = new Image();
-      picture.src = "/denot background var flipped.png";
+      picture.src = "/scenes/autumn-river-flipped.png";
       await picture.decode();
     });
   /** Where the band starts on the page, once the page has stopped moving. */
@@ -1158,7 +1158,7 @@ test.describe("the \"How we work\" band's picture", () => {
         await expect(picture).toBeVisible();
         // the band draws no picture of its own: there is one, on its layer
         await expect(band).toHaveCSS("background-image", "none");
-        await expect(picture).toHaveCSS("background-image", /denot%20background%20var%20flipped\.png|denot background var flipped\.png/);
+        await expect(picture).toHaveCSS("background-image", /scenes\/autumn-river-flipped\.png/);
         await expect(picture).toHaveCSS("position", "fixed");
         // autumn is the picture as drawn; the other seasons regrade it
         if (season === "autumn") await expect(picture).toHaveCSS("filter", "none");
@@ -1529,7 +1529,7 @@ test.describe("the ground stays under all that floats over the page", () => {
   async function onTopOfThePile(page: Page) {
     const strip = page.locator(STRIP);
     await strip.scrollIntoViewIfNeeded();
-    await expect(page.locator('footer img[src*="pile of leaves"]').first()).toBeInViewport();
+    await expect(page.locator('footer img[src*="/seasons/autumn/pile-"]').first()).toBeInViewport();
     const at = await strip.evaluate((el) => ({ x: innerWidth / 2, y: el.getBoundingClientRect().top + 8 }));
     return onTop(page, at, [SITE_NAV, "footer", STRIP]);
   }
@@ -1561,7 +1561,7 @@ test.describe("the ground stays under all that floats over the page", () => {
     const hang = (await bat.boundingBox())!;
     const at = { x: hang.x + hang.width * 0.4, y: hang.y + hang.height * 0.6 };
     await page.evaluate((y) => {
-      const pile = document.querySelector('footer img[src*="pile of leaves 2"]')!.getBoundingClientRect();
+      const pile = document.querySelector('footer img[src*="/seasons/autumn/pile-alt"]')!.getBoundingClientRect();
       window.scrollTo(0, window.scrollY + pile.top + pile.height / 2 - y);
     }, at.y);
     await expect

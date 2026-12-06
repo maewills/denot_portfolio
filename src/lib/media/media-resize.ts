@@ -15,10 +15,9 @@
  * it serves originals: slower, never broken. Either failure, `sharp` not
  * loading or a picture it could not make, is said in the log with its
  * cause (once for the load, which is tried once), and the original sent.
- *
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/media-resize.ts).
  */
 
+import { parseUrl } from "@/lib/site-url";
 import { errorText, logFor } from "@/lib/log/log";
 
 const log = logFor("media");
@@ -37,7 +36,7 @@ const SIZING_HOSTS = new Set(["images.unsplash.com", "plus.unsplash.com"]);
  */
 export function sourceAt(url: string, width: number | undefined): string {
   if (!width) return url;
-  const address = URL.parse(url);
+  const address = parseUrl(url);
   if (!address) return url;
   if (address.protocol !== "https:" || !SIZING_HOSTS.has(address.hostname)) return url;
   address.searchParams.set("w", String(width));

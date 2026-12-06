@@ -2,15 +2,14 @@
  * Recognising a YouTube or Vimeo address, so a Notion video or embed block
  * can become a click-to-load player (src/components/field-notes/blocks/VideoEmbed.tsx)
  * rather than an iframe that contacts the host on page load.
- *
- * Imports nothing, so tests load it.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/embeds.ts).
  */
+import { parseUrl } from "@/lib/site-url";
+
 export type Video = { provider: "YouTube" | "Vimeo"; id: string; embedUrl: string; watchUrl: string };
 
 export function videoFor(raw: string | undefined): Video | undefined {
   if (!raw) return undefined;
-  const url = URL.parse(raw);
+  const url = parseUrl(raw);
   if (!url) return undefined;
   const host = url.hostname.replace(/^(www\.|m\.)/, "");
   let youtube: string | undefined;

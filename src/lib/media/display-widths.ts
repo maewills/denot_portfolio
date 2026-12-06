@@ -15,8 +15,7 @@
  * a copy the CDN keeps, so a caller cannot ask for 641, 642, 643…: any other
  * number is rounded up to the next of these.
  *
- * Imports nothing, so a client component and tests load it as it is.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/media-sizes.ts).
+ * Imports nothing, so a client component may use it.
  */
 export const MEDIA_WIDTHS = [64, 128, 256, 384, 640, 960, 1280, 1920] as const;
 
