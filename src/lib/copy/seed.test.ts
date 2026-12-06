@@ -95,7 +95,9 @@ describe("seedCopy against the stand-in Notion", () => {
     expect(fake.requests.filter((r) => r.startsWith("POST /v1/pages"))).toEqual([]);
   });
 
-  it("adds a row for every slot, once, and the site then reads the code's words from Notion", async () => {
+  // Over a thousand rows written and read back over HTTP: about a second
+  // alone, but past Vitest's default five on a machine busy with other work.
+  it("adds a row for every slot, once, and the site then reads the code's words from Notion", { timeout: 30_000 }, async () => {
     const client = notionWith("ntn_seed");
     const progress = vi.fn();
     const first = await seedCopy(client, { dataSourceId, schema, onCreate: progress });
