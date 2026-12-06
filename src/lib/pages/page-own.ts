@@ -7,7 +7,7 @@
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { namesOf, p, type NewBlock, type PageBody, type PageSection, type PageWords } from "./page-outline";
-import { headingKey } from "./heading";
+import { headingKey } from "@/lib/text-key";
 
 /**
  * A page read by a reader of its own: what its body says, by slot

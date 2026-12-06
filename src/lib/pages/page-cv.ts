@@ -10,7 +10,7 @@ import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageWords } from "./page-outline";
 import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
-import { headingKey } from "./heading";
+import { headingKey } from "@/lib/text-key";
 
 type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
 

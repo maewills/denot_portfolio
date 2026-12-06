@@ -36,6 +36,7 @@ import { defaultWords } from "@/lib/copy/site-copy";
 import { themeKey, type Filing } from "@/lib/copy/profile";
 import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
+import { nameKey } from "@/lib/text-key";
 
 /** Each field of a Work row and the slot it fills, by the kind of work
  *  (pairs, so no field's name reads as words to the every-word scan). */
@@ -161,9 +162,6 @@ export function withWorkRows(copy: SiteCopy, words: Record<string, WorkWords>, b
   return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies, copy) };
 }
 
-/** A chapter's name, to match a Theme by: no case, no outer spaces. */
-const chapterName = (name: string) => name.trim().toLocaleLowerCase("en-GB");
-
 /**
  * Which chapter of the Work page each Work row files its work under, by the
  * work's id: the chapter whose name in the code, or in Notion, is the row's
@@ -175,7 +173,7 @@ export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue;
     const theme = THEMES.find(
-      (theme) => chapterName(theme.title) === chapterName(row.theme!) || chapterName(copyText(copy, themeKey(theme.id, "title"))) === chapterName(row.theme!),
+      (theme) => nameKey(theme.title) === nameKey(row.theme!) || nameKey(copyText(copy, themeKey(theme.id, "title"))) === nameKey(row.theme!),
     );
     if (theme) out[id] = theme.id;
   }

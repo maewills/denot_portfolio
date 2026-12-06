@@ -22,7 +22,7 @@ import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
 import { plainText } from "@/lib/notion/properties";
 import type { RichRun } from "@/lib/notion/types";
-import { headingKey } from "./heading";
+import { headingKey } from "@/lib/text-key";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;

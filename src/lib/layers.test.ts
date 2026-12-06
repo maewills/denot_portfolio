@@ -86,7 +86,7 @@ describe("src/lib's layers", () => {
   it("leave the few modules at src/lib's root importing nothing of src/lib, so any layer may read them", () => {
     // a root module sits outside every package, so the check above passes it by
     const roots = SOURCES.filter((path) => dirname(path) === LIB);
-    expect(roots.map((path) => relative(LIB, path)).sort()).toEqual(["clamp.ts", "gsap.ts", "safe-storage.ts", "site-url.ts"]);
+    expect(roots.map((path) => relative(LIB, path)).sort()).toEqual(["clamp.ts", "gsap.ts", "safe-storage.ts", "site-url.ts", "text-key.ts"]);
     const reaching = roots.flatMap((path) =>
       imports(path)
         .filter((target) => !relative(LIB, target).startsWith(".."))

@@ -55,6 +55,7 @@ import {
 import type { DataSourceProperties } from "./client";
 import { calmDashes } from "./dashes";
 import type { Icon, MediaRef, NotionRow, Tag } from "./types";
+import { nameKey } from "@/lib/text-key";
 
 /** The database's properties by name, as REPO THEM names them. The title
  *  property may be called anything. */
@@ -447,9 +448,6 @@ export function pictureWords(text: string): { caption: string; alt: string | nul
       };
     });
 }
-
-/** A name as it is compared: its case and spacing set aside. */
-export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
 
 /** The Person row with one of these names, whatever their case and spacing. */
 export function personNamed(people: Person[], ...names: string[]): Person | undefined {

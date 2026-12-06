@@ -32,7 +32,7 @@ import { defaultWords, type ListName } from "@/lib/copy/site-copy";
 import { itemKey, itemsOf } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
-import { headingKey } from "./heading";
+import { foldText, headingKey } from "@/lib/text-key";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
@@ -210,9 +210,6 @@ const partNames = (part: Part, copy: SiteCopy): string[] => [
   ...(part.also ?? []),
 ];
 
-/** Plain apostrophes and no case, keeping the words' length, to compare a line's start by. */
-const fold = (text: string) => text.replace(/[‘’]/g, "'").toLocaleLowerCase("en-GB");
-
 /**
  * A line's bold label and the words after it: its leading bold run(s), and a
  * colon just after them, when more follows. A line bold all through has none.
@@ -231,11 +228,11 @@ function boldLabel(line: PageLine): { label: string; rest: string } | undefined 
  *  after it optional unless the words end with one): the label as matched,
  *  and the rest. The longest label wins: "Analytics Cookies" over "Analytics". */
 function startsWithLabel(text: string, labels: readonly string[]): { name: string; rest: string } | undefined {
-  const line = fold(text);
+  const line = foldText(text);
   let best: { name: string; rest: string } | undefined;
   for (const label of labels) {
     const bare = label.trim().replace(/\s*:\s*$/, "");
-    if (!bare || (best && best.name.length >= bare.length) || !line.startsWith(fold(bare))) continue;
+    if (!bare || (best && best.name.length >= bare.length) || !line.startsWith(foldText(bare))) continue;
     const after = text.slice(bare.length);
     const colon = /^\s*:/.exec(after);
     if (colon) best = { name: bare, rest: after.slice(colon[0].length).trim() };

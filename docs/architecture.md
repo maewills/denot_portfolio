@@ -34,7 +34,9 @@ what falls, and `season/tokens` makes its colours.
 `src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts`,
 `src/lib/clamp.ts` (a number held between two bounds) and
 `src/lib/safe-storage.ts` (the browser's storage, safe where it is blocked;
-every use of storage but the season's boot script goes through it) import nothing from `src/lib` and may
+every use of storage but the season's boot script goes through it) and
+`src/lib/text-key.ts` (words as the site compares them: one key for every name
+and heading it matches by, in `notion` and `pages` alike) import nothing from `src/lib` and may
 be read by any layer; `layers.test.ts` holds them to it,
 and to being the only modules at the root.
 
