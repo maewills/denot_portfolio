@@ -21,7 +21,7 @@ import Home, { generateMetadata, revalidate } from "./page";
 type Handed = { words: Words; book: string[]; shots: WorkShots };
 
 function given(over: Partial<SiteContent> = {}) {
-  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
+  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
 }
 
 const handed = async () => (await Home()).props as Handed;

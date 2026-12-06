@@ -26,7 +26,7 @@ import { GITHUB_SPONSORS, INVOLVED } from "@/lib/site/support";
 import SponsorPage, { generateMetadata } from "./page";
 
 function given(links: Record<string, string> = {}, copy: Record<string, string> = {}) {
-  content.current = { notes: [], people: [], copy, pictures: {}, links, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy, pictures: {}, links, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [] };
 }
 
 async function draw() {

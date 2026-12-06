@@ -13,7 +13,6 @@ import { entryWithWords } from "@/lib/copy/profile";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
 import { workShots } from "@/lib/content/work-pictures";
-import { filedUnder } from "@/lib/pages/work-words";
 import { CaseStudyContent } from "./CaseStudyContent";
 import { EntryStudyContent } from "./EntryStudyContent";
 
@@ -86,7 +85,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
         surface={surface}
         titleId={titleId}
         shots={workShots(content)}
-        filed={filedUnder(content.workWords, content.copy)}
+        filed={content.filed}
       />
     ),
   };

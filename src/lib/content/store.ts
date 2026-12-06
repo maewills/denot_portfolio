@@ -12,6 +12,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
+import type { Filing } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
@@ -24,7 +25,7 @@ import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, t
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
-import { withWorkWords } from "@/lib/pages/work-words";
+import { filedUnder, withWorkWords } from "@/lib/pages/work-words";
 import { errorText, logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
@@ -58,9 +59,11 @@ export type SiteContent = {
   /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
    *  in its computer and phone frames (src/lib/content/work-pictures.ts) */
   workPictures: Record<string, WorkPictures>
-  /** Work rows' words by the work's id; already in `copy`, and their Theme
-   *  files the work on the Work page (src/lib/pages/work-words.ts, filedUnder) */
-  workWords: Record<string, WorkWords>
+  /** The chapter of the Work page each Work row's Theme files its work under,
+   *  by the work's id (src/lib/pages/work-words.ts, filedUnder): worked out
+   *  here once, against `copy`, for every page and route that files work.
+   *  The rows' other words are already in `copy`. */
+  filed: Filing
   /** Art rows' pictures by the chapter's id (src/lib/content/art-pictures.ts) */
   artPictures: Record<string, ArtPicture[]>
   /** The Art page's chapters an unticked Art row takes off it, by id (src/lib/site/art.ts) */
@@ -72,7 +75,7 @@ export type SiteContent = {
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] };
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
 
 /** Notion is there but gave no answer, and none was kept. */
 const UNREAD: SiteContent = { ...EMPTY, unread: true };
@@ -135,7 +138,7 @@ const pageBodies = (rows: Record<string, RowPage>) =>
 async function fetchSiteContent(): Promise<SiteContent> {
   const source = await retrieveDataSource();
   const schema = schemaOf(source.properties);
-  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)));
+  const { workPages, pageRows, workWords, ...content } = readContent(await queryRows(contentQuery(schema)));
   // a notes-only database has no Site Copy: its own description is Field Notes'
   // intro, and site copy, so it loses its em dashes
   const description = calmDashes(source.description);
@@ -143,7 +146,9 @@ async function fetchSiteContent(): Promise<SiteContent> {
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)]);
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
   // a Page row's body fills its page's
-  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) };
+  const copy = withPageWords(withWorkWords(content.copy, workWords, works), pages);
+  // its Theme names a chapter as the page now words it, a Page row's renaming included
+  return { ...content, copy, filed: filedUnder(workWords, copy) };
 }
 
 /**
@@ -152,7 +157,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v12"], {
   revalidate: 60,
   tags: [SITE_TAG],
 });

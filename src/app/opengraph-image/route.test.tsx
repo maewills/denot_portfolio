@@ -27,7 +27,7 @@ import { PERSON } from "@/lib/site/person";
 import { GET, revalidate } from "./route";
 
 function given(copy: Record<string, string> = {}) {
-  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [] };
 }
 
 async function card() {

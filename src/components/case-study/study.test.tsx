@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 const content = vi.hoisted(() => ({
-  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, workWords: {}, artPictures: {} },
+  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, filed: {}, artPictures: {} },
 }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 

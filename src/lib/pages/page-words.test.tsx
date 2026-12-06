@@ -154,7 +154,7 @@ describe("a Page row's body", () => {
 
 /** A page as it renders, with these Page rows' bodies over this Site Copy. */
 async function draw(page: "cv" | "about" | "links", bodies: Record<string, PageBody>, copy: SiteCopy = {}) {
-  content.current = { notes: [], people: [], copy: withPageWords(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy: withPageWords(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
   const mod = page === "cv" ? await import("@/app/cv/page") : page === "about" ? await import("@/app/about/page") : await import("@/app/links/page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }
