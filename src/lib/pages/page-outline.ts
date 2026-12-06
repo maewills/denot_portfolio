@@ -1,6 +1,6 @@
 /**
  * A page's outline: what a Page row's body (./page-body.ts) holds for that
- * page, declared as data (./page-outlines.ts), with one reader and one writer
+ * page, declared as data (./outlined-pages.ts), with one reader and one writer
  * for every page declared this way.
  *
  * An outline is the page's parts in order: its opening (the words before the

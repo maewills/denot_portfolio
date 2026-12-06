@@ -9,7 +9,7 @@
  * page's Site Copy slots: `cv.*` for the CV; `profile.*` for About, which the
  * CV's header, the Links page and every page's structured data read too;
  * `links.item.*` for Links; and for the others the slots their outline names
- * (src/lib/pages/page-outlines.ts). The pages' own buttons, labels and
+ * (src/lib/pages/outlined-pages.ts). The pages' own buttons, labels and
  * decorations (`*.ui.*` but a section's title, `legal.*`) stay their Site Copy
  * rows.
  *

@@ -2,7 +2,7 @@
  * The privacy and terms pages drawn from Site Copy: with no Notion they say
  * what they said before, Notion's words replace the code's, and a ticked row
  * left blank removes a list item without leaving a gap. A Page row's body
- * (src/lib/pages/page-outlines.ts) gives a list whole, however long, a
+ * (src/lib/pages/outlined-pages.ts) gives a list whole, however long, a
  * section a new title and an item a new bold label.
  */
 import { renderToStaticMarkup } from "react-dom/server";

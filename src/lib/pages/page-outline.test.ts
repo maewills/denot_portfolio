@@ -1,5 +1,5 @@
 /**
- * The pages read by outline (./page-outline.ts, ./page-outlines.ts): how a
+ * The pages read by outline (./page-outline.ts, ./outlined-pages.ts): how a
  * body's headings find their parts, how a part's lines find their pieces,
  * what is left as it was, and each page's body written from its words and
  * read back to exactly those words.
@@ -17,7 +17,7 @@ import { THEMES } from "@/lib/site/portfolio";
 import type { NBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
 import { field, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
-import { OUTLINED_SLUGS } from "./page-outlines";
+import { OUTLINED_SLUGS } from "./outlined-pages";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 

@@ -39,7 +39,7 @@
  *
  * The CV, About and Links have readers of their own (./page-cv.ts,
  * ./page-about.ts, ./page-links.ts, sharing ./page-own.ts). The other pages
- * are read by outline: their parts declared as data (./page-outlines.ts),
+ * are read by outline: their parts declared as data (./outlined-pages.ts),
  * with one reader and one writer for all of them (./page-outline.ts). Both
  * kinds are looked up by slug in one place (`OWN_PAGES`, `OUTLINES`).
  *
@@ -53,7 +53,7 @@ import type { RichRun } from "@/lib/notion/types";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { foldRules, outlineSlots, readOutline, writeOutline, type NotionBlock, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
-import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines";
+import { OUTLINED_SLUGS, OUTLINES } from "./outlined-pages";
 import { ABOUT_PAGE } from "./page-about";
 import { CV_PAGE } from "./page-cv";
 import { LINKS_PAGE } from "./page-links";
