@@ -73,10 +73,15 @@ async function loadPage() {
   vi.spyOn(posthog, "capture");
 }
 
-/** Run PostHog's timed work that is waiting now (the initial page view, a
- *  request flush), and what that work starts in turn: the clock is the
- *  test's, so this waits on the work, not on a guess at how long it takes. */
-const settle = () => vi.runOnlyPendingTimersAsync();
+/** Wait for posthog-js to arrive, if it is on its way (it is fetched the
+ *  first time analytics start), then run PostHog's timed work that is
+ *  waiting now (the initial page view, a request flush), and what that work
+ *  starts in turn: the clock is the test's, so this waits on the work, not
+ *  on a guess at how long it takes. */
+const settle = async () => {
+  await analytics.postHogSettled();
+  await vi.runOnlyPendingTimersAsync();
+};
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });

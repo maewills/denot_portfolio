@@ -1,7 +1,9 @@
 /**
  * Consent-gated analytics for denot.app: PostHog (EU) + Google Analytics 4.
  *
- * Nothing is loaded, stored or sent until the visitor clicks "Accept All".
+ * Nothing is loaded, stored or sent until the visitor clicks "Accept All":
+ * posthog-js itself is fetched only then (a dynamic import), so a visitor
+ * who never accepts is never sent the SDK.
  * "Essential Only" (now or later, via "Cookie settings", in any open tab)
  * stops both tools and removes their cookies; PostHog's storage goes too.
  *
@@ -10,7 +12,7 @@
  *         GA4 events show up in Admin → DebugView.
  */
 
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 
 import { local, session } from "@/lib/safe-storage";
 import {
@@ -93,13 +95,56 @@ export function canTrack(): boolean {
   );
 }
 
-/** Start both providers. Safe to call repeatedly; no-op without consent. */
-export function startAnalytics(): void {
-  if (!canTrack()) return;
-  const debug = isDebug();
+/** posthog-js, once fetched (the first time analytics start, with consent). */
+let posthog: PostHog | null = null;
+/** posthog-js on its way, from the first start until it has arrived and been started. */
+let loading: Promise<void> | null = null;
+/**
+ * What was asked of PostHog while posthog-js was on its way: run in order
+ * once it arrives, if consent still holds then, and dropped if it no longer
+ * does, or the SDK cannot be fetched. An event tracked as the page goes, by
+ * beacon, before the SDK has arrived goes with the page.
+ */
+let waiting: ((ph: PostHog) => void)[] = [];
+/** So a page whose SDK never arrives does not keep every event it tracks. */
+const MAX_WAITING = 50;
 
-  if (!posthog.__loaded) {
-    posthog.init(POSTHOG_KEY, {
+/** Runs `run` with PostHog now, or once posthog-js has arrived (fetching it the first time). */
+function withPostHog(run: (ph: PostHog) => void): void {
+  if (posthog) {
+    run(posthog);
+    return;
+  }
+  if (waiting.length < MAX_WAITING) waiting.push(run);
+  loading ??= import("posthog-js").then(
+    ({ default: ph }) => {
+      posthog = ph;
+      const ready = waiting;
+      waiting = [];
+      // "Essential Only" while it came: start nothing, send nothing.
+      if (canTrack()) ready.forEach((next) => next(ph));
+    },
+    () => {
+      // Not fetched (offline, or blocked): what waited goes; a later start tries again.
+      waiting = [];
+      loading = null;
+    },
+  );
+}
+
+/**
+ * Resolves once posthog-js, if on its way, has arrived and what waited for
+ * it has run. For tests, and for anything that must know PostHog is there.
+ */
+export function postHogSettled(): Promise<void> {
+  return loading ?? Promise.resolve();
+}
+
+/** Starts PostHog, opted in. Safe to call repeatedly. */
+function startPostHog(ph: PostHog): void {
+  if (!ph.__loaded) {
+    const debug = isDebug();
+    ph.init(POSTHOG_KEY, {
       api_host: POSTHOG_API_HOST,
       ui_host: POSTHOG_UI_HOST,
       // 2026-01-30 defaults: SPA page views on history changes (+ page leave),
@@ -113,8 +158,8 @@ export function startAnalytics(): void {
       // ph_<key>_posthog cookie on the next DOM change after "Essential Only".
       opt_out_capturing_by_default: true,
       opt_out_persistence_by_default: true,
-      loaded: (ph) => {
-        if (debug) ph.debug(true);
+      loaded: (loaded) => {
+        if (debug) loaded.debug(true);
       },
     });
   }
@@ -122,14 +167,25 @@ export function startAnalytics(): void {
   // Covers the first "Accept All", accepting again after withdrawing (same
   // page view or a later visit) and an opt-out flag left by an older version.
   // The initial $pageview is sent here, once per page load.
-  if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing({ captureEventName: false });
+  if (ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
+}
 
-  loadGA(GA4_MEASUREMENT_ID, { debug });
+/**
+ * Start both providers. Safe to call repeatedly; no-op without consent.
+ * GA4 starts at once; PostHog as soon as posthog-js has been fetched, the
+ * first time, then at once too.
+ */
+export function startAnalytics(): void {
+  if (!canTrack()) return;
+  withPostHog(startPostHog);
+  loadGA(GA4_MEASUREMENT_ID, { debug: isDebug() });
 }
 
 /** Stop both providers and remove their identifiers from this browser. */
 export function stopAnalytics(): void {
-  if (posthog.__loaded) {
+  // Nothing asked of a PostHog still on its way is sent.
+  waiting = [];
+  if (posthog?.__loaded) {
     // Forget this visitor: new anonymous id, no flags, no session.
     posthog.reset();
     // Switches PostHog's persistence off, which deletes its cookie and storage
@@ -175,15 +231,17 @@ export type TrackOptions = {
 /**
  * Send a custom event to PostHog and GA4 (only with consent). An event sent
  * before the providers have started (a page's own mount effect runs before
- * AnalyticsProvider's) starts them first, so it is never dropped.
+ * AnalyticsProvider's) starts them first. Sent before posthog-js has
+ * arrived, it waits for it (see `waiting`), so it is not dropped.
  */
 export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
-  if (!posthog.__loaded) startAnalytics();
-  if (posthog.__loaded) {
-    if (beforeUnload) posthog.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
-    else posthog.capture(event, properties);
-  }
+  if (!posthog?.__loaded) startAnalytics();
+  withPostHog((ph) => {
+    if (!ph.__loaded) return;
+    if (beforeUnload) ph.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
+    else ph.capture(event, properties);
+  });
   sendGAEvent(event, toGAParams(properties));
 }
 

@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // posthog-js stand-in: records calls and mimics __loaded / consent state.
-// (posthog-consent.test.ts runs the same flows against the real SDK.)
+// (posthog-consent.test.ts runs the same flows against the real SDK, and
+// posthog-lazy.test.ts what happens while posthog-js is on its way.)
 const ph = vi.hoisted(() => ({
   __loaded: false,
   config: {} as { opt_out_capturing_by_default?: boolean },
@@ -22,6 +23,7 @@ import {
   syncConsentFromStorage,
   trackLinkClick,
   isPostHogStorageKey,
+  postHogSettled,
   setAnalyticsConsent,
   startAnalytics,
   stopAnalytics,
@@ -86,6 +88,14 @@ beforeEach(() => {
   document.head.innerHTML = "";
   document.body.innerHTML = "";
   history.replaceState(null, "", "/");
+});
+
+// posthog-js is fetched the first time analytics start: fetch it once here,
+// so every test below sees PostHog as a page does once it has arrived.
+beforeAll(async () => {
+  writeConsent(true);
+  startAnalytics();
+  await postHogSettled();
 });
 
 afterEach(() => {
