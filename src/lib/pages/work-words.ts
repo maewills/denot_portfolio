@@ -52,6 +52,10 @@ function workAt(id: string): { prefix: string; kind: "project" | "entry"; url?: 
   return undefined;
 }
 
+/** Whether an id names a piece of work the site has: a Work row with any
+ *  other Slug fills nothing, so its body need not be read (src/lib/content/store.ts). */
+export const isWorkId = (id: string): boolean => workAt(id) !== undefined;
+
 /**
  * The Site Copy slots the Work rows fill (see above), ready to lay over the
  * Site Copy rows' words (`copy`). A row for work the site doesn't have, or a

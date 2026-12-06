@@ -15,8 +15,7 @@ import { unstable_cache } from "next/cache";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
-import { calmDashes } from "@/lib/notion/dashes";
-import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config";
+import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/notion/config";
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
@@ -24,8 +23,8 @@ import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, t
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
-import { withWorkWords } from "@/lib/pages/work-words";
-import { errorText, logFor } from "@/lib/log/log";
+import { isWorkId, withWorkWords } from "@/lib/pages/work-words";
+import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
 
@@ -90,26 +89,36 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
   })();
 }
 
+/** Each row's bodies by key, and the keys of those that could not be read. */
+type Bodies<B> = { read: Record<string, B>; unread: string[] }
+
 /**
  * Each row's body by its key, read side by side. One body that cannot be
- * read is left out (its page then shows its fields' words, or the code's)
- * and said in the log; the rows, and every other body, are kept.
+ * read is said in the log and named in `unread`; the rows, and every other
+ * body, are kept (`fetchSiteContent` decides what to show instead).
  */
-async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>, says: (body: B) => boolean): Promise<Record<string, B>> {
+async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>, says: (body: B) => boolean): Promise<Bodies<B>> {
   const settled = await Promise.allSettled(rows.map(([, row]) => read(row)));
-  const out: Record<string, B> = {};
+  const out: Bodies<B> = { read: {}, unread: [] };
   settled.forEach((result, i) => {
     const key = rows[i][0];
     if (result.status === "rejected") {
       rethrowNextSignal(result.reason);
-      log.error(`The page body of "${key}" could not be read: ${errorText(result.reason)}`);
-    } else if (says(result.value)) out[key] = result.value;
+      log.error(`The page body of "${key}" could not be read: ${notionErrorText(result.reason)}`);
+      out.unread.push(key);
+    } else if (says(result.value)) out.read[key] = result.value;
   });
   return out;
 }
 
-/** Every Work row's body that says something, by the work's id. */
-const workBodies = (pages: Record<string, WorkPage>) => bodiesOf(Object.entries(pages), getWorkBody, workSaysAnything);
+/** Every Work row's body that says something, by the work's id; a row for
+ *  work the site does not have is never read, so costs Notion nothing. */
+const workBodies = (pages: Record<string, WorkPage>) =>
+  bodiesOf(
+    Object.entries(pages).filter(([id]) => isWorkId(id)),
+    getWorkBody,
+    workSaysAnything,
+  );
 
 /**
  * A Page row's body, as written, cached by the row's last edit as a Work
@@ -132,25 +141,35 @@ const pageBodies = (rows: Record<string, RowPage>) =>
     pageSaysAnything,
   );
 
+/**
+ * The rows were read but a row's body was not (a throttle, a timeout).
+ * Thrown rather than returned, so the half answer is never cached; it rides
+ * along in `content`, for when there is no earlier whole one to show.
+ */
+class BodiesUnread extends Error {
+  constructor(readonly content: SiteContent) {
+    super("a page body could not be read");
+  }
+}
+
 async function fetchSiteContent(): Promise<SiteContent> {
   const source = await retrieveDataSource();
   const schema = schemaOf(source.properties);
-  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)));
-  // a notes-only database has no Site Copy: its own description is Field Notes'
-  // intro, and site copy, so it loses its em dashes
-  const description = calmDashes(source.description);
-  if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description;
+  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)), { hasKind: schema.hasKind, description: source.description });
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)]);
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
   // a Page row's body fills its page's
-  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) };
+  const read: SiteContent = { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works.read), pages.read) };
+  if (works.unread.length || pages.unread.length) throw new BodiesUnread(read);
+  return read;
 }
 
 /**
  * The rows, fetched at most once a minute for the whole deployment. Errors
  * escape the cached function on purpose, so a throttle is never stored as
- * "there are no notes": the previous answer is served instead and the next
- * request tries again.
+ * "there are no notes", nor a body that could not be read as one that says
+ * nothing: the previous answer is served instead and the next request tries
+ * again.
  */
 const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
   revalidate: 60,
@@ -182,8 +201,14 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
     return live;
   } catch (error) {
     rethrowNextSignal(error);
-    const refusal = notionRefusal(error);
-    log.error(`${refusal ?? `Notion could not be read: ${errorText(error)}`} Showing the last good content until then.`);
+    if (error instanceof BodiesUnread) {
+      // each body that failed is already in the log; an earlier whole answer,
+      // her bodies in it, is better than this one with a body missing, and
+      // this one is better than none
+      lastGood ??= error.content;
+      return lastGood;
+    }
+    log.error(`Notion could not be read: ${notionErrorText(error)} Showing the last good content until then.`);
     return lastGood ?? UNREAD;
   }
 });

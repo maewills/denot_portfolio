@@ -9,6 +9,7 @@
  * Read through functions rather than captured in constants, so a test can set
  * a variable after import.
  */
+import { errorText } from "@/lib/log/log";
 
 /** The Notion integration's token (notion.so/profile/integrations). Read
  *  content is all the site needs. Server-only: never NEXT_PUBLIC_. */
@@ -74,12 +75,26 @@ export function notionRefusal(error: unknown): string | undefined {
   const code = (error as { code?: string } | null)?.code;
   if (status === 401 || code === "unauthorized")
     return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
-  if (status === 404 || code === "object_not_found")
+  if (isNotionNotFound(error))
     return "Notion can't find the database with this token: the integration isn't connected to it. In Notion open the database, ••• → Connections, and add the integration.";
   if (status === 403 || code === "restricted_resource")
     return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations.";
   return undefined;
 }
+
+/**
+ * Whether Notion said what was asked for is not there. Asking for the
+ * database, that means the integration is not connected to it
+ * (`notionRefusal` says how to fix it); asking for one page or block, it
+ * means that page or block is gone, which is an answer, not a fault.
+ */
+export function isNotionNotFound(error: unknown): boolean {
+  return (error as { status?: number } | null)?.status === 404 || (error as { code?: string } | null)?.code === "object_not_found";
+}
+
+/** What went wrong asking Notion, in words: what to do about a refusal, or
+ *  else what the error says. Never includes the token. */
+export const notionErrorText = (error: unknown): string => notionRefusal(error) ?? errorText(error);
 
 /** Both halves of the Notion connection are set. Without them an empty
  *  Field Notes is the expected answer, not a failure worth logging. */

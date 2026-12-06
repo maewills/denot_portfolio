@@ -133,6 +133,30 @@ describe("getSiteContent", () => {
     expect(content.unread).toBeUndefined();
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "about" could not be read: body down'));
   });
+
+  it("keeps showing a body it read before when a later read of it fails, rather than the words under it", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    client.queryRows.mockResolvedValue([row("c", "Site Copy", "cv.range", "From Site Copy."), row("p1", "Page", "CV", "", "cv")]);
+    const cv = (words: string) => ({ results: [child("b1", "heading_2", "What I do"), child("b2", "bulleted_list_item", "Only this"), child("b3", "paragraph", words)], has_more: false, next_cursor: null });
+    client.listChildren.mockResolvedValue(cv("From the body."));
+    const { getSiteContent } = await load();
+    expect((await getSiteContent()).copy["cv.range"]).toBe("From the body.");
+    // her body is edited, and the read of it is throttled
+    client.listChildren.mockRejectedValueOnce(Object.assign(new Error("rate limited"), { status: 429 }));
+    expect((await getSiteContent()).copy["cv.range"]).toBe("From the body.");
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "cv" could not be read: rate limited'));
+    // and once it can be read again, the new answer is shown
+    client.listChildren.mockResolvedValue(cv("Edited."));
+    expect((await getSiteContent()).copy["cv.range"]).toBe("Edited.");
+  });
+
+  it("never reads the body of a Work row for work the site does not have", async () => {
+    client.queryRows.mockResolvedValue([row("w1", "Work", "Starboard", "", "starboard"), row("w2", "Work", "Elsewhere", "", "no-such-work")]);
+    client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
+    const { getSiteContent } = await load();
+    await getSiteContent();
+    expect(client.listChildren.mock.calls.map(([id]) => id)).toEqual(["w1"]);
+  });
 });
 
 describe("noSuchPage", () => {
