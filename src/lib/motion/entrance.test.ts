@@ -7,8 +7,17 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Hero } from "@/components/home/Hero";
+import { resolveCopy } from "@/lib/copy/slots";
+import { HOME_SLOTS } from "@/lib/copy/surfaces";
+
+// The hero is drawn to markup only, so no effect runs and GSAP is never asked;
+// the real one wants a browser jsdom does not fully give it.
+vi.mock("@/lib/gsap", () => ({ gsap: {}, ScrollTrigger: {}, SplitText: class {} }));
 import { DUSK_MS } from "@/lib/season/store";
 import { css, keyframes, media, property, rule, stylesheet } from "@/test/css";
 import { sourceFiles } from "@/test/files";
@@ -57,9 +66,12 @@ describe("the stylesheet hides exactly what script brings in", () => {
   });
 
   it("leaves the line above the title to opacity alone: no inline clip that only script could undo", () => {
-    const prehead = /<div\s+ref=\{preheadRef\}[^>]*>/.exec(read("src/components/home/Hero.tsx"))?.[0];
-    expect(prehead).toContain('data-enter=""');
-    expect(prehead).not.toMatch(/clip/i);
+    document.body.innerHTML = renderToStaticMarkup(createElement(Hero, { words: resolveCopy({}, HOME_SLOTS) }));
+    const prehead = document.querySelector<HTMLElement>(".hero-prehead");
+    expect(prehead?.closest('[data-entrance="motion"]')).not.toBeNull();
+    expect(prehead?.getAttribute("data-enter")).toBe("");
+    expect(prehead?.getAttribute("style") ?? "").not.toMatch(/clip/i);
+    document.body.innerHTML = "";
   });
 
   it("keeps the lightbulb's clock running through its nudge", () => {
@@ -72,6 +84,11 @@ describe("the stylesheet hides exactly what script brings in", () => {
 
 describe("the markup", () => {
   const entrances = components.flatMap(({ file, text }) => [...text.matchAll(/data-entrance="([^"]*)"/g)].map((m) => ({ file, kind: m[1] })));
+
+  it("writes each entrance's kind out, so none is missed here", () => {
+    // a kind given as an expression (data-entrance={kind}) would slip past the list above
+    for (const { file, text } of components) expect(text, file).not.toMatch(/data-entrance=\{/);
+  });
 
   it("names only kinds of entrance the stylesheet and script know", () => {
     expect(entrances.length).toBeGreaterThan(0);
