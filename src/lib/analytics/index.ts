@@ -55,23 +55,13 @@ export const EVENTS = {
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
-  /** The opening bookmark was put away: answered (`how` switched: a season
-   *  chosen with its switch or the picker, or escape) or put away
-   *  as the visitor went on browsing (clicked_away / scrolled / tabbed_away:
-   *  the third action, once it had been out STAY_MS (src/lib/season/bookmark-stay.ts);
-   *  left_page: another page, a reload, the tab closed, said with how the
-   *  page went: left_by, left_as, left_from, pulled_down, from
-   *  src/lib/analytics/leaving.ts, and drops_again: true when it
-   *  went before it could be read, so it drops again on the next load).
-   *  Always with out_ms (how long it was out) and actions (the visitor's
-   *  scrolls, clicks elsewhere and Tabs out of it meanwhile). */
+  /** The opening bookmark was put away, answered or left behind. Its
+   *  properties: `how` (PutAway, src/components/season/SeasonPrompt.tsx),
+   *  `out_ms` and `actions`; left behind with its page, also how the page
+   *  went (Leaving, src/lib/analytics/leaving.ts) and `drops_again`. */
   seasonPromptClosed: "season_prompt_closed",
-  /** A page was reloaded: said by the page that loaded, with what the one
-   *  before it saw as it went (src/lib/analytics/reloads.ts). Who asked for
-   *  it (left_by, left_as, left_from, pulled_down, as above), whether it
-   *  could have been the visitor's own hands (reload_key, pointer, focused,
-   *  idle_ms), and whether that page was the tab in front (visible) and how
-   *  long it had been there (lived_ms). */
+  /** A page was reloaded, said by the page that loaded. Its properties are
+   *  what the page before it left (Left, src/lib/analytics/reloads.ts). */
   pageReloaded: "page_reloaded",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, Ko-fi's being the button that opens its panel in a popup on
