@@ -1,4 +1,6 @@
 /**
+ * Package `content`, step 4 of the words' path (docs/architecture.md): the one cached read of Notion.
+ *
  * Everything the site reads from Notion (the notes, their authors, every
  * Site Copy slot's words, the share pictures, the support links, the Work
  * and Art rows' order, pictures and words, the Work rows' bodies and the Page
