@@ -66,10 +66,6 @@ const RIFFLE_MS = 430;
 /** How far the first page lifts when the book comes into view. */
 const PEEK = 0.1;
 
-/**
- * The page-turn engine. It decides which turn is in the air (`staged`, which
- * Folio renders), and then moves that page frame by frame through `leaf`.
- */
 /** One page or two, and how wide a page is, as the stylesheet has laid the book out. */
 function measureBook(el: HTMLElement | null): { mode: FolioMode; width: number } {
   if (!el) return { mode: "spread", width: 0 };
@@ -81,6 +77,10 @@ function measureBook(el: HTMLElement | null): { mode: FolioMode; width: number }
   return twoUp ? { mode: "spread", width: width / 2 } : { mode: "leaf", width };
 }
 
+/**
+ * The page-turn engine. It decides which turn is in the air (`staged`, which
+ * Folio renders), and then moves that page frame by frame through `leaf`.
+ */
 export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: FlipOptions) {
   const book = useRef<HTMLDivElement>(null);
   const [staged, setStaged] = useState<StagedTurn | null>(null);
