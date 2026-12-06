@@ -15,8 +15,8 @@ vi.mock("@/components/field-notes/FieldNotesFrame", () => ({
   FieldNotesFrame: ({ children, date }: { children: ReactNode; date?: string }) => <div data-frame-date={date}>{children}</div>,
 }));
 // React cannot render an async component to static markup: the code block is drawn by its synchronous half
-vi.mock("@/components/field-notes/CodeBlock", async () => {
-  const actual = await vi.importActual<typeof import("@/components/field-notes/CodeBlock")>("@/components/field-notes/CodeBlock");
+vi.mock("@/components/field-notes/blocks/CodeBlock", async () => {
+  const actual = await vi.importActual<typeof import("@/components/field-notes/blocks/CodeBlock")>("@/components/field-notes/blocks/CodeBlock");
   return { ...actual, CodeBlock: (props: Parameters<typeof actual.CodeFigure>[0]) => actual.CodeFigure({ ...props, html: null }) };
 });
 

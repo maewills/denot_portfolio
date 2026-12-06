@@ -356,7 +356,8 @@ names the REPO THEM file it came from.
 | `src/app/media/[...parts]/route.ts` | Serves pictures and files from Notion |
 | `src/app/field-notes/` | The index, a note, a tag, the RSS feed |
 | `src/app/api/notion-webhook`, `src/app/api/revalidate` | The two ways Notion can say something changed |
-| `src/components/field-notes/` | The renderer and the cards |
+| `src/components/field-notes/blocks/` | The renderer: a note's Notion blocks, its rich text, code, equations and videos |
+| `src/components/field-notes/` | The cards, the shelf, the tags, the frame and the sign-off |
 | `src/app/globals.css`, the "Field Notes" section at the end | Every Field Notes style; nothing above it was changed |
 
 Tests: `npm test` covers the engine, the renderer, the routes, the media

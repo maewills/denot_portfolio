@@ -7,7 +7,9 @@ reads it, lays it over its own fallback words, and draws the pages.
 
 Each package imports only from the ones above it in this table.
 `src/lib/layers.test.ts` reads every import and fails if one points the
-other way, so two packages can never come to depend on each other.
+other way, so two packages can never come to depend on each other. `field-notes/blocks` draws a page's Notion blocks (the view
+side of `src/lib/notion/blocks.ts`); the rest of `field-notes` is the notes'
+own cards, shelf and frame.
 
 | Package | What it holds |
 | --- | --- |
