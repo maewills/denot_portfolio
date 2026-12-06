@@ -4,10 +4,10 @@
  * arrive as inline styles and no script or stylesheet reaches the reader.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/code.tsx).
  */
-import type React from "react"
+import type React from "react";
 
-import { highlight } from "@/lib/field-notes/highlight"
-import { CopyButton } from "./CopyButton"
+import { highlight } from "@/lib/field-notes/highlight";
+import { CopyButton } from "./CopyButton";
 
 type CodeProps = {
   code: string
@@ -18,7 +18,7 @@ type CodeProps = {
 
 /** Highlighted on the server, then drawn by CodeFigure. */
 export async function CodeBlock(props: CodeProps) {
-  return <CodeFigure {...props} html={await highlight(props.code, props.language)} />
+  return <CodeFigure {...props} html={await highlight(props.code, props.language)} />;
 }
 
 /**
@@ -27,7 +27,7 @@ export async function CodeBlock(props: CodeProps) {
  * cannot (tests).
  */
 export function CodeFigure({ code, language, caption, labels, html }: CodeProps & { html: string | null }) {
-  const name = language && language !== "plain text" ? language : ""
+  const name = language && language !== "plain text" ? language : "";
   return (
     <figure className="n-code fn-code">
       <div className="n-code-bar">
@@ -43,5 +43,5 @@ export function CodeFigure({ code, language, caption, labels, html }: CodeProps 
       )}
       {caption ? <figcaption className="n-caption">{caption}</figcaption> : null}
     </figure>
-  )
+  );
 }

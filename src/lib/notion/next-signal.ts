@@ -10,9 +10,9 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/next-signal.ts).
  */
 export function rethrowNextSignal(error: unknown): void {
-  const digest = (error as { digest?: unknown } | null)?.digest
+  const digest = (error as { digest?: unknown } | null)?.digest;
   if (typeof digest === "string" && (digest === "DYNAMIC_SERVER_USAGE" || digest.startsWith("NEXT_"))) {
-    throw error
+    throw error;
   }
 }
 
@@ -23,10 +23,10 @@ export function rethrowNextSignal(error: unknown): void {
  */
 export async function orElse<T>(work: () => Promise<T>, fallback: T, label: string): Promise<T> {
   try {
-    return await work()
+    return await work();
   } catch (error) {
-    rethrowNextSignal(error)
-    console.warn(`${label}: ${error instanceof Error ? error.message : String(error)}`)
-    return fallback
+    rethrowNextSignal(error);
+    console.warn(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+    return fallback;
   }
 }

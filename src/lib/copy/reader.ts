@@ -6,14 +6,14 @@
 
 /** `{name}` in some words, filled in; an unknown blank is left as written. */
 export const fillIn = (text: string, values: Record<string, string | number>): string =>
-  text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))
+  text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
 
 /** A slot's key from its parts: `slotPath("cv", "job", 2, "title")` is `cv.job.2.title`. */
 /** A list's `n`th item's key: `itemKey("privacy.use", 2)` is `privacy.use.2`. */
-export const itemKey = <P extends string>(list: P, n: number): `${P}.${number}` => `${list}.${n}`
+export const itemKey = <P extends string>(list: P, n: number): `${P}.${number}` => `${list}.${n}`;
 
 export function slotPath<P extends string>(prefix: P, ...parts: (string | number)[]): `${P}.${string}` {
-  return `${prefix}.${parts.join(".")}`
+  return `${prefix}.${parts.join(".")}`;
 }
 
 /** A slot reader, as `makeT` makes one or a plain function (tests). */
@@ -25,9 +25,9 @@ export type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) =
  * longer). An item left blank drops out.
  */
 export function itemsOf<P extends string>(t: Reader<NoInfer<`${P}.${number}`>>, prefix: P, count: number): string[] {
-  const out: string[] = []
-  for (let i = 1; i <= count || Boolean(t.has?.(itemKey(prefix, i))); i++) out.push(t(itemKey(prefix, i)))
-  return out.filter(Boolean)
+  const out: string[] = [];
+  for (let i = 1; i <= count || Boolean(t.has?.(itemKey(prefix, i))); i++) out.push(t(itemKey(prefix, i)));
+  return out.filter(Boolean);
 }
 
 /**
@@ -38,8 +38,8 @@ export function itemsOf<P extends string>(t: Reader<NoInfer<`${P}.${number}`>>, 
  * has: `listOf(t, (n) => \`privacy.use.${n}\`)`.
  */
 export function listOf<K extends string>(t: Reader<K>, at: (n: number) => K): string[] {
-  const out: string[] = []
+  const out: string[] = [];
   // a reader with no `has` (a plain one) is asked for the words themselves
-  for (let n = 1; t.has ? t.has(at(n)) : Boolean(t(at(n))); n++) out.push(t(at(n)))
-  return out.filter(Boolean)
+  for (let n = 1; t.has ? t.has(at(n)) : Boolean(t(at(n))); n++) out.push(t(at(n)));
+  return out.filter(Boolean);
 }

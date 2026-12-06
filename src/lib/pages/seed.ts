@@ -13,12 +13,12 @@
  * show), rows that name no slot (a typo in a key, or a slot the site no
  * longer has), and slots with two rows (the first ticked one wins).
  */
-import { createRow, queryDataSource, type NotionClient } from "@/lib/notion/client"
-import { checkboxOf, everyRow, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties"
-import { KINDS, PROPS, type Schema } from "@/lib/notion/rows"
-import type { NotionRow } from "@/lib/notion/types"
+import { createRow, queryDataSource, type NotionClient } from "@/lib/notion/client";
+import { checkboxOf, everyRow, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties";
+import { KINDS, PROPS, type Schema } from "@/lib/notion/rows";
+import type { NotionRow } from "@/lib/notion/types";
 
-import { DEFAULT_COPY } from "@/lib/copy/site-copy"
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 /** A Site Copy row, as seeding sees it. */
 export type CopyRow = { id: string; key: string; text: string; published: boolean; picture: boolean }
@@ -30,7 +30,7 @@ export function readCopyRow(row: NotionRow): CopyRow {
     text: plainText(rowProperty(row, PROPS.text)?.rich_text).trim(),
     published: checkboxOf(row, PROPS.published),
     picture: filesOf(row, PROPS.image).length > 0,
-  }
+  };
 }
 
 export type SeedPlan = {
@@ -50,24 +50,24 @@ export type SeedPlan = {
 
 /** What seeding would do, and what the database holds against the code. */
 export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, string>> = DEFAULT_COPY): SeedPlan {
-  const byKey = new Map<string, CopyRow[]>()
-  for (const row of rows.filter((r) => r.key)) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row])
-  const plan: SeedPlan = { missing: [], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [] }
+  const byKey = new Map<string, CopyRow[]>();
+  for (const row of rows.filter((r) => r.key)) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row]);
+  const plan: SeedPlan = { missing: [], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [] };
   for (const [key, words] of Object.entries(defaults)) {
-    if (words === undefined) continue
-    const found = byKey.get(key)
+    if (words === undefined) continue;
+    const found = byKey.get(key);
     if (!found) {
-      plan.missing.push([key, words])
-      continue
+      plan.missing.push([key, words]);
+      continue;
     }
-    if (found.length > 1) plan.duplicates.push(key)
-    const ticked = found.find((r) => r.published)
-    if (!ticked) plan.unticked.push(key)
-    else if (ticked.text !== words) plan.edited.push(key)
-    if (ticked?.picture) plan.pictures.push(key)
+    if (found.length > 1) plan.duplicates.push(key);
+    const ticked = found.find((r) => r.published);
+    if (!ticked) plan.unticked.push(key);
+    else if (ticked.text !== words) plan.edited.push(key);
+    if (ticked?.picture) plan.pictures.push(key);
   }
-  for (const key of byKey.keys()) if (!Object.hasOwn(defaults, key)) plan.unknown.push(key)
-  return plan
+  for (const key of byKey.keys()) if (!Object.hasOwn(defaults, key)) plan.unknown.push(key);
+  return plan;
 }
 
 /** Every Site Copy row, ticked or not. */
@@ -79,12 +79,12 @@ export async function readSiteCopyRows(client: NotionClient, dataSourceId: strin
       ...(cursor ? { start_cursor: cursor } : {}),
       page_size: 100,
     }),
-  )
-  return rows.filter((r) => !r.in_trash && !r.archived).map(readCopyRow)
+  );
+  return rows.filter((r) => !r.in_trash && !r.archived).map(readCopyRow);
 }
 
 /** Notion holds at most 2000 characters in one rich text run. */
-const runs = (text: string) => (text.match(/[^]{1,2000}/g) ?? []).map((content) => ({ type: "text" as const, text: { content } }))
+const runs = (text: string) => (text.match(/[^]{1,2000}/g) ?? []).map((content) => ({ type: "text" as const, text: { content } }));
 
 /** The properties of a new Site Copy row. `status` also sets REPO THEM's
  *  Status column ("Published"), which editors read and the site does not. */
@@ -95,13 +95,13 @@ export function copyRowProperties(schema: Schema, key: string, words: string, st
     [PROPS.text]: { rich_text: runs(words) },
     [PROPS.published]: { checkbox: true },
     ...(status ? { Status: { status: { name: status } } } : {}),
-  }
+  };
 }
 
 /** The option to set in a Status property, when the database has REPO THEM's. */
 export function publishedStatus(properties: Record<string, { type?: string; status?: { options?: { name?: string }[] } } | undefined> | undefined): string | undefined {
-  const status = properties?.Status
-  return status?.type === "status" && status.status?.options?.some((o) => o.name === "Published") ? "Published" : undefined
+  const status = properties?.Status;
+  return status?.type === "status" && status.status?.options?.some((o) => o.name === "Published") ? "Published" : undefined;
 }
 
 export type SeedReport = SeedPlan & { created: string[] }
@@ -121,15 +121,15 @@ export async function seedCopy(
     onCreate,
   }: { dataSourceId: string; schema: Schema; status?: string; dryRun?: boolean; onCreate?: (key: string, done: number, of: number) => void },
 ): Promise<SeedReport> {
-  if (!schema.hasKind) throw new Error(`The database has no "${PROPS.kind}" select property, so it can't hold Site Copy rows (docs/site-copy.md).`)
-  const plan = planSeed(await readSiteCopyRows(client, dataSourceId))
-  const created: string[] = []
+  if (!schema.hasKind) throw new Error(`The database has no "${PROPS.kind}" select property, so it can't hold Site Copy rows (docs/site-copy.md).`);
+  const plan = planSeed(await readSiteCopyRows(client, dataSourceId));
+  const created: string[] = [];
   if (!dryRun) {
     for (const [key, words] of plan.missing) {
-      await createRow(client, dataSourceId, copyRowProperties(schema, key, words, status))
-      created.push(key)
-      onCreate?.(key, created.length, plan.missing.length)
+      await createRow(client, dataSourceId, copyRowProperties(schema, key, words, status));
+      created.push(key);
+      onCreate?.(key, created.length, plan.missing.length);
     }
   }
-  return { ...plan, created }
+  return { ...plan, created };
 }

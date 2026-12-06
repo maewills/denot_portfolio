@@ -17,14 +17,14 @@
  *
  * Server only: it asks Notion, and fetches.
  */
-import { unstable_cache } from "next/cache"
+import { unstable_cache } from "next/cache";
 
-import { MAX_RESIZE_BYTES } from "@/lib/media/media-resize"
-import { fetchPublic } from "@/lib/http/outbound"
-import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config"
-import { orElse } from "@/lib/notion/next-signal"
-import type { MediaRef } from "@/lib/notion/types"
-import { upstreamFor } from "./media-upstream"
+import { MAX_RESIZE_BYTES } from "@/lib/media/media-resize";
+import { fetchPublic } from "@/lib/http/outbound";
+import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config";
+import { orElse } from "@/lib/notion/next-signal";
+import type { MediaRef } from "@/lib/notion/types";
+import { upstreamFor } from "./media-upstream";
 
 export type PixelSize = { width: number; height: number }
 
@@ -33,40 +33,40 @@ export type PixelSize = { width: number; height: number }
 async function sizeOf(bytes: Buffer): Promise<PixelSize | null> {
   const sharp = await import("sharp").then(
     (module) => (module as { default?: typeof import("sharp").default }).default ?? (module as unknown as typeof import("sharp").default),
-  )
+  );
   try {
     // the header only: nothing is decoded
-    const { width, height, orientation } = await sharp(bytes, { failOn: "none" }).metadata()
-    if (!width || !height) return null
-    return orientation && orientation >= 5 ? { width: height, height: width } : { width, height }
+    const { width, height, orientation } = await sharp(bytes, { failOn: "none" }).metadata();
+    if (!width || !height) return null;
+    return orientation && orientation >= 5 ? { width: height, height: width } : { width, height };
   } catch {
-    return null
+    return null;
   }
 }
 
 /** Enough of a picture to read its size: a header comes first, so the head
  *  is tried before the whole is read (at most MAX_RESIZE_BYTES). */
 async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null> {
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  let tried = false
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  let tried = false;
   try {
     for (;;) {
-      const { done, value } = await reader.read()
+      const { done, value } = await reader.read();
       if (value) {
-        chunks.push(value)
-        size += value.length
+        chunks.push(value);
+        size += value.length;
       }
-      if (done || size > MAX_RESIZE_BYTES) return done ? sizeOf(Buffer.concat(chunks)) : null
+      if (done || size > MAX_RESIZE_BYTES) return done ? sizeOf(Buffer.concat(chunks)) : null;
       if (!tried && size >= 256 * 1024) {
-        tried = true
-        const head = await sizeOf(Buffer.concat(chunks))
-        if (head) return head
+        tried = true;
+        const head = await sizeOf(Buffer.concat(chunks));
+        if (head) return head;
       }
     }
   } finally {
-    await reader.cancel().catch(() => {})
+    await reader.cancel().catch(() => {});
   }
 }
 
@@ -76,27 +76,27 @@ async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null>
 export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
   // as Notion gives it this moment: an address kept for another request may be
   // near its hour. Read during a render, so the kept answer is left be.
-  const address = await upstreamFor(ref, "now")
-  if (!address) throw new Error("Notion no longer lists the file")
+  const address = await upstreamFor(ref, "now");
+  if (!address) throw new Error("Notion no longer lists the file");
   const response = await fetchPublic(
     address,
     { headers: { Accept: "image/*" }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
     // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
     { standIn: notionApiBaseUrl() },
-  )
-  if (!response) throw new Error("the file's address may not be fetched")
+  );
+  if (!response) throw new Error("the file's address may not be fetched");
   if (!response.ok || !response.body) {
-    await response.body?.cancel().catch(() => {})
-    if (response.status === 404 || response.status === 415) return null
-    throw new Error(`the file's host answered ${response.status}`)
+    await response.body?.cancel().catch(() => {});
+    if (response.status === 404 || response.status === 415) return null;
+    throw new Error(`the file's host answered ${response.status}`);
   }
-  return read(response.body)
+  return read(response.body);
 }
 
 /** The picture's size, kept for as long as the file is the same; null when
  *  it is not known (yet). */
 export async function pictureSize(ref: MediaRef): Promise<PixelSize | null> {
-  if (!ref.external && !notionConfigured()) return null
-  const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""]
-  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, "[media] a picture's size could not be read")
+  if (!ref.external && !notionConfigured()) return null;
+  const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""];
+  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, "[media] a picture's size could not be read");
 }

@@ -51,10 +51,10 @@ import {
   selectOf,
   textOf,
   urlOf,
-} from "./properties"
-import type { DataSourceProperties } from "./client"
-import { calmDashes } from "./dashes"
-import type { Icon, MediaRef, NotionRow, Tag } from "./types"
+} from "./properties";
+import type { DataSourceProperties } from "./client";
+import { calmDashes } from "./dashes";
+import type { Icon, MediaRef, NotionRow, Tag } from "./types";
 
 /** The database's properties by name, as REPO THEM names them. The title
  *  property may be called anything. */
@@ -85,13 +85,13 @@ export const PROPS = {
   year: "Year",
   role: "Role",
   client: "Client",
-} as const
+} as const;
 
 /** The Kinds Field Notes reads. */
-export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work", art: "Art", page: "Page" } as const
+export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: "Work", art: "Art", page: "Page" } as const;
 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
-export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const
+export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const;
 
 export type Font = "default" | "serif" | "mono"
 
@@ -181,7 +181,7 @@ export type ArtPicture = {
 }
 
 /** A Link worth printing: a path on this site, or an https address. */
-const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined)
+const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined);
 
 /** Everything the site reads from the database. */
 export type DatabaseContent = {
@@ -219,16 +219,16 @@ export type DatabaseContent = {
 
 /** The row's Kind, or undefined in a database without one. */
 const kindOf = (row: NotionRow): string | undefined =>
-  row.properties?.[PROPS.kind] === undefined ? undefined : (selectOf(row, PROPS.kind)?.name ?? "")
+  row.properties?.[PROPS.kind] === undefined ? undefined : (selectOf(row, PROPS.kind)?.name ?? "");
 
-const usable = (row: NotionRow) => Boolean(row.id) && !row.in_trash && !row.archived
+const usable = (row: NotionRow) => Boolean(row.id) && !row.in_trash && !row.archived;
 
 const coverAtOf = (row: NotionRow): number | undefined => {
-  const name = selectOf(row, PROPS.coverPosition)?.name
-  return name !== undefined && Object.hasOwn(COVER_POSITIONS, name) ? COVER_POSITIONS[name as keyof typeof COVER_POSITIONS] : undefined
-}
+  const name = selectOf(row, PROPS.coverPosition)?.name;
+  return name !== undefined && Object.hasOwn(COVER_POSITIONS, name) ? COVER_POSITIONS[name as keyof typeof COVER_POSITIONS] : undefined;
+};
 
-const FONTS: Record<string, Font> = { default: "default", serif: "serif", mono: "mono" }
+const FONTS: Record<string, Font> = { default: "default", serif: "serif", mono: "mono" };
 
 /**
  * A row as a note, or null when it is not one the site shows: trashed,
@@ -238,20 +238,20 @@ const FONTS: Record<string, Font> = { default: "default", serif: "serif", mono: 
  * note goes live on its own, with nothing changed in Notion.
  */
 export function readNote(row: NotionRow): FieldNote | null {
-  if (!usable(row) || !checkboxOf(row, PROPS.published)) return null
-  const kind = kindOf(row)
-  if (kind !== undefined && kind !== KINDS.post) return null
-  const title = rowTitle(row)
-  if (!title) return null
-  const slug = noteSlug(textOf(row, PROPS.slug), title)
-  if (!slug) return null
-  const cover = pageCoverOf(row) ?? filesOf(row, PROPS.image)[0]
-  const coverAt = coverAtOf(row)
-  const icon = pageIconOf(row)
-  const date = dateOf(row, PROPS.date)
-  const category = selectOf(row, PROPS.category)
-  const featureBlock = numberOf(row, PROPS.featureBlock)
-  const author = textOf(row, PROPS.author)
+  if (!usable(row) || !checkboxOf(row, PROPS.published)) return null;
+  const kind = kindOf(row);
+  if (kind !== undefined && kind !== KINDS.post) return null;
+  const title = rowTitle(row);
+  if (!title) return null;
+  const slug = noteSlug(textOf(row, PROPS.slug), title);
+  if (!slug) return null;
+  const cover = pageCoverOf(row) ?? filesOf(row, PROPS.image)[0];
+  const coverAt = coverAtOf(row);
+  const icon = pageIconOf(row);
+  const date = dateOf(row, PROPS.date);
+  const category = selectOf(row, PROPS.category);
+  const featureBlock = numberOf(row, PROPS.featureBlock);
+  const author = textOf(row, PROPS.author);
   return {
     id: row.id,
     title,
@@ -270,17 +270,17 @@ export function readNote(row: NotionRow): FieldNote | null {
     ...(author ? { author } : {}),
     font: FONTS[(selectOf(row, PROPS.font)?.name ?? "").toLowerCase()] ?? "default",
     fullWidth: checkboxOf(row, PROPS.fullWidth),
-  }
+  };
 }
 
 /** A Person row as an author, or null. */
 export function readPerson(row: NotionRow): Person | null {
-  if (!usable(row) || !checkboxOf(row, PROPS.published) || kindOf(row) !== KINDS.person) return null
-  const name = rowTitle(row)
-  if (!name) return null
-  const image = filesOf(row, PROPS.image)[0] ?? pageCoverOf(row)
-  const imageAt = coverAtOf(row)
-  const link = safeLink(urlOf(row, PROPS.link))
+  if (!usable(row) || !checkboxOf(row, PROPS.published) || kindOf(row) !== KINDS.person) return null;
+  const name = rowTitle(row);
+  if (!name) return null;
+  const image = filesOf(row, PROPS.image)[0] ?? pageCoverOf(row);
+  const imageAt = coverAtOf(row);
+  const link = safeLink(urlOf(row, PROPS.link));
   return {
     name,
     role: textOf(row, PROPS.description),
@@ -288,102 +288,102 @@ export function readPerson(row: NotionRow): Person | null {
     ...(image ? { image } : {}),
     ...(imageAt !== undefined ? { imageAt } : {}),
     ...(link ? { link } : {}),
-  }
+  };
 }
 
 /** Every row a query returned, as Field Notes' content. */
 export function readContent(rows: NotionRow[]): DatabaseContent {
-  const notes: FieldNote[] = []
-  const people: Person[] = []
-  const copy: Record<string, string> = {}
-  const pictures: Record<string, MediaRef> = {}
-  const links: Record<string, string> = {}
-  const workOrder: Record<string, number> = {}
-  const workPictures: Record<string, WorkPictures> = {}
-  const workWords: Record<string, WorkWords> = {}
-  const workPages: Record<string, WorkPage> = {}
-  const pageRows: Record<string, RowPage> = {}
-  const artPictures: Record<string, ArtPicture[]> = {}
+  const notes: FieldNote[] = [];
+  const people: Person[] = [];
+  const copy: Record<string, string> = {};
+  const pictures: Record<string, MediaRef> = {};
+  const links: Record<string, string> = {};
+  const workOrder: Record<string, number> = {};
+  const workPictures: Record<string, WorkPictures> = {};
+  const workWords: Record<string, WorkWords> = {};
+  const workPages: Record<string, WorkPage> = {};
+  const pageRows: Record<string, RowPage> = {};
+  const artPictures: Record<string, ArtPicture[]> = {};
   // the Art rows' chapters, ticked and unticked: an unticked one is off the page
-  const artOn = new Set<string>()
-  const artUnticked = new Set<string>()
+  const artOn = new Set<string>();
+  const artUnticked = new Set<string>();
   for (const row of rows) {
-    const note = readNote(row)
+    const note = readNote(row);
     if (note) {
-      notes.push(note)
-      continue
+      notes.push(note);
+      continue;
     }
-    const person = readPerson(row)
+    const person = readPerson(row);
     if (person) {
-      people.push(person)
-      continue
+      people.push(person);
+      continue;
     }
     if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
-      const key = rowTitle(row)
+      const key = rowTitle(row);
       // the first ticked row for a slot wins, as in REPO THEM
-      if (!key || Object.hasOwn(copy, key)) continue
+      if (!key || Object.hasOwn(copy, key)) continue;
       // the site's own words: no em dashes (./dashes.ts)
-      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim())
-      const picture = filesOf(row, PROPS.image)[0]
-      if (picture) pictures[key] = picture
-      const link = urlOf(row, PROPS.link)
-      if (link) links[key] = link
-      continue
+      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim());
+      const picture = filesOf(row, PROPS.image)[0];
+      if (picture) pictures[key] = picture;
+      const link = urlOf(row, PROPS.link);
+      if (link) links[key] = link;
+      continue;
     }
     // Work, Art and Page: a ticked row that is not Hidden, tied to its work,
     // chapter or page by its Slug; the first such row wins, as for Site Copy.
     // An unticked Art row that is not Hidden takes its chapter off the Art
     // page (unless a ticked row for it says otherwise); a Hidden row, ticked
     // or not, is passed over, so its chapter shows the code's pictures.
-    if (!usable(row) || checkboxOf(row, PROPS.hidden)) continue
-    const kind = kindOf(row)
-    const slug = textOf(row, PROPS.slug).trim()
+    if (!usable(row) || checkboxOf(row, PROPS.hidden)) continue;
+    const kind = kindOf(row);
+    const slug = textOf(row, PROPS.slug).trim();
     if (!checkboxOf(row, PROPS.published)) {
-      if (kind === KINDS.art && slug) artUnticked.add(slug)
-      continue
+      if (kind === KINDS.art && slug) artUnticked.add(slug);
+      continue;
     }
-    if (!slug) continue
+    if (!slug) continue;
     if (kind === KINDS.work) {
-      const order = numberOf(row, PROPS.order)
-      if (order !== undefined && Number.isFinite(order) && !Object.hasOwn(workOrder, slug)) workOrder[slug] = order
-      const desktop = filesOf(row, PROPS.desktopImage)[0]
-      const phone = filesOf(row, PROPS.mobileImage)[0]
-      if ((desktop || phone) && !Object.hasOwn(workPictures, slug)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) }
-      const words = readWorkWords(row)
-      if (Object.keys(words).length && !Object.hasOwn(workWords, slug)) workWords[slug] = words
-      if (!Object.hasOwn(workPages, slug)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
+      const order = numberOf(row, PROPS.order);
+      if (order !== undefined && Number.isFinite(order) && !Object.hasOwn(workOrder, slug)) workOrder[slug] = order;
+      const desktop = filesOf(row, PROPS.desktopImage)[0];
+      const phone = filesOf(row, PROPS.mobileImage)[0];
+      if ((desktop || phone) && !Object.hasOwn(workPictures, slug)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) };
+      const words = readWorkWords(row);
+      if (Object.keys(words).length && !Object.hasOwn(workWords, slug)) workWords[slug] = words;
+      if (!Object.hasOwn(workPages, slug)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" };
     } else if (kind === KINDS.art) {
-      artOn.add(slug)
+      artOn.add(slug);
       if (!Object.hasOwn(artPictures, slug)) {
-        const art = readArtPictures(row)
-        if (art.length) artPictures[slug] = art
+        const art = readArtPictures(row);
+        if (art.length) artPictures[slug] = art;
       }
     } else if (kind === KINDS.page && !Object.hasOwn(pageRows, slug)) {
-      pageRows[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
+      pageRows[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" };
     }
   }
-  const artOff = [...artUnticked].filter((slug) => !artOn.has(slug))
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff }
+  const artOff = [...artUnticked].filter((slug) => !artOn.has(slug));
+  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff };
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
  *  Site Copy's are; an empty field is left out, so the site's own shows. */
 export function readWorkWords(row: NotionRow): WorkWords {
-  const words: WorkWords = {}
+  const words: WorkWords = {};
   const put = (field: keyof WorkWords, value: string | undefined) => {
-    const calm = calmDashes((value ?? "").trim())
-    if (calm) words[field] = calm
-  }
-  put("name", rowTitle(row))
-  put("workType", textOf(row, PROPS.workType))
-  put("description", textOf(row, PROPS.description))
-  put("year", textOf(row, PROPS.year))
-  put("role", textOf(row, PROPS.role))
-  put("client", textOf(row, PROPS.client))
-  const link = urlOf(row, PROPS.link)
-  if (link) words.link = link
-  put("theme", selectOf(row, PROPS.theme)?.name)
-  return words
+    const calm = calmDashes((value ?? "").trim());
+    if (calm) words[field] = calm;
+  };
+  put("name", rowTitle(row));
+  put("workType", textOf(row, PROPS.workType));
+  put("description", textOf(row, PROPS.description));
+  put("year", textOf(row, PROPS.year));
+  put("role", textOf(row, PROPS.role));
+  put("client", textOf(row, PROPS.client));
+  const link = urlOf(row, PROPS.link);
+  if (link) words.link = link;
+  put("theme", selectOf(row, PROPS.theme)?.name);
+  return words;
 }
 
 /**
@@ -396,23 +396,23 @@ export function readWorkWords(row: NotionRow): WorkWords {
  * bare "Alt:" marks a picture as decoration.
  */
 export function readArtPictures(row: NotionRow): ArtPicture[] {
-  const desktop = filesOf(row, PROPS.desktopImage)
-  const mobile = filesOf(row, PROPS.mobileImage)
-  const words = pictureWords(plainText(rowProperty(row, PROPS.text)?.rich_text))
+  const desktop = filesOf(row, PROPS.desktopImage);
+  const mobile = filesOf(row, PROPS.mobileImage);
+  const words = pictureWords(plainText(rowProperty(row, PROPS.text)?.rich_text));
   return Array.from({ length: Math.max(desktop.length, mobile.length) }, (_, i) => {
-    const wide = desktop[i]
-    const narrow = mobile[i]
+    const wide = desktop[i];
+    const narrow = mobile[i];
     return {
       desktop: (wide ?? narrow) as MediaRef,
       ...(wide && narrow ? { mobile: narrow } : {}),
       caption: words[i]?.caption ?? "",
       alt: words[i]?.alt ?? null,
-    }
-  })
+    };
+  });
 }
 
 /** A line that starts with "Alt:" or "Alt text:", in any case. */
-const ALT_LINE = /^alt(?:\s+text)?\s*:/i
+const ALT_LINE = /^alt(?:\s+text)?\s*:/i;
 
 /** A Text's paragraphs (split by a blank line) as pictures' words: each
  *  line its caption, but an "Alt:" line, its alt text. No em dashes: these
@@ -424,26 +424,26 @@ export function pictureWords(text: string): { caption: string; alt: string | nul
     .map((paragraph) => paragraph.split("\n").map((line) => line.trim()).filter(Boolean))
     .filter((lines) => lines.length)
     .map((lines) => {
-      const altLine = lines.find((line) => ALT_LINE.test(line))
+      const altLine = lines.find((line) => ALT_LINE.test(line));
       return {
         caption: calmDashes(lines.filter((line) => line !== altLine).join(" ")),
         alt: altLine === undefined ? null : calmDashes(altLine.replace(ALT_LINE, "").trim()),
-      }
-    })
+      };
+    });
 }
 
 /** A name as it is compared: its case and spacing set aside. */
-export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase()
+export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
 
 /** The Person row with one of these names, whatever their case and spacing. */
 export function personNamed(people: Person[], ...names: string[]): Person | undefined {
-  const keys = names.filter(Boolean).map(nameKey)
-  return people.find((p) => keys.includes(nameKey(p.name)))
+  const keys = names.filter(Boolean).map(nameKey);
+  return people.find((p) => keys.includes(nameKey(p.name)));
 }
 
 /** The author a note names, matched by name whatever its case and spacing. */
 export function authorOf(note: Pick<FieldNote, "author">, people: Person[]): Person | undefined {
-  return note.author ? personNamed(people, note.author) : undefined
+  return note.author ? personNamed(people, note.author) : undefined;
 }
 
 /** What the query needs to know about the database: whether it has a Kind,
@@ -452,9 +452,9 @@ export type Schema = { hasKind: boolean; titleProperty: string }
 
 /** The schema from a data source's properties, as Notion returns them. */
 export function schemaOf(properties: DataSourceProperties | undefined): Schema {
-  const entries = Object.entries(properties ?? {})
-  const title = entries.find(([, p]) => p?.type === "title")?.[0] ?? "Title"
-  return { hasKind: properties?.[PROPS.kind]?.type === "select", titleProperty: title }
+  const entries = Object.entries(properties ?? {});
+  const title = entries.find(([, p]) => p?.type === "title")?.[0] ?? "Title";
+  return { hasKind: properties?.[PROPS.kind]?.type === "select", titleProperty: title };
 }
 
 /**
@@ -466,8 +466,8 @@ export function schemaOf(properties: DataSourceProperties | undefined): Schema {
  * notes-only database: every ticked row.
  */
 export function contentQuery(schema: Schema) {
-  const published = { property: PROPS.published, checkbox: { equals: true } }
-  const kind = (name: string) => ({ property: PROPS.kind, select: { equals: name } })
+  const published = { property: PROPS.published, checkbox: { equals: true } };
+  const kind = (name: string) => ({ property: PROPS.kind, select: { equals: name } });
   const filter = schema.hasKind
     ? {
         or: [
@@ -480,10 +480,10 @@ export function contentQuery(schema: Schema) {
           { and: [published, kind(KINDS.page)] },
         ],
       }
-    : published
+    : published;
   return (cursor?: string) => ({
     filter,
     ...(cursor ? { start_cursor: cursor } : {}),
     page_size: 100,
-  })
+  });
 }

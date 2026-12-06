@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto"
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Comparing secrets and signatures in constant time, so a caller cannot
@@ -7,13 +7,13 @@ import { createHmac, timingSafeEqual } from "node:crypto"
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/secret.ts).
  */
 export function secretMatches(given: string | Buffer, expected: string | Buffer): boolean {
-  const a = Buffer.from(given)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /** A Notion webhook's signature: `sha256=` and the hex HMAC-SHA256 of the
  *  raw request body, keyed with the subscription's verification token. */
 export function notionSignature(rawBody: string, token: string): string {
-  return `sha256=${createHmac("sha256", token).update(rawBody).digest("hex")}`
+  return `sha256=${createHmac("sha256", token).update(rawBody).digest("hex")}`;
 }

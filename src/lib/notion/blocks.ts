@@ -7,8 +7,8 @@
  * that lists a block's children (./client.ts, already behind the
  * rate limiter), so tests run this against a fake (blocks.test.ts).
  */
-import { cutAtWord, fileVersion } from "./properties"
-import type { MediaRef, RichRun } from "./types"
+import { cutAtWord, fileVersion } from "./properties";
+import type { MediaRef, RichRun } from "./types";
 
 /** One block, with the fields the renderer reads and its children inline. */
 export type NBlock = {
@@ -35,16 +35,16 @@ type RawBlock = {
 }
 
 /** Block types whose files the media route serves. */
-export const MEDIA_TYPES = ["image", "video", "file", "pdf", "audio"] as const
+export const MEDIA_TYPES = ["image", "video", "file", "pdf", "audio"] as const;
 
 /** Children of these are a page of their own, not part of this one. */
-const NO_DESCENT = new Set(["child_page", "child_database", "unsupported"])
+const NO_DESCENT = new Set(["child_page", "child_database", "unsupported"]);
 
 /** How deep and how big one page may be. Past either, the rest is left out
  *  and the server log says so: a page that size is a mistake, and fetching it
  *  would spend the integration's whole request budget on one render. */
-export const MAX_DEPTH = 8
-export const MAX_BLOCKS = 2000
+export const MAX_DEPTH = 8;
+export const MAX_BLOCKS = 2000;
 
 /**
  * A block's payload with Notion's expiring file address removed. A file
@@ -52,13 +52,13 @@ export const MAX_BLOCKS = 2000
  * its caption and name.
  */
 function trim(raw: RawBlock): NBlock | null {
-  const id = raw.id
-  const type = raw.type
-  if (!id || !type || raw.in_trash || raw.archived) return null
-  const payload = (raw[type] ?? {}) as Record<string, unknown>
+  const id = raw.id;
+  const type = raw.type;
+  if (!id || !type || raw.in_trash || raw.archived) return null;
+  const payload = (raw[type] ?? {}) as Record<string, unknown>;
 
   if ((MEDIA_TYPES as readonly string[]).includes(type)) {
-    const external = payload.type === "external" ? (payload.external as { url?: string } | undefined)?.url?.trim() : undefined
+    const external = payload.type === "external" ? (payload.external as { url?: string } | undefined)?.url?.trim() : undefined;
     const media: MediaRef = {
       owner: "block",
       id,
@@ -67,7 +67,7 @@ function trim(raw: RawBlock): NBlock | null {
       v: fileVersion(external ?? (payload.file as { url?: string } | undefined)?.url, raw.last_edited_time ?? ""),
       ...(external ? { external } : {}),
       ...(typeof payload.name === "string" && payload.name ? { name: payload.name } : {}),
-    }
+    };
     return {
       id,
       type,
@@ -79,10 +79,10 @@ function trim(raw: RawBlock): NBlock | null {
         name: typeof payload.name === "string" ? payload.name : null,
         media,
       },
-    }
+    };
   }
 
-  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: payload }
+  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: payload };
 }
 
 /**
@@ -92,56 +92,56 @@ function trim(raw: RawBlock): NBlock | null {
  * databases are listed but not descended into.
  */
 export async function fetchBlockTree(rootId: string, list: ListChildren): Promise<NBlock[]> {
-  let count = 0
-  let warned = false
-  let warnedDeep = false
+  let count = 0;
+  let warned = false;
+  let warnedDeep = false;
 
   const children = async (blockId: string, depth: number): Promise<NBlock[]> => {
-    const raws: RawBlock[] = []
-    let cursor: string | undefined
+    const raws: RawBlock[] = [];
+    let cursor: string | undefined;
     do {
-      const page = await list(blockId, cursor)
-      raws.push(...(page.results as RawBlock[]))
-      cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined
-    } while (cursor)
+      const page = await list(blockId, cursor);
+      raws.push(...(page.results as RawBlock[]));
+      cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined;
+    } while (cursor);
 
-    const blocks: NBlock[] = []
+    const blocks: NBlock[] = [];
     for (const raw of raws) {
       if (count >= MAX_BLOCKS) {
         if (!warned) {
-          warned = true
-          console.warn(`[notion] ${rootId} has more than ${MAX_BLOCKS} blocks; the rest are left out`)
+          warned = true;
+          console.warn(`[notion] ${rootId} has more than ${MAX_BLOCKS} blocks; the rest are left out`);
         }
-        break
+        break;
       }
-      const block = trim(raw)
-      if (!block) continue
-      count++
-      blocks.push(block)
+      const block = trim(raw);
+      if (!block) continue;
+      count++;
+      blocks.push(block);
     }
 
     await Promise.all(
       blocks.map(async (block, i) => {
-        const raw = raws.find((r) => r.id === block.id)
-        if (!raw?.has_children || NO_DESCENT.has(block.type)) return
+        const raw = raws.find((r) => r.id === block.id);
+        if (!raw?.has_children || NO_DESCENT.has(block.type)) return;
         if (depth + 1 > MAX_DEPTH) {
           if (!warnedDeep) {
-            warnedDeep = true
-            console.warn(`[notion] ${rootId} nests deeper than ${MAX_DEPTH} levels; the blocks below are left out`)
+            warnedDeep = true;
+            console.warn(`[notion] ${rootId} nests deeper than ${MAX_DEPTH} levels; the blocks below are left out`);
           }
-          return
+          return;
         }
         const syncedFrom =
           block.type === "synced_block"
             ? ((block.synced_block as { synced_from?: { block_id?: string } | null })?.synced_from?.block_id ?? undefined)
-            : undefined
-        blocks[i] = { ...block, children: await children(syncedFrom ?? block.id, depth + 1) }
+            : undefined;
+        blocks[i] = { ...block, children: await children(syncedFrom ?? block.id, depth + 1) };
       }),
-    )
-    return blocks
-  }
+    );
+    return blocks;
+  };
 
-  return children(rootId, 0)
+  return children(rootId, 0);
 }
 
 /**
@@ -150,42 +150,42 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
  * result prints whole.
  */
 export function blocksExcerpt(blocks: NBlock[], max = 160): string {
-  const parts: string[] = []
-  let length = 0
+  const parts: string[] = [];
+  let length = 0;
   const walk = (list: NBlock[]) => {
     for (const block of list) {
-      if (length > max) return
+      if (length > max) return;
       if (block.type === "paragraph") {
-        const runs = (block.paragraph as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []
+        const runs = (block.paragraph as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
         const text = runs
           .map((r) => r.plain_text ?? "")
           .join("")
           .replace(/\s+/g, " ")
-          .trim()
+          .trim();
         if (text) {
-          parts.push(text)
-          length += text.length + 1
+          parts.push(text);
+          length += text.length + 1;
         }
       }
-      if (block.children) walk(block.children)
+      if (block.children) walk(block.children);
     }
-  }
-  walk(blocks)
-  return cutAtWord(parts.join(" "), max)
+  };
+  walk(blocks);
+  return cutAtWord(parts.join(" "), max);
 }
 
 /** The plain words of a list of blocks, for a reading time and a summary. */
 export function blocksText(blocks: NBlock[]): string {
-  const out: string[] = []
+  const out: string[] = [];
   const walk = (list: NBlock[]) => {
     for (const block of list) {
-      const payload = block[block.type] as { rich_text?: RichRun[]; caption?: RichRun[] } | undefined
-      const runs = payload?.rich_text ?? []
-      const text = runs.map((r) => r.plain_text ?? "").join("")
-      if (text) out.push(text)
-      if (block.children) walk(block.children)
+      const payload = block[block.type] as { rich_text?: RichRun[]; caption?: RichRun[] } | undefined;
+      const runs = payload?.rich_text ?? [];
+      const text = runs.map((r) => r.plain_text ?? "").join("");
+      if (text) out.push(text);
+      if (block.children) walk(block.children);
     }
-  }
-  walk(blocks)
-  return out.join("\n")
+  };
+  walk(blocks);
+  return out.join("\n");
 }

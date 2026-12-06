@@ -28,21 +28,21 @@
  * About's facets and profiles, the Links buttons) is matched to the code's by
  * name and never blanked: an entry the body leaves out keeps its words.
  */
-import { isPageSlug, pageWords } from "./page-body"
-import type { PageBody } from "./page-outline"
-import type { SiteCopy } from "@/lib/copy/slots"
-import { DEFAULT_COPY } from "@/lib/copy/site-copy"
+import { isPageSlug, pageWords } from "./page-body";
+import type { PageBody } from "./page-outline";
+import type { SiteCopy } from "@/lib/copy/slots";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 /** Every slot of a list past its `count`th item (`cv.job.4.title` and on,
  *  past three jobs): the code's, and any a Site Copy row adds. */
 function itemsPast(list: string, count: number, copy: SiteCopy): string[] {
-  const head = `${list}.`
-  const keys = new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(copy)])
+  const head = `${list}.`;
+  const keys = new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(copy)]);
   return [...keys].filter((key) => {
-    if (!key.startsWith(head)) return false
-    const n = Number(key.slice(head.length).split(".")[0])
-    return Number.isInteger(n) && n > count
-  })
+    if (!key.startsWith(head)) return false;
+    const n = Number(key.slice(head.length).split(".")[0]);
+    return Number.isInteger(n) && n > count;
+  });
 }
 
 /**
@@ -52,14 +52,14 @@ function itemsPast(list: string, count: number, copy: SiteCopy): string[] {
  * passed over.
  */
 export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}): Record<string, string> {
-  const out: Record<string, string> = {}
+  const out: Record<string, string> = {};
   for (const [slug, body] of Object.entries(bodies)) {
-    if (!isPageSlug(slug)) continue
-    const { slots, lists } = pageWords(slug, body, copy)
-    for (const [list, count] of Object.entries(lists)) for (const key of itemsPast(list, count, copy)) out[key] = ""
-    Object.assign(out, slots)
+    if (!isPageSlug(slug)) continue;
+    const { slots, lists } = pageWords(slug, body, copy);
+    for (const [list, count] of Object.entries(lists)) for (const key of itemsPast(list, count, copy)) out[key] = "";
+    Object.assign(out, slots);
   }
-  return out
+  return out;
 }
 
 /**
@@ -67,5 +67,5 @@ export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}):
  * body wins over the slots' own Site Copy rows, which win over the code.
  */
 export function withPageWords(copy: SiteCopy, bodies: Record<string, PageBody> = {}): SiteCopy {
-  return { ...copy, ...pageCopy(bodies, copy) }
+  return { ...copy, ...pageCopy(bodies, copy) };
 }

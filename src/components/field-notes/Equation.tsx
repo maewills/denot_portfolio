@@ -1,4 +1,4 @@
-import katex from "katex"
+import katex from "katex";
 
 /**
  * An equation, rendered on the server to MathML, which every current browser
@@ -7,13 +7,13 @@ import katex from "katex"
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/equation.tsx).
  */
 function mathml(expression: string, displayMode: boolean): string {
-  return katex.renderToString(expression, { output: "mathml", throwOnError: false, displayMode, strict: "ignore" })
+  return katex.renderToString(expression, { output: "mathml", throwOnError: false, displayMode, strict: "ignore" });
 }
 
 export function InlineEquation({ expression }: { expression: string }) {
-  return <span className="n-equation-inline" dangerouslySetInnerHTML={{ __html: mathml(expression, false) }} />
+  return <span className="n-equation-inline" dangerouslySetInnerHTML={{ __html: mathml(expression, false) }} />;
 }
 
 export function BlockEquation({ expression }: { expression: string }) {
-  return <div className="n-equation" dangerouslySetInnerHTML={{ __html: mathml(expression, true) }} />
+  return <div className="n-equation" dangerouslySetInnerHTML={{ __html: mathml(expression, true) }} />;
 }

@@ -11,46 +11,46 @@
  * seeding keeps the site's read-only. Rows that exist are never changed.
  * docs/site-copy.md has the whole story.
  */
-import { describeDataSource, findDataSource, notionWith } from "@/lib/notion/client"
-import { schemaOf } from "@/lib/notion/rows"
-import { publishedStatus, seedCopy } from "@/lib/pages/seed"
+import { describeDataSource, findDataSource, notionWith } from "@/lib/notion/client";
+import { schemaOf } from "@/lib/notion/rows";
+import { publishedStatus, seedCopy } from "@/lib/pages/seed";
 
-import { fail, run } from "./run"
+import { fail, run } from "./run";
 
-const dryRun = process.argv.includes("--dry-run")
-const token = process.env.NOTION_SEED_TOKEN?.trim() || process.env.NOTION_TOKEN?.trim()
-const databaseId = process.env.NOTION_DATABASE_ID?.trim()
+const dryRun = process.argv.includes("--dry-run");
+const token = process.env.NOTION_SEED_TOKEN?.trim() || process.env.NOTION_TOKEN?.trim();
+const databaseId = process.env.NOTION_DATABASE_ID?.trim();
 
 function list(title: string, keys: string[], hint: string) {
-  if (!keys.length) return
-  console.log(`\n${title} (${keys.length}): ${hint}`)
-  for (const key of keys) console.log(`  ${key}`)
+  if (!keys.length) return;
+  console.log(`\n${title} (${keys.length}): ${hint}`);
+  for (const key of keys) console.log(`  ${key}`);
 }
 
 async function main() {
   if (!token || !databaseId) {
-    fail("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.")
+    fail("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.");
   }
-  const client = notionWith(token)
-  const source = await findDataSource(client, databaseId)
-  const { properties } = await describeDataSource(client, source.id)
-  const schema = schemaOf(properties)
+  const client = notionWith(token);
+  const source = await findDataSource(client, databaseId);
+  const { properties } = await describeDataSource(client, source.id);
+  const schema = schemaOf(properties);
   const report = await seedCopy(client, {
     dataSourceId: source.id,
     schema,
     status: publishedStatus(properties),
     dryRun,
     onCreate: (key, done, of) => console.log(`  + ${key}  (${done}/${of})`),
-  })
+  });
 
-  if (dryRun) list("Would add", report.missing.map(([key]) => key), "slots with no row yet")
-  else console.log(`\nAdded ${report.created.length} row${report.created.length === 1 ? "" : "s"}.`)
-  list("Edited in Notion", report.edited, "ticked rows whose words differ from the code's; the site shows Notion's")
-  list("Unticked", report.unticked, "the site shows the code's words for these")
-  list("Share pictures set", report.pictures, "")
-  list("Rows that name no slot", report.unknown, "a typo in the Title, or a slot the site no longer has; the site ignores them")
-  list("Slots with more than one row", report.duplicates, "the first ticked row wins; delete the others")
-  console.log(dryRun ? "\nDry run: nothing changed." : "\nDone.")
+  if (dryRun) list("Would add", report.missing.map(([key]) => key), "slots with no row yet");
+  else console.log(`\nAdded ${report.created.length} row${report.created.length === 1 ? "" : "s"}.`);
+  list("Edited in Notion", report.edited, "ticked rows whose words differ from the code's; the site shows Notion's");
+  list("Unticked", report.unticked, "the site shows the code's words for these");
+  list("Share pictures set", report.pictures, "");
+  list("Rows that name no slot", report.unknown, "a typo in the Title, or a slot the site no longer has; the site ignores them");
+  list("Slots with more than one row", report.duplicates, "the first ticked row wins; delete the others");
+  console.log(dryRun ? "\nDry run: nothing changed." : "\nDone.");
 }
 
-run(main)
+run(main);

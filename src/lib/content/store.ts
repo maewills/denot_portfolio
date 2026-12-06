@@ -9,33 +9,33 @@
  *
  * Every page, feed and route asks this module rather than Notion.
  */
-import { cache } from "react"
-import { unstable_cache } from "next/cache"
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
-import type { SiteCopy } from "@/lib/copy/slots"
-import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks"
-import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client"
-import { calmDashes } from "@/lib/notion/dashes"
-import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config"
-import { rethrowNextSignal } from "@/lib/notion/next-signal"
-import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body"
-import type { PageBody } from "@/lib/pages/page-outline"
-import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows"
-import type { MediaRef } from "@/lib/notion/types"
-import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body"
-import { withPageWords } from "@/lib/pages/page-words"
-import { withWorkWords } from "@/lib/pages/work-words"
+import type { SiteCopy } from "@/lib/copy/slots";
+import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks";
+import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
+import { calmDashes } from "@/lib/notion/dashes";
+import { notionConfigured, notionRefusal, notionSetupProblem } from "@/lib/notion/config";
+import { rethrowNextSignal } from "@/lib/notion/next-signal";
+import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
+import type { PageBody } from "@/lib/pages/page-outline";
+import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows";
+import type { MediaRef } from "@/lib/notion/types";
+import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
+import { withPageWords } from "@/lib/pages/page-words";
+import { withWorkWords } from "@/lib/pages/work-words";
 
-export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords }
+export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords };
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
-export const SITE_TAG = "notion"
+export const SITE_TAG = "notion";
 
 /** The tag every note's body carries, to clear them all at once. */
-export const BODIES_TAG = "field-notes-bodies"
+export const BODIES_TAG = "field-notes-bodies";
 
 /** The tag one note's body carries, so a webhook about it clears it alone. */
-export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, "")}`
+export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, "")}`;
 
 export type SiteContent = {
   /** every ticked note, scheduled ones included: `liveNotes` picks what shows */
@@ -69,12 +69,12 @@ export type SiteContent = {
 }
 
 /** No Notion: no notes, and every slot shows the words in the code. */
-export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] }
+export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] };
 
 /** Notion is there but gave no answer, and none was kept. */
-const UNREAD: SiteContent = { ...EMPTY, unread: true }
+const UNREAD: SiteContent = { ...EMPTY, unread: true };
 
-let warnedUnconfigured = false
+let warnedUnconfigured = false;
 
 /**
  * A Work row's body, read as its work's story, cached by the row's last edit
@@ -84,7 +84,7 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
   return unstable_cache(async () => readWorkBody(await fetchBlockTree(page.id, listChildren)), ["work-body-v1", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
-  })()
+  })();
 }
 
 /**
@@ -93,20 +93,20 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
  * and said in the log; the rows, and every other body, are kept.
  */
 async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>, says: (body: B) => boolean): Promise<Record<string, B>> {
-  const settled = await Promise.allSettled(rows.map(([, row]) => read(row)))
-  const out: Record<string, B> = {}
+  const settled = await Promise.allSettled(rows.map(([, row]) => read(row)));
+  const out: Record<string, B> = {};
   settled.forEach((result, i) => {
-    const key = rows[i][0]
+    const key = rows[i][0];
     if (result.status === "rejected") {
-      rethrowNextSignal(result.reason)
-      console.error(`[notion] The page body of "${key}" could not be read: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`)
-    } else if (says(result.value)) out[key] = result.value
-  })
-  return out
+      rethrowNextSignal(result.reason);
+      console.error(`[notion] The page body of "${key}" could not be read: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`);
+    } else if (says(result.value)) out[key] = result.value;
+  });
+  return out;
 }
 
 /** Every Work row's body that says something, by the work's id. */
-const workBodies = (pages: Record<string, WorkPage>) => bodiesOf(Object.entries(pages), getWorkBody, workSaysAnything)
+const workBodies = (pages: Record<string, WorkPage>) => bodiesOf(Object.entries(pages), getWorkBody, workSaysAnything);
 
 /**
  * A Page row's body, as written, cached by the row's last edit as a Work
@@ -117,7 +117,7 @@ function getPageBody(page: RowPage): Promise<PageBody> {
   return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
-  })()
+  })();
 }
 
 /** Every Page row's body that says something, by the page's Slug; a row for
@@ -127,20 +127,20 @@ const pageBodies = (rows: Record<string, RowPage>) =>
     Object.entries(rows).filter(([slug]) => isPageSlug(slug)),
     getPageBody,
     pageSaysAnything,
-  )
+  );
 
 async function fetchSiteContent(): Promise<SiteContent> {
-  const source = await retrieveDataSource()
-  const schema = schemaOf(source.properties)
-  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)))
+  const source = await retrieveDataSource();
+  const schema = schemaOf(source.properties);
+  const { workPages, pageRows, ...content } = readContent(await queryRows(contentQuery(schema)));
   // a notes-only database has no Site Copy: its own description is Field Notes'
   // intro, and site copy, so it loses its em dashes
-  const description = calmDashes(source.description)
-  if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
-  const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)])
+  const description = calmDashes(source.description);
+  if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description;
+  const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)]);
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
   // a Page row's body fills its page's
-  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) }
+  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) };
 }
 
 /**
@@ -152,10 +152,10 @@ async function fetchSiteContent(): Promise<SiteContent> {
 const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
   revalidate: 60,
   tags: [SITE_TAG],
-})
+});
 
 /** The last answer Notion gave this server instance. */
-let lastGood: SiteContent | null = null
+let lastGood: SiteContent | null = null;
 
 /**
  * The site's content, with a fallback behind it: Notion → this instance's last
@@ -168,25 +168,25 @@ let lastGood: SiteContent | null = null
 export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
     if (process.env.NODE_ENV === "production" && !warnedUnconfigured) {
-      warnedUnconfigured = true
-      console.warn(`[notion] ${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`)
+      warnedUnconfigured = true;
+      console.warn(`[notion] ${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`);
     }
-    return EMPTY
+    return EMPTY;
   }
   try {
-    const live = await getSiteContentCached()
-    lastGood = live
-    return live
+    const live = await getSiteContentCached();
+    lastGood = live;
+    return live;
   } catch (error) {
-    rethrowNextSignal(error)
-    const refusal = notionRefusal(error)
-    console.error(`[notion] ${refusal ?? `Notion could not be read: ${error instanceof Error ? error.message : String(error)}`} Showing the last good content until then.`)
-    return lastGood ?? UNREAD
+    rethrowNextSignal(error);
+    const refusal = notionRefusal(error);
+    console.error(`[notion] ${refusal ?? `Notion could not be read: ${error instanceof Error ? error.message : String(error)}`} Showing the last good content until then.`);
+    return lastGood ?? UNREAD;
   }
-})
+});
 
 /** Site Copy as Notion has it, for a page to resolve its slots (src/lib/copy/slots.ts). */
-export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent()).copy
+export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent()).copy;
 
 /**
  * A note's body, cached by its last edit. The key carries the row's
@@ -200,9 +200,9 @@ export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent(
  * last good page being served.
  */
 export function getNoteBody(note: Pick<FieldNote, "id" | "lastEdited">): Promise<NBlock[]> {
-  if (!notionConfigured()) return Promise.resolve([])
+  if (!notionConfigured()) return Promise.resolve([]);
   return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v3", note.id, note.lastEdited], {
     revalidate: 600,
     tags: [BODIES_TAG, noteTag(note.id)],
-  })()
+  })();
 }

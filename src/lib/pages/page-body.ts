@@ -46,14 +46,14 @@
  * is now. `pageBodyBlocks` writes a page's words back as such a body, in
  * Notion's blocks, to start a row with.
  */
-import { CV_WORK } from "@/lib/site/portfolio"
-import { BIO_LINKS } from "@/lib/site/links"
-import { PERSON, PROFILES } from "@/lib/site/person"
-import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages"
-import type { SiteCopy, SlotKey } from "@/lib/copy/slots"
-import { slotPath } from "@/lib/copy/reader"
-import { type T } from "@/lib/copy/words"
-import { calmDashes } from "@/lib/notion/dashes"
+import { CV_WORK } from "@/lib/site/portfolio";
+import { BIO_LINKS } from "@/lib/site/links";
+import { PERSON, PROFILES } from "@/lib/site/person";
+import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
+import { slotPath } from "@/lib/copy/reader";
+import { type T } from "@/lib/copy/words";
+import { calmDashes } from "@/lib/notion/dashes";
 import {
   foldRules,
   gather,
@@ -74,26 +74,26 @@ import {
   type PageLine,
   type PageSection,
   type PageWords,
-} from "./page-outline"
-import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines"
-import type { RichRun } from "@/lib/notion/types"
-import { headingKey } from "./work-body"
+} from "./page-outline";
+import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines";
+import type { RichRun } from "@/lib/notion/types";
+import { headingKey } from "./work-body";
 
 /** The pages that have a row of their own, by its Slug: three with readers
  *  of their own, then those read by outline. */
-export const PAGE_SLUGS = ["cv", "about", "links", ...OUTLINED_SLUGS] as const
+export const PAGE_SLUGS = ["cv", "about", "links", ...OUTLINED_SLUGS] as const;
 export type PageSlug = (typeof PAGE_SLUGS)[number]
-export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug)
+export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
 /** A block as the body reads it: Notion's, as ./blocks.ts fetches them, or
  *  one `pageBodyBlocks` writes. */
 export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown }
 
-const LEVELS: Record<string, 1 | 2 | 3> = { heading_1: 1, heading_2: 2, heading_3: 3 }
+const LEVELS: Record<string, 1 | 2 | 3> = { heading_1: 1, heading_2: 2, heading_3: 3 };
 /** Blocks whose words are a line. */
-const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"])
+const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"]);
 /** Lines that are list items. */
-const ITEMS = new Set(["bulleted_list_item", "numbered_list_item", "to_do"])
+const ITEMS = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
 
 /** Runs' words: plain, spaces collapsed, no em dashes. Notion gives a
  *  run's `plain_text`; a block written to be sent has only its `text`. */
@@ -104,18 +104,18 @@ const plainOf = (runs: readonly RichRun[]) =>
       .join("")
       .replace(/\s+/g, " ")
       .trim(),
-  )
+  );
 
-const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []
+const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
 
 /** A block's words. */
-const wordsOf = (block: BodyBlock) => plainOf(runsOf(block))
+const wordsOf = (block: BodyBlock) => plainOf(runsOf(block));
 
 /** The bold words a block's text opens with: its leading bold runs. */
 function leadOf(block: BodyBlock): string {
-  const runs = runsOf(block)
-  const bold = runs.findIndex((run) => !run.annotations?.bold)
-  return plainOf(bold < 0 ? runs : runs.slice(0, bold))
+  const runs = runsOf(block);
+  const bold = runs.findIndex((run) => !run.annotations?.bold);
+  return plainOf(bold < 0 ? runs : runs.slice(0, bold));
 }
 
 /**
@@ -126,48 +126,48 @@ function leadOf(block: BodyBlock): string {
  * words of the page.
  */
 export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
-  const opening: PageSection = { name: "", lines: [], entries: [] }
-  const body: PageBody = { opening, sections: [] }
-  let section = opening
-  let entry: PageEntry | undefined
+  const opening: PageSection = { name: "", lines: [], entries: [] };
+  const body: PageBody = { opening, sections: [] };
+  let section = opening;
+  let entry: PageEntry | undefined;
   const walk = (list: readonly BodyBlock[]) => {
     for (const block of list) {
-      const level = LEVELS[block.type]
+      const level = LEVELS[block.type];
       if (level) {
         if (level < 3) {
-          section = { name: wordsOf(block), lines: [], entries: [] }
-          body.sections.push(section)
-          entry = undefined
+          section = { name: wordsOf(block), lines: [], entries: [] };
+          body.sections.push(section);
+          entry = undefined;
         } else {
-          entry = { name: wordsOf(block), lines: [] }
-          section.entries.push(entry)
+          entry = { name: wordsOf(block), lines: [] };
+          section.entries.push(entry);
         }
-        walk(block.children ?? [])
-        continue
+        walk(block.children ?? []);
+        continue;
       }
       if (block.type === "divider") {
-        section = { name: "", lines: [], entries: [], rule: true }
-        body.sections.push(section)
-        entry = undefined
-        continue
+        section = { name: "", lines: [], entries: [], rule: true };
+        body.sections.push(section);
+        entry = undefined;
+        continue;
       }
-      if (!LINES.has(block.type)) continue
-      const text = wordsOf(block)
-      if (!text) continue
+      if (!LINES.has(block.type)) continue;
+      const text = wordsOf(block);
+      if (!text) continue;
       const lead = leadOf(block)
-      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) })
+      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) });
     }
-  }
-  walk(blocks)
+  };
+  walk(blocks);
   // a divider with nothing after it says nothing
-  body.sections = body.sections.filter((part) => !part.rule || part.lines.length > 0 || part.entries.length > 0)
-  return body
+  body.sections = body.sections.filter((part) => !part.rule || part.lines.length > 0 || part.entries.length > 0);
+  return body;
 }
 
 /** Whether a body says anything a page could show: a line, an entry, or a
  *  heading with words (a closing's heading may be all there is of it). */
 export const pageSaysAnything = (body: PageBody) =>
-  [body.opening, ...body.sections].some((section) => section.name !== "" || section.lines.length > 0 || section.entries.length > 0)
+  [body.opening, ...body.sections].some((section) => section.name !== "" || section.lines.length > 0 || section.entries.length > 0);
 
 // ---------------------------------------------------------------- reading
 
@@ -183,44 +183,44 @@ type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
  * part they follow, as these pages always read them).
  */
 function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: SiteCopy) {
-  const sections = body.sections.filter((section) => !section.rule)
+  const sections = body.sections.filter((section) => !section.rule);
   const which = (section: PageSection): P | undefined => {
-    const name = headingKey(section.name)
-    if (!name) return undefined
-    const own = parts.find(({ slot }) => namesOf(copy, slot).map(headingKey).includes(name))
-    return (own ?? parts.find(({ also }) => also.map(headingKey).includes(name)))?.part
-  }
-  const at = sections.map(which)
-  const known: Partial<Record<P, PageSection>> = {}
+    const name = headingKey(section.name);
+    if (!name) return undefined;
+    const own = parts.find(({ slot }) => namesOf(copy, slot).map(headingKey).includes(name));
+    return (own ?? parts.find(({ also }) => also.map(headingKey).includes(name)))?.part;
+  };
+  const at = sections.map(which);
+  const known: Partial<Record<P, PageSection>> = {};
   sections.forEach((section, i) => {
-    const part = at[i]
-    if (!part) return
-    const into = (known[part] ??= { name: section.name, lines: [], entries: [] })
-    into.lines.push(...section.lines)
-    into.entries.push(...section.entries)
-  })
-  const last = sections.length - 1
-  const closing = last > 0 && at[last] === undefined && at.slice(0, last).some(Boolean) ? sections[last] : undefined
-  return { known, closing }
+    const part = at[i];
+    if (!part) return;
+    const into = (known[part] ??= { name: section.name, lines: [], entries: [] });
+    into.lines.push(...section.lines);
+    into.entries.push(...section.entries);
+  });
+  const last = sections.length - 1;
+  const closing = last > 0 && at[last] === undefined && at.slice(0, last).some(Boolean) ? sections[last] : undefined;
+  return { known, closing };
 }
 
 /** A line `Label: value` as the field its label names (`labels`, keyed by
  *  `headingKey` words) and its value; undefined for any other line. */
 function fieldOf<F extends string>(text: string, labels: Readonly<Record<string, F>>): [F, string] | undefined {
-  const at = text.indexOf(":")
-  if (at < 1) return undefined
-  const field = labels[headingKey(text.slice(0, at))]
-  return field ? [field, text.slice(at + 1).trim()] : undefined
+  const at = text.indexOf(":");
+  if (at < 1) return undefined;
+  const field = labels[headingKey(text.slice(0, at))];
+  return field ? [field, text.slice(at + 1).trim()] : undefined;
 }
 
 /** Words before and after the first `: ` ("Area: detail"); all of them before, with no `: `. */
 function splitAt(text: string): [string, string] {
-  const at = text.indexOf(": ")
-  return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()]
+  const at = text.indexOf(": ");
+  return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()];
 }
 
 /** A label's names, `headingKey` as a line's label is, for `fieldOf`. */
-const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [headingKey(label), field]))
+const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [headingKey(label), field]));
 
 // ---------------------------------------------------------------- the CV
 
@@ -233,7 +233,7 @@ const CV_PARTS: Part<CvPart>[] = [
   { part: "experience", slot: "cv.ui.heading.experience", also: ["Experience", "Work experience", "Career", "Employment"] },
   { part: "skills", slot: "cv.ui.heading.skills", also: ["Skills and tools", "Skills", "Tools", "Skills & tools"] },
   { part: "education", slot: "cv.ui.heading.education", also: ["Education", "Qualifications"] },
-]
+];
 
 /** A job's fields, by the labels a body may give them. */
 const JOB_FIELDS = labels<"organisation" | "client" | "dates">([
@@ -244,7 +244,7 @@ const JOB_FIELDS = labels<"organisation" | "client" | "dates">([
   ["Client", "client"],
   ["Dates", "dates"],
   ["Years", "dates"],
-])
+]);
 
 /** A qualification's fields. */
 const SCHOOL_FIELDS = labels<"school" | "place">([
@@ -253,23 +253,23 @@ const SCHOOL_FIELDS = labels<"school" | "place">([
   ["College", "school"],
   ["Place", "place"],
   ["Where", "place"],
-])
+]);
 
 /** The names of the Experience entry that holds the line about her earlier career. */
-const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(headingKey))
+const EARLIER = new Set(["Earlier", "Earlier in my career", "Earlier career", "Before that"].map(headingKey));
 
 /** How a Dates line may join its two years, tried in turn. */
-const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/]
+const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/];
 
 /** A Dates line's two ends: "2021 to 2026", "2021–2026", "2026 to present".
  *  One alone is when it began. (A spaced en dash or an em dash has already
  *  become a comma, ./dashes.ts.) */
 export function datesOf(value: string): { from?: string; to?: string } {
   for (const pattern of DATES) {
-    const at = pattern.exec(value)
-    if (at) return { from: at[1].trim(), to: at[2].trim() }
+    const at = pattern.exec(value);
+    if (at) return { from: at[1].trim(), to: at[2].trim() };
   }
-  return value.trim() ? { from: value.trim() } : {}
+  return value.trim() ? { from: value.trim() } : {};
 }
 
 /**
@@ -289,79 +289,79 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    closing's words.
  */
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather()
-  const { known, closing } = sortSections(body, CV_PARTS, copy)
+  const { words, put, list } = gather();
+  const { known, closing } = sortSections(body, CV_PARTS, copy);
 
-  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text))
+  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text));
 
-  const what = linesOf(known.what)
-  list(slotPath("cv", "do"), what.filter((line) => line.item).map((line) => line.text))
-  put("cv.range", paragraphs(what.filter((line) => !line.item)))
+  const what = linesOf(known.what);
+  list(slotPath("cv", "do"), what.filter((line) => line.item).map((line) => line.text));
+  put("cv.range", paragraphs(what.filter((line) => !line.item)));
 
-  const works = known.work?.entries ?? []
+  const works = known.work?.entries ?? [];
   matchByName(
     works.map((work) => work.name),
     CV_WORK.map((_, i) => namesOf(copy, `cv.work.${i + 1}.name`)),
   ).forEach((at, j) => {
-    if (at === undefined) return
-    put(`cv.work.${at + 1}.name`, works[j].name)
-    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines))
-  })
+    if (at === undefined) return;
+    put(`cv.work.${at + 1}.name`, works[j].name);
+    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines));
+  });
 
-  const experience = known.experience?.entries ?? []
-  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)))
-  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)))
+  const experience = known.experience?.entries ?? [];
+  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)));
+  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
   jobs.forEach((job, i) => {
-    const k = (field: string) => `cv.job.${i + 1}.${field}`
-    put(k("title"), job.name)
-    let client = ""
-    const lines: string[] = []
+    const k = (field: string) => `cv.job.${i + 1}.${field}`;
+    put(k("title"), job.name);
+    let client = "";
+    const lines: string[] = [];
     for (const line of job.lines) {
-      const field = fieldOf(line.text, JOB_FIELDS)
-      if (!field) lines.push(line.text)
-      else if (field[0] === "organisation") put(k("organisation"), field[1])
-      else if (field[0] === "client") client = field[1]
+      const field = fieldOf(line.text, JOB_FIELDS);
+      if (!field) lines.push(line.text);
+      else if (field[0] === "organisation") put(k("organisation"), field[1]);
+      else if (field[0] === "client") client = field[1];
       else {
-        const { from, to } = datesOf(field[1])
-        put(k("from"), from)
-        put(k("to"), to)
+        const { from, to } = datesOf(field[1]);
+        put(k("from"), from);
+        put(k("to"), to);
       }
     }
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
-    words.slots[k("client")] = client
-    list(slotPath("cv", "job", i + 1, "summary"), lines)
-  })
-  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length
+    words.slots[k("client")] = client;
+    list(slotPath("cv", "job", i + 1, "summary"), lines);
+  });
+  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length;
 
-  const skills = linesOf(known.skills)
+  const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
-    const [area, detail] = splitAt(line.text)
-    put(`cv.skill.${i + 1}.area`, area)
-    put(`cv.skill.${i + 1}.detail`, detail)
-  })
-  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length
+    const [area, detail] = splitAt(line.text);
+    put(`cv.skill.${i + 1}.area`, area);
+    put(`cv.skill.${i + 1}.detail`, detail);
+  });
+  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length;
 
-  const education = (known.education?.entries ?? []).filter((entry) => entry.name)
+  const education = (known.education?.entries ?? []).filter((entry) => entry.name);
   education.forEach((entry, i) => {
-    const k = (field: string) => `cv.education.${i + 1}.${field}`
-    put(k("award"), entry.name)
-    let place = ""
+    const k = (field: string) => `cv.education.${i + 1}.${field}`;
+    put(k("award"), entry.name);
+    let place = "";
     for (const line of entry.lines) {
-      const field = fieldOf(line.text, SCHOOL_FIELDS)
-      if (field?.[0] === "school") put(k("school"), field[1])
-      else if (field?.[0] === "place") place = field[1]
+      const field = fieldOf(line.text, SCHOOL_FIELDS);
+      if (field?.[0] === "school") put(k("school"), field[1]);
+      else if (field?.[0] === "place") place = field[1];
     }
     // as a client: the place only this qualification names
-    words.slots[k("place")] = place
-  })
-  if (education.length) words.lists[slotPath("cv", "education")] = education.length
+    words.slots[k("place")] = place;
+  });
+  if (education.length) words.lists[slotPath("cv", "education")] = education.length;
 
   if (closing) {
-    put("cv.closing.heading", closing.name)
-    put("cv.closing.body", paragraphs(closing.lines))
+    put("cv.closing.heading", closing.name);
+    put("cv.closing.body", paragraphs(closing.lines));
   }
-  return words
+  return words;
 }
 
 // ---------------------------------------------------------------- About
@@ -373,26 +373,26 @@ const ABOUT_PARTS: Part<AboutPart>[] = [
   { part: "facets", slot: "profile.ui.facets", also: ["Facets", "Four roles", "The four roles"] },
   { part: "questions", slot: "profile.ui.questions", also: ["Questions", "Questions and answers", "FAQ"] },
   { part: "elsewhere", slot: "profile.ui.elsewhere", also: ["Elsewhere", "Profiles", "Find me"] },
-]
+];
 
 /** The title page's fields, in the opening words. */
 const OPENING_FIELDS = labels<"jobTitle" | "roles">([
   ["Job title", "jobTitle"],
   ["Roles", "roles"],
-])
+]);
 
 /** A facet's fields: its heading, and the words of its link. */
 const FACET_FIELDS = labels<"heading" | "more">([
   ["Heading", "heading"],
   ["Link", "more"],
   ["Link text", "more"],
-])
+]);
 
 /** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
 function profileLine(text: string) {
-  const [head, note] = splitAt(text)
-  const handle = /^(.*?)\s*\(([^()]*)\)$/.exec(head)
-  return { name: handle ? handle[1].trim() : head, handle: handle?.[2].trim() ?? "", note }
+  const [head, note] = splitAt(text);
+  const handle = /^(.*?)\s*\(([^()]*)\)$/.exec(head);
+  return { name: handle ? handle[1].trim() : head, handle: handle?.[2].trim() ?? "", note };
 }
 
 /**
@@ -410,81 +410,81 @@ function profileLine(text: string) {
  *  - Elsewhere: each list item a profile, "Label (handle): note".
  */
 function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather()
-  const { known } = sortSections(body, ABOUT_PARTS, copy)
+  const { words, put, list } = gather();
+  const { known } = sortSections(body, ABOUT_PARTS, copy);
 
-  const tagline: PageLine[] = []
+  const tagline: PageLine[] = [];
   for (const line of linesOf(body.opening)) {
-    const field = fieldOf(line.text, OPENING_FIELDS)
-    if (!field) tagline.push(line)
-    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1])
-    else list(slotPath("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/))
+    const field = fieldOf(line.text, OPENING_FIELDS);
+    if (!field) tagline.push(line);
+    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1]);
+    else list(slotPath("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/));
   }
-  put("profile.tagline", paragraphs(tagline))
-  put("profile.description", paragraphs(linesOf(known.short)))
+  put("profile.tagline", paragraphs(tagline));
+  put("profile.description", paragraphs(linesOf(known.short)));
 
-  const facets = known.facets?.entries ?? []
+  const facets = known.facets?.entries ?? [];
   matchByName(
     facets.map((facet) => facet.name),
     PERSON.facets.map((_, i) => namesOf(copy, `profile.facet.${i + 1}.role`)),
   ).forEach((at, j) => {
-    if (at === undefined) return
-    const n = at + 1
-    put(`profile.facet.${n}.role`, facets[j].name)
-    const lines: string[] = []
+    if (at === undefined) return;
+    const n = at + 1;
+    put(`profile.facet.${n}.role`, facets[j].name);
+    const lines: string[] = [];
     for (const line of facets[j].lines) {
-      const field = fieldOf(line.text, FACET_FIELDS)
-      if (!field) lines.push(line.text)
-      else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1])
+      const field = fieldOf(line.text, FACET_FIELDS);
+      if (!field) lines.push(line.text);
+      else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1]);
     }
-    list(slotPath("profile", "facet", n, "body"), lines)
-  })
+    list(slotPath("profile", "facet", n, "body"), lines);
+  });
 
-  const questions = (known.questions?.entries ?? []).filter((entry) => entry.name)
+  const questions = (known.questions?.entries ?? []).filter((entry) => entry.name);
   questions.forEach((question, i) => {
-    put(`profile.question.${i + 1}.q`, question.name)
-    put(`profile.question.${i + 1}.a`, paragraphs(question.lines))
-  })
-  if (questions.length) words.lists[slotPath("profile", "question")] = questions.length
+    put(`profile.question.${i + 1}.q`, question.name);
+    put(`profile.question.${i + 1}.a`, paragraphs(question.lines));
+  });
+  if (questions.length) words.lists[slotPath("profile", "question")] = questions.length;
 
   // list items only: a paragraph there is a note to herself, never a profile
   const profiles = linesOf(known.elsewhere)
     .filter((line) => line.item)
-    .map((line) => profileLine(line.text))
+    .map((line) => profileLine(line.text));
   matchByName(
     profiles.map((profile) => profile.name),
     PROFILES.map((profile) => namesOf(copy, `profile.social.${profile.id}.label`)),
   ).forEach((at, j) => {
-    if (at === undefined) return
-    const { id } = PROFILES[at]
-    put(`profile.social.${id}.label`, profiles[j].name)
-    put(`profile.social.${id}.handle`, profiles[j].handle)
-    put(`profile.social.${id}.note`, profiles[j].note)
-  })
-  return words
+    if (at === undefined) return;
+    const { id } = PROFILES[at];
+    put(`profile.social.${id}.label`, profiles[j].name);
+    put(`profile.social.${id}.handle`, profiles[j].handle);
+    put(`profile.social.${id}.note`, profiles[j].note);
+  });
+  return words;
 }
 
 // ---------------------------------------------------------------- Links
 
-const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }]
+const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
 
 /**
  * A Links body's slots: each list item a button, "Label: note", in the
  * opening words or under a Links heading. Paragraphs are notes to herself.
  */
 function linksWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put } = gather()
-  const { known } = sortSections(body, LINKS_PARTS, copy)
-  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text))
+  const { words, put } = gather();
+  const { known } = sortSections(body, LINKS_PARTS, copy);
+  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text));
   matchByName(
     buttons.map(([name]) => name),
     BIO_LINKS.map((_, i) => namesOf(copy, `links.item.${i + 1}.label`)),
   ).forEach((at, j) => {
-    if (at === undefined) return
-    put(`links.item.${at + 1}.label`, buttons[j][0])
-    put(`links.item.${at + 1}.note`, buttons[j][1])
-  })
-  return words
+    if (at === undefined) return;
+    put(`links.item.${at + 1}.label`, buttons[j][0]);
+    put(`links.item.${at + 1}.note`, buttons[j][1]);
+  });
+  return words;
 }
 
 /**
@@ -494,18 +494,18 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
  */
 export function pageWords(slug: PageSlug, body: PageBody, copy: SiteCopy = {}): PageWords {
   // the CV, About and Links read a divider as they always have: as nothing
-  if (slug === "cv") return cvWords(foldRules(body), copy)
-  if (slug === "about") return aboutWords(foldRules(body), copy)
-  if (slug === "links") return linksWords(foldRules(body), copy)
-  return readOutline(OUTLINES[slug], body, copy)
+  if (slug === "cv") return cvWords(foldRules(body), copy);
+  if (slug === "about") return aboutWords(foldRules(body), copy);
+  if (slug === "links") return linksWords(foldRules(body), copy);
+  return readOutline(OUTLINES[slug], body, copy);
 }
 
 // ---------------------------------------------------------------- writing
 
-const field = (label: string, value: string) => p(`${label}: ${value}`)
+const field = (label: string, value: string) => p(`${label}: ${value}`);
 
 function cvBlocks(t: T): NotionBlock[] {
-  const cv = cvWithWords(t)
+  const cv = cvWithWords(t);
   return [
     h2(t("cv.ui.heading.profile")),
     ...cv.intro.map(p),
@@ -530,11 +530,11 @@ function cvBlocks(t: T): NotionBlock[] {
     ...cv.education.flatMap((q) => [h3(q.award), field("School", q.school), ...(q.place ? [field("Place", q.place)] : [])]),
     h2(cv.closing.heading),
     p(cv.closing.body),
-  ]
+  ];
 }
 
 function aboutBlocks(t: T): NotionBlock[] {
-  const person = personWithWords(t)
+  const person = personWithWords(t);
   return [
     field("Job title", person.jobTitle),
     field("Roles", person.roles.join(", ")),
@@ -547,10 +547,10 @@ function aboutBlocks(t: T): NotionBlock[] {
     ...person.questions.flatMap(({ q, a }) => [h3(q), p(a)]),
     h2(t("profile.ui.elsewhere")),
     ...profilesWithWords(t).map((profile) => li(`${profile.label} (${profile.handle}): ${profile.note}`)),
-  ]
+  ];
 }
 
-const linksBlocks = (t: T): NotionBlock[] => bioLinksWithWords(t).map((link) => li(`${link.label}: ${link.note}`))
+const linksBlocks = (t: T): NotionBlock[] => bioLinksWithWords(t).map((link) => li(`${link.label}: ${link.note}`));
 
 /**
  * A page's words as they are now (`t`, over the resolved slots of
@@ -560,15 +560,15 @@ const linksBlocks = (t: T): NotionBlock[] => bioLinksWithWords(t).map((link) => 
  * already written is hers, and never written over.
  */
 export function pageBodyBlocks(slug: PageSlug, t: T): NotionBlock[] {
-  if (slug === "cv") return cvBlocks(t)
-  if (slug === "about") return aboutBlocks(t)
-  if (slug === "links") return linksBlocks(t)
-  return writeOutline(OUTLINES[slug], t)
+  if (slug === "cv") return cvBlocks(t);
+  if (slug === "about") return aboutBlocks(t);
+  if (slug === "links") return linksBlocks(t);
+  return writeOutline(OUTLINES[slug], t);
 }
 
 /** The slots a page's body is written from (a key, or a prefix), to resolve for `pageBodyBlocks`. */
 export function pageSlots(slug: PageSlug): string[] {
-  if (slug === "links") return ["links."]
-  if (slug === "cv" || slug === "about") return ["cv.", "profile."]
-  return outlineSlots(OUTLINES[slug])
+  if (slug === "links") return ["links."];
+  if (slug === "cv" || slug === "about") return ["cv.", "profile."];
+  return outlineSlots(OUTLINES[slug]);
 }

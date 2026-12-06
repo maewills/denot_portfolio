@@ -21,7 +21,7 @@
  *  where Notion's own Unsplash covers come from): asked for the width, they
  *  send a few hundred kilobytes rather than the photographer's original,
  *  often ten megabytes or more. */
-const SIZING_HOSTS = new Set(["images.unsplash.com", "plus.unsplash.com"])
+const SIZING_HOSTS = new Set(["images.unsplash.com", "plus.unsplash.com"]);
 
 /**
  * Where to fetch a picture wanted at `width`: from a host that sizes its
@@ -30,27 +30,27 @@ const SIZING_HOSTS = new Set(["images.unsplash.com", "plus.unsplash.com"])
  * server can make it smaller.
  */
 export function sourceAt(url: string, width: number | undefined): string {
-  if (!width) return url
-  let address: URL
+  if (!width) return url;
+  let address: URL;
   try {
-    address = new URL(url)
+    address = new URL(url);
   } catch {
-    return url
+    return url;
   }
-  if (address.protocol !== "https:" || !SIZING_HOSTS.has(address.hostname)) return url
-  address.searchParams.set("w", String(width))
-  address.searchParams.set("fit", "max")
-  address.searchParams.set("q", "85")
-  address.searchParams.set("fm", "jpg")
-  return address.toString()
+  if (address.protocol !== "https:" || !SIZING_HOSTS.has(address.hostname)) return url;
+  address.searchParams.set("w", String(width));
+  address.searchParams.set("fit", "max");
+  address.searchParams.set("q", "85");
+  address.searchParams.set("fm", "jpg");
+  return address.toString();
 }
 
 /** The picture types that are resized. Not GIF (it moves) and not SVG. */
-export const RESIZABLE = /^image\/(png|jpe?g|webp|avif|tiff)$/i
+export const RESIZABLE = /^image\/(png|jpe?g|webp|avif|tiff)$/i;
 
 /** The most a picture is read into memory to be resized. Larger ones are
  *  streamed on as they are. */
-export const MAX_RESIZE_BYTES = 40 * 1024 * 1024
+export const MAX_RESIZE_BYTES = 40 * 1024 * 1024;
 
 /**
  * The most pixels a picture may hold and still be decoded: 50 megapixels, a
@@ -58,22 +58,22 @@ export const MAX_RESIZE_BYTES = 40 * 1024 * 1024
  * "decompression bomb"), and decoding one would take the instance's memory
  * with it; `sharp` refuses before it allocates.
  */
-const MAX_PIXELS = 50_000_000
+const MAX_PIXELS = 50_000_000;
 
-const QUALITY = 80
+const QUALITY = 80;
 
 /** The formats that are decoded, as `sharp` names them: RESIZABLE's. */
-const FORMATS = new Set(["png", "jpeg", "webp", "avif", "heif", "tiff"])
+const FORMATS = new Set(["png", "jpeg", "webp", "avif", "heif", "tiff"]);
 
 type Sharp = typeof import("sharp").default
-let loading: Promise<Sharp | null> | undefined
+let loading: Promise<Sharp | null> | undefined;
 
 const sharp = () =>
   (loading ??= import("sharp").then(
     // CommonJS: the function is the module, or its default, by who loaded it
     (module) => (module as { default?: Sharp }).default ?? (module as unknown as Sharp),
     () => null,
-  ))
+  ));
 
 /**
  * `input`, opened to be drawn again, or null when it goes as it was sent:
@@ -83,28 +83,28 @@ const sharp = () =>
  * read, or one that holds more than MAX_PIXELS.
  */
 async function still(input: Buffer) {
-  const make = await sharp()
-  if (!make) return null
-  const image = make(input, { limitInputPixels: MAX_PIXELS, failOn: "error" })
-  const meta = await image.metadata()
-  if (!meta.format || !FORMATS.has(meta.format) || (meta.pages ?? 1) > 1) return null
-  return image
+  const make = await sharp();
+  if (!make) return null;
+  const image = make(input, { limitInputPixels: MAX_PIXELS, failOn: "error" });
+  const meta = await image.metadata();
+  if (!meta.format || !FORMATS.has(meta.format) || (meta.pages ?? 1) > 1) return null;
+  return image;
 }
 
 /** The picture at `width` pixels wide (never wider than it is) as WebP, or
  *  null when the original should be sent instead. */
 export async function resizeToWebp(input: Buffer, width: number): Promise<Buffer | null> {
   try {
-    const image = await still(input)
-    if (!image) return null
+    const image = await still(input);
+    if (!image) return null;
     const output = await image
       // a phone's photograph is stored on its side with a note saying so
       .rotate()
       .resize({ width, withoutEnlargement: true })
       .webp({ quality: QUALITY })
-      .toBuffer()
-    return output.length < input.length ? output : null
+      .toBuffer();
+    return output.length < input.length ? output : null;
   } catch {
-    return null
+    return null;
   }
 }

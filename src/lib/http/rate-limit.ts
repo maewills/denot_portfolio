@@ -8,30 +8,30 @@
  */
 type Bucket = { count: number; resetAt: number }
 
-const buckets = new Map<string, Bucket>()
+const buckets = new Map<string, Bucket>();
 
 /** The most callers remembered at once. */
-export const MAX_BUCKETS = 10_000
+export const MAX_BUCKETS = 10_000;
 
 function sweep(now: number) {
-  if (buckets.size < MAX_BUCKETS) return
-  for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k)
-  const keep = Math.floor(MAX_BUCKETS * 0.9)
+  if (buckets.size < MAX_BUCKETS) return;
+  for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
+  const keep = Math.floor(MAX_BUCKETS * 0.9);
   for (const k of buckets.keys()) {
-    if (buckets.size <= keep) break
-    buckets.delete(k)
+    if (buckets.size <= keep) break;
+    buckets.delete(k);
   }
 }
 
 /** For tests: this instance's memory as a cold start finds it. */
-export const forgetCallers = (): void => buckets.clear()
+export const forgetCallers = (): void => buckets.clear();
 
 /** The caller's address, as the platform's proxy says. Best effort: an
  *  identifier to bound casual abuse, not an authentication signal. */
 function clientId(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
-  return headers.get("x-real-ip") || "unknown"
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return headers.get("x-real-ip") || "unknown";
 }
 
 /**
@@ -43,15 +43,15 @@ export function rateLimit(
   { key, max, windowMs }: { key: string; max: number; windowMs: number },
   now: number = Date.now(),
 ): Response | null {
-  sweep(now)
-  const id = `${key}:${clientId(request.headers)}`
-  let bucket = buckets.get(id)
+  sweep(now);
+  const id = `${key}:${clientId(request.headers)}`;
+  let bucket = buckets.get(id);
   if (!bucket || bucket.resetAt <= now) {
-    bucket = { count: 0, resetAt: now + windowMs }
-    buckets.set(id, bucket)
+    bucket = { count: 0, resetAt: now + windowMs };
+    buckets.set(id, bucket);
   }
-  bucket.count += 1
-  if (bucket.count <= max) return null
-  const retry = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))
-  return new Response("Too many requests", { status: 429, headers: { "Retry-After": String(retry), "Cache-Control": "no-store" } })
+  bucket.count += 1;
+  if (bucket.count <= max) return null;
+  const retry = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+  return new Response("Too many requests", { status: 429, headers: { "Retry-After": String(retry), "Cache-Control": "no-store" } });
 }

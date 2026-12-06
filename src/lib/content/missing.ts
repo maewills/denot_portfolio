@@ -6,11 +6,11 @@
  * last good page being served, where a 404 would replace it; a first visit
  * lands on src/app/error.tsx.
  */
-import { notFound } from "next/navigation"
+import { notFound } from "next/navigation";
 
-import type { SiteContent } from "./store"
+import type { SiteContent } from "./store";
 
 export function noSuchPage(content: Pick<SiteContent, "unread">): never {
-  if (content.unread) throw new Error("Notion could not be read, so a missing page cannot be told from an unread one")
-  notFound()
+  if (content.unread) throw new Error("Notion could not be read, so a missing page cannot be told from an unread one");
+  notFound();
 }

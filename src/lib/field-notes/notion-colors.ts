@@ -11,28 +11,28 @@
  *
  * No imports, so client components and tests load it as it is.
  */
-const COLORS = new Set(["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"])
+const COLORS = new Set(["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"]);
 
 /** Every colour class built from Notion's data at runtime. */
 export const NOTION_COLOR_CLASSES: readonly string[] = [
   ...[...COLORS].flatMap((c) => [`n-c-${c}`, `n-bg-${c}`, `n-tag-${c}`]),
   "n-tag-default",
-]
+];
 
 /** Notion's colour name ("red", "red_background") as the site's class, or
  *  "" for the default and anything unknown. */
 export function colorClass(color: string | undefined): string {
-  if (!color || color === "default") return ""
+  if (!color || color === "default") return "";
   if (color.endsWith("_background")) {
-    const base = color.slice(0, -"_background".length)
-    return COLORS.has(base) ? `n-bg-${base}` : ""
+    const base = color.slice(0, -"_background".length);
+    return COLORS.has(base) ? `n-bg-${base}` : "";
   }
-  return COLORS.has(color) ? `n-c-${color}` : ""
+  return COLORS.has(color) ? `n-c-${color}` : "";
 }
 
 /** The class a coloured run of words takes: a highlight gets a little room
  *  round the words, as Notion draws it. */
-export const colorRunClass = (cls: string): string => (cls.startsWith("n-bg") ? `${cls} n-bg-run` : cls)
+export const colorRunClass = (cls: string): string => (cls.startsWith("n-bg") ? `${cls} n-bg-run` : cls);
 
 /** A tag's class, by its Notion colour. */
-export const tagClass = (color: string | undefined): string => (color && COLORS.has(color) ? `n-tag-${color}` : "n-tag-default")
+export const tagClass = (color: string | undefined): string => (color && COLORS.has(color) ? `n-tag-${color}` : "n-tag-default");

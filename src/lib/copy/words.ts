@@ -4,9 +4,9 @@
  * registry of every slot's default words never reaches the browser. The
  * helpers that work on any reader are in ./reader.ts.
  */
-import type { SlotKey } from "./site-copy"
+import type { SlotKey } from "./site-copy";
 
-export type { SlotKey }
+export type { SlotKey };
 
 /** Final words, by slot, as a page draws them. */
 export type Words = Partial<Record<SlotKey, string>>
@@ -16,16 +16,16 @@ export type Words = Partial<Record<SlotKey, string>>
  *  production shows nothing rather than crash. */
 export function makeT(words: Words) {
   const t = function t(key: SlotKey): string {
-    const value = words[key]
+    const value = words[key];
     if (value === undefined) {
-      if (process.env.NODE_ENV !== "production") throw new Error(`[copy] the slot "${key}" was not handed to this component`)
-      return ""
+      if (process.env.NODE_ENV !== "production") throw new Error(`[copy] the slot "${key}" was not handed to this component`);
+      return "";
     }
-    return value
-  }
+    return value;
+  };
   /** Whether the component was given a slot: a list's items past the code's
    *  last, which Notion may add (./slots.ts, `extendsList`). */
-  return Object.assign(t, { has: (key: SlotKey) => words[key] !== undefined })
+  return Object.assign(t, { has: (key: SlotKey) => words[key] !== undefined });
 }
 
 export type T = ReturnType<typeof makeT>

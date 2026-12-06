@@ -4,9 +4,9 @@
  * so the two agree.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/headings.ts).
  */
-import type { NBlock } from "./blocks"
-import { slugify } from "./properties"
-import type { RichRun } from "./types"
+import type { NBlock } from "./blocks";
+import { slugify } from "./properties";
+import type { RichRun } from "./types";
 
 export type HeadingTag = "h2" | "h3" | "h4" | "h5" | "h6"
 
@@ -16,9 +16,9 @@ export type HeadingTag = "h2" | "h3" | "h4" | "h5" | "h6"
  */
 export type HeadingRef = { id: string; level: 1 | 2 | 3 | 4; tag: HeadingTag; text: string; anchor: string }
 
-const HEADING_LEVEL: Record<string, 1 | 2 | 3 | 4> = { heading_1: 1, heading_2: 2, heading_3: 3, heading_4: 4 }
+const HEADING_LEVEL: Record<string, 1 | 2 | 3 | 4> = { heading_1: 1, heading_2: 2, heading_3: 3, heading_4: 4 };
 
-const runsText = (runs: RichRun[] | undefined) => (runs ?? []).map((r) => r.plain_text ?? "").join("")
+const runsText = (runs: RichRun[] | undefined) => (runs ?? []).map((r) => r.plain_text ?? "").join("");
 
 /**
  * Every heading on the page, depth-first, with an anchor made from its words
@@ -32,24 +32,24 @@ const runsText = (runs: RichRun[] | undefined) => (runs ?? []).map((r) => r.plai
  * then have gaps in it; the look stays Notion's either way.
  */
 export function collectHeadings(blocks: NBlock[], under: 1 | 2 = 1): HeadingRef[] {
-  const out: HeadingRef[] = []
-  const used = new Map<string, number>()
+  const out: HeadingRef[] = [];
+  const used = new Map<string, number>();
   // the heading the body sits under: the page's <h1>, or a section's <h2>
-  let last: number = under
+  let last: number = under;
   const walk = (list: NBlock[]) => {
     for (const block of list) {
-      const level = HEADING_LEVEL[block.type]
+      const level = HEADING_LEVEL[block.type];
       if (level) {
-        const text = runsText((block[block.type] as { rich_text?: RichRun[] })?.rich_text)
-        const base = slugify(text) || "section"
-        const n = (used.get(base) ?? 0) + 1
-        used.set(base, n)
-        last = Math.min(level + under, last + 1, 6)
-        out.push({ id: block.id, level, tag: `h${last}` as HeadingTag, text, anchor: n === 1 ? base : `${base}-${n}` })
+        const text = runsText((block[block.type] as { rich_text?: RichRun[] })?.rich_text);
+        const base = slugify(text) || "section";
+        const n = (used.get(base) ?? 0) + 1;
+        used.set(base, n);
+        last = Math.min(level + under, last + 1, 6);
+        out.push({ id: block.id, level, tag: `h${last}` as HeadingTag, text, anchor: n === 1 ? base : `${base}-${n}` });
       }
-      if (block.children) walk(block.children)
+      if (block.children) walk(block.children);
     }
-  }
-  walk(blocks)
-  return out
+  };
+  walk(blocks);
+  return out;
 }

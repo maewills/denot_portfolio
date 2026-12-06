@@ -103,7 +103,7 @@ export type MediaRef = {
 }
 
 /** Notion's icon colours, as its API names them; gray when none is set. */
-export const NOTION_ICON_COLORS = ["gray", "lightgray", "brown", "yellow", "orange", "green", "blue", "purple", "pink", "red"] as const
+export const NOTION_ICON_COLORS = ["gray", "lightgray", "brown", "yellow", "orange", "green", "blue", "purple", "pink", "red"] as const;
 export type NotionIconColor = (typeof NOTION_ICON_COLORS)[number]
 
 /**

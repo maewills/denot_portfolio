@@ -8,14 +8,14 @@
  *
  * No Next imports, so tests load it with a fake client.
  */
-import * as sdk from "@notionhq/client"
-import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/client"
+import * as sdk from "@notionhq/client";
+import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/client";
 
-import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config"
-import { limiter } from "./limit"
-import { everyRow } from "./properties"
-import type { ChildrenPage } from "./blocks"
-import type { NotionRow, RichRun, RowsPage } from "./types"
+import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config";
+import { limiter } from "./limit";
+import { everyRow } from "./properties";
+import type { ChildrenPage } from "./blocks";
+import type { NotionRow, RichRun, RowsPage } from "./types";
 
 /**
  * The SDK's `Client`. The package is CommonJS and defines its exports through
@@ -23,11 +23,11 @@ import type { NotionRow, RichRun, RowsPage } from "./types"
  * on the module object, `default`; Next's bundler hands over the exports
  * directly. Either way, one class.
  */
-const { Client } = ((sdk as unknown as { default?: typeof sdk }).default ?? sdk) as typeof sdk
+const { Client } = ((sdk as unknown as { default?: typeof sdk }).default ?? sdk) as typeof sdk;
 export type NotionClient = InstanceType<typeof Client>
 
 /** The API version the site is written against: data sources, not databases.query. */
-export const NOTION_VERSION = "2025-09-03"
+export const NOTION_VERSION = "2025-09-03";
 
 /** How a request is made: at once, or through the rate limiter and its retries (run). */
 type Call = <T>(request: () => Promise<T>) => Promise<T>
@@ -46,56 +46,56 @@ export type RowProperties = CreatePageParameters["properties"]
  * those shapes treats each field as possibly missing.
  */
 function readAs<T>(answer: object): T {
-  return answer as T
+  return answer as T;
 }
 
 /** One page of a data source's rows, as Notion gives them. */
 export function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery): Promise<RowsPage> {
-  return client.dataSources.query({ data_source_id: dataSourceId, ...query })
+  return client.dataSources.query({ data_source_id: dataSourceId, ...query });
 }
 
 /** A new row in a data source. */
 export function createRow(client: NotionClient, dataSourceId: string, properties: RowProperties): Promise<unknown> {
-  return client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties })
+  return client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties });
 }
 
 /** A data source's properties, by name, and its description, as Notion describes them. */
 export async function describeDataSource(client: NotionClient, dataSourceId: string, call: Call = (work) => work()) {
-  return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })))
+  return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })));
 }
 
-const run = limiter(3)
+const run = limiter(3);
 
-let client: NotionClient | null = null
-let clientKey = ""
+let client: NotionClient | null = null;
+let clientKey = "";
 
 /** A client for a token. */
 export function notionWith(token: string | undefined): NotionClient {
-  const baseUrl = notionApiBaseUrl()
+  const baseUrl = notionApiBaseUrl();
   return new Client({
     auth: token,
     notionVersion: NOTION_VERSION,
     timeoutMs: 15_000,
     retry: { maxRetries: 4, initialRetryDelayMs: 400, maxRetryDelayMs: 10_000 },
     ...(baseUrl ? { baseUrl } : {}),
-  })
+  });
 }
 
 /** One client per token and address, made on first use. */
 /** Which Notion the site is talking to: the token and the address it asks. */
-const connectionKey = () => `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`
+const connectionKey = () => `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`;
 
 export function notion(): NotionClient {
-  const key = connectionKey()
+  const key = connectionKey();
   if (!client || key !== clientKey) {
-    client = notionWith(notionToken())
-    clientKey = key
+    client = notionWith(notionToken());
+    clientKey = key;
   }
-  return client
+  return client;
 }
 
 /** Notion's answer for an ID that names something else, or nothing it shares. */
-const notThis = (error: unknown) => [400, 404].includes(Number((error as { status?: number }).status))
+const notThis = (error: unknown) => [400, 404].includes(Number((error as { status?: number }).status));
 
 
 /**
@@ -117,62 +117,62 @@ export async function findDataSource(
   call: Call = (request) => request(),
 ): Promise<{ id: string; name?: string; count: number; via?: "data source" | "page" }> {
   const fromDatabase = async (id: string) => {
-    const database = readAs<{ data_sources?: { id: string; name?: string }[] }>(await call(() => notionClient.databases.retrieve({ database_id: id })))
-    const sources = database.data_sources ?? []
-    if (!sources.length) throw new Error("the database has no data source")
-    return { id: sources[0].id, name: sources[0].name, count: sources.length }
-  }
+    const database = readAs<{ data_sources?: { id: string; name?: string }[] }>(await call(() => notionClient.databases.retrieve({ database_id: id })));
+    const sources = database.data_sources ?? [];
+    if (!sources.length) throw new Error("the database has no data source");
+    return { id: sources[0].id, name: sources[0].name, count: sources.length };
+  };
 
-  let first: unknown
+  let first: unknown;
   try {
-    return await fromDatabase(databaseId)
+    return await fromDatabase(databaseId);
   } catch (error) {
-    if (!notThis(error)) throw error
-    first = error
+    if (!notThis(error)) throw error;
+    first = error;
   }
   try {
-    await call(() => notionClient.dataSources.retrieve({ data_source_id: databaseId }))
-    return { id: databaseId, count: 1, via: "data source" }
+    await call(() => notionClient.dataSources.retrieve({ data_source_id: databaseId }));
+    return { id: databaseId, count: 1, via: "data source" };
   } catch (error) {
-    if (!notThis(error)) throw error
+    if (!notThis(error)) throw error;
   }
   const inside = await databaseOnPage(notionClient, databaseId, call).catch((error) => {
-    if (!notThis(error)) throw error
-    return undefined
-  })
-  if (!inside) throw first
-  return { ...(await fromDatabase(inside)), via: "page" }
+    if (!notThis(error)) throw error;
+    return undefined;
+  });
+  if (!inside) throw first;
+  return { ...(await fromDatabase(inside)), via: "page" };
 }
 
 /** The first database among a page's own blocks, if it has one. */
 async function databaseOnPage(notionClient: NotionClient, pageId: string, call: Call): Promise<string | undefined> {
-  let cursor: string | undefined
+  let cursor: string | undefined;
   do {
     const page: ChildrenPage = await call(() =>
       notionClient.blocks.children.list({ block_id: pageId, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) }),
-    )
-    const database = (page.results as { id: string; type?: string }[]).find((block) => block.type === "child_database")
-    if (database) return database.id
-    cursor = page.has_more ? (page.next_cursor ?? undefined) : undefined
-  } while (cursor)
-  return undefined
+    );
+    const database = (page.results as { id: string; type?: string }[]).find((block) => block.type === "child_database");
+    if (database) return database.id;
+    cursor = page.has_more ? (page.next_cursor ?? undefined) : undefined;
+  } while (cursor);
+  return undefined;
 }
 
-let dataSource: { key: string; id: string } | null = null
+let dataSource: { key: string; id: string } | null = null;
 
 /** The data source behind NOTION_DATABASE_ID (findDataSource), looked up
  *  once per database and connection: the same ID asked of another Notion
  *  (another token, the stand-in) is looked up afresh, as the client is. */
 export async function dataSourceId(): Promise<string> {
-  const databaseId = notionDatabaseId()
-  if (!databaseId) throw new Error("NOTION_DATABASE_ID is not set")
-  const key = `${connectionKey()}|${databaseId}`
-  if (dataSource?.key === key) return dataSource.id
-  const found = await findDataSource(notion(), databaseId, run)
-  if (found.count > 1) console.warn(`[notion] the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`)
-  if (found.via === "page") console.info("[notion] NOTION_DATABASE_ID is a page; the site reads the database on it")
-  dataSource = { key, id: found.id }
-  return found.id
+  const databaseId = notionDatabaseId();
+  if (!databaseId) throw new Error("NOTION_DATABASE_ID is not set");
+  const key = `${connectionKey()}|${databaseId}`;
+  if (dataSource?.key === key) return dataSource.id;
+  const found = await findDataSource(notion(), databaseId, run);
+  if (found.count > 1) console.warn(`[notion] the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`);
+  if (found.via === "page") console.info("[notion] NOTION_DATABASE_ID is a page; the site reads the database on it");
+  dataSource = { key, id: found.id };
+  return found.id;
 }
 
 /** A database's properties, by name, as Notion describes them. */
@@ -183,15 +183,15 @@ export type DataSourceProperties = Record<string, { type?: string } | undefined>
  * words, as written. One request to the data source.
  */
 export async function retrieveDataSource(): Promise<{ properties: DataSourceProperties; description: string }> {
-  const id = await dataSourceId()
-  const source = await describeDataSource(notion(), id, run)
-  return { properties: source.properties ?? {}, description: (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim() }
+  const id = await dataSourceId();
+  const source = await describeDataSource(notion(), id, run);
+  return { properties: source.properties ?? {}, description: (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim() };
 }
 
 /** Every row a query matches, a hundred to a request, in order. */
 export async function queryRows(query: (cursor?: string) => RowQuery): Promise<NotionRow[]> {
-  const id = await dataSourceId()
-  return everyRow((body) => run(() => queryDataSource(notion(), id, body)), query)
+  const id = await dataSourceId();
+  return everyRow((body) => run(() => queryDataSource(notion(), id, body)), query);
 }
 
 /** One page of a block's children, as written. */
@@ -202,13 +202,13 @@ export function listChildren(blockId: string, cursor?: string): Promise<Children
       page_size: 100,
       ...(cursor ? { start_cursor: cursor } : {}),
     }),
-  )
+  );
 }
 
 export function retrieveBlock(blockId: string): Promise<Record<string, unknown>> {
-  return run(async () => readAs<Record<string, unknown>>(await notion().blocks.retrieve({ block_id: blockId })))
+  return run(async () => readAs<Record<string, unknown>>(await notion().blocks.retrieve({ block_id: blockId })));
 }
 
 export function retrievePage(pageId: string): Promise<NotionRow> {
-  return run(async () => readAs<NotionRow>(await notion().pages.retrieve({ page_id: pageId })))
+  return run(async () => readAs<NotionRow>(await notion().pages.retrieve({ page_id: pageId })));
 }

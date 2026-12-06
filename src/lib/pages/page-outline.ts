@@ -28,11 +28,11 @@
  *
  * Leaving a part, a piece or a field out leaves its slots as they were.
  */
-import { defaultWords, type ListName } from "@/lib/copy/site-copy"
-import { itemKey, itemsOf } from "@/lib/copy/reader"
-import { type T } from "@/lib/copy/words"
-import type { SiteCopy, SlotKey } from "@/lib/copy/slots"
-import { headingKey } from "./work-body"
+import { defaultWords, type ListName } from "@/lib/copy/site-copy";
+import { itemKey, itemsOf } from "@/lib/copy/reader";
+import { type T } from "@/lib/copy/words";
+import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
+import { headingKey } from "./work-body";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
@@ -100,29 +100,29 @@ export type Outline = {
   closing?: { also: readonly string[]; pieces: readonly Piece[] }
 }
 
-export const text = (slot: SlotKey): TextPiece => ({ kind: "text", slot })
+export const text = (slot: SlotKey): TextPiece => ({ kind: "text", slot });
 /** A field: its slot, its other names, and the slot of the label the page shows it with, if any. */
-export const field = (slot: SlotKey, also: readonly string[] = [], label?: SlotKey): FieldPiece => ({ kind: "field", slot, also, ...(label ? { label } : {}) })
+export const field = (slot: SlotKey, also: readonly string[] = [], label?: SlotKey): FieldPiece => ({ kind: "field", slot, also, ...(label ? { label } : {}) });
 export const labelled = (as: LabelledPiece["as"], items: readonly (readonly [SlotKey, SlotKey])[]): LabelledPiece => ({
   kind: "labelled",
   as,
   items: items.map(([label, value]) => ({ label, value })),
-})
-export const list = (prefix: ListName, { from = "items", max }: { from?: ListPiece["from"]; max?: number } = {}): ListPiece => ({ kind: "list", prefix, from, ...(max ? { max } : {}) })
-export const seq = (prefix: ListName, count: number): SeqPiece => ({ kind: "seq", prefix, count })
-export const quote = (slot: SlotKey, { after }: { after?: SlotKey } = {}): QuotePiece => ({ kind: "quote", slot, ...(after ? { after } : {}) })
+});
+export const list = (prefix: ListName, { from = "items", max }: { from?: ListPiece["from"]; max?: number } = {}): ListPiece => ({ kind: "list", prefix, from, ...(max ? { max } : {}) });
+export const seq = (prefix: ListName, count: number): SeqPiece => ({ kind: "seq", prefix, count });
+export const quote = (slot: SlotKey, { after }: { after?: SlotKey } = {}): QuotePiece => ({ kind: "quote", slot, ...(after ? { after } : {}) });
 
 // ---------------------------------------------------------------- shared
 
 /** The words a slot has now: the code's, and its Site Copy row's. */
 export const namesOf = (copy: SiteCopy, key: string): string[] =>
-  [defaultWords(key), copy[key]].filter((name): name is string => Boolean(name?.trim()))
+  [defaultWords(key), copy[key]].filter((name): name is string => Boolean(name?.trim()));
 
 /** A section's lines, its entries' included, for a part that has no entries. */
-export const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : [])
+export const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : []);
 
 /** Lines as a paragraph slot holds them: a blank line between each. */
-export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => line.text).join("\n\n")
+export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => line.text).join("\n\n");
 
 /**
  * Which of the site's entries each of the body's is, by its name whatever
@@ -134,36 +134,36 @@ export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => li
  * The site's entries the body does not name keep their words.
  */
 export function matchByName(written: readonly string[], names: readonly (readonly string[])[]): (number | undefined)[] {
-  const keys = names.map((list) => new Set(list.map(headingKey)))
-  const taken = new Set<number>()
+  const keys = names.map((list) => new Set(list.map(headingKey)));
+  const taken = new Set<number>();
   const byName = written.map((name) => {
-    const key = headingKey(name)
-    const at = key ? keys.findIndex((set, i) => !taken.has(i) && set.has(key)) : -1
-    if (at < 0) return undefined
-    taken.add(at)
-    return at
-  })
+    const key = headingKey(name);
+    const at = key ? keys.findIndex((set, i) => !taken.has(i) && set.has(key)) : -1;
+    if (at < 0) return undefined;
+    taken.add(at);
+    return at;
+  });
   return byName.map((at, i) => {
-    if (at !== undefined || i >= names.length || taken.has(i)) return at
-    taken.add(i)
-    return i
-  })
+    if (at !== undefined || i >= names.length || taken.has(i)) return at;
+    taken.add(i);
+    return i;
+  });
 }
 
 /** What a body fills, gathered: a slot is filled only with words. */
 export function gather() {
-  const words: PageWords = { slots: {}, lists: {} }
+  const words: PageWords = { slots: {}, lists: {} };
   const put = (key: string, value: string | undefined) => {
-    if (value) words.slots[key] = value
-  }
+    if (value) words.slots[key] = value;
+  };
   /** A list the body gives whole: its items, counted from 1. */
   const list = (key: string, items: readonly string[]) => {
-    const kept = items.filter(Boolean)
-    if (!kept.length) return
-    kept.forEach((item, i) => (words.slots[itemKey(key, i + 1)] = item))
-    words.lists[key] = kept.length
-  }
-  return { words, put, list }
+    const kept = items.filter(Boolean);
+    if (!kept.length) return;
+    kept.forEach((item, i) => (words.slots[itemKey(key, i + 1)] = item));
+    words.lists[key] = kept.length;
+  };
+  return { words, put, list };
 }
 
 type Gathered = ReturnType<typeof gather>
@@ -174,20 +174,20 @@ type Gathered = ReturnType<typeof gather>
  * it sits in. A copy: the body itself is cached as read.
  */
 export function foldRules(body: PageBody): PageBody {
-  const copy = (section: PageSection): PageSection => ({ name: section.name, lines: [...section.lines], entries: section.entries.map((entry) => ({ name: entry.name, lines: [...entry.lines] })) })
-  const opening = copy(body.opening)
-  const sections: PageSection[] = []
+  const copy = (section: PageSection): PageSection => ({ name: section.name, lines: [...section.lines], entries: section.entries.map((entry) => ({ name: entry.name, lines: [...entry.lines] })) });
+  const opening = copy(body.opening);
+  const sections: PageSection[] = [];
   for (const section of body.sections) {
     if (!section.rule) {
-      sections.push(copy(section))
-      continue
+      sections.push(copy(section));
+      continue;
     }
-    const into = sections.at(-1) ?? opening
+    const into = sections.at(-1) ?? opening;
     const folded = copy(section)
-    ;(into.entries.at(-1) ?? into).lines.push(...folded.lines)
-    into.entries.push(...folded.entries)
+    ;(into.entries.at(-1) ?? into).lines.push(...folded.lines);
+    into.entries.push(...folded.entries);
   }
-  return { opening, sections }
+  return { opening, sections };
 }
 
 // ---------------------------------------------------------------- reading
@@ -198,49 +198,49 @@ const partNames = (part: Part, copy: SiteCopy): string[] => [
   ...(part.title ? namesOf(copy, part.title) : []),
   ...(part.names ?? []).flatMap((key) => namesOf(copy, key)),
   ...(part.also ?? []),
-]
+];
 
 /** Plain apostrophes and no case, keeping the words' length, to compare a line's start by. */
-const fold = (text: string) => text.replace(/[‘’]/g, "'").toLocaleLowerCase("en-GB")
+const fold = (text: string) => text.replace(/[‘’]/g, "'").toLocaleLowerCase("en-GB");
 
 /**
  * A line's bold label and the words after it: its leading bold run(s), and a
  * colon just after them, when more follows. A line bold all through has none.
  */
 function boldLabel(line: PageLine): { label: string; rest: string } | undefined {
-  const { lead, text } = line
-  if (!lead || lead.length >= text.length || !text.startsWith(lead)) return undefined
-  const after = text.slice(lead.length)
-  const colon = /^\s*:/.exec(after)
-  const label = colon ? `${lead}:` : lead
-  const rest = (colon ? after.slice(colon[0].length) : after).trim()
-  return rest ? { label, rest } : undefined
+  const { lead, text } = line;
+  if (!lead || lead.length >= text.length || !text.startsWith(lead)) return undefined;
+  const after = text.slice(lead.length);
+  const colon = /^\s*:/.exec(after);
+  const label = colon ? `${lead}:` : lead;
+  const rest = (colon ? after.slice(colon[0].length) : after).trim();
+  return rest ? { label, rest } : undefined;
 }
 
 /** A line that opens with one of `labels` (a known label's words, a colon
  *  after it optional unless the words end with one): the label as matched,
  *  and the rest. The longest label wins: "Analytics Cookies" over "Analytics". */
 function startsWithLabel(text: string, labels: readonly string[]): { name: string; rest: string } | undefined {
-  const line = fold(text)
-  let best: { name: string; rest: string } | undefined
+  const line = fold(text);
+  let best: { name: string; rest: string } | undefined;
   for (const label of labels) {
-    const bare = label.trim().replace(/\s*:\s*$/, "")
-    if (!bare || (best && best.name.length >= bare.length) || !line.startsWith(fold(bare))) continue
-    const after = text.slice(bare.length)
-    const colon = /^\s*:/.exec(after)
-    if (colon) best = { name: bare, rest: after.slice(colon[0].length).trim() }
-    else if (!/:\s*$/.test(label) && (after === "" || /^[\s(,.;]/.test(after))) best = { name: bare, rest: after.trim() }
+    const bare = label.trim().replace(/\s*:\s*$/, "");
+    if (!bare || (best && best.name.length >= bare.length) || !line.startsWith(fold(bare))) continue;
+    const after = text.slice(bare.length);
+    const colon = /^\s*:/.exec(after);
+    if (colon) best = { name: bare, rest: after.slice(colon[0].length).trim() };
+    else if (!/:\s*$/.test(label) && (after === "" || /^[\s(,.;]/.test(after))) best = { name: bare, rest: after.trim() };
   }
-  return best
+  return best;
 }
 
 /** A field's value on a line: after its bold label, or after `Label:`. */
 function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undefined {
-  const bold = boldLabel(line)
-  if (bold && labels.has(headingKey(bold.label))) return bold.rest
-  const at = line.text.indexOf(":")
-  if (at >= 1 && labels.has(headingKey(line.text.slice(0, at)))) return line.text.slice(at + 1).trim()
-  return undefined
+  const bold = boldLabel(line);
+  if (bold && labels.has(headingKey(bold.label))) return bold.rest;
+  const at = line.text.indexOf(":");
+  if (at >= 1 && labels.has(headingKey(line.text.slice(0, at)))) return line.text.slice(at + 1).trim();
+  return undefined;
 }
 
 /** What a structured piece takes from a line. */
@@ -248,7 +248,7 @@ type Claim = { at: number; value: string; item?: LabelledItem; label?: string }
 
 /** The first of `places` at or after `pointer`, else the last before it. */
 function pick(places: readonly number[], pointer: number): number | undefined {
-  return places.find((at) => at >= pointer) ?? places.filter((at) => at < pointer).at(-1)
+  return places.find((at) => at >= pointer) ?? places.filter((at) => at < pointer).at(-1);
 }
 
 /**
@@ -265,91 +265,91 @@ function pick(places: readonly number[], pointer: number): number | undefined {
  *    is its intro, text after it the line under it.
  */
 function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: SiteCopy, out: Gathered) {
-  const claims: (Claim | undefined)[] = lines.map(() => undefined)
-  const quoteAt = pieces.findIndex((piece) => piece.kind === "quote")
+  const claims: (Claim | undefined)[] = lines.map(() => undefined);
+  const quoteAt = pieces.findIndex((piece) => piece.kind === "quote");
   const fields = pieces.flatMap((piece, at) =>
     piece.kind === "field" ? [{ at, labels: new Set([...(piece.label ? namesOf(copy, piece.label) : []), ...piece.also].map(headingKey)) }] : [],
-  )
+  );
   lines.forEach((line, i) => {
     if (line.quote && quoteAt >= 0) {
-      claims[i] = { at: quoteAt, value: line.text }
-      return
+      claims[i] = { at: quoteAt, value: line.text };
+      return;
     }
     for (const { at, labels } of fields) {
-      const value = fieldValue(line, labels)
-      if (value === undefined) continue
-      claims[i] = { at, value }
-      return
+      const value = fieldValue(line, labels);
+      if (value === undefined) continue;
+      claims[i] = { at, value };
+      return;
     }
-  })
+  });
 
   // labelled lines, each matched to an item by its label's name, else by its place
-  const items = pieces.flatMap((piece, at) => (piece.kind === "labelled" ? piece.items.map((item) => ({ at, item, names: namesOf(copy, item.label) })) : []))
+  const items = pieces.flatMap((piece, at) => (piece.kind === "labelled" ? piece.items.map((item) => ({ at, item, names: namesOf(copy, item.label) })) : []));
   if (items.length) {
-    const known = items.flatMap((item) => item.names)
+    const known = items.flatMap((item) => item.names);
     const candidates = lines.flatMap((line, i) => {
-      if (claims[i]) return []
-      const bold = boldLabel(line)
-      if (bold) return [{ i, name: bold.label, label: bold.label as string | undefined, rest: bold.rest }]
-      const plain = startsWithLabel(line.text, known)
-      return plain ? [{ i, name: plain.name, label: undefined, rest: plain.rest }] : []
-    })
+      if (claims[i]) return [];
+      const bold = boldLabel(line);
+      if (bold) return [{ i, name: bold.label, label: bold.label as string | undefined, rest: bold.rest }];
+      const plain = startsWithLabel(line.text, known);
+      return plain ? [{ i, name: plain.name, label: undefined, rest: plain.rest }] : [];
+    });
     matchByName(
       candidates.map((candidate) => candidate.name),
       items.map((item) => item.names),
     ).forEach((k, j) => {
-      if (k === undefined) return
-      const { i, label, rest } = candidates[j]
-      claims[i] = { at: items[k].at, value: rest, item: items[k].item, label }
-    })
+      if (k === undefined) return;
+      const { i, label, rest } = candidates[j];
+      claims[i] = { at: items[k].at, value: rest, item: items[k].item, label };
+    });
   }
 
-  const textual = pieces.flatMap((piece, at) => (piece.kind === "text" || piece.kind === "seq" || (piece.kind === "list" && piece.from === "paragraphs") ? [at] : []))
-  const bullets = pieces.flatMap((piece, at) => (piece.kind === "list" && piece.from === "items" ? [at] : []))
-  const held: string[][] = pieces.map(() => [])
-  let pointer = 0
+  const textual = pieces.flatMap((piece, at) => (piece.kind === "text" || piece.kind === "seq" || (piece.kind === "list" && piece.from === "paragraphs") ? [at] : []));
+  const bullets = pieces.flatMap((piece, at) => (piece.kind === "list" && piece.from === "items" ? [at] : []));
+  const held: string[][] = pieces.map(() => []);
+  let pointer = 0;
   lines.forEach((line, i) => {
-    const claim = claims[i]
+    const claim = claims[i];
     if (claim) {
-      pointer = claim.at
-      const piece = pieces[claim.at]
+      pointer = claim.at;
+      const piece = pieces[claim.at];
       if (piece.kind === "labelled" && claim.item) {
-        out.put(claim.item.label, claim.label)
-        out.put(claim.item.value, claim.value)
+        out.put(claim.item.label, claim.label);
+        out.put(claim.item.value, claim.value);
       } else if (piece.kind === "field") {
         // the first line that gives a field is the field's
-        if (!held[claim.at].length) out.put(piece.slot, claim.value)
-        held[claim.at].push(claim.value)
-      } else held[claim.at].push(claim.value)
-      return
+        if (!held[claim.at].length) out.put(piece.slot, claim.value);
+        held[claim.at].push(claim.value);
+      } else held[claim.at].push(claim.value);
+      return;
     }
-    const at = pick(line.item && bullets.length ? bullets : textual, pointer)
-    if (at === undefined) return
-    held[at].push(line.text)
-    pointer = at
-  })
+    const at = pick(line.item && bullets.length ? bullets : textual, pointer);
+    if (at === undefined) return;
+    held[at].push(line.text);
+    pointer = at;
+  });
 
   pieces.forEach((piece, at) => {
-    const words = held[at]
-    if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"))
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line))
-    else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words)
-  })
+    const words = held[at];
+    if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"));
+    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line));
+    else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words);
+  });
 }
 
 /** A part as the body tells it: its heading (its title, if it has one), its
  *  own lines, and its entries, each matched to the part's by name. */
 function readPart(part: Part, section: PageSection, copy: SiteCopy, out: Gathered) {
-  if (part.title) out.put(part.title, section.name)
-  const entries = part.entries ?? []
-  if (!entries.length) return readPieces(part.pieces, linesOf(section), copy, out)
-  readPieces(part.pieces, section.lines, copy, out)
+  if (part.title) out.put(part.title, section.name);
+  const entries = part.entries ?? [];
+  if (!entries.length) return readPieces(part.pieces, linesOf(section), copy, out);
+  readPieces(part.pieces, section.lines, copy, out);
   matchByName(
     section.entries.map((entry) => entry.name),
     entries.map((entry) => partNames(entry, copy)),
   ).forEach((at, j) => {
-    if (at !== undefined) readPart(entries[at], { ...section.entries[j], entries: [] }, copy, out)
-  })
+    if (at !== undefined) readPart(entries[at], { ...section.entries[j], entries: [] }, copy, out);
+  });
 }
 
 /**
@@ -357,34 +357,34 @@ function readPart(part: Part, section: PageSection, copy: SiteCopy, out: Gathere
  * is now (`copy`, by whose words the parts are known as well as by the code's).
  */
 export function readOutline(outline: Outline, body: PageBody, copy: SiteCopy = {}): PageWords {
-  const out = gather()
-  const { closing } = outline
+  const out = gather();
+  const { closing } = outline;
   // with no closing, a divider is only a line across the page
-  const { opening, sections } = closing ? body : foldRules(body)
-  const names = outline.sections.map((part) => partNames(part, copy))
-  const known = new Set(names.flat().map(headingKey))
-  const closingNames = new Set((closing?.also ?? []).map(headingKey))
-  const closed: PageLine[] = []
-  const headed: PageSection[] = []
+  const { opening, sections } = closing ? body : foldRules(body);
+  const names = outline.sections.map((part) => partNames(part, copy));
+  const known = new Set(names.flat().map(headingKey));
+  const closingNames = new Set((closing?.also ?? []).map(headingKey));
+  const closed: PageLine[] = [];
+  const headed: PageSection[] = [];
   for (const section of sections) {
-    if (section.rule || (!known.has(headingKey(section.name)) && closingNames.has(headingKey(section.name)))) closed.push(...linesOf(section))
-    else headed.push(section)
+    if (section.rule || (!known.has(headingKey(section.name)) && closingNames.has(headingKey(section.name)))) closed.push(...linesOf(section));
+    else headed.push(section);
   }
-  readPieces(outline.opening, linesOf(opening), copy, out)
+  readPieces(outline.opening, linesOf(opening), copy, out);
   matchByName(
     headed.map((section) => section.name),
     names,
   ).forEach((at, j) => {
-    if (at !== undefined) readPart(outline.sections[at], headed[j], copy, out)
-  })
-  if (closing) readPieces(closing.pieces, closed, copy, out)
-  return out.words
+    if (at !== undefined) readPart(outline.sections[at], headed[j], copy, out);
+  });
+  if (closing) readPieces(closing.pieces, closed, copy, out);
+  return out.words;
 }
 
 // ---------------------------------------------------------------- writing
 
 /** Notion's longest run of text. */
-const RUN = 2000
+const RUN = 2000;
 
 /** A block as Notion's API takes it, to be added to a page. */
 export type NotionBlock = { object: "block"; type: string; [payload: string]: unknown }
@@ -394,70 +394,70 @@ export type Run = { text: string; bold?: boolean }
 
 /** A block of rich text: plain words, or runs (a bold label, then the rest). */
 export function block(type: string, words: string | readonly Run[]): NotionBlock {
-  const runs = typeof words === "string" ? [{ text: words }] : words
+  const runs = typeof words === "string" ? [{ text: words }] : words;
   const rich = runs.flatMap(({ text, bold }) => {
-    const out = []
-    for (let at = 0; at < text.length; at += RUN) out.push({ type: "text", text: { content: text.slice(at, at + RUN) }, ...(bold ? { annotations: { bold: true } } : {}) })
-    return out
-  })
-  return { object: "block", type, [type]: { rich_text: rich } }
+    const out = [];
+    for (let at = 0; at < text.length; at += RUN) out.push({ type: "text", text: { content: text.slice(at, at + RUN) }, ...(bold ? { annotations: { bold: true } } : {}) });
+    return out;
+  });
+  return { object: "block", type, [type]: { rich_text: rich } };
 }
 
-export const h2 = (text: string) => block("heading_2", text)
-export const h3 = (text: string) => block("heading_3", text)
-export const p = (words: string | readonly Run[]) => block("paragraph", words)
-export const li = (words: string | readonly Run[]) => block("bulleted_list_item", words)
-export const divider = (): NotionBlock => ({ object: "block", type: "divider", divider: {} })
+export const h2 = (text: string) => block("heading_2", text);
+export const h3 = (text: string) => block("heading_3", text);
+export const p = (words: string | readonly Run[]) => block("paragraph", words);
+export const li = (words: string | readonly Run[]) => block("bulleted_list_item", words);
+export const divider = (): NotionBlock => ({ object: "block", type: "divider", divider: {} });
 
 /** The label a field is written with: its label slot's words without their colon, else its first other name. */
-const fieldLabel = (piece: FieldPiece, t: T) => (piece.label ? t(piece.label).trim().replace(/\s*:\s*$/, "") : "") || piece.also[0] || ""
+const fieldLabel = (piece: FieldPiece, t: T) => (piece.label ? t(piece.label).trim().replace(/\s*:\s*$/, "") : "") || piece.also[0] || "";
 
 /** A slot's words as the paragraphs a body writes them in. */
-const paragraphsOf = (words: string) => words.split(/\n\s*\n/).map((line) => line.trim()).filter(Boolean)
+const paragraphsOf = (words: string) => words.split(/\n\s*\n/).map((line) => line.trim()).filter(Boolean);
 
 /** A part's pieces as blocks, in the page's order; a quote after its `after` slot's block. */
 function writePieces(pieces: readonly Piece[], t: T): NotionBlock[] {
-  const out: { key: string; block: NotionBlock }[] = []
-  const later: { after: string; block: NotionBlock }[] = []
-  const push = (key: string, block: NotionBlock) => out.push({ key, block })
+  const out: { key: string; block: NotionBlock }[] = [];
+  const later: { after: string; block: NotionBlock }[] = [];
+  const push = (key: string, block: NotionBlock) => out.push({ key, block });
   for (const piece of pieces) {
-    if (piece.kind === "text") paragraphsOf(t(piece.slot)).forEach((line) => push(piece.slot, p(line)))
+    if (piece.kind === "text") paragraphsOf(t(piece.slot)).forEach((line) => push(piece.slot, p(line)));
     else if (piece.kind === "field") {
-      const value = t(piece.slot)
-      if (value) push(piece.slot, p(`${fieldLabel(piece, t)}: ${value}`))
+      const value = t(piece.slot);
+      if (value) push(piece.slot, p(`${fieldLabel(piece, t)}: ${value}`));
     } else if (piece.kind === "labelled") {
       for (const item of piece.items) {
-        const runs = [{ text: t(item.label), bold: true }, { text: ` ${t(item.value)}` }]
-        push(item.value, piece.as === "item" ? li(runs) : p(runs))
+        const runs = [{ text: t(item.label), bold: true }, { text: ` ${t(item.value)}` }];
+        push(item.value, piece.as === "item" ? li(runs) : p(runs));
       }
     } else if (piece.kind === "list") {
       const items = itemsOf(t, piece.prefix, 0)
-      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)))
+      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)));
     } else if (piece.kind === "seq") {
       for (let n = 1; n <= piece.count; n++) {
-        const line = t(itemKey(piece.prefix, n))
-        if (line) push(itemKey(piece.prefix, n), p(line))
+        const line = t(itemKey(piece.prefix, n));
+        if (line) push(itemKey(piece.prefix, n), p(line));
       }
     } else {
-      const words = t(piece.slot)
-      if (!words) continue
-      const written = block("quote", words)
-      if (piece.after) later.push({ after: piece.after, block: written })
-      else push(piece.slot, written)
+      const words = t(piece.slot);
+      if (!words) continue;
+      const written = block("quote", words);
+      if (piece.after) later.push({ after: piece.after, block: written });
+      else push(piece.slot, written);
     }
   }
   for (const { after, block: written } of later) {
-    const at = out.findLastIndex((entry) => entry.key === after)
-    out.splice(at < 0 ? out.length : at + 1, 0, { key: "", block: written })
+    const at = out.findLastIndex((entry) => entry.key === after);
+    out.splice(at < 0 ? out.length : at + 1, 0, { key: "", block: written });
   }
-  return out.map((entry) => entry.block)
+  return out.map((entry) => entry.block);
 }
 
 /** A part's heading: its title's words, else its first other name, else its first name's words. */
-const headingOf = (part: Part, t: T) => (part.title ? t(part.title) : (part.also?.[0] ?? (part.names?.[0] ? t(part.names[0]) : "")))
+const headingOf = (part: Part, t: T) => (part.title ? t(part.title) : (part.also?.[0] ?? (part.names?.[0] ? t(part.names[0]) : "")));
 
 function writePart(part: Part, t: T, heading: (text: string) => NotionBlock): NotionBlock[] {
-  return [heading(headingOf(part, t)), ...writePieces(part.pieces, t), ...(part.entries ?? []).flatMap((entry) => writePart(entry, t, h3))]
+  return [heading(headingOf(part, t)), ...writePieces(part.pieces, t), ...(part.entries ?? []).flatMap((entry) => writePart(entry, t, h3))];
 }
 
 /**
@@ -467,32 +467,32 @@ function writePart(part: Part, t: T, heading: (text: string) => NotionBlock): No
  * `readOutline` reads them back to the same words.
  */
 export function writeOutline(outline: Outline, t: T): NotionBlock[] {
-  const out = [...writePieces(outline.opening, t), ...outline.sections.flatMap((part) => writePart(part, t, h2))]
-  const closing = outline.closing ? writePieces(outline.closing.pieces, t) : []
-  return closing.length ? [...out, divider(), ...closing] : out
+  const out = [...writePieces(outline.opening, t), ...outline.sections.flatMap((part) => writePart(part, t, h2))];
+  const closing = outline.closing ? writePieces(outline.closing.pieces, t) : [];
+  return closing.length ? [...out, divider(), ...closing] : out;
 }
 
 /** Every slot an outline reads or writes, a list's by its prefix, to resolve for `writeOutline`. */
 export function outlineSlots(outline: Outline): string[] {
-  const keys = new Set<string>()
+  const keys = new Set<string>();
   const pieces = (list: readonly Piece[]) => {
     for (const piece of list) {
-      if (piece.kind === "list" || piece.kind === "seq") keys.add(`${piece.prefix}.`)
-      else if (piece.kind === "labelled") piece.items.forEach((item) => keys.add(item.label).add(item.value))
+      if (piece.kind === "list" || piece.kind === "seq") keys.add(`${piece.prefix}.`);
+      else if (piece.kind === "labelled") piece.items.forEach((item) => keys.add(item.label).add(item.value));
       else {
-        keys.add(piece.slot)
-        if (piece.kind === "field" && piece.label) keys.add(piece.label)
+        keys.add(piece.slot);
+        if (piece.kind === "field" && piece.label) keys.add(piece.label);
       }
     }
-  }
+  };
   const part = (each: Part) => {
-    if (each.title) keys.add(each.title)
-    each.names?.forEach((key) => keys.add(key))
-    pieces(each.pieces)
-    each.entries?.forEach(part)
-  }
-  pieces(outline.opening)
-  outline.sections.forEach(part)
-  if (outline.closing) pieces(outline.closing.pieces)
-  return [...keys]
+    if (each.title) keys.add(each.title);
+    each.names?.forEach((key) => keys.add(key));
+    pieces(each.pieces);
+    each.entries?.forEach(part);
+  };
+  pieces(outline.opening);
+  outline.sections.forEach(part);
+  if (outline.closing) pieces(outline.closing.pieces);
+  return [...keys];
 }

@@ -16,55 +16,55 @@
  * them with ./words.ts, which carries no registry, so the browser never
  * downloads the defaults of slots it doesn't draw.
  */
-import { DEFAULT_COPY, HIDEABLE } from "./site-copy"
-import { makeT, type SlotKey, type T, type Words } from "./words"
+import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
+import { makeT, type SlotKey, type T, type Words } from "./words";
 
-export type { SlotKey, Words }
+export type { SlotKey, Words };
 
 /** What Notion says, by slot: a ticked row's words ("" when left blank). An
  *  unticked row, or none, is absent. */
 export type SiteCopy = Partial<Record<string, string>>
 
 /** Whether a key is `pattern` itself or, for one ending in a dot, starts with it. */
-const matches = (key: string, pattern: string) => (pattern.endsWith(".") ? key.startsWith(pattern) : key === pattern)
+const matches = (key: string, pattern: string) => (pattern.endsWith(".") ? key.startsWith(pattern) : key === pattern);
 
 /** Whether a slot may be hidden by a ticked row left blank. */
-export const isHideable = (key: string): boolean => HIDEABLE.some((pattern: string) => matches(key, pattern))
+export const isHideable = (key: string): boolean => HIDEABLE.some((pattern: string) => matches(key, pattern));
 
 /** A slot's words: Notion's, else the code's. */
 export function copyText(copy: SiteCopy, key: SlotKey): string {
-  const fallback = DEFAULT_COPY[key] ?? ""
-  const value = copy[key]
-  if (value === undefined) return fallback
-  if (value.trim() === "") return isHideable(key) ? "" : fallback
-  return value
+  const fallback = DEFAULT_COPY[key] ?? "";
+  const value = copy[key];
+  if (value === undefined) return fallback;
+  if (value.trim() === "") return isHideable(key) ? "" : fallback;
+  return value;
 }
 
 /** Whether the code has words for a key: one of its slots. */
-export const hasDefault = (key: string): key is SlotKey => Object.hasOwn(DEFAULT_COPY, key)
+export const hasDefault = (key: string): key is SlotKey => Object.hasOwn(DEFAULT_COPY, key);
 
 /** The final words of every slot whose key starts with one of `prefixes`
  *  (or is one of them), for a component to draw. */
 export function resolveCopy(copy: SiteCopy, prefixes: readonly string[]): Words {
-  const out: Words = {}
-  const wanted = (key: string) => prefixes.some((prefix) => matches(key, prefix))
+  const out: Words = {};
+  const wanted = (key: string) => prefixes.some((prefix) => matches(key, prefix));
   for (const key of Object.keys(DEFAULT_COPY).filter(hasDefault)) {
-    if (wanted(key)) out[key] = copyText(copy, key)
+    if (wanted(key)) out[key] = copyText(copy, key);
   }
   // a list Notion makes longer than the code's: its items past the code's last
   for (const key of Object.keys(copy)) {
-    if (Object.hasOwn(out, key) || !wanted(key) || !extendsList(key)) continue
-    const value = copy[key]?.trim()
-    if (value) out[key] = value
+    if (Object.hasOwn(out, key) || !wanted(key) || !extendsList(key)) continue;
+    const value = copy[key]?.trim();
+    if (value) out[key] = value;
   }
-  return out
+  return out;
 }
 
 /** A key with its list numbers set aside: `cv.job.#.summary.#`. */
-const shapeOf = (key: string) => key.replace(/\.[1-9]\d*(?=\.|$)/g, ".#")
+const shapeOf = (key: string) => key.replace(/\.[1-9]\d*(?=\.|$)/g, ".#");
 
 /** The shapes of every slot the code has, made when first asked for. */
-let shapes: Set<string> | undefined
+let shapes: Set<string> | undefined;
 
 /** Whether a slot is an item of one of the code's lists past its last item
  *  (`book.project.starboard.decision.4` when the code has three), or a field
@@ -73,14 +73,14 @@ let shapes: Set<string> | undefined
  *  a Page row's (src/lib/pages/page-words.ts). The slot is one the code has
  *  for another item of the list: `cv.job.1.client` is one, as job 3 has a client. */
 export function extendsList(key: string): key is SlotKey {
-  if (hasDefault(key)) return false
-  const shape = shapeOf(key)
-  if (shape === key) return false
-  shapes ??= new Set(Object.keys(DEFAULT_COPY).map(shapeOf))
-  return shapes.has(shape)
+  if (hasDefault(key)) return false;
+  const shape = shapeOf(key);
+  if (shape === key) return false;
+  shapes ??= new Set(Object.keys(DEFAULT_COPY).map(shapeOf));
+  return shapes.has(shape);
 }
 
 /** A page's reader of its slots (`slots`, one of ./surfaces.ts's lists), for a server page that draws its words itself. */
 export function wordsFor(copy: SiteCopy, slots: readonly string[]): T {
-  return makeT(resolveCopy(copy, slots))
+  return makeT(resolveCopy(copy, slots));
 }

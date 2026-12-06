@@ -9,17 +9,17 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/limit.ts).
  */
 export function limiter(max: number) {
-  let active = 0
-  const queue: (() => void)[] = []
+  let active = 0;
+  const queue: (() => void)[] = [];
 
   const next = () => {
-    if (active >= max) return
-    const start = queue.shift()
+    if (active >= max) return;
+    const start = queue.shift();
     if (start) {
-      active++
-      start()
+      active++;
+      start();
     }
-  }
+  };
 
   return function run<T>(fn: () => Promise<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
@@ -30,11 +30,11 @@ export function limiter(max: number) {
           .then(fn)
           .then(resolve, reject)
           .finally(() => {
-            active--
-            next()
-          })
-      })
-      next()
-    })
-  }
+            active--;
+            next();
+          });
+      });
+      next();
+    });
+  };
 }

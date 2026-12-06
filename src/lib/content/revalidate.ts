@@ -4,11 +4,11 @@
  * (`expire: 0`), not stale-while-revalidate: the next reader gets what Notion
  * has now, which is the point of being told.
  */
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache";
 
-import { BODIES_TAG, noteTag, SITE_TAG } from "@/lib/content/store"
+import { BODIES_TAG, noteTag, SITE_TAG } from "@/lib/content/store";
 
-const NOW = { expire: 0 }
+const NOW = { expire: 0 };
 
 /**
  * Notion has changed. The rows (notes, people, every Site Copy slot) are read
@@ -19,10 +19,10 @@ const NOW = { expire: 0 }
  * row can change words anywhere.
  */
 export function refreshSite({ noteId, allBodies = false }: { noteId?: string; allBodies?: boolean } = {}): void {
-  revalidateTag(SITE_TAG, NOW)
-  if (noteId) revalidateTag(noteTag(noteId), NOW)
-  if (allBodies) revalidateTag(BODIES_TAG, NOW)
-  revalidatePath("/", "layout")
-  revalidatePath("/sitemap.xml")
+  revalidateTag(SITE_TAG, NOW);
+  if (noteId) revalidateTag(noteTag(noteId), NOW);
+  if (allBodies) revalidateTag(BODIES_TAG, NOW);
+  revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
 }
 

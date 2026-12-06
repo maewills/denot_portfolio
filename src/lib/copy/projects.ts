@@ -10,47 +10,47 @@
  * Imports nothing that reaches the server alone, so the book (a client
  * component) and the registry share it.
  */
-import { projects } from "@/lib/site/projects"
-import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots"
-import { siteOf } from "@/lib/site/web-address"
-import { itemsOf, type Reader } from "./reader"
-import type { Project } from "@/lib/site/project-types"
+import { projects } from "@/lib/site/projects";
+import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots";
+import { siteOf } from "@/lib/site/web-address";
+import { itemsOf, type Reader } from "./reader";
+import type { Project } from "@/lib/site/project-types";
 
 type ProjectKey = `book.project.${string}`
 
 /** Every project slot with the data file's words. */
 export function projectCopyDefaults(list: readonly Project[] = projects): Record<ProjectKey, string> {
-  const out: Record<ProjectKey, string> = {}
+  const out: Record<ProjectKey, string> = {};
   for (const p of list) {
-    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey
-    out[k("name")] = p.name
-    out[k("tagline")] = p.tagline
-    out[k("hook")] = p.hook
-    out[k("description")] = p.description
-    out[k("year")] = p.year
-    out[k("role")] = p.role
-    out[k("problem")] = p.problem
-    out[k("approach")] = p.approach
-    p.decisions.forEach((d, i) => (out[k(`decision.${i + 1}`)] = d))
-    out[k("proof.figure")] = p.proof.figure
-    out[k("proof.caption")] = p.proof.caption
-    p.outcomes.forEach((o, i) => (out[k(`outcome.${i + 1}`)] = o))
-    p.fieldNotes.forEach((n, i) => (out[k(`note.${i + 1}`)] = n))
-    out[k("next")] = p.next
-    out[k("shotCaption")] = p.shotCaption
-    p.stack.forEach((s, i) => (out[k(`stack.${i + 1}`)] = s))
+    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey;
+    out[k("name")] = p.name;
+    out[k("tagline")] = p.tagline;
+    out[k("hook")] = p.hook;
+    out[k("description")] = p.description;
+    out[k("year")] = p.year;
+    out[k("role")] = p.role;
+    out[k("problem")] = p.problem;
+    out[k("approach")] = p.approach;
+    p.decisions.forEach((d, i) => (out[k(`decision.${i + 1}`)] = d));
+    out[k("proof.figure")] = p.proof.figure;
+    out[k("proof.caption")] = p.proof.caption;
+    p.outcomes.forEach((o, i) => (out[k(`outcome.${i + 1}`)] = o));
+    p.fieldNotes.forEach((n, i) => (out[k(`note.${i + 1}`)] = n));
+    out[k("next")] = p.next;
+    out[k("shotCaption")] = p.shotCaption;
+    p.stack.forEach((s, i) => (out[k(`stack.${i + 1}`)] = s));
     // The live work's address and how the link names it, for a project
     // that has one: a Work row's Link can move it (src/lib/pages/work-words.ts).
     if (p.site) {
-      out[k("url")] = p.site.url
-      out[k("site")] = p.site.label
+      out[k("url")] = p.site.url;
+      out[k("site")] = p.site.label;
     }
     // What each screen's picture shows: the file's, or, for a screen the
     // code has no file for, words to stand until a picture uploaded in
     // Notion is described (src/lib/site/shots.ts).
-    for (const device of DEVICES) out[k(`shot.${device}`)] = p.shots?.[device]?.alt ?? shotAlt(p.name, device)
+    for (const device of DEVICES) out[k(`shot.${device}`)] = p.shots?.[device]?.alt ?? shotAlt(p.name, device);
   }
-  return out
+  return out;
 }
 
 /** The projects with their words from `t` and their pictures: those set in
@@ -58,8 +58,8 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
  *  everything else as the data file has it. */
 export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {
-    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey
-    const each = (items: readonly string[], field: string) => itemsOf(t, k(field), items.length)
+    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey;
+    const each = (items: readonly string[], field: string) => itemsOf(t, k(field), items.length);
     return {
       ...p,
       name: t(k("name")),
@@ -79,6 +79,6 @@ export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[
       stack: each(p.stack, "stack"),
       site: p.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
       shots: shotsFor(p.shots, shots[p.id], (device) => t(k(`shot.${device}`))),
-    }
-  })
+    };
+  });
 }

@@ -8,8 +8,8 @@
  * The page is kept out of the index, the tag pages, the feed, the sitemap and
  * search engines. Its pictures and files are the site's own public files.
  */
-import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks"
-import { SITE_URL } from "@/lib/site-url"
+import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks";
+import { SITE_URL } from "@/lib/site-url";
 
 type Run = Record<string, unknown>
 type Style = { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean; underline?: boolean; color?: string; link?: string }
@@ -28,7 +28,7 @@ const t = (content: string, style: Style = {}): Run => ({
   },
   plain_text: content,
   href: style.link ?? null,
-})
+});
 
 const equationRun = (expression: string): Run => ({
   type: "equation",
@@ -36,16 +36,16 @@ const equationRun = (expression: string): Run => ({
   annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" },
   plain_text: expression,
   href: null,
-})
+});
 
-const b = (type: string, payload: Record<string, unknown> = {}, children?: Spec[]): Spec => ({ type, payload, children })
-const p = (...runs: Run[]) => b("paragraph", { rich_text: runs, color: "default" })
-const h = (level: 1 | 2 | 3 | 4, text: string) => b(`heading_${level}`, { rich_text: [t(text)], color: "default", is_toggleable: false })
-const li = (text: string, children?: Spec[]) => b("bulleted_list_item", { rich_text: [t(text)], color: "default" }, children)
-const ni = (text: string, children?: Spec[]) => b("numbered_list_item", { rich_text: [t(text)], color: "default" }, children)
-const external = (path: string) => ({ type: "external", external: { url: `${SITE_URL}${path}` } })
+const b = (type: string, payload: Record<string, unknown> = {}, children?: Spec[]): Spec => ({ type, payload, children });
+const p = (...runs: Run[]) => b("paragraph", { rich_text: runs, color: "default" });
+const h = (level: 1 | 2 | 3 | 4, text: string) => b(`heading_${level}`, { rich_text: [t(text)], color: "default", is_toggleable: false });
+const li = (text: string, children?: Spec[]) => b("bulleted_list_item", { rich_text: [t(text)], color: "default" }, children);
+const ni = (text: string, children?: Spec[]) => b("numbered_list_item", { rich_text: [t(text)], color: "default" }, children);
+const external = (path: string) => ({ type: "external", external: { url: `${SITE_URL}${path}` } });
 
-const COLORS = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"] as const
+const COLORS = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"] as const;
 
 /** The note's own facts, as the page's header draws them. */
 export const SAMPLE = {
@@ -58,7 +58,7 @@ export const SAMPLE = {
     { name: "Process", color: "orange" },
     { name: "Code", color: "blue" },
   ],
-} as const
+} as const;
 
 const BODY: Spec[] = [
   p(
@@ -159,21 +159,21 @@ const BODY: Spec[] = [
   b("link_preview", { url: "https://github.com/maewills" }),
   b("child_page", { title: "A page inside this note" }),
   b("synced_block", { synced_from: null }, [p(t("Words from a synced block, kept in step across notes."))]),
-]
+];
 
-const ROOT = "5a3f1e00-0000-4000-8000-000000000000"
-const EDITED = "2026-11-30T00:00:00.000Z"
-const bare = (id: string) => id.replace(/-/g, "")
+const ROOT = "5a3f1e00-0000-4000-8000-000000000000";
+const EDITED = "2026-11-30T00:00:00.000Z";
+const bare = (id: string) => id.replace(/-/g, "");
 
 /** The blocks as Notion would list them: each parent's children, in order. */
 function listing(): Record<string, unknown[]> {
-  const children: Record<string, unknown[]> = {}
-  let n = 0
+  const children: Record<string, unknown[]> = {};
+  let n = 0;
   const place = (parent: string, specs: Spec[]) => {
     children[bare(parent)] = specs.map((spec) => {
-      n += 1
-      const id = `5a3f1e00-0000-4000-8000-${String(n).padStart(12, "0")}`
-      if (spec.children?.length) place(id, spec.children)
+      n += 1;
+      const id = `5a3f1e00-0000-4000-8000-${String(n).padStart(12, "0")}`;
+      if (spec.children?.length) place(id, spec.children);
       return {
         object: "block",
         id,
@@ -184,16 +184,16 @@ function listing(): Record<string, unknown[]> {
         archived: false,
         in_trash: false,
         [spec.type]: spec.payload ?? {},
-      }
-    })
-  }
-  place(ROOT, BODY)
-  return children
+      };
+    });
+  };
+  place(ROOT, BODY);
+  return children;
 }
 
 /** The sample's body, as the same block tree a real note is drawn from. */
 export async function sampleBlocks() {
-  const children = listing()
-  const list = async (id: string): Promise<ChildrenPage> => ({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null })
-  return fetchBlockTree(ROOT, list)
+  const children = listing();
+  const list = async (id: string): Promise<ChildrenPage> => ({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null });
+  return fetchBlockTree(ROOT, list);
 }

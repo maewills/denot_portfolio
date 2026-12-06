@@ -9,21 +9,21 @@
 export type Video = { provider: "YouTube" | "Vimeo"; id: string; embedUrl: string; watchUrl: string }
 
 export function videoFor(raw: string | undefined): Video | undefined {
-  if (!raw) return undefined
-  let url: URL
+  if (!raw) return undefined;
+  let url: URL;
   try {
-    url = new URL(raw)
+    url = new URL(raw);
   } catch {
-    return undefined
+    return undefined;
   }
-  const host = url.hostname.replace(/^(www\.|m\.)/, "")
-  let youtube: string | undefined
-  if (host === "youtu.be") youtube = url.pathname.slice(1).split("/")[0]
+  const host = url.hostname.replace(/^(www\.|m\.)/, "");
+  let youtube: string | undefined;
+  if (host === "youtu.be") youtube = url.pathname.slice(1).split("/")[0];
   else if (host === "youtube.com" || host === "youtube-nocookie.com") {
     youtube =
       url.searchParams.get("v") ??
       url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/)?.[1] ??
-      undefined
+      undefined;
   }
   if (youtube && /^[\w-]{6,20}$/.test(youtube)) {
     return {
@@ -31,18 +31,18 @@ export function videoFor(raw: string | undefined): Video | undefined {
       id: youtube,
       embedUrl: `https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`,
       watchUrl: `https://www.youtube.com/watch?v=${youtube}`,
-    }
+    };
   }
   if (host === "vimeo.com" || host === "player.vimeo.com") {
-    const id = url.pathname.match(/(?:^|\/)(\d{5,})(?:\/|$)/)?.[1]
+    const id = url.pathname.match(/(?:^|\/)(\d{5,})(?:\/|$)/)?.[1];
     if (id) {
       return {
         provider: "Vimeo",
         id,
         embedUrl: `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`,
         watchUrl: `https://vimeo.com/${id}`,
-      }
+      };
     }
   }
-  return undefined
+  return undefined;
 }

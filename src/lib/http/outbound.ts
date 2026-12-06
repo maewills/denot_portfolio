@@ -28,18 +28,18 @@
  * Node only (dns, https, net); tested in outbound.test.ts.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/outbound.ts).
  */
-import { lookup } from "node:dns/promises"
-import type { IncomingMessage } from "node:http"
-import { Agent, request } from "node:https"
-import { isIP } from "node:net"
-import { Readable } from "node:stream"
-import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib"
+import { lookup } from "node:dns/promises";
+import type { IncomingMessage } from "node:http";
+import { Agent, request } from "node:https";
+import { isIP } from "node:net";
+import { Readable } from "node:stream";
+import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 
-const MAX_REDIRECTS = 3
+const MAX_REDIRECTS = 3;
 
 /** An IPv4 address that is not on the public internet. */
 function privateV4(ip: string): boolean {
-  const [a, b] = ip.split(".").map(Number)
+  const [a, b] = ip.split(".").map(Number);
   return (
     a === 0 || // "this network"
     a === 10 ||
@@ -51,23 +51,23 @@ function privateV4(ip: string): boolean {
     (a === 192 && b === 0) || // protocol assignments, documentation
     (a === 198 && (b === 18 || b === 19)) || // benchmarking
     a >= 224 // multicast and reserved
-  )
+  );
 }
 
 /** An IP address, v4 or v6, that is not on the public internet. */
 export function isPrivateAddress(ip: string): boolean {
-  const address = ip.replace(/^\[|\]$/g, "").toLowerCase()
-  if (isIP(address) === 4) return privateV4(address)
-  if (isIP(address) !== 6) return true // not an address at all: refuse
+  const address = ip.replace(/^\[|\]$/g, "").toLowerCase();
+  if (isIP(address) === 4) return privateV4(address);
+  if (isIP(address) !== 6) return true; // not an address at all: refuse
   // An IPv4 address carried inside an IPv6 one, dotted or in hex: mapped
   // (::ffff:), compatible (::), NAT64 (64:ff9b::) and 6to4 (2002:). A
   // gateway would deliver each to the IPv4 address it names.
-  const dotted = address.match(/^(?:::ffff:|::|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/)
-  if (dotted) return privateV4(dotted[1])
-  const hex = address.match(/^(?:::ffff:|::|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ?? address.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/)
+  const dotted = address.match(/^(?:::ffff:|::|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted) return privateV4(dotted[1]);
+  const hex = address.match(/^(?:::ffff:|::|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ?? address.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
   if (hex) {
-    const [hi, lo] = [parseInt(hex[1], 16), parseInt(hex[2], 16)]
-    return privateV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`)
+    const [hi, lo] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+    return privateV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
   }
   return (
     address === "::" ||
@@ -75,12 +75,12 @@ export function isPrivateAddress(ip: string): boolean {
     /^f[cd]/.test(address) || // unique local
     /^fe[89ab]/.test(address) || // link-local
     /^ff/.test(address) // multicast
-  )
+  );
 }
 
 type Resolve = (host: string) => Promise<string[]>
 
-const resolveAll: Resolve = async (host) => (await lookup(host, { all: true })).map((found) => found.address)
+const resolveAll: Resolve = async (host) => (await lookup(host, { all: true })).map((found) => found.address);
 
 /**
  * Whether an address may be fetched: https, to a host on the public
@@ -95,42 +95,42 @@ export async function fetchable(
   raw: string,
   { standIn, resolve = resolveAll }: { standIn?: string; resolve?: Resolve } = {},
 ): Promise<boolean> {
-  let url: URL
+  let url: URL;
   try {
-    url = new URL(raw)
+    url = new URL(raw);
   } catch {
-    return false
+    return false;
   }
   if (standIn) {
     try {
-      if (url.origin === new URL(standIn).origin) return true
+      if (url.origin === new URL(standIn).origin) return true;
     } catch {
       // a stand-in that is not an address lets nothing through
     }
   }
-  if (url.protocol !== "https:" || url.username || url.password) return false
-  const host = url.hostname.replace(/^\[|\]$/g, "")
-  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return false
-  if (isIP(host)) return !isPrivateAddress(host)
-  let addresses: string[]
+  if (url.protocol !== "https:" || url.username || url.password) return false;
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return false;
+  if (isIP(host)) return !isPrivateAddress(host);
+  let addresses: string[];
   try {
-    addresses = await resolve(host)
+    addresses = await resolve(host);
   } catch {
-    return true
+    return true;
   }
-  return !addresses.some(isPrivateAddress)
+  return !addresses.some(isPrivateAddress);
 }
 
 const sameOrigin = (url: string, other: string): boolean => {
   try {
-    return new URL(url).origin === new URL(other).origin
+    return new URL(url).origin === new URL(other).origin;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /** Why a connection was refused at the moment it was made. */
-export const NOT_PUBLIC = "EADDRNOTPUBLIC"
+export const NOT_PUBLIC = "EADDRNOTPUBLIC";
 
 type LookupCallback = (error: NodeJS.ErrnoException | null, address?: string | { address: string; family: number }[], family?: number) => void
 
@@ -141,22 +141,22 @@ type LookupCallback = (error: NodeJS.ErrnoException | null, address?: string | {
  */
 export function checkedLookup(resolve: Resolve = resolveAll) {
   return (hostname: string, options: { all?: boolean; family?: number | string } | number | undefined, callback: LookupCallback) => {
-    const family = typeof options === "number" ? options : Number(options?.family) || 0
-    const all = typeof options === "object" && options !== null && Boolean(options.all)
+    const family = typeof options === "number" ? options : Number(options?.family) || 0;
+    const all = typeof options === "object" && options !== null && Boolean(options.all);
     resolve(hostname)
       .then((addresses) => {
-        if (addresses.some(isPrivateAddress)) throw Object.assign(new Error(`${hostname} has an address that is not public`), { code: NOT_PUBLIC })
-        const found = addresses.map((address) => ({ address, family: isIP(address) })).filter((a) => !family || a.family === family)
-        if (!found.length) throw Object.assign(new Error(`${hostname} has no address`), { code: "ENOTFOUND" })
-        if (all) callback(null, found)
-        else callback(null, found[0].address, found[0].family)
+        if (addresses.some(isPrivateAddress)) throw Object.assign(new Error(`${hostname} has an address that is not public`), { code: NOT_PUBLIC });
+        const found = addresses.map((address) => ({ address, family: isIP(address) })).filter((a) => !family || a.family === family);
+        if (!found.length) throw Object.assign(new Error(`${hostname} has no address`), { code: "ENOTFOUND" });
+        if (all) callback(null, found);
+        else callback(null, found[0].address, found[0].family);
       })
-      .catch((error: NodeJS.ErrnoException) => callback(error))
-  }
+      .catch((error: NodeJS.ErrnoException) => callback(error));
+  };
 }
 
 /** Statuses a Response may not carry a body with. */
-const NO_BODY = new Set([101, 204, 205, 304])
+const NO_BODY = new Set([101, 204, 205, 304]);
 
 /**
  * Node's answer as fetch's: the same status and headers, and the body as a
@@ -165,53 +165,53 @@ const NO_BODY = new Set([101, 204, 205, 304])
  * connection go.
  */
 export function responseFrom(res: IncomingMessage, method = "GET"): Response {
-  const status = res.statusCode ?? 0
+  const status = res.statusCode ?? 0;
   if (status < 200 || status > 599) {
-    res.destroy()
-    throw new Error(`an answer with status ${status}`)
+    res.destroy();
+    throw new Error(`an answer with status ${status}`);
   }
-  const headers = new Headers()
-  for (let i = 0; i + 1 < res.rawHeaders.length; i += 2) headers.append(res.rawHeaders[i], res.rawHeaders[i + 1])
+  const headers = new Headers();
+  for (let i = 0; i + 1 < res.rawHeaders.length; i += 2) headers.append(res.rawHeaders[i], res.rawHeaders[i + 1]);
   if (NO_BODY.has(status) || method === "HEAD") {
-    res.resume()
-    return new Response(null, { status, headers })
+    res.resume();
+    return new Response(null, { status, headers });
   }
-  const encoding = (headers.get("content-encoding") ?? "").trim().toLowerCase()
-  const decoder = encoding === "gzip" || encoding === "x-gzip" ? createGunzip() : encoding === "deflate" ? createInflate() : encoding === "br" ? createBrotliDecompress() : null
-  let stream: Readable = res
+  const encoding = (headers.get("content-encoding") ?? "").trim().toLowerCase();
+  const decoder = encoding === "gzip" || encoding === "x-gzip" ? createGunzip() : encoding === "deflate" ? createInflate() : encoding === "br" ? createBrotliDecompress() : null;
+  let stream: Readable = res;
   if (decoder) {
-    res.on("error", (error) => decoder.destroy(error))
-    decoder.on("close", () => res.destroy())
-    stream = res.pipe(decoder)
+    res.on("error", (error) => decoder.destroy(error));
+    decoder.on("close", () => res.destroy());
+    stream = res.pipe(decoder);
   }
-  return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, { status, headers })
+  return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, { status, headers });
 }
 
 /** One pool of connections, each made through `checkedLookup`. */
-const pinnedAgent = new Agent({ keepAlive: true, maxSockets: 16 })
+const pinnedAgent = new Agent({ keepAlive: true, maxSockets: 16 });
 
 /**
  * One https request, connected to a checked address (`checkedLookup`) and
  * never redirected on its own. What `fetchPublic` sends with.
  */
 export function pinnedFetch(raw: string, init: Omit<RequestInit, "redirect"> = {}, resolve: Resolve = resolveAll): Promise<Response> {
-  const url = new URL(raw)
-  if (url.protocol !== "https:") return Promise.reject(new TypeError(`${url.protocol} is not fetched`))
-  const method = (init.method ?? "GET").toUpperCase()
-  if (method !== "GET" && method !== "HEAD") return Promise.reject(new TypeError(`${method} is not sent`))
-  const headers: Record<string, string> = { "accept-encoding": "gzip, deflate, br" }
-  for (const [name, value] of new Headers(init.headers ?? {})) headers[name] = value
+  const url = new URL(raw);
+  if (url.protocol !== "https:") return Promise.reject(new TypeError(`${url.protocol} is not fetched`));
+  const method = (init.method ?? "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return Promise.reject(new TypeError(`${method} is not sent`));
+  const headers: Record<string, string> = { "accept-encoding": "gzip, deflate, br" };
+  for (const [name, value] of new Headers(init.headers ?? {})) headers[name] = value;
   return new Promise((resolveAnswer, reject) => {
     const req = request(url, { method, headers, agent: resolve === resolveAll ? pinnedAgent : undefined, lookup: checkedLookup(resolve) as never, signal: init.signal ?? undefined }, (res) => {
       try {
-        resolveAnswer(responseFrom(res, method))
+        resolveAnswer(responseFrom(res, method));
       } catch (error) {
-        reject(error)
+        reject(error);
       }
-    })
-    req.on("error", reject)
-    req.end()
-  })
+    });
+    req.on("error", reject);
+    req.end();
+  });
 }
 
 /** A sender, as `fetch` is called. */
@@ -221,7 +221,7 @@ export type Send = (url: string, init: Omit<RequestInit, "redirect"> & { redirec
  * The sender `fetchPublic` uses for every address but the stand-in's:
  * `pinnedFetch`. Tests set `send` here to answer for a host of their own.
  */
-export const outbound: { send: Send | null } = { send: null }
+export const outbound: { send: Send | null } = { send: null };
 
 /**
  * A GET to an address that passes `fetchable`, following at most three
@@ -234,28 +234,28 @@ export async function fetchPublic(
   init: Omit<RequestInit, "redirect">,
   { standIn, resolve, send }: { standIn?: string; resolve?: Resolve; send?: Send } = {},
 ): Promise<Response | null> {
-  let url = raw
+  let url = raw;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!(await fetchable(url, { standIn, resolve }))) return null
+    if (!(await fetchable(url, { standIn, resolve }))) return null;
     // the stand-in Notion under test is local by design, and fetched as it is
-    const toStandIn = standIn !== undefined && sameOrigin(url, standIn)
-    const sender: Send = toStandIn ? (u, i) => fetch(u, i) : (send ?? outbound.send ?? ((u, i) => pinnedFetch(u, i, resolve)))
-    let response: Response
+    const toStandIn = standIn !== undefined && sameOrigin(url, standIn);
+    const sender: Send = toStandIn ? (u, i) => fetch(u, i) : (send ?? outbound.send ?? ((u, i) => pinnedFetch(u, i, resolve)));
+    let response: Response;
     try {
-      response = await sender(url, { ...init, redirect: "manual" })
+      response = await sender(url, { ...init, redirect: "manual" });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === NOT_PUBLIC) return null
-      throw error
+      if ((error as NodeJS.ErrnoException).code === NOT_PUBLIC) return null;
+      throw error;
     }
-    const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null
-    if (!location) return response
+    const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+    if (!location) return response;
     // the redirect's own body is not wanted; let the connection go
-    await response.body?.cancel().catch(() => {})
+    await response.body?.cancel().catch(() => {});
     try {
-      url = new URL(location, url).toString()
+      url = new URL(location, url).toString();
     } catch {
-      return null
+      return null;
     }
   }
-  return null
+  return null;
 }

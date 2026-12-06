@@ -3,8 +3,8 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/context.ts),
  * with the renderer's words read from Site Copy slots (blockLabels).
  */
-import type { NBlock } from "@/lib/notion/blocks"
-import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings"
+import type { NBlock } from "@/lib/notion/blocks";
+import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings";
 
 /** The words the renderer adds around what a note's author wrote, as the code
  *  words them; pages pass Notion's (`field-notes.blocks.*`, blockLabels).
@@ -27,15 +27,15 @@ export const BLOCK_LABELS = {
   watchOn: "Watch on {provider}",
   done: "Done",
   notDone: "Not done",
-}
+};
 
 export type BlockLabels = typeof BLOCK_LABELS
 
 /** The labels as Notion words them (`field-notes.blocks.*`), for a page to pass to makeContext. */
 export function blockLabels(t: (key: `field-notes.blocks.${keyof BlockLabels}`) => string): BlockLabels {
-  const out = { ...BLOCK_LABELS }
-  for (const key of Object.keys(out) as (keyof BlockLabels)[]) out[key] = t(`field-notes.blocks.${key}`)
-  return out
+  const out = { ...BLOCK_LABELS };
+  for (const key of Object.keys(out) as (keyof BlockLabels)[]) out[key] = t(`field-notes.blocks.${key}`);
+  return out;
 }
 
 export type RenderContext = {
@@ -51,12 +51,12 @@ export type RenderContext = {
 }
 
 export function makeContext(blocks: NBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels = BLOCK_LABELS): RenderContext {
-  const headings = collectHeadings(blocks, 1)
+  const headings = collectHeadings(blocks, 1);
   return {
     pageUrl,
     headings,
     anchors: new Map(headings.map((h) => [h.id, h.anchor])),
     tags: new Map(headings.map((h) => [h.id, h.tag])),
     labels,
-  }
+  };
 }

@@ -12,7 +12,7 @@
 
 /** The Notion integration's token (notion.so/profile/integrations). Read
  *  content is all the site needs. Server-only: never NEXT_PUBLIC_. */
-export const notionToken = (): string | undefined => cleanToken(process.env.NOTION_TOKEN)
+export const notionToken = (): string | undefined => cleanToken(process.env.NOTION_TOKEN);
 
 /** A token as pasted, without what rides along: invisible characters, quotes
  *  and a "Bearer " in front. */
@@ -22,8 +22,8 @@ export function cleanToken(raw: string | undefined): string | undefined {
     .trim()
     .replace(/^["'`]+|["'`]+$/g, "")
     .replace(/^bearer\s+/i, "")
-    .trim()
-  return value || undefined
+    .trim();
+  return value || undefined;
 }
 
 /**
@@ -32,7 +32,7 @@ export function cleanToken(raw: string | undefined): string | undefined {
  * pasting the whole link works.
  */
 export function notionDatabaseId(): string | undefined {
-  return notionId(process.env.NOTION_DATABASE_ID)
+  return notionId(process.env.NOTION_DATABASE_ID);
 }
 
 /** A Notion ID out of an ID, a dashed UUID or a URL that ends in one. */
@@ -44,46 +44,46 @@ export function notionId(raw: string | undefined): string | undefined {
     ?.replace(/[\u200B-\u200D\u2060\uFEFF\u00A0\u00AD]/g, "")
     .trim()
     .replace(/^["'`]+|["'`]+$/g, "")
-    .trim()
-  if (!value) return undefined
+    .trim();
+  if (!value) return undefined;
   // A URL's "?v=" (a view) and "#" come after the ID, so they go first.
-  const path = value.split(/[?#]/)[0]
+  const path = value.split(/[?#]/)[0];
   // A dashed UUID anywhere, the last one winning; else the last run of 32 hex
   // characters that is not part of a longer one. A page's slug comes before
   // its ID in a Notion URL ("My-Database-1f16…"), and a slug can be hex too,
   // so the last wins.
-  const dashed = path.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi)
-  const runs = path.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/gi)
-  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : runs?.[runs.length - 1]
-  if (!hex) return undefined
-  const h = hex.toLowerCase()
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+  const dashed = path.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi);
+  const runs = path.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/gi);
+  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : runs?.[runs.length - 1];
+  if (!hex) return undefined;
+  const h = hex.toLowerCase();
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 /** A value as it can be printed in a log: every character outside plain
  *  printable ASCII spelled out, so an invisible one shows. */
 export const printable = (value: string): string =>
-  value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
+  value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
 /**
  * What Notion's refusal means, in words to act on, or undefined for any other
  * error. Never includes the token.
  */
 export function notionRefusal(error: unknown): string | undefined {
-  const status = (error as { status?: number } | null)?.status
-  const code = (error as { code?: string } | null)?.code
+  const status = (error as { status?: number } | null)?.status;
+  const code = (error as { code?: string } | null)?.code;
   if (status === 401 || code === "unauthorized")
-    return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy."
+    return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
   if (status === 404 || code === "object_not_found")
-    return "Notion can't find the database with this token: the integration isn't connected to it. In Notion open the database, ••• → Connections, and add the integration."
+    return "Notion can't find the database with this token: the integration isn't connected to it. In Notion open the database, ••• → Connections, and add the integration.";
   if (status === 403 || code === "restricted_resource")
-    return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations."
-  return undefined
+    return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations.";
+  return undefined;
 }
 
 /** Both halves of the Notion connection are set. Without them an empty
  *  Field Notes is the expected answer, not a failure worth logging. */
-export const notionConfigured = (): boolean => Boolean(notionToken() && notionDatabaseId())
+export const notionConfigured = (): boolean => Boolean(notionToken() && notionDatabaseId());
 
 /**
  * What is wrong with the Notion connection, in words, or undefined when
@@ -92,17 +92,17 @@ export const notionConfigured = (): boolean => Boolean(notionToken() && notionDa
  * shown as it was set.
  */
 export function notionSetupProblem(): string | undefined {
-  const where = `this deployment (environment: ${process.env.VERCEL_ENV?.trim() || process.env.NODE_ENV || "unknown"})`
-  const token = notionToken()
-  if (!token) return `NOTION_TOKEN is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
+  const where = `this deployment (environment: ${process.env.VERCEL_ENV?.trim() || process.env.NODE_ENV || "unknown"})`;
+  const token = notionToken();
+  if (!token) return `NOTION_TOKEN is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`;
   if (!/^(ntn_|secret_)/.test(token))
-    return `NOTION_TOKEN for ${where} doesn't look like a Notion integration secret (${token.length} characters; it should start ntn_ or secret_). Copy it again from notion.so/profile/integrations.`
-  const raw = process.env.NOTION_DATABASE_ID?.trim()
-  if (!raw) return `NOTION_DATABASE_ID is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`
+    return `NOTION_TOKEN for ${where} doesn't look like a Notion integration secret (${token.length} characters; it should start ntn_ or secret_). Copy it again from notion.so/profile/integrations.`;
+  const raw = process.env.NOTION_DATABASE_ID?.trim();
+  if (!raw) return `NOTION_DATABASE_ID is not set for ${where}. In Vercel, check it is ticked for this environment, then redeploy.`;
   if (!notionDatabaseId())
     // the database's ID is not a secret (it opens nothing without the token), so it is shown
-    return `NOTION_DATABASE_ID is set for ${where} but has no Notion ID in it. It reads "${printable(raw)}" (${raw.length} characters). Paste the 32-character ID from the database's link (Share → Copy link) again.`
-  return undefined
+    return `NOTION_DATABASE_ID is set for ${where} but has no Notion ID in it. It reads "${printable(raw)}" (${raw.length} characters). Paste the 32-character ID from the database's link (Share → Copy link) again.`;
+  return undefined;
 }
 
 /**
@@ -112,7 +112,7 @@ export function notionSetupProblem(): string | undefined {
  * it points.
  */
 export const notionApiBaseUrl = (): string | undefined =>
-  process.env.NOTION_API_BASE_URL?.trim().replace(/\/+$/, "") || undefined
+  process.env.NOTION_API_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
 
 /**
  * What the site's /media addresses are signed from (src/lib/media/media.ts):
@@ -121,13 +121,13 @@ export const notionApiBaseUrl = (): string | undefined =>
  * need only be the same each time, and a change in how it is read would
  * retire every address already printed.
  */
-export const mediaSigningSecret = (): string | undefined => process.env.MEDIA_SIGNING_KEY?.trim() || process.env.NOTION_TOKEN?.trim() || undefined
+export const mediaSigningSecret = (): string | undefined => process.env.MEDIA_SIGNING_KEY?.trim() || process.env.NOTION_TOKEN?.trim() || undefined;
 
 /** The secret /api/revalidate requires. Unset, the route refuses every call. */
-export const revalidationSecret = (): string | undefined => process.env.REVALIDATION_SECRET?.trim() || undefined
+export const revalidationSecret = (): string | undefined => process.env.REVALIDATION_SECRET?.trim() || undefined;
 
 /** The verification token Notion sends when an integration webhook is
  *  created; every event after it is signed with it. Unset, the webhook route
  *  refuses events, and logs the token a handshake sends so it can be set;
  *  once set, no handshake's token is logged. */
-export const notionWebhookSecret = (): string | undefined => process.env.NOTION_WEBHOOK_SECRET?.trim() || undefined
+export const notionWebhookSecret = (): string | undefined => process.env.NOTION_WEBHOOK_SECRET?.trim() || undefined;

@@ -9,8 +9,8 @@
  * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { pagesCopyDefaults, type PageKey } from "./pages"
-import { projectCopyDefaults } from "./projects"
+import { pagesCopyDefaults, type PageKey } from "./pages";
+import { projectCopyDefaults } from "./projects";
 
 const WRITTEN = {
   // The whole site: title, description, keywords, share text and picture (layout.tsx)
@@ -517,7 +517,7 @@ const WRITTEN = {
   "links.ui.social": "Social profiles",
   "links.ui.profile": "{label}: {handle}",
   "links.ui.home": "denot.app",
-} as const
+} as const;
 
 /** A key written above, which always has the code's words. */
 export type WrittenKey = keyof typeof WRITTEN
@@ -549,13 +549,13 @@ export const DEFAULT_COPY: Readonly<Record<WrittenKey, string> & Partial<Record<
   ...WRITTEN,
   ...projectCopyDefaults(),
   ...pagesCopyDefaults(),
-}
+};
 
 /** The code's words for a key read as text (a Notion row's, a heading's): none
  *  for a key it has no slot for. */
 export function defaultWords(key: string): string | undefined {
-  const words: Partial<Record<string, string>> = DEFAULT_COPY
-  return Object.hasOwn(words, key) ? words[key] : undefined
+  const words: Partial<Record<string, string>> = DEFAULT_COPY;
+  return Object.hasOwn(words, key) ? words[key] : undefined;
 }
 
 /**
@@ -588,4 +588,4 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",
-]
+];

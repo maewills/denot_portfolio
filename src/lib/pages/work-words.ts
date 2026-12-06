@@ -28,28 +28,28 @@
  * chapter's name: as the code has it, or as its `portfolio.theme.<id>.title`
  * row renames it.
  */
-import { projects } from "@/lib/site/projects"
-import type { WorkWords } from "@/lib/notion/rows"
-import type { BodyPart, WorkBody } from "@/lib/pages/work-body"
-import { copyText, type SiteCopy } from "@/lib/copy/slots"
-import { DEFAULT_COPY, defaultWords } from "@/lib/copy/site-copy"
-import { ENTRIES, THEMES } from "@/lib/site/portfolio"
-import { hostOf, webAddress } from "@/lib/site/web-address"
+import { projects } from "@/lib/site/projects";
+import type { WorkWords } from "@/lib/notion/rows";
+import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
+import { copyText, type SiteCopy } from "@/lib/copy/slots";
+import { DEFAULT_COPY, defaultWords } from "@/lib/copy/site-copy";
+import { ENTRIES, THEMES } from "@/lib/site/portfolio";
+import { hostOf, webAddress } from "@/lib/site/web-address";
 
 /** Each field of a Work row and the slot it fills, by the kind of work
  *  (pairs, so no field's name reads as words to the every-word scan). */
 const SLOTS: Record<"project" | "entry", [keyof WorkWords, string][]> = {
   project: [["name", "name"], ["workType", "tagline"], ["description", "hook"], ["year", "year"], ["role", "role"], ["link", "url"]],
   entry: [["name", "name"], ["workType", "kind"], ["description", "tagline"], ["role", "role"], ["client", "client"], ["link", "url"]],
-}
+};
 
 /** The work an id names, and where its slots are. */
 function workAt(id: string): { prefix: string; kind: "project" | "entry"; url?: string } | undefined {
-  const project = projects.find((p) => p.id === id)
-  if (project) return { prefix: `book.project.${id}`, kind: "project", url: project.site?.url }
-  const entry = ENTRIES.find((e) => e.slug === id)
-  if (entry) return { prefix: `portfolio.entry.${id}`, kind: "entry", url: entry.site?.url }
-  return undefined
+  const project = projects.find((p) => p.id === id);
+  if (project) return { prefix: `book.project.${id}`, kind: "project", url: project.site?.url };
+  const entry = ENTRIES.find((e) => e.slug === id);
+  if (entry) return { prefix: `portfolio.entry.${id}`, kind: "entry", url: entry.site?.url };
+  return undefined;
 }
 
 /**
@@ -58,29 +58,29 @@ function workAt(id: string): { prefix: string; kind: "project" | "entry"; url?: 
  * field with no slot for its kind of work, is passed over.
  */
 export function workCopy(words: Record<string, WorkWords>, copy: SiteCopy = {}): Record<string, string> {
-  const out: Record<string, string> = {}
+  const out: Record<string, string> = {};
   for (const [id, row] of Object.entries(words)) {
-    const work = workAt(id)
-    if (!work) continue
+    const work = workAt(id);
+    if (!work) continue;
     for (const [field, slot] of SLOTS[work.kind]) {
-      const key = `${work.prefix}.${slot}`
-      const value = row[field]
-      if (!value || defaultWords(key) === undefined) continue
+      const key = `${work.prefix}.${slot}`;
+      const value = row[field];
+      if (!value || defaultWords(key) === undefined) continue;
       if (field !== "link") {
-        out[key] = value
-        continue
+        out[key] = value;
+        continue;
       }
-      const href = webAddress(value)
-      if (!href) continue
-      out[key] = href
+      const href = webAddress(value);
+      if (!href) continue;
+      out[key] = href;
       // a link somewhere new is named by where it goes, unless its words were written in Notion
-      const label = `${work.prefix}.site`
-      const written = copy[label]
-      const reworded = written !== undefined && written.trim() !== "" && written !== defaultWords(label)
-      if (work.url && hostOf(work.url) !== hostOf(href) && !reworded) out[label] = hostOf(href)
+      const label = `${work.prefix}.site`;
+      const written = copy[label];
+      const reworded = written !== undefined && written.trim() !== "" && written !== defaultWords(label);
+      if (work.url && hostOf(work.url) !== hostOf(href) && !reworded) out[label] = hostOf(href);
     }
   }
-  return out
+  return out;
 }
 
 /**
@@ -109,10 +109,10 @@ const BODY_SLOTS: Record<"project" | "entry", { intro: string; parts: Partial<Re
       outcomes: { slot: "outcome", list: true },
     },
   },
-}
+};
 
 /** How many items the code gives a list slot (`book.project.starboard.decision`). */
-const codeItems = (list: string) => Object.keys(DEFAULT_COPY).filter((key) => key.startsWith(`${list}.`) && /^\d+$/.test(key.slice(list.length + 1))).length
+const codeItems = (list: string) => Object.keys(DEFAULT_COPY).filter((key) => key.startsWith(`${list}.`) && /^\d+$/.test(key.slice(list.length + 1))).length;
 
 /**
  * The Site Copy slots the Work rows' bodies fill, by the work's id. A part's
@@ -122,30 +122,30 @@ const codeItems = (list: string) => Object.keys(DEFAULT_COPY).filter((key) => ke
  * a blank line between each. The Proof's bold opening words are its figure.
  */
 export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, string> {
-  const out: Record<string, string> = {}
+  const out: Record<string, string> = {};
   for (const [id, body] of Object.entries(bodies)) {
-    const work = workAt(id)
-    if (!work) continue
-    const { intro, parts } = BODY_SLOTS[work.kind]
-    if (body.intro.length) out[`${work.prefix}.${intro}`] = body.intro.join("\n\n")
+    const work = workAt(id);
+    if (!work) continue;
+    const { intro, parts } = BODY_SLOTS[work.kind];
+    if (body.intro.length) out[`${work.prefix}.${intro}`] = body.intro.join("\n\n");
     for (const [part, lines] of Object.entries(body.parts) as [BodyPart, string[]][]) {
-      const place = parts[part]
-      if (!place || !lines.length) continue
-      const key = `${work.prefix}.${place.slot}`
+      const place = parts[part];
+      if (!place || !lines.length) continue;
+      const key = `${work.prefix}.${place.slot}`;
       if (!place.list) {
-        out[key] = lines.join("\n\n")
-        continue
+        out[key] = lines.join("\n\n");
+        continue;
       }
-      lines.forEach((line, i) => (out[`${key}.${i + 1}`] = line))
-      for (let i = lines.length + 1; i <= codeItems(key); i++) out[`${key}.${i}`] = ""
+      lines.forEach((line, i) => (out[`${key}.${i + 1}`] = line));
+      for (let i = lines.length + 1; i <= codeItems(key); i++) out[`${key}.${i}`] = "";
     }
     // the Proof is one thing: a body's figure never sits beside the code's caption
     if (work.kind === "project" && body.proof) {
-      out[`${work.prefix}.proof.figure`] = body.proof.figure ?? ""
-      out[`${work.prefix}.proof.caption`] = body.proof.caption
+      out[`${work.prefix}.proof.figure`] = body.proof.figure ?? "";
+      out[`${work.prefix}.proof.caption`] = body.proof.caption;
     }
   }
-  return out
+  return out;
 }
 
 /**
@@ -154,11 +154,11 @@ export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, strin
  * own Site Copy rows, which win over the code.
  */
 export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, bodies: Record<string, WorkBody> = {}): SiteCopy {
-  return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies) }
+  return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies) };
 }
 
 /** A chapter's name, to match a Theme by: no case, no outer spaces. */
-const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB")
+const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB");
 
 /**
  * Which chapter of the Work page each Work row files its work under, by the
@@ -167,13 +167,13 @@ const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB")
  * where the code files it.
  */
 export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}): Record<string, string> {
-  const out: Record<string, string> = {}
+  const out: Record<string, string> = {};
   for (const [id, row] of Object.entries(words)) {
-    if (!row.theme || !workAt(id)) continue
+    if (!row.theme || !workAt(id)) continue;
     const theme = THEMES.find(
       (theme) => themeKey(theme.title) === themeKey(row.theme!) || themeKey(copyText(copy, `portfolio.theme.${theme.id}.title`)) === themeKey(row.theme!),
-    )
-    if (theme) out[id] = theme.id
+    );
+    if (theme) out[id] = theme.id;
   }
-  return out
+  return out;
 }
