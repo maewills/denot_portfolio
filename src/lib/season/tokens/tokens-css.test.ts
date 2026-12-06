@@ -29,7 +29,7 @@ import {
   underWords,
   type Rgb,
 } from "./palette";
-import { NIGHT_RGB, SEASONS, THEME_COLOR } from "./season";
+import { NIGHT_RGB, SEASONS, THEME_COLOR } from "../season";
 import { allRules, rule, stylesheet } from "@/test/css";
 import { TOKENS_FILE, buildSeasonTokens, seasonValue, themeColors, usedTokens } from "./tokens-css";
 

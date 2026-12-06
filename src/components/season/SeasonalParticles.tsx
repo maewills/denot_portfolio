@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { FallingLeaves } from "@/components/season/FallingLeaves";
-import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/drift";
-import { FALLING_ART } from "@/lib/season/sprites";
+import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/scene/drift";
+import { FALLING_ART } from "@/lib/season/scene/sprites";
 import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/season";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
@@ -17,7 +17,7 @@ import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
  *   summer  dandelion seeds, rising (the owner's artwork)
  *
  * Leaves, snow and blossom fall in two waves, then stop; the seeds rise for
- * about nine seconds (src/lib/season/drift.ts). The other three are drawn on
+ * about nine seconds (src/lib/season/scene/drift.ts). The other three are drawn on
  * one canvas. Reduced motion draws nothing.
  */
 

@@ -13,7 +13,7 @@
 
 import { clamp } from "@/lib/clamp";
 
-import type { Season } from "./season";
+import type { Season } from "../season";
 
 export type Rgb = [number, number, number];
 type Lch = { l: number; c: number; h: number };

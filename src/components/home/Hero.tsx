@@ -9,7 +9,7 @@ import { Bookplate } from "@/components/ornaments/Ornaments";
 import { TitleFlight } from "@/components/home/TitleFlight";
 import { makeT, type Words } from "@/lib/copy/words";
 import { Decorations } from "@/components/season/Decorations";
-import { HERO_LANDSCAPE } from "@/lib/season/scenery";
+import { HERO_LANDSCAPE } from "@/lib/season/scene/scenery";
 import { entrancePlays } from "@/lib/motion/entrance";
 import { logFor } from "@/lib/log/log";
 

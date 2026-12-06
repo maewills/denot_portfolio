@@ -25,6 +25,10 @@ phone's width); what moves something, brings it in or takes it away, or
 holds the page still under a sheet (`page-hold.ts`), is `motion`'s, and may
 lean on `hooks` to ask.
 
+`season` keeps the season as the visitor has it at its root (`season.ts`,
+`store.ts`, `storage.ts`, `boot.ts`); `season/scene` draws its scenes and
+what falls, and `season/tokens` makes its colours.
+
 `src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts`,
 `src/lib/clamp.ts` (a number held between two bounds) and
 `src/lib/safe-storage.ts` (the browser's storage, safe where it is blocked;

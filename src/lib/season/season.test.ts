@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEASON_BOOT_SCRIPT } from "./boot";
-import { coverMap, sceneRandom } from "./cover";
+import { coverMap, sceneRandom } from "./scene/cover";
 import {
   DEFAULT_SEASON,
   NIGHT_RGB,

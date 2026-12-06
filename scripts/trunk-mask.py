@@ -1,7 +1,7 @@
 """
 Reads the trunks and boughs out of the landscape illustrations, so spring's
 paper lanterns hang among the leaves and never on the wood
-(src/lib/season/scenery.ts, docs/seasons.md).
+(src/lib/season/scene/scenery.ts, docs/seasons.md).
 
     python3 scripts/trunk-mask.py public [preview-dir]
 

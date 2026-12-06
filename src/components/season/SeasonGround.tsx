@@ -1,5 +1,5 @@
-import { GROUND_ART, drawGround } from "@/lib/season/ground";
-import { PALETTES } from "@/lib/season/palette";
+import { GROUND_ART, drawGround } from "@/lib/season/scene/ground";
+import { PALETTES } from "@/lib/season/tokens/palette";
 import { Markup } from "@/components/Markup";
 
 const SEASONS = ["winter", "spring", "summer"] as const;

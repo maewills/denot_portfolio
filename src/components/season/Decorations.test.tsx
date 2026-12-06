@@ -6,13 +6,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Landscape } from "@/lib/season/scenery";
+import type { Landscape } from "@/lib/season/scene/scenery";
 import type { Season } from "@/lib/season/season";
 
 const state = vi.hoisted(() => ({ season: "autumn" as Season, festive: true }));
 vi.mock("@/lib/season/store", () => ({ useSeason: () => state.season, useFestive: () => state.festive }));
 // the scene names what it was asked for, so the test can read it back
-vi.mock("@/lib/season/scene", () => ({
+vi.mock("@/lib/season/scene/scene", () => ({
   drawScene: (season: string, _land: unknown, id: string, w: number, h: number) => `<i data-drawn="${season} ${id} ${w}x${h}"></i>`,
 }));
 

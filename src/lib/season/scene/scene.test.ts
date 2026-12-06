@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { coverMap, sceneRandom } from "./cover";
 import sharp from "sharp";
 import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
-import { SEASONS } from "./season";
+import { SEASONS } from "../season";
 import { CIRCUITS } from "./lights";
 import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";

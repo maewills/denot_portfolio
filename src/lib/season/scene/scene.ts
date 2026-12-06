@@ -15,7 +15,7 @@
 import { coverMap, sceneRandom } from "./cover";
 import { CIRCUITS } from "./lights";
 import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
-import type { Season } from "./season";
+import type { Season } from "../season";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { madeHere, type Markup } from "@/lib/html/markup";
 

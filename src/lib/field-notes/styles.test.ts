@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { allRules, rule, section, stylesheet } from "@/test/css";
 import { SEASONS } from "../season/season";
-import { seasonValue } from "../season/tokens-css";
+import { seasonValue } from "../season/tokens/tokens-css";
 import { CODE_GROUND, FIELD_NOTES_CODE, SEASONED_CODE } from "./highlight";
 import { NOTION_COLOR_CLASSES } from "./notion-colors";
 

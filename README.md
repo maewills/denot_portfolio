@@ -194,7 +194,7 @@ and never sent anywhere.
 
 - **Autumn never changes.** Every colour is a token whose autumn value is the
   literal it replaced; other seasons override tokens. Tests hold this.
-- **Colours** per season are in `src/lib/season/palette.ts`. After changing
+- **Colours** per season are in `src/lib/season/tokens/palette.ts`. After changing
   one, or adding a colour token, run `npm run season:tokens`.
 - **Your own artwork** (seasonal piles, character outfits, landscapes) drops
   in without code changes beyond listing the file.

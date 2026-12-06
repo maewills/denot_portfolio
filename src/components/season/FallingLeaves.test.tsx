@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { WAVES } from "@/lib/season/drift";
+import { WAVES } from "@/lib/season/scene/drift";
 
 type Vars = Record<string, unknown> & { onComplete?: () => void };
 /** Every tween asked of GSAP, and every element whose tweens were killed. */

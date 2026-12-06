@@ -5,10 +5,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PALETTES } from "@/lib/season/palette";
+import { PALETTES } from "@/lib/season/tokens/palette";
 
 const ground = vi.hoisted(() => ({ art: {} as Record<string, unknown> }));
-vi.mock("@/lib/season/ground", () => ({
+vi.mock("@/lib/season/scene/ground", () => ({
   get GROUND_ART() {
     return ground.art;
   },

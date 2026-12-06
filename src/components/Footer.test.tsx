@@ -6,7 +6,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GROUND_ART, GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
+import { GROUND_ART, GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/scene/ground";
 
 const screen = vi.hoisted(() => ({ mobile: false }));
 vi.mock("@/lib/hooks/use-is-mobile", () => ({ useIsMobile: () => screen.mobile }));

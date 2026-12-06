@@ -1,6 +1,6 @@
 """
 Reads the tree tops out of the landscape illustrations, for the Festive
-lights and blossom to sit on (src/lib/season/scenery.ts, docs/seasons.md).
+lights and blossom to sit on (src/lib/season/scene/scenery.ts, docs/seasons.md).
 
     python3 scripts/foliage-mask.py public [preview-dir] [--json out.json]
 

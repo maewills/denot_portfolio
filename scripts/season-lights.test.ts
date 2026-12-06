@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CIRCUITS, LIGHTS_FILE, LIGHT_CYCLE, LIGHT_PROGRAM, buildLightsCss } from "../src/lib/season/lights";
+import { CIRCUITS, LIGHTS_FILE, LIGHT_CYCLE, LIGHT_PROGRAM, buildLightsCss } from "../src/lib/season/scene/lights";
 
 const fs = vi.hoisted(() => ({ writeFileSync: vi.fn() }));
 vi.mock("node:fs", async (original) => ({ ...(await original<object>()), writeFileSync: fs.writeFileSync }));

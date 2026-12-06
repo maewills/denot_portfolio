@@ -5,7 +5,7 @@
  */
 
 import { sceneRandom } from "./cover";
-import { SEASONS, type Season } from "./season";
+import { SEASONS, type Season } from "../season";
 import { madeHere, type Markup } from "@/lib/html/markup";
 
 export const GROUND_WIDTH = 1200;

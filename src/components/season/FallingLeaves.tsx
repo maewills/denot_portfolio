@@ -13,7 +13,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { WAVES } from "@/lib/season/drift";
+import { WAVES } from "@/lib/season/scene/drift";
 import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 

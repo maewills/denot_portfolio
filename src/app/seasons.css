@@ -659,7 +659,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 
 /* Winter's Christmas lights blink in a pattern: their keyframes are
-   generated into season-lights.css (src/lib/season/lights.ts). */
+   generated into season-lights.css (src/lib/season/scene/lights.ts). */
 .season-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
