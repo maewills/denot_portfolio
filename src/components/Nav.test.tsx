@@ -174,3 +174,37 @@ describe("the phone menu", () => {
     expect(root.dataset.menu).toBeUndefined();
   });
 });
+
+describe("the bar's background", () => {
+  let mounted: Root | null = null;
+  afterEach(() => {
+    act(() => mounted?.unmount());
+    mounted = null;
+    document.body.innerHTML = "";
+    window.scrollY = 0;
+  });
+
+  function mount() {
+    where.path = "/about";
+    window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const host = document.body.appendChild(document.createElement("div"));
+    mounted = createRoot(host);
+    act(() => mounted!.render(<Nav words={DEFAULT_COPY} home={false} />));
+    return host.querySelector("nav")!;
+  }
+
+  it("is clear at the top, and filled once the page scrolls", () => {
+    const nav = mount();
+    expect(nav.style.backgroundColor).toBe("transparent");
+    act(() => {
+      window.scrollY = 300;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(nav.style.backgroundColor).toBe("var(--nav-bg)");
+  });
+
+  it("is filled at once on a page already scrolled when it hydrates, with no scroll after", () => {
+    window.scrollY = 900;
+    expect(mount().style.backgroundColor).toBe("var(--nav-bg)");
+  });
+});

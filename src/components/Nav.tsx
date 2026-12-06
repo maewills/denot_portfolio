@@ -52,9 +52,11 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   // The home page is where the title flies into the nav (TitleFlight).
   const flightLands = home;
 
-  // Scroll detection
+  // Scroll detection: from where the page already is (scrolled before the
+  // nav hydrated, or reloaded part way down), then as it scrolls
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 48);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
