@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { TERMS_SLOTS } from "@/lib/copy/surfaces";
 import { listOf } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TermsOfService() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["legal.", "terms."]));
+  const t = wordsFor(copy, TERMS_SLOTS);
   return (
     <LegalPage back={t("legal.back")} title={t("terms.title")} footnote={t("terms.footnote")}>
       <LegalText>

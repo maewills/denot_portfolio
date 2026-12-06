@@ -4,9 +4,9 @@ import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, 
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { PRIVACY_SLOTS } from "@/lib/copy/surfaces";
 import { listOf } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PrivacyPolicy() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["legal.", "privacy.", "cookie.settings"]));
+  const t = wordsFor(copy, PRIVACY_SLOTS);
   return (
     <LegalPage back={t("legal.back")} title={t("privacy.title")} footnote={t("privacy.footnote")}>
       <LegalText>

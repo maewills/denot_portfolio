@@ -12,9 +12,9 @@ import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { ART_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
 import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, placesOf } from "@/lib/site/art";
 import { chapterPictures } from "@/lib/content/art-pictures";
@@ -39,7 +39,7 @@ const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
 
 export default async function ArtPage() {
   const { copy, links, artPictures, artOff } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["art.", "meta.site.author"]));
+  const t = wordsFor(copy, ART_SLOTS);
   // the pictures set in Notion, each chapter's from its row (src/lib/content/art-pictures.ts)
   const described = (chapter: string) => (n: number) => fillIn(t("art.picture.alt"), { chapter, n });
   // an unticked Art row takes its chapter off the page; the rest close up

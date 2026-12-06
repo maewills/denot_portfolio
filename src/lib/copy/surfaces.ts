@@ -21,6 +21,30 @@ export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "
 /** "Follow @maewills": its heading and her profiles' words. */
 export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const
 
+/** The About page: her profile, her CV's words, and the book's work she names. */
+export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."] as const
+
+/** The CV page. */
+export const CV_SLOTS = ["cv.", "profile.", "meta.site.author"] as const
+
+/** The Work page: its chapters and entries, the book's work in them, and the pictures' words. */
+export const WORK_SLOTS = ["portfolio.", "book.project.", "study.shot.", "meta.site.author"] as const
+
+/** The Art page. */
+export const ART_SLOTS = ["art.", "meta.site.author"] as const
+
+/** The Links page: its links, her profiles, the bookplate and the privacy link. */
+export const LINKS_SLOTS = ["links.", "profile.", "ex.bookplate.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"] as const
+
+/** The Support page, and the work it asks support for. */
+export const SUPPORT_SLOTS = ["support.", "book.project.", "jsonld.crumb.support"] as const
+
+/** The Privacy page, with the button that opens the cookie settings. */
+export const PRIVACY_SLOTS = ["legal.", "privacy.", "cookie.settings"] as const
+
+/** The Terms page. */
+export const TERMS_SLOTS = ["legal.", "terms."] as const
+
 /** A page that is not there (src/app/not-found.tsx). */
 export const NOT_FOUND_SLOTS = ["legal.back", "notfound.", "meta.notfound."] as const
 

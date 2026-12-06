@@ -7,9 +7,9 @@ import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, cvWorkWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { CV_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { cvJsonLd } from "@/lib/seo/jsonld";
 import { entryUrl } from "@/lib/site/portfolio";
@@ -34,7 +34,7 @@ const workHref = (ref: string) => {
 
 export default async function CvPage() {
   const { copy, people } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["cv.", "profile.", "meta.site.author"]));
+  const t = wordsFor(copy, CV_SLOTS);
   const cv = cvWithWords(t);
   const [lede, ...profile] = introShown(cv.intro);
   const person = personWithWords(t);

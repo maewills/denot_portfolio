@@ -1,9 +1,8 @@
 import { SocialIcon } from "@/components/SocialIcon";
 import { getSiteContent } from "@/lib/content/store";
 import { profilesWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
 import { PERSON } from "@/lib/site/person";
 
@@ -15,7 +14,7 @@ import { PERSON } from "@/lib/site/person";
  * (src/lib/analytics). Its words are Site Copy slots like any other.
  */
 export async function FollowBlock() {
-  const t = makeT(resolveCopy((await getSiteContent()).copy, FOLLOW_SLOTS));
+  const t = wordsFor((await getSiteContent()).copy, FOLLOW_SLOTS);
   const heading = fillIn(t("follow.heading"), { handle: PERSON.handle });
   return (
     <aside className="pg-follow" aria-label={heading} data-fn-reveal="">

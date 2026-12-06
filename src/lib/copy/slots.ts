@@ -17,7 +17,7 @@
  * downloads the defaults of slots it doesn't draw.
  */
 import { DEFAULT_COPY, HIDEABLE } from "./site-copy"
-import type { SlotKey, Words } from "./words"
+import { makeT, type SlotKey, type T, type Words } from "./words"
 
 export type { SlotKey, Words }
 
@@ -78,4 +78,9 @@ export function extendsList(key: string): key is SlotKey {
   if (shape === key) return false
   shapes ??= new Set(Object.keys(DEFAULT_COPY).map(shapeOf))
   return shapes.has(shape)
+}
+
+/** A page's reader of its slots (`slots`, one of ./surfaces.ts's lists), for a server page that draws its words itself. */
+export function wordsFor(copy: SiteCopy, slots: readonly string[]): T {
+  return makeT(resolveCopy(copy, slots))
 }

@@ -10,9 +10,9 @@ import { JsonLd } from "@/components/field-notes/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { LINKS_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
 import { pictureProps } from "@/lib/media/media-sizes";
 import { portraitOf } from "@/lib/site/author";
@@ -44,9 +44,7 @@ const RING_PATH = `M100 ${100 - RING_RADIUS}a${RING_RADIUS} ${RING_RADIUS} 0 1 1
 export default async function LinksPage() {
   const { copy, notes, people } = await getSiteContent();
   const portrait = portraitOf(people);
-  const t = makeT(
-    resolveCopy(copy, ["links.", "profile.", "ex.bookplate.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]),
-  );
+  const t = wordsFor(copy, LINKS_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const links: BioLink[] = bioLinksWithWords(t);

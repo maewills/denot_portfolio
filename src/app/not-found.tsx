@@ -3,12 +3,11 @@ import Link from "next/link";
 
 import { LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
 import { NOT_FOUND_SLOTS } from "@/lib/copy/surfaces";
-import { makeT } from "@/lib/copy/words";
 
 async function words() {
-  return makeT(resolveCopy((await getSiteContent()).copy, NOT_FOUND_SLOTS));
+  return wordsFor((await getSiteContent()).copy, NOT_FOUND_SLOTS);
 }
 
 export async function generateMetadata(): Promise<Metadata> {

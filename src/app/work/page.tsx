@@ -12,9 +12,9 @@ import { sitePageMetadata } from "@/lib/seo/metadata";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { WORK_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { fillNodes } from "@/lib/copy/nodes";
 import { workIndexJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, WORK_PATH } from "@/lib/site/person";
@@ -110,7 +110,7 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
 export default async function WorkPage() {
   const content = await getSiteContent();
   const { copy, workOrder, workWords } = content;
-  const t = makeT(resolveCopy(copy, ["portfolio.", "book.project.", "study.shot.", "meta.site.author"]));
+  const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
   // the chapter a Work row in Notion files the work under, before the code's

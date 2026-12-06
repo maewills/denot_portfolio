@@ -8,9 +8,9 @@ import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { commaList, sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { pictureProps } from "@/lib/media/media-sizes";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/seo/jsonld";
@@ -39,7 +39,7 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 export default async function AboutPage() {
   const { copy, people } = await getSiteContent();
   const portrait = portraitOf(people);
-  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const t = wordsFor(copy, ABOUT_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const facts = [

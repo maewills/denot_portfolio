@@ -10,9 +10,9 @@ import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { resolveCopy } from "@/lib/copy/slots";
+import { wordsFor } from "@/lib/copy/slots";
+import { SUPPORT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { makeT } from "@/lib/copy/words";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { Project } from "@/lib/site/project-types";
 import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
@@ -50,7 +50,7 @@ function SupportCard({ project, more, children }: { project: Project; more: stri
  */
 export default async function SponsorPage() {
   const { copy, links } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["support.", "book.project.", "jsonld.crumb.support"]));
+  const t = wordsFor(copy, SUPPORT_SLOTS);
   // each tipping page whose Site Copy row has its address in Link
   const ways = WAYS.flatMap((way) => {
     const url = wayUrl(way, links?.[`support.way.${way}`] ?? "");

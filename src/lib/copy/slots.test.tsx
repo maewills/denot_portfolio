@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { fillNodes } from "./nodes";
 import { DEFAULT_COPY, HIDEABLE, defaultWords, type SlotKey } from "./site-copy";
-import { copyText, hasDefault, isHideable, resolveCopy, type SiteCopy } from "./slots";
+import { copyText, hasDefault, isHideable, resolveCopy, wordsFor, type SiteCopy } from "./slots";
 import { fillIn } from "./reader";
 import { makeT } from "./words";
-import { COOKIE_SLOTS, ERROR_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, NOT_FOUND_SLOTS, STUDY_SLOTS } from "./surfaces";
+import * as SURFACES from "./surfaces";
 
 describe("a slot's words", () => {
   it("are a ticked row's words", () => {
@@ -61,10 +61,27 @@ describe("resolveCopy", () => {
     expect(resolveCopy(copy, ["nav."])["nav.links.work"]).toBe(DEFAULT_COPY["nav.links.work"]);
   });
 
-  it("gives each surface its slots, and every slot is drawn by some surface or page", () => {
-    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...NOT_FOUND_SLOTS, ...ERROR_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links.", "support."];
-    const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => (p.endsWith(".") ? k.startsWith(p) : k === p)));
+  /** Read outside the surfaces' lists: by the metadata, the structured data and Field Notes, slot by slot. */
+  const READ_ELSEWHERE = ["meta.", "jsonld.", "field-notes."];
+  const claims = (key: string, prefix: string) => (prefix.endsWith(".") ? key.startsWith(prefix) : key === prefix);
+
+  it("every slot is drawn by some surface or page", () => {
+    const surfaces = [...Object.values(SURFACES).flat(), ...READ_ELSEWHERE];
+    const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => claims(k, p)));
     expect(unclaimed).toEqual([]);
+  });
+
+  it("every surface's list names only slots there are: no prefix or key in it matches none", () => {
+    const keys = Object.keys(DEFAULT_COPY);
+    const dead = Object.entries(SURFACES).flatMap(([name, slots]) => slots.filter((p) => !keys.some((k) => claims(k, p))).map((p) => `${name}: ${p}`));
+    expect(dead).toEqual([]);
+  });
+
+  it("wordsFor reads a page's slots, Notion's words before the code's, and only those", () => {
+    const t = wordsFor({ "terms.title": "Notion's terms" }, SURFACES.TERMS_SLOTS);
+    expect(t("terms.title")).toBe("Notion's terms");
+    expect(t("legal.back")).toBe(DEFAULT_COPY["legal.back"]);
+    expect(() => t("nav.links.work")).toThrow();
   });
 });
 
