@@ -10,12 +10,8 @@ export type Video = { provider: "YouTube" | "Vimeo"; id: string; embedUrl: strin
 
 export function videoFor(raw: string | undefined): Video | undefined {
   if (!raw) return undefined;
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return undefined;
-  }
+  const url = URL.parse(raw);
+  if (!url) return undefined;
   const host = url.hostname.replace(/^(www\.|m\.)/, "");
   let youtube: string | undefined;
   if (host === "youtu.be") youtube = url.pathname.slice(1).split("/")[0];

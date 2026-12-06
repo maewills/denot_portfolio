@@ -31,12 +31,8 @@ const SIZING_HOSTS = new Set(["images.unsplash.com", "plus.unsplash.com"]);
  */
 export function sourceAt(url: string, width: number | undefined): string {
   if (!width) return url;
-  let address: URL;
-  try {
-    address = new URL(url);
-  } catch {
-    return url;
-  }
+  const address = URL.parse(url);
+  if (!address) return url;
   if (address.protocol !== "https:" || !SIZING_HOSTS.has(address.hostname)) return url;
   address.searchParams.set("w", String(width));
   address.searchParams.set("fit", "max");

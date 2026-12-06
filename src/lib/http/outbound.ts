@@ -95,19 +95,10 @@ export async function fetchable(
   raw: string,
   { standIn, resolve = resolveAll }: { standIn?: string; resolve?: Resolve } = {},
 ): Promise<boolean> {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return false;
-  }
-  if (standIn) {
-    try {
-      if (url.origin === new URL(standIn).origin) return true;
-    } catch {
-      // a stand-in that is not an address lets nothing through
-    }
-  }
+  const url = URL.parse(raw);
+  if (!url) return false;
+  // a stand-in that is not an address lets nothing through
+  if (standIn && url.origin === URL.parse(standIn)?.origin) return true;
   if (url.protocol !== "https:" || url.username || url.password) return false;
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return false;
@@ -122,11 +113,8 @@ export async function fetchable(
 }
 
 const sameOrigin = (url: string, other: string): boolean => {
-  try {
-    return new URL(url).origin === new URL(other).origin;
-  } catch {
-    return false;
-  }
+  const origin = URL.parse(url)?.origin;
+  return origin !== undefined && origin === URL.parse(other)?.origin;
 };
 
 /** Why a connection was refused at the moment it was made. */
@@ -195,7 +183,8 @@ const pinnedAgent = new Agent({ keepAlive: true, maxSockets: 16 });
  * never redirected on its own. What `fetchPublic` sends with.
  */
 export function pinnedFetch(raw: string, init: Omit<RequestInit, "redirect"> = {}, resolve: Resolve = resolveAll): Promise<Response> {
-  const url = new URL(raw);
+  const url = URL.parse(raw);
+  if (!url) return Promise.reject(new TypeError("not an address"));
   if (url.protocol !== "https:") return Promise.reject(new TypeError(`${url.protocol} is not fetched`));
   const method = (init.method ?? "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") return Promise.reject(new TypeError(`${method} is not sent`));

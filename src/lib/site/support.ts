@@ -44,14 +44,10 @@ const HOSTS: Record<Way, readonly string[]> = {
 
 /** A way's address, if it is a real https address on that way's own site. */
 export function wayUrl(way: Way, raw: string): string | undefined {
-  try {
-    const url = new URL(raw.trim());
-    if (url.protocol !== "https:" || !HOSTS[way].includes(url.hostname)) return undefined;
-    if (way === "githubsponsors" && !url.pathname.startsWith("/sponsors/")) return undefined;
-    return url.toString();
-  } catch {
-    return undefined;
-  }
+  const url = URL.parse(raw.trim());
+  if (!url || url.protocol !== "https:" || !HOSTS[way].includes(url.hostname)) return undefined;
+  if (way === "githubsponsors" && !url.pathname.startsWith("/sponsors/")) return undefined;
+  return url.toString();
 }
 
 /** Megan's GitHub Sponsors page, where a sponsor backs REPO THEM. */
@@ -68,7 +64,7 @@ export function githubSponsorsUrl(links: Record<string, string> | undefined): st
  *  button's popup shows. */
 export function kofiPanelUrl(kofiUrl: string): string | undefined {
   const url = wayUrl("kofi", kofiUrl);
-  const name = url ? new URL(url).pathname.split("/").filter(Boolean)[0] : undefined;
+  const name = url ? URL.parse(url)?.pathname.split("/").filter(Boolean)[0] : undefined;
   if (!name || !/^[A-Za-z0-9_-]{1,64}$/.test(name)) return undefined;
   return `https://ko-fi.com/${name}/?hidefeed=true&widget=true&embed=true&preview=true`;
 }
@@ -97,12 +93,9 @@ const bareHost = (host: string) => host.replace(/^www\./, "");
  *  when that is https on the project's own site, otherwise the page above. */
 export function involvedUrl(id: Involved, links: Record<string, string> | undefined): string {
   const fallback = INVOLVED.find((item) => item.id === id)!.url;
-  try {
-    const url = new URL((links?.[`support.involved.${id}`] ?? "").trim());
-    if (url.protocol === "https:" && bareHost(url.hostname) === bareHost(new URL(fallback).hostname)) return url.toString();
-  } catch {
-    // no Link, or not an address
-  }
+  // no Link, or not an address: the page above
+  const url = URL.parse((links?.[`support.involved.${id}`] ?? "").trim());
+  if (url?.protocol === "https:" && bareHost(url.hostname) === bareHost(new URL(fallback).hostname)) return url.toString();
   return fallback;
 }
 

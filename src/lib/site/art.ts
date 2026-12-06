@@ -165,16 +165,11 @@ export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
-  try {
-    const url = new URL((links?.[`art.link.${id}`] ?? "").trim());
-    if (url.protocol === "https:" && own(url.hostname)) {
-      if (id === "youtube") url.searchParams.delete("si");
-      return url.toString();
-    }
-  } catch {
-    // no Link, or not an address
-  }
-  return place.url;
+  // no Link, or not an address: the address in ELSEWHERE
+  const url = URL.parse((links?.[`art.link.${id}`] ?? "").trim());
+  if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
+  if (id === "youtube") url.searchParams.delete("si");
+  return url.toString();
 }
 
 /** A film ready for its frame: where it plays from, and its still if this

@@ -147,13 +147,9 @@ export function offsetIn(zone: string, wall: string): string {
  */
 export function fileVersion(url: string | undefined, fallback: string): string {
   if (!url) return fallback;
-  let where: string;
-  try {
-    const parsed = new URL(url);
-    where = `${parsed.host}${parsed.pathname}`;
-  } catch {
-    return fallback;
-  }
+  const parsed = URL.parse(url);
+  if (!parsed) return fallback;
+  const where = `${parsed.host}${parsed.pathname}`;
   // FNV-1a from two starting points: 64 bits, as 16 hex characters
   let a = 0x811c9dc5;
   let b = 0x050c5d1f;

@@ -90,11 +90,12 @@ export function verifyMedia(token: string): MediaRef | null {
 export function mediaName(ref: MediaRef, fallback = "file"): string {
   let fromExternal = "";
   if (ref.external) {
+    // an address that is not one: no name from it
+    fromExternal = URL.parse(ref.external, "https://x.invalid")?.pathname.split("/").pop() ?? "";
     try {
-      fromExternal = new URL(ref.external, "https://x.invalid").pathname.split("/").pop() ?? "";
       fromExternal = decodeURIComponent(fromExternal);
     } catch {
-      // an address that is not one, or a "%" that escapes nothing: the name as it came, or none
+      // a "%" that escapes nothing: the name as it came
     }
   }
   const raw = ref.name || fromExternal || fallback;
