@@ -1,12 +1,3 @@
-import { NextResponse } from "next/server";
-
-import { rateLimit } from "@/lib/http/rate-limit";
-import { refreshSite } from "@/lib/content/revalidate";
-import { revalidationSecret, secretMatches } from "@/lib/http/secrets";
-import { logFor } from "@/lib/log/log";
-
-const log = logFor("revalidate");
-
 /**
  * Refresh Field Notes now rather than within the minute. Called by a Notion
  * database automation ("Send webhook", with the secret as an
@@ -19,6 +10,15 @@ const log = logFor("revalidate");
  * everything, and a request without the secret is refused. The header is the
  * one way in: a secret in a body is kept in an automation's payload history.
  */
+import { NextResponse } from "next/server";
+
+import { rateLimit } from "@/lib/http/rate-limit";
+import { refreshSite } from "@/lib/content/revalidate";
+import { revalidationSecret, secretMatches } from "@/lib/http/secrets";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("revalidate");
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

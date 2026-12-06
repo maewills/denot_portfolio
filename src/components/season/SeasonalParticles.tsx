@@ -192,7 +192,7 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
 
 export function SeasonalParticles({ isMobile }: { isMobile: boolean }) {
   const season = useSeason();
-  // Autumn: the same component, props and stacking as before seasons existed.
+  // Autumn's leaves fall with their own sizes and count, at the same stacking as every season's drift.
   if (season === "autumn") return <FallingLeaves isFixed count={isMobile ? 20 : 40} minSize={24} maxSize={82} zIndex={12} />;
   return <Drift key={season} season={season} zIndex={12} />;
 }
