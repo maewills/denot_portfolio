@@ -11,6 +11,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
+import { allRules, rule, stylesheet } from "@/test/css";
 
 import { FRAME_NAMES, FRAMES, FRAMES_DIR, FRAMES_URL, frameSize, frameSvg, SCALE, SLICE, type FrameName } from "./index";
 import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "./manifest";
@@ -19,7 +20,12 @@ import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES, WALL } from "./wall";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const manifest: Manifest = JSON.parse(readFileSync(path.join(ROOT, MANIFEST_PATH), "utf8"));
-const css = readFileSync(path.join(ROOT, "src/app/site-pages.css"), "utf8");
+const css = stylesheet("src/app/site-pages.css");
+/** The frame each `.pg-mount[data-frame="…"]` rule hangs, with its declarations. */
+const mounts = allRules(css).flatMap(({ selector, declarations }) => {
+  const name = /^\.pg-mount\[data-frame="([^"]+)"\]$/.exec(selector)?.[1];
+  return name ? [{ name, declarations }] : [];
+});
 const picture = (name: string) => path.join(ROOT, FRAMES_DIR, `${name}.webp`);
 const rectangular = FRAME_NAMES.filter((name) => FRAMES[name].kind === "moulding");
 const svgs = new Map(FRAME_NAMES.map((name) => [name, frameSvg(name)]));
@@ -49,7 +55,12 @@ describe("the frames fit the CSS", () => {
       expect((2 * T + P) * SCALE, name).toBeCloseTo(frameSize(name).width, 6);
       expect(frameSize(name).width, name).toBeGreaterThan(2 * SLICE);
     }
-    expect(css).toMatch(/border-image: url\("\/frames\/\w+\.webp"\) 100 round;/);
+    // every frame hung as a border image (the oval is not: it is a picture of its own)
+    const borders = allRules(css)
+      .map(({ declarations }) => declarations["border-image"])
+      .filter((border) => border?.startsWith("url("));
+    expect(borders.length).toBeGreaterThan(0);
+    for (const border of borders) expect(border).toMatch(/^url\("\/frames\/\w+\.webp"\) 100 round$/);
     expect(SLICE).toBe(100);
   });
 
@@ -57,10 +68,10 @@ describe("the frames fit the CSS", () => {
     const window = { width: OVAL_W * (1 - 2 * OVAL_RING), height: OVAL_H - 2 * OVAL_W * OVAL_RING };
     expect(window.width / window.height).toBeCloseTo(3 / 4, 6);
     // a picture set in Notion hangs the same, its <img> inside a <picture>
-    const rule = css.match(/\.pg-mount\[data-frame="oval"\] > img,\s*\.pg-mount\[data-frame="oval"\] > picture > img \{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain(`width: ${100 * (1 - 2 * OVAL_RING)}%;`);
-    expect(rule).toContain(`margin: ${100 * OVAL_RING}%;`);
-    expect(css).toMatch(/\.pg-gallery \.pg-mount > img,\s*\.pg-gallery \.pg-mount > picture > img \{[^}]*aspect-ratio: 3 \/ 4;/);
+    const oval = rule(css, '.pg-mount[data-frame="oval"] > img, .pg-mount[data-frame="oval"] > picture > img');
+    expect(oval.width).toBe(`${100 * (1 - 2 * OVAL_RING)}%`);
+    expect(oval.margin).toBe(`${100 * OVAL_RING}%`);
+    expect(rule(css, ".pg-gallery .pg-mount > img, .pg-gallery .pg-mount > picture > img")["aspect-ratio"]).toBe("3 / 4");
   });
 });
 
@@ -82,8 +93,7 @@ describe("the pictures in public/frames", () => {
   it.each(rectangular)("%s lies on its own colour in site-pages.css, so no hairline shows between its pieces", async (name) => {
     const wood = averageColour(await sharp(picture(name)).ensureAlpha().raw().toBuffer());
     expect(manifest[name].wood).toBe(wood);
-    const rule = css.match(new RegExp(`\\.pg-mount\\[data-frame="${name}"\\] \\{([^}]*)\\}`))?.[1] ?? "";
-    expect(rule, `set --wood: ${wood}; in .pg-mount[data-frame="${name}"]`).toContain(`--wood: ${wood};`);
+    expect(rule(css, `.pg-mount[data-frame="${name}"]`)["--wood"], `set --wood: ${wood}; in .pg-mount[data-frame="${name}"]`).toBe(wood);
   });
 
   it("holds no picture that is not a frame", () => {
@@ -110,13 +120,19 @@ describe("the pictures in public/frames", () => {
 });
 
 describe("the frames on the wall", () => {
-  const hung = (name: string) => new RegExp(`\\.pg-mount\\[data-frame="${name}"\\] \\{[^}]*url\\("${FRAMES_URL}/${name}\\.webp"\\)`);
+  /** Every frame picture a rule's declarations ask for. */
+  const pictures = (declarations: Record<string, string>) =>
+    [...Object.values(declarations).join(" ").matchAll(/url\("\/frames\/([^"]+)\.webp"\)/g)].map((m) => m[1]);
 
   it("has a rule in site-pages.css for every frame, and for nothing else", () => {
-    for (const name of FRAME_NAMES) expect(css, name).toMatch(hung(name));
-    const ruled = new Set([...css.matchAll(/data-frame="([^"]+)"/g)].map((m) => m[1]));
+    for (const name of FRAME_NAMES) {
+      const hung = mounts.filter((mount) => mount.name === name).flatMap(({ declarations }) => pictures(declarations));
+      expect(hung, name).toContain(name);
+      expect(`${FRAMES_URL}/${name}.webp`).toBe(`/frames/${name}.webp`);
+    }
+    const ruled = new Set(allRules(css).flatMap(({ selector }) => [...selector.matchAll(/data-frame="([^"]+)"/g)].map((m) => m[1])));
     expect([...ruled].filter((name) => !FRAME_NAMES.includes(name as FrameName))).toEqual([]);
-    const linked = [...css.matchAll(/url\("\/frames\/([^"]+)\.webp"\)/g)].map((m) => m[1]);
+    const linked = allRules(css).flatMap(({ declarations }) => pictures(declarations));
     expect(linked.filter((name) => !FRAME_NAMES.includes(name as FrameName))).toEqual([]);
   });
 

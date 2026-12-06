@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import styles from "./CaseStudy.module.css";
 
-interface CaseStudyOverlayProps {
+type CaseStudyOverlayProps = {
   /** The study's name, shown in the bar pinned to the top. */
   name: string;
   /** The id of the heading that names this dialog. */
@@ -13,7 +13,7 @@ interface CaseStudyOverlayProps {
   /** The words on the button that closes the panel (the `study.back` slot). */
   backLabel: string;
   children: ReactNode;
-}
+};
 
 /**
  * A case study opened from the book: a panel from the right on wide screens,

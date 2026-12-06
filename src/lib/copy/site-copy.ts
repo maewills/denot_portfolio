@@ -1,18 +1,18 @@
 /**
+ * Package `copy`, step 2 of the words' path (docs/architecture.md): every word by its slot, Notion's over the code's.
+ *
  * Every word on denot.app, by its Site Copy slot, as the site said it before
  * its words moved to Notion. This is both the fallback (an unticked row, or no
  * row, shows these words; ./slots.ts) and what `npm run notion:seed-copy`
  * writes into the database. The words were taken from the components as they
  * were converted, so they are exactly what rendered.
  *
- * Generated words for the Selected Work book's projects (./projects.ts) and
- * the merge game's cards and map (src/components/merge-game/copy.ts) come
- * from their data files and are added below. docs/site-copy.md explains the
+ * Generated words for the Selected Work book's projects (./projects.ts) come
+ * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { mergeCopyDefaults } from "@/components/merge-game/copy"
-import { pagesCopyDefaults, type PageKey } from "./pages"
-import { projectCopyDefaults } from "./projects"
+import { pagesCopyDefaults, type PageKey } from "./profile";
+import { projectCopyDefaults } from "./projects";
 
 const WRITTEN = {
   // The whole site: title, description, keywords, share text and picture (layout.tsx)
@@ -57,7 +57,7 @@ const WRITTEN = {
   "nav.season.festive": "Festive",
   "nav.season.festive.autumn": "Eyes, jack-o'-lanterns and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
-  "nav.season.festive.spring": "Blossom and glittering dew",
+  "nav.season.festive.spring": "Blossom, paper lanterns and glittering dew",
   "nav.season.festive.summer": "Fireflies",
   "nav.season.prompt.motto.1": "Autumn",
   "nav.season.prompt.motto.2": "is where",
@@ -225,6 +225,18 @@ const WRITTEN = {
   "cookie.settings": "Cookie settings",
   "cookie.pocket.label": "Denot · London branch",
 
+  // A page that is not there (src/app/not-found.tsx), and one that could not
+  // be drawn (src/app/error.tsx); both sit in the legal pages' frame (legal.back)
+  "notfound.title": "Page not found",
+  "notfound.body": "There is no page at this address. It may have moved, or the link may be mistyped.",
+  "notfound.notes": "Read Field Notes",
+  "notfound.footnote": "If a link on this site brought you here, write to hello@denot.app and it will be mended.",
+  "meta.notfound.title": "Page not found - Denot",
+  "error.title": "This page could not be drawn",
+  "error.body": "Something went wrong on our side while fetching this page. Nothing you did caused it.",
+  "error.retry": "Try again",
+  "error.footnote": "If it keeps happening, write to hello@denot.app.",
+
   // Shared by /privacy and /terms
   "legal.back": "Back to Home",
   "legal.updated.label": "Last updated:",
@@ -318,45 +330,6 @@ const WRITTEN = {
   "meta.terms.description": "Terms of service for Denot website and services.",
   "meta.terms.image": "Terms of Service - Denot",
 
-  // /merge: the game's own words; its cards and map are merge.chain.*, merge.region.*, merge.profile.* (merge-game/copy.ts)
-  "merge.notice.released": "Released. The nest takes it back.",
-  "merge.notice.full": "The healed land is full: merge something to make room.",
-  "merge.notice.stirs": "The familiar egg stirs. Make your first merge to hatch it.",
-  "merge.notice.resting": "Your familiar is resting after its last flight.",
-  "merge.notice.fetched": "Your familiar fetched an egg. ✦",
-  "merge.back": "denot.app",
-  "merge.intro": "Merge your way through Megan Williams' career story. Three matching pieces make a merge; five make two, and every discovery heals more of the map.",
-  "merge.progress.discoveries": "discoveries",
-  "merge.familiar.ready": "Your familiar can fetch an egg",
-  "merge.familiar.egg": "A familiar egg: make your first merge to hatch it",
-  "merge.region.waiting": "{region} waits in the dead land, and heals at {threshold} discoveries",
-  "merge.nest.done": "The nest rests",
-  "merge.nest.summon": "Summon Eggs",
-  "merge.nest.hint": "The nest offers new eggs: merge the dragon lines to heal the map. Drag a piece onto the nest to release it.",
-  "merge.chronicle.title": "The Chronicle",
-  "merge.chronicle.locked": "An unmerged memory…",
-  "merge.complete.view": "Career Map Complete: view",
-  "merge.footnote": "Every card is real, drawn from the actual career. No dragons were harmed in the hatching of this CV.",
-  "merge.finale.title": "Career Map Complete",
-  "merge.finale.healed": "Healed in {merges} merges · ✦ {clarity} clarity",
-  "merge.finale.linkedin": "LinkedIn",
-  "merge.finale.starboard": "Starboard Manifest",
-  "merge.finale.portfolio": "Portfolio",
-  "merge.finale.keepMerging": "Keep merging",
-  "merge.card.regionHealed": "Region healed",
-  "merge.card.continue": "Continue",
-  "merge.card.newDiscovery": "New discovery",
-  "merge.card.add": "Add to the Chronicle",
-  "merge.card.close": "Close",
-
-  // /merge's title, description, keywords and share text
-  "meta.merge.title": "Merge Me:gan · A Playable CV",
-  "meta.merge.description": "A Merge Dragons–style portfolio game: hatch dragon lines, heal a fogged career map, and uncover Megan Williams' story one merge at a time.",
-  "meta.merge.keywords": "Megan Williams, playable CV, interactive resume, merge game, Starboard Manifest, Denot",
-  "meta.merge.share.title": "Merge Me:gan · A Playable CV",
-  "meta.merge.share.description": "Merge your way through Megan Williams' career story: eggs, dragons, and a map that heals as you play.",
-  "meta.merge.image": "Merge Me:gan · A Playable CV",
-
   // Field Notes' own words
   "field-notes.name": "Field Notes",
   "field-notes.intro": "Notes from the workbench: process, experiments and the odd strange thing found along the way.",
@@ -409,14 +382,19 @@ const WRITTEN = {
   "meta.field-notes.tag.description": "Field notes tagged {tag}.",
   // The pages about Megan: titles and descriptions for search and share cards
   "meta.about.title": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
+  "meta.about.image": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
   "meta.cv.title": "CV · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.cv.description": "The CV of Megan Aileen Williams, a London-based product, UX and web designer: selected work, experience, skills and education.",
+  "meta.cv.image": "CV · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.portfolio.title": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
+  "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
   "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
+  "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
+  "meta.links.image": "Megan Aileen Williams · Links",
   "meta.share.alt": "{name}: {roles}",
 
   // The trail search engines show above a result (breadcrumbs)
@@ -432,10 +410,10 @@ const WRITTEN = {
   "jsonld.art.medium": "AI-assisted image-making",
   "jsonld.art.form": "Digital illustration",
 
-  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (pages.ts)
+  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (profile.ts)
   "follow.heading": "Follow {handle}",
 
-  // The About page (src/app/about); her bio, facets and questions are profile.* (pages.ts)
+  // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
   "profile.ui.label": "About",
   "profile.ui.short": "In short",
   "profile.ui.quoteBy": "In her words",
@@ -462,7 +440,7 @@ const WRITTEN = {
   "profile.ui.updated": "Last updated {date}",
   "profile.ui.portrait": "{name}, product designer and founder of Denot",
 
-  // The CV (src/app/cv); its entries are cv.* (pages.ts)
+  // The CV (src/app/cv); its entries are cv.* (profile.ts)
   "cv.ui.label": "Curriculum Vitae",
   "cv.ui.location": "London",
   "cv.ui.work": "See the work",
@@ -476,7 +454,7 @@ const WRITTEN = {
   "cv.ui.dates": "{from} to {to}",
   "cv.ui.email": "Email {email}",
 
-  // The Work page (src/app/work); its themes and entries are portfolio.* (pages.ts)
+  // The Work page (src/app/work); its themes and entries are portfolio.* (profile.ts)
   "portfolio.ui.label": "Selected Work",
   "portfolio.ui.title": "Work",
   "portfolio.ui.intro": "Digital experiences people can move through, by {name}.",
@@ -487,7 +465,7 @@ const WRITTEN = {
   "portfolio.ui.study": "Read the case study",
   "portfolio.ui.client": "Client",
 
-  // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
+  // The Art page (src/app/art); its drawings and sections are art.* (profile.ts)
   "art.ui.label": "Art",
   "art.ui.title": "Art",
   "art.ui.intro": "{name} was a dancer before she was a designer. Symbolism, voice and atmosphere are still her working materials.",
@@ -498,7 +476,7 @@ const WRITTEN = {
   "art.ui.newTab": "{label} (opens in a new tab)",
   "art.link.youtube": "Watch on YouTube",
   "art.link.etsy": "Shop on Etsy",
-  // A film in a chapter's frame (src/components/ArtVideo.tsx): what its play button is called
+  // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
 
   // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
@@ -507,6 +485,7 @@ const WRITTEN = {
   // site; with no Link it is not.
   "meta.support.title": "Sponsor · Megan Aileen Williams",
   "meta.support.description": "Buy Megan Aileen Williams a coffee, sponsor REPO THEM, or join in with The Dead Good Club and Mobile Free Mondays.",
+  "meta.support.image": "Sponsor · Megan Aileen Williams",
   "support.ui.label": "Sponsor",
   "support.ui.title": "Sponsor the work",
   "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM and these field notes. If any of it has been useful to you, you can help it carry on.",
@@ -533,23 +512,52 @@ const WRITTEN = {
   "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
 
-  // The link-in-bio page (src/app/links); its buttons are links.item.* (pages.ts)
+  // The link-in-bio page (src/app/links); its buttons are links.item.* (profile.ts)
   "links.ui.sigil": "MW",
   "links.ui.latest": "Latest Field Note",
   "links.ui.nav": "Links",
   "links.ui.social": "Social profiles",
   "links.ui.profile": "{label}: {handle}",
   "links.ui.home": "denot.app",
-} as const
+} as const;
 
-/** A slot's key: one written above, or one made from a project's or the merge game's data. */
-export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | `merge.${string}` | PageKey
+/** A key written above, which always has the code's words. */
+export type WrittenKey = keyof typeof WRITTEN;
 
-export const DEFAULT_COPY: Record<SlotKey, string> = {
+/** The list a written key is an item of (`privacy.use` for `privacy.use.3`),
+ *  or never for a key that is not a list's item. */
+type ListOf<K extends string, Before extends string = ""> = K extends `${infer Head}.${infer Rest}`
+  ? ListOf<Rest, Before extends "" ? Head : `${Before}.${Head}`>
+  : K extends `${number}`
+    ? Before
+    : never;
+
+/** An item of one of the written lists, `privacy.use.3`. A list may run on
+ *  past the code's last item (a Site Copy row: ./slots.ts, `extendsList`), so
+ *  its items are keys the code never wrote; a list it never wrote is not one. */
+export type ListItemKey = `${ListOf<keyof typeof WRITTEN>}.${number}`;
+
+/** A list's key: one of the written lists, or one made from a page's data
+ *  (`cv.intro`), whose items are `<list>.1`, `<list>.2`… */
+export type ListName = ListOf<keyof typeof WRITTEN> | PageKey;
+
+/** A slot's key: one written above, one made from a project's or a page's
+ *  data, or an item of a list. */
+export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey | ListItemKey;
+
+/** The code's words for every slot it has. A key the type allows may have
+ *  none (an item past a list's last, a misspelt key), so a lookup can miss. */
+export const DEFAULT_COPY: Readonly<Record<WrittenKey, string> & Partial<Record<SlotKey, string>>> = {
   ...WRITTEN,
   ...projectCopyDefaults(),
-  ...mergeCopyDefaults(),
   ...pagesCopyDefaults(),
+};
+
+/** The code's words for a key read as text (a Notion row's, a heading's): none
+ *  for a key it has no slot for. */
+export function defaultWords(key: string): string | undefined {
+  const words: Partial<Record<string, string>> = DEFAULT_COPY;
+  return Object.hasOwn(words, key) ? words[key] : undefined;
 }
 
 /**
@@ -561,11 +569,11 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // the lists on the pages about Megan: what she does, and her four roles
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^(cv\.do|profile\.role)\.\d+$/.test(key)),
   // the lists in a piece of work's story: a Work row's body that has fewer
-  // items blanks the rest (src/lib/site/work-words.ts, bodyCopy), and so does
+  // items blanks the rest (src/lib/pages/work-words.ts, bodyCopy), and so does
   // a ticked Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^portfolio\.entry\.[^.]+\.(did|outcome)\.\d+$/.test(key)),
   // the CV's and the About page's lists a Page row's body gives whole: one
-  // with fewer items blanks the rest (src/lib/site/page-words.ts), and so does
+  // with fewer items blanks the rest (src/lib/pages/page-words.ts), and so does
   // a ticked Site Copy row left blank. A job, a skill, a qualification or a
   // question with no title, area, award or question is left out whole; a job
   // or a qualification may go without its client or its place
@@ -576,10 +584,13 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // the lists a Page row's body gives whole on the other pages: an Art
   // chapter's paragraphs, and the Experience Design section's "If..." lines
   // (BeforeAfterSlider.tsx draws only those with words). One with fewer
-  // items blanks the rest (src/lib/site/page-words.ts), and so does a ticked
+  // items blanks the rest (src/lib/pages/page-words.ts), and so does a ticked
   // Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",
-]
+  // the home page's About paragraphs: HowWeWork.tsx draws only those with
+  // words, so merging two lines into one and unticking the other leaves no gap
+  ...Array.from({ length: 8 }, (_, i) => `about.body.${i + 1}`),
+];

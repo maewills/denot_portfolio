@@ -60,8 +60,8 @@ its kind, which says when its pieces wait:
 | `motion` | wherever motion is welcome | the hero, the nav, the lightbulb |
 | `desktop` | with motion welcome, and a mouse or trackpad (not a touch screen) | `Reveal`, `Intro`, `HowWeWork`, `UnderLeafSection` |
 
-Each piece inside it carries `data-enter` (inside `Reveal`, its
-`data-fn-reveal` elements are the pieces). The home page's nav logo is
+Each piece inside it carries `data-enter`, inside `Reveal` as on the home
+page: the one marker for every entrance. The home page's nav logo is
 `data-enter="flight"`: it waits until the title's flight has begun.
 
 **CSS hides** (`src/app/globals.css`, "Entrances"). Every piece is drawn at
@@ -147,7 +147,7 @@ a press drops a ring of ink with the same `dropRipple`
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
 | `src/components/season/SeasonNight.tsx` | `data-night="restart"` and `data-restart` |
-| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `field-notes/Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
+| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
 
 ## Tests
 

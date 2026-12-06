@@ -5,14 +5,16 @@ import type { ReactNode } from "react";
 import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
-import { JsonLd } from "@/components/field-notes/JsonLd";
-import { workUrl } from "@/data/projects";
+import { JsonLd } from "@/components/JsonLd";
+import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { fillIn, makeT, resolveCopy, type SlotKey } from "@/lib/copy/slots";
-import { breadcrumbJsonLd } from "@/lib/site/jsonld";
-import type { Project } from "@/types";
+import { wordsFor } from "@/lib/copy/slots";
+import { SUPPORT_SLOTS } from "@/lib/copy/surfaces";
+import { fillIn } from "@/lib/copy/reader";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import type { Project } from "@/lib/site/project-types";
 import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */
@@ -25,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A project to back: what it is, the button handed in, and the way to its case study. */
 function SupportCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
   return (
-    <li id={project.id} className="pg-sponsor" data-fn-reveal="">
+    <li id={project.id} className="pg-sponsor" data-enter="">
       <p className="pg-card-kind">{project.tagline}</p>
       <h3 className="pg-card-name">{project.name}</h3>
       <p className="pg-body">{project.hook}</p>
@@ -48,11 +50,11 @@ function SupportCard({ project, more, children }: { project: Project; more: stri
  */
 export default async function SponsorPage() {
   const { copy, links } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["support.", "book.project.", "jsonld.crumb.support"]));
+  const t = wordsFor(copy, SUPPORT_SLOTS);
   // each tipping page whose Site Copy row has its address in Link
   const ways = WAYS.flatMap((way) => {
     const url = wayUrl(way, links?.[`support.way.${way}`] ?? "");
-    return url ? [{ way, url, label: t(`support.way.${way}` as SlotKey) }] : [];
+    return url ? [{ way, url, label: t(`support.way.${way}`) }] : [];
   });
   const kofi = kofiPanelUrl(links?.["support.way.kofi"] ?? "");
   const projects = projectsWithWords(t);
@@ -67,26 +69,26 @@ export default async function SponsorPage() {
   return (
     <PageFrame location="support">
       <header className="container pg-header">
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("support.ui.label")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {t("support.ui.title")}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {t("support.ui.intro")}
         </p>
       </header>
 
       {ways.length ? (
         <section className="container pg-section" aria-labelledby="coffee">
-          <h2 id="coffee" className="pg-h2" data-fn-reveal="">
+          <h2 id="coffee" className="pg-h2" data-enter="">
             {t("support.ui.coffee.heading")}
           </h2>
-          <p className="pg-body" data-fn-reveal="">
+          <p className="pg-body" data-enter="">
             {t("support.ui.coffee.intro")}
           </p>
-          <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-fn-reveal="">
+          <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-enter="">
             {ways.map(({ way, url, label }, i) => {
               const className = i === 0 ? "btn btn-primary pg-support-way" : "btn btn-secondary pg-support-way";
               return (
@@ -120,10 +122,10 @@ export default async function SponsorPage() {
       ) : null}
 
       <section className="container pg-section" aria-labelledby="sponsor">
-        <h2 id="sponsor" className="pg-h2" data-fn-reveal="">
+        <h2 id="sponsor" className="pg-h2" data-enter="">
           {t("support.ui.sponsor.heading")}
         </h2>
-        <p className="pg-body" data-fn-reveal="">
+        <p className="pg-body" data-enter="">
           {t("support.ui.sponsor.intro")}
         </p>
         <ul className="pg-sponsors">
@@ -148,10 +150,10 @@ export default async function SponsorPage() {
 
       {involved.length ? (
         <section className="container pg-section" aria-labelledby="involved">
-          <h2 id="involved" className="pg-h2" data-fn-reveal="">
+          <h2 id="involved" className="pg-h2" data-enter="">
             {t("support.ui.involved.heading")}
           </h2>
-          <p className="pg-body" data-fn-reveal="">
+          <p className="pg-body" data-enter="">
             {t("support.ui.involved.intro")}
           </p>
           <ul className="pg-sponsors">
@@ -176,7 +178,7 @@ export default async function SponsorPage() {
 
       <section className="container pg-section">
         <span className="orn-flourish" aria-hidden="true" />
-        <p className="pg-support-thanks" data-fn-reveal="">
+        <p className="pg-support-thanks" data-enter="">
           {t("support.ui.thanks")}
         </p>
       </section>

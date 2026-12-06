@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
- * Pictures set in Notion (src/lib/site/shots.ts, src/lib/site/art-pictures.ts):
+ * Pictures set in Notion (src/lib/site/shots.ts, src/lib/content/art-pictures.ts):
  * the stand-in's Work and Art rows hold some (WORK_PICTURES, SHOT_PICTURES and
  * ART_ROWS in e2e/support/fake-notion-data.mts), each a size no file in the
  * code has, so a page that shows one shows Notion's.

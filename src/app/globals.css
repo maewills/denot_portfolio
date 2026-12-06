@@ -22,11 +22,6 @@
   --color-blood: #8b1515;
   --color-olive: #4a5420;
   --color-midnight: #150c2a;
-  --color-fog: rgba(200, 168, 104, 0.12);
-
-  /* Legacy aliases (used in older components) */
-  --color-seal: var(--color-blood);
-  --color-seal-light: #f5eded;
 
   /* Typography */
   /* Fraunces for display, Ysabeau Office for body and UI. Both are served from
@@ -34,7 +29,7 @@
      --font-fraunces, --font-ysabeau-office and --font-reenie-beanie on <html>.
      Each token names its variable first, then the family by name.
      The rules that set them: large headings -0.03em / 1.0, paragraphs -0.01em,
-     small UI text at 500 or 600. Held by src/app/typography.test.ts. */
+     small UI text at 500 or 600. Held by src/app/typography.test.tsx. */
   --font-display: var(--font-fraunces, "Fraunces"), "Iowan Old Style", "Palatino Linotype", serif;
   --font-sans: var(--font-ysabeau-office, "Ysabeau Office"), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-display);
@@ -50,19 +45,11 @@
   --text-narrow: 520px;
   
   /* Spacing scale */
-  --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;
   --space-lg: 2rem;
   --space-xl: 3rem;
   --space-2xl: 4rem;
-  --space-3xl: 6rem;
-  --space-4xl: 8rem;
-
-  /* Legacy spacing */
-  --spacing-18: 4.5rem;
-  --spacing-22: 5.5rem;
-  --spacing-26: 6.5rem;
 
   /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -93,6 +80,12 @@
   .hero-overlay {
     animation: heroOverlayFade 3s ease-in-out 1.8s forwards;
   }
+}
+
+/* The hero's night (Hero.tsx), which a page starting again in a new season
+   falls to stop for stop (seasons.css, .season-night[data-restart]). */
+.hero-overlay {
+  background: radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%);
 }
 
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
@@ -704,22 +697,10 @@ h2.text-display,
   .text-ink        { color: var(--color-ink); }
   .text-charcoal   { color: var(--color-charcoal); }
   .text-ash        { color: var(--color-ash); }
-  .text-mist       { color: var(--color-mist); }
-  .text-seal       { color: var(--color-blood); }
   .text-pumpkin    { color: var(--color-pumpkin); }
-  .text-moon       { color: var(--color-moon); }
-  .text-purple     { color: var(--color-purple); }
 
   /* Background tokens */
   .bg-paper        { background-color: var(--color-paper); }
-  .bg-paper-dark   { background-color: var(--color-paper-dark); }
-  .bg-midnight     { background-color: var(--color-midnight); }
-  .bg-seal         { background-color: var(--color-blood); }
-  .bg-seal-light   { background-color: var(--color-seal-light); }
-  .bg-pumpkin      { background-color: var(--color-pumpkin); }
-
-  /* Border */
-  .border-rule     { border-color: var(--color-rule); }
 
   /* Storybook tarot divider */
   /* The swash, wherever a rule divided; any glyph inside is not drawn */
@@ -1003,7 +984,7 @@ h2.text-display,
   }
 }
 @media (prefers-reduced-motion: no-preference) and (not (pointer: coarse)) {
-  [data-entrance="desktop"] :is([data-enter], [data-fn-reveal]) {
+  [data-entrance="desktop"] [data-enter] {
     opacity: var(--enter);
   }
 }
@@ -1304,7 +1285,7 @@ a:hover > .pencil-arrow::after,
 /* One sheet with the bar above it (Nav.tsx): while it is open the bar takes
    the sheet's paper and loses its shadow, and the sheet runs from the bar to
    the foot of the screen, so no part of the page shows round it. The page
-   holds still beneath it (src/lib/page-hold.ts). It is laid out as a book's
+   holds still beneath it (src/lib/motion/page-hold.ts). It is laid out as a book's
    contents page, everything set to the left, in line with the logo: a
    floral sprig in each corner, the chapters numbered in roman, a dotted
    rule between them, and under them the season picker, its label ruled off
@@ -1319,6 +1300,16 @@ a:hover > .pencil-arrow::after,
      draws the page under its floating toolbar, below where a fixed sheet
      ends, and would show a strip of it there otherwise. */
   box-shadow: 0 50vh 0 var(--nav-bg);
+  /* It fades in as it is drawn and out before it is taken away (Nav.tsx, MENU_FADE_MS) */
+  transition: opacity 0.2s;
+}
+.nav-menu[data-leaving] {
+  opacity: 0;
+}
+@starting-style {
+  .nav-menu {
+    opacity: 0;
+  }
 }
 .nav-menu-page {
   position: relative;
@@ -1371,6 +1362,21 @@ a:hover > .pencil-arrow::after,
 .nav-menu-contents li {
   counter-increment: chapter;
   border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
+  /* the chapters come in one after another, rising a little (--i: its place) */
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.05s + var(--i, 0) * 0.05s);
+}
+@starting-style {
+  .nav-menu-contents li {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-menu-contents li {
+    transition: none;
+  }
 }
 /* Each chapter: its number in a column of its own, then its title */
 .nav-menu-link {
@@ -1448,7 +1454,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* The first scroll: the hero title travels up into the nav and becomes the
-   logo. components/TitleFlight.tsx moves the copy and sets data-title on
+   logo. components/home/TitleFlight.tsx moves the copy and sets data-title on
    <html>; with no attribute (other pages, reduced motion, no scripting) the
    logo is simply there. */
 .title-flight {
@@ -1962,7 +1968,7 @@ html[data-menu="open"] .cookie-pocket {
   pointer-events: none;
   /* --slider-veil-rgb is autumn's #f69654; in every other season it is the
      panel's own colour, deepened just enough where a season gives the panel
-     light words (sliderPanel in src/lib/season/palette.ts) */
+     light words (sliderPanel in src/lib/season/tokens/palette.ts) */
   background: linear-gradient(90deg, rgb(var(--slider-veil-rgb) / 0.86) 0%, rgb(var(--slider-veil-rgb) / 0.86) 62%, rgb(var(--slider-veil-rgb) / 0) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
@@ -2031,13 +2037,12 @@ html[data-menu="open"] .cookie-pocket {
   padding-block: 0.55rem 0.45rem;
 }
 
-/* ─── Field Notes ─────────────────────────────────────────────────────────── */
-/* The Notion-written blog at /field-notes (src/app/field-notes,
-   src/components/field-notes). Everything here is new and prefixed fn- / n-,
-   so nothing above changes. Text colours are checked for contrast against the
-   paper they sit on by src/lib/field-notes/styles.test.ts. */
+/* ─── Page frame ──────────────────────────────────────────────────────────── */
+/* What every page but the home page sits in (src/components/PageFrame.tsx):
+   the paper, the postmark in the margin, and a page's title and intro under
+   it. Born in Field Notes, now every inner page's. */
 
-.fn-page {
+.page-frame {
   position: relative;
   min-height: 100vh;
   padding-top: 7.5rem;
@@ -2047,7 +2052,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* Ornaments in the margin */
-.fn-ornaments {
+.page-ornaments {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -2079,12 +2084,8 @@ html[data-menu="open"] .cookie-pocket {
   font-variant-numeric: tabular-nums;
 }
 
-/* Index and tag page header */
-.fn-header {
-  position: relative;
-  max-width: calc(64rem + 2 * var(--content-padding));
-}
-.fn-title {
+/* A page's title, and the line or two under it */
+.page-title {
   margin: 1.25rem 0 1.25rem;
   font-size: clamp(3.2rem, 9vw, 6.5rem);
   font-weight: 300;
@@ -2092,7 +2093,7 @@ html[data-menu="open"] .cookie-pocket {
   letter-spacing: -0.03em;
   color: var(--color-ink);
 }
-.fn-intro {
+.page-intro {
   max-width: 38rem;
   margin: 0;
   font-family: var(--font-display);
@@ -2100,6 +2101,30 @@ html[data-menu="open"] .cookie-pocket {
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
   line-height: 1.4;
   color: var(--color-charcoal);
+}
+@media (max-width: 768px) {
+  .page-frame {
+    padding-top: 6rem;
+    padding-bottom: 9rem;
+  }
+  .postmark {
+    top: 4.6rem;
+    right: 1rem;
+    width: 4.4rem;
+    opacity: 0.7;
+  }
+}
+
+/* ─── Field Notes ─────────────────────────────────────────────────────────── */
+/* The Notion-written blog at /field-notes (src/app/field-notes,
+   src/components/field-notes). Everything here is new and prefixed fn- / n-,
+   so nothing above changes. Text colours are checked for contrast against the
+   paper they sit on by src/lib/field-notes/styles.test.ts. */
+
+/* Index and tag page header */
+.fn-header {
+  position: relative;
+  max-width: calc(64rem + 2 * var(--content-padding));
 }
 .fn-header-foot {
   display: flex;
@@ -3232,16 +3257,6 @@ html[data-menu="open"] .cookie-pocket {
 .n-tag-red { color: #8b1515; border-color: rgba(139, 21, 21, 0.45); }
 
 @media (max-width: 768px) {
-  .fn-page {
-    padding-top: 6rem;
-    padding-bottom: 9rem;
-  }
-  .postmark {
-    top: 4.6rem;
-    right: 1rem;
-    width: 4.4rem;
-    opacity: 0.7;
-  }
   .fn-card-body {
     padding: 1.5rem 1.35rem 1.75rem;
   }
@@ -3259,7 +3274,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ── Experience Design slider: the sign at the page's edge ─────────────────
-   A painted wooden arrow (public/slide-sign.png, 300 × 200, drawn at half
+   A painted wooden arrow (public/slider/sign.png, 300 × 200, drawn at half
    size for sharp screens), lettered by hand in ink: the word sits on the
    plank, between its nails, and the wood shows through it. */
 .slide-sign {

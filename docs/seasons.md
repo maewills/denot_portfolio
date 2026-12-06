@@ -145,7 +145,7 @@ before seasons. The code holds this three ways:
   `--k-8a3a05` is `#8a3a05`. Other seasons only ever *override* tokens.
 - The opening (`Hero.tsx`, `MoonMinimal.tsx`), the leaves (`FallingLeaves.tsx`)
   and the leaf piles (`Footer.tsx`) are the same code, run only in autumn.
-- Tests check it: `src/lib/season/tokens-css.test.ts` (every token's autumn
+- Tests check it: `src/lib/season/tokens/tokens-css.test.ts` (every token's autumn
   value is its literal; no rule targets autumn) and `e2e/seasons.spec.ts`
   (a first visit computes autumn's exact night sky, strip, slider and paper).
 
@@ -169,7 +169,7 @@ every page, old build against new; they should not differ at all.
 | The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, lit from below as for yozakura, the trees round it glowing; small paper lanterns hung in the leaves; dew glittering, mostly in the grass | fireflies |
 
 **Winter is one cold family.** Its paper, ink, nav bar and night sky share
 the night's blue-grey hue, so nothing on the page reads aged or warm: every
@@ -193,14 +193,14 @@ read 3.1:1 on its coral). Winter's red is too dark for dark words (about
 them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
 wash was autumn's light orange taken to the season's hue, a lighter cousin
 that turned winter's panel pink and spring's and summer's pale. All of it is
-`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
+`sliderPanel` in `src/lib/season/tokens/palette.ts`; autumn is as it always was.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
 seconds; snow and blossom fall at many speeds, so whatever is still falling
 at 40 seconds fades away then. Summer's dandelion seeds rise for about 9
 seconds, then fade. The clock only runs while the tab is in view, so a page
-opened in a background tab still gets its waves. (`src/lib/season/drift.ts`)
+opened in a background tab still gets its waves. (`src/lib/season/scene/drift.ts`)
 
 The link-in-bio page ([links.md](links.md)) has no nav and no pile, but its
 landscape takes the season's grade like the "How we work" band, and the
@@ -214,13 +214,13 @@ from the nav or added to the footer.
 Autumn's **eyes** are one pair, in the hero's trees just under the nav's
 Field Notes link: two slanted almonds with slit pupils that open, glance
 about, blink and close, in a warm glow. The band has none. Their place is
-the `eyes` list of each landscape in `src/lib/season/scenery.ts`
+the `eyes` list of each landscape in `src/lib/season/scene/scenery.ts`
 (`[x, y, radius in px at desktop]`); add a pair there to bring more back.
 
 Autumn has two illustrated pieces as well as its eyes:
 
 - **Pumpkins** sit on the ground of each landscape. Their places are the
-  `pumpkins` list of each landscape in `src/lib/season/scenery.ts`:
+  `pumpkins` list of each landscape in `src/lib/season/scene/scenery.ts`:
   `[x, y of the base, height, 1 to face the other way]`, all as fractions of
   the picture, so they hold their spot on the grass at any screen size. Keep
   them clear of the words and the stamps; a phone shows only the middle third
@@ -273,7 +273,7 @@ blinks more than about once a second (WCAG 2.3.1 allows three flashes). With
 reduced motion every bulb is lit, steady. The hero and the band run on one
 clock.
 
-The program is `LIGHT_PROGRAM` in `src/lib/season/lights.ts`: a list of
+The program is `LIGHT_PROGRAM` in `src/lib/season/scene/lights.ts`: a list of
 steps, each how long it holds and how bright each circuit is (0 out, 1 lit),
 with `fade` for a step that eases there. The CSS is generated from it into
 `src/app/season-lights.css`. To change the pattern, edit the list, then:
@@ -291,7 +291,7 @@ palette); see [Add your own artwork](#add-your-own-artwork).
 
 ## Change a season's colours
 
-Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
+Each season is a short palette in `src/lib/season/tokens/palette.ts` (`PALETTES`).
 Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
@@ -322,8 +322,8 @@ changes with the season: write it as its token (`var(--k-efe0bb)`,
 code blocks do this through shiki (`SEASONED_CODE` in
 `src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
 season, and the syntax colours stay apart in every season. Left warm on
-purpose: the festive lights, the links page's sunlight, the wooden SLIDE
-sign's lettering and the merge game's board.
+purpose: the festive lights, the links page's sunlight and the wooden SLIDE
+sign's lettering.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 
@@ -334,20 +334,20 @@ piece below replaces one, with no other code to change.
 
 ### The pile at the foot of the page
 
-The ground sits at `GROUND_LAYER` (`src/lib/season/ground.ts`) in the page's
+The ground sits at `GROUND_LAYER` (`src/lib/season/scene/ground.ts`) in the page's
 stack: over the page's sections and the footer strip it spills onto, under
 everything that floats over the page (the nav with its phone menu and the
 bookmark, the Festive bulb and bat, any pop-up). Anything new that floats
 goes above it.
 
-Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
-`public/pile of leaves 2.png` (one). For a season:
+Autumn uses two pictures: `public/seasons/autumn/pile-main.png` (most piles) and
+`public/seasons/autumn/pile-alt.png` (one). For a season:
 
 1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
    with the pile sitting where autumn's does. Keep the originals in
    `art/seasons/<season>/`.
 2. Save them in `public/seasons/<season>/` (WebP keeps them small).
-3. List them in `GROUND_ART` in `src/lib/season/ground.ts`. `main` may be one
+3. List them in `GROUND_ART` in `src/lib/season/scene/ground.ts`. `main` may be one
    picture or several, which the piles take in turn:
 
    ```ts
@@ -485,7 +485,7 @@ dandelion seed are all illustrations. To give a season its own:
    are left out; the preview shows what was kept. Artwork that is faint all
    over (the dandelion seed) is listed in `GAIN` and `SHADE` at the top of
    the script, which make it more opaque and darker so it reads on paper.
-3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`:
+3. List the files it prints in `FALLING_ART` in `src/lib/season/scene/sprites.ts`:
    `large` for the main pieces (blossoms, snowballs), `small` for the rest.
 
 They are only downloaded when that season is showing, never in autumn.
@@ -497,8 +497,8 @@ season: the witch (Starboard), the ghost (Dead Good Club), the diver
 (Sea-Buddies), the owl (How to Puzzle Out AI Writing), the squirrel (Mobile
 Free Mondays) and the car (REPO THEM); the dog (WagScouts) and the alien
 (Jungr.Dryas) wait with their hidden projects. Which project has which is the `illustration` of each project
-in `src/data/projects.ts`; the pictures are listed in
-`src/data/illustrations.ts`.
+in `src/lib/site/projects.ts`; the pictures are listed in
+`src/lib/site/illustrations.ts`.
 
 To replace one, save the transparent original in `art/storybook/` under the
 character's name and run `python3 scripts/storybook-art.py`. It drops the
@@ -513,10 +513,10 @@ The characters never change: each belongs to a project. A season may dress
 one differently.
 
 1. Draw the **same character, pose and canvas size** (see
-   `src/data/illustrations.ts` for each one's size), changing only what it
+   `src/lib/site/illustrations.ts` for each one's size), changing only what it
    wears and the ground under its feet.
 2. Save it as `public/seasons/<season>/<character>.webp`.
-3. List it in `OUTFITS` in `src/data/illustrations.ts`:
+3. List it in `OUTFITS` in `src/lib/site/illustrations.ts`:
 
    ```ts
    export const OUTFITS = {
@@ -535,7 +535,7 @@ them, then point that season's background at it in `src/app/seasons.css` (the
 band's is `.season-band-bg`) and set its `grade` to `none`. If the trees have
 moved, regenerate the tree-top mask (below).
 
-### Spring's tree in blossom and its dew
+### Spring's tree in blossom, its lanterns and its dew
 
 With Festive on in spring, **one tree in each picture flowers**, heavily,
 rather than blossom being scattered over every tree top: in the hero, the
@@ -556,6 +556,48 @@ the crown reads round rather than blocky. They are sized to the picture,
 not the screen, so the crown is as full on a phone as on a wide desktop.
 On a phone the band's picture is cropped to the river, so its tree is off
 screen.
+
+**More trees flower in the band**: the six the owner picked out (the two
+round trees on the left bank, behind the words; the bush at the foot of the
+tree in flower; and the three trees to its right). They are `blossomMore` in
+`scenery.ts`, an ellipse round each crown like `blossomTree`, and flower the
+same way, on their own foliage only. The hero has none; add an ellipse to
+its list to give it one.
+
+**The trees glow**, as blossom lit after dark does (yozakura, the night
+viewing of cherry blossom). Behind the blossom, soft pink light lies in the
+tree tops round the tree in flower, brighter near it and gone five of its
+widths off (`GLOW_REACH`); its own crown is lit white-gold from low down,
+as by lamps on the ground, with a fainter light round each other tree in
+flower; and that light pools on the grass at its foot (`blossomFoot`),
+with the two small lamps that throw it. The light breathes slowly. It is
+all pale and warm, never more than half opaque over the trees, and fades
+to nothing, so the picture stays a daytime one.
+
+**Paper lanterns** hang in the trees, small, each on its own short cord
+from a leafy bough, here and there at random: never on a line, and never
+on a trunk. `lanternTrees` in `scenery.ts` says which trees (boxes
+`[x0, x1, y0, y1]`, as fractions of the picture): in the hero, the trees
+right of the words, below the nav and above the library stamp; in the
+band, the trees of the right bank. Within them a lantern hangs only where
+the whole of it, cord to foot, is over foliage (the tree-top mask) and
+clear of the wood (the trunk mask, below), and no two hang nearer than
+`LANTERN_GAP` tree-top cells, so there are about nine in each picture on a
+laptop. `lanternSize` is a lantern's height as a fraction of the picture's
+(0.019: about 17 px on a laptop, twice that with its strip of paper); each
+is a little larger or smaller than the next. Each is the lantern of a
+cherry blossom festival: pink paper on a frame wider at the top than the
+foot, three faces showing, a rim top and bottom, a strip of paper hanging
+below, lit from inside, with its light on the leaves round it. Where a
+festival's name would be written it has a five-petalled blossom, so there
+is no writing on it to get wrong. A lantern is drawn once (`lanternDefs`
+in `scene.ts`) and each one uses it at its own size. Each sways a little
+from where it hangs (2.4 degrees either way) and its light breathes, in
+its own time (`LANTERN_SWAY`, 4.2 to 7.4 seconds), so no two move
+together. On a phone the hero shows those in the part of the tree on
+screen; the band's trees are off screen. With reduced motion they hang
+straight, lit and steady. They are stand-ins drawn in code: to use artwork
+instead, draw the lantern into `lanternDefs` as an `<image>`.
 
 **Dew** comes with it, as the low morning sun catches it: small clear beads,
 each with a dark rim, a little shadow and a steady point of white light.
@@ -581,9 +623,10 @@ the dew never reads as fireflies. On a phone the band's dew is hidden,
 because the picture is under the words there. With reduced motion the
 drops stay, with their point of light, but never glitter.
 
-To move the flowering tree, change `blossomTree`; `npm test` checks the
-ellipse holds enough foliage to be heavy, and that every flower and drop
-lands where it should at four screen sizes.
+To move the flowering tree, change `blossomTree` (and `blossomFoot`, where
+it stands); `npm test` checks the ellipse holds enough foliage to be heavy,
+and that every flower, lantern and drop lands where it should at four
+screen sizes.
 
 ### The tree-top mask
 
@@ -595,10 +638,27 @@ python3 scripts/foliage-mask.py public /tmp/preview
 ```
 
 It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
-`src/lib/season/scenery.ts` and writes a preview of each picture with its
+`src/lib/season/scene/scenery.ts` and writes a preview of each picture with its
 mask laid over it. Paste the rows in and run `npm test`. The eyes',
 fireflies', spring tree's and dew's positions are in the same
 file, as fractions of the picture.
+
+### The trunk mask
+
+Spring's lanterns hang among the leaves and never on the wood. Each
+landscape has a second mask for that, twice as fine (128 x 86 cells, for a
+trunk is thin), "1" where the picture is trunk or bough: a cell counts when
+a third of it is the dull grey-brown of pencilled wood, where a leaf is a
+strong orange. It errs towards wood (a shadowed tangle of branches counts),
+so a lantern is only ever hung where the leaves are plain.
+
+```bash
+python3 scripts/trunk-mask.py public /tmp/preview
+```
+
+It prints the rows for `HERO_TRUNKS` and `ABOUT_TRUNKS` in
+`src/lib/season/scene/trunks.ts` and writes a preview of each picture with the
+wood laid over it. Paste the rows in and run `npm test`.
 
 ## Change the words
 
@@ -713,31 +773,37 @@ whole table.
 
 | | |
 |---|---|
-| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
 | `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
-| `src/lib/season/palette.ts` | The palettes and `mapColor` |
-| `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
-| `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
-| `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
-| `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
+| `src/lib/season/tokens/palette.ts` | The palettes and `mapColor` |
+| `src/lib/season/tokens/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
+| `src/lib/season/scene/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's trees in blossom, the trees its lanterns hang in, and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
+| `src/lib/season/scene/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
+| `src/lib/season/scene/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
+| `src/lib/season/scene/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
+| `src/lib/season/scene/ground.ts`, `sprites.ts` | The drawn ground; the pictures that fall (`FALLING_ART`) |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
 | `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
 | `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
-| `src/data/illustrations.ts` | Characters and their `OUTFITS` |
+| `src/lib/site/illustrations.ts` | Characters and their `OUTFITS` |
 
 ## Tests
 
-- `npm test`: dates and hemispheres, the boot script against `resolve()`,
+- `npm test`: dates and hemispheres, the boot script against `seasonOrDefault()`,
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
-  edge, and the blossom pictures' sizes read from the files; autumn's one
+  edge, and the blossom pictures' sizes read from the files; the band's six
+  more trees in flower; spring's lanterns, small, scattered at many
+  heights with no line between them, each wholly among the leaves and clear
+  of the wood at four screen sizes, lit, swaying in its own time, clear of
+  the hero's words and stamp, with no writing on them; the trees' glow behind the blossom, on foliage only,
+  brighter near the tree, pale, warm and fading to nothing; autumn's one
   pair of eyes on screen at every size; winter's bulbs wired to their
   circuits left to right, each circuit across the trees), the lights'
   program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
@@ -781,9 +847,12 @@ whole table.
   flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
   one tree in blossom right of the hero's words, soft and a little
-  see-through, and its dew, mostly in the grass, glittering at random (each
+  see-through, its small lanterns right of the words and above the stamp, on no
+  line, each drawn, lit and swaying in its own time, the crown's light round it
+  and the pool and lamps at its foot, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
-  clouds), the band's tree and dew, held still with reduced motion and the
+  clouds), the band's seven trees in flower, lanterns and dew, held still
+  with reduced motion (lanterns hanging straight, the light steady) and the
   band's dew hidden on a phone; the band's picture covering the screen, not
   the band, on a phone and a desktop in autumn and spring, holding still as
   the words scroll over it and showing nowhere past the band's edges;

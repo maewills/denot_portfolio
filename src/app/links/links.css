@@ -77,7 +77,7 @@
 .bio-layer-art {
   background-repeat: no-repeat;
   background-size: cover;
-  /* The hero's own focus (src/lib/season/scenery.ts), unless a layer moves it */
+  /* The hero's own focus (src/lib/season/scene/scenery.ts), unless a layer moves it */
   background-position: var(--fx, 50%) 60%;
 }
 .bio-scene[data-motion="on"] .bio-layer-art {
@@ -174,7 +174,7 @@
 
 /* Walking into the picture as the page scrolls: each layer rises by its
    depth times 90px and grows by its depth times 5% from the top of the page
-   to its foot (TRAVEL and DOLLY in src/lib/links/parallax.ts). */
+   to its foot (TRAVEL and DOLLY in src/lib/bio-scene/parallax.ts). */
 @supports (animation-timeline: scroll()) {
   .bio-layer {
     animation: bio-walk linear both;
@@ -188,7 +188,7 @@
 }
 
 /* The season's pieces drifting down through the picture: two falls each,
-   then gone, as everywhere on the site (src/lib/season/drift.ts) */
+   then gone, as everywhere on the site (src/lib/season/scene/drift.ts) */
 .bio-drift {
   position: absolute;
   inset: 0;

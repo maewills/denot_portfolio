@@ -3,19 +3,21 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 
-import { illustrationFor } from "@/data/illustrations";
+import { illustrationFor } from "@/lib/site/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { onceInView } from "@/lib/motion/once-in-view";
 import { PageLeaf } from "./PageLeaf";
-import { roman, type TurnMethod } from "./flip-math";
-import { useFlip } from "./useFlip";
+import { type TurnMethod } from "./flip-math";
+import { roman } from "@/components/work/roman";
+import { useFlip } from "./use-flip";
 import styles from "./Folio.module.css";
 
 const WORK_PATH = /^\/work\/([^/]+)/;
@@ -35,7 +37,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
   const projects = useMemo(() => projectsWithWords(t, projectsById(ids), shots), [t, ids, shots]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useReducedMotion();
 
   // When a case study is open over the book (or stepped through from inside
   // it), rest the book on that work, so closing the study returns to it.
@@ -195,7 +197,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         <div className={styles.preload} aria-hidden="true">
           {projects.map((project) => {
             const art = illustrationFor(project);
-            return art ? (
+            return (
               <Image
                 key={project.id}
                 src={art.src}
@@ -205,7 +207,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
                 sizes="(min-width: 900px) 22vw, 48vw"
                 loading="eager"
               />
-            ) : null;
+            );
           })}
         </div>
       </div>

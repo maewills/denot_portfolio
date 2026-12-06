@@ -15,7 +15,7 @@
  * - Ko-fi's button opens Ko-fi's own panel in a popup over the page, made
  *   from the Ko-fi address (src/components/KofiPopup.tsx). Nothing loads
  *   from Ko-fi until the visitor presses it (this site's browser contacts
- *   nobody else unasked: src/lib/field-notes/media.ts).
+ *   nobody else unasked: src/lib/media/media.ts).
  * - Sponsoring a project is through GitHub Sponsors: REPO THEM, the one
  *   project open to sponsors, has a button straight there. No button opens
  *   an email.
@@ -27,7 +27,9 @@
  *
  * The words are Site Copy slots (`support.*`, src/lib/copy/site-copy.ts).
  */
-import type { IconName } from "@/components/SocialIcon";
+import { parseUrl, sameSite } from "@/lib/site-url";
+
+import type { IconName } from "./icons";
 
 export const SPONSOR_PATH = "/sponsor";
 
@@ -44,14 +46,10 @@ const HOSTS: Record<Way, readonly string[]> = {
 
 /** A way's address, if it is a real https address on that way's own site. */
 export function wayUrl(way: Way, raw: string): string | undefined {
-  try {
-    const url = new URL(raw.trim());
-    if (url.protocol !== "https:" || !HOSTS[way].includes(url.hostname)) return undefined;
-    if (way === "githubsponsors" && !url.pathname.startsWith("/sponsors/")) return undefined;
-    return url.toString();
-  } catch {
-    return undefined;
-  }
+  const url = parseUrl(raw.trim());
+  if (!url || url.protocol !== "https:" || !HOSTS[way].includes(url.hostname)) return undefined;
+  if (way === "githubsponsors" && !url.pathname.startsWith("/sponsors/")) return undefined;
+  return url.toString();
 }
 
 /** Megan's GitHub Sponsors page, where a sponsor backs REPO THEM. */
@@ -68,13 +66,13 @@ export function githubSponsorsUrl(links: Record<string, string> | undefined): st
  *  button's popup shows. */
 export function kofiPanelUrl(kofiUrl: string): string | undefined {
   const url = wayUrl("kofi", kofiUrl);
-  const name = url ? new URL(url).pathname.split("/").filter(Boolean)[0] : undefined;
+  const name = url ? parseUrl(url)?.pathname.split("/").filter(Boolean)[0] : undefined;
   if (!name || !/^[A-Za-z0-9_-]{1,64}$/.test(name)) return undefined;
   return `https://ko-fi.com/${name}/?hidefeed=true&widget=true&embed=true&preview=true`;
 }
 
 /**
- * The work a sponsor can back, by its id in src/data/projects.ts. REPO THEM,
+ * The work a sponsor can back, by its id in src/lib/site/projects.ts. REPO THEM,
  * free and open source, is the one open to sponsors now.
  */
 export const SPONSORED = ["repothem"] as const;
@@ -91,18 +89,13 @@ export const INVOLVED = [
 ] as const;
 export type Involved = (typeof INVOLVED)[number]["id"];
 
-const bareHost = (host: string) => host.replace(/^www\./, "");
-
 /** Where a project's "get involved" button goes: its Site Copy row's Link
  *  when that is https on the project's own site, otherwise the page above. */
 export function involvedUrl(id: Involved, links: Record<string, string> | undefined): string {
   const fallback = INVOLVED.find((item) => item.id === id)!.url;
-  try {
-    const url = new URL((links?.[`support.involved.${id}`] ?? "").trim());
-    if (url.protocol === "https:" && bareHost(url.hostname) === bareHost(new URL(fallback).hostname)) return url.toString();
-  } catch {
-    // no Link, or not an address
-  }
+  // no Link, or not an address: the page above
+  const url = parseUrl((links?.[`support.involved.${id}`] ?? "").trim());
+  if (url?.protocol === "https:" && sameSite(url, new URL(fallback))) return url.toString();
   return fallback;
 }
 

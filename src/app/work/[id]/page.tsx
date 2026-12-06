@@ -4,14 +4,8 @@ import { notFound } from "next/navigation";
 
 import styles from "@/components/case-study/CaseStudy.module.css";
 import { loadStudy } from "@/components/case-study/study";
-import { findProject, projects, workUrl } from "@/data/projects";
-import { getSiteContent } from "@/lib/content/store";
-import { entryMetadata, workMetadata } from "@/lib/copy/metadata";
-import { entriesWithWords } from "@/lib/copy/pages";
-import { resolveCopy } from "@/lib/copy/slots";
-import { ENTRY_STUDY_SLOTS } from "@/lib/copy/surfaces";
-import { makeT } from "@/lib/copy/words";
-import { ENTRIES, entryUrl, findEntry } from "@/lib/site/portfolio";
+import { projects } from "@/lib/site/projects";
+import { ENTRIES } from "@/lib/site/portfolio";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,12 +20,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const project = findProject(id);
-  if (project) return workMetadata(await getSiteContent(), project, workUrl(project));
-  if (!findEntry(id)) return {};
-  const content = await getSiteContent();
-  const entry = entriesWithWords(makeT(resolveCopy(content.copy, ENTRY_STUDY_SLOTS))).find((e) => e.slug === id)!;
-  return entryMetadata(content, entry, entryUrl(entry));
+  return (await loadStudy(id))?.metadata ?? {};
 }
 
 /**

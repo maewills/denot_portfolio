@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 import { escapeXml, rfc822, rssFeed } from "./feed";
 
 const note = (over: Partial<FieldNote>): FieldNote => ({

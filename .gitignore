@@ -47,3 +47,7 @@ next-env.d.ts
 
 # frame SVGs written by `npm run frames -- --svg`, to look at
 /public/frames/*.svg
+
+# desloppify: local state
+.desloppify/
+scorecard.png

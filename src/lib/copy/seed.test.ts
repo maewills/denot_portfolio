@@ -7,10 +7,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startFakeNotion, type FakeNotion } from "../../../e2e/support/fake-notion.mts";
 import { notionWith } from "@/lib/notion/client";
-import { readContent } from "@/lib/notion/posts";
+import { readContent } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 import { copyRowProperties, planSeed, publishedStatus, readSiteCopyRows, seedCopy, type CopyRow } from "./seed";
-import { DEFAULT_COPY } from "./site-copy";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 const row = (key: string, text: string, extra: Partial<CopyRow> = {}): CopyRow => ({ id: key, key, text, published: true, picture: false, ...extra });
 

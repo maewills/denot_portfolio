@@ -5,6 +5,8 @@
  * who already chose keep their choice.
  */
 
+import { local } from "@/lib/safe-storage";
+
 export type ConsentState = "granted" | "denied" | "unset";
 
 export const ANALYTICS_CONSENT_KEY = "analytics-consent"; // "true" | "false"
@@ -16,24 +18,22 @@ export const OPEN_CONSENT_EVENT = "denot:open-consent";
 /** Window event fired once a choice is made and the banner goes away. */
 export const CONSENT_CLOSED_EVENT = "denot:consent-closed";
 
+/**
+ * The visitor's choice. Where storage is blocked (private mode, disabled
+ * cookies) it is undecided until they choose, then their choice for this
+ * page view (src/lib/safe-storage.ts holds it).
+ */
 export function readConsent(): ConsentState {
-  try {
-    const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
-    if (value === "true") return "granted";
-    if (value === "false") return "denied";
-  } catch {
-    // Storage blocked (private mode, disabled cookies): treat as undecided.
-  }
+  const value = local.get(ANALYTICS_CONSENT_KEY);
+  if (value === "true") return "granted";
+  if (value === "false") return "denied";
   return "unset";
 }
 
+/** Keeps the visitor's choice. Storage blocked, it still applies for this page view. */
 export function writeConsent(granted: boolean): void {
-  try {
-    window.localStorage.setItem(COOKIE_CONSENT_KEY, granted ? "all" : "essential");
-    window.localStorage.setItem(ANALYTICS_CONSENT_KEY, granted ? "true" : "false");
-  } catch {
-    // Storage blocked: the choice still applies for this page view.
-  }
+  local.set(COOKIE_CONSENT_KEY, granted ? "all" : "essential");
+  local.set(ANALYTICS_CONSENT_KEY, granted ? "true" : "false");
 }
 
 export function openConsentSettings(): void {

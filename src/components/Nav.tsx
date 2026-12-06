@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { useLeaving } from "@/lib/motion/use-leaving";
 import { entrancePlays } from "@/lib/motion/entrance";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
-import { holdPage } from "@/lib/page-hold";
+import { holdPage } from "@/lib/motion/page-hold";
 import { FestiveButton } from "@/components/season/FestiveButton";
 import { SeasonControls } from "@/components/season/SeasonControls";
 import { SeasonPrompt } from "@/components/season/SeasonPrompt";
@@ -18,8 +19,8 @@ const MENU_ID = "nav-menu";
 /** The phone menu's corners, each with a floral sprig: top left, top right, bottom right, bottom left. */
 const CORNERS = ["tl", "tr", "br", "bl"] as const;
 
-/** How the phone menu's chapters come in: one after another, rising a little. */
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+/** How long the phone menu takes to fade out (globals.css, "The phone menu", fades it in and out). */
+const MENU_FADE_MS = 200;
 
 /**
  * `home`: drawn on the home page. The home page says so rather than the nav
@@ -40,7 +41,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   const seasonRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const bulbRef   = useRef<HTMLButtonElement>(null);
-  const still     = useReducedMotion() ?? false;
+  const still     = useReducedMotion();
+  // the sheet fades out (globals.css, "The phone menu") before it is taken out
+  const sheet     = useLeaving(menuOpen, still ? 0 : MENU_FADE_MS);
   const pathname  = usePathname();
   const path      = home ? "/" : pathname;
   // The home page's intro plays for two seconds before the nav comes in;
@@ -49,9 +52,11 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
   // The home page is where the title flies into the nav (TitleFlight).
   const flightLands = home;
 
-  // Scroll detection
+  // Scroll detection: from where the page already is (scrolled before the
+  // nav hydrated, or reloaded part way down), then as it scrolls
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 48);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -255,16 +260,8 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
 
         {/* The phone menu: a sheet under the bar, to the foot of the screen,
             laid out as a book's contents page (globals.css, "The phone menu") */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              id={MENU_ID}
-              className="nav-menu md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: still ? 0 : 0.2 }}
-            >
+        {sheet.drawn && (
+            <div id={MENU_ID} className="nav-menu md:hidden" data-leaving={sheet.leaving ? "" : undefined} inert={sheet.leaving}>
               <div className="nav-menu-page">
                 {/* the site's floral sprigs, one in each corner of the page */}
                 {CORNERS.map((corner) => (
@@ -275,20 +272,9 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                     <span className="orn-fleuron" aria-hidden="true" />
                     {t("nav.menu.contents")}
                   </h2>
-                  <motion.ol
-                    className="nav-menu-contents"
-                    initial="closed"
-                    animate="open"
-                    variants={{ open: { transition: { staggerChildren: still ? 0 : 0.05, delayChildren: still ? 0 : 0.05 } } }}
-                  >
-                    {NAV_LINKS.map((link) => (
-                      <motion.li
-                        key={link.href}
-                        variants={{
-                          closed: { opacity: 0, y: still ? 0 : 10 },
-                          open: { opacity: 1, y: 0, transition: { duration: still ? 0 : 0.35, ease: EASE_OUT } },
-                        }}
-                      >
+                  <ol className="nav-menu-contents">
+                    {NAV_LINKS.map((link, i) => (
+                      <li key={link.href} style={{ "--i": i } as CSSProperties}>
                         <a
                           href={navHref(path, link.href)}
                           aria-current={isCurrent(path, link.href) ? "page" : undefined}
@@ -297,14 +283,13 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
                         >
                           <span className="nav-menu-title">{t(link.slot)}</span>
                         </a>
-                      </motion.li>
+                      </li>
                     ))}
-                  </motion.ol>
+                  </ol>
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
         {/* The opening bookmark: once per browser, home page only */}
         {home && <SeasonPrompt words={words} />}

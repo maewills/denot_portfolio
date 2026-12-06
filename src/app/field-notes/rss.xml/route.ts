@@ -2,7 +2,7 @@ import { rssFeed } from "@/lib/field-notes/feed";
 import { getSiteContent } from "@/lib/content/store";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes } from "@/lib/field-notes/select";
-import { SITE_URL } from "@/lib/notion/config";
+import { SITE_URL } from "@/lib/site-url";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;

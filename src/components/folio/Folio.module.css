@@ -381,14 +381,21 @@ button.catch:hover {
   min-height: 0;
 }
 
-.stagebox .shot {
+/* The frames are work/ProductShot.tsx's own; the book places them by the
+   screen each shows. */
+.stagebox [data-device] {
   position: absolute;
   inset: 0 10% 13% 15%;
 }
 
-.stagebox .phoneShot {
+.stagebox [data-device="phone"] {
   inset: auto 0 3% auto;
   height: 62%;
+}
+
+/* In the book the phone overlaps the browser's right side: keep its words clear of it. */
+.stagebox [data-device="desktop"] > p {
+  padding-right: 32%;
 }
 
 .mascot {
@@ -462,104 +469,6 @@ a.visit:hover::after {
   font: italic 400 max(13px, calc(var(--u) * 2.3)) / 1.2 var(--font-display);
   color: var(--color-ash);
   text-align: right;
-}
-
-/* ── Product shots ────────────────────────────────────────────────────── */
-
-.shot {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-charcoal);
-  border-radius: calc(var(--u) * 0.9);
-  background: var(--card);
-  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * -1.2) rgb(var(--shade) / 0.55);
-}
-
-.bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: calc(var(--u) * 0.6);
-  height: calc(var(--u) * 2.8);
-  padding: 0 calc(var(--u) * 1.2);
-  border-bottom: 1px solid var(--color-rule);
-  background: var(--paper-deep);
-}
-
-.bar i {
-  width: calc(var(--u) * 0.9);
-  height: calc(var(--u) * 0.9);
-  border-radius: 50%;
-  background: var(--color-rule);
-}
-
-.phoneShot {
-  aspect-ratio: 9 / 17;
-  border-radius: calc(var(--u) * 2.2);
-}
-
-.phoneShot .bar {
-  justify-content: center;
-  border: 0;
-  background: none;
-}
-
-.phoneShot .bar i {
-  display: none;
-}
-
-.phoneShot .bar::after {
-  content: "";
-  width: 28%;
-  height: calc(var(--u) * 0.7);
-  border-radius: calc(var(--u) * 1);
-  background: var(--color-rule);
-}
-
-.screen {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-.screen img {
-  object-fit: cover;
-  object-position: 50% 0;
-}
-
-/* A picture from Notion fills its screen as next/image's `fill` does. */
-.fill {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* A frame with no screenshot yet says so. */
-.soon {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  margin: 0;
-  padding: calc(var(--u) * 2);
-  font: italic 400 calc(var(--u) * 5) / 1.1 var(--font-display);
-  text-align: center;
-  color: var(--color-ash);
-}
-
-/* In the book the phone overlaps the browser's right side: keep its words clear of it. */
-.stagebox .shot:not(.phoneShot) .soon {
-  padding-right: 32%;
-}
-
-.phoneShot .soon {
-  font-size: calc(var(--u) * 2.6);
 }
 
 /* ── One page at a time (phones) ──────────────────────────────────────── */

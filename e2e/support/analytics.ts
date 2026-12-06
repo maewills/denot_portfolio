@@ -185,7 +185,12 @@ function decodePostHog(url: URL, body: Buffer | null): PostHogEvent[] {
     raw = Buffer.from(decodeURIComponent(text.slice(5)), "base64");
     text = raw.toString("utf8");
   }
-  const json = JSON.parse(text);
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`the stand-in PostHog could not read what ${url.pathname} was sent: ${text.slice(0, 200)}`);
+  }
   return Array.isArray(json) ? json : (json.batch ?? [json]);
 }
 

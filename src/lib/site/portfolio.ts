@@ -2,7 +2,7 @@
  * The Work page (src/app/work): everything Megan has made, by theme.
  *
  * Every piece of work on it has a case study of its own, at /work/<id>:
- *  - the Selected Work case studies (src/data/projects.ts): a page in the
+ *  - the Selected Work case studies (src/lib/site/projects.ts): a page in the
  *    home page's book too, and the long story (problem, decisions, proof);
  *  - the entries below: the rest of the work from her CV, told shorter (what
  *    it is, what she did, what came of it) by EntryStudyContent
@@ -10,15 +10,15 @@
  *    at /work#<slug>, that leads to its case study.
  *
  * Every word is the fallback for a Site Copy slot (`portfolio.*`,
- * src/lib/copy/pages.ts): a ticked row in Notion replaces it. A work's own
+ * src/lib/copy/profile.ts): a ticked row in Notion replaces it. A work's own
  * Work row in Notion can set its name, kind, line, role, client, link and
- * theme too, over both (./work-words.ts).
+ * theme too, over both (src/lib/pages/work-words.ts).
  *
  * Rule for client work (`clientWork: true`): low key, and no figures. No
  * percentages, scores, head-counts or reach; outcomes in words only; the
  * client named once, plainly. Its case study's title and share card name no
  * client, and search engines are asked to leave it out of their results
- * (src/lib/copy/metadata.ts). (Checked by site.test.ts.)
+ * (src/lib/seo/metadata.ts). (Checked by site.test.ts.)
  */
 export interface WorkTheme {
   id: string;
@@ -28,10 +28,8 @@ export interface WorkTheme {
   projects: string[];
 }
 
-import type { ProjectShot } from "@/types";
+import type { ProjectShot } from "@/lib/site/project-types";
 import type { Device } from "./shots";
-
-export { DEVICES, type Device } from "./shots";
 
 /** Where a piece of work lives, when it can be visited. */
 export interface WorkSite {
@@ -108,7 +106,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "google-retail-training",
     theme: "learning-journeys",
-    image: "/ghost 1.png",
+    image: "/drawings/ghost.png",
     shots: {
       desktop: {
         src: "/work/google-retail-training-desktop.jpg",
@@ -140,7 +138,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "waymo-learning-journeys",
     theme: "learning-journeys",
-    image: "/cat 1.png",
+    image: "/drawings/cat.png",
     shots: {
       desktop: { src: "/work/waymo.jpg", width: 1600, height: 900, alt: "A white Waymo self-driving car plugged in at a charging station" },
       phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners and Impact" },
@@ -164,7 +162,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "learn-chromebook",
     theme: "learning-journeys",
-    image: "/mummy.png",
+    image: "/drawings/mummy.png",
     shots: {
       desktop: {
         src: "/work/compute-with-google-desktop.jpg",
@@ -198,7 +196,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "oracle-cards",
     theme: "small-worlds",
-    image: "/moon.png",
+    image: "/scenes/moon.png",
     shots: {
       desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
       phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },
@@ -216,7 +214,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "world-zombie-day-london",
     theme: "public",
-    image: "/pumpkin 2.png",
+    image: "/drawings/pumpkin-2.png",
     shots: {
       desktop: { src: "/work/world-zombie-day-desktop.jpg", width: 1440, height: 900, alt: "World Zombie Day: London, the home page: Saturday 9 October 2027, with Register and Donate buttons" },
       phone: { src: "/work/world-zombie-day-phone.jpg", width: 440, height: 950, alt: "World Zombie Day: London on a phone: the Donate page, with a Donate today button and where the money goes" },

@@ -14,7 +14,7 @@ describe("highlight", () => {
   });
 
   it("draws the block's paper, ink and comments in the visitor's season, and never touches the code", async () => {
-    const html = (await highlight('a { color: #efe0bb; } /* #6b4f2c */', "css")) ?? "";
+    const html = (await highlight("a { color: #efe0bb; } /* #6b4f2c */", "css")) ?? "";
     expect(html).toContain("background-color:var(--k-efe0bb);color:var(--k-1a0f02)");
     expect(html).toContain("color:var(--k-6b4f2c);font-style:italic"); // the comment
     // the hex in her stylesheet is her code: it stays as she wrote it

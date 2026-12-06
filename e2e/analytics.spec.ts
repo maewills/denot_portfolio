@@ -12,12 +12,14 @@ import {
   postHogStorage,
   stopLinkNavigation,
 } from "./support/analytics";
+import { flushed, hydrated } from "./support/settle";
 
 test("sends nothing and sets no cookies before a choice is made", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
+  await page.clock.install();
   await page.goto("/");
   await expect(banner(page)).toBeVisible();
-  await page.waitForTimeout(3_000);
+  await flushed(page);
 
   expect(rec.requests.map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
@@ -59,7 +61,7 @@ test("remembers consent on the next visit", async ({ page }) => {
   rec.posthog = [];
   rec.ga = [];
   await page.goto("/privacy");
-  await page.waitForTimeout(1_500);
+  await hydrated(page);
   await expect(banner(page)).toBeHidden();
   await expect.poll(() => rec.posthog.find((e) => e.event === "$pageview" && String(e.properties.$current_url).endsWith("/privacy"))).toBeTruthy();
   await expect.poll(() => rec.gaEvent("page_view")).toBeTruthy();
@@ -113,14 +115,15 @@ test("counts a click to her YouTube or her Etsy shop on the Art page as social_c
 
 test("Essential Only sends nothing, now or on later visits", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
+  await page.clock.install();
   await page.goto("/");
   await essentialOnly(page);
   await stopLinkNavigation(page);
   await page.locator('[data-track-location="hero"]').getByRole("link", { name: "Say hello!" }).click();
-  await page.waitForTimeout(2_000);
+  await flushed(page);
 
   await page.reload();
-  await page.waitForTimeout(3_000);
+  await flushed(page);
   await expect(banner(page)).toBeHidden();
 
   expect(rec.requests.map(String)).toEqual([]);
@@ -130,6 +133,7 @@ test("Essential Only sends nothing, now or on later visits", async ({ page }) =>
 
 test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
+  await page.clock.install();
   await page.goto("/");
   await acceptAll(page);
   await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
@@ -151,11 +155,11 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
   expect(await postHogStorage(page)).toEqual([]);
   expect(await gaDisabled(page)).toBe(true);
 
-  await page.waitForTimeout(3_000); // let anything already queued flush
+  await flushed(page); // anything already queued has gone
   const before = rec.requests.length;
   await stopLinkNavigation(page);
   await page.locator('[data-track-location="hero"]').getByRole("link", { name: "Say hello!" }).click();
-  await page.waitForTimeout(5_000);
+  await flushed(page);
 
   expect(rec.requests.slice(before).map(String)).toEqual([]);
   expect(rec.posthogEvent("contact_clicked")).toBeUndefined();
@@ -167,7 +171,7 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
   // Later visit: still withdrawn, nothing loaded, nothing stored.
   const beforeReload = rec.requests.length;
   await page.reload();
-  await page.waitForTimeout(3_000);
+  await flushed(page);
   await expect(banner(page)).toBeHidden();
   expect(rec.requests.slice(beforeReload).map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
@@ -182,6 +186,7 @@ test("withdrawing consent in one tab stops analytics in other open tabs", async 
 
   const other = await context.newPage();
   const otherRec = await AnalyticsRecorder.attach(other);
+  await other.clock.install();
   await other.goto("/privacy");
   await expect.poll(() => otherRec.posthogEvent("$pageview")).toBeTruthy();
   await expect.poll(() => otherRec.gaEvent("page_view")).toBeTruthy();
@@ -193,14 +198,14 @@ test("withdrawing consent in one tab stops analytics in other open tabs", async 
   await expect.poll(() => analyticsCookies(page)).toEqual([]);
 
   await expect.poll(() => gaDisabled(other)).toBe(true);
-  await other.waitForTimeout(3_000); // let anything already queued flush
+  await flushed(other); // anything already queued has gone
   const before = otherRec.requests.length;
   // Keep the other tab busy: replay and gtag would react to this.
   await other.mouse.move(200, 300);
   await other.mouse.wheel(0, 1_500);
   await stopLinkNavigation(other);
   await other.locator("h1").first().click();
-  await other.waitForTimeout(5_000);
+  await flushed(other);
 
   expect(otherRec.requests.slice(before).map(String)).toEqual([]);
   expect(await analyticsCookies(other)).toEqual([]);
@@ -330,7 +335,10 @@ test.describe("a page that was reloaded says how it came about (page_reloaded)",
     expect(await leftWord(page)).toBeNull(); // what the home page left was not for this page
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await page.waitForTimeout(2_000);
+    // The page come back has said what it says on arriving: page_reloaded
+    // would go with its $pageview, as the reload tests above show. (No fake
+    // clock: page_reloaded reads real time across the pages.)
+    await expect.poll(() => rec.posthog.filter((e) => e.event === "$pageview").length).toBeGreaterThanOrEqual(3);
     expect(await leftWord(page)).toBeNull();
     expect(rec.posthogEvent("page_reloaded")).toBeUndefined();
     expect(rec.gaEvent("page_reloaded")).toBeUndefined();
@@ -345,7 +353,8 @@ test.describe("a page that was reloaded says how it came about (page_reloaded)",
     await essentialOnly(page);
     await page.reload(); // refused
     expect(await page.evaluate(() => window.sessionStorage.getItem("e2e-left-at-pagehide"))).toBe("null");
-    await page.waitForTimeout(2_000);
+    // refused, analytics never loads: nothing waits to be sent once the page has run
+    await hydrated(page);
     expect(rec.requests.map(String)).toEqual([]);
   });
 });

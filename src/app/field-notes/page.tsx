@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { getSiteContent } from "@/lib/content/store";
-import { ownXCard, pagePicture } from "@/lib/copy/metadata";
+import { ownXCard, pagePicture } from "@/lib/seo/metadata";
 import { blogJsonLd, fieldNotesT } from "@/lib/field-notes/meta";
 import { featuredFirst, liveNotes, tags } from "@/lib/field-notes/select";
 
@@ -45,16 +45,16 @@ export default async function FieldNotesPage() {
   return (
     <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("field-notes.name")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {t("field-notes.name")}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {t("field-notes.intro")}
         </p>
-        <div className="fn-header-foot" data-fn-reveal="">
+        <div className="fn-header-foot" data-enter="">
           <TagRow tags={tags(live)} t={t} />
           <a href="/field-notes/rss.xml" className="fn-rss">
             {t("field-notes.rss")}

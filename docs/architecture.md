@@ -1,0 +1,81 @@
+# How the code is laid out
+
+Notion is the source of every word and picture (see `CLAUDE.md`); the code
+reads it, lays it over its own fallback words, and draws the pages.
+
+## `src/lib`: layers, lowest first
+
+Each package imports only from the ones above it in this table.
+`src/lib/layers.test.ts` reads every import and fails if one points the
+other way, so two packages can never come to depend on each other.
+`field-notes` here is what the notes are made into that is not drawn: the
+feed, their metadata, which show and in what order, code highlighting and
+Notion's colours. What draws them is `src/components/field-notes`.
+
+| Package | What it holds |
+| --- | --- |
+| `analytics`, `bio-scene`, `frames`, `hooks`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
+| `notion`, `motion`, `season` | `notion` is Notion as it is: the client, blocks and properties, and the database's rows read by their Kind (`rows.ts`), each Kind meaning what the database says it does (an unticked Art row takes its chapter off the Art page; a Page row's Slug names a page). It imports nothing of the site's: which pages there are, and how their words are laid out, are `pages`' and `site`'s to say. |
+| `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
+| `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
+| `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), the reader a component uses (`words.ts`, `reader.ts`), and the seed that adds a Site Copy row for each slot Notion has none for (`seed.ts`). |
+| `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`). |
+| `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
+| `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed, selection and highlighting; the brand's files. |
+
+### The words' path: `site`, `copy`, `pages`, `content`
+
+Four packages carry a word from the code and Notion to a page, each one
+step on. Their names alone do not say which step, so, in order:
+
+- `site`: the code's facts and fallback words, in data files (`person.ts`, `projects.ts`, `portfolio.ts`). Imports `notion`, `media`, the seasons and the standalone packages; no words by slot.
+- `copy`: every word by its Site Copy slot, the code's with Notion's rows over them (`site-copy.ts`, `slots.ts`, `profile.ts`, `projects.ts`). Imports `site` and below.
+- `pages`: the bodies of Notion's Page and Work rows, read and laid over their page's or work's slots. Not the routes: those are `src/app`. Imports `copy` and below.
+- `content`: the one read of Notion (`store.ts`), with `pages` and `copy` applied, cached for every route. Imports `pages` and below.
+
+`hooks` only asks about the visitor's browser (the ask for less motion, a
+phone's width); what moves something, brings it in or takes it away, or
+holds the page still under a sheet (`page-hold.ts`), is `motion`'s, and may
+lean on `hooks` to ask.
+
+`season` keeps the season as the visitor has it at its root (`season.ts`,
+`store.ts`, `storage.ts`, `boot.ts`); `season/scene` draws its scenes and
+what falls, and `season/tokens` makes its colours.
+
+`src/lib/site-url.ts` (the site's own address), `src/lib/gsap.ts`,
+`src/lib/clamp.ts` (a number held between two bounds) and
+`src/lib/safe-storage.ts` (the browser's storage, safe where it is blocked;
+every use of storage but the season's boot script goes through it) and
+`src/lib/text-key.ts` (words as the site compares them: one key for every name
+and heading it matches by, in `notion` and `pages` alike) import nothing from `src/lib` and may
+be read by any layer; `layers.test.ts` holds them to it,
+and to being the only modules at the root.
+
+Nothing in `src/lib` imports a component, but for `brand/stamp.ts`, which
+draws the bookplate into the brand's files at build time.
+
+## `src/components`
+
+Shared pieces of every page sit at the root (the nav, the footer, the page
+frame and its entrance, `Reveal`, the cookie banner). Each part of the site
+has a folder: `home`, `folio` and `case-study` (the work), `art`,
+`field-notes`, `links`, `season`, `ornaments`. `work` holds the pieces the
+book, the studies and the Work page all draw (the screenshot frames, the
+paragraphs, roman numbers), so `folio` and `case-study` lean on it and never
+on each other.
+
+`field-notes/blocks` draws a note's Notion blocks (the view side of
+`src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy
+button); the rest of `field-notes` is the notes' own cards, shelf, tag row,
+sign-off and frame.
+
+## `src/app`
+
+Each page reads its words from `src/lib/content/store.ts` and resolves the
+slots it draws. The home page hands them to one component
+(`src/components/home/HomePage.tsx`), since what it draws moves in the
+browser. The inner pages are drawn on the server only, and each is drawn
+once, so each sets its own markup in its route and borrows components only
+for the pieces more than one page draws: About, CV, Work, Art and Sponsor
+inside `PageFrame`, Privacy and Terms inside `LegalPage`, the links page
+over `BioScene`. Field Notes' pages are made of `field-notes` components.

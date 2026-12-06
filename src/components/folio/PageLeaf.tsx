@@ -14,12 +14,12 @@ import {
 } from "./flip-math";
 import styles from "./Folio.module.css";
 
-export interface LeafHandle {
+export type LeafHandle = {
   /** Pose the page: 0 lying on the right, 1 turned over to the left. */
   set(progress: number): void;
-}
+};
 
-interface PageLeafProps {
+type PageLeafProps = {
   ref?: Ref<LeafHandle>;
   /** The side facing up before the turn, and the side facing up after it. */
   front: ReactNode;
@@ -29,7 +29,7 @@ interface PageLeafProps {
   mode: FolioMode;
   /** The pose to mount in, so a page turning back never flashes on the right. */
   start: number;
-}
+};
 
 /** Strips overlap by a hair so no seam shows between them. */
 const OVERLAP = 0.8;

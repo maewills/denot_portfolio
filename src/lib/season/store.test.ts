@@ -18,9 +18,9 @@ let nights: CustomEvent<import("./store").NightDetail>[];
 let startAgain: ReturnType<typeof vi.fn>;
 
 /** SeasonNight's part: take the change on and remember it, to swap at "full dark". */
-const takeNight = (event: Event) => {
+const takeNight = (event: CustomEvent<import("./store").NightDetail>) => {
   event.preventDefault();
-  nights.push(event as CustomEvent<import("./store").NightDetail>);
+  nights.push(event);
 };
 
 function motion(allowed: boolean) {
@@ -37,7 +37,7 @@ beforeEach(async () => {
   track = (await import("@/lib/analytics")).track as unknown as ReturnType<typeof vi.fn>;
   track.mockClear();
   startAgain = vi.fn();
-  vi.spyOn(store.page, "startAgain").mockImplementation(startAgain);
+  vi.spyOn(store.pageReload, "startAgain").mockImplementation(startAgain);
   nights = [];
   window.addEventListener(store.SEASON_NIGHT_EVENT, takeNight);
   document.documentElement.setAttribute("data-season", "autumn");
@@ -91,7 +91,7 @@ describe("a change of season on a page without an opening", () => {
 
   it("says a season was chosen at once, before dusk falls, with where it was chosen", () => {
     const chosen: CustomEvent<import("./store").ChosenDetail>[] = [];
-    const onChosen = (event: Event) => chosen.push(event as CustomEvent<import("./store").ChosenDetail>);
+    const onChosen = (event: CustomEvent<import("./store").ChosenDetail>) => chosen.push(event);
     window.addEventListener(store.SEASON_CHOSEN_EVENT, onChosen);
     store.setSeason("winter", "prompt");
     window.removeEventListener(store.SEASON_CHOSEN_EVENT, onChosen);
@@ -106,10 +106,10 @@ describe("a change of season on the home page", () => {
   });
 
   it("knows the page has an opening", () => {
-    vi.mocked(store.page.startAgain).mockRestore();
-    expect(store.page.hasOpening()).toBe(true);
+    vi.mocked(store.pageReload.startAgain).mockRestore();
+    expect(store.pageReload.hasOpening()).toBe(true);
     document.body.innerHTML = "";
-    expect(store.page.hasOpening()).toBe(false);
+    expect(store.pageReload.hasOpening()).toBe(false);
   });
 
   it("falls to night, then starts the page again instead of swapping in place", async () => {
@@ -162,17 +162,17 @@ describe("a change of season on the home page", () => {
 
 describe("starting again", () => {
   it("reloads without the browser putting back the scroll, then settles once loaded", async () => {
-    vi.mocked(store.page.startAgain).mockRestore();
+    vi.mocked(store.pageReload.startAgain).mockRestore();
     const reload = vi.fn();
     vi.stubGlobal("location", { ...window.location, reload });
     window.history.scrollRestoration = "auto";
-    store.page.startAgain();
+    store.pageReload.startAgain();
     expect(window.history.scrollRestoration).toBe("manual");
     expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBe("1");
     expect(reload).toHaveBeenCalledOnce();
 
     // the page loads again (document.readyState is "complete" here)
-    store.page.settle();
+    store.pageReload.settle();
     expect(window.sessionStorage.getItem(store.STARTED_AGAIN_KEY)).toBeNull();
     await settle();
     expect(window.history.scrollRestoration).toBe("auto");
@@ -180,7 +180,7 @@ describe("starting again", () => {
 
   it("leaves the browser's scroll alone on an ordinary visit", async () => {
     window.history.scrollRestoration = "manual";
-    store.page.settle();
+    store.pageReload.settle();
     await settle();
     expect(window.history.scrollRestoration).toBe("manual");
     window.history.scrollRestoration = "auto";
@@ -205,9 +205,11 @@ describe("a page React has to draw again", () => {
     document.documentElement.setAttribute("data-deco", "off");
     document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
   };
+  let stopListening = () => {};
+  afterEach(() => stopListening());
   const changes = () => {
     const seen: string[] = [];
-    window.addEventListener(store.SEASON_CHANGE_EVENT, () => seen.push(season() ?? ""));
+    stopListening = store.subscribeToSeason(() => seen.push(season() ?? ""));
     return seen;
   };
 
