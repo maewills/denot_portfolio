@@ -16,6 +16,11 @@ import { errorText } from "@/lib/log/log";
  *  content is all the site needs. Server-only: never NEXT_PUBLIC_. */
 export const notionToken = (): string | undefined => cleanToken(process.env.NOTION_TOKEN);
 
+/** The token `npm run notion:seed-copy` adds rows with: NOTION_SEED_TOKEN, an
+ *  integration that may also insert content, so the site's own stays
+ *  read-only; else the site's. Cleaned as the site's is. */
+export const seedToken = (): string | undefined => cleanToken(process.env.NOTION_SEED_TOKEN) ?? notionToken();
+
 /** A token as pasted, without what rides along: invisible characters, quotes
  *  and a "Bearer " in front. */
 export function cleanToken(raw: string | undefined): string | undefined {

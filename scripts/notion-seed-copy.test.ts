@@ -38,6 +38,8 @@ async function start(...args: string[]) {
   return said.join("\n");
 }
 
+const DB = "1f16c0de-0000-4000-8000-00000000abcd";
+
 const argv = process.argv;
 beforeEach(() => {
   vi.resetModules();
@@ -46,7 +48,7 @@ beforeEach(() => {
   notion.notionWith.mockClear();
   said = [];
   vi.spyOn(console, "log").mockImplementation((line: string) => void said.push(line));
-  vi.stubEnv("NOTION_DATABASE_ID", "db-1");
+  vi.stubEnv("NOTION_DATABASE_ID", DB);
   vi.stubEnv("NOTION_TOKEN", "site-token");
   vi.stubEnv("NOTION_SEED_TOKEN", "");
 });
@@ -60,8 +62,7 @@ describe("npm run notion:seed-copy", () => {
   it("stops, saying what to set, without a database or a token", async () => {
     vi.stubEnv("NOTION_DATABASE_ID", " ");
     await expect(start()).rejects.toThrow("fail: Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN)");
-    vi.resetModules();
-    vi.stubEnv("NOTION_DATABASE_ID", "db-1");
+    vi.stubEnv("NOTION_DATABASE_ID", DB);
     vi.stubEnv("NOTION_TOKEN", "");
     await expect(start()).rejects.toThrow("fail: Set NOTION_DATABASE_ID");
     expect(seed.seedCopy).not.toHaveBeenCalled();
@@ -72,12 +73,26 @@ describe("npm run notion:seed-copy", () => {
     seed.seedCopy.mockResolvedValue(report({ created: ["a", "b"] }));
     const out = await start();
     expect(notion.notionWith).toHaveBeenCalledWith("seed-token");
-    expect(notion.findDataSource).toHaveBeenCalledWith({ token: "seed-token" }, "db-1");
+    expect(notion.findDataSource).toHaveBeenCalledWith({ token: "seed-token" }, DB);
     const [client, options] = seed.seedCopy.mock.calls[0] as [unknown, Options];
     expect(client).toEqual({ token: "seed-token" });
     expect(options).toMatchObject({ dataSourceId: "source-1", status: "Published", dryRun: false, schema: { titleProperty: "Title" } });
     expect(out).toContain("Added 2 rows.");
     expect(out).toContain("Done.");
+  });
+
+  it("reads the token and database as the site does: a pasted Bearer and quotes dropped, the ID taken from the database's link", async () => {
+    vi.stubEnv("NOTION_SEED_TOKEN", ' "Bearer seed-token\u200B" ');
+    vi.stubEnv("NOTION_DATABASE_ID", "https://www.notion.so/team/Denot-content-1f16c0de00004000800000000000abcd?v=2a2b");
+    seed.seedCopy.mockResolvedValue(report());
+    await start();
+    expect(notion.notionWith).toHaveBeenCalledWith("seed-token");
+    expect(notion.findDataSource).toHaveBeenCalledWith({ token: "seed-token" }, DB);
+  });
+
+  it("stops when the database's link has no ID in it", async () => {
+    vi.stubEnv("NOTION_DATABASE_ID", "https://www.notion.so/team/Denot-content");
+    await expect(start()).rejects.toThrow("fail: Set NOTION_DATABASE_ID");
   });
 
   it("falls back to the site's token, and says one row in the singular", async () => {
