@@ -283,11 +283,12 @@ describe("what a body fills, gathered", () => {
     set("cv.job.1.client", "");
     count("cv.skill", 0);
     count("cv.job", 2);
-    whole("cv.do", ["Design", "", "Build"]);
+    whole("cv.do", [{ text: "Design" }, { text: "" }, { text: "Build" }]);
     whole("cv.intro", []);
     expect(words).toEqual({
       slots: { "cv.earlier": "Before that.", "cv.job.1.client": "", "cv.do.1": "Design", "cv.do.2": "Build" },
       lists: { "cv.job": 2, "cv.do": 2 },
+      edited: {},
     });
   });
 });
@@ -310,8 +311,8 @@ describe("the closing", () => {
 
 describe("leaving something out", () => {
   it("changes nothing: a part, a piece or a field the body leaves out keeps its words, and a seq its other places", () => {
-    expect(read("privacy", [])).toEqual({ slots: {}, lists: {} });
-    expect(read("privacy", [h2("Your Rights")])).toEqual({ slots: { "privacy.rights.title": "Your Rights" }, lists: {} });
+    expect(read("privacy", [])).toEqual({ slots: {}, lists: {}, edited: {} });
+    expect(read("privacy", [h2("Your Rights")])).toEqual({ slots: { "privacy.rights.title": "Your Rights" }, lists: {}, edited: {} });
     const home = withPageBodies({}, { home: readPageBody([h2("About"), p("A new first paragraph.")]) });
     const t = makeT(resolveCopy(home, ["about."]));
     expect(t("about.body.1")).toBe("A new first paragraph.");
@@ -322,6 +323,107 @@ describe("leaving something out", () => {
 
   it("keeps the words before the first heading off the home page, which has no opening", () => {
     expect(read("home", [p("A note to myself.")]).slots).toEqual({});
+  });
+});
+
+describe("the newest edit", () => {
+  /** A block last edited at `time`, as src/lib/notion/blocks.ts keeps it. */
+  const at = (time: string, made: ReadBlock): ReadBlock => ({ ...made, edited: time });
+  const T0 = "2026-11-20T09:00:00.000Z";
+  const T1 = "2026-12-04T10:21:00.000Z";
+  const T2 = "2026-12-05T18:01:00.000Z";
+  const T3 = "2026-12-06T09:00:00.000Z";
+
+  it("dates each slot by the latest of the blocks it was read from, and a list by its newest item", () => {
+    const words = read("home", [
+      at(T1, h2("Hero")),
+      at(T2, p("Prehead: Once upon a time")),
+      at(T1, p("A first paragraph.")),
+      at(T3, p("A second.")),
+      at(T2, h2("About")),
+      at(T1, p("Title: A studio")),
+      at(T1, p("One.")),
+      at(T3, p("Two.")),
+      at(T2, q("A quote.")),
+      at(T1, h2("Builds")),
+      at(T1, li("If one.")),
+      at(T2, li("If two.")),
+    ]);
+    expect(words.edited).toEqual({
+      "hero.prehead": T2,
+      "hero.body": T3,
+      "about.title": T1,
+      "about.body.1": T1,
+      "about.body.2": T3,
+      "about.pullquote": T2,
+      "xd.if.1": T1,
+      "xd.if.2": T2,
+      "xd.if": T2,
+    });
+    // a section's title is its heading's words, dated by the heading
+    expect(read("privacy", [at(T2, h2("Your Rights"))]).edited).toEqual({ "privacy.rights.title": T2 });
+    // a labelled line dates its label and its value
+    expect(read("privacy", [at(T1, h2("Information We Collect")), at(T3, bli("Visit logs:", " counted, never kept"))]).edited).toEqual({
+      "privacy.collect.title": T1,
+      "privacy.collect.logData.label": T3,
+      "privacy.collect.logData": T3,
+    });
+  });
+
+  it("keeps the dates when a divider's words fold into the part before it", () => {
+    const title = code(`portfolio.theme.${THEMES[0].id}.title`)!;
+    const words = read("work", [at(T1, p("Intro.")), at(T1, h2(title)), at(T1, p("Its intro.")), at(T2, hr()), at(T3, p("Folded in."))]);
+    expect(words.edited).toEqual({ "portfolio.ui.intro": T1, [`portfolio.theme.${THEMES[0].id}.title`]: T1, [`portfolio.theme.${THEMES[0].id}.intro`]: T3 });
+  });
+
+  it("lets a Site Copy row edited after the body's line win, and a line edited after the row win", () => {
+    const bodies = {
+      home: readPageBody([
+        at(T1, h2("Hero")),
+        at(T1, p("Prehead: Written for her")),
+        at(T1, p("A body written for her.")),
+        at(T1, h2("About")),
+        at(T1, p("Title: A one-person studio")),
+        at(T3, p("Rewritten in the body since.")),
+      ]),
+    };
+    const copy = { "hero.prehead": "ONCE UPON A TIME", "hero.body": "Her newer words.", "about.title": "Her older words", "about.body.1": "Her row, before the body's line." };
+    const rows = { "hero.prehead": T2, "hero.body": T2, "about.title": T0, "about.body.1": T2 };
+    const t = makeT(resolveCopy(withPageBodies(copy, bodies, rows), ["hero.", "about."]));
+    expect(t("hero.prehead")).toBe("ONCE UPON A TIME");
+    expect(t("hero.body")).toBe("Her newer words.");
+    expect(t("about.title")).toBe("A one-person studio");
+    expect(t("about.body.1")).toBe("Rewritten in the body since.");
+  });
+
+  it("lets the body win in a tie, or when either time is unknown, as it always has", () => {
+    const bodies = { home: readPageBody([at(T2, h2("Hero")), at(T2, p("Prehead: The body's")), h2("About"), p("Title: Undated")]) };
+    const copy = { "hero.prehead": "The row's", "about.title": "The row's title" };
+    expect(withPageBodies(copy, bodies, { "hero.prehead": T2, "about.title": T3 })).toMatchObject({ "hero.prehead": "The body's", "about.title": "Undated" });
+    expect(withPageBodies(copy, bodies)).toMatchObject({ "hero.prehead": "The body's", "about.title": "Undated" });
+  });
+
+  it("keeps a list item whose row was edited after the body's list, and blanks the rest past its last", () => {
+    const bodies = { privacy: readPageBody([at(T1, h2("Your Rights")), at(T1, li("Ask")), at(T2, li("Object"))]) };
+    const copy = { "privacy.rights.3": "Her third, added since", "privacy.rights.4": "An older fourth" };
+    const out = withPageBodies(copy, bodies, { "privacy.rights.3": T3, "privacy.rights.4": T1 });
+    expect(itemsOf(makeT(resolveCopy(out, ["privacy."])), "privacy.rights", 0)).toEqual(["Ask", "Object", "Her third, added since"]);
+    expect(out["privacy.rights.4"]).toBe("");
+  });
+
+  it("takes her edits since a home page body was written for her from the site's words: a merged line, the lines it replaced unticked", () => {
+    // the body, written on one day from the code's words, every block dated then
+    const written = pageBodyBlocks("home", makeT(DEFAULT_COPY)).map((made) => ({ ...made, id: `w${++n}`, edited: T1 }) as unknown as ReadBlock);
+    const merged = "Megan designs digital experiences. With a steady pull toward the vintage and the uncanny, a taste for the surreal and a fondness for mystery.";
+    // her rows the next day, as readContent gives them: an unticked line that can go is ""
+    const copy: SiteCopy = { "hero.prehead": "ONCE UPON A TIME", "about.body.3": merged, "about.body.2": "", "about.body.4": "", "about.body.5": "", "about.body.7": "" };
+    const rows = Object.fromEntries(Object.keys(copy).map((key) => [key, T2]));
+    const t = makeT(resolveCopy(withPageBodies(copy, { home: readPageBody(written) }, rows), ["hero.", "about."]));
+    expect(t("hero.prehead")).toBe("ONCE UPON A TIME");
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map((k) => t(`about.body.${k}` as SlotKey))).toEqual([code("about.body.1"), "", merged, "", "", code("about.body.6"), "", code("about.body.8")]);
+    // the lines she left alone keep the body's words
+    expect(t("hero.title")).toBe(code("hero.title"));
+    expect(t("about.pullquote")).toBe(code("about.pullquote"));
   });
 });
 

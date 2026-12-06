@@ -56,6 +56,18 @@ describe("fetchBlockTree", () => {
     expect(calls).toEqual(["root@0"]);
   });
 
+  it("keeps when each block was last edited, so a Page row's line can be weighed against a Site Copy row", async () => {
+    const tree = {
+      root: [para("a", "edited", { last_edited_time: "2026-12-05T18:01:00.000Z" }), { ...para("b", "a toggle"), has_children: true }],
+      b: [para("b1", "inside", { last_edited_time: "2026-12-04T10:00:00.000Z" })],
+    };
+    const blocks = await fetchBlockTree("root", lister(tree).list);
+    expect(blocks[0].edited).toBe("2026-12-05T18:01:00.000Z");
+    expect(blocks[1].children?.[0].edited).toBe("2026-12-04T10:00:00.000Z");
+    // a block Notion gives no time to has none
+    expect(blocks[1]).not.toHaveProperty("edited");
+  });
+
   it("reads a synced block's words from the original", async () => {
     const tree = {
       root: [{ id: "copy", type: "synced_block", has_children: true, synced_block: { synced_from: { block_id: "original" } } }],

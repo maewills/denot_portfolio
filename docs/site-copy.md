@@ -65,10 +65,11 @@ the fallback. See [CLAUDE.md](../CLAUDE.md).
 | The row | What the site shows |
 |---|---|
 | Ticked, with words | Those words |
-| Unticked | The words in the code, which are what the site said before Notion |
+| Unticked | The words in the code, which are what the site said before Notion. For a slot that can go (below), nothing: untick a line to take it off the page, unless another row for it is ticked. A Hidden unticked row is put away and says nothing |
 | No row at all | The words in the code |
 | Ticked, Text left empty | Nothing, for a slot that can go without leaving a gap (see below). Any other slot shows the words in the code |
 | Two rows with the same Title | The first ticked one. `npm run notion:seed-copy` lists duplicates |
+| A Page row's page tells the slot too | Whichever was edited last: the row, or the line in the page (see [A page's own row](#a-pages-own-row)) |
 
 These slots can be emptied to remove a line:
 
@@ -85,13 +86,15 @@ These slots can be emptied to remove a line:
   qualification's award leaves that one out.
 - On the About page: her roles (`profile.role.*`) and a facet's paragraphs
   (`profile.facet.*.body.*`). Emptying a question leaves it out.
+- On the home page: About's paragraphs (`about.body.1` to `about.body.8`).
+  Merge two into one row and untick the other: the page closes up.
 
 Headings, buttons, links, labels read by screen readers and metadata always
 keep words. Emptying one of those shows the code's words instead of breaking
 the page.
 
 To try new words without losing the old ones, duplicate the row, untick the
-original, and edit the copy.
+original, and edit the copy: the ticked row is the one read.
 
 ## Find a slot
 
@@ -381,6 +384,9 @@ Tests:
   holds a row for every slot plus a few edits. It checks that edited words
   show, that unticked rows are ignored, that blank rows hide list items, and
   that share pictures reach `og:image` and are served.
+  `e2e/notion-pages.spec.ts` checks the Page rows' bodies, that a Site Copy
+  row edited after a body's line wins over it, and that an unticked line that
+  can go comes off the home page.
 
 When the words moved to Notion, the site was compared to the version before
 on `/`, `/privacy`, `/terms` and the merge game (then at `/merge`, since
@@ -475,15 +481,28 @@ page (`home`). The row's page itself holds the page's words, written as a
 document that reads as the page does. Edit the document and the page says the
 new words within a minute, with no deploy.
 
-**The page wins.** What the row's page says wins over the slots' own Site
-Copy rows, which win over the code (`src/lib/pages/page-words.ts`), as a Work
-row's page does for its work. A row is read when **Published** is ticked and
-**Hidden** is not; its other fields are not read.
+**The newest edit wins, line by line.** Where the row's page and a slot's
+own Site Copy row both say something, the site shows whichever was edited
+last: Notion's edit time on the Site Copy row, against the edit time of the
+block (paragraph, bullet, heading) the line was read from
+(`src/lib/pages/page-words.ts`). So editing a line in either place shows,
+whichever you used last, and a page written for you from the site's words
+never hides an edit you make to a Site Copy row afterwards. Unticking a
+line's row (one that can go) counts as an edit too: it takes the line off,
+unless the page's line is edited after. Where either time is unknown, or
+both are the same minute, the page wins. The code's words come last. A row
+is read when **Published** is ticked and **Hidden** is not; its other fields
+are not read.
 
-So once a row's page tells a part of its page, that part's Site Copy rows
-(`cv.*`, `profile.*`, `links.item.*`, and the slots in the tables below) no
-longer change what the site says: edit the row's page instead. The rows stay as they are, and speak again for
-any part the page leaves out, or for the whole page if the row is unticked.
+This is unlike a Work row, whose page always wins over its fields and its
+Site Copy rows (above): a Work row's page is the story of that work, told
+once. A Page row's page holds many of the site's lines, so it gives way line
+by line to whatever you edited last.
+
+A list the page gives whole (below) counts from its newest item: a row for an
+item past the page's last, edited after that, shows; any other is blanked.
+The rows speak alone for any part the page leaves out, or for the whole page
+if the row is unticked.
 
 ### How the page is read
 
@@ -864,7 +883,9 @@ heading are not read.
 **Fixed places.** The home page is drawn to a design, so its sections have a
 set number of places. The card's lines and About's paragraphs fill their
 places in order: write fewer and the rest keep their words; past the last
-place, a line is not shown. The pull quote sits after the fifth paragraph
+place, a line is not shown. An About paragraph with no words (its row
+unticked or left empty, and not rewritten in the page since) is left out and
+the section closes up. The pull quote sits after the fifth paragraph
 wherever the quote block is. "Denot builds:" shows up to five bullets and the
 "If..." lines up to three: write fewer and only those show. The buttons, the
 scroll hint, the moon's alt text, the slider's words and the stamps stay Site
@@ -906,8 +927,11 @@ words. `-- cv` (or any page's Slug, such as `-- privacy`) prints one page;
 `-- --copy copy.json` lays a file of Site Copy's words (slot to words) over
 the code's first. It talks to nothing.
 
-Use it only to start a row whose page is empty. A page body already written
-is yours: nothing may write over it ([CLAUDE.md](../CLAUDE.md)).
+Use it only to start a row whose page is empty, and only when you ask for
+one. A page body already written is yours: nothing may write over it
+([CLAUDE.md](../CLAUDE.md)). A page started this way holds the words of the
+day it was written; a Site Copy row you edit after that still shows, as the
+newest edit, until you edit that line in the page.
 
 ## Pictures of the work and the art
 

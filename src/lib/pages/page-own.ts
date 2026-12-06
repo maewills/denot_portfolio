@@ -68,7 +68,7 @@ export function sortSections<P extends string>(body: PageBody, parts: OwnPart<P>
   sections.forEach((section, i) => {
     const part = at[i];
     if (!part) return;
-    const into = (known[part] ??= { name: section.name, lines: [], entries: [] });
+    const into = (known[part] ??= { name: section.name, lines: [], entries: [], ...(section.edited ? { edited: section.edited } : {}) });
     into.lines.push(...section.lines);
     into.entries.push(...section.entries);
   });

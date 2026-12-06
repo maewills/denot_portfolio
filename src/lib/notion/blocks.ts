@@ -18,7 +18,9 @@ const log = logFor("notion");
 export type ReadBlock = {
   id: string;
   type: string;
-  /** the block's last edit: part of a callout icon's /media/ address */
+  /** the block's last edit: part of a callout icon's /media/ address, and
+   *  when a Page row's line was last written (src/lib/pages/page-body.ts), which decides
+   *  whether it or a Site Copy row edited since is the newer word */
   edited?: string;
   children?: ReadBlock[];
   /** the payload under the block's own type name, e.g. `paragraph` */
@@ -85,7 +87,7 @@ function trim(raw: RawBlock): ReadBlock | null {
     };
   }
 
-  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: raw[type] ?? {} };
+  return { id, type, ...(type === "callout" || raw.last_edited_time ? { edited: raw.last_edited_time ?? "" } : {}), [type]: raw[type] ?? {} };
 }
 
 /**

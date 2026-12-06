@@ -74,7 +74,7 @@ describe("ABOUT_PAGE.words", () => {
   });
 
   it("leaves every slot as it was for an empty body", () => {
-    expect(ABOUT_PAGE.words(body([]), {})).toEqual({ slots: {}, lists: {} });
+    expect(ABOUT_PAGE.words(body([]), {})).toEqual({ slots: {}, lists: {}, edited: {} });
   });
 });
 

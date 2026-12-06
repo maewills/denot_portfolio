@@ -20,7 +20,8 @@
  *   home page's words (PAGE_BODIES): a shorter What I do, a job added to the
  *   code's, a new closing, a new bio, a button's new note, a privacy
  *   section renamed with a bold label of its own, a whole list and a new
- *   footnote, and the home page's subtitle and About's first paragraph; an
+ *   footnote, and the home page's subtitle and About's first paragraph and
+ *   title (its Site Copy row edited since, so the row's words show); an
  *   unticked CV row and a row for a page the site does not have, which it
  *   must never read;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
@@ -52,15 +53,19 @@ export const FAKE_INTRO = "Field-tested notes from the Denot workshop, written i
  * What an editor changed in the stand-in's Site Copy, to show each rule
  * (src/lib/copy/slots.ts). e2e/site-copy.spec.ts checks each one.
  */
-export const COPY_EDITS: Record<string, { text: string; published?: boolean }> = {
+export const COPY_EDITS: Record<string, { text: string; published?: boolean; edited?: string }> = {
   // a ticked row's words replace the code's
   "about.pullquote": { text: "Every word on this page is a row in Notion." },
   // a ticked row left blank hides a list item…
   "privacy.use.4": { text: "" },
   // …but never a heading: it keeps the code's words
   "privacy.use.title": { text: "" },
-  // an unticked row is never read: the code's words show
+  // an unticked row is never read: the code's words show…
   "terms.title": { text: "Words nobody published", published: false },
+  // …but a line that can go comes off its page: About's fourth paragraph on the home page
+  "about.body.4": { text: "Merged into the paragraph before, so unticked", published: false },
+  // edited after the home page's body was written: the newest edit wins over the body's line
+  "about.title": { text: "A studio of one, by lantern light", edited: "2026-12-05T18:01:00.000Z" },
   // a project's words, and a case study's own, are rows like any other
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
@@ -288,6 +293,8 @@ type Row = {
   client?: string;
   theme?: string;
   created: string;
+  /** when the row was last edited; every other row, and every block, at EDITED */
+  edited?: string;
 };
 
 function rows(base: string): Row[] {
@@ -435,11 +442,13 @@ function pageBodies(): Record<string, Spec[]> {
       b("divider"),
       p(t("Written by lantern light, and read again each autumn.")),
     ],
-    // the hero's subtitle, as a field; About's first paragraph, the rest kept
+    // the hero's subtitle, as a field; About's first paragraph, the rest
+    // kept; and About's title, written before its Site Copy row was edited
     [fakeId("page:home")]: [
       h(2, "Hero"),
       p(t("Subtitle: Lanterns for the strange.")),
       h(2, "About"),
+      p(t("Title: A title written before her row was edited")),
       p(t("Led by Megan Aileen Williams, who still trims every wick herself.")),
     ],
     [fakeId("page:cv-draft")]: [h(2, "What I do"), li("Never shown")],
@@ -580,6 +589,7 @@ function copyRows(base: string): Row[] {
       title: key,
       published: edit?.published ?? true,
       text: edit ? edit.text : words,
+      ...(edit?.edited ? { edited: edit.edited } : {}),
       ...(COPY_LINKS[key] ? { link: COPY_LINKS[key] } : {}),
       ...(picture ? { image: [{ name: picture, ...hosted(base, picture) }] } : {}),
       created: "2026-09-02T09:00:00.000Z",
@@ -620,7 +630,7 @@ function pageOf(row: Row): FakePage {
     object: "page",
     id: row.id,
     created_time: row.created,
-    last_edited_time: EDITED,
+    last_edited_time: row.edited ?? EDITED,
     in_trash: false,
     archived: false,
     icon: row.icon ?? null,

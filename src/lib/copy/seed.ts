@@ -10,7 +10,7 @@
  *
  * The report also says what an editor may want to know: rows whose words
  * differ from the code's (edited in Notion), unticked rows (the code's words
- * show), rows that name no slot (a typo in a key, or a slot the site no
+ * show, or nothing for a line that can go), rows that name no slot (a typo in a key, or a slot the site no
  * longer has), and slots with two rows (the first ticked one wins).
  */
 import { createRow, queryDataSource, type NotionClient } from "@/lib/notion/client";
@@ -38,7 +38,8 @@ export type SeedPlan = {
   missing: [key: string, words: string][];
   /** ticked rows whose words are not the code's */
   edited: string[];
-  /** slots whose only rows are unticked: the code's words show */
+  /** slots whose only rows are unticked: the code's words show, or for a
+   *  line that can go (./site-copy.ts, HIDEABLE), nothing */
   unticked: string[];
   /** rows whose key is no slot */
   unknown: string[];

@@ -185,9 +185,15 @@ const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || 
 export type DatabaseContent = {
   notes: FieldNote[];
   people: Person[];
-  /** Site Copy: slot → a ticked row's words ("" when its Text is blank);
-   *  an unticked row is left out, so the code's words show */
+  /** Site Copy: slot → a ticked row's words ("" when its Text is blank).
+   *  A slot whose only rows are unticked (and not Hidden) is "" when it is a
+   *  line that can go (`hideable`, src/lib/copy/site-copy.ts HIDEABLE), so it
+   *  is taken off its page; any other unticked row is left out, so the code's words show */
   copy: Record<string, string>;
+  /** When each slot in `copy` was last edited in Notion: its ticked row's
+   *  last edit, or its unticked row's. A Page row's line edited before that
+   *  gives way to the row (src/lib/pages/page-words.ts) */
+  copyEdited: Record<string, string>;
   /** Site Copy rows' Image: slot → the picture (share pictures) */
   pictures: Record<string, MediaRef>;
   /** Site Copy rows' Link: slot → the address its words point to */
@@ -305,12 +311,21 @@ export function readPerson(row: NotionRow): Person | null {
  * Every row a query returned, read by its Kind as the database says (see
  * above). `database` is the data source itself: a notes-only database has
  * no Site Copy, so its own description is Field Notes' intro, and site copy,
- * so it loses its em dashes as a Site Copy row's words do.
+ * so it loses its em dashes as a Site Copy row's words do. `hideable` says
+ * which slots are lines that can go (src/lib/copy/slots.ts isHideable): the
+ * copy layer's to say, above this one.
  */
-export function readContent(rows: NotionRow[], database?: Pick<Schema, "hasKind"> & { description?: string }): DatabaseContent {
+export function readContent(
+  rows: NotionRow[],
+  database?: Pick<Schema, "hasKind"> & { description?: string; hideable?: (key: string) => boolean },
+): DatabaseContent {
   const notes: FieldNote[] = [];
   const people: Person[] = [];
   const copy: Record<string, string> = {};
+  const copyEdited: Record<string, string> = {};
+  // lines that can go whose rows are unticked: slot → the latest such row's edit
+  const copyOff: Record<string, string> = {};
+  const hideable = database?.hideable ?? (() => false);
   const pictures: Record<string, MediaRef> = {};
   const links: Record<string, string> = {};
   const workOrder: Record<string, number> = {};
@@ -339,10 +354,19 @@ export function readContent(rows: NotionRow[], database?: Pick<Schema, "hasKind"
     }
     if (kind === KINDS.copy) {
       const key = rowTitle(row);
-      // an unticked row leaves its slot to the code's words
-      if (!ticked || !key || Object.hasOwn(copy, key)) continue;
+      if (!key) continue;
+      const edited = lastEditedOf(row);
+      if (!ticked) {
+        // unticked: a line that can go comes off its page, unless a ticked
+        // row says otherwise (below); a Hidden row is put away, and says nothing;
+        // any other unticked row leaves its slot to the code's words
+        if (hideable(key) && !checkboxOf(row, PROPS.hidden) && edited >= (copyOff[key] ?? "")) copyOff[key] = edited;
+        continue;
+      }
+      if (Object.hasOwn(copy, key)) continue;
       // the site's own words: no em dashes (./dashes.ts)
       copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim());
+      if (edited) copyEdited[key] = edited;
       firstWins(pictures, key, filesOf(row, PROPS.image)[0]);
       firstWins(links, key, urlOf(row, PROPS.link) || undefined);
       continue;
@@ -377,10 +401,15 @@ export function readContent(rows: NotionRow[], database?: Pick<Schema, "hasKind"
       firstWins(pageRows, slug, { id: row.id, lastEdited: lastEditedOf(row) });
     }
   }
+  for (const [key, edited] of Object.entries(copyOff)) {
+    if (Object.hasOwn(copy, key)) continue;
+    copy[key] = "";
+    if (edited) copyEdited[key] = edited;
+  }
   const artOff = [...artUnticked].filter((slug) => !artOn.has(slug));
   const intro = database && !database.hasKind ? calmDashes(database.description ?? "") : "";
   if (intro && copy["field-notes.intro"] === undefined) copy["field-notes.intro"] = intro;
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff };
+  return { notes, people, copy, copyEdited, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff };
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
@@ -474,10 +503,9 @@ export function schemaOf(properties: DataSourceProperties | undefined): Schema {
 /**
  * The body of a data-source query for what the site reads, a page at a time.
  * In a REPO THEM database: ticked posts, people, Site Copy, Work and Page rows, and
- * every Art row, ticked or not, since an unticked one takes its chapter off the Art
- * page; anything else in the database (pages, products, plans) is never fetched. An
- * unticked Site Copy row isn't either: its slot shows the code's words. In a
- * notes-only database: every ticked row.
+ * every Art row and Site Copy row, ticked or not, since an unticked one takes its
+ * chapter, or its line, off the page; anything else in the database (pages,
+ * products, plans) is never fetched. In a notes-only database: every ticked row.
  */
 export function contentQuery(schema: Schema) {
   const published = { property: PROPS.published, checkbox: { equals: true } };
@@ -487,7 +515,8 @@ export function contentQuery(schema: Schema) {
         or: [
           { and: [published, kind(KINDS.post)] },
           { and: [published, kind(KINDS.person)] },
-          { and: [published, kind(KINDS.copy)] },
+          // unticked too: an unticked row takes a line that can go off its page
+          kind(KINDS.copy),
           { and: [published, kind(KINDS.work)] },
           // unticked too: an unticked Art row takes its chapter off the page
           kind(KINDS.art),

@@ -9,7 +9,7 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
-import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords } from "./page-outline";
+import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-outline";
 import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
@@ -60,11 +60,16 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   for (const line of linesOf(body.opening)) {
     const field = OPENING_FIELDS.read(line.text);
     if (!field) tagline.push(line);
-    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1]);
-    else list(slotPath("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/));
+    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1], line);
+    else
+      list(
+        slotPath("profile", "role"),
+        field[1].split(/\s*[,\u00b7]\s*/).map((text) => ({ text, edited: line.edited })),
+      );
   }
-  put("profile.tagline", paragraphs(tagline));
-  put("profile.description", paragraphs(linesOf(known.short)));
+  put("profile.tagline", paragraphs(tagline), tagline);
+  const short = linesOf(known.short);
+  put("profile.description", paragraphs(short), short);
 
   const facets = known.facets?.entries ?? [];
   matchByName(
@@ -73,36 +78,36 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   ).forEach((at, j) => {
     if (at === undefined) return;
     const n = at + 1;
-    put(facetKey(n, "role"), facets[j].name);
-    const lines: string[] = [];
+    put(facetKey(n, "role"), facets[j].name, facets[j]);
+    const lines: Said[] = [];
     for (const line of facets[j].lines) {
       const field = FACET_FIELDS.read(line.text);
-      if (!field) lines.push(line.text);
-      else put(facetKey(n, field[0]), field[1]);
+      if (!field) lines.push(line);
+      else put(facetKey(n, field[0]), field[1], line);
     }
     list(facetKey(n, "body"), lines);
   });
 
   const questions = (known.questions?.entries ?? []).filter((entry) => entry.name);
   questions.forEach((question, i) => {
-    put(questionKey(i + 1, "q"), question.name);
-    put(questionKey(i + 1, "a"), paragraphs(question.lines));
+    put(questionKey(i + 1, "q"), question.name, question);
+    put(questionKey(i + 1, "a"), paragraphs(question.lines), question.lines);
   });
-  count(slotPath("profile", "question"), questions.length);
+  count(slotPath("profile", "question"), questions.length, questions.flatMap((question) => [question, ...question.lines]));
 
   // list items only: a paragraph there is a note to herself, never a profile
   const profiles = linesOf(known.elsewhere)
     .filter((line) => line.item)
-    .map((line) => profileLine(line.text));
+    .map((line) => ({ ...profileLine(line.text), edited: line.edited }));
   matchByName(
     profiles.map((profile) => profile.name),
     PROFILES.map((profile) => namesOf(copy, socialKey(profile.id, "label"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
     const { id } = PROFILES[at];
-    put(socialKey(id, "label"), profiles[j].name);
-    put(socialKey(id, "handle"), profiles[j].handle);
-    put(socialKey(id, "note"), profiles[j].note);
+    put(socialKey(id, "label"), profiles[j].name, profiles[j]);
+    put(socialKey(id, "handle"), profiles[j].handle, profiles[j]);
+    put(socialKey(id, "note"), profiles[j].note, profiles[j]);
   });
   return words;
 }

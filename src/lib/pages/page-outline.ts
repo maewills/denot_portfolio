@@ -37,15 +37,19 @@ import { block, divider, h2, h3, li, p, type NewBlock } from "./body-blocks";
 import { boldLabel, fieldLine, labelColon, startsWithLabel } from "./field-lines";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
- *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
-export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean };
+ *  bold words it opens with, if any (`lead`); whether it is a list item or a
+ *  quote; and when its block was last edited (`edited`, as Notion gives it),
+ *  which decides whether it or a Site Copy row edited since is the newer
+ *  word (src/lib/pages/page-words.ts). */
+export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean; edited?: string };
 
-/** An entry: a Heading 3's words, and the lines under it. */
-export type PageEntry = { name: string; lines: PageLine[] };
+/** An entry: a Heading 3's words, and the lines under it; `edited`, its heading's last edit. */
+export type PageEntry = { name: string; lines: PageLine[]; edited?: string };
 
 /** A part of the body: a Heading 1 or 2's words, its lines, then its entries.
- *  A divider starts a part with no name (`rule`): the page's closing words. */
-export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean };
+ *  A divider starts a part with no name (`rule`): the page's closing words.
+ *  `edited`: its heading's (or divider's) last edit. */
+export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean; edited?: string };
 
 /** What a Page row's body says, as written: its opening (the words before
  *  the first heading, with no name) and each part after it, in order. */
@@ -53,8 +57,11 @@ export type PageBody = { opening: PageSection; sections: PageSection[] };
 
 /** What a body says, by slot: each slot it fills, and each list it gives
  *  whole (`cv.do`, `cv.job`) with how many items it has. The site blanks the
- *  list's items past those (src/lib/pages/page-words.ts). */
-export type PageWords = { slots: Record<string, string>; lists: Record<string, number> };
+ *  list's items past those (src/lib/pages/page-words.ts). `edited` is when
+ *  each slot's words (and each list's items) were last edited in the body,
+ *  by the latest of the blocks they were read from: a Site Copy row edited
+ *  since is the newer word. A slot read from blocks with no time has none. */
+export type PageWords = { slots: Record<string, string>; lists: Record<string, number>; edited: Record<string, string> };
 
 // ---------------------------------------------------------------- outlines
 
@@ -124,7 +131,7 @@ export const namesOf = (copy: SiteCopy, key: string): string[] =>
 export const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : []);
 
 /** Lines as a paragraph slot holds them: a blank line between each. */
-export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => line.text).join("\n\n");
+export const paragraphs = (lines: readonly Said[]) => lines.map((line) => line.text).join("\n\n");
 
 /**
  * Which of the site's entries each of the body's is, by its name whatever
@@ -152,27 +159,58 @@ export function matchByName(written: readonly string[], names: readonly (readonl
   });
 }
 
-/** What a body fills, gathered: a slot is filled only with words. */
+/** Words a body gives, and when the block they were written in was last
+ *  edited (`edited`, as Notion gives it; a line read in a test has none). */
+export type Said = { text: string; edited?: string };
+
+/** What a slot's words were read from: the lines, headings or entries that gave them. */
+export type From = { edited?: string } | readonly ({ edited?: string } | undefined)[] | undefined;
+
+/** The latest of `from`'s edits; undefined when none has one. Notion's times
+ *  are all one form (`2026-12-04T10:21:00.000Z`), so they compare as words. */
+export function newestOf(from: From): string | undefined {
+  const list: readonly ({ edited?: string } | undefined)[] = Array.isArray(from) ? from : [from as { edited?: string } | undefined];
+  let out: string | undefined;
+  for (const each of list) if (each?.edited && (!out || each.edited > out)) out = each.edited;
+  return out;
+}
+
+/**
+ * What a body fills, gathered, with when each slot's words were last edited
+ * in it (`words.edited`): a slot is filled only with words, unless `set`.
+ */
 export function gather() {
-  const words: PageWords = { slots: {}, lists: {} };
-  const put = (key: string, value: string | undefined) => {
-    if (value) words.slots[key] = value;
+  const words: PageWords = { slots: {}, lists: {}, edited: {} };
+  const stamp = (key: string, from: From) => {
+    const at = newestOf(from);
+    if (at) words.edited[key] = at;
+    else delete words.edited[key];
+  };
+  /** A slot's words, read from `from`; nothing when the body gives none. */
+  const put = (key: string, value: string | undefined, from?: From) => {
+    if (!value) return;
+    words.slots[key] = value;
+    stamp(key, from);
   };
   /** A slot set as the body has it, even to nothing: a job's client, which
    *  the code may give another job at the same place in the list. */
-  const set = (key: string, value: string) => {
+  const set = (key: string, value: string, from?: From) => {
     words.slots[key] = value;
+    stamp(key, from);
   };
   /** How many entries a list the body gives whole has (`cv.job`), when the
-   *  body sets each entry's fields itself; none leaves the list as it was. */
-  const count = (key: string, n: number) => {
-    if (n) words.lists[key] = n;
+   *  body sets each entry's fields itself, read from `from`; none leaves the
+   *  list as it was. */
+  const count = (key: string, n: number, from?: From) => {
+    if (!n) return;
+    words.lists[key] = n;
+    stamp(key, from);
   };
   /** A list the body gives whole: its items, counted from 1. */
-  const list = (key: string, items: readonly string[]) => {
-    const kept = items.filter(Boolean);
-    kept.forEach((item, i) => (words.slots[itemKey(key, i + 1)] = item));
-    count(key, kept.length);
+  const list = (key: string, items: readonly Said[]) => {
+    const kept = items.filter((item) => item.text);
+    kept.forEach((item, i) => put(itemKey(key, i + 1), item.text, item));
+    count(key, kept.length, kept);
   };
   return { words, put, set, count, list };
 }
@@ -185,7 +223,12 @@ type Gathered = ReturnType<typeof gather>;
  * it sits in. A copy: the body itself is cached as read.
  */
 export function foldRules(body: PageBody): PageBody {
-  const copy = (section: PageSection): PageSection => ({ name: section.name, lines: [...section.lines], entries: section.entries.map((entry) => ({ name: entry.name, lines: [...entry.lines] })) });
+  const copy = (section: PageSection): PageSection => ({
+    name: section.name,
+    lines: [...section.lines],
+    entries: section.entries.map((entry) => ({ ...entry, lines: [...entry.lines] })),
+    ...(section.edited ? { edited: section.edited } : {}),
+  });
   const opening = copy(body.opening);
   const sections: PageSection[] = [];
   for (const section of body.sections) {
@@ -223,8 +266,9 @@ function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undef
 
 
 /** A line a structured piece takes (`at`, the piece's place in the part):
- *  its value, and for a labelled item, the item and the label as written. */
-type Claim = { at: number; value: string; item?: LabelledItem; label?: string };
+ *  its value, for a labelled item the item and the label as written, and
+ *  the line's last edit (`edited`). */
+type Claim = { at: number; value: string; item?: LabelledItem; label?: string; edited?: string };
 
 /** Each line's claim, or undefined for a line no structured piece takes. */
 type Claims = readonly (Claim | undefined)[];
@@ -244,10 +288,10 @@ function claimNamed(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
     piece.kind === "field" ? [{ at, labels: new Set([...(piece.label ? namesOf(copy, piece.label) : []), ...piece.also].map(headingKey)) }] : [],
   );
   return lines.map((line): Claim | undefined => {
-    if (line.quote && quoteAt >= 0) return { at: quoteAt, value: line.text };
+    if (line.quote && quoteAt >= 0) return { at: quoteAt, value: line.text, edited: line.edited };
     for (const { at, labels } of fields) {
       const value = fieldValue(line, labels);
-      if (value !== undefined) return { at, value };
+      if (value !== undefined) return { at, value, edited: line.edited };
     }
     return undefined;
   });
@@ -276,7 +320,7 @@ function claimLabelled(pieces: readonly Piece[], lines: readonly PageLine[], cop
   ).forEach((k, j) => {
     if (k === undefined) return;
     const { i, label, rest } = candidates[j];
-    out[i] = { at: items[k].at, value: rest, item: items[k].item, label };
+    out[i] = { at: items[k].at, value: rest, item: items[k].item, label, edited: lines[i].edited };
   });
   return out;
 }
@@ -288,23 +332,24 @@ function claimLabelled(pieces: readonly Piece[], lines: readonly PageLine[], cop
  * first text piece (text, seq, or a list of paragraphs) at or after the last
  * piece a line went to, or with none left, the last before it. The words each
  * piece holds, by its place: a claimed line's value, an unclaimed line's
- * text. A labelled item holds none: its claim is all it says.
+ * text, each with its line's last edit. A labelled item holds none: its
+ * claim is all it says.
  */
-function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims: Claims): string[][] {
+function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims: Claims): Said[][] {
   const textual = pieces.flatMap((piece, at) => (piece.kind === "text" || piece.kind === "seq" || (piece.kind === "list" && piece.from === "paragraphs") ? [at] : []));
   const bullets = pieces.flatMap((piece, at) => (piece.kind === "list" && piece.from === "items" ? [at] : []));
-  const held: string[][] = pieces.map(() => []);
+  const held: Said[][] = pieces.map(() => []);
   let pointer = 0;
   lines.forEach((line, i) => {
     const claim = claims[i];
     if (claim) {
       pointer = claim.at;
-      if (pieces[claim.at].kind !== "labelled") held[claim.at].push(claim.value);
+      if (pieces[claim.at].kind !== "labelled") held[claim.at].push({ text: claim.value, edited: claim.edited });
       return;
     }
     const at = pick(line.item && bullets.length ? bullets : textual, pointer);
     if (at === undefined) return;
-    held[at].push(line.text);
+    held[at].push(line);
     pointer = at;
   });
   return held;
@@ -312,18 +357,18 @@ function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims
 
 /** Each piece's words into its slots: what it holds (`held`), and each
  *  labelled item's label as written and its value (`claims`). */
-function fillPieces(pieces: readonly Piece[], held: readonly string[][], claims: Claims, out: Gathered) {
+function fillPieces(pieces: readonly Piece[], held: readonly Said[][], claims: Claims, out: Gathered) {
   for (const claim of claims) {
     if (!claim?.item) continue;
-    out.put(claim.item.label, claim.label);
-    out.put(claim.item.value, claim.value);
+    out.put(claim.item.label, claim.label, claim);
+    out.put(claim.item.value, claim.value, claim);
   }
   pieces.forEach((piece, at) => {
     const words = held[at];
     // the first line that gives a field is the field's
-    if (piece.kind === "field") out.put(piece.slot, words[0]);
-    else if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"));
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line));
+    if (piece.kind === "field") out.put(piece.slot, words[0]?.text, words[0]);
+    else if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, paragraphs(words), words);
+    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line.text, line));
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words);
   });
 }
@@ -343,7 +388,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
 /** A part as the body tells it: its heading (its title, if it has one), its
  *  own lines, and its entries, each matched to the part's by name. */
 function readPart(part: Part, section: PageSection, copy: SiteCopy, out: Gathered) {
-  if (part.title) out.put(part.title, section.name);
+  if (part.title) out.put(part.title, section.name, section);
   const entries = part.entries ?? [];
   if (!entries.length) return readPieces(part.pieces, linesOf(section), copy, out);
   readPieces(part.pieces, section.lines, copy, out);

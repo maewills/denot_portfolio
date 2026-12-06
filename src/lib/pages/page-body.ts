@@ -82,6 +82,14 @@ export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as rea
 /** The bold words a block's text opens with: its leading bold runs. */
 const leadOf = (block: BodyBlock) => plainOf(splitBold(runsOf(block)).bold);
 
+/** A block's last edit, as a line, an entry or a part carries it: Notion's
+ *  `last_edited_time`, kept by src/lib/notion/blocks.ts as `edited`. A block
+ *  written by `pageBodyBlocks`, or in a test, has none. */
+function editedOf(block: BodyBlock): { edited?: string } {
+  const edited = block.edited ?? block.last_edited_time;
+  return typeof edited === "string" && edited ? { edited } : {};
+}
+
 /**
  * A Page row's body (its blocks, as src/lib/notion/blocks.ts fetches them) as written:
  * its parts, entries and lines. A toggle heading's own children are what it
@@ -97,20 +105,21 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
   const walk = (list: readonly BodyBlock[]) => {
     for (const block of list) {
       const level = headingLevel(block);
+      const edited = editedOf(block);
       if (level) {
         if (level < 3) {
-          section = { name: wordsOf(block), lines: [], entries: [] };
+          section = { name: wordsOf(block), lines: [], entries: [], ...edited };
           body.sections.push(section);
           entry = undefined;
         } else {
-          entry = { name: wordsOf(block), lines: [] };
+          entry = { name: wordsOf(block), lines: [], ...edited };
           section.entries.push(entry);
         }
         walk(block.children ?? []);
         continue;
       }
       if (block.type === "divider") {
-        section = { name: "", lines: [], entries: [], rule: true };
+        section = { name: "", lines: [], entries: [], rule: true, ...edited };
         body.sections.push(section);
         entry = undefined;
         continue;
@@ -120,7 +129,7 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
       if (!text) continue;
       const lead = leadOf(block);
       const into = entry ?? section;
-      into.lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) });
+      into.lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}), ...edited });
     }
   };
   walk(blocks);

@@ -99,7 +99,7 @@ describe("CV_PAGE.words", () => {
   });
 
   it("leaves every slot and list as it was for an empty body", () => {
-    expect(read(body([]))).toEqual({ slots: {}, lists: {} });
+    expect(read(body([]))).toEqual({ slots: {}, lists: {}, edited: {} });
   });
 });
 

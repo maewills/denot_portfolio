@@ -53,6 +53,29 @@ describe("the home page with a Page row of its own", () => {
     expect(document.querySelector(".pull-quote")?.textContent).toBe("A new pull quote.");
   });
 
+  it("draws only the About paragraphs with words: a line merged into another and unticked leaves no gap", () => {
+    // all eight, as the design sets them: two groups, the pull quote, a third group and the last line
+    draw(<HowWeWork words={resolveCopy({}, HOME_SLOTS)} />);
+    const all = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => DEFAULT_COPY[`about.body.${k}` as keyof typeof DEFAULT_COPY]);
+    expect(texts("#about .text-body")).toEqual(all);
+    const breaks = document.querySelectorAll("#about .space-y-8 br").length;
+
+    // her Site Copy rows: the second, fourth and fifth merged into the third, and the seventh unticked
+    const merged = "Megan designs digital experiences. With a steady pull toward the vintage and the uncanny.";
+    draw(<HowWeWork words={resolveCopy({ "about.body.2": "", "about.body.3": merged, "about.body.4": "", "about.body.5": "", "about.body.7": "" }, HOME_SLOTS)} />);
+    expect(texts("#about .text-body")).toEqual([all[0], merged, all[5], all[7]]);
+    // no paragraph left empty, and no line break left between paragraphs that are gone
+    expect([...document.querySelectorAll("#about p")].filter((el) => !el.textContent?.trim())).toEqual([]);
+    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(breaks - 2);
+    expect(document.querySelector(".pull-quote")?.textContent).toBe(DEFAULT_COPY["about.pullquote"]);
+
+    // every paragraph emptied: no group drawn at all
+    const none = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((k) => [`about.body.${k}`, ""]));
+    draw(<HowWeWork words={resolveCopy(none, HOME_SLOTS)} />);
+    expect(texts("#about .text-body")).toEqual([]);
+    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(0);
+  });
+
   it("draws the Builds section's If lines the body gives, with no gap for the rest", () => {
     draw(<BeforeAfterSlider words={words(h2("Builds"), p("Digital spaces to enter."), li("If it has a point of view."), p("Built here."))} />);
     const body = document.body.textContent ?? "";

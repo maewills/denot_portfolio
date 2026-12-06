@@ -21,14 +21,15 @@ const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", 
 function linksWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put } = gather();
   const { known } = sortSections(body, LINKS_PARTS, copy);
-  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitLabel(line.text));
+  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item);
+  const said = buttons.map((line) => splitLabel(line.text));
   matchByName(
-    buttons.map(([name]) => name),
+    said.map(([name]) => name),
     BIO_LINKS.map((_, i) => namesOf(copy, linkKey(i + 1, "label"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(linkKey(at + 1, "label"), buttons[j][0]);
-    put(linkKey(at + 1, "note"), buttons[j][1]);
+    put(linkKey(at + 1, "label"), said[j][0], buttons[j]);
+    put(linkKey(at + 1, "note"), said[j][1], buttons[j]);
   });
   return words;
 }

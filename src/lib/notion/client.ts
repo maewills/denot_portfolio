@@ -1,7 +1,8 @@
 /**
  * The one way the site talks to Notion. Every request goes through the
  * limiter below (three at a time across the server instance), and the
- * official client retries a 429 after the delay Notion asks for. Rows and
+ * official client retries a 429 after the delay Notion asks for. Every read
+ * is asked again after a timeout or a passing server failure (./retry.ts). Rows and
  * blocks come back as Notion holds them: a note keeps its author's dashes.
  * Only the site's own words lose theirs (./dashes.ts).
  *
@@ -24,6 +25,7 @@ import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/
 
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config";
 import { limiter } from "./limit";
+import { again, SERVER } from "./retry";
 import { everyRow } from "./properties";
 import type { BlockLike } from "./payloads";
 import type { NotionRow, Paginated, RichRun } from "./types";
@@ -163,8 +165,16 @@ async function databaseOnPage(notionClient: NotionClient, pageId: string, call: 
 
 // ---------------------------------------------------------------- the site's
 
-/** The site's rate limiter: every request the site makes goes through it. */
-const limited: Call = limiter(3);
+const limit = limiter(3);
+
+/** The site's way to Notion: every request through the rate limiter, each
+ *  read asked again after a timeout or a passing gateway failure, giving its
+ *  place in the limiter back while it waits (./retry.ts). */
+const limited: Call = (request) => again(() => limit(request));
+
+/** As `limited`, for a query: a POST, which the client never retries after a
+ *  500 or 503, so those are asked again too. */
+const limitedQuery: Call = (request) => again(() => limit(request), { also: SERVER });
 
 let client: NotionClient | null = null;
 let clientKey = "";
@@ -212,10 +222,11 @@ export async function retrieveDataSource(): Promise<{ properties: DataSourceProp
   return { properties: source.properties ?? {}, description: (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim() };
 }
 
-/** Every row a query matches, a hundred to a request, in order. */
+/** Every row a query matches, a hundred to a request, in order. A query
+ *  is a POST, so the client never retries its 500 or 503: asked again here. */
 export async function queryRows(query: (cursor?: string) => RowQuery): Promise<NotionRow[]> {
   const id = await dataSourceId();
-  return everyRow((body) => queryDataSource(notion(), id, body, limited), query);
+  return everyRow((body) => queryDataSource(notion(), id, body, limitedQuery), query);
 }
 
 /** One page of a block's children, as written. */

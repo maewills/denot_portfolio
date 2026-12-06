@@ -28,6 +28,12 @@ const h3 = (text: string, children?: ReadBlock[]) => block("heading_3", plain(te
 const li = (text: string) => block("bulleted_list_item", plain(text));
 const ni = (text: string) => block("numbered_list_item", plain(text));
 
+/** A block last edited at `time`, as src/lib/notion/blocks.ts keeps it. */
+const at = (time: string, made: ReadBlock): ReadBlock => ({ ...made, edited: time });
+const T1 = "2026-12-04T10:00:00.000Z";
+const T2 = "2026-12-05T18:00:00.000Z";
+const T3 = "2026-12-06T09:00:00.000Z";
+
 /** A body's slots and lists, as the site reads them against `copy`. */
 const read = (slug: PageSlug, blocks: ReadBlock[], copy: SiteCopy = {}) => pageWords(slug, readPageBody(blocks), copy);
 const code = (key: string) => DEFAULT_COPY[key as keyof typeof DEFAULT_COPY];
@@ -127,6 +133,60 @@ describe("readPageBody", () => {
     expect(pageSaysAnything(readPageBody([p(""), block("divider", [])]))).toBe(false);
     expect(pageSaysAnything(readPageBody([h2("Profile")]))).toBe(true);
     expect(pageSaysAnything(readPageBody([p("words")]))).toBe(true);
+  });
+});
+
+describe("when a body's words were last edited", () => {
+  it("keeps each line's, entry's and part's last edit as read, from the block's own", () => {
+    const body = readPageBody([at(T1, p("Opening.")), at(T1, h2("What I do")), at(T2, li("Design")), at(T1, h3("An entry")), at(T3, p("Its line.")), at(T2, block("divider", [])), at(T3, p("Closing."))]);
+    expect(body.opening.lines).toEqual([{ text: "Opening.", item: false, edited: T1 }]);
+    expect(body.sections[0]).toMatchObject({ name: "What I do", edited: T1, lines: [{ text: "Design", item: true, edited: T2 }] });
+    expect(body.sections[0].entries).toEqual([{ name: "An entry", edited: T1, lines: [{ text: "Its line.", item: false, edited: T3 }] }]);
+    expect(body.sections[1]).toMatchObject({ rule: true, edited: T2 });
+    // Notion's own name for it, as a block read straight from the API has it
+    expect(readPageBody([{ ...p("Raw."), last_edited_time: T3 } as ReadBlock]).opening.lines[0].edited).toBe(T3);
+  });
+
+  it("dates each CV slot by the latest of the blocks it was read from, and each list by its newest item", () => {
+    const { edited } = read("cv", [
+      at(T1, h2("What I do")),
+      at(T1, li("Design")),
+      at(T2, li("Build")),
+      at(T1, p("A range,")),
+      at(T3, p("and its second paragraph.")),
+      at(T1, h2("Experience")),
+      at(T2, h3("Founder")),
+      at(T1, p("Organisation: Denot")),
+      at(T3, p("Dates: 2021 to now")),
+      at(T1, li("A line.")),
+      at(T1, h3("Designer")),
+      at(T2, p("Client: Someone")),
+    ]);
+    expect(edited["cv.do.1"]).toBe(T1);
+    expect(edited["cv.do.2"]).toBe(T2);
+    expect(edited["cv.do"]).toBe(T2);
+    expect(edited["cv.range"]).toBe(T3);
+    expect(edited["cv.job.1.title"]).toBe(T2);
+    expect(edited["cv.job.1.organisation"]).toBe(T1);
+    expect(edited["cv.job.1.from"]).toBe(T3);
+    expect(edited["cv.job.1.summary.1"]).toBe(T1);
+    // a job with no Client line says so as of its latest edit; one with one, as of that line's
+    expect(edited["cv.job.1.client"]).toBe(T3);
+    expect(edited["cv.job.2.client"]).toBe(T2);
+    expect(edited["cv.job"]).toBe(T3);
+  });
+
+  it("dates About's roles by the line that lists them, and Links' buttons by their own line", () => {
+    const about = read("about", [at(T2, p("Roles: Maker, Writer")), at(T1, p("Job title: Designer"))]);
+    expect(about.edited).toMatchObject({ "profile.role.1": T2, "profile.role.2": T2, "profile.role": T2, "profile.jobTitle": T1 });
+    const links = read("links", [at(T3, li("Say hello: Write any time"))]);
+    const [label] = Object.keys(links.slots).filter((key) => key.endsWith(".label"));
+    expect(links.edited[label]).toBe(T3);
+    expect(links.edited[label.replace(/label$/, "note")]).toBe(T3);
+  });
+
+  it("dates nothing when the blocks have no time, as a body written in a test has none", () => {
+    expect(read("cv", [h2("What I do"), li("Design")]).edited).toEqual({});
   });
 });
 
@@ -309,9 +369,9 @@ describe("a CV body", () => {
   });
 
   it("leaves a part, an entry's field or an entry's lines it leaves out as they were, so it never blanks the page", () => {
-    expect(read("cv", [h2("What I do"), li("only this")])).toEqual({ slots: { "cv.do.1": "only this" }, lists: { "cv.do": 1 } });
+    expect(read("cv", [h2("What I do"), li("only this")])).toEqual({ slots: { "cv.do.1": "only this" }, lists: { "cv.do": 1 }, edited: {} });
     // a part with nothing under it, or no list items, gives no list
-    expect(read("cv", [h2("Experience"), h2("Skills and tools"), h2("What I do"), p("A range, alone.")])).toEqual({ slots: { "cv.range": "A range, alone." }, lists: {} });
+    expect(read("cv", [h2("Experience"), h2("Skills and tools"), h2("What I do"), p("A range, alone.")])).toEqual({ slots: { "cv.range": "A range, alone." }, lists: {}, edited: {} });
     const words = read("cv", [h2("Experience"), h3("A job with no lines"), h2("Education"), h3("An award"), p("No school line")]);
     expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.education.1.award": "An award", "cv.education.1.place": "" });
     expect(words.lists).toEqual({ "cv.job": 1, "cv.education": 1 });
@@ -431,6 +491,7 @@ describe("a Links body", () => {
         "links.item.7.note": "Write any time",
       },
       lists: {},
+      edited: {},
     });
   });
 });

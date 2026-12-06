@@ -48,7 +48,7 @@ async function main() {
   if (dryRun) list("Would add", report.missing.map(([key]) => key), "slots with no row yet");
   else console.log(`\nAdded ${report.created.length} row${report.created.length === 1 ? "" : "s"}.`);
   list("Edited in Notion", report.edited, "ticked rows whose words differ from the code's; the site shows Notion's");
-  list("Unticked", report.unticked, "the site shows the code's words for these");
+  list("Unticked", report.unticked, "the site shows the code's words for these, and leaves out a line that can go");
   list("Share pictures set", report.pictures, "");
   list("Rows that name no slot", report.unknown, "a typo in the Title, or a slot the site no longer has; the site ignores them");
   list("Slots with more than one row", report.duplicates, "the first ticked row wins; delete the others");

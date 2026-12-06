@@ -9,7 +9,7 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
-import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageWords } from "./page-outline";
+import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-outline";
 import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "@/lib/text-key";
@@ -77,11 +77,12 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put, set, count, list } = gather();
   const { known, closing } = sortSections(body, CV_PARTS, copy);
 
-  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text));
+  list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)]);
 
   const what = linesOf(known.what);
-  list(slotPath("cv", "do"), what.filter((line) => line.item).map((line) => line.text));
-  put("cv.range", paragraphs(what.filter((line) => !line.item)));
+  const range = what.filter((line) => !line.item);
+  list(slotPath("cv", "do"), what.filter((line) => line.item));
+  put("cv.range", paragraphs(range), range);
 
   const works = known.work?.entries ?? [];
   matchByName(
@@ -89,62 +90,63 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     CV_WORK.map((_, i) => namesOf(copy, cvWorkKey(i + 1, "name"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(cvWorkKey(at + 1, "name"), works[j].name);
-    put(cvWorkKey(at + 1, "summary"), paragraphs(works[j].lines));
+    put(cvWorkKey(at + 1, "name"), works[j].name, works[j]);
+    put(cvWorkKey(at + 1, "summary"), paragraphs(works[j].lines), works[j].lines);
   });
 
   const experience = known.experience?.entries ?? [];
-  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)));
+  const earlier = experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines);
+  put("cv.earlier", paragraphs(earlier), earlier);
   const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
   jobs.forEach((job, i) => {
     const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
-    put(k("title"), job.name);
-    let client = "";
-    const lines: string[] = [];
+    put(k("title"), job.name, job);
+    let client: PageLine | undefined;
+    const lines: Said[] = [];
     for (const line of job.lines) {
       const field = JOB_FIELDS.read(line.text);
-      if (!field) lines.push(line.text);
-      else if (field[0] === "organisation") put(k("organisation"), field[1]);
-      else if (field[0] === "client") client = field[1];
+      if (!field) lines.push(line);
+      else if (field[0] === "organisation") put(k("organisation"), field[1], line);
+      else if (field[0] === "client") client = { ...line, text: field[1] };
       else {
         const { from, to } = datesOf(field[1]);
-        put(k("from"), from);
-        put(k("to"), to);
+        put(k("from"), from, line);
+        put(k("to"), to, line);
       }
     }
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
-    set(k("client"), client);
+    set(k("client"), client?.text ?? "", client ?? [job, ...job.lines]);
     list(k("summary"), lines);
   });
-  count(slotPath("cv", "job"), jobs.length);
+  count(slotPath("cv", "job"), jobs.length, jobs.flatMap((job) => [job, ...job.lines]));
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
     const [area, detail] = splitLabel(line.text);
-    put(skillKey(i + 1, "area"), area);
-    put(skillKey(i + 1, "detail"), detail);
+    put(skillKey(i + 1, "area"), area, line);
+    put(skillKey(i + 1, "detail"), detail, line);
   });
-  count(slotPath("cv", "skill"), skills.length);
+  count(slotPath("cv", "skill"), skills.length, skills);
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name);
   education.forEach((entry, i) => {
     const k = (field: Parameters<typeof educationKey>[1]) => educationKey(i + 1, field);
-    put(k("award"), entry.name);
-    let place = "";
+    put(k("award"), entry.name, entry);
+    let place: PageLine | undefined;
     for (const line of entry.lines) {
       const field = SCHOOL_FIELDS.read(line.text);
-      if (field?.[0] === "school") put(k("school"), field[1]);
-      else if (field?.[0] === "place") place = field[1];
+      if (field?.[0] === "school") put(k("school"), field[1], line);
+      else if (field?.[0] === "place") place = { ...line, text: field[1] };
     }
     // as a client: the place only this qualification names
-    set(k("place"), place);
+    set(k("place"), place?.text ?? "", place ?? [entry, ...entry.lines]);
   });
-  count(slotPath("cv", "education"), education.length);
+  count(slotPath("cv", "education"), education.length, education.flatMap((entry) => [entry, ...entry.lines]));
 
   if (closing) {
-    put("cv.closing.heading", closing.name);
-    put("cv.closing.body", paragraphs(closing.lines));
+    put("cv.closing.heading", closing.name, closing);
+    put("cv.closing.body", paragraphs(closing.lines), closing.lines);
   }
   return words;
 }

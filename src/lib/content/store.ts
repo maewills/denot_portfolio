@@ -14,7 +14,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 import type { Filing } from "@/lib/copy/profile";
-import type { SiteCopy } from "@/lib/copy/slots";
+import { isHideable, type SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
 import { notionConfigured, notionErrorText, notionSetupProblem, undashedId } from "@/lib/notion/config";
@@ -45,8 +45,10 @@ export type SiteContent = {
   /** the authors notes can name */
   people: Person[];
   /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
+   *  "" for a line that can go whose rows are unticked (src/lib/notion/rows.ts),
    *  with the Work rows' words laid over their work's slots (src/lib/pages/work-words.ts)
-   *  and the Page rows' bodies over their page's (src/lib/pages/page-words.ts) */
+   *  and the Page rows' bodies over their page's, line by line, the newest edit
+   *  winning (src/lib/pages/page-words.ts) */
   copy: SiteCopy;
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>;
@@ -134,12 +136,12 @@ const workBodies = (pages: Record<string, RowPage>) =>
   );
 
 /**
- * A Page row's body, as written, cached by the row's last edit as a Work
- * row's is: it is read as the page's slots against Site Copy as it is now,
- * each time the rows are (src/lib/pages/page-words.ts).
+ * A Page row's body, as written, with each line's last edit, cached by the
+ * row's last edit as a Work row's is: it is read as the page's slots against
+ * Site Copy as it is now, each time the rows are (src/lib/pages/page-words.ts).
  */
 function getPageBody(page: RowPage): Promise<PageBody> {
-  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
+  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v3", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
   })();
@@ -168,11 +170,16 @@ class BodiesUnread extends Error {
 async function fetchSiteContent(): Promise<SiteContent> {
   const source = await retrieveDataSource();
   const schema = schemaOf(source.properties);
-  const { workPages, pageRows, workWords, ...content } = readContent(await queryRows(contentQuery(schema)), { hasKind: schema.hasKind, description: source.description });
+  const { workPages, pageRows, workWords, copyEdited, ...content } = readContent(await queryRows(contentQuery(schema)), {
+    hasKind: schema.hasKind,
+    description: source.description,
+    hideable: isHideable,
+  });
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)]);
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
-  // a Page row's body fills its page's
-  const copy = withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read);
+  // a Page row's body fills its page's, line by line, unless the line's Site
+  // Copy row was edited since: the newest edit wins
+  const copy = withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited);
   // its Theme names a chapter as the page now words it, a Page row's renaming included
   const read: SiteContent = { ...content, copy, filed: filedUnder(workWords, copy) };
   if (works.unread.length || pages.unread.length) throw new BodiesUnread(read);

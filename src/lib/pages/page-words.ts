@@ -13,9 +13,14 @@
  * decorations (`*.ui.*` but a section's title, `legal.*`) stay their Site Copy
  * rows.
  *
- * The body wins over a slot's own Site Copy row, which wins over the code's
- * words, as a Work row's body does for its work (./work-words.ts). A part of
- * the page the body leaves out stays as the rows and the code have it.
+ * The newest edit wins, line by line: a slot's words in the body win over its
+ * own Site Copy row unless she edited the row after the body's line (Notion's
+ * `last_edited_time` on the row, and on each block the slot's words were read
+ * from, ./page-body.ts `PageWords.edited`). So rewording a line in either place
+ * shows, whichever she used last, and a body written for her (from the site's
+ * words, before she edited the rows) never hides her later edits. When either
+ * time is unknown the body wins. The code's words come last. A part of the
+ * page the body leaves out stays as the rows and the code have it.
  *
  * A list of words alone (the CV's opening paragraphs, what she does, a job's
  * lines, her roles, a facet's paragraphs, the privacy and terms pages' lists,
@@ -36,23 +41,34 @@ import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
  * The Site Copy slots the Page rows' bodies fill, by the page's Slug, read
  * against Site Copy as it is now (`copy`). A list the body gives whole blanks
  * the code's items past its last. A row for a page the site does not have is
- * passed over.
+ * passed over. A slot whose Site Copy row was edited after the body's words
+ * for it (`rows`, by slot; for a blanked item, after the list's newest line)
+ * is left out: the row's words stand.
  */
-export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}): Record<string, string> {
+export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}, rows: Record<string, string> = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [slug, body] of Object.entries(bodies)) {
     if (!isPageSlug(slug)) continue;
-    const { slots, lists } = pageWords(slug, body, copy);
-    for (const [list, count] of Object.entries(lists)) Object.assign(out, blankListPast(list, count, copy));
-    Object.assign(out, slots);
+    const { slots, lists, edited } = pageWords(slug, body, copy);
+    for (const [list, count] of Object.entries(lists)) {
+      for (const key of Object.keys(blankListPast(list, count, copy))) if (!rowIsNewer(rows[key], edited[list])) out[key] = "";
+    }
+    for (const [key, value] of Object.entries(slots)) if (!rowIsNewer(rows[key], edited[key])) out[key] = value;
   }
   return out;
 }
 
+/** Whether a slot's Site Copy row was edited after the body's words for it
+ *  (Notion's times are one form, so they compare as words). Not when either
+ *  time is unknown: then the body wins, as it always has. */
+const rowIsNewer = (row: string | undefined, body: string | undefined): boolean => Boolean(row && body && row > body);
+
 /**
- * Site Copy with the Page rows' bodies laid over it: what the pages read. A
- * body wins over the slots' own Site Copy rows, which win over the code.
+ * Site Copy with the Page rows' bodies laid over it: what the pages read.
+ * `rows` is when each slot's Site Copy row was last edited
+ * (src/lib/notion/rows.ts, `copyEdited`): a row edited after the body's
+ * line for it keeps its words; otherwise the body's win. The code's words come last.
  */
-export function withPageBodies(copy: SiteCopy, bodies: Record<string, PageBody> = {}): SiteCopy {
-  return { ...copy, ...pageCopy(bodies, copy) };
+export function withPageBodies(copy: SiteCopy, bodies: Record<string, PageBody> = {}, rows: Record<string, string> = {}): SiteCopy {
+  return { ...copy, ...pageCopy(bodies, copy, rows) };
 }

@@ -11,22 +11,29 @@ const client = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/notion/client", () => client);
 
-const row = (id: string, kind: string, title: string, text = "", slug = "") => ({
+const row = (id: string, kind: string, title: string, text = "", slug = "", { edited = "2026-11-27T10:00:00.000Z", published = true } = {}) => ({
   object: "page",
   id,
   created_time: "2026-10-01T00:00:00.000Z",
-  last_edited_time: "2026-11-27T10:00:00.000Z",
+  last_edited_time: edited,
   properties: {
     Title: { type: "title", title: [{ plain_text: title }] },
     Kind: { type: "select", select: { name: kind } },
-    Published: { type: "checkbox", checkbox: true },
+    Published: { type: "checkbox", checkbox: published },
     Text: { type: "rich_text", rich_text: text ? [{ plain_text: text }] : [] },
     Slug: { type: "rich_text", rich_text: slug ? [{ plain_text: slug }] : [] },
   },
 });
 
 /** A block of a row's page body, as Notion lists it. */
-const child = (id: string, type: string, text: string) => ({ object: "block", id, type, has_children: false, [type]: { rich_text: [{ plain_text: text }] } });
+const child = (id: string, type: string, text: string, edited?: string) => ({
+  object: "block",
+  id,
+  type,
+  has_children: false,
+  ...(edited ? { last_edited_time: edited } : {}),
+  [type]: { rich_text: [{ plain_text: text }] },
+});
 
 import * as store from "./store";
 
@@ -110,6 +117,44 @@ describe("getSiteContent", () => {
     client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
     const { getSiteContent } = store;
     expect((await getSiteContent()).filed).toEqual({ "learn-chromebook": "small-worlds" });
+  });
+
+  it("shows her Site Copy edits made after a Page row's body was written, and her body edits made after those, line by line", async () => {
+    const WRITTEN = "2026-12-04T10:21:00.000Z"; // a body written for her from the site's words
+    const HERS = "2026-12-05T18:01:00.000Z"; // her edits to the Site Copy rows
+    const LATER = "2026-12-06T09:00:00.000Z"; // a line she then rewrote in the body
+    const body = [
+      child("b1", "heading_2", "Hero", WRITTEN),
+      child("b2", "paragraph", "Prehead: Once upon a time,", WRITTEN),
+      child("b3", "paragraph", "The hero's words as the body has them.", WRITTEN),
+      child("b4", "heading_2", "About", WRITTEN),
+      child("b5", "paragraph", "Title: A London based one-person studio", WRITTEN),
+      child("b6", "paragraph", "The first paragraph, rewritten in the body.", LATER),
+      child("b7", "paragraph", "The second paragraph.", WRITTEN),
+      child("b8", "paragraph", "The third paragraph.", WRITTEN),
+    ];
+    client.queryRows.mockResolvedValue([
+      row("c1", "Site Copy", "hero.prehead", "ONCE UPON A TIME", "", { edited: HERS }),
+      row("c2", "Site Copy", "about.title", "A London based design studio", "", { edited: HERS }),
+      row("c3", "Site Copy", "about.body.1", "Her row's first paragraph.", "", { edited: HERS }),
+      row("c4", "Site Copy", "about.body.3", "The second and third, merged.", "", { edited: HERS }),
+      row("c5", "Site Copy", "about.body.2", "The second paragraph.", "", { edited: HERS, published: false }),
+      row("p1", "Page", "Home", "", "home", { edited: LATER }),
+    ]);
+    client.listChildren.mockImplementation(async (id: string) => ({ results: id === "p1" ? body : [], has_more: false, next_cursor: null }));
+    const { getSiteContent } = store;
+    const { copy } = await getSiteContent();
+    expect(copy["hero.prehead"]).toBe("ONCE UPON A TIME");
+    expect(copy["about.title"]).toBe("A London based design studio");
+    expect(copy["about.body.3"]).toBe("The second and third, merged.");
+    // unticked since the body was written: the line comes off the page
+    expect(copy["about.body.2"]).toBe("");
+    // rewritten in the body after her row: the body's
+    expect(copy["about.body.1"]).toBe("The first paragraph, rewritten in the body.");
+    // no row of its own: the body's
+    expect(copy["hero.body"]).toBe("The hero's words as the body has them.");
+    // the edit times stay inside: the site reads words
+    expect(await getSiteContent()).not.toHaveProperty("copyEdited");
   });
 
   it("uses a notes-only database's description as Field Notes' intro", async () => {
