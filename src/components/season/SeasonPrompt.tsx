@@ -303,7 +303,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
-      <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" loading="lazy" />
+      <img ref={leafRef} className="season-guide" src="/seasons/autumn/leaf-3.png" alt="" aria-hidden="true" loading="lazy" />
       {open && (
         <div
           ref={cardRef}

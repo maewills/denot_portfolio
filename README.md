@@ -86,7 +86,7 @@ drawn from the stamp on the site with `npm run brand`;
 change the stamp.
 
 **No picture the code names is missing**: a test reads every path a
-component or stylesheet names (`src="/slide-sign.png"`, `url("/moon.png")`)
+component or stylesheet names (`src="/slider/sign.png"`, `url("/scenes/moon.png")`)
 and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
 Before deleting a file from `public/`, search for its name; if the test still
 passes once it is gone, nothing drew it.

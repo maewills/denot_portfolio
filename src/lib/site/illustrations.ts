@@ -13,11 +13,11 @@ export interface Illustration {
  * scripts/storybook-art.py from the originals in art/storybook/.
  */
 const ILLUSTRATIONS: Record<Project["illustration"], Illustration> = {
-  witch: { src: "/witch 3.png", width: 864, height: 1184 },
-  doggo: { src: "/doggo 3.png", width: 864, height: 1184 },
-  skelington: { src: "/skellington1.png", width: 864, height: 1184 },
-  alien: { src: "/alien1.png", width: 864, height: 1184 },
-  pumpkin: { src: "/pumpkin 1.png", width: 864, height: 1184 },
+  witch: { src: "/drawings/witch.png", width: 864, height: 1184 },
+  doggo: { src: "/drawings/dog.png", width: 864, height: 1184 },
+  skelington: { src: "/drawings/skeleton.png", width: 864, height: 1184 },
+  alien: { src: "/drawings/alien.png", width: 864, height: 1184 },
+  pumpkin: { src: "/drawings/pumpkin-1.png", width: 864, height: 1184 },
   ghost: { src: "/storybook/ghost.webp", width: 864, height: 1184 },
   diver: { src: "/storybook/diver.webp", width: 864, height: 1184 },
   owl: { src: "/storybook/owl.webp", width: 864, height: 1184 },

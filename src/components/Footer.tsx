@@ -29,34 +29,34 @@ import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/li
    the dip between its neighbours; none sits high enough to show the edge of
    the panel beneath it. */
 const DESKTOP_PILES = [
-  { src: "/pile of leaves 3.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
-  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/pile of leaves 2.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
+  { src: "/seasons/autumn/pile-main.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-alt.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
 /* Mobile: 5 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
-  { src: "/pile of leaves 3.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
 /* Scattered leaves: desktop only, they become invisible slivers on mobile */
 const SCATTERED_LEAVES = [
-  { src: "/leaf 1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
-  { src: "/leaf 7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
-  { src: "/leaf 4.png",  left: "40%", bottom: 78,  rot: -23, size: 40 },
-  { src: "/leaf 9.png",  left: "57%", bottom: 65,  rot: 134, size: 34 },
-  { src: "/leaf 6.png",  left: "74%", bottom: 90,  rot:  45, size: 38 },
-  { src: "/leaf 11.png", left: "90%", bottom: 112, rot: -67, size: 36 },
+  { src: "/seasons/autumn/leaf-1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
+  { src: "/seasons/autumn/leaf-7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
+  { src: "/seasons/autumn/leaf-4.png",  left: "40%", bottom: 78,  rot: -23, size: 40 },
+  { src: "/seasons/autumn/leaf-9.png",  left: "57%", bottom: 65,  rot: 134, size: 34 },
+  { src: "/seasons/autumn/leaf-6.png",  left: "74%", bottom: 90,  rot:  45, size: 38 },
+  { src: "/seasons/autumn/leaf-11.png", left: "90%", bottom: 112, rot: -67, size: 36 },
 ] as const;
 
 export function Footer() {

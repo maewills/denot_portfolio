@@ -106,7 +106,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "google-retail-training",
     theme: "learning-journeys",
-    image: "/ghost 1.png",
+    image: "/drawings/ghost.png",
     shots: {
       desktop: {
         src: "/work/google-retail-training-desktop.jpg",
@@ -138,7 +138,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "waymo-learning-journeys",
     theme: "learning-journeys",
-    image: "/cat 1.png",
+    image: "/drawings/cat.png",
     shots: {
       desktop: { src: "/work/waymo.jpg", width: 1600, height: 900, alt: "A white Waymo self-driving car plugged in at a charging station" },
       phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners and Impact" },
@@ -162,7 +162,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "learn-chromebook",
     theme: "learning-journeys",
-    image: "/mummy.png",
+    image: "/drawings/mummy.png",
     shots: {
       desktop: {
         src: "/work/compute-with-google-desktop.jpg",
@@ -196,7 +196,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "oracle-cards",
     theme: "small-worlds",
-    image: "/moon.png",
+    image: "/scenes/moon.png",
     shots: {
       desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
       phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },
@@ -214,7 +214,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "world-zombie-day-london",
     theme: "public",
-    image: "/pumpkin 2.png",
+    image: "/drawings/pumpkin-2.png",
     shots: {
       desktop: { src: "/work/world-zombie-day-desktop.jpg", width: 1440, height: 900, alt: "World Zombie Day: London, the home page: Saturday 9 October 2027, with Register and Donate buttons" },
       phone: { src: "/work/world-zombie-day-phone.jpg", width: 440, height: 950, alt: "World Zombie Day: London on a phone: the Donate page, with a Donate today button and where the money goes" },

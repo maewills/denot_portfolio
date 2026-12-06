@@ -18,7 +18,7 @@ import sys, colorsys
 from PIL import Image, ImageDraw
 d = sys.argv[1]; MW, MH = 128, 86
 preview = sys.argv[2] if len(sys.argv) > 2 else None
-FILES = {"hero": "denot background transparent bottonm.png", "about": "denot background var flipped.png"}
+FILES = {"hero": "scenes/hero-landscape.png", "about": "scenes/autumn-river-flipped.png"}
 # top and bottom of the band of the picture the trees are in
 CFG = {"hero": (0.0, 0.40), "about": (0.10, 0.66)}
 # a leaf is a strong orange (saturation about .65); pencilled wood is duller (about .4)

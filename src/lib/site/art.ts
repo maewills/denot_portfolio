@@ -48,15 +48,15 @@ export const DRAWINGS_CREDIT =
 
 /** The site's drawings, as a gallery. */
 export const DRAWINGS: Picture[] = [
-  { src: "/cat 1.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
-  { src: "/witch 3.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
-  { src: "/skellington1.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
-  { src: "/doggo 3.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
-  { src: "/alien1.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
-  { src: "/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
-  { src: "/pumpkin 1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
-  { src: "/ghost 1.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
-  { src: "/denot background var.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
+  { src: "/drawings/cat.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
+  { src: "/drawings/witch.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
+  { src: "/drawings/skeleton.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
+  { src: "/drawings/dog.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
+  { src: "/drawings/alien.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
+  { src: "/drawings/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
+  { src: "/drawings/pumpkin-1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
+  { src: "/drawings/ghost.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
+  { src: "/drawings/autumn-river.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
 ];
 
 /** A film that plays in a chapter's frame. */

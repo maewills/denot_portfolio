@@ -71,7 +71,7 @@ where CSS can; nothing follows the mouse. Every button and profile works.
 ## The layers
 
 `scripts/links-scene.py` cuts the hero painting
-(`public/denot background transparent bottonm.png`, the one the home page
+(`public/scenes/hero-landscape.png`, the one the home page
 opens on) into five layers in `public/links`, back to front:
 
 | Layer | What is in it | Depth |

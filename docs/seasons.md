@@ -340,8 +340,8 @@ everything that floats over the page (the nav with its phone menu and the
 bookmark, the Festive bulb and bat, any pop-up). Anything new that floats
 goes above it.
 
-Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
-`public/pile of leaves 2.png` (one). For a season:
+Autumn uses two pictures: `public/seasons/autumn/pile-main.png` (most piles) and
+`public/seasons/autumn/pile-alt.png` (one). For a season:
 
 1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
    with the pile sitting where autumn's does. Keep the originals in

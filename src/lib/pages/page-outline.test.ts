@@ -226,7 +226,7 @@ describe("a list", () => {
   it("on the Art and Work pages, leaves each drawing and theme on its own, matched by name", () => {
     const art = withPageWords({}, { art: readPageBody([h2("Image-making"), h3("The ghost"), p("Alt: A ghost, drawn in pencil"), h3("The witch, renamed in place")]) });
     const drawings = drawingsWithWords(makeT(resolveCopy(art, ["art."])));
-    const ghost = drawings.find((drawing) => drawing.src === "/ghost 1.png");
+    const ghost = drawings.find((drawing) => drawing.src === "/drawings/ghost.png");
     expect(ghost).toMatchObject({ caption: "The ghost", alt: "A ghost, drawn in pencil" });
     // no name matches: the drawing at its place, the second
     expect(drawings[1].caption).toBe("The witch, renamed in place");

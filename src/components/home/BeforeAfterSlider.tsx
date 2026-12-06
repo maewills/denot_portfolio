@@ -44,7 +44,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             <div ref={draggerRef} className={`dragger ${styles.dragger}`}>
               <div className="slide-sign" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small painted sign, drawn at its own size */}
-                <img src="/slide-sign.png" alt="" width={300} height={200} draggable={false} />
+                <img src="/slider/sign.png" alt="" width={300} height={200} draggable={false} />
                 <span>{t("xd.handle.sign")}</span>
               </div>
             </div>
@@ -63,7 +63,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
             {/* The cat, between the world and the page */}
             <div className={styles.cat}>
-              <Image src="/cat5.webp" alt={t("xd.cat.alt")} fill sizes="(max-width: 767px) 380px, 1152px" />
+              <Image src="/slider/cat.webp" alt={t("xd.cat.alt")} fill sizes="(max-width: 767px) 380px, 1152px" />
             </div>
 
             {/* The page after, cut at its edge */}

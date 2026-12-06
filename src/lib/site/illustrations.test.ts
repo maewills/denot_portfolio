@@ -11,7 +11,7 @@ describe("the book's characters", () => {
   it("each project has the character drawn for it", () => {
     const cast = Object.fromEntries(projects.map((project) => [project.id, illustrationFor(project).src]));
     expect(cast).toEqual({
-      starboard: "/witch 3.png",
+      starboard: "/drawings/witch.png",
       deadgoodclub: "/storybook/ghost.webp",
       "sea-buddies": "/storybook/diver.webp",
       "how-to-puzzle-out-ai-writing": "/storybook/owl.webp",

@@ -6,7 +6,7 @@ the same baseline, centred on the same spot, on a canvas of the old shape; and
 takes the pale matte out of its soft edge so it reads on a dark ground.
 Fine lines that stand clear of the body (whiskers) are left as drawn.
 
-  python3 scripts/fit-art.py art/cat.webp public/cat4.png public/cat5.webp [width]
+  python3 scripts/fit-art.py art/cat.webp public/cat4.png public/slider/cat.webp [width]
 """
 import sys
 

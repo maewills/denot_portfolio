@@ -54,7 +54,7 @@ describe("FallingLeaves", () => {
     expect(leaves()).toHaveLength(28);
     const srcs = leaves().map((l) => l.getAttribute("src"));
     expect(new Set(srcs).size).toBe(14);
-    for (let n = 1; n <= 14; n++) expect(srcs.filter((s) => s === `/leaf ${n}.png`), `leaf ${n}`).toHaveLength(2);
+    for (let n = 1; n <= 14; n++) expect(srcs.filter((s) => s === `/seasons/autumn/leaf-${n}.png`), `leaf ${n}`).toHaveLength(2);
     for (const leaf of leaves()) {
       const size = parseInt(leaf.style.width, 10);
       expect(size).toBeGreaterThanOrEqual(20);

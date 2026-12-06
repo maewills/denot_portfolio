@@ -16,7 +16,7 @@ import sys, json, colorsys
 from PIL import Image, ImageDraw
 d = sys.argv[1]; MW, MH = 64, 43
 preview = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else None
-FILES = {"hero": "denot background transparent bottonm.png", "about": "denot background var flipped.png"}
+FILES = {"hero": "scenes/hero-landscape.png", "about": "scenes/autumn-river-flipped.png"}
 CFG = {"hero": (0.0, 0.36, .34), "about": (0.10, 0.60, .42)}
 out = {}
 for name, (y0, y1, smin) in CFG.items():

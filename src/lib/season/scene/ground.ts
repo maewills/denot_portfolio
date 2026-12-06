@@ -14,7 +14,7 @@ export const GROUND_HEIGHT = 190;
 /**
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
  * takes the place of the autumn piles one for one: `main` wherever
- * "pile of leaves 3.png" is used and `second` for "pile of leaves 2.png"
+ * "seasons/autumn/pile-main.png" is used and `second` for "seasons/autumn/pile-alt.png"
  * (1024 x 1403, transparent); with no `second`, `main` stands in for both.
  * `main` may list several pictures; the piles take them in turn. With no
  * `main` the season has no piles: its tufts are its ground (summer).
@@ -293,7 +293,7 @@ export function groundArtSrc(
 ): string | undefined {
   const art = GROUND_ART[season];
   if (!art?.main) return undefined;
-  if (art.second && autumnSrc.includes("pile of leaves 2")) return art.second;
+  if (art.second && autumnSrc.includes("pile-alt")) return art.second;
   const mains = Array.isArray(art.main) ? art.main : [art.main];
   return mains[index % mains.length];
 }

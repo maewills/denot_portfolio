@@ -887,14 +887,14 @@ describe("ground artwork", () => {
   });
 
   it("stands in for autumn's two pictures, taking several mains in turn", () => {
-    expect(groundArtSrc("spring", "/pile of leaves 2.png", 5)).toBe("/seasons/spring/pile-alt.webp");
-    expect(groundArtSrc("spring", "/pile of leaves 3.png", 0)).toBe("/seasons/spring/pile-main-1.webp");
-    expect(groundArtSrc("spring", "/pile of leaves 3.png", 1)).toBe("/seasons/spring/pile-alt.webp");
-    expect(groundArtSrc("spring", "/pile of leaves 3.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
+    expect(groundArtSrc("spring", "/seasons/autumn/pile-alt.png", 5)).toBe("/seasons/spring/pile-alt.webp");
+    expect(groundArtSrc("spring", "/seasons/autumn/pile-main.png", 0)).toBe("/seasons/spring/pile-main-1.webp");
+    expect(groundArtSrc("spring", "/seasons/autumn/pile-main.png", 1)).toBe("/seasons/spring/pile-alt.webp");
+    expect(groundArtSrc("spring", "/seasons/autumn/pile-main.png", 2)).toBe("/seasons/spring/pile-main-1.webp");
   });
 
   it("summer has no piles: its tufts are its ground", () => {
-    for (const [autumnSrc, index] of [["/pile of leaves 3.png", 0], ["/pile of leaves 3.png", 3], ["/pile of leaves 2.png", 6]] as const) {
+    for (const [autumnSrc, index] of [["/seasons/autumn/pile-main.png", 0], ["/seasons/autumn/pile-main.png", 3], ["/seasons/autumn/pile-alt.png", 6]] as const) {
       expect(groundArtSrc("summer", autumnSrc, index)).toBeUndefined();
     }
     expect(GROUND_ART.summer!.main).toBeUndefined();

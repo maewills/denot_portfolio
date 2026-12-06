@@ -45,11 +45,11 @@ describe("Footer", () => {
 
   it("piles autumn's leaves: nine with six scattered leaves on a desktop, five and none on a phone", () => {
     const desktop = imgs(autumn(draw(false)));
-    expect(desktop.filter((i) => i.getAttribute("src")!.startsWith("/pile of leaves"))).toHaveLength(9);
-    expect(desktop.filter((i) => /^\/leaf \d+\.png$/.test(i.getAttribute("src")!))).toHaveLength(6);
+    expect(desktop.filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toHaveLength(9);
+    expect(desktop.filter((i) => /^\/seasons\/autumn\/leaf-\d+\.png$/.test(i.getAttribute("src")!))).toHaveLength(6);
     const phone = imgs(autumn(draw(true)));
     expect(phone).toHaveLength(5);
-    expect(phone.every((i) => i.getAttribute("src")!.startsWith("/pile of leaves"))).toBe(true);
+    expect(phone.every((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toBe(true);
     for (const img of [...desktop, ...phone]) expect(img.getAttribute("alt")).toBe("");
   });
 
@@ -74,7 +74,7 @@ describe("Footer", () => {
           expect(piles, name).toHaveLength(0);
           continue;
         }
-        const autumnPiles = imgs(autumn(footer)).filter((i) => i.getAttribute("src")!.startsWith("/pile of leaves"));
+        const autumnPiles = imgs(autumn(footer)).filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"));
         expect(piles.map((p) => p.getAttribute("src"))).toEqual(autumnPiles.map((p, i) => groundArtSrc(name, p.getAttribute("src")!, i)));
         expect(piles.map((p) => p.style.left)).toEqual(autumnPiles.map((p) => p.style.left));
         if (art.solid) for (const p of piles) expect(p.style.opacity).toBe("1");
