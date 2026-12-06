@@ -25,6 +25,13 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
  */
 export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
 
+/**
+ * One time out, from the moment it is shown until it is put away: how the
+ * page might go, when it came out (Date.now()), and the visitor's actions on
+ * the page since.
+ */
+type Outing = { watch: LeavingWatch; shownAt: number; actions: number };
+
 /** Answered: the keyboard goes back to the picker. */
 const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
 
@@ -40,11 +47,10 @@ const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
  * there. The visitor is to be asked afresh, so nothing is written back into
  * the storage they have just emptied, and it drops again on the next load.
  */
-function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number, actions: number, cleared: boolean): void {
-  watch?.stop();
+function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: boolean): void {
   const out_ms = Date.now() - shownAt;
   const drops_again = cleared || (out_ms < READ_MS ? markGlimpsed() : (markAsked(), false));
-  const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
+  const leaving = watch.read(going);
   track(
     EVENTS.seasonPromptClosed,
     { how: "left_page" satisfies PutAway, ...leaving, out_ms, actions, drops_again },
@@ -93,23 +99,27 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const leafRef = useRef<HTMLImageElement>(null);
   /** The unrolling (sheet, roll, swing), so rolling up can turn it round. */
   const unrollRef = useRef<Animation[]>([]);
-  const leavingRef = useRef(false);
-  /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
-  const outRef = useRef(false);
-  /** While it is out: how the page might go, when it came out (Date.now()), and the visitor's actions on the page since. */
-  const watchRef = useRef<LeavingWatch | null>(null);
-  const shownAtRef = useRef(0);
-  const actionsRef = useRef(0);
+  /** While it is out (shown, and not yet answered, rolled up or left behind): this time out. Else null. */
+  const outingRef = useRef<Outing | null>(null);
   /** The site's storage was emptied under the page: by the browser's own "Delete browsing data", its developer tools, or another tab. */
   const clearedRef = useRef(false);
-  /** Its page went with it out: put away for good, said with how the page went. */
-  const leaveBehind = useCallback((going: Going) => {
-    if (!outRef.current) return;
-    outRef.current = false;
-    const watch = watchRef.current;
-    watchRef.current = null;
-    leftBehind(going, watch, shownAtRef.current, actionsRef.current, clearedRef.current);
+
+  /** Ends this time out, however it ends: the one place it is let go. Returns it, or null if it was not out. */
+  const putAway = useCallback((): Outing | null => {
+    const outing = outingRef.current;
+    outingRef.current = null;
+    outing?.watch.stop();
+    return outing;
   }, []);
+
+  /** Its page went with it out: put away for good, said with how the page went. */
+  const leaveBehind = useCallback(
+    (going: Going) => {
+      const outing = putAway();
+      if (outing) leftBehind(going, outing, clearedRef.current);
+    },
+    [putAway],
+  );
 
   // Emptied storage tells every open page of the site, with no key (all of
   // it went) or with this one's key and no value. A page that then went on to
@@ -138,10 +148,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   }, []);
 
   const reveal = useCallback(() => {
-    outRef.current = true;
-    watchRef.current = watchLeaving();
-    shownAtRef.current = Date.now();
-    actionsRef.current = 0;
+    outingRef.current = { watch: watchLeaving(), shownAt: Date.now(), actions: 0 };
     setOpen(true);
     track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
   }, []);
@@ -151,15 +158,14 @@ export function SeasonPrompt({ words }: { words: Words }) {
 
   /** Puts the bookmark away for good, rolling it back up unless motion is reduced. */
   const close = useCallback((how: PutAway) => {
-    if (!outRef.current || leavingRef.current) return;
-    outRef.current = false;
-    watchRef.current?.stop();
-    watchRef.current = null;
+    // Not out: never shown, or already put away (rolling up, or gone).
+    const outing = putAway();
+    if (!outing) return;
     markAsked();
     // Answered by changing season, the home page starts again straight after.
     track(
       EVENTS.seasonPromptClosed,
-      { how, out_ms: Date.now() - shownAtRef.current, actions: actionsRef.current },
+      { how, out_ms: Date.now() - outing.shownAt, actions: outing.actions },
       { beforeUnload: how === "switched" },
     );
     const card = cardRef.current;
@@ -178,15 +184,13 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const roll = rollRef.current;
     if (!card || !body || !roll || prefersReducedMotion() || !canAnimate(card)) return setOpen(false);
 
-    leavingRef.current = true;
     setLeaving(true);
     rollUp(card, body, roll, unrollRef.current, () => {
       card.style.visibility = "hidden"; // no flash of the whole sheet before it unmounts
-      leavingRef.current = false;
       setLeaving(false);
       setOpen(false);
     });
-  }, []);
+  }, [putAway]);
 
   // Unroll behind a paper roll, then settle with a small swing. Started
   // before the first paint, so the whole sheet never shows for a frame.
@@ -225,10 +229,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
     /** When the last action went on; what runs on from it within ACTION_GAP_MS is the same action. */
     let actedAt = -Infinity;
     const acted = (how: PutAway) => {
+      const outing = outingRef.current;
+      if (!outing) return;
       const now = Date.now();
-      if (now - actedAt > ACTION_GAP_MS) actionsRef.current += 1;
+      if (now - actedAt > ACTION_GAP_MS) outing.actions += 1;
       actedAt = now;
-      if (actionsRef.current >= ROLL_UP_ON_ACTION && now - shownAtRef.current >= STAY_MS) close(how);
+      if (outing.actions >= ROLL_UP_ON_ACTION && now - outing.shownAt >= STAY_MS) close(how);
     };
     /** A scroll starts where the page last came to rest, and is an action once it has gone SCROLL_AWAY_PX from there. */
     let y = window.scrollY;
@@ -289,7 +295,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // without it, the next load flew the leaf in and dropped it all over again.
   useEffect(() => {
     const onHide = (event: PageTransitionEvent) => {
-      if (!outRef.current) return;
+      if (!outingRef.current) return;
       leaveBehind("page");
       // Back from the back/forward cache, it is not still hanging there.
       if (event.persisted) flushSync(() => setOpen(false));
