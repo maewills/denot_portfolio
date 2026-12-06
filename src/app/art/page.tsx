@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArtPicture } from "@/components/art/ArtPicture";
+import { roman } from "@/components/work/roman";
 import { ArtPlate } from "@/components/art/ArtPlate";
 import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
@@ -20,9 +21,6 @@ import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, 
 import { chapterPictures } from "@/lib/content/art-pictures";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
-
-/** Chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 /** The words, the pictures, the addresses of her art elsewhere, and which
  *  chapters are on the page come from Notion, read at most once a minute
@@ -79,7 +77,7 @@ export default async function ArtPage() {
           <section className="container pg-section pg-chapter" aria-labelledby="drawings">
             <div className="pg-chapter-head" data-fn-reveal="">
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[0]}
+                {roman(1)}
               </p>
               <h2 id="drawings" className="pg-h2">
                 {t("art.ui.drawings.heading")}
@@ -124,7 +122,7 @@ export default async function ArtPage() {
             <span className="orn-flourish" aria-hidden="true" />
             <div className="pg-art-words" data-fn-reveal="">
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[i + firstChapter]}
+                {roman(i + firstChapter + 1)}
               </p>
               <h2 id={section.id} className="pg-h2">
                 {section.title}

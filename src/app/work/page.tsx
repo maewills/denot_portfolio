@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
+import { roman } from "@/components/work/roman";
 import { Paragraphs } from "@/components/work/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductShot } from "@/components/work/ProductShot";
@@ -30,10 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Labels = { study: string; client: string; soon: string };
-
-/** Plate and chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
-const roman = (n: number) => ROMAN[n - 1] ?? String(n);
 
 /** A Selected Work case study, as a plate: the product's own screens, and the way in to its page. */
 function StudyPlate({ project, plate, labels }: { project: Project; plate: string; labels: Labels }) {

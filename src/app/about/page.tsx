@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
+import { roman } from "@/components/work/roman";
 import { PageFrame } from "@/components/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
@@ -32,9 +33,6 @@ const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB
   year: "numeric",
   timeZone: "UTC",
 });
-
-/** Chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 export default async function AboutPage() {
   const { copy, people } = await getSiteContent();
@@ -147,7 +145,7 @@ export default async function AboutPage() {
             <article key={facet.role} className="pg-facet" data-fn-reveal="">
               {i > 0 ? <span className="orn-flourish" aria-hidden="true" /> : null}
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[i]}
+                {roman(i + 1)}
               </p>
               <h2 className="pg-facet-role">{facet.role}</h2>
               <h3 className="pg-facet-heading">{facet.heading}</h3>
