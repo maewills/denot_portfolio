@@ -194,7 +194,7 @@ describe("PostHog consent lifecycle (real SDK)", () => {
 
     // Another tab chose Essential Only: storage changes, then a storage event.
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "false");
-    analytics.handleConsentStorageChange(
+    analytics.syncConsentFromStorage(
       new StorageEvent("storage", { key: ANALYTICS_CONSENT_KEY, oldValue: "true", newValue: "false" })
     );
     posthog.sessionManager!.checkAndGetSessionAndWindowId(false, Date.now());
@@ -205,7 +205,7 @@ describe("PostHog consent lifecycle (real SDK)", () => {
 
     // ...and later Accept All.
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
-    analytics.handleConsentStorageChange(
+    analytics.syncConsentFromStorage(
       new StorageEvent("storage", { key: ANALYTICS_CONSENT_KEY, oldValue: "false", newValue: "true" })
     );
     expect(posthog.has_opted_out_capturing()).toBe(false);

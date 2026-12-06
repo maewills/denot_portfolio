@@ -9,14 +9,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls = vi.hoisted(() => [] as string[]);
 const spies = vi.hoisted(() => ({
-  handleLinkClick: vi.fn(),
-  handleConsentStorageChange: vi.fn(),
+  trackLinkClick: vi.fn(),
+  syncConsentFromStorage: vi.fn(),
   stopWatching: vi.fn(),
 }));
 vi.mock("@/lib/analytics", () => ({
   startAnalytics: () => calls.push("start"),
-  handleLinkClick: (event: MouseEvent) => spies.handleLinkClick(event),
-  handleConsentStorageChange: (event: StorageEvent) => spies.handleConsentStorageChange(event),
+  trackLinkClick: (event: MouseEvent) => spies.trackLinkClick(event),
+  syncConsentFromStorage: (event: StorageEvent) => spies.syncConsentFromStorage(event),
 }));
 vi.mock("@/lib/analytics/reloads", () => ({
   watchReloads: () => {
@@ -53,14 +53,14 @@ describe("AnalyticsProvider", () => {
     const link = host.appendChild(document.createElement("a"));
     link.addEventListener("click", (event) => event.stopPropagation());
     link.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(spies.handleLinkClick).toHaveBeenCalledTimes(1);
-    expect(spies.handleLinkClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    expect(spies.trackLinkClick).toHaveBeenCalledTimes(1);
+    expect(spies.trackLinkClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
   });
 
   it("applies consent changed in another tab", () => {
     const event = new StorageEvent("storage", { key: "analytics-consent", newValue: "true" });
     window.dispatchEvent(event);
-    expect(spies.handleConsentStorageChange).toHaveBeenCalledWith(event);
+    expect(spies.syncConsentFromStorage).toHaveBeenCalledWith(event);
   });
 
   it("stops watching and listening once it is gone", () => {
@@ -68,8 +68,8 @@ describe("AnalyticsProvider", () => {
     expect(spies.stopWatching).toHaveBeenCalledTimes(1);
     document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     window.dispatchEvent(new StorageEvent("storage", { key: "analytics-consent" }));
-    expect(spies.handleLinkClick).not.toHaveBeenCalled();
-    expect(spies.handleConsentStorageChange).not.toHaveBeenCalled();
+    expect(spies.trackLinkClick).not.toHaveBeenCalled();
+    expect(spies.syncConsentFromStorage).not.toHaveBeenCalled();
     root = createRoot(host);
   });
 });
