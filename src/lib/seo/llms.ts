@@ -8,6 +8,7 @@ import { commaList } from "@/lib/seo/metadata";
 import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
 import { chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn } from "@/lib/site/art";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
@@ -61,7 +62,7 @@ export function llmsText(
       ...theme.projects
         .map((id) => projects.find((project) => project.id === id))
         .filter((project) => project !== undefined)
-        .map((project) => link(t(`book.project.${project.id}.name`), workUrl(project), t(`book.project.${project.id}.hook`))),
+        .map((project) => link(t(projectKey(project.id, "name")), workUrl(project), t(projectKey(project.id, "hook")))),
       ...entries.filter((entry) => entry.theme === theme.id).map((entry) => link(entry.name, entryUrl(entry), entry.summary)),
       "",
     ]),

@@ -8,6 +8,7 @@ import { personJsonLd } from "@/lib/seo/metadata";
 import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/media-sizes";
@@ -113,7 +114,7 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
 export function workIndexJsonLd(copy: SiteCopy) {
   const t = reader(copy);
   const items = [
-    ...projects.map((project) => ({ name: t(`book.project.${project.id}.name`), url: `${SITE_URL}${workUrl(project)}` })),
+    ...projects.map((project) => ({ name: t(projectKey(project.id, "name")), url: `${SITE_URL}${workUrl(project)}` })),
     ...entriesWithWords(t).map((entry) => ({ name: entry.name, url: `${SITE_URL}${entryUrl(entry)}` })),
   ];
   return [

@@ -10,6 +10,7 @@ import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { entryUrl, findEntry, type WorkEntry } from "@/lib/site/portfolio";
 import { entryWithWords } from "@/lib/copy/profile";
+import { projectKey } from "@/lib/copy/projects";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
 import { workShots } from "@/lib/content/work-pictures";
@@ -50,7 +51,7 @@ function projectStudy(project: Project, content: SiteContent): Study {
   const sequence = studyOrder(content.workOrder).map((study) => study.id);
   const t = makeT(words);
   return {
-    name: t(`book.project.${project.id}.name`),
+    name: t(projectKey(project.id, "name")),
     t,
     listedAt: "/#work",
     metadata: workMetadata(content, project, workUrl(project)),

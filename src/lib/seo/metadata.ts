@@ -17,6 +17,7 @@ import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, 
 import { personWithWords } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
 
 export type SharePicture = { url: string; alt: string };
 
@@ -129,7 +130,7 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
  */
 export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
   const t = (key: SlotKey) => copyText(content.copy, key);
-  const values = { name: t(`book.project.${project.id}.name`), hook: t(`book.project.${project.id}.hook`) };
+  const values = { name: t(projectKey(project.id, "name")), hook: t(projectKey(project.id, "hook")) };
   return studyMetadata(content, fillIn(t("meta.work.title"), values), fillIn(t("meta.work.description"), values), path);
 }
 

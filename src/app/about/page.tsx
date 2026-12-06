@@ -11,6 +11,7 @@ import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/l
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
 import { pictureProps } from "@/lib/media/media-sizes";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/seo/jsonld";
@@ -174,8 +175,8 @@ export default async function AboutPage() {
           {FEATURED.map((project) => (
             <li key={project.id}>
               <Link href={workUrl(project)}>
-                <span className="pg-list-name">{t(`book.project.${project.id}.name`)}</span>
-                <span className="pg-list-note">{t(`book.project.${project.id}.tagline`)}</span>
+                <span className="pg-list-name">{t(projectKey(project.id, "name"))}</span>
+                <span className="pg-list-note">{t(projectKey(project.id, "tagline"))}</span>
               </Link>
             </li>
           ))}
