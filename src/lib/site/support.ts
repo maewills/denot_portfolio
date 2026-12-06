@@ -27,6 +27,8 @@
  *
  * The words are Site Copy slots (`support.*`, src/lib/copy/site-copy.ts).
  */
+import { sameSite } from "@/lib/site-url";
+
 import type { IconName } from "./icons";
 
 export const SPONSOR_PATH = "/sponsor";
@@ -91,15 +93,13 @@ export const INVOLVED = [
 ] as const;
 export type Involved = (typeof INVOLVED)[number]["id"];
 
-const bareHost = (host: string) => host.replace(/^www\./, "");
-
 /** Where a project's "get involved" button goes: its Site Copy row's Link
  *  when that is https on the project's own site, otherwise the page above. */
 export function involvedUrl(id: Involved, links: Record<string, string> | undefined): string {
   const fallback = INVOLVED.find((item) => item.id === id)!.url;
   try {
     const url = new URL((links?.[`support.involved.${id}`] ?? "").trim());
-    if (url.protocol === "https:" && bareHost(url.hostname) === bareHost(new URL(fallback).hostname)) return url.toString();
+    if (url.protocol === "https:" && sameSite(url, new URL(fallback))) return url.toString();
   } catch {
     // no Link, or not an address
   }
