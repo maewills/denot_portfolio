@@ -259,28 +259,31 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
   }))
 }
 
-/** The Work page's entries, with their words from `t`, their pictures (those
- *  set in Notion, `shots`, src/lib/content/work-pictures.ts, before the code's
- *  files) and their theme (a Work row's, `filed`, before the code's). */
+/** A piece of work on the Work page with its words from `t`, its pictures
+ *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
+ *  code's files) and its theme (a Work row's, `filed`, before the code's). */
+export function entryWithWords(entry: WorkEntry, t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry {
+  const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`
+  return {
+    ...entry,
+    theme: filed[entry.slug] ?? entry.theme,
+    name: t(k("name")),
+    tagline: t(k("tagline")),
+    kind: t(k("kind")),
+    role: t(k("role")),
+    ...(entry.client ? { client: t(k("client")) } : {}),
+    summary: t(k("summary")),
+    shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
+    ...(entry.credit ? { credit: t(k("credit")) } : {}),
+    site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
+    did: each(t, slotPath("portfolio", "entry", entry.slug, "did"), entry.did),
+    outcomes: each(t, slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
+  }
+}
+
+/** The Work page's entries, each with its words (entryWithWords). */
 export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry[] {
-  return ENTRIES.map((entry) => {
-    const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`
-    return {
-      ...entry,
-      theme: filed[entry.slug] ?? entry.theme,
-      name: t(k("name")),
-      tagline: t(k("tagline")),
-      kind: t(k("kind")),
-      role: t(k("role")),
-      ...(entry.client ? { client: t(k("client")) } : {}),
-      summary: t(k("summary")),
-      shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
-      ...(entry.credit ? { credit: t(k("credit")) } : {}),
-      site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
-      did: each(t, slotPath("portfolio", "entry", entry.slug, "did"), entry.did),
-      outcomes: each(t, slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
-    }
-  })
+  return ENTRIES.map((entry) => entryWithWords(entry, t, shots, filed))
 }
 
 /** The Art page's drawings and sections, with their words from `t`. */

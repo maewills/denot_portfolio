@@ -23,7 +23,9 @@ vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.curr
 import { projects } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
-import { STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { entriesWithWords } from "@/lib/copy/pages";
+import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { ENTRIES } from "@/lib/site/portfolio";
@@ -58,6 +60,24 @@ describe("loadStudy", () => {
     const page = renderToStaticMarkup(study.content("page"));
     expect(page).toContain(`data-entry="${entry.slug}"`);
     expect(page).toMatch(new RegExp(`<h1[^>]*>${study.name}</h1>`));
+  });
+
+  it("gives each study its page's metadata, from the same words: a Selected Work's, and another piece of work's", async () => {
+    const project = projects[0];
+    const work = (await loadStudy(project.id))!;
+    expect(work.metadata).toEqual(workMetadata(content.current, project, `/work/${project.id}`));
+    expect(String(work.metadata.title)).toContain(work.name);
+
+    const entry = ENTRIES[0];
+    const other = (await loadStudy(entry.slug))!;
+    expect(other.metadata).toEqual(entryMetadata(content.current, entriesWithWords(makeT(resolveCopy({}, ENTRY_STUDY_SLOTS)))[0], `/work/${entry.slug}`));
+  });
+
+  it("names a client's work by its kind only, and asks search engines to leave it out", async () => {
+    const entry = ENTRIES.find((e) => e.clientWork)!;
+    const study = (await loadStudy(entry.slug))!;
+    expect(String(study.metadata.title)).not.toContain(study.name);
+    expect(study.metadata.robots).toMatchObject({ index: false, follow: true });
   });
 
   it("reads Notion's words and Notion's order", async () => {
