@@ -7,9 +7,10 @@ reads it, lays it over its own fallback words, and draws the pages.
 
 Each package imports only from the ones above it in this table.
 `src/lib/layers.test.ts` reads every import and fails if one points the
-other way, so two packages can never come to depend on each other. `field-notes/blocks` draws a page's Notion blocks (the view
-side of `src/lib/notion/blocks.ts`); the rest of `field-notes` is the notes'
-own cards, shelf and frame.
+other way, so two packages can never come to depend on each other.
+`field-notes` here is what the notes are made into that is not drawn: the
+feed, their metadata, which show and in what order, code highlighting and
+Notion's colours. What draws them is `src/components/field-notes`.
 
 | Package | What it holds |
 | --- | --- |
@@ -20,7 +21,7 @@ own cards, shelf and frame.
 | `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), the reader a component uses (`words.ts`, `reader.ts`), and the seed that adds a Site Copy row for each slot Notion has none for (`seed.ts`). |
 | `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`). |
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
-| `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed and cards; the brand's files. |
+| `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed, selection and highlighting; the brand's files. |
 
 `hooks` only asks about the visitor's browser (the ask for less motion, a
 phone's width); what moves something, brings it in or takes it away, or
@@ -50,6 +51,11 @@ has a folder: `home`, `folio` and `case-study` (the work), `art`,
 book, the studies and the Work page all draw (the screenshot frames, the
 paragraphs, roman numbers), so `folio` and `case-study` lean on it and never
 on each other.
+
+`field-notes/blocks` draws a note's Notion blocks (the view side of
+`src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy
+button); the rest of `field-notes` is the notes' own cards, shelf, tag row,
+sign-off and frame.
 
 ## `src/app`
 
