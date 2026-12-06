@@ -20,7 +20,7 @@ import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/per
 import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
-import { itemKey, itemsOf, slotPath, type Reader } from "./reader";
+import { given, itemKey, itemsOf, slotPath, type Reader } from "./reader";
 
 export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`
 
@@ -147,12 +147,12 @@ const read = (t: Read, key: PageKey): string => (t.has && !t.has(key) ? "" : (t(
 /**
  * The numbers of a list of entries (`cv.job.<n>`): the code's, then on as long
  * as the reader was given the next one's `first` field, so a Page row's body
- * can add a job (src/lib/pages/page-words.ts). A reader with no `has` (a plain
- * one, over Site Copy) is asked for the words themselves.
+ * can add a job (src/lib/pages/page-words.ts), as `itemsOf` reads a list on
+ * (./reader.ts, `given`).
  */
 function entries(t: Read, codeCount: number, first: (n: number) => PageKey): number[] {
   let count = codeCount;
-  while (t.has ? t.has(first(count + 1)) : Boolean(t(first(count + 1)))) count++;
+  while (given(t, first(count + 1))) count++;
   return Array.from({ length: count }, (_, i) => i + 1);
 }
 

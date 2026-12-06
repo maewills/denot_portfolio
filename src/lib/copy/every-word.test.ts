@@ -151,7 +151,9 @@ describe("the slot keys in the code", () => {
   it("use every word the registry holds", () => {
     const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
-    const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
+    // a list named whole (`itemsOf(t, "privacy.use", 0)`) uses each of its items
+    const used = (k: string) => named.has(k) || named.has(k.replace(/\.\d+$/, ""));
+    const unused = keys.filter((k) => !made.has(k) && !used(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
   });
 

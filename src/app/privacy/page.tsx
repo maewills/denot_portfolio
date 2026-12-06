@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
 import { wordsFor } from "@/lib/copy/slots";
 import { PRIVACY_SLOTS } from "@/lib/copy/surfaces";
-import { listOf } from "@/lib/copy/reader";
+import { itemsOf } from "@/lib/copy/reader";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -49,7 +49,7 @@ export default async function PrivacyPolicy() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `privacy.use.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "privacy.use", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("privacy.cookies.title")}</LegalHeading>
@@ -108,7 +108,7 @@ export default async function PrivacyPolicy() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `privacy.rights.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "privacy.rights", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("privacy.contact.title")}</LegalHeading>

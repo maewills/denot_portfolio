@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/pages";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/reader";
+import { itemsOf } from "@/lib/copy/reader";
 import { makeT } from "@/lib/copy/words";
 import { SECTIONS } from "@/lib/site/art";
 import { withPageWords } from "@/lib/pages/page-words";
@@ -209,10 +209,10 @@ describe("a list", () => {
   it("is the body's whole: the site blanks the code's items past its last, and takes more than the code has", () => {
     const fewer = withPageWords({}, { privacy: readPageBody([h2("Your Rights"), li("Ask"), li("Object")]) });
     const t = makeT(resolveCopy(fewer, ["privacy."]));
-    expect(listOf(t, (n) => `privacy.rights.${n}`)).toEqual(["Ask", "Object"]);
+    expect(itemsOf(t, "privacy.rights", 0)).toEqual(["Ask", "Object"]);
     expect(fewer["privacy.rights.5"]).toBe("");
     const more = withPageWords({}, { terms: readPageBody([h2("User Responsibilities"), ...Array.from({ length: 7 }, (_, i) => li(`Rule ${i + 1}`))]) });
-    expect(listOf(makeT(resolveCopy(more, ["terms."])), (n) => `terms.responsibilities.${n}`)).toEqual(Array.from({ length: 7 }, (_, i) => `Rule ${i + 1}`));
+    expect(itemsOf(makeT(resolveCopy(more, ["terms."])), "terms.responsibilities", 0)).toEqual(Array.from({ length: 7 }, (_, i) => `Rule ${i + 1}`));
   });
 
   it("in a designed component's places, stops at its last place", () => {
