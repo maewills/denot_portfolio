@@ -784,7 +784,7 @@ whole table.
 | `src/lib/season/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
 | `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
-| `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
+| `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; the pictures that fall (`FALLING_ART`) |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
 | `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
 | `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |

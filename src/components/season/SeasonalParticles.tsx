@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { FallingLeaves } from "@/components/season/FallingLeaves";
 import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/drift";
-import { FALLING_ART, makeBlossom, makeSnowball } from "@/lib/season/sprites";
+import { FALLING_ART } from "@/lib/season/sprites";
 import { useSeason } from "@/lib/season/store";
 import type { Season } from "@/lib/season/season";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
@@ -33,7 +33,7 @@ export const PARTICLE_PROFILE: Record<Exclude<Season, "autumn">, { kind: Kind; c
 interface Piece {
   x: number; y: number; phase: number; rot: number; size: number;
   vy: number; sway: number; spin: number; alpha: number;
-  img?: HTMLCanvasElement | HTMLImageElement; whole?: boolean;
+  img?: HTMLImageElement; whole?: boolean;
   /** Which fall this is: those on screen at the start are the first wave. */
   wave: number;
 }
@@ -42,7 +42,7 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Draws a piece of artwork about the origin in its own shape, its long side
  *  `long` px. One still loading (no size yet) is skipped. */
-function drawArtwork(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement | HTMLImageElement, long: number) {
+function drawArtwork(ctx: CanvasRenderingContext2D, img: HTMLImageElement, long: number) {
   const iw = img.width;
   const ih = img.height;
   if (!iw || !ih) return;
@@ -63,21 +63,16 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
     // every piece has made its last fall; then the canvas stops drawing.
     const lastsMs = DRIFT_LASTS_MS[season];
 
-    // The owner's artwork where there is some (FALLING_ART), else the drawn stand-in.
+    // The owner's artwork (FALLING_ART): the main pieces, and the loose ones.
     const art = FALLING_ART[season];
-    const balls = kind === "ball" && !art ? Array.from({ length: 5 }, (_, i) => [makeSnowball(31 + i * 17, 0), makeSnowball(31 + i * 17, 2.2)]) : [];
     const load = (src: string) => {
       const img = new Image();
       img.decoding = "async";
       img.src = src;
       return img;
     };
-    const blooms: (HTMLCanvasElement | HTMLImageElement)[] = art
-      ? art.large.map(load)
-      : kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(201 + i * 13, false)) : [];
-    const loose: (HTMLCanvasElement | HTMLImageElement)[] = art
-      ? art.small.map(load)
-      : kind === "petal" ? Array.from({ length: 5 }, (_, i) => makeBlossom(301 + i * 13, true)) : [];
+    const blooms = art.large.map(load);
+    const loose = art.small.map(load);
 
     let width = 0;
     let height = 0;
@@ -101,32 +96,27 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         const far = depth < 0.45;
         const near = depth > 0.94;
         piece.size = 0.5 * (near ? rnd(26, 38) : far ? rnd(3.5, 7) : rnd(9, 19));
-        if (art) {
-          // about one in three is a snowflake; the rest are snowballs
-          piece.whole = Math.random() > 0.33;
-          const set = piece.whole ? blooms : loose;
-          piece.img = set[Math.floor(rnd(0, set.length))];
-          if (!piece.whole) piece.size *= 1.5;
-        } else {
-          piece.img = balls[Math.floor(rnd(0, 5))][far || near ? 1 : 0];
-        }
+        // about one in three is a snowflake; the rest are snowballs
+        piece.whole = Math.random() > 0.33;
+        const set = piece.whole ? blooms : loose;
+        piece.img = set[Math.floor(rnd(0, set.length))];
+        if (!piece.whole) piece.size *= 1.5;
         piece.vy = near ? rnd(1.5, 2.1) : far ? rnd(0.35, 0.6) : rnd(0.75, 1.25);
         piece.sway = rnd(0.15, 0.45);
         piece.spin = rnd(-0.012, 0.012);
         piece.alpha = far ? 0.75 : near ? 0.8 : 1;
       } else if (kind === "petal") {
-        piece.whole = Math.random() < 0.55;
-        piece.whole = art ? Math.random() < 0.3 : piece.whole;
+        piece.whole = Math.random() < 0.3;
         const set = piece.whole ? blooms : loose;
         piece.img = set[Math.floor(rnd(0, set.length))];
-        piece.size = art ? (piece.whole ? rnd(30, 50) : rnd(14, 26)) : piece.whole ? rnd(26, 44) : rnd(12, 20);
+        piece.size = piece.whole ? rnd(30, 50) : rnd(14, 26);
         piece.vy = rnd(0.4, 0.85);
         piece.sway = rnd(0.9, 2);
         piece.spin = rnd(-0.02, 0.02);
         piece.alpha = rnd(0.7, 0.95);
       } else {
-        piece.size = art ? rnd(30, 54) : rnd(6, 12);
-        if (art) piece.img = blooms[Math.floor(rnd(0, blooms.length))];
+        piece.size = rnd(30, 54);
+        piece.img = blooms[Math.floor(rnd(0, blooms.length))];
         piece.alpha = rnd(0.75, 1);
         piece.vy = -rnd(0.25, 0.6);
         piece.sway = rnd(0.5, 1.2);
@@ -164,46 +154,18 @@ function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: 
         }
         ctx.save();
         ctx.translate(p.x, p.y);
-        if (kind === "ball" && p.img) {
-          ctx.rotate(p.rot);
-          ctx.globalAlpha = p.alpha * opacity;
-          if (art) {
-            drawArtwork(ctx, p.img, p.size * 2);
+        if (p.img) {
+          if (kind === "petal") {
+            ctx.rotate(p.rot);
+            ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
+          } else if (kind === "seed") {
+            // the seed hangs from its hairs and rocks as it rises
+            ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);
           } else {
-            const d = (p.size * 2 * 88) / 60;
-            ctx.drawImage(p.img, -d / 2, -d / 2, d, d);
+            ctx.rotate(p.rot);
           }
-        } else if (kind === "petal" && p.img) {
-          ctx.rotate(p.rot);
-          ctx.scale(1, p.whole ? 0.8 + 0.2 * Math.sin(t * 0.9 + p.phase) : 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
           ctx.globalAlpha = p.alpha * opacity;
-          drawArtwork(ctx, p.img, p.size);
-        } else if (kind === "seed" && p.img) {
-          // the illustrated seed hangs from its hairs and rocks as it rises
-          ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);
-          ctx.globalAlpha = p.alpha * opacity;
-          drawArtwork(ctx, p.img, p.size);
-        } else {
-          // a dandelion seed: a stalk, a fan of hairs, the seed itself
-          ctx.rotate(Math.sin(t * p.sway + p.phase) * 0.35);
-          ctx.strokeStyle = "#4A3B30";
-          ctx.fillStyle = "#4A3B30";
-          ctx.globalAlpha = 0.6 * opacity;
-          ctx.lineWidth = 0.7;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(0, p.size * 1.3);
-          ctx.lineTo(0, 0);
-          ctx.stroke();
-          for (let k = -4; k <= 4; k++) {
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.sin(k * 0.34) * p.size, -Math.cos(k * 0.34) * p.size);
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.ellipse(0, p.size * 1.4, 1.1, 2.4, 0, 0, 6.3);
-          ctx.fill();
+          drawArtwork(ctx, p.img, kind === "ball" ? p.size * 2 : p.size);
         }
         ctx.restore();
         return [p];

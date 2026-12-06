@@ -735,7 +735,7 @@ describe("drawScene", () => {
       expect(webpSize(file)).toEqual([art.width, art.height]);
     }
     // the same pictures that fall
-    expect([...FALLING_ART.spring!.large].sort()).toEqual(BLOSSOM_ART.map((art) => art.src).sort());
+    expect([...FALLING_ART.spring.large].sort()).toEqual(BLOSSOM_ART.map((art) => art.src).sort());
   });
 
   it("summer: fireflies", () => {
