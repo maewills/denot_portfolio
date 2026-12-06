@@ -72,7 +72,7 @@ let loading: Promise<Sharp | null> | undefined;
 
 /** `sharp`, loaded once for every picture that needs it, or null on a host
  *  without it (said once in the log, with why): each caller says what it
- *  does then (here, the original is sent; ./media-dimensions.ts, the size
+ *  does then (here, the original is sent; ./measured-size.ts, the size
  *  stays unknown and is asked again). */
 export const loadSharp = (): Promise<Sharp | null> =>
   (loading ??= import("sharp").then(

@@ -2,7 +2,7 @@
  * Where a file kept in Notion is right now: the address Notion gives for it,
  * which expires after an hour. The media route fetches from it
  * (src/app/media/[...parts]/route.ts), and a picture's size is read from it
- * (./media-dimensions.ts).
+ * (./measured-size.ts).
  *
  * Notion is asked once per page or block, not once per file: one answer
  * holds the address of every file the owner has, is shared by requests that

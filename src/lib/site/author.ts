@@ -17,7 +17,7 @@
  * docs/field-notes.md, "People", says how to fill the row in.
  */
 import { mediaUrl } from "@/lib/media/media";
-import { sizedMedia } from "@/lib/media/media-sizes";
+import { sizedMedia } from "@/lib/media/display-widths";
 import { personNamed, type Person } from "@/lib/notion/rows";
 import { ABOUT_PATH, PERSON } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";

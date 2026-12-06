@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { mediaName, mediaUrl, signMedia, stillFresh, verifyMedia, FRESH_MS } from "./media";
-import { mediaWidth, pictureProps } from "./media-sizes";
+import { mediaWidth, pictureProps } from "./display-widths";
 import { fetchable, fetchPublic, isPrivateAddress, NOT_PUBLIC, outbound } from "@/lib/http/outbound";
 import type { MediaRef } from "@/lib/notion/types";
 

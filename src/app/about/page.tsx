@@ -11,7 +11,7 @@ import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/l
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { pictureProps } from "@/lib/media/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";

@@ -18,12 +18,12 @@
  * caption, or else by the `art.picture.alt` slot.
  *
  * Server only: the addresses are signed, and each picture's size is read
- * from the file (src/lib/media/media-dimensions.ts), so a landscape and
+ * from the file (src/lib/media/measured-size.ts), so a landscape and
  * a portrait are each framed as they should be.
  */
 import type { ArtPicture } from "@/lib/notion/rows";
 import { mediaUrl } from "@/lib/media/media";
-import { pictureSize, type PixelSize } from "@/lib/media/media-dimensions";
+import { cachedPixelSize, type PixelSize } from "@/lib/media/measured-size";
 import type { MediaRef } from "@/lib/notion/types";
 
 /** One version of a picture: its address on this site and, once read, its size. */
@@ -49,7 +49,7 @@ const image = (ref: MediaRef, size: PixelSize | null, name: string): ArtImage =>
 export async function chapterPictures(artPictures: Record<string, ArtPicture[]>, chapter: string, describe: (n: number) => string): Promise<NotionArtPicture[]> {
   return Promise.all(
     (artPictures[chapter] ?? []).map(async (picture, i) => {
-      const [wide, narrow] = await Promise.all([pictureSize(picture.desktop), picture.mobile ? pictureSize(picture.mobile) : null]);
+      const [wide, narrow] = await Promise.all([cachedPixelSize(picture.desktop), picture.mobile ? cachedPixelSize(picture.mobile) : null]);
       const name = `${chapter}-${i + 1}`;
       return {
         desktop: image(picture.desktop, wide, name),

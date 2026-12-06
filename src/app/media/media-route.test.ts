@@ -99,8 +99,8 @@ describe("/media", () => {
     const kept = [...store.keys()];
     fake.requests.length = 0;
     render.on = true;
-    const { measurePicture } = await import("@/lib/media/media-dimensions");
-    const size = await measurePicture(note.cover!);
+    const { measurePixelSize } = await import("@/lib/media/measured-size");
+    const size = await measurePixelSize(note.cover!);
     expect(size?.width).toBeGreaterThan(0);
     expect(size?.height).toBeGreaterThan(0);
     expect(pageLookups()).toBe(1);

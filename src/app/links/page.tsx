@@ -14,7 +14,7 @@ import { wordsFor } from "@/lib/copy/slots";
 import { LINKS_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { pictureProps } from "@/lib/media/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";

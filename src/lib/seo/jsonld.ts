@@ -10,7 +10,7 @@ import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
-import { sizedMedia } from "@/lib/media/media-sizes";
+import { sizedMedia } from "@/lib/media/display-widths";
 import { entryUrl } from "@/lib/site/portfolio";
 
 const reader = (copy: SiteCopy) => (key: SlotKey) => copyText(copy, key);
