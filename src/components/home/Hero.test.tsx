@@ -1,5 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** What the opening asked of GSAP. */
@@ -156,5 +157,16 @@ describe("the hero's opening", () => {
     const { container } = render(<Hero words={DEFAULT_COPY} />);
     await vi.advanceTimersByTimeAsync(8000);
     for (const el of pieces(container)) expect(el.style.opacity).toBe("1");
+  });
+});
+
+describe("the hero as first drawn", () => {
+  it("leaves the line above the title to opacity alone: no inline clip that only script could undo", () => {
+    // drawn to markup only, so no effect runs: what a reader sees before script
+    document.body.innerHTML = renderToStaticMarkup(<Hero words={DEFAULT_COPY} />);
+    const prehead = document.querySelector<HTMLElement>(".hero-prehead");
+    expect(prehead?.closest('[data-entrance="motion"]')).not.toBeNull();
+    expect(prehead?.getAttribute("data-enter")).toBe("");
+    expect(prehead?.getAttribute("style") ?? "").not.toMatch(/clip/i);
   });
 });

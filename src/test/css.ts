@@ -69,6 +69,101 @@ export function rule(scope: Container, selector: string): Declarations {
   return Object.assign({}, ...found.map(declarationsOf));
 }
 
+/**
+ * A selector reduced to what it selects, so two ways of writing the same
+ * thing compare equal: white space and combinators spaced one way, quotes
+ * made double, the simple selectors of each compound in one order (the type
+ * first, pseudo-elements last), and any `:is()` or `:where()` opened out into
+ * the selectors it stands for. One selector in, every selector it means out.
+ */
+export function canonical(selector: string): string[] {
+  const opened = openIs(selector.trim());
+  return opened.map((one) =>
+    topLevel(one.replace(/\s*([>+~])\s*/g, " $1 ").replace(/\s+/g, " ").trim(), (ch) => ch === " ")
+      .map((part) => (/^[>+~]$/.test(part) ? part : compound(part)))
+      .join(" "),
+  );
+}
+
+/** `text` cut wherever `cut` says, but never inside brackets, parentheses or quotes. */
+function topLevel(text: string, cut: (ch: string) => boolean): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    else if (depth === 0 && cut(ch)) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/** The first top-level `:is(...)` or `:where(...)` in `selector`, opened out, and so on until none is left. */
+function openIs(selector: string): string[] {
+  let depth = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    const opener = depth === 0 && /^:(is|where)\(/.exec(selector.slice(i));
+    if (!opener) continue;
+    const from = i + opener[0].length;
+    let inner = 1;
+    let to = from;
+    for (; to < selector.length && inner > 0; to++) {
+      if (selector[to] === "(") inner++;
+      else if (selector[to] === ")") inner--;
+    }
+    const before = selector.slice(0, i);
+    const after = selector.slice(to);
+    return topLevel(selector.slice(from, to - 1), (c) => c === ",").flatMap((one) => openIs(before + one.trim() + after));
+  }
+  return [selector];
+}
+
+/** One compound selector, its simple selectors in one order and its attribute tests written one way. */
+function compound(text: string): string {
+  const simple = topLevel(text.replace(/([.#[:])/g, "\u0000$1").replace(/\u0000:\u0000:/g, "\u0000::"), (ch) => ch === "\u0000")
+    .map((part) => part.replace(/\u0000/g, ""))
+    .filter(Boolean);
+  const attribute = (part: string) =>
+    part.replace(/^\[\s*([^\s~|^$*=\]]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))\s*)?\]$/, (_, name: string, op?: string, dq?: string, sq?: string, bare?: string) =>
+      op ? `[${name}${op}"${dq ?? sq ?? bare}"]` : `[${name}]`,
+    );
+  const rank = (part: string) => (/^[.#[:]/.test(part) ? (part.startsWith("::") ? 2 : 1) : 0);
+  return simple
+    .map((part) => (part.startsWith("[") ? attribute(part) : part))
+    .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? Number(a > b) - Number(a < b) : 0))
+    .join("");
+}
+
+/**
+ * The declarations `selector` is given directly in `scope` (the sheet, or one
+ * at-rule's body): every rule there that names it, alone or in a list or an
+ * `:is()`, written whichever way (see canonical), merged in order, the last
+ * winning. A rule changes shape or is grouped with others and this still
+ * finds it; what it declares is what is compared. Throws if none names it.
+ */
+export function styleOf(scope: Container, selector: string): Declarations {
+  const wanted = canonical(selector);
+  const found = ownRules(scope).filter((node) => {
+    const named = new Set(postcss.list.comma(node.selector).flatMap(canonical));
+    return wanted.every((one) => named.has(one));
+  });
+  if (!found.length) throw new Error(`no rule for ${selector}`);
+  return Object.assign({}, ...found.map(declarationsOf));
+}
+
 /** Every rule directly in `scope`, as its selector list and declarations. */
 export function rules(scope: Container): { selector: string; declarations: Declarations }[] {
   return ownRules(scope).map((node) => ({ selector: items(node.selector).join(", "), declarations: declarationsOf(node) }));

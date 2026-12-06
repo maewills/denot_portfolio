@@ -3,7 +3,10 @@
  * script brings in is unseen from the very first paint, so nothing on a page
  * shows, goes and comes back. CSS hides and script brings in; these hold the
  * two to the same conditions, and hold the fallbacks for when script is late,
- * off, or motion is unwelcome.
+ * off, or motion is unwelcome. Each rule is found in the parsed stylesheet by
+ * what it selects (src/test/css.ts, styleOf), however it is grouped or
+ * written. How a piece looks before script is the components' own tests
+ * (Hero.test.tsx, Reveal.test.tsx).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -11,15 +14,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Hero } from "@/components/home/Hero";
-import { resolveCopy } from "@/lib/copy/slots";
-import { HOME_SLOTS } from "@/lib/copy/surfaces";
-
-// The hero is drawn to markup only, so no effect runs and GSAP is never asked;
-// the real one wants a browser jsdom does not fully give it.
-vi.mock("@/lib/gsap", () => ({ gsap: {}, ScrollTrigger: {}, SplitText: class {} }));
+import { MoonMinimal } from "@/components/home/MoonMinimal";
 import { DUSK_MS } from "@/lib/season/store";
-import { css, keyframes, media, property, rule, stylesheet } from "@/test/css";
+import { css, keyframes, media, property, styleOf, stylesheet } from "@/test/css";
 import { sourceFiles } from "@/test/files";
 import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS, ENTER_PROPERTY, ENTRANCE, NO_SCRIPT_CSS, entrancePlays, type EntranceKind } from "./entrance";
 
@@ -41,15 +38,16 @@ describe("the stylesheet hides exactly what script brings in", () => {
 
   it("hides the hero's opening and the nav under the same condition as script plays them", () => {
     const block = media(globals, ENTRANCE.motion);
-    expect(rule(block, "[data-entrance]")).toEqual({ "--enter": "0", animation: CLOCK });
-    expect(rule(block, '[data-entrance="motion"] [data-enter]:not([data-enter="flight"]), [data-entrance="motion"][data-enter]')).toEqual({ opacity: "var(--enter)" });
+    expect(styleOf(block, "[data-entrance]")).toEqual({ "--enter": "0", animation: CLOCK });
+    expect(styleOf(block, '[data-entrance="motion"] [data-enter]:not([data-enter="flight"])')).toEqual({ opacity: "var(--enter)" });
+    expect(styleOf(block, '[data-entrance="motion"][data-enter]')).toEqual({ opacity: "var(--enter)" });
     // the home page's nav logo waits only until the title's flight has begun
-    expect(rule(block, ':root:not([data-title]) [data-entrance="motion"] [data-enter="flight"]')).toEqual({ opacity: "var(--enter)" });
+    expect(styleOf(block, ':root:not([data-title]) [data-entrance="motion"] [data-enter="flight"]')).toEqual({ opacity: "var(--enter)" });
   });
 
   it("hides what rises into view under the same condition as script raises it", () => {
     const block = media(globals, ENTRANCE.desktop);
-    expect(rule(block, '[data-entrance="desktop"] [data-enter]')).toEqual({ opacity: "var(--enter)" });
+    expect(styleOf(block, '[data-entrance="desktop"] [data-enter]')).toEqual({ opacity: "var(--enter)" });
   });
 
   it("shows anything script has not taken over once the clock runs out", () => {
@@ -58,30 +56,28 @@ describe("the stylesheet hides exactly what script brings in", () => {
 
   it("lifts the hero's night and sets its moon with the clock, should script never come", () => {
     const block = media(globals, ENTRANCE.motion);
-    expect(rule(block, '[data-entrance="motion"] .hero-overlay')).toEqual({ opacity: "calc(1 - var(--enter))" });
-    expect(rule(block, '[data-entrance="motion"] .hero-moon')).toEqual({
+    expect(styleOf(block, '[data-entrance="motion"] .hero-overlay')).toEqual({ opacity: "calc(1 - var(--enter))" });
+    expect(styleOf(block, '[data-entrance="motion"] .hero-moon')).toEqual({
       animation: CLOCK.replace("enter-anyway", "hero-moon-set"),
     });
     expect(keyframes(globals, "hero-moon-set")).toEqual([{ at: "to", declarations: { opacity: "0", visibility: "hidden" } }]);
   });
 
-  it("leaves the line above the title to opacity alone: no inline clip that only script could undo", () => {
-    document.body.innerHTML = renderToStaticMarkup(createElement(Hero, { words: resolveCopy({}, HOME_SLOTS) }));
-    const prehead = document.querySelector<HTMLElement>(".hero-prehead");
-    expect(prehead?.closest('[data-entrance="motion"]')).not.toBeNull();
-    expect(prehead?.getAttribute("data-enter")).toBe("");
-    expect(prehead?.getAttribute("style") ?? "").not.toMatch(/clip/i);
-    document.body.innerHTML = "";
-  });
-
   it("keeps the lightbulb's clock running through its nudge", () => {
     // the nudge's own animation would otherwise take the clock's place, and
     // start it again from nothing when the nudge ended
-    const nudge = rule(seasons, ".festive-button[data-nudging]");
+    const nudge = styleOf(seasons, ".festive-button[data-nudging]");
     expect(nudge.animation.split(",").map((part) => part.trim())[0]).toBe(CLOCK);
   });
 });
 
+/**
+ * These read the components' source as text, and narrowly: which entrance
+ * each one opens, and that the effect bringing its pieces in asks
+ * entrancePlays. Effects do not run when a component is drawn to markup, and
+ * the list must cover every component, new ones too, which no set of
+ * renders written here could promise.
+ */
 describe("the markup", () => {
   const entrances = components.flatMap(({ file, text }) => [...text.matchAll(/data-entrance="([^"]*)"/g)].map((m) => ({ file, kind: m[1] })));
 
@@ -127,14 +123,14 @@ describe("with scripting off", () => {
   const noScript = css(NO_SCRIPT_CSS);
 
   it("shows every entrance's pieces at once", () => {
-    expect(rule(noScript, "[data-entrance]")).toEqual({ "--enter": "1 !important" });
+    expect(styleOf(noScript, "[data-entrance]")).toEqual({ "--enter": "1 !important" });
   });
 
   it("finishes the home page's opening as script would: the night holds from the first frame, then lifts; the moon sets", () => {
     // `both`: --enter is 1 at once, so without its first keyframe held through
     // the delay the night would be lifted from the start, then fall and lift
-    expect(rule(noScript, ".hero-overlay")).toEqual({ animation: "heroOverlayFade 3s ease-in-out 1.8s both !important" });
-    expect(rule(noScript, ".hero-moon").animation).toMatch(/^hero-moon-set .* forwards !important$/);
+    expect(styleOf(noScript, ".hero-overlay")).toEqual({ animation: "heroOverlayFade 3s ease-in-out 1.8s both !important" });
+    expect(styleOf(noScript, ".hero-moon").animation).toMatch(/^hero-moon-set .* forwards !important$/);
     expect(keyframes(globals, "heroOverlayFade")).toEqual([
       { at: "0%", declarations: { opacity: "1" } },
       { at: "100%", declarations: { opacity: "0" } },
@@ -146,8 +142,12 @@ describe("with scripting off", () => {
 describe("with reduced motion", () => {
   it("draws no night over the hero at all, so it never waits to lift", () => {
     const block = media(globals, "(prefers-reduced-motion: reduce)");
-    expect(rule(block, ".hero-overlay, .hero-moon")).toEqual({ display: "none" });
-    expect(read("src/components/home/MoonMinimal.tsx")).toContain('className="hero-moon"');
+    expect(styleOf(block, ".hero-overlay")).toEqual({ display: "none" });
+    expect(styleOf(block, ".hero-moon")).toEqual({ display: "none" });
+    // and the moon drawn is the one that rule names
+    document.body.innerHTML = renderToStaticMarkup(createElement(MoonMinimal, { alt: "" }));
+    expect(document.querySelector(".hero-moon")).not.toBeNull();
+    document.body.innerHTML = "";
   });
 });
 
@@ -155,8 +155,8 @@ describe("the home page starting again", () => {
   it("falls to exactly the night the page opens on: the hero's overlay, stop for stop", () => {
     /** A gradient's stops: each colour's alpha and where it stands. */
     const stops = (gradient: string) => [...gradient.matchAll(/\/ ([\d.]+)\) (\d+%)/g)].map((m) => `${m[1]} ${m[2]}`);
-    const night = rule(globals, ".hero-overlay").background;
-    const restart = rule(seasons, ".season-night[data-restart]").background;
+    const night = styleOf(globals, ".hero-overlay").background;
+    const restart = styleOf(seasons, ".season-night[data-restart]").background;
     for (const gradient of [night, restart]) expect(gradient).toMatch(/^radial-gradient\(\s*ellipse at center,/);
     expect(stops(restart)).toEqual(stops(night));
     expect(stops(restart)).toEqual(["0.85 0%", "0.92 100%"]);
@@ -165,7 +165,7 @@ describe("the home page starting again", () => {
   it("puts the page's own pieces away as the dusk falls, over the dusk's own time", () => {
     expect(DUSK_MS).toBeGreaterThan(0);
     // so what is left under the night is the landscape the new page opens on
-    const away = rule(seasons, ':root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket)');
+    const away = styleOf(seasons, ':root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket)');
     expect(away).toEqual({ opacity: "0 !important", transition: `opacity ${DUSK_MS / 1000}s ease-in !important` });
   });
 });

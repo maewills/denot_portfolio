@@ -55,6 +55,8 @@ describe("the root layout", () => {
     expect(open).toContain('class="font-one font-two"');
     expect(open).toContain('data-season="autumn"');
     expect(open).toContain('data-deco="off"');
+    // the fonts are the site's own (next/font, fonts.ts): no stylesheet is linked for them
+    expect([...html.matchAll(/<link[^>]*>/g)].map(([link]) => link).filter((link) => /fonts\./.test(link))).toEqual([]);
   });
 
   it("runs the season's boot script before any other script or style in <head>, and declares each of her profiles as hers", async () => {
