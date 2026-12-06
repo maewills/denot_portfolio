@@ -20,6 +20,10 @@ other way, so two packages can never come to depend on each other.
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
 | `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed and cards; the brand's files. |
 
+`hooks` only asks about the visitor's browser (the ask for less motion, a
+phone's width); a hook that moves something, or brings it in or takes it
+away, is `motion`'s, and may lean on `hooks` to ask.
+
 `src/lib/site-url.ts` (the site's own address) and `src/lib/gsap.ts` import
 nothing from `src/lib` and may be read by any layer.
 

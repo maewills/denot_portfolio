@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useSyncExternalStore } from "react";
-import { useFadeAway, type FadeAway } from "@/lib/hooks/use-fade-away";
+import { useFadeAway, type FadeAway } from "@/lib/motion/use-fade-away";
 
 interface Star {
   id: number;

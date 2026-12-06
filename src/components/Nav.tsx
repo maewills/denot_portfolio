@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { gsap } from "@/lib/gsap";
-import { useLeaving, useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { useLeaving } from "@/lib/motion/use-leaving";
 import { entrancePlays } from "@/lib/motion/entrance";
 import { NAV_LINKS, isCurrent, navHref } from "@/components/nav-links";
 import { makeT, type Words } from "@/lib/copy/words";
