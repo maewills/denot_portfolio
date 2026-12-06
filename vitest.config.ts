@@ -9,7 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     // Analytics only runs on production hostnames, so tests run "on" denot.app.
     environmentOptions: { jsdom: { url: "https://denot.app/" } },
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts", "*.config.test.ts"],
     restoreMocks: true,
   },
 });
