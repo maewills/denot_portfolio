@@ -6,12 +6,16 @@
  *
  * Tailwind v4 keeps only classes it finds written in the code, and a class
  * made from Notion's data is never written, so these are plain CSS rather
- * than utilities. src/lib/field-notes/notion-colors.test.ts checks every one
- * is in the stylesheet.
+ * than utilities. src/lib/field-notes/styles.test.ts checks every one is in
+ * the stylesheet.
  *
- * No imports, so client components and tests load it as it is.
+ * Its one import is Notion's list of colours, plain data, so client
+ * components and tests still load it as it is.
  */
-const COLORS = new Set(["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"]);
+import { NOTION_COLORS, type NotionColor } from "@/lib/notion/types";
+
+/** Notion's colours that draw as something: all but its default. */
+const COLORS: ReadonlySet<string> = new Set(NOTION_COLORS.filter((c) => c !== "default"));
 
 /** Every colour class built from Notion's data at runtime. */
 export const NOTION_COLOR_CLASSES: readonly string[] = [
@@ -35,4 +39,4 @@ export function colorClass(color: string | undefined): string {
 export const colorRunClass = (cls: string): string => (cls.startsWith("n-bg") ? `${cls} n-bg-run` : cls);
 
 /** A tag's class, by its Notion colour. */
-export const tagClass = (color: string | undefined): string => (color && COLORS.has(color) ? `n-tag-${color}` : "n-tag-default");
+export const tagClass = (color: NotionColor): string => (COLORS.has(color) ? `n-tag-${color}` : "n-tag-default");

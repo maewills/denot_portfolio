@@ -12,7 +12,7 @@ other way, so two packages can never come to depend on each other.
 | Package | What it holds |
 | --- | --- |
 | `analytics`, `frames`, `hooks`, `html`, `http`, `links`, `log` | Stand on their own. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
-| `notion`, `motion`, `season` | `notion` is Notion as it is: the client, the database's rows (`rows.ts`), blocks and properties. It knows nothing of the site's pages. |
+| `notion`, `motion`, `season` | `notion` is Notion as it is: the client, blocks and properties, and the database's rows read by their Kind (`rows.ts`), each Kind meaning what the database says it does (an unticked Art row takes its chapter off the Art page; a Page row's Slug names a page). It imports nothing of the site's: which pages there are, and how their words are laid out, are `pages`' and `site`'s to say. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
 | `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
 | `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), and the reader a component uses (`words.ts`, `reader.ts`). |

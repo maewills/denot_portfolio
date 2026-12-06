@@ -74,7 +74,8 @@ export type NotionRow = {
 export type RowsPage = { results: unknown[]; has_more: boolean; next_cursor: string | null }
 
 /** Notion's colours for a select option or a run of text. */
-export type NotionColor = "default" | "gray" | "brown" | "orange" | "yellow" | "green" | "blue" | "purple" | "pink" | "red"
+export const NOTION_COLORS = ["default", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"] as const;
+export type NotionColor = (typeof NOTION_COLORS)[number]
 
 /** A tag-like value: a select option, with Notion's colour for it. */
 export type Tag = { name: string; color: NotionColor }

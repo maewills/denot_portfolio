@@ -209,6 +209,14 @@ describe("readContent", () => {
     expect(Object.values(content.workOrder)).toEqual([1, 2]);
   });
 
+  it("takes a notes-only database's description as Field Notes' intro, its em dashes out, but never over a Site Copy row", () => {
+    expect(readContent([], { hasKind: false, description: "Notes \u2014 from the shed." }).copy).toEqual({ "field-notes.intro": "Notes, from the shed." });
+    expect(readContent([], { hasKind: true, description: "The database." }).copy).toEqual({});
+    expect(readContent([row({ kind: "Site Copy", title: "field-notes.intro", text: "From the row." })], { hasKind: false, description: "The database." }).copy).toEqual({
+      "field-notes.intro": "From the row.",
+    });
+  });
+
   it("reads no Work rows in a notes-only database", () => {
     expect(readContent([row({ kind: null, title: "A note", order: 1 })]).workOrder).toEqual({});
   });
@@ -521,5 +529,7 @@ describe("everyRow", () => {
     expect(rows.map((r) => r.id)).toEqual(["a", "b"]);
     expect(asked).toEqual([undefined, "c1"]);
     expect(isPageRow({ id: 7 })).toBe(false);
+    // the one door rows come in by: a row with an empty id is never let in
+    expect(isPageRow({ id: "" })).toBe(false);
   });
 });

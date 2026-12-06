@@ -221,7 +221,19 @@ export type DatabaseContent = {
 const kindOf = (row: NotionRow): string | undefined =>
   row.properties?.[PROPS.kind] === undefined ? undefined : (selectOf(row, PROPS.kind)?.name ?? "");
 
-const usable = (row: NotionRow) => Boolean(row.id) && !row.in_trash && !row.archived;
+/** A row still in the database: not in the bin, not archived. (Every row
+ *  has its id: `isPageRow` drops one without where the rows are read.) */
+const usable = (row: NotionRow) => !row.in_trash && !row.archived;
+
+/** When a row last changed: its last edit, else when it was made. */
+const lastEditedOf = (row: NotionRow): string => row.last_edited_time ?? row.created_time ?? "";
+
+/** Keeps `value` under `key` unless an earlier row's is there already: the
+ *  first row for a slot or a Slug wins, as in REPO THEM. Nothing to keep
+ *  (undefined) leaves the key free for a later row. */
+function firstWins<V>(map: Record<string, V>, key: string, value: V | undefined): void {
+  if (value !== undefined && !Object.hasOwn(map, key)) map[key] = value;
+}
 
 const coverAtOf = (row: NotionRow): number | undefined => {
   const name = selectOf(row, PROPS.coverPosition)?.name;
@@ -259,7 +271,7 @@ export function readNote(row: NotionRow): FieldNote | null {
     description: textOf(row, PROPS.description),
     ...(date ? { date } : {}),
     created: row.created_time ?? "",
-    lastEdited: row.last_edited_time ?? row.created_time ?? "",
+    lastEdited: lastEditedOf(row),
     ...(category ? { category } : {}),
     tags: multiSelectOf(row, PROPS.tags),
     featured: checkboxOf(row, PROPS.featured),
@@ -291,8 +303,13 @@ export function readPerson(row: NotionRow): Person | null {
   };
 }
 
-/** Every row a query returned, as Field Notes' content. */
-export function readContent(rows: NotionRow[]): DatabaseContent {
+/**
+ * Every row a query returned, read by its Kind as the database says (see
+ * above). `database` is the data source itself: a notes-only database has
+ * no Site Copy, so its own description is Field Notes' intro, and site copy,
+ * so it loses its em dashes as a Site Copy row's words do.
+ */
+export function readContent(rows: NotionRow[], database?: Pick<Schema, "hasKind"> & { description?: string }): DatabaseContent {
   const notes: FieldNote[] = [];
   const people: Person[] = [];
   const copy: Record<string, string> = {};
@@ -308,26 +325,28 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
   const artOn = new Set<string>();
   const artUnticked = new Set<string>();
   for (const row of rows) {
-    const note = readNote(row);
-    if (note) {
-      notes.push(note);
+    if (!usable(row)) continue;
+    // what the row is, and whether it is ticked, asked once
+    const kind = kindOf(row);
+    const ticked = checkboxOf(row, PROPS.published);
+    if (kind === undefined || kind === KINDS.post) {
+      const note = readNote(row);
+      if (note) notes.push(note);
       continue;
     }
-    const person = readPerson(row);
-    if (person) {
-      people.push(person);
+    if (kind === KINDS.person) {
+      const person = readPerson(row);
+      if (person) people.push(person);
       continue;
     }
-    if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
+    if (kind === KINDS.copy) {
       const key = rowTitle(row);
-      // the first ticked row for a slot wins, as in REPO THEM
-      if (!key || Object.hasOwn(copy, key)) continue;
+      // an unticked row leaves its slot to the code's words
+      if (!ticked || !key || Object.hasOwn(copy, key)) continue;
       // the site's own words: no em dashes (./dashes.ts)
       copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim());
-      const picture = filesOf(row, PROPS.image)[0];
-      if (picture) pictures[key] = picture;
-      const link = urlOf(row, PROPS.link);
-      if (link) links[key] = link;
+      firstWins(pictures, key, filesOf(row, PROPS.image)[0]);
+      firstWins(links, key, urlOf(row, PROPS.link) || undefined);
       continue;
     }
     // Work, Art and Page: a ticked row that is not Hidden, tied to its work,
@@ -335,34 +354,34 @@ export function readContent(rows: NotionRow[]): DatabaseContent {
     // An unticked Art row that is not Hidden takes its chapter off the Art
     // page (unless a ticked row for it says otherwise); a Hidden row, ticked
     // or not, is passed over, so its chapter shows the code's pictures.
-    if (!usable(row) || checkboxOf(row, PROPS.hidden)) continue;
-    const kind = kindOf(row);
+    if (checkboxOf(row, PROPS.hidden)) continue;
     const slug = textOf(row, PROPS.slug).trim();
-    if (!checkboxOf(row, PROPS.published)) {
-      if (kind === KINDS.art && slug) artUnticked.add(slug);
+    if (!slug) continue;
+    if (!ticked) {
+      if (kind === KINDS.art) artUnticked.add(slug);
       continue;
     }
-    if (!slug) continue;
     if (kind === KINDS.work) {
-      const order = numberOf(row, PROPS.order);
-      if (order !== undefined && Number.isFinite(order) && !Object.hasOwn(workOrder, slug)) workOrder[slug] = order;
+      firstWins(workOrder, slug, numberOf(row, PROPS.order));
       const desktop = filesOf(row, PROPS.desktopImage)[0];
       const phone = filesOf(row, PROPS.mobileImage)[0];
-      if ((desktop || phone) && !Object.hasOwn(workPictures, slug)) workPictures[slug] = { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) };
+      firstWins(workPictures, slug, desktop || phone ? { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) } : undefined);
       const words = readWorkWords(row);
-      if (Object.keys(words).length && !Object.hasOwn(workWords, slug)) workWords[slug] = words;
-      if (!Object.hasOwn(workPages, slug)) workPages[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" };
+      firstWins(workWords, slug, Object.keys(words).length ? words : undefined);
+      firstWins(workPages, slug, { id: row.id, lastEdited: lastEditedOf(row) });
     } else if (kind === KINDS.art) {
       artOn.add(slug);
       if (!Object.hasOwn(artPictures, slug)) {
         const art = readArtPictures(row);
-        if (art.length) artPictures[slug] = art;
+        firstWins(artPictures, slug, art.length ? art : undefined);
       }
-    } else if (kind === KINDS.page && !Object.hasOwn(pageRows, slug)) {
-      pageRows[slug] = { id: row.id, lastEdited: row.last_edited_time ?? row.created_time ?? "" };
+    } else if (kind === KINDS.page) {
+      firstWins(pageRows, slug, { id: row.id, lastEdited: lastEditedOf(row) });
     }
   }
   const artOff = [...artUnticked].filter((slug) => !artOn.has(slug));
+  const intro = database && !database.hasKind ? calmDashes(database.description ?? "") : "";
+  if (intro && copy["field-notes.intro"] === undefined) copy["field-notes.intro"] = intro;
   return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff };
 }
 

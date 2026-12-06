@@ -6,6 +6,7 @@
  * Nothing here talks to Notion or to Next, so tests load it as it is.
  */
 import {
+  NOTION_COLORS,
   NOTION_ICON_COLORS,
   type Icon,
   type IconValue,
@@ -54,8 +55,9 @@ export const textOf = (row: NotionRow, name: string): string => plainText(prop(r
 /** A URL property's address, trimmed ("" when empty). */
 export const urlOf = (row: NotionRow, name: string): string => (prop(row, name)?.url ?? "").trim();
 
-const COLORS: readonly string[] = ["default", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"];
-const color = (raw: string | undefined): NotionColor => (raw && COLORS.includes(raw) ? (raw as NotionColor) : "default");
+/** One of Notion's colours for an option, rather than any other word. */
+const isNotionColor = (raw: string | undefined): raw is NotionColor => NOTION_COLORS.includes(raw as NotionColor);
+const color = (raw: string | undefined): NotionColor => (isNotionColor(raw) ? raw : "default");
 
 export function selectOf(row: NotionRow, name: string): Tag | undefined {
   const p = prop(row, name);
@@ -180,7 +182,6 @@ export function iconFileUrl(icon: IconValue | null | undefined): string | undefi
 export function filesOf(row: NotionRow, name: string): MediaRef[] {
   const files = prop(row, name)?.files ?? [];
   return files.flatMap((f, index) => {
-    if (!row.id) return [];
     const external = f.type === "external" ? f.external?.url?.trim() : undefined;
     if (f.type === "external" && !external) return [];
     return [
@@ -201,7 +202,7 @@ export function filesOf(row: NotionRow, name: string): MediaRef[] {
 /** The page's own Notion cover, the one Notion draws above its title. */
 export function pageCoverOf(row: NotionRow): MediaRef | undefined {
   const cover = row.cover;
-  if (!cover || !row.id) return undefined;
+  if (!cover) return undefined;
   if (cover.type === "external") {
     const url = cover.external?.url?.trim();
     return url ? { owner: "page", id: row.id, field: "cover", v: fileVersion(url, row.last_edited_time ?? ""), external: url } : undefined;
@@ -243,11 +244,9 @@ export function iconFrom(icon: IconValue | null | undefined, ref: (external?: st
 
 /** A page's icon. */
 export function pageIconOf(row: NotionRow): Icon | undefined {
-  if (!row.id) return undefined;
-  const id = row.id;
   return iconFrom(row.icon, (external) => ({
     owner: "page",
-    id,
+    id: row.id,
     field: "icon",
     v: fileVersion(external ?? iconFileUrl(row.icon), row.last_edited_time ?? ""),
     ...(external ? { external } : {}),
@@ -294,9 +293,13 @@ export function noteSlug(slug: string, title: string): string {
 // ---------------------------------------------------------------- queries
 
 /** A page row: what a query's results hold besides data sources (which a
- *  search can return), and with the id every row is known by. */
-export const isPageRow = (result: unknown): result is NotionRow =>
-  typeof result === "object" && result !== null && (result as { object?: unknown }).object !== "data_source" && typeof (result as { id?: unknown }).id === "string";
+ *  search can return), and with the id every row is known by. This is the
+ *  one door rows come in by, so a row's id is never checked again past it. */
+export const isPageRow = (result: unknown): result is NotionRow => {
+  if (typeof result !== "object" || result === null || (result as { object?: unknown }).object === "data_source") return false;
+  const id = (result as { id?: unknown }).id;
+  return typeof id === "string" && id !== "";
+};
 
 /** Every row a query's pages hold, a hundred to a request: `body` gives the
  *  query for each page's cursor. Pages are asked for one after another, never
