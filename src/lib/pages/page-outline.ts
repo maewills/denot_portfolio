@@ -32,7 +32,7 @@ import { defaultWords, type ListName } from "@/lib/copy/site-copy";
 import { itemKey, itemsOf } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
-import { headingKey } from "./work-body";
+import { headingKey } from "./heading";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
