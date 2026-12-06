@@ -16,7 +16,7 @@ import { withPageBodies } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
-import { field, gather, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
+import { field, gather, labelled, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
 import { OUTLINED_SLUGS } from "./outlined-pages";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
@@ -147,6 +147,36 @@ describe("a part's lines", () => {
 
   it("reads a quote block as the part's quote", () => {
     expect(words(p("Text."), q("Quoted.")).slots).toEqual({ "privacy.use.intro": "Text.", "about.pullquote": "Quoted." });
+  });
+
+  it("takes the first line that gives a field as the field's, and the rest as nothing", () => {
+    expect(words(p("Updated: first"), p("Updated: second")).slots).toEqual({ "privacy.updated": "first" });
+  });
+
+  it("reads a quote block as text in a part with no quote, and quotes after the first as more of the quote", () => {
+    const plainPart: Outline = { opening: [text("privacy.use.intro")], sections: [] };
+    expect(readOutline(plainPart, readPageBody([q("Quoted, as text.")])).slots).toEqual({ "privacy.use.intro": "Quoted, as text." });
+    expect(words(q("One."), q("Two.")).slots).toEqual({ "about.pullquote": "One.\n\nTwo." });
+  });
+
+  it("places text after a field or a labelled line in the first text piece after it", () => {
+    // the field is the fourth piece: the text after it goes on to the sequence after it, not back to the intro
+    expect(words(p("Intro."), p("Updated: today"), p("A card."), p("Another card.")).slots).toEqual({
+      "privacy.use.intro": "Intro.",
+      "privacy.updated": "today",
+      "intro.card.1": "A card.",
+      "intro.card.2": "Another card.",
+    });
+    const labelledPart: Outline = {
+      opening: [text("privacy.collect.intro"), labelled("item", [["privacy.collect.logData.label", "privacy.collect.logData"]]), text("privacy.cookies.choice")],
+      sections: [],
+    };
+    expect(readOutline(labelledPart, readPageBody([p("Before."), bli("Logs", " what the server keeps"), p("After.")])).slots).toEqual({
+      "privacy.collect.intro": "Before.",
+      "privacy.collect.logData.label": "Logs",
+      "privacy.collect.logData": "what the server keeps",
+      "privacy.cookies.choice": "After.",
+    });
   });
 
   it("keeps a placeholder in curly brackets as written, and takes out em dashes", () => {

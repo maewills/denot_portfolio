@@ -251,8 +251,12 @@ function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undef
   return undefined;
 }
 
-/** What a structured piece takes from a line. */
+/** A line a structured piece takes (`at`, the piece's place in the part):
+ *  its value, and for a labelled item, the item and the label as written. */
 type Claim = { at: number; value: string; item?: LabelledItem; label?: string };
+
+/** Each line's claim, or undefined for a line no structured piece takes. */
+type Claims = readonly (Claim | undefined)[];
 
 /** The first of `places` at or after `pointer`, else the last before it. */
 function pick(places: readonly number[], pointer: number): number | undefined {
@@ -260,58 +264,62 @@ function pick(places: readonly number[], pointer: number): number | undefined {
 }
 
 /**
- * A part's lines, read into its pieces' slots:
- *
- *  - a quote block is the part's quote; a line `Label: value` (or a bold
- *    label) a field names is that field; a line that opens with a labelled
- *    item's label, bold or as the page words it, is that item (matched by the
- *    label's name, an unknown bold label by its place);
- *  - a bullet is the part's list of bullets, if it has one;
- *  - every other line is text, and a run of text goes to the first text
- *    piece (text, seq, or a list of paragraphs) at or after the last piece a
- *    line went to, or with none left, the last before it: text before a list
- *    is its intro, text after it the line under it.
+ * The lines a quote or a field takes, first: a quote block is the part's
+ * quote; a line `Label: value` (or a bold label) a field names is that field.
  */
-function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: SiteCopy, out: Gathered) {
-  const claims: (Claim | undefined)[] = lines.map(() => undefined);
+function claimNamed(pieces: readonly Piece[], lines: readonly PageLine[], copy: SiteCopy): Claims {
   const quoteAt = pieces.findIndex((piece) => piece.kind === "quote");
   const fields = pieces.flatMap((piece, at) =>
     piece.kind === "field" ? [{ at, labels: new Set([...(piece.label ? namesOf(copy, piece.label) : []), ...piece.also].map(headingKey)) }] : [],
   );
-  lines.forEach((line, i) => {
-    if (line.quote && quoteAt >= 0) {
-      claims[i] = { at: quoteAt, value: line.text };
-      return;
-    }
+  return lines.map((line): Claim | undefined => {
+    if (line.quote && quoteAt >= 0) return { at: quoteAt, value: line.text };
     for (const { at, labels } of fields) {
       const value = fieldValue(line, labels);
-      if (value === undefined) continue;
-      claims[i] = { at, value };
-      return;
+      if (value !== undefined) return { at, value };
     }
+    return undefined;
   });
+}
 
-  // labelled lines, each matched to an item by its label's name, else by its place
+/**
+ * The lines labelled items take, of those `claims` leaves: a line that opens
+ * with an item's label, bold or as the page words it, matched to an item by
+ * the label's name, an unknown bold label by its place. `claims` with these added.
+ */
+function claimLabelled(pieces: readonly Piece[], lines: readonly PageLine[], copy: SiteCopy, claims: Claims): Claims {
   const items = pieces.flatMap((piece, at) => (piece.kind === "labelled" ? piece.items.map((item) => ({ at, item, names: namesOf(copy, item.label) })) : []));
-  if (items.length) {
-    const known = items.flatMap((item) => item.names);
-    const candidates = lines.flatMap((line, i) => {
-      if (claims[i]) return [];
-      const bold = boldLabel(line);
-      if (bold) return [{ i, name: bold.label, label: bold.label as string | undefined, rest: bold.rest }];
-      const plain = startsWithLabel(line.text, known);
-      return plain ? [{ i, name: plain.name, label: undefined, rest: plain.rest }] : [];
-    });
-    matchByName(
-      candidates.map((candidate) => candidate.name),
-      items.map((item) => item.names),
-    ).forEach((k, j) => {
-      if (k === undefined) return;
-      const { i, label, rest } = candidates[j];
-      claims[i] = { at: items[k].at, value: rest, item: items[k].item, label };
-    });
-  }
+  if (!items.length) return claims;
+  const known = items.flatMap((item) => item.names);
+  const candidates = lines.flatMap((line, i) => {
+    if (claims[i]) return [];
+    const bold = boldLabel(line);
+    if (bold) return [{ i, name: bold.label, label: bold.label as string | undefined, rest: bold.rest }];
+    const plain = startsWithLabel(line.text, known);
+    return plain ? [{ i, name: plain.name, label: undefined, rest: plain.rest }] : [];
+  });
+  const out = [...claims];
+  matchByName(
+    candidates.map((candidate) => candidate.name),
+    items.map((item) => item.names),
+  ).forEach((k, j) => {
+    if (k === undefined) return;
+    const { i, label, rest } = candidates[j];
+    out[i] = { at: items[k].at, value: rest, item: items[k].item, label };
+  });
+  return out;
+}
 
+/**
+ * Every line placed in a piece, by where the lines before it went
+ * (`pointer`): a claimed line in its claim's piece; a bullet in the part's
+ * list of bullets, if it has one; any other line is text, and goes to the
+ * first text piece (text, seq, or a list of paragraphs) at or after the last
+ * piece a line went to, or with none left, the last before it. The words each
+ * piece holds, by its place: a claimed line's value, an unclaimed line's
+ * text. A labelled item holds none: its claim is all it says.
+ */
+function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims: Claims): string[][] {
   const textual = pieces.flatMap((piece, at) => (piece.kind === "text" || piece.kind === "seq" || (piece.kind === "list" && piece.from === "paragraphs") ? [at] : []));
   const bullets = pieces.flatMap((piece, at) => (piece.kind === "list" && piece.from === "items" ? [at] : []));
   const held: string[][] = pieces.map(() => []);
@@ -320,15 +328,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
     const claim = claims[i];
     if (claim) {
       pointer = claim.at;
-      const piece = pieces[claim.at];
-      if (piece.kind === "labelled" && claim.item) {
-        out.put(claim.item.label, claim.label);
-        out.put(claim.item.value, claim.value);
-      } else if (piece.kind === "field") {
-        // the first line that gives a field is the field's
-        if (!held[claim.at].length) out.put(piece.slot, claim.value);
-        held[claim.at].push(claim.value);
-      } else held[claim.at].push(claim.value);
+      if (pieces[claim.at].kind !== "labelled") held[claim.at].push(claim.value);
       return;
     }
     const at = pick(line.item && bullets.length ? bullets : textual, pointer);
@@ -336,13 +336,37 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
     held[at].push(line.text);
     pointer = at;
   });
+  return held;
+}
 
+/** Each piece's words into its slots: what it holds (`held`), and each
+ *  labelled item's label as written and its value (`claims`). */
+function fillPieces(pieces: readonly Piece[], held: readonly string[][], claims: Claims, out: Gathered) {
+  for (const claim of claims) {
+    if (!claim?.item) continue;
+    out.put(claim.item.label, claim.label);
+    out.put(claim.item.value, claim.value);
+  }
   pieces.forEach((piece, at) => {
     const words = held[at];
-    if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"));
+    // the first line that gives a field is the field's
+    if (piece.kind === "field") out.put(piece.slot, words[0]);
+    else if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"));
     else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line));
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words);
   });
+}
+
+/**
+ * A part's lines, read into its pieces' slots, in four steps: the lines a
+ * quote or a field takes (`claimNamed`), then those a labelled item takes
+ * (`claimLabelled`), then every line placed in a piece (`placeLines`), then
+ * each piece's words into its slots (`fillPieces`). Text before a list is
+ * its intro, text after it the line under it.
+ */
+function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: SiteCopy, out: Gathered) {
+  const claims = claimLabelled(pieces, lines, copy, claimNamed(pieces, lines, copy));
+  fillPieces(pieces, placeLines(pieces, lines, claims), claims, out);
 }
 
 /** A part as the body tells it: its heading (its title, if it has one), its
