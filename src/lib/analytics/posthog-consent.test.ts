@@ -73,10 +73,13 @@ async function loadPage() {
   vi.spyOn(posthog, "capture");
 }
 
-/** Wait for PostHog's next-tick work (initial page view, request flush). */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+/** Run PostHog's timed work that is waiting now (the initial page view, a
+ *  request flush), and what that work starts in turn: the clock is the
+ *  test's, so this waits on the work, not on a guess at how long it takes. */
+const settle = () => vi.runOnlyPendingTimersAsync();
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
   Object.defineProperty(navigator, "userAgent", { get: () => CHROME_UA, configurable: true });
   clearBrowserState();
   history.replaceState(null, "", "/");
@@ -88,6 +91,7 @@ afterEach(() => {
   analytics.setAnalyticsConsent(false);
   clearBrowserState();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("PostHog consent lifecycle (real SDK)", () => {
@@ -194,7 +198,7 @@ describe("PostHog consent lifecycle (real SDK)", () => {
 
     // Another tab chose Essential Only: storage changes, then a storage event.
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "false");
-    analytics.handleConsentStorageChange(
+    analytics.syncConsentFromStorage(
       new StorageEvent("storage", { key: ANALYTICS_CONSENT_KEY, oldValue: "true", newValue: "false" })
     );
     posthog.sessionManager!.checkAndGetSessionAndWindowId(false, Date.now());
@@ -205,7 +209,7 @@ describe("PostHog consent lifecycle (real SDK)", () => {
 
     // ...and later Accept All.
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
-    analytics.handleConsentStorageChange(
+    analytics.syncConsentFromStorage(
       new StorageEvent("storage", { key: ANALYTICS_CONSENT_KEY, oldValue: "false", newValue: "true" })
     );
     expect(posthog.has_opted_out_capturing()).toBe(false);

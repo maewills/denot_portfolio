@@ -20,21 +20,20 @@ import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "@/lib/fram
 import { fail, readJsonFile, run } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
-const args = process.argv.slice(2);
-const check = args.includes("--check");
-const keepSvg = args.includes("--svg");
-const named = args.filter((arg) => !arg.startsWith("--"));
-
-for (const name of named) {
-  if (!FRAME_NAMES.includes(name as FrameName)) {
-    fail(`No frame called "${name}". The frames: ${FRAME_NAMES.join(", ")}.`);
-  }
-}
-
-const manifestFile = path.join(ROOT, MANIFEST_PATH);
-const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
 
 async function main() {
+  const args = process.argv.slice(2);
+  const check = args.includes("--check");
+  const keepSvg = args.includes("--svg");
+  const named = args.filter((arg) => !arg.startsWith("--"));
+  for (const name of named) {
+    if (!FRAME_NAMES.includes(name as FrameName)) {
+      fail(`No frame called "${name}". The frames: ${FRAME_NAMES.join(", ")}.`);
+    }
+  }
+  const manifestFile = path.join(ROOT, MANIFEST_PATH);
+  const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
+
   const dir = path.join(ROOT, FRAMES_DIR);
   mkdirSync(dir, { recursive: true });
   const stale: string[] = [];

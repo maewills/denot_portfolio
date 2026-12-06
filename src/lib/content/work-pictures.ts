@@ -1,6 +1,6 @@
 /**
  * The pictures of the work set in Notion, as addresses on this site: what
- * the pages hand the book, the case studies and the Work page (./shots.ts
+ * the pages hand the book, the case studies and the Work page (src/lib/site/shots.ts
  * says which picture wins a frame).
  *
  * Two places in Notion can hold one, the first winning:

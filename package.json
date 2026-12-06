@@ -2,6 +2,9 @@
   "name": "denot",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.1"
+  },
   "scripts": {
     "dev": "next dev -p 3002",
     "build": "next build",
@@ -27,14 +30,14 @@
     "posthog-js": "^1.354.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sharp": "^0.35.6",
+    "sharp": "^0.34.5",
     "shiki": "^4.6.0",
     "three": "^0.183.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.183.1",

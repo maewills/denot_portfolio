@@ -36,69 +36,69 @@ import { headingKey } from "./heading";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
-export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean }
+export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean };
 
 /** An entry: a Heading 3's words, and the lines under it. */
-export type PageEntry = { name: string; lines: PageLine[] }
+export type PageEntry = { name: string; lines: PageLine[] };
 
 /** A part of the body: a Heading 1 or 2's words, its lines, then its entries.
  *  A divider starts a part with no name (`rule`): the page's closing words. */
-export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean }
+export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean };
 
 /** What a Page row's body says, as written: its opening (the words before
  *  the first heading, with no name) and each part after it, in order. */
-export type PageBody = { opening: PageSection; sections: PageSection[] }
+export type PageBody = { opening: PageSection; sections: PageSection[] };
 
 /** What a body says, by slot: each slot it fills, and each list it gives
  *  whole (`cv.do`, `cv.job`) with how many items it has. The site blanks the
  *  list's items past those (src/lib/pages/page-words.ts). */
-export type PageWords = { slots: Record<string, string>; lists: Record<string, number> }
+export type PageWords = { slots: Record<string, string>; lists: Record<string, number> };
 
 // ---------------------------------------------------------------- outlines
 
 /** Paragraphs not claimed by another piece, a blank line between each. */
-export type TextPiece = { kind: "text"; slot: SlotKey }
+export type TextPiece = { kind: "text"; slot: SlotKey };
 /** A line `Label: value`, or a bold label and its value: the value. The
  *  label is one of the `label` slot's words (as the code or Site Copy has
  *  them) or one of `also`. */
-export type FieldPiece = { kind: "field"; slot: SlotKey; label?: SlotKey; also: readonly string[] }
+export type FieldPiece = { kind: "field"; slot: SlotKey; label?: SlotKey; also: readonly string[] };
 /** An item of a labelled piece: its label's slot and its value's. */
-export type LabelledItem = { label: SlotKey; value: SlotKey }
+export type LabelledItem = { label: SlotKey; value: SlotKey };
 /** Lines that open with an item's label. `as` is how the writer writes them:
  *  a bullet each, or a paragraph each. */
-export type LabelledPiece = { kind: "labelled"; as: "item" | "paragraph"; items: readonly LabelledItem[] }
+export type LabelledPiece = { kind: "labelled"; as: "item" | "paragraph"; items: readonly LabelledItem[] };
 /** A whole list, `prefix.1`…: the part's bullets, or its paragraphs. Past
  *  `max` (the places a designed component has), items are not read. */
-export type ListPiece = { kind: "list"; prefix: ListName; from: "items" | "paragraphs"; max?: number }
+export type ListPiece = { kind: "list"; prefix: ListName; from: "items" | "paragraphs"; max?: number };
 /** Paragraphs in order into `prefix.1` to `prefix.<count>`: fewer leave the rest as they were. */
-export type SeqPiece = { kind: "seq"; prefix: ListName; count: number }
+export type SeqPiece = { kind: "seq"; prefix: ListName; count: number };
 /** A quote block. The writer puts it after the block of slot `after`, where
  *  the page shows it. */
-export type QuotePiece = { kind: "quote"; slot: SlotKey; after?: SlotKey }
+export type QuotePiece = { kind: "quote"; slot: SlotKey; after?: SlotKey };
 
-export type Piece = TextPiece | FieldPiece | LabelledPiece | ListPiece | SeqPiece | QuotePiece
+export type Piece = TextPiece | FieldPiece | LabelledPiece | ListPiece | SeqPiece | QuotePiece;
 
 /** A part of the page under a heading, or an entry under a Heading 3 in one. */
 export type Part = {
   /** the slot the heading's words are: a section's title */
-  title?: SlotKey
+  title?: SlotKey;
   /** slots whose words name the part, without the heading setting them: an eyebrow label */
-  names?: readonly SlotKey[]
+  names?: readonly SlotKey[];
   /** other names the part goes by; the first is the heading the writer gives a part with no title */
-  also?: readonly string[]
-  pieces: readonly Piece[]
+  also?: readonly string[];
+  pieces: readonly Piece[];
   /** the part's entries, each under a Heading 3 */
-  entries?: readonly Part[]
-}
+  entries?: readonly Part[];
+};
 
 export type Outline = {
   /** the words before the first heading */
-  opening: readonly Piece[]
+  opening: readonly Piece[];
   /** the page's parts, in its order */
-  sections: readonly Part[]
+  sections: readonly Part[];
   /** the words after a divider, or under a heading called one of `also` */
-  closing?: { also: readonly string[]; pieces: readonly Piece[] }
-}
+  closing?: { also: readonly string[]; pieces: readonly Piece[] };
+};
 
 export const text = (slot: SlotKey): TextPiece => ({ kind: "text", slot });
 /** A field: its slot, its other names, and the slot of the label the page shows it with, if any. */
@@ -175,7 +175,7 @@ export function gather() {
   return { words, put, set, count, list };
 }
 
-type Gathered = ReturnType<typeof gather>
+type Gathered = ReturnType<typeof gather>;
 
 /**
  * A body with its dividers taken out, as the pages read before dividers
@@ -253,7 +253,7 @@ function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undef
 }
 
 /** What a structured piece takes from a line. */
-type Claim = { at: number; value: string; item?: LabelledItem; label?: string }
+type Claim = { at: number; value: string; item?: LabelledItem; label?: string };
 
 /** The first of `places` at or after `pointer`, else the last before it. */
 function pick(places: readonly number[], pointer: number): number | undefined {
@@ -397,10 +397,10 @@ const RUN = 2000;
 
 /** A block to write: as Notion's API takes it, to be added to a page (a
  *  block read from a page is a `ReadBlock`, src/lib/notion/blocks.ts). */
-export type NewBlock = { object: "block"; type: string; [payload: string]: unknown }
+export type NewBlock = { object: "block"; type: string; [payload: string]: unknown };
 
 /** Words to write, bold or not. */
-export type Run = { text: string; bold?: boolean }
+export type Run = { text: string; bold?: boolean };
 
 /** A block of rich text: plain words, or runs (a bold label, then the rest). */
 export function block(type: string, words: string | readonly Run[]): NewBlock {

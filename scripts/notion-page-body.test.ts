@@ -7,9 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { PAGE_SLUGS } from "../src/lib/pages/page-body";
 
-/** `fail` stops the test where it would stop the script. */
+/** `run` hands back the script's main to call; `fail` stops the test where it would stop the script. */
+const runner = vi.hoisted(() => ({ main: undefined as undefined | (() => void) }));
 vi.mock("./run", async (original) => ({
   ...(await original<object>()),
+  run: (main: () => void) => {
+    runner.main = main;
+  },
   fail: (message: string) => {
     throw new Error(`fail: ${message}`);
   },
@@ -23,6 +27,7 @@ let printed: string[];
 async function run(...args: string[]) {
   process.argv = ["node", "notion-page-body.ts", ...args];
   await import("./notion-page-body");
+  runner.main!();
   return JSON.parse(printed.join("\n")) as Record<string, { type: string; [k: string]: unknown }[]>;
 }
 
@@ -31,6 +36,7 @@ const texts = (blocks: { type: string; [k: string]: unknown }[]) =>
 
 beforeEach(() => {
   vi.resetModules();
+  runner.main = undefined;
   printed = [];
   vi.spyOn(console, "log").mockImplementation((line: string) => void printed.push(line));
 });

@@ -12,7 +12,7 @@ import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type 
 import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "./heading";
 
-type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education"
+type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
 
 const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
@@ -51,7 +51,7 @@ const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/,
 
 /** A Dates line's two ends: "2021 to 2026", "2021–2026", "2026 to present".
  *  One alone is when it began. (A spaced en dash or an em dash has already
- *  become a comma, ./dashes.ts.) */
+ *  become a comma, src/lib/notion/dashes.ts.) */
 export function datesOf(value: string): { from?: string; to?: string } {
   for (const pattern of DATES) {
     const at = pattern.exec(value);

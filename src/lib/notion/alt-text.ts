@@ -16,11 +16,11 @@ const ALT_LINE = /(^|\n)[ \t]*alt(?:[ \t]+text)?[ \t]*:[ \t]*([^\n]*)/i;
 
 export type SplitCaption = {
   /** what is shown under the picture: the caption without its alt line */
-  caption: RichRun[]
+  caption: RichRun[];
   /** what a screen reader reads: the alt line's words, "" for a picture
    *  marked as decoration, or null when the caption has no alt line */
-  alt: string | null
-}
+  alt: string | null;
+};
 
 /** A copy of a text run holding only `text`. */
 const sliceRun = (run: RichRun, text: string): RichRun => ({

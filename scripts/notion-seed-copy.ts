@@ -5,21 +5,20 @@
  *   npm run notion:seed-copy -- --dry-run   # say what would be added; change nothing
  *   npm run notion:seed-copy                # add a row for every slot that has none
  *
- * Reads NOTION_DATABASE_ID and a token from NOTION_SEED_TOKEN, else
- * NOTION_TOKEN. Adding rows needs an integration with "Insert content"; the
- * site's own integration only needs "Read content", so a separate token for
- * seeding keeps the site's read-only. Rows that exist are never changed.
+ * Reads NOTION_DATABASE_ID (its ID or its link) and a token from
+ * NOTION_SEED_TOKEN, else NOTION_TOKEN, through the site's own readers
+ * (src/lib/notion/config.ts), so they may be pasted as the site's may.
+ * Adding rows needs an integration with "Insert content"; the site's own
+ * integration only needs "Read content", so a separate token for seeding
+ * keeps the site's read-only. Rows that exist are never changed.
  * docs/site-copy.md has the whole story.
  */
 import { describeDataSource, findDataSource, notionWith } from "@/lib/notion/client";
+import { notionDatabaseId, seedToken } from "@/lib/notion/config";
 import { schemaOf } from "@/lib/notion/rows";
 import { publishedStatus, seedCopy } from "@/lib/copy/seed";
 
 import { fail, run } from "./run";
-
-const dryRun = process.argv.includes("--dry-run");
-const token = process.env.NOTION_SEED_TOKEN?.trim() || process.env.NOTION_TOKEN?.trim();
-const databaseId = process.env.NOTION_DATABASE_ID?.trim();
 
 function list(title: string, keys: string[], hint: string) {
   if (!keys.length) return;
@@ -28,6 +27,9 @@ function list(title: string, keys: string[], hint: string) {
 }
 
 async function main() {
+  const dryRun = process.argv.includes("--dry-run");
+  const token = seedToken();
+  const databaseId = notionDatabaseId();
   if (!token || !databaseId) {
     fail("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.");
   }

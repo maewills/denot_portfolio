@@ -6,7 +6,7 @@
  * Imports nothing, so tests load it.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/embeds.ts).
  */
-export type Video = { provider: "YouTube" | "Vimeo"; id: string; embedUrl: string; watchUrl: string }
+export type Video = { provider: "YouTube" | "Vimeo"; id: string; embedUrl: string; watchUrl: string };
 
 export function videoFor(raw: string | undefined): Video | undefined {
   if (!raw) return undefined;

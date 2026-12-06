@@ -257,7 +257,7 @@ Everything lives in `src/lib/analytics/`:
 - `consent.ts`: stores the visitor's choice in `localStorage` (`analytics-consent`).
 - `ga.ts`: loads gtag.js with Consent Mode v2. Analytics storage is granted on accept; ad storage, ad user data and ad personalisation are always denied.
 - `posthog-storage.ts`: `isPostHogStorageKey`, which recognises every cookie and storage key posthog-js writes, so withdrawal can remove them all.
-- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `handleConsentStorageChange` (cross-tab sync).
+- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `syncConsentFromStorage` (cross-tab sync).
 - `leaving.ts`: how a page went, as far as the page itself can tell: who took it away (the Navigation API's `navigate` event, with the calls that asked when it was code in the page) and what the visitor's own hands were doing (a reload key, the pointer gone up to the browser's buttons).
 - `reloads.ts`: `watchReloads`, started by `AnalyticsProvider` on every page. A page that came by a reload says how the page before it went (`page_reloaded`); see [Why did a page reload?](#why-did-a-page-reload).
 
@@ -275,7 +275,7 @@ Everything lives in `src/lib/analytics/`:
 | Event | When | Properties |
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
-| `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
+| `portfolio_opened` | Any link to the Work page, `/work` (or `/portfolio`, which redirects there) | `location`, `label` |
 | `case_study_opened` | A case study was shown, as a panel over the book or the Work page, or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`), `kind` (`study`: a Selected Work study; `entry`: the rest of the work) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |

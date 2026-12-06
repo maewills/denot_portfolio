@@ -12,7 +12,7 @@ import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/
  *  and passes them in (blockLabels). `{provider}` stands for YouTube or Vimeo. */
 const LABELS = ["contents", "table", "copy", "copied", "copyFailed", "openPdf", "download", "pdf", "file", "downloadVideo", "downloadAudio", "video", "play", "playNote", "watchOn", "done", "notDone"] as const;
 
-export type BlockLabels = Record<(typeof LABELS)[number], string>
+export type BlockLabels = Record<(typeof LABELS)[number], string>;
 
 /** The labels as Notion words them (`field-notes.blocks.*`), for a page to pass to makeContext. */
 export function blockLabels(t: (key: `field-notes.blocks.${keyof BlockLabels}`) => string): BlockLabels {
@@ -21,15 +21,15 @@ export function blockLabels(t: (key: `field-notes.blocks.${keyof BlockLabels}`) 
 
 export type RenderContext = {
   /** The site address of a Notion page, when it is a live note here. */
-  pageUrl: (notionId: string) => string | undefined
+  pageUrl: (notionId: string) => string | undefined;
   /** Each heading's anchor, by block ID, unique within the note. */
-  anchors: Map<string, string>
+  anchors: Map<string, string>;
   /** The note's headings in order, for a table of contents block. */
-  headings: HeadingRef[]
+  headings: HeadingRef[];
   /** Each heading's element, by block ID (see collectHeadings). */
-  tags: Map<string, HeadingTag>
-  labels: BlockLabels
-}
+  tags: Map<string, HeadingTag>;
+  labels: BlockLabels;
+};
 
 export function makeContext(blocks: ReadBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels): RenderContext {
   const headings = collectHeadings(blocks, 1);

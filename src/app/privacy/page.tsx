@@ -84,7 +84,7 @@ export default async function PrivacyPolicy() {
       <LegalText>
         {fillNodes(
           t("privacy.cookies.choice"),
-          { button: <CookieSettingsButton style={{ color: 'var(--color-ink)', fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
+          { button: <CookieSettingsButton style={{ color: "var(--color-ink)", fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
           { spaceApart: ["button"] },
         )}
       </LegalText>

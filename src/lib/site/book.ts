@@ -30,7 +30,7 @@ import { projects } from "@/lib/site/projects";
 import type { Project } from "@/lib/site/project-types";
 
 /** A Work row's Order, by the work's id: what `readContent` reads from Notion. */
-export type WorkOrder = Record<string, number>
+export type WorkOrder = Record<string, number>;
 
 const numbered = (order: WorkOrder, list: readonly Project[]): Project[] =>
   list

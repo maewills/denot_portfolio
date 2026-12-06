@@ -29,7 +29,7 @@
      --font-fraunces, --font-ysabeau-office and --font-reenie-beanie on <html>.
      Each token names its variable first, then the family by name.
      The rules that set them: large headings -0.03em / 1.0, paragraphs -0.01em,
-     small UI text at 500 or 600. Held by src/app/typography.test.ts. */
+     small UI text at 500 or 600. Held by src/app/typography.test.tsx. */
   --font-display: var(--font-fraunces, "Fraunces"), "Iowan Old Style", "Palatino Linotype", serif;
   --font-sans: var(--font-ysabeau-office, "Ysabeau Office"), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-display);

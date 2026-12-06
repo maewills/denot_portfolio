@@ -15,7 +15,7 @@
  *
  * A part with no heading, or a heading with nothing under it, leaves that part
  * as it was. Words under a heading the site does not know are not shown.
- * Lines are plain text with no em dashes (./dashes.ts), as every Notion word on
+ * Lines are plain text with no em dashes (src/lib/notion/dashes.ts), as every Notion word on
  * the site is.
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
@@ -26,18 +26,18 @@ import { headingKey } from "./heading";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;
-export type BodyPart = (typeof BODY_PARTS)[number]
+export type BodyPart = (typeof BODY_PARTS)[number];
 
 /** What a Work row's body says: its opening words, and each part it has. */
 export type WorkBody = {
   /** the paragraphs before the first heading */
-  intro: string[]
+  intro: string[];
   /** each part's lines, a paragraph or list item each; a part with none is left out */
-  parts: Partial<Record<BodyPart, string[]>>
+  parts: Partial<Record<BodyPart, string[]>>;
   /** The proof's first line split as the case study shows it: the bold words
    *  that open it (the figure, "234") and the rest (the caption) */
-  proof?: { figure?: string; caption: string }
-}
+  proof?: { figure?: string; caption: string };
+};
 
 /** Each part's headings, as a body may write them. */
 const HEADINGS: Record<string, BodyPart> = {
@@ -82,7 +82,7 @@ function proofOf(block: ReadBlock): WorkBody["proof"] {
 }
 
 /**
- * A Work row's body (its blocks, as ./blocks.ts fetches them) read as its
+ * A Work row's body (its blocks, as src/lib/notion/blocks.ts fetches them) read as its
  * work's story. A toggle heading's own children are its part's lines.
  */
 export function readWorkBody(blocks: ReadBlock[]): WorkBody {

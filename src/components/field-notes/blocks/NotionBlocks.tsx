@@ -176,7 +176,6 @@ function videoLabels(labels: RenderContext["labels"], provider: string) {
   return { title: fill(labels.video), play: fill(labels.play), note: fill(labels.playNote), watch: fill(labels.watchOn) };
 }
 
-/** A file to open or download, served from this site. */
 /** A YouTube or Vimeo film in its figure, titled by the block's caption. */
 function VideoFigure({ block, ctx, video }: { block: ReadBlock; ctx: RenderContext; video: Video }) {
   const words = videoLabels(ctx.labels, video.provider);
@@ -187,6 +186,7 @@ function VideoFigure({ block, ctx, video }: { block: ReadBlock; ctx: RenderConte
   );
 }
 
+/** A file to open or download, served from this site. */
 function FileCard({ block, verb, ctx }: { block: ReadBlock; verb: string; ctx: RenderContext }) {
   const p = payload(block);
   if (!p.media) return null;

@@ -5,7 +5,7 @@
  */
 export const ICON_NAMES = ["linkedin", "threads", "bluesky", "github", "githubsponsors", "kofi", "youtube", "etsy", "mail"] as const;
 
-export type IconName = (typeof ICON_NAMES)[number]
+export type IconName = (typeof ICON_NAMES)[number];
 
 /** Whether there is a mark for this id. */
 export const hasIcon = (name: string): name is IconName => (ICON_NAMES as readonly string[]).includes(name);

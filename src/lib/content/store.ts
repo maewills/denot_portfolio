@@ -20,7 +20,7 @@ import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/not
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
-import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows";
+import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
@@ -28,8 +28,6 @@ import { filedUnder, isWorkId, withWorkWords } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
-
-export type { ArtPicture, FieldNote, ReadBlock, Person, WorkPictures, WorkWords };
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
 export const SITE_TAG = "notion";
@@ -42,36 +40,36 @@ export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, ""
 
 export type SiteContent = {
   /** every ticked note, scheduled ones included: `liveNotes` picks what shows */
-  notes: FieldNote[]
+  notes: FieldNote[];
   /** the authors notes can name */
-  people: Person[]
+  people: Person[];
   /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
    *  with the Work rows' words laid over their work's slots (src/lib/pages/work-words.ts)
    *  and the Page rows' bodies over their page's (src/lib/pages/page-words.ts) */
-  copy: SiteCopy
+  copy: SiteCopy;
   /** Site Copy rows' pictures by slot: the share pictures */
-  pictures: Record<string, MediaRef>
+  pictures: Record<string, MediaRef>;
   /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/support.ts) */
-  links: Record<string, string>
+  links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
-  workOrder: Record<string, number>
+  workOrder: Record<string, number>;
   /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
    *  in its computer and phone frames (src/lib/content/work-pictures.ts) */
-  workPictures: Record<string, WorkPictures>
+  workPictures: Record<string, WorkPictures>;
   /** The chapter of the Work page each Work row's Theme files its work under,
    *  by the work's id (src/lib/pages/work-words.ts, filedUnder): worked out
    *  here once, against `copy`, for every page and route that files work.
    *  The rows' other words are already in `copy`. */
-  filed: Filing
+  filed: Filing;
   /** Art rows' pictures by the chapter's id (src/lib/content/art-pictures.ts) */
-  artPictures: Record<string, ArtPicture[]>
+  artPictures: Record<string, ArtPicture[]>;
   /** The Art page's chapters an unticked Art row takes off it, by id (src/lib/site/art.ts) */
-  artOff: string[]
+  artOff: string[];
   /** Notion could not be read and this instance has no earlier answer: what
    *  is here is the code's alone, so a note that seems missing may only be
    *  unread (./missing.ts) */
-  unread?: true
-}
+  unread?: true;
+};
 
 /** No Notion: no notes, and every slot shows the words in the code. */
 export const EMPTY: SiteContent = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
@@ -85,7 +83,7 @@ let warnedUnconfigured = false;
  * A Work row's body, read as its work's story, cached by the row's last edit
  * as a note's body is (`getNoteBody`): an unedited row is fetched once.
  */
-function getWorkBody(page: WorkPage): Promise<WorkBody> {
+function getWorkBody(page: RowPage): Promise<WorkBody> {
   return unstable_cache(async () => readWorkBody(await fetchBlockTree(page.id, listChildren)), ["work-body-v1", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
@@ -93,7 +91,7 @@ function getWorkBody(page: WorkPage): Promise<WorkBody> {
 }
 
 /** Each row's bodies by key, and the keys of those that could not be read. */
-type Bodies<B> = { read: Record<string, B>; unread: string[] }
+type Bodies<B> = { read: Record<string, B>; unread: string[] };
 
 /**
  * Each row's body by its key, read side by side. One body that cannot be
@@ -116,7 +114,7 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
 
 /** Every Work row's body that says something, by the work's id; a row for
  *  work the site does not have is never read, so costs Notion nothing. */
-const workBodies = (pages: Record<string, WorkPage>) =>
+const workBodies = (pages: Record<string, RowPage>) =>
   bodiesOf(
     Object.entries(pages).filter(([id]) => isWorkId(id)),
     getWorkBody,

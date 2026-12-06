@@ -11,7 +11,7 @@ import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
 import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 
-type AboutPart = "short" | "facets" | "questions" | "elsewhere"
+type AboutPart = "short" | "facets" | "questions" | "elsewhere";
 
 const ABOUT_PARTS: OwnPart<AboutPart>[] = [
   { part: "short", slot: "profile.ui.short", also: ["In short", "Bio", "Short bio"] },

@@ -28,7 +28,7 @@
  * A part or a field the body leaves out leaves its slots as they were, so a
  * body never blanks a page by leaving something out. Words under a heading the
  * page does not know are not shown, but for the CV's closing (`cvWords`).
- * Lines are plain text with no em dashes (./dashes.ts); a line keeps the bold
+ * Lines are plain text with no em dashes (src/lib/notion/dashes.ts); a line keeps the bold
  * words it opens with (`lead`), a label on the pages read by outline.
  *
  * Entries the site links somewhere (a piece of work's case study, a button's
@@ -64,11 +64,9 @@ import { CV_PAGE } from "./page-cv";
 import { LINKS_PAGE } from "./page-links";
 import type { OwnPage } from "./page-own";
 
-export { datesOf } from "./page-cv";
-
 /** The pages with readers of their own, by Slug. */
 const OWN_PAGES = { cv: CV_PAGE, about: ABOUT_PAGE, links: LINKS_PAGE } as const satisfies Record<string, OwnPage>;
-type OwnSlug = keyof typeof OWN_PAGES
+type OwnSlug = keyof typeof OWN_PAGES;
 
 /** A page's reader of its own, if it has one; else its outline (`outlineOf`). */
 const ownPage = (slug: PageSlug): OwnPage | undefined => (Object.hasOwn(OWN_PAGES, slug) ? OWN_PAGES[slug as OwnSlug] : undefined);
@@ -77,12 +75,12 @@ const outlineOf = (slug: PageSlug) => OUTLINES[slug as (typeof OUTLINED_SLUGS)[n
 /** The pages that have a row of their own, by its Slug: three with readers
  *  of their own, then those read by outline. */
 export const PAGE_SLUGS = [...(Object.keys(OWN_PAGES) as OwnSlug[]), ...OUTLINED_SLUGS] as const;
-export type PageSlug = (typeof PAGE_SLUGS)[number]
+export type PageSlug = (typeof PAGE_SLUGS)[number];
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
-/** A block as the body reads it: Notion's, as ./blocks.ts fetches them, or
+/** A block as the body reads it: Notion's, as src/lib/notion/blocks.ts fetches them, or
  *  one `pageBodyBlocks` writes. */
-export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown }
+export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown };
 
 const LEVELS: Record<string, 1 | 2 | 3> = { heading_1: 1, heading_2: 2, heading_3: 3 };
 /** Blocks whose words are a line. */
@@ -114,7 +112,7 @@ function leadOf(block: BodyBlock): string {
 }
 
 /**
- * A Page row's body (its blocks, as ./blocks.ts fetches them) as written:
+ * A Page row's body (its blocks, as src/lib/notion/blocks.ts fetches them) as written:
  * its parts, entries and lines. A toggle heading's own children are what it
  * holds. A divider starts a part with no name, the page's closing words
  * (`rule`), when anything follows it. Other blocks (pictures, code) are not

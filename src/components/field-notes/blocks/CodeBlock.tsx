@@ -12,11 +12,11 @@ import { Markup } from "@/components/Markup";
 import { CopyButton } from "./CopyButton";
 
 type CodeProps = {
-  code: string
-  language: string
-  caption?: React.ReactNode
-  labels: { copy: string; copied: string; failed: string }
-}
+  code: string;
+  language: string;
+  caption?: React.ReactNode;
+  labels: { copy: string; copied: string; failed: string };
+};
 
 /** Highlighted on the server, then drawn by CodeFigure. */
 export async function CodeBlock(props: CodeProps) {

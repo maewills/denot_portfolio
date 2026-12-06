@@ -19,14 +19,14 @@ import { FILE_VERSION, fileVersion } from "@/lib/notion/properties";
 import type { MediaRef } from "@/lib/notion/types";
 import { FRESH_MS, stillFresh } from "./media";
 
-type FileValue = { type?: string; file?: { url?: string; expiry_time?: string }; external?: { url?: string }; custom_emoji?: { url?: string } }
+type FileValue = { type?: string; file?: { url?: string; expiry_time?: string }; external?: { url?: string }; custom_emoji?: { url?: string } };
 
 const fileUrl = (value: FileValue | null | undefined): string | undefined =>
   value?.type === "external" ? value.external?.url : value?.type === "custom_emoji" ? value.custom_emoji?.url : value?.file?.url;
 
 /** Every file a page or block holds, by where it is held, and when the
  *  first of Notion's addresses among them expires (ms; none: no limit). */
-type OwnerFiles = { cover?: string; icon?: string; file?: string; props?: Record<string, (string | undefined)[]>; until?: number }
+type OwnerFiles = { cover?: string; icon?: string; file?: string; props?: Record<string, (string | undefined)[]>; until?: number };
 
 /** The soonest of the files' `expiry_time`s, as Notion gives them. */
 function soonest(values: (FileValue | null | undefined)[]): number | undefined {
@@ -43,9 +43,9 @@ async function ownerFiles(owner: MediaRef["owner"], id: string): Promise<OwnerFi
     return { icon: fileUrl(payload?.icon), file: fileUrl(payload), until: soonest([payload?.icon, payload]) };
   }
   const page = (await retrievePage(id)) as {
-    cover?: FileValue | null
-    icon?: FileValue | null
-    properties?: Record<string, { files?: (FileValue & { name?: string })[] } | undefined>
+    cover?: FileValue | null;
+    icon?: FileValue | null;
+    properties?: Record<string, { files?: (FileValue & { name?: string })[] } | undefined>;
   };
   const props: Record<string, (string | undefined)[]> = {};
   const all: (FileValue | null | undefined)[] = [page.cover, page.icon];
@@ -117,7 +117,7 @@ function fileIn(files: OwnerFiles, ref: MediaRef): string | undefined {
  *  kept answer go ("replace", route handlers only) or leaving it ("now",
  *  safe in a render). Kept inside this module: which one a caller may use
  *  is in the name of the function it calls. */
-type Fresh = "now" | "replace"
+type Fresh = "now" | "replace";
 
 async function upstream(ref: MediaRef, fresh?: Fresh): Promise<string | undefined> {
   if (ref.external) return ref.external;

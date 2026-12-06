@@ -9,7 +9,7 @@ import type { SlotKey } from "./site-copy";
 export type { SlotKey };
 
 /** Final words, by slot, as a page draws them. */
-export type Words = Partial<Record<SlotKey, string>>
+export type Words = Partial<Record<SlotKey, string>>;
 
 /** A slot reader over final words: `t("hero.title")`. A slot the component
  *  was not given is a mistake in the code, so tests and development say so;
@@ -28,4 +28,4 @@ export function makeT(words: Words) {
   return Object.assign(t, { has: (key: SlotKey) => words[key] !== undefined });
 }
 
-export type T = ReturnType<typeof makeT>
+export type T = ReturnType<typeof makeT>;

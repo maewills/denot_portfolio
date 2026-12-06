@@ -23,7 +23,7 @@ export type { SlotKey, Words };
 
 /** What Notion says, by slot: a ticked row's words ("" when left blank). An
  *  unticked row, or none, is absent. */
-export type SiteCopy = Partial<Record<string, string>>
+export type SiteCopy = Partial<Record<string, string>>;
 
 /** Whether a key is `pattern` itself or, for one ending in a dot, starts with it. */
 const matches = (key: string, pattern: string) => (pattern.endsWith(".") ? key.startsWith(pattern) : key === pattern);

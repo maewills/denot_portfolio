@@ -19,11 +19,11 @@ export type OwnPage = {
   words: (body: PageBody, copy: SiteCopy) => PageWords;
   blocks: (t: T) => NewBlock[];
   slots: readonly string[];
-}
+};
 
 
 /** A part of a page a body can tell: the slot the page names it by, and other names for it. */
-export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[] }
+export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[] };
 
 /**
  * The body's parts, sorted into the page's by name: first by the name the

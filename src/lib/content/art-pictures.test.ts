@@ -3,7 +3,7 @@
  * The Art page's pictures set in Notion: what each chapter is handed
  * (./art-pictures.ts), how big a picture in Notion is
  * (src/lib/media/media-dimensions.ts), and what search engines are told
- * of the image-making (./jsonld.ts).
+ * of the image-making (src/lib/seo/jsonld.ts).
  */
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

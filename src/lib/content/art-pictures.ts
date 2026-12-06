@@ -7,7 +7,7 @@
  * pictures (src/lib/notion/rows.ts, readArtPictures) are:
  *
  *  - in Image-making, her image-making, in place of the drawings the code
- *    holds (DRAWINGS in ./art.ts), which show while the row has none;
+ *    holds (DRAWINGS in src/lib/site/art.ts), which show while the row has none;
  *  - in any other chapter, its pictures, in place of the film in its frame
  *    (Midori Note's) or the drawn plate that stands in until it has some
  *    (src/components/art/ArtPlate.tsx).
@@ -21,7 +21,7 @@
  * from the file (src/lib/media/media-dimensions.ts), so a landscape and
  * a portrait are each framed as they should be.
  */
-import type { ArtPicture } from "@/lib/content/store";
+import type { ArtPicture } from "@/lib/notion/rows";
 import { mediaUrl } from "@/lib/media/media";
 import { pictureSize, type PixelSize } from "@/lib/media/media-dimensions";
 import type { MediaRef } from "@/lib/notion/types";

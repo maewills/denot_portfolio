@@ -133,7 +133,7 @@ test.describe("Selected Work on a wide screen", () => {
 
     await page.goto("/work/how-to-puzzle-out-ai-writing");
     await expect(page.getByRole("link", { name: "Visit crossword.deadgoodclub.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://crossword.deadgoodclub.com/");
-    await expect(page.locator('[data-soon]')).toHaveCount(0);
+    await expect(page.locator("[data-soon]")).toHaveCount(0);
   });
 
   test("turns a page on a click: right page forward, left page back", async ({ page }) => {

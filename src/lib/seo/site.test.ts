@@ -23,7 +23,6 @@ import {
   drawingsWithWords,
   entriesWithWords,
   pagesCopyDefaults,
-  shotAlt,
   personWithWords,
   profilesWithWords,
   themesWithWords,
@@ -32,6 +31,7 @@ import {
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
+import { shotAlt } from "@/lib/site/shots";
 import { CV } from "@/lib/site/cv";
 import { artJsonLd, cvJsonLd, profilePageJsonLd, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";

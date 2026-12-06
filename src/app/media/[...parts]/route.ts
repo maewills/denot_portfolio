@@ -1,3 +1,26 @@
+/**
+ * `/media/<token>/<name>`: a picture or file from Notion, served from this
+ * site. With `?w=<width>`, a picture at that width (src/lib/media/media-sizes.ts).
+ * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/media/[...parts]/route.ts).
+ *
+ * The token is signed by src/lib/media/media.ts when a page is rendered, so
+ * this serves only files the site printed. It asks Notion for the file's
+ * current address (Notion's expire after an hour), fetches it here, and
+ * sends it on, so a reader's browser never contacts Notion's file host or
+ * an image's outside host. The token changes whenever the file does, so the
+ * answer is cached for a year, by the browser and by the host's CDN
+ * (`s-maxage`).
+ *
+ * Where the file is now, and how long Notion's answer is kept, is
+ * src/lib/media/media-upstream.ts's to say. A file host that refuses an
+ * address anyway (Notion's says 403 once one has expired), or can't be
+ * reached, is tried once more, with an address Notion is asked for afresh
+ * (`fetchWithRetry`).
+ *
+ * The file is fetched as src/lib/http/outbound.ts allows: https, a public host,
+ * every redirect checked the same way, and each connection made to the
+ * address that was checked.
+ */
 import type { NextRequest } from "next/server";
 
 import { verifyMedia } from "@/lib/media/media";
@@ -15,34 +38,8 @@ const log = logFor("media");
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * `/media/<token>/<name>`: a picture or file from Notion, served from this
- * site. With `?w=<width>`, a picture at that width (src/lib/media/media-sizes.ts).
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/media/[...parts]/route.ts).
- *
- * The token is signed by src/lib/media/media.ts when a page is rendered, so
- * this serves only files the site printed. It asks Notion for the file's
- * current address (Notion's expire after an hour), fetches it here, and
- * sends it on, so a reader's browser never contacts Notion's file host or
- * an image's outside host. The token changes whenever the file does, so the
- * answer is cached for a year, by the browser and by the host's CDN
- * (`s-maxage`).
- *
- * Where the file is now is src/lib/media/media-upstream.ts's to say.
- * Notion is asked once per page or block, not once per picture: one answer
- * holds the address of every file the page has (its cover, its icon, its
- * gallery), whatever each one's version, is shared by requests that arrive
- * together, and is used for 50
- * minutes of Notion's hour and never longer, nor past the minute before the
- * soonest `expiry_time` Notion gave with it. A file host that refuses an
- * address anyway (Notion's says 403 once one has expired), or can't be
- * reached, is tried once more, with an address Notion is asked for afresh
- * (`fetchWithRetry`).
- *
- * The file is fetched as src/lib/http/outbound.ts allows: https, a public host,
- * every redirect checked the same way, and each connection made to the
- * address that was checked.
- */
+/** The largest file passed on, 100 MB: one that says it is larger is refused,
+ *  and a body that runs past it is cut off there. */
 const MAX_BYTES = 100 * 1024 * 1024;
 
 /** Shown in the browser rather than downloaded. */
@@ -153,7 +150,7 @@ async function readWhole(body: ReadableStream<Uint8Array>, max: number): Promise
 }
 
 /** A file to send on: an answer that is ok, with a body. */
-type Sendable = Response & { body: ReadableStream<Uint8Array> }
+type Sendable = Response & { body: ReadableStream<Uint8Array> };
 
 /**
  * Where Notion says the file is (`url`; none when Notion no longer lists

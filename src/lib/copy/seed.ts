@@ -21,7 +21,7 @@ import type { NotionRow } from "@/lib/notion/types";
 import { DEFAULT_COPY } from "./site-copy";
 
 /** A Site Copy row, as seeding sees it. */
-export type CopyRow = { id: string; key: string; text: string; published: boolean; picture: boolean }
+export type CopyRow = { id: string; key: string; text: string; published: boolean; picture: boolean };
 
 export function readCopyRow(row: NotionRow): CopyRow {
   return {
@@ -35,18 +35,18 @@ export function readCopyRow(row: NotionRow): CopyRow {
 
 export type SeedPlan = {
   /** slots with no row, in the registry's order, with the words to give them */
-  missing: [key: string, words: string][]
+  missing: [key: string, words: string][];
   /** ticked rows whose words are not the code's */
-  edited: string[]
+  edited: string[];
   /** slots whose only rows are unticked: the code's words show */
-  unticked: string[]
+  unticked: string[];
   /** rows whose key is no slot */
-  unknown: string[]
+  unknown: string[];
   /** slots with more than one row */
-  duplicates: string[]
+  duplicates: string[];
   /** share-picture slots (`meta.*.image`) whose row has a picture */
-  pictures: string[]
-}
+  pictures: string[];
+};
 
 /** What seeding would do, and what the database holds against the code. */
 export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, string>> = DEFAULT_COPY): SeedPlan {
@@ -104,7 +104,7 @@ export function publishedStatus(properties: Record<string, { type?: string; stat
   return status?.type === "status" && status.status?.options?.some((o) => o.name === "Published") ? "Published" : undefined;
 }
 
-export type SeedReport = SeedPlan & { created: string[] }
+export type SeedReport = SeedPlan & { created: string[] };
 
 /**
  * Adds a row for every slot that has none, unless `dryRun`. Rows are made one

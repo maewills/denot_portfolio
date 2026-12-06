@@ -58,9 +58,9 @@ export function TwinklingStars() {
       className="fixed inset-0 pointer-events-none z-50"
       style={{
         background: "radial-gradient(circle at center, rgba(61, 29, 92, 0.03) 0%, rgba(21, 12, 42, 0.01) 100%)",
-        willChange: 'opacity', // Optimize for animation
-        WebkitBackfaceVisibility: 'hidden', // Prevent flicker on mobile
-        backfaceVisibility: 'hidden',
+        willChange: "opacity", // Optimize for animation
+        WebkitBackfaceVisibility: "hidden", // Prevent flicker on mobile
+        backfaceVisibility: "hidden",
       }}
     >
       {isClient && stars.map((star) => (
@@ -75,7 +75,7 @@ export function TwinklingStars() {
             backgroundColor: "white",
             boxShadow: `0 0 ${star.size * 3}px rgba(255, 255, 255, 0.8), 0 0 ${star.size * 6}px rgba(255, 255, 255, 0.3)`,
             animation: `twinkle ${star.duration}s ${star.delay}s infinite ease-in-out`,
-            willChange: 'transform, opacity', // Optimize star animations
+            willChange: "transform, opacity", // Optimize star animations
           }}
         />
       ))}

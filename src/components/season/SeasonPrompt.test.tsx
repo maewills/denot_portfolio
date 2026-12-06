@@ -30,7 +30,8 @@ import { track } from "@/lib/analytics";
 import { pageReload, setSeason } from "@/lib/season/store";
 import { ASKED_KEY, GLIMPSED, READ_MS } from "@/lib/season/storage";
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
-import { PROMPT_AFTER_MS, SeasonPrompt } from "./SeasonPrompt";
+import { PROMPT_AFTER_MS } from "@/lib/season/bookmark-stay";
+import { SeasonPrompt } from "./SeasonPrompt";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

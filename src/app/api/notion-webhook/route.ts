@@ -1,14 +1,3 @@
-import { NextResponse } from "next/server";
-
-import { rateLimit } from "@/lib/http/rate-limit";
-import { refreshSite } from "@/lib/content/revalidate";
-import { notionWebhookSecret } from "@/lib/notion/config";
-import { secretMatches } from "@/lib/http/secrets";
-import { notionSignature } from "@/lib/notion/secret";
-import { logFor } from "@/lib/log/log";
-
-const log = logFor("notion-webhook");
-
 /**
  * Notion's integration webhooks: Field Notes follows within seconds of a note
  * being changed in Notion (docs/field-notes.md, "Updates in seconds").
@@ -25,6 +14,17 @@ const log = logFor("notion-webhook");
  * no longer written anywhere: to point a new subscription here, unset the
  * variable first.
  */
+import { NextResponse } from "next/server";
+
+import { rateLimit } from "@/lib/http/rate-limit";
+import { refreshSite } from "@/lib/content/revalidate";
+import { notionWebhookSecret } from "@/lib/notion/config";
+import { secretMatches } from "@/lib/http/secrets";
+import { notionSignature } from "@/lib/notion/secret";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("notion-webhook");
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

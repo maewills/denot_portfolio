@@ -16,27 +16,27 @@ const log = logFor("notion");
 /** A block read from a page: the fields the renderer reads, and its
  *  children inline (a block to write is a `NewBlock`, src/lib/pages/page-outline.ts). */
 export type ReadBlock = {
-  id: string
-  type: string
+  id: string;
+  type: string;
   /** the block's last edit: part of a callout icon's /media/ address */
-  edited?: string
-  children?: ReadBlock[]
+  edited?: string;
+  children?: ReadBlock[];
   /** the payload under the block's own type name, e.g. `paragraph` */
-  [payload: string]: unknown
-}
+  [payload: string]: unknown;
+};
 
-export type ChildrenPage = { results: unknown[]; has_more: boolean; next_cursor: string | null }
-export type ListChildren = (blockId: string, cursor?: string) => Promise<ChildrenPage>
+export type ChildrenPage = { results: unknown[]; has_more: boolean; next_cursor: string | null };
+export type ListChildren = (blockId: string, cursor?: string) => Promise<ChildrenPage>;
 
 type RawBlock = {
-  id?: string
-  type?: string
-  has_children?: boolean
-  last_edited_time?: string
-  in_trash?: boolean
-  archived?: boolean
-  [key: string]: unknown
-}
+  id?: string;
+  type?: string;
+  has_children?: boolean;
+  last_edited_time?: string;
+  in_trash?: boolean;
+  archived?: boolean;
+  [key: string]: unknown;
+};
 
 /** Block types whose files the media route serves. */
 export const MEDIA_TYPES = ["image", "video", "file", "pdf", "audio"] as const;

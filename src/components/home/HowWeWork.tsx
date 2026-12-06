@@ -73,7 +73,7 @@ export function HowWeWork({ words }: { words: Words }) {
               </p>
             </div>
 
-            <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
+            <div className="my-8" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
               <p className="pull-quote" style={{ margin: 0 }}>
                 {t("about.pullquote")}
               </p>

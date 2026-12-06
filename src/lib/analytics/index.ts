@@ -32,7 +32,8 @@ export type { ConsentState } from "./consent";
 export const EVENTS = {
   /** A mailto: link was clicked: the site's main conversion. */
   contactClicked: "contact_clicked",
-  /** A link to /portfolio (redirects to /work) was clicked. */
+  /** A link to the Work page (/work, or /portfolio, which redirects there)
+   *  was clicked. */
   portfolioOpened: "portfolio_opened",
   /** A case study was shown, as a panel over the book or on its own page. */
   caseStudyOpened: "case_study_opened",
@@ -80,13 +81,8 @@ export const EVENTS = {
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
 export type EventProperties = Record<string, string | number | boolean | null | undefined>;
 
-function isDebug(): boolean {
-  try {
-    return new URLSearchParams(window.location.search).has("analytics_debug");
-  } catch {
-    return false;
-  }
-}
+/** Whether ?analytics_debug is on the address: PostHog then logs what it does. */
+const isDebug = (): boolean => new URLSearchParams(window.location.search).has("analytics_debug");
 
 /** True only in a browser, on a production hostname, with consent given. */
 export function canTrack(): boolean {
@@ -163,7 +159,7 @@ export function setAnalyticsConsent(granted: boolean): void {
  * so no other open tab keeps tracking (or recreates the cookies) after
  * "Essential Only". A null key means that tab cleared all storage.
  */
-export function handleConsentStorageChange(event: StorageEvent): void {
+export function syncConsentFromStorage(event: StorageEvent): void {
   if (event.key !== ANALYTICS_CONSENT_KEY && event.key !== null) return;
   if (readConsent() === "granted") startAnalytics();
   else stopAnalytics();
@@ -216,13 +212,21 @@ export function toGAParams(properties: EventProperties): Record<string, string |
   return params;
 }
 
+/** The Work page's address (WORK_PATH in src/lib/site/person.ts, written out
+ *  here as analytics sits below the site's facts), and its old one, which
+ *  redirects there. */
+const PORTFOLIO_PATHS = ["/work", "/portfolio"];
+
+/** Whether a link opens the Work page; a piece of work's own page is not it. */
+const opensPortfolio = (href: string): boolean => PORTFOLIO_PATHS.includes(href.split(/[?#]/)[0]);
+
 /**
- * Document-level click listener (capture phase) for the conversion links, so
- * every "Say hello" / "Portfolio" link on the site is covered without wiring
- * each component. Mark a region with data-track-location="hero" to say where
+ * Document-level click listener (capture phase) that tracks the links worth
+ * counting: every "Say hello" and Work page link, and the link-in-bio,
+ * profile and support links marked for it, without wiring each component. Mark a region with data-track-location="hero" to say where
  * the click came from; otherwise the page path is used.
  */
-export function handleLinkClick(event: MouseEvent): void {
+export function trackLinkClick(event: MouseEvent): void {
   const target = event.target;
   if (!(target instanceof Element)) return;
   const link = target.closest("a[href]");
@@ -255,7 +259,7 @@ export function handleLinkClick(event: MouseEvent): void {
 
   if (href.startsWith("mailto:")) {
     track(EVENTS.contactClicked, { method: "email", location, label });
-  } else if (href === "/portfolio" || href.startsWith("/portfolio?") || href.startsWith("/portfolio#")) {
+  } else if (opensPortfolio(href)) {
     track(EVENTS.portfolioOpened, { location, label });
   }
 }

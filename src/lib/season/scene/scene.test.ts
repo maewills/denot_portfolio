@@ -745,7 +745,7 @@ describe("drawScene", () => {
 
   it("gives each landscape its own filter ids", () => {
     expect(drawScene("winter", HERO_LANDSCAPE, "hero-scene", 800, 600)).toContain('id="hero-scene-halo"');
-    expect(drawScene("winter", ABOUT_LANDSCAPE, "about-scene", 800, 600)).toContain('url(#about-scene-halo)');
+    expect(drawScene("winter", ABOUT_LANDSCAPE, "about-scene", 800, 600)).toContain("url(#about-scene-halo)");
   });
 });
 

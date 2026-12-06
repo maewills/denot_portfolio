@@ -8,13 +8,13 @@ import type { ReadBlock } from "./blocks";
 import { slugify } from "./properties";
 import type { RichRun } from "./types";
 
-export type HeadingTag = "h2" | "h3" | "h4" | "h5" | "h6"
+export type HeadingTag = "h2" | "h3" | "h4" | "h5" | "h6";
 
 /**
  * `level` is Notion's (Heading 1 to 4), and sets the look; `tag` is the
  * element, under the page's own <h1>.
  */
-export type HeadingRef = { id: string; level: 1 | 2 | 3 | 4; tag: HeadingTag; text: string; anchor: string }
+export type HeadingRef = { id: string; level: 1 | 2 | 3 | 4; tag: HeadingTag; text: string; anchor: string };
 
 const HEADING_LEVEL: Record<string, 1 | 2 | 3 | 4> = { heading_1: 1, heading_2: 2, heading_3: 3, heading_4: 4 };
 

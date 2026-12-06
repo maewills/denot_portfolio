@@ -19,8 +19,8 @@ vi.mock("posthog-js", () => ({ default: ph }));
 import {
   EVENTS,
   canTrack,
-  handleConsentStorageChange,
-  handleLinkClick,
+  syncConsentFromStorage,
+  trackLinkClick,
   isPostHogStorageKey,
   setAnalyticsConsent,
   startAnalytics,
@@ -38,6 +38,7 @@ import {
   writeConsent,
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
+import { WORK_PATH } from "@/lib/site/person";
 
 const PH_OPT_OUT_FLAG = `__ph_opt_in_out_${POSTHOG_KEY}`;
 const PH_PERSISTENCE = `ph_${POSTHOG_KEY}_posthog`;
@@ -354,7 +355,7 @@ describe("consent changes from other tabs", () => {
   it("stops both tools when another tab withdraws consent", () => {
     setAnalyticsConsent(true);
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "false"); // written by the other tab
-    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "false"));
+    syncConsentFromStorage(storageEvent(ANALYTICS_CONSENT_KEY, "false"));
 
     expect(ph.reset).toHaveBeenCalledOnce();
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
@@ -363,7 +364,7 @@ describe("consent changes from other tabs", () => {
 
   it("starts both tools when another tab accepts", () => {
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
-    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
+    syncConsentFromStorage(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
 
     expect(ph.init).toHaveBeenCalledOnce();
     expect(ph.has_opted_out_capturing()).toBe(false);
@@ -373,7 +374,7 @@ describe("consent changes from other tabs", () => {
   it("stops both tools when another tab clears all storage", () => {
     setAnalyticsConsent(true);
     localStorage.clear();
-    handleConsentStorageChange(storageEvent(null, null));
+    syncConsentFromStorage(storageEvent(null, null));
 
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
@@ -381,7 +382,7 @@ describe("consent changes from other tabs", () => {
 
   it("ignores unrelated storage changes", () => {
     setAnalyticsConsent(true);
-    handleConsentStorageChange(storageEvent("something-else", "1"));
+    syncConsentFromStorage(storageEvent("something-else", "1"));
 
     expect(ph.reset).not.toHaveBeenCalled();
     expect(ph.opt_out_capturing).not.toHaveBeenCalled();
@@ -469,13 +470,13 @@ describe("conversion link tracking", () => {
   const stopNavigation = (e: Event) => e.preventDefault();
 
   beforeEach(() => {
-    document.addEventListener("click", handleLinkClick, true);
+    document.addEventListener("click", trackLinkClick, true);
     document.addEventListener("click", stopNavigation);
     setAnalyticsConsent(true);
   });
 
   afterEach(() => {
-    document.removeEventListener("click", handleLinkClick, true);
+    document.removeEventListener("click", trackLinkClick, true);
     document.removeEventListener("click", stopNavigation);
   });
 
@@ -551,6 +552,21 @@ describe("conversion link tracking", () => {
     document.body.innerHTML = `<a href="/portfolio" target="_blank">Portfolio</a>`;
     click(document.querySelector("a")!);
     expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "/cv", label: "Portfolio" });
+  });
+
+  it("tracks the Work page's own links as portfolio clicks too, but not a piece of work's page", () => {
+    document.body.innerHTML = `
+      <nav data-track-location="nav"><a href="${WORK_PATH}">Work</a></nav>
+      <footer data-track-location="footer"><a href="${WORK_PATH}#plates">All the work</a></footer>
+      <a href="${WORK_PATH}/starboard">Starboard</a>`;
+    const [nav, footer, piece] = [...document.querySelectorAll("a")];
+    click(nav);
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "nav", label: "Work" });
+    click(footer);
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "footer", label: "All the work" });
+    ph.capture.mockClear();
+    click(piece);
+    expect(ph.capture).not.toHaveBeenCalled();
   });
 
   it("ignores other links", () => {
