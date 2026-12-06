@@ -1,5 +1,6 @@
 /**
- * The environment the Notion layer and the revalidation routes read.
+ * The environment the Notion layer reads, and the webhook route Notion calls.
+ * The site's other secrets are src/lib/http/secrets.ts's.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/config.ts).
  *
  * Nothing here runs at import or throws: the site works with no credentials
@@ -128,18 +129,6 @@ export function notionSetupProblem(): string | undefined {
  */
 export const notionApiBaseUrl = (): string | undefined =>
   process.env.NOTION_API_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
-
-/**
- * What the site's /media addresses are signed from (src/lib/media/media.ts):
- * MEDIA_SIGNING_KEY, or else the Notion token as the variable holds it. The
- * token is taken as written, not cleaned as `notionToken` cleans it: the key
- * need only be the same each time, and a change in how it is read would
- * retire every address already printed.
- */
-export const mediaSigningSecret = (): string | undefined => process.env.MEDIA_SIGNING_KEY?.trim() || process.env.NOTION_TOKEN?.trim() || undefined;
-
-/** The secret /api/revalidate requires. Unset, the route refuses every call. */
-export const revalidationSecret = (): string | undefined => process.env.REVALIDATION_SECRET?.trim() || undefined;
 
 /** The verification token Notion sends when an integration webhook is
  *  created; every event after it is signed with it. Unset, the webhook route

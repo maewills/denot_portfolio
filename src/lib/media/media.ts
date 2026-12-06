@@ -21,8 +21,7 @@
  */
 import { createHash, createHmac } from "node:crypto";
 
-import { mediaSigningSecret } from "@/lib/notion/config";
-import { secretMatches } from "@/lib/notion/secret";
+import { mediaSigningSecret, secretMatches } from "@/lib/http/secrets";
 import type { MediaRef } from "@/lib/notion/types";
 
 const SIG_BYTES = 16;
