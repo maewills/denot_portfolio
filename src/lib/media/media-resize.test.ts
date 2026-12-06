@@ -1,6 +1,6 @@
 // @vitest-environment node
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "./media-resize";
 
@@ -93,13 +93,47 @@ describe("resizeToWebp", () => {
     expect(await resizeToWebp(svg, 100)).toBeNull();
   });
 
-  it("returns null, never throws, for a file it cannot read", async () => {
+  it("returns null, never throws, for a file it cannot read, and says why in the log", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await resizeToWebp(Buffer.from("definitely not a picture"), 100)).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toMatch(/^\[media\] A picture could not be made 100px wide, so it is sent as uploaded: .+/);
   });
 
-  it("refuses a picture claiming more than 50 megapixels", async () => {
+  it("refuses a picture claiming more than 50 megapixels, and says so in the log", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     // 8000 x 8000 = 64 megapixels in a few kilobytes
     const bomb = await sharp({ create: { width: 8000, height: 8000, channels: 3, background: "#000" } }).png({ compressionLevel: 9 }).toBuffer();
     expect(await resizeToWebp(bomb, 100)).toBeNull();
+    expect(warn.mock.calls[0][0]).toMatch(/pixel limit/i);
   }, 20000);
+
+  it("says nothing in the log for a picture it leaves alone on purpose", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80"/></svg>`);
+    expect(await resizeToWebp(svg, 10)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("on a host without sharp", () => {
+  afterEach(() => {
+    vi.doUnmock("sharp");
+    vi.resetModules();
+  });
+
+  it("sends every original, and says why in the log once", async () => {
+    vi.resetModules();
+    vi.doMock("sharp", () => {
+      throw new Error("Could not load the sharp module using the linux-x64 runtime");
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { loadSharp, resizeToWebp: resize } = await import("./media-resize");
+    const input = await photoPng(40, 20);
+    expect(await resize(input, 10)).toBeNull();
+    expect(await resize(input, 20)).toBeNull();
+    expect(await loadSharp()).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toMatch(/^\[media\] sharp could not be loaded, so pictures are sent as uploaded, at full size: [^]+/);
+  });
 });

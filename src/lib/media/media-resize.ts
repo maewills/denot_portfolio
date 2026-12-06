@@ -12,10 +12,16 @@
  * and a result that came out no smaller than the original.
  *
  * `sharp` is loaded when the first picture is asked for, and a host without
- * it serves originals: slower, never broken.
+ * it serves originals: slower, never broken. Either failure, `sharp` not
+ * loading or a picture it could not make, is said in the log with its
+ * cause (once for the load, which is tried once), and the original sent.
  *
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/media-resize.ts).
  */
+
+import { errorText, logFor } from "@/lib/log/log";
+
+const log = logFor("media");
 
 /** Hosts that make a picture at any width themselves (Unsplash's, which is
  *  where Notion's own Unsplash covers come from): asked for the width, they
@@ -65,13 +71,17 @@ type Sharp = typeof import("sharp");
 let loading: Promise<Sharp | null> | undefined;
 
 /** `sharp`, loaded once for every picture that needs it, or null on a host
- *  without it: each caller says what it does then (here, the original is
- *  sent; ./media-dimensions.ts, the size stays unknown and is asked again). */
+ *  without it (said once in the log, with why): each caller says what it
+ *  does then (here, the original is sent; ./media-dimensions.ts, the size
+ *  stays unknown and is asked again). */
 export const loadSharp = (): Promise<Sharp | null> =>
   (loading ??= import("sharp").then(
     // CommonJS: the function is the module, or its default, by who loaded it
     (module) => (module as { default?: Sharp }).default ?? (module as unknown as Sharp),
-    () => null,
+    (error: unknown) => {
+      log.warn(`sharp could not be loaded, so pictures are sent as uploaded, at full size: ${errorText(error)}`);
+      return null;
+    },
   ));
 
 /**
@@ -91,7 +101,9 @@ async function still(input: Buffer) {
 }
 
 /** The picture at `width` pixels wide (never wider than it is) as WebP, or
- *  null when the original should be sent instead. */
+ *  null when the original should be sent instead. A picture `sharp` could
+ *  not make (it cannot read the file, or the file claims more than
+ *  MAX_PIXELS) is said in the log, with why, and its original sent. */
 export async function resizeToWebp(input: Buffer, width: number): Promise<Buffer | null> {
   try {
     const image = await still(input);
@@ -103,7 +115,8 @@ export async function resizeToWebp(input: Buffer, width: number): Promise<Buffer
       .webp({ quality: QUALITY })
       .toBuffer();
     return output.length < input.length ? output : null;
-  } catch {
+  } catch (error) {
+    log.warn(`A picture could not be made ${width}px wide, so it is sent as uploaded: ${errorText(error)}`);
     return null;
   }
 }
