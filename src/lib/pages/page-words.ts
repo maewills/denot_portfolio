@@ -53,6 +53,6 @@ export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}):
  * Site Copy with the Page rows' bodies laid over it: what the pages read. A
  * body wins over the slots' own Site Copy rows, which win over the code.
  */
-export function withPageWords(copy: SiteCopy, bodies: Record<string, PageBody> = {}): SiteCopy {
+export function withPageBodies(copy: SiteCopy, bodies: Record<string, PageBody> = {}): SiteCopy {
   return { ...copy, ...pageCopy(bodies, copy) };
 }

@@ -23,8 +23,8 @@ import type { PageBody } from "@/lib/pages/page-outline";
 import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
-import { withPageWords } from "@/lib/pages/page-words";
-import { filedUnder, isWorkId, withWorkWords } from "@/lib/pages/work-words";
+import { withPageBodies } from "@/lib/pages/page-words";
+import { filedUnder, isWorkId, withWorkRows } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
@@ -160,7 +160,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)]);
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
   // a Page row's body fills its page's
-  const copy = withPageWords(withWorkWords(content.copy, workWords, works.read), pages.read);
+  const copy = withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read);
   // its Theme names a chapter as the page now words it, a Page row's renaming included
   const read: SiteContent = { ...content, copy, filed: filedUnder(workWords, copy) };
   if (works.unread.length || pages.unread.length) throw new BodiesUnread(read);

@@ -157,7 +157,7 @@ export function bodyCopy(bodies: Record<string, WorkBody>, copy: SiteCopy = {}):
  * body wins over its fields where both speak, and both win over the slots'
  * own Site Copy rows, which win over the code.
  */
-export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, bodies: Record<string, WorkBody> = {}): SiteCopy {
+export function withWorkRows(copy: SiteCopy, words: Record<string, WorkWords>, bodies: Record<string, WorkBody> = {}): SiteCopy {
   return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies, copy) };
 }
 

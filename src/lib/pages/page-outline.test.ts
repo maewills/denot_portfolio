@@ -12,7 +12,7 @@ import { resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { itemsOf } from "@/lib/copy/reader";
 import { makeT } from "@/lib/copy/words";
 import { SECTIONS } from "@/lib/site/art";
-import { withPageWords } from "@/lib/pages/page-words";
+import { withPageBodies } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
@@ -207,11 +207,11 @@ describe("a labelled line", () => {
 
 describe("a list", () => {
   it("is the body's whole: the site blanks the code's items past its last, and takes more than the code has", () => {
-    const fewer = withPageWords({}, { privacy: readPageBody([h2("Your Rights"), li("Ask"), li("Object")]) });
+    const fewer = withPageBodies({}, { privacy: readPageBody([h2("Your Rights"), li("Ask"), li("Object")]) });
     const t = makeT(resolveCopy(fewer, ["privacy."]));
     expect(itemsOf(t, "privacy.rights", 0)).toEqual(["Ask", "Object"]);
     expect(fewer["privacy.rights.5"]).toBe("");
-    const more = withPageWords({}, { terms: readPageBody([h2("User Responsibilities"), ...Array.from({ length: 7 }, (_, i) => li(`Rule ${i + 1}`))]) });
+    const more = withPageBodies({}, { terms: readPageBody([h2("User Responsibilities"), ...Array.from({ length: 7 }, (_, i) => li(`Rule ${i + 1}`))]) });
     expect(itemsOf(makeT(resolveCopy(more, ["terms."])), "terms.responsibilities", 0)).toEqual(Array.from({ length: 7 }, (_, i) => `Rule ${i + 1}`));
   });
 
@@ -219,12 +219,12 @@ describe("a list", () => {
     const words = read("home", [h2("Builds"), ...Array.from({ length: 5 }, (_, i) => li(`If ${i + 1}.`)), p("Closing.")]);
     expect(words.lists).toEqual({ "xd.if": 3 });
     expect(words.slots).toEqual({ "xd.if.1": "If 1.", "xd.if.2": "If 2.", "xd.if.3": "If 3.", "xd.closing": "Closing." });
-    const t = makeT(resolveCopy(withPageWords({}, { home: readPageBody([h2("Builds"), li("Only one.")]) }), ["xd."]));
+    const t = makeT(resolveCopy(withPageBodies({}, { home: readPageBody([h2("Builds"), li("Only one.")]) }), ["xd."]));
     expect([t("xd.if.1"), t("xd.if.2"), t("xd.if.3")]).toEqual(["Only one.", "", ""]);
   });
 
   it("on the Art and Work pages, leaves each drawing and theme on its own, matched by name", () => {
-    const art = withPageWords({}, { art: readPageBody([h2("Image-making"), h3("The ghost"), p("Alt: A ghost, drawn in pencil"), h3("The witch, renamed in place")]) });
+    const art = withPageBodies({}, { art: readPageBody([h2("Image-making"), h3("The ghost"), p("Alt: A ghost, drawn in pencil"), h3("The witch, renamed in place")]) });
     const drawings = drawingsWithWords(makeT(resolveCopy(art, ["art."])));
     const ghost = drawings.find((drawing) => drawing.src === "/ghost 1.png");
     expect(ghost).toMatchObject({ caption: "The ghost", alt: "A ghost, drawn in pencil" });
@@ -232,14 +232,14 @@ describe("a list", () => {
     expect(drawings[1].caption).toBe("The witch, renamed in place");
     expect(drawings[0]).toMatchObject({ caption: code("art.drawing.1.caption"), alt: code("art.drawing.1.alt") });
     const last = THEMES.at(-1)!;
-    const work = withPageWords({}, { work: readPageBody([h2("Zero to one, renamed"), h2(last.title), p("A new intro.")]) });
+    const work = withPageBodies({}, { work: readPageBody([h2("Zero to one, renamed"), h2(last.title), p("A new intro.")]) });
     const themes = themesWithWords(makeT(resolveCopy(work, ["portfolio."])));
     expect(themes.at(-1)).toMatchObject({ id: last.id, title: last.title, intro: "A new intro." });
     expect(themes[0]).toMatchObject({ id: THEMES[0].id, title: "Zero to one, renamed", intro: THEMES[0].intro });
   });
 
   it("of paragraphs is a chapter's whole body", () => {
-    const copy = withPageWords({}, { art: readPageBody([h2("Dance"), p("One paragraph."), li("And a bullet.")]) });
+    const copy = withPageBodies({}, { art: readPageBody([h2("Dance"), p("One paragraph."), li("And a bullet.")]) });
     const dance = artSectionsWithWords(makeT(resolveCopy(copy, ["art."]))).find((section) => section.id === "dance");
     expect(dance?.body).toEqual(["One paragraph.", "And a bullet."]);
   });
@@ -282,7 +282,7 @@ describe("leaving something out", () => {
   it("changes nothing: a part, a piece or a field the body leaves out keeps its words, and a seq its other places", () => {
     expect(read("privacy", [])).toEqual({ slots: {}, lists: {} });
     expect(read("privacy", [h2("Your Rights")])).toEqual({ slots: { "privacy.rights.title": "Your Rights" }, lists: {} });
-    const home = withPageWords({}, { home: readPageBody([h2("About"), p("A new first paragraph.")]) });
+    const home = withPageBodies({}, { home: readPageBody([h2("About"), p("A new first paragraph.")]) });
     const t = makeT(resolveCopy(home, ["about."]));
     expect(t("about.body.1")).toBe("A new first paragraph.");
     for (const k of [2, 3, 4, 5, 6, 7, 8]) expect(t(`about.body.${k}` as SlotKey)).toBe(code(`about.body.${k}`));
@@ -333,7 +333,7 @@ describe.each(OUTLINED_SLUGS)("the %s page's body", (slug) => {
     const t = makeT(resolveCopy(copy, pageSlots(slug)));
     const blocks = pageBodyBlocks(slug, t);
     const body = readPageBody(blocks);
-    expect(resolved(withPageWords(copy, { [slug]: body }))).toEqual(resolved(copy));
+    expect(resolved(withPageBodies(copy, { [slug]: body }))).toEqual(resolved(copy));
     // and the body says every word of the page's it was written from
     const { slots } = pageWords(slug, body, copy);
     expect(Object.keys(slots).length).toBeGreaterThan(3);

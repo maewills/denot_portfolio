@@ -192,8 +192,9 @@ export function foldRules(body: PageBody): PageBody {
       continue;
     }
     const into = sections.at(-1) ?? opening;
-    const folded = copy(section)
-    ;(into.entries.at(-1) ?? into).lines.push(...folded.lines);
+    const folded = copy(section);
+    const last = into.entries.at(-1) ?? into;
+    last.lines.push(...folded.lines);
     into.entries.push(...folded.entries);
   }
   return { opening, sections };
@@ -441,8 +442,9 @@ function writePieces(pieces: readonly Piece[], t: T): NewBlock[] {
         push(item.value, piece.as === "item" ? li(runs) : p(runs));
       }
     } else if (piece.kind === "list") {
-      const items = itemsOf(t, piece.prefix, 0)
-      ;(piece.max ? items.slice(0, piece.max) : items).forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)));
+      const items = itemsOf(t, piece.prefix, 0);
+      const shown = piece.max ? items.slice(0, piece.max) : items;
+      shown.forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)));
     } else if (piece.kind === "seq") {
       for (let n = 1; n <= piece.count; n++) {
         const line = t(itemKey(piece.prefix, n));

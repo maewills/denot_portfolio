@@ -64,8 +64,9 @@ export function fieldOf<F extends string>(text: string, labels: Readonly<Record<
   return field ? [field, text.slice(at + 1).trim()] : undefined;
 }
 
-/** Words before and after the first `: ` ("Area: detail"); all of them before, with no `: `. */
-export function splitAt(text: string): [string, string] {
+/** A line split at its label: the words before and after the first `: `
+ *  ("Area: detail"); all of them before, with no `: `. */
+export function splitLabel(text: string): [string, string] {
   const at = text.indexOf(": ");
   return at < 0 ? [text.trim(), ""] : [text.slice(0, at).trim(), text.slice(at + 2).trim()];
 }

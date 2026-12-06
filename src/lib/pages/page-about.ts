@@ -9,7 +9,7 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
 
 type AboutPart = "short" | "facets" | "questions" | "elsewhere";
 
@@ -35,7 +35,7 @@ const FACET_FIELDS = labels<"heading" | "more">([
 
 /** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
 function profileLine(text: string) {
-  const [head, note] = splitAt(text);
+  const [head, note] = splitLabel(text);
   const handle = /^(.*?)\s*\(([^()]*)\)$/.exec(head);
   return { name: handle ? handle[1].trim() : head, handle: handle?.[2].trim() ?? "", note };
 }

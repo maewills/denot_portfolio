@@ -11,7 +11,7 @@ import { copyText, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/s
 import { makeT } from "@/lib/copy/words";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { llmsText } from "@/lib/seo/llms";
-import { filedUnder, withWorkWords, workCopy } from "./work-words";
+import { filedUnder, withWorkRows, workCopy } from "./work-words";
 import { hostOf, siteOf, webAddress } from "@/lib/site/web-address";
 
 /** Every slot as a page reads it, from these words. */
@@ -54,7 +54,7 @@ describe("a Work row's words", () => {
   });
 
   it("win over the slot's Site Copy row, which wins over the code; an empty field leaves the row's words", () => {
-    const copy = withWorkWords(
+    const copy = withWorkRows(
       { "book.project.starboard.name": "From Site Copy", "book.project.starboard.role": "Role from Site Copy" },
       { starboard: { name: "From the Work row" } },
     );
@@ -65,7 +65,7 @@ describe("a Work row's words", () => {
     // and every page that reads the slot shows it: the book, the case study, the Work page
     const [starboard] = projectsWithWords(t).filter((p) => p.id === "starboard");
     expect(starboard.name).toBe("From the Work row");
-    expect(entriesWithWords(reader(withWorkWords({}, { "learn-chromebook": { name: "Compute with Google, renamed" } }))).find((e) => e.slug === "learn-chromebook")?.name).toBe(
+    expect(entriesWithWords(reader(withWorkRows({}, { "learn-chromebook": { name: "Compute with Google, renamed" } }))).find((e) => e.slug === "learn-chromebook")?.name).toBe(
       "Compute with Google, renamed",
     );
   });
@@ -86,7 +86,7 @@ describe("a Work row's Link", () => {
   });
 
   it("reaches the page: the plate's link goes where the row says, and says where", () => {
-    const copy = withWorkWords({}, { "world-zombie-day-london": { link: "https://london.zombieday.example/walk" } });
+    const copy = withWorkRows({}, { "world-zombie-day-london": { link: "https://london.zombieday.example/walk" } });
     expect(entriesWithWords(reader(copy)).find((e) => e.slug === "world-zombie-day-london")!.site).toEqual({
       url: "https://london.zombieday.example/walk",
       label: "london.zombieday.example",
@@ -164,7 +164,7 @@ describe("a Work row's Theme", () => {
   });
 
   it("is told to machines too: llms.txt lists the work under its new chapter", () => {
-    const copy = withWorkWords({}, { mobilefreemondays: { name: "Mobile Free Mondays, moved" } });
+    const copy = withWorkRows({}, { mobilefreemondays: { name: "Mobile Free Mondays, moved" } });
     const text = llmsText(copy, [], { mobilefreemondays: "public" });
     const publicChapter = text.slice(text.indexOf(`### ${copyText(copy, "portfolio.theme.public.title" as SlotKey)}`));
     expect(publicChapter.slice(0, publicChapter.indexOf("\n### ", 4))).toContain("[Mobile Free Mondays, moved]");
@@ -175,7 +175,7 @@ describe("a Work row's body", () => {
   const body = (parts: Record<string, string[]>, intro: string[] = [], proof?: { figure?: string; caption: string }) => ({ intro, parts, ...(proof ? { proof } : {}) });
 
   it("wins over the case study's slots: intro, paragraphs, lists longer and shorter than the code's, and the proof", () => {
-    const copy = withWorkWords(
+    const copy = withWorkRows(
       { "book.project.sea-buddies.problem": "a Site Copy row" },
       {},
       { "sea-buddies": body({ problem: ["One.", "Two."], decisions: ["only one"], stack: ["a", "b", "c", "d", "e", "f", "g"] }, ["Intro one.", "Intro two."], { caption: "no figure" }) },
@@ -194,14 +194,14 @@ describe("a Work row's body", () => {
     const extra = `book.project.sea-buddies.decision.${decisions + 1}`;
     const rows = { [extra]: "A decision a Site Copy row adds" };
     // with no body, the row's item shows after the code's
-    expect(projectsWithWords(reader(withWorkWords(rows, {}))).find((p) => p.id === "sea-buddies")!.decisions).toContain("A decision a Site Copy row adds");
-    const copy = withWorkWords(rows, {}, { "sea-buddies": body({ decisions: ["First.", "Second."] }) });
+    expect(projectsWithWords(reader(withWorkRows(rows, {}))).find((p) => p.id === "sea-buddies")!.decisions).toContain("A decision a Site Copy row adds");
+    const copy = withWorkRows(rows, {}, { "sea-buddies": body({ decisions: ["First.", "Second."] }) });
     expect(projectsWithWords(reader(copy)).find((p) => p.id === "sea-buddies")!.decisions).toEqual(["First.", "Second."]);
     expect(copy[extra]).toBe("");
   });
 
   it("fills other work's summary, what she did and what came of it, and nothing it has no place for", () => {
-    const copy = withWorkWords({}, {}, { "learn-chromebook": body({ did: ["x", "y", "z", "w", "v", "u"], outcomes: ["A paragraph."], problem: ["no slot"] }, ["New intro."]) });
+    const copy = withWorkRows({}, {}, { "learn-chromebook": body({ did: ["x", "y", "z", "w", "v", "u"], outcomes: ["A paragraph."], problem: ["no slot"] }, ["New intro."]) });
     const entry = entriesWithWords(reader(copy)).find((e) => e.slug === "learn-chromebook")!;
     expect(entry.summary).toBe("New intro.");
     expect(entry.did).toEqual(["x", "y", "z", "w", "v", "u"]);
@@ -210,7 +210,7 @@ describe("a Work row's body", () => {
   });
 
   it("leaves a part it does not tell as the row and the code have it, and ignores work the site does not know", () => {
-    const copy = withWorkWords({ "book.project.sea-buddies.next": "from a row" }, {}, { "sea-buddies": body({ problem: ["p"] }), "no-such-work": body({}, ["x"]) });
+    const copy = withWorkRows({ "book.project.sea-buddies.next": "from a row" }, {}, { "sea-buddies": body({ problem: ["p"] }), "no-such-work": body({}, ["x"]) });
     expect(copy["book.project.sea-buddies.next"]).toBe("from a row");
     expect(Object.keys(copy).some((key) => key.includes("no-such-work"))).toBe(false);
   });

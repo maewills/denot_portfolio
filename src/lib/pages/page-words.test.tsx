@@ -22,7 +22,7 @@ import { cvJsonLd } from "@/lib/seo/jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "@/lib/seo/llms";
 import { drawnPicture } from "@/lib/seo/metadata";
-import { pageCopy, withPageWords } from "./page-words";
+import { pageCopy, withPageBodies } from "./page-words";
 import { ART_PATH, CV_PATH, PERSON, PROFILES } from "@/lib/site/person";
 import { CV_WORK } from "@/lib/site/portfolio";
 
@@ -58,14 +58,14 @@ const jobs = (count: number, client: Record<number, string> = {}) =>
 
 describe("a Page row's body", () => {
   it("wins over the slot's Site Copy row, which wins over the code", () => {
-    const t = reader(withPageWords({ "cv.range": "From Site Copy", "cv.earlier": "Earlier, from Site Copy" }, { cv: body(h2("What I do"), p("From the body.")) }));
+    const t = reader(withPageBodies({ "cv.range": "From Site Copy", "cv.earlier": "Earlier, from Site Copy" }, { cv: body(h2("What I do"), p("From the body.")) }));
     expect(t("cv.range")).toBe("From the body.");
     expect(t("cv.earlier")).toBe("Earlier, from Site Copy");
     expect(t("cv.closing.body")).toBe(DEFAULT_COPY["cv.closing.body"]);
   });
 
   it("gives a list of words alone whole: the code's items past its last are blanked, and more are added", () => {
-    const copy = withPageWords(
+    const copy = withPageBodies(
       { "cv.do.12": "A Site Copy row's twelfth item" },
       {
         cv: body(h2("Profile"), p("Paragraph one."), p("And two."), h2("What I do"), li("One"), li("Two"), h2("Experience"), h3("Founder and Director"), li("One line.")),
@@ -80,7 +80,7 @@ describe("a Page row's body", () => {
     expect(personWithWords(t).facets[1].body).toEqual(["A single paragraph."]);
     expect(copy["cv.do.12"]).toBe("");
     // longer than the code's
-    const longer = withPageWords({}, { cv: body(h2("What I do"), ...Array.from({ length: 13 }, (_, i) => li(`Item ${i + 1}`))) });
+    const longer = withPageBodies({}, { cv: body(h2("What I do"), ...Array.from({ length: 13 }, (_, i) => li(`Item ${i + 1}`))) });
     expect(cvWithWords(reader(longer)).whatIDo).toEqual(Array.from({ length: 13 }, (_, i) => `Item ${i + 1}`));
   });
 
@@ -91,7 +91,7 @@ describe("a Page row's body", () => {
       about: body(h2("Elsewhere"), li("Bluesky (@someone): Short notes"), h2("Founder, builder, designer, artist"), h3("Artist"), p("Heading: Moving pictures")),
     };
     expect(Object.values(pageCopy(bodies))).not.toContain("");
-    const t = reader(withPageWords({}, bodies));
+    const t = reader(withPageBodies({}, bodies));
     const works = cvWorkWithWords(t);
     expect(works.find((work) => work.ref === "sea-buddies")?.summary).toBe("Only this one.");
     expect(works.filter((work) => work.ref !== "sea-buddies")).toEqual(CV_WORK.filter((work) => work.ref !== "sea-buddies"));
@@ -103,11 +103,11 @@ describe("a Page row's body", () => {
   });
 
   it("gives the CV's jobs whole: fewer than the code's, or more, each with only the client the body names", () => {
-    const fewer = cvWithWords(reader(withPageWords({}, { cv: body(h2("Experience"), ...jobs(2)) })));
+    const fewer = cvWithWords(reader(withPageBodies({}, { cv: body(h2("Experience"), ...jobs(2)) })));
     expect(fewer.experience.map((job) => job.title)).toEqual(["Job 1", "Job 2"]);
     expect(fewer.experience[1]).toMatchObject({ title: "Job 2", organisation: "Org 2", from: "2001", to: "2002", summary: ["Line of job 2."] });
 
-    const copy = withPageWords({}, { cv: body(h2("Experience"), ...jobs(7, { 2: "A client" })) });
+    const copy = withPageBodies({}, { cv: body(h2("Experience"), ...jobs(7, { 2: "A client" })) });
     const more = cvWithWords(reader(copy));
     expect(more.experience.map((job) => job.title)).toEqual(["Job 1", "Job 2", "Job 3", "Job 4", "Job 5", "Job 6", "Job 7"]);
     expect(more.experience[6]).toEqual({ title: "Job 7", organisation: "Org 7", from: "2006", to: "2007", summary: ["Line of job 7."] });
@@ -120,7 +120,7 @@ describe("a Page row's body", () => {
   });
 
   it("is read as long by structured data and the share card as by the page", () => {
-    const copy = withPageWords({}, { about: body(p("Roles: Maker, Writer, Dancer, Painter, Teacher")), cv: body(h2("Experience"), ...jobs(7)) });
+    const copy = withPageBodies({}, { about: body(p("Roles: Maker, Writer, Dancer, Painter, Teacher")), cv: body(h2("Experience"), ...jobs(7)) });
     // a plain reader over Site Copy, as structured data and the share card read the words
     const plain = (key: PageKey) => copyText(copy, key);
     expect(personWithWords(plain).roles).toEqual(["Maker", "Writer", "Dancer", "Painter", "Teacher"]);
@@ -131,7 +131,7 @@ describe("a Page row's body", () => {
   it("written from today's words, changes nothing", () => {
     const t0 = makeT(DEFAULT_COPY);
     const bodies = { cv: readPageBody(pageBodyBlocks("cv", t0)), about: readPageBody(pageBodyBlocks("about", t0)), links: readPageBody(pageBodyBlocks("links", t0)) };
-    const t = reader(withPageWords({}, bodies));
+    const t = reader(withPageBodies({}, bodies));
     expect(cvWithWords(t)).toEqual(CV);
     expect(cvWorkWithWords(t)).toEqual(CV_WORK);
     expect(personWithWords(t)).toEqual({
@@ -154,7 +154,7 @@ describe("a Page row's body", () => {
 
 /** A page as it renders, with these Page rows' bodies over this Site Copy. */
 async function draw(page: "cv" | "about" | "links", bodies: Record<string, PageBody>, copy: SiteCopy = {}) {
-  content.current = { notes: [], people: [], copy: withPageWords(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy: withPageBodies(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
   const mod = page === "cv" ? await import("@/app/cv/page") : page === "about" ? await import("@/app/about/page") : await import("@/app/links/page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }

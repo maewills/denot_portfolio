@@ -9,7 +9,7 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageWords } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "./heading";
 
 type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
@@ -124,7 +124,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
-    const [area, detail] = splitAt(line.text);
+    const [area, detail] = splitLabel(line.text);
     put(skillKey(i + 1, "area"), area);
     put(skillKey(i + 1, "detail"), detail);
   });

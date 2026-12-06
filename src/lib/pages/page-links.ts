@@ -8,7 +8,7 @@ import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { gather, li, linesOf, matchByName, namesOf, type NewBlock, type PageBody, type PageWords } from "./page-outline";
-import { sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
+import { sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
 
 const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
 
@@ -19,7 +19,7 @@ const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", 
 function linksWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put } = gather();
   const { known } = sortSections(body, LINKS_PARTS, copy);
-  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text));
+  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitLabel(line.text));
   matchByName(
     buttons.map(([name]) => name),
     BIO_LINKS.map((_, i) => namesOf(copy, linkKey(i + 1, "label"))),

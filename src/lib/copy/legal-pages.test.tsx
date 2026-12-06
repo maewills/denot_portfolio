@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SiteContent } from "@/lib/content/store";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
-import { withPageWords } from "@/lib/pages/page-words";
+import { withPageBodies } from "@/lib/pages/page-words";
 import { DEFAULT_COPY } from "./site-copy";
 
 const content = vi.hoisted(() => ({ current: { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] } as SiteContent }));
@@ -70,7 +70,7 @@ describe("the privacy page with a Page row of its own", () => {
       hr(),
       p("This policy changes only when the site does."),
     ]);
-    await draw("privacy", withPageWords({ "privacy.use.4": "" }, { privacy: body }));
+    await draw("privacy", withPageBodies({ "privacy.use.4": "" }, { privacy: body }));
     expect(headings()).toContain("What We Keep");
     expect(headings()).not.toContain(DEFAULT_COPY["privacy.collect.title"]);
     expect(itemsAfter(DEFAULT_COPY["privacy.use.intro"])).toEqual(Array.from({ length: 6 }, (_, i) => `Use ${i + 1}`));
@@ -104,7 +104,7 @@ describe("the terms page", () => {
 
   it("draws the responsibilities a Page row's body gives, fewer than the code's, and its date", async () => {
     const body = readPageBody([p("Last updated: 2 December 2026"), h2("User Responsibilities"), li("Be kind"), li("Be lawful")]);
-    await draw("terms", withPageWords({}, { terms: body }));
+    await draw("terms", withPageBodies({}, { terms: body }));
     expect(itemsAfter(DEFAULT_COPY["terms.responsibilities.intro"])).toEqual(["Be kind", "Be lawful"]);
     expect(document.body.textContent).toContain("2 December 2026");
     expect(document.body.textContent).not.toContain(DEFAULT_COPY["terms.updated"]);

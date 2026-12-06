@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PageBody, PageLine, PageSection } from "./page-outline";
-import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPart } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPart } from "./page-own";
 
 const line = (text: string, item = false): PageLine => ({ text, item });
 const section = (name: string, lines: string[] = [], extra: Partial<PageSection> = {}): PageSection => ({ name, lines: lines.map((text) => line(text)), entries: [], ...extra });
@@ -90,14 +90,14 @@ describe("fieldOf and labels", () => {
   });
 });
 
-describe("splitAt", () => {
+describe("splitLabel", () => {
   it("splits at the first colon and space, trimming both halves", () => {
-    expect(splitAt(" Design: Figma: and more ")).toEqual(["Design", "Figma: and more"]);
+    expect(splitLabel(" Design: Figma: and more ")).toEqual(["Design", "Figma: and more"]);
   });
 
   it("keeps everything before with no colon and space", () => {
-    expect(splitAt(" Design ")).toEqual(["Design", ""]);
-    expect(splitAt("Time:10")).toEqual(["Time:10", ""]);
+    expect(splitLabel(" Design ")).toEqual(["Design", ""]);
+    expect(splitLabel("Time:10")).toEqual(["Time:10", ""]);
   });
 });
 

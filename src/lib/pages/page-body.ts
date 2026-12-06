@@ -147,8 +147,9 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
       if (!LINES.has(block.type)) continue;
       const text = wordsOf(block);
       if (!text) continue;
-      const lead = leadOf(block)
-      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) });
+      const lead = leadOf(block);
+      const into = entry ?? section;
+      into.lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) });
     }
   };
   walk(blocks);
