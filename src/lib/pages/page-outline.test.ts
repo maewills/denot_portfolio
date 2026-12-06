@@ -1,23 +1,23 @@
 /**
- * The pages read by outline (./page-outline.ts, ./page-outlines.ts): how a
+ * The pages read by outline (./page-outline.ts, ./outlined-pages.ts): how a
  * body's headings find their parts, how a part's lines find their pieces,
  * what is left as it was, and each page's body written from its words and
  * read back to exactly those words.
  */
 import { describe, expect, it } from "vitest";
 
-import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/pages";
+import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/reader";
+import { itemsOf } from "@/lib/copy/reader";
 import { makeT } from "@/lib/copy/words";
 import { SECTIONS } from "@/lib/site/art";
 import { withPageWords } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
-import { field, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
-import { OUTLINED_SLUGS } from "./page-outlines";
+import { field, gather, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
+import { OUTLINED_SLUGS } from "./outlined-pages";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -209,10 +209,10 @@ describe("a list", () => {
   it("is the body's whole: the site blanks the code's items past its last, and takes more than the code has", () => {
     const fewer = withPageWords({}, { privacy: readPageBody([h2("Your Rights"), li("Ask"), li("Object")]) });
     const t = makeT(resolveCopy(fewer, ["privacy."]));
-    expect(listOf(t, (n) => `privacy.rights.${n}`)).toEqual(["Ask", "Object"]);
+    expect(itemsOf(t, "privacy.rights", 0)).toEqual(["Ask", "Object"]);
     expect(fewer["privacy.rights.5"]).toBe("");
     const more = withPageWords({}, { terms: readPageBody([h2("User Responsibilities"), ...Array.from({ length: 7 }, (_, i) => li(`Rule ${i + 1}`))]) });
-    expect(listOf(makeT(resolveCopy(more, ["terms."])), (n) => `terms.responsibilities.${n}`)).toEqual(Array.from({ length: 7 }, (_, i) => `Rule ${i + 1}`));
+    expect(itemsOf(makeT(resolveCopy(more, ["terms."])), "terms.responsibilities", 0)).toEqual(Array.from({ length: 7 }, (_, i) => `Rule ${i + 1}`));
   });
 
   it("in a designed component's places, stops at its last place", () => {
@@ -242,6 +242,23 @@ describe("a list", () => {
     const copy = withPageWords({}, { art: readPageBody([h2("Dance"), p("One paragraph."), li("And a bullet.")]) });
     const dance = artSectionsWithWords(makeT(resolveCopy(copy, ["art."]))).find((section) => section.id === "dance");
     expect(dance?.body).toEqual(["One paragraph.", "And a bullet."]);
+  });
+});
+
+describe("what a body fills, gathered", () => {
+  it("puts only words, sets a slot even to nothing, and counts a list only when it has entries", () => {
+    const { words, put, set, count, list: whole } = gather();
+    put("cv.range", "");
+    put("cv.earlier", "Before that.");
+    set("cv.job.1.client", "");
+    count("cv.skill", 0);
+    count("cv.job", 2);
+    whole("cv.do", ["Design", "", "Build"]);
+    whole("cv.intro", []);
+    expect(words).toEqual({
+      slots: { "cv.earlier": "Before that.", "cv.job.1.client": "", "cv.do.1": "Design", "cv.do.2": "Build" },
+      lists: { "cv.job": 2, "cv.do": 2 },
+    });
   });
 });
 

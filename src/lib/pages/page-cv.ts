@@ -4,17 +4,17 @@
  * every Page row's body reads.
  */
 import { CV_WORK } from "@/lib/site/portfolio";
-import { cvWithWords, cvWorkWithWords } from "@/lib/copy/pages";
+import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageWords } from "./page-outline";
-import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
-import { headingKey } from "./work-body";
+import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
+import { headingKey } from "./heading";
 
 type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education"
 
-const CV_PARTS: Part<CvPart>[] = [
+const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
   { part: "what", slot: "cv.ui.heading.what", also: ["What I do", "What I can do", "Services"] },
   { part: "work", slot: "cv.ui.heading.work", also: ["Selected work", "Work", "Projects"] },
@@ -77,7 +77,7 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    closing's words.
  */
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather();
+  const { words, put, set, count, list } = gather();
   const { known, closing } = sortSections(body, CV_PARTS, copy);
 
   list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text));
@@ -89,18 +89,18 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   const works = known.work?.entries ?? [];
   matchByName(
     works.map((work) => work.name),
-    CV_WORK.map((_, i) => namesOf(copy, `cv.work.${i + 1}.name`)),
+    CV_WORK.map((_, i) => namesOf(copy, cvWorkKey(i + 1, "name"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(`cv.work.${at + 1}.name`, works[j].name);
-    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines));
+    put(cvWorkKey(at + 1, "name"), works[j].name);
+    put(cvWorkKey(at + 1, "summary"), paragraphs(works[j].lines));
   });
 
   const experience = known.experience?.entries ?? [];
   put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)));
   const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
   jobs.forEach((job, i) => {
-    const k = (field: string) => `cv.job.${i + 1}.${field}`;
+    const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
     put(k("title"), job.name);
     let client = "";
     const lines: string[] = [];
@@ -117,22 +117,22 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     }
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
-    words.slots[k("client")] = client;
-    list(slotPath("cv", "job", i + 1, "summary"), lines);
+    set(k("client"), client);
+    list(k("summary"), lines);
   });
-  if (jobs.length) words.lists[slotPath("cv", "job")] = jobs.length;
+  count(slotPath("cv", "job"), jobs.length);
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
     const [area, detail] = splitAt(line.text);
-    put(`cv.skill.${i + 1}.area`, area);
-    put(`cv.skill.${i + 1}.detail`, detail);
+    put(skillKey(i + 1, "area"), area);
+    put(skillKey(i + 1, "detail"), detail);
   });
-  if (skills.length) words.lists[slotPath("cv", "skill")] = skills.length;
+  count(slotPath("cv", "skill"), skills.length);
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name);
   education.forEach((entry, i) => {
-    const k = (field: string) => `cv.education.${i + 1}.${field}`;
+    const k = (field: Parameters<typeof educationKey>[1]) => educationKey(i + 1, field);
     put(k("award"), entry.name);
     let place = "";
     for (const line of entry.lines) {
@@ -141,9 +141,9 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
       else if (field?.[0] === "place") place = field[1];
     }
     // as a client: the place only this qualification names
-    words.slots[k("place")] = place;
+    set(k("place"), place);
   });
-  if (education.length) words.lists[slotPath("cv", "education")] = education.length;
+  count(slotPath("cv", "education"), education.length);
 
   if (closing) {
     put("cv.closing.heading", closing.name);
@@ -167,9 +167,9 @@ function cvBlocks(t: T): NewBlock[] {
     h2(t("cv.ui.heading.experience")),
     ...cv.experience.flatMap((job) => [
       h3(job.title),
-      ...(job.organisation ? [field("Organisation", job.organisation)] : []),
-      ...(job.client ? [field("Client", job.client)] : []),
-      field("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
+      ...(job.organisation ? [fieldLine("Organisation", job.organisation)] : []),
+      ...(job.client ? [fieldLine("Client", job.client)] : []),
+      fieldLine("Dates", [job.from, job.to].filter(Boolean).join(" to ")),
       ...job.summary.map(p),
     ]),
     h3("Earlier"),
@@ -177,7 +177,7 @@ function cvBlocks(t: T): NewBlock[] {
     h2(t("cv.ui.heading.skills")),
     ...cv.skills.map((skill) => li(`${skill.area}: ${skill.detail}`)),
     h2(t("cv.ui.heading.education")),
-    ...cv.education.flatMap((q) => [h3(q.award), field("School", q.school), ...(q.place ? [field("Place", q.place)] : [])]),
+    ...cv.education.flatMap((q) => [h3(q.award), fieldLine("School", q.school), ...(q.place ? [fieldLine("Place", q.place)] : [])]),
     h2(cv.closing.heading),
     p(cv.closing.body),
   ];

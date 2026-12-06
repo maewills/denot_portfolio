@@ -48,7 +48,7 @@ describe("getSiteContent", () => {
   it("is empty, so every slot shows the code's words, and asks Notion nothing when Notion is not connected", async () => {
     vi.stubEnv("NOTION_TOKEN", "");
     const { getSiteContent } = await load();
-    expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] });
+    expect(await getSiteContent()).toEqual({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] });
     expect(client.queryRows).not.toHaveBeenCalled();
   });
 
@@ -81,6 +81,15 @@ describe("getSiteContent", () => {
     // a slot the body does not tell keeps its Site Copy row's words
     expect(copy["cv.earlier"]).toBe("Earlier, from Site Copy.");
     expect(client.listChildren.mock.calls.map(([id]) => id)).toEqual(["p1"]);
+  });
+
+  it("files each Work row's work under the chapter its Theme names, as Site Copy now words it", async () => {
+    const plain = row("w1", "Work", "Learn Chromebook", "", "learn-chromebook");
+    const work = { ...plain, properties: { ...plain.properties, Theme: { type: "select", select: { name: "Renamed in Notion" } } } };
+    client.queryRows.mockResolvedValue([row("c", "Site Copy", "portfolio.theme.small-worlds.title", "Renamed in Notion"), work]);
+    client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
+    const { getSiteContent } = await load();
+    expect((await getSiteContent()).filed).toEqual({ "learn-chromebook": "small-worlds" });
   });
 
   it("uses a notes-only database's description as Field Notes' intro", async () => {

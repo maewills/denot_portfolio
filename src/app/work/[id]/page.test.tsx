@@ -23,7 +23,7 @@ import { ENTRIES } from "@/lib/site/portfolio";
 import WorkPage, { generateMetadata, generateStaticParams } from "./page";
 
 function given(copy: Record<string, string> = {}) {
-  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [] };
 }
 
 const props = (id: string) => ({ params: Promise.resolve({ id }) });

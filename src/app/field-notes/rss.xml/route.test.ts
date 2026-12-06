@@ -31,7 +31,7 @@ const note = (n: number, over: Partial<FieldNote> = {}): FieldNote => ({
 });
 
 function given(over: Partial<SiteContent> = {}) {
-  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
+  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
 }
 
 const feed = async () => {

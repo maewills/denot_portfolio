@@ -7,13 +7,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import type { RichRun } from "@/lib/notion/types";
-import { makeContext } from "./context";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { makeT } from "@/lib/copy/words";
+import { blockLabels, makeContext } from "./context";
 import { Anchor, RichText, resolveHref, runsPlain } from "./RichText";
 
 const LIVE_ID = "0123456789abcdef0123456789abcdef";
 const DASHED = "01234567-89ab-cdef-0123-456789abcdef";
 const pageUrl = (id: string) => (id === LIVE_ID ? "/field-notes/live-note" : undefined);
-const ctx = makeContext([], pageUrl);
+const labels = blockLabels(makeT(DEFAULT_COPY));
+const ctx = makeContext([], pageUrl, labels);
 
 const draw = (runs: RichRun[] | undefined) => renderToStaticMarkup(<RichText runs={runs} ctx={ctx} />);
 const text = (content: string, extra: Partial<RichRun> = {}): RichRun => ({ type: "text", plain_text: content, text: { content }, ...extra });
@@ -77,7 +80,7 @@ describe("RichText", () => {
 
     it("links a mention of a live note by its undashed ID, and greys one of any other page", () => {
       const seen = vi.fn(pageUrl);
-      const html = renderToStaticMarkup(<RichText runs={[mention({ type: "page", page: { id: DASHED } }, "Live note")]} ctx={makeContext([], seen)} />);
+      const html = renderToStaticMarkup(<RichText runs={[mention({ type: "page", page: { id: DASHED } }, "Live note")]} ctx={makeContext([], seen, labels)} />);
       expect(seen).toHaveBeenCalledWith(LIVE_ID);
       expect(html).toBe('<a href="/field-notes/live-note" class="n-link">Live note</a>');
       expect(draw([mention({ type: "page", page: { id: "nope" } }, "Gone")])).toBe('<span class="n-c-gray">Gone</span>');

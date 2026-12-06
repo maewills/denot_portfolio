@@ -1,6 +1,6 @@
 /**
  * The home page's sections drawn from a Page row's body (Slug `home`,
- * src/lib/pages/page-outlines.ts): each section's words in the places the
+ * src/lib/pages/outlined-pages.ts): each section's words in the places the
  * design has, and a shorter list of the "Denot builds:" and "If..." lines
  * drawn without gaps.
  */

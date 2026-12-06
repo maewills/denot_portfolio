@@ -11,7 +11,7 @@
  * outline too.
  */
 import type { SlotKey } from "@/lib/copy/slots";
-import { slotPath } from "@/lib/copy/reader";
+import { artSectionKey, drawingKey, themeKey } from "@/lib/copy/profile";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { THEMES } from "@/lib/site/portfolio";
 import { field, labelled, list, quote, seq, text, type Outline, type Part, type Piece } from "./page-outline";
@@ -103,9 +103,9 @@ const art: Outline = {
   sections: [
     {
       ...titled("art.ui.drawings.heading", text("art.ui.drawings.intro"), field("art.credit", ["Credit"])),
-      entries: DRAWINGS.map((_, i) => titled(`art.drawing.${i + 1}.caption`, field(`art.drawing.${i + 1}.alt`, ["Alt", "Alt text"]))),
+      entries: DRAWINGS.map((_, i) => titled(drawingKey(i + 1, "caption"), field(drawingKey(i + 1, "alt"), ["Alt", "Alt text"]))),
     },
-    ...SECTIONS.map((section) => titled(`art.section.${section.id}.title`, list(slotPath("art", "section", section.id, "body"), { from: "paragraphs" }))),
+    ...SECTIONS.map((section) => titled(artSectionKey(section.id, "title"), list(artSectionKey(section.id, "body"), { from: "paragraphs" }))),
   ],
 };
 
@@ -113,7 +113,7 @@ const art: Outline = {
  *  Theme names its chapter by these titles (src/lib/pages/work-words.ts, filedUnder). */
 const work: Outline = {
   opening: [text("portfolio.ui.intro")],
-  sections: THEMES.map((theme) => titled(`portfolio.theme.${theme.id}.title`, text(`portfolio.theme.${theme.id}.intro`))),
+  sections: THEMES.map((theme) => titled(themeKey(theme.id, "title"), text(themeKey(theme.id, "intro")))),
 };
 
 /**

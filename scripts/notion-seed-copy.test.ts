@@ -24,7 +24,7 @@ vi.mock("@/lib/notion/rows", () => rows);
 
 type Options = { dryRun: boolean; dataSourceId: string; status?: string; onCreate?: (key: string, done: number, of: number) => void };
 const seed = vi.hoisted(() => ({ seedCopy: vi.fn() }));
-vi.mock("@/lib/pages/seed", async (original) => ({ ...(await original<object>()), seedCopy: seed.seedCopy }));
+vi.mock("@/lib/copy/seed", async (original) => ({ ...(await original<object>()), seedCopy: seed.seedCopy }));
 
 const report = (extra: Record<string, unknown> = {}) => ({ missing: [], created: [], edited: [], unticked: [], pictures: [], unknown: [], duplicates: [], ...extra });
 

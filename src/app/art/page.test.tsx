@@ -22,7 +22,7 @@ const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
 async function draw(artOff: string[] = []) {
-  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff };
+  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff };
   const { default: ArtPage } = await import("./page");
   document.body.innerHTML = renderToStaticMarkup(await ArtPage());
 }

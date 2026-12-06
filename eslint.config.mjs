@@ -54,6 +54,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // agents' scratch checkouts of this repository
+    ".claude/**",
   ]),
 ]);
 

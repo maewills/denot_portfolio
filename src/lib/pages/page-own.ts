@@ -7,7 +7,7 @@
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { namesOf, p, type NewBlock, type PageBody, type PageSection, type PageWords } from "./page-outline";
-import { headingKey } from "./work-body";
+import { headingKey } from "./heading";
 
 /**
  * A page read by a reader of its own: what its body says, by slot
@@ -23,7 +23,7 @@ export type OwnPage = {
 
 
 /** A part of a page a body can tell: the slot the page names it by, and other names for it. */
-export type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
+export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[] }
 
 /**
  * The body's parts, sorted into the page's by name: first by the name the
@@ -33,7 +33,7 @@ export type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
  * divider's words are never a closing here (`pageWords` folds them into the
  * part they follow, as these pages always read them).
  */
-export function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: SiteCopy) {
+export function sortSections<P extends string>(body: PageBody, parts: OwnPart<P>[], copy: SiteCopy) {
   const sections = body.sections.filter((section) => !section.rule);
   const which = (section: PageSection): P | undefined => {
     const name = headingKey(section.name);
@@ -74,4 +74,4 @@ export function splitAt(text: string): [string, string] {
 export const labels = <F extends string>(pairs: [string, F][]): Readonly<Record<string, F>> => Object.fromEntries(pairs.map(([label, field]) => [headingKey(label), field]));
 
 /** A `Label: value` line, as a body writes one. */
-export const field = (label: string, value: string) => p(`${label}: ${value}`);
+export const fieldLine = (label: string, value: string) => p(`${label}: ${value}`);

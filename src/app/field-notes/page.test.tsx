@@ -33,7 +33,7 @@ const note = (slug: string, over: Partial<FieldNote> = {}): FieldNote => ({
 });
 
 function given(notes: FieldNote[], over: Partial<SiteContent> = {}) {
-  content.current = { notes, people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [], ...over };
+  content.current = { notes, people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [], ...over };
 }
 
 async function draw() {

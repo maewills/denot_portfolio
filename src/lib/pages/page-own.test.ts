@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { PageBody, PageLine, PageSection } from "./page-outline";
-import { field, fieldOf, labels, sortSections, splitAt, type Part } from "./page-own";
+import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPart } from "./page-own";
 
 const line = (text: string, item = false): PageLine => ({ text, item });
 const section = (name: string, lines: string[] = [], extra: Partial<PageSection> = {}): PageSection => ({ name, lines: lines.map((text) => line(text)), entries: [], ...extra });
 const body = (...sections: PageSection[]): PageBody => ({ opening: section(""), sections });
 
 /** Two parts named by real slots, with other names a body may use. */
-const PARTS: Part<"short" | "questions">[] = [
+const PARTS: OwnPart<"short" | "questions">[] = [
   { part: "short", slot: "profile.ui.short", also: ["Bio", "Short bio"] },
   { part: "questions", slot: "profile.ui.questions", also: ["FAQ"] },
 ];
@@ -27,7 +27,7 @@ describe("sortSections", () => {
   });
 
   it("prefers the part whose own name matches over one that only lists it as another name", () => {
-    const parts: Part<"a" | "b">[] = [
+    const parts: OwnPart<"a" | "b">[] = [
       { part: "a", slot: "profile.ui.short", also: ["Questions"] },
       { part: "b", slot: "profile.ui.questions", also: [] },
     ];
@@ -101,9 +101,9 @@ describe("splitAt", () => {
   });
 });
 
-describe("field", () => {
+describe("fieldLine", () => {
   it("writes a paragraph block of `Label: value`", () => {
-    expect(field("Dates", "2021 to 2026")).toEqual({
+    expect(fieldLine("Dates", "2021 to 2026")).toEqual({
       object: "block",
       type: "paragraph",
       paragraph: { rich_text: [{ type: "text", text: { content: "Dates: 2021 to 2026" } }] },

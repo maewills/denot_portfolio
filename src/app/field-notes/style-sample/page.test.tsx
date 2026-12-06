@@ -25,7 +25,7 @@ import { SAMPLE } from "@/lib/field-notes/style-sample";
 import StyleSamplePage, { metadata } from "./page";
 
 async function draw(copy: Record<string, string> = {}) {
-  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [] };
   return renderToStaticMarkup(await StyleSamplePage());
 }
 

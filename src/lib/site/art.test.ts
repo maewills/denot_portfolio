@@ -12,7 +12,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { hasIcon } from "./icons";
-import { artSectionsWithWords } from "@/lib/copy/pages";
+import { artSectionsWithWords } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 

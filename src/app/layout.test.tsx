@@ -32,7 +32,7 @@ import { PROFILES } from "@/lib/site/person";
 import RootLayout, { generateMetadata, viewport } from "./layout";
 
 function given(over: Partial<SiteContent> = {}) {
-  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workWords: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
+  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, filed: {}, workPictures: {}, artPictures: {}, artOff: [], ...over };
 }
 
 async function draw() {

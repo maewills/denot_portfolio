@@ -14,7 +14,7 @@ import type { SiteContent } from "@/lib/content/store";
 import { mediaUrl } from "@/lib/media/media";
 import { SITE_URL } from "@/lib/site-url";
 import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID } from "@/lib/site/person";
-import { personWithWords } from "@/lib/copy/pages";
+import { personWithWords } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 

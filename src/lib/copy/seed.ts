@@ -18,7 +18,7 @@ import { checkboxOf, everyRow, filesOf, plainText, rowProperty, rowTitle } from 
 import { KINDS, PROPS, type Schema } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 
-import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { DEFAULT_COPY } from "./site-copy";
 
 /** A Site Copy row, as seeding sees it. */
 export type CopyRow = { id: string; key: string; text: string; published: boolean; picture: boolean }

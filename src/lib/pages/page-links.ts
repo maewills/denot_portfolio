@@ -4,13 +4,13 @@
  * every Page row's body reads.
  */
 import { BIO_LINKS } from "@/lib/site/links";
-import { bioLinksWithWords } from "@/lib/copy/pages";
+import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { gather, li, linesOf, matchByName, namesOf, type NewBlock, type PageBody, type PageWords } from "./page-outline";
-import { sortSections, splitAt, type OwnPage, type Part } from "./page-own";
+import { sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 
-const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
+const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
 
 /**
  * A Links body's slots: each list item a button, "Label: note", in the
@@ -22,11 +22,11 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
   const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text));
   matchByName(
     buttons.map(([name]) => name),
-    BIO_LINKS.map((_, i) => namesOf(copy, `links.item.${i + 1}.label`)),
+    BIO_LINKS.map((_, i) => namesOf(copy, linkKey(i + 1, "label"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(`links.item.${at + 1}.label`, buttons[j][0]);
-    put(`links.item.${at + 1}.note`, buttons[j][1]);
+    put(linkKey(at + 1, "label"), buttons[j][0]);
+    put(linkKey(at + 1, "note"), buttons[j][1]);
   });
   return words;
 }

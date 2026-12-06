@@ -10,9 +10,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SiteContent } from "@/lib/content/store";
-import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords, type PageKey } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
+import { copyText, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, readPageBody } from "@/lib/pages/page-body";
@@ -21,6 +21,7 @@ import { CV } from "@/lib/site/cv";
 import { cvJsonLd } from "@/lib/seo/jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "@/lib/seo/llms";
+import { drawnPicture } from "@/lib/seo/metadata";
 import { pageCopy, withPageWords } from "./page-words";
 import { ART_PATH, CV_PATH, PERSON, PROFILES } from "@/lib/site/person";
 import { CV_WORK } from "@/lib/site/portfolio";
@@ -118,6 +119,15 @@ describe("a Page row's body", () => {
     expect(JSON.stringify(cvJsonLd(copy))).toContain('"roleName":"Job 7"');
   });
 
+  it("is read as long by structured data and the share card as by the page", () => {
+    const copy = withPageWords({}, { about: body(p("Roles: Maker, Writer, Dancer, Painter, Teacher")), cv: body(h2("Experience"), ...jobs(7)) });
+    // a plain reader over Site Copy, as structured data and the share card read the words
+    const plain = (key: PageKey) => copyText(copy, key);
+    expect(personWithWords(plain).roles).toEqual(["Maker", "Writer", "Dancer", "Painter", "Teacher"]);
+    expect(drawnPicture(copy).alt).toContain("Maker, Writer, Dancer, Painter, Teacher");
+    expect(cvWithWords(plain).experience[6].summary).toEqual(["Line of job 7."]);
+  });
+
   it("written from today's words, changes nothing", () => {
     const t0 = makeT(DEFAULT_COPY);
     const bodies = { cv: readPageBody(pageBodyBlocks("cv", t0)), about: readPageBody(pageBodyBlocks("about", t0)), links: readPageBody(pageBodyBlocks("links", t0)) };
@@ -144,7 +154,7 @@ describe("a Page row's body", () => {
 
 /** A page as it renders, with these Page rows' bodies over this Site Copy. */
 async function draw(page: "cv" | "about" | "links", bodies: Record<string, PageBody>, copy: SiteCopy = {}) {
-  content.current = { notes: [], people: [], copy: withPageWords(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {}, artOff: [] };
+  content.current = { notes: [], people: [], copy: withPageWords(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
   const mod = page === "cv" ? await import("@/app/cv/page") : page === "about" ? await import("@/app/about/page") : await import("@/app/links/page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }

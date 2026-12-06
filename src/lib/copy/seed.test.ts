@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Seeding the database with every slot (src/lib/pages/seed.ts), against the
+ * Seeding the database with every slot (src/lib/copy/seed.ts), against the
  * stand-in Notion (e2e/support/fake-notion.mts) as the script runs it.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

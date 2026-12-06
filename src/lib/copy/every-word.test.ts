@@ -23,8 +23,8 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { projects } from "@/lib/site/projects";
-import { BLOCK_LABELS } from "@/components/field-notes/context";
-import { pagesCopyDefaults } from "./pages";
+import { blockLabels } from "@/components/field-notes/context";
+import { pagesCopyDefaults } from "./profile";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";
@@ -151,13 +151,15 @@ describe("the slot keys in the code", () => {
   it("use every word the registry holds", () => {
     const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
-    const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
+    // a list named whole (`itemsOf(t, "privacy.use", 0)`) uses each of its items
+    const used = (k: string) => named.has(k) || named.has(k.replace(/\.\d+$/, ""));
+    const unused = keys.filter((k) => !made.has(k) && !used(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
   });
 
   it("include the renderer's labels, one slot each", () => {
-    expect(Object.keys(BLOCK_LABELS).map((k) => `field-notes.blocks.${k}`).filter((k) => !(k in DEFAULT_COPY))).toEqual([]);
-    expect(Object.fromEntries(Object.keys(BLOCK_LABELS).map((k) => [k, DEFAULT_COPY[`field-notes.blocks.${k}` as keyof typeof DEFAULT_COPY]]))).toEqual(BLOCK_LABELS);
+    const labels = blockLabels(makeT(DEFAULT_COPY));
+    expect(Object.entries(labels).filter(([, words]) => !words)).toEqual([]);
   });
 });
 
@@ -227,8 +229,6 @@ const ALLOWED: RegExp[] = [
   // the site's facts are each slot's fallback: the case studies (projectCopyDefaults) and the pages
   // about Megan (pagesCopyDefaults; lib/seo/site.test.ts checks they rebuild exactly)
   /^src\/lib\/site\/(projects|person|cv|portfolio|art|links)\.ts:/,
-  // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
-  /^src\/components\/field-notes\/context\.ts:\d+ /,
   // the unlisted style sample stands in for a note, and a note's words are written in Notion, not in Site Copy
   /^src\/lib\/field-notes\/style-sample\.ts:\d+ /,
 ];

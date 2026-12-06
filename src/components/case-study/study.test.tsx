@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 const content = vi.hoisted(() => ({
-  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, workWords: {}, artPictures: {} },
+  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, filed: {}, artPictures: {} },
 }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
@@ -24,7 +24,7 @@ import { projects } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
-import { entriesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords } from "@/lib/copy/profile";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";

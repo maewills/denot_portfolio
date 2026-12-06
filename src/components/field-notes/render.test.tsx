@@ -16,7 +16,11 @@ vi.mock("./CodeBlock", async () => {
 
 import { fixture } from "../../../e2e/support/fake-notion-data.mts";
 import { fetchBlockTree, type ChildrenPage, type ReadBlock } from "@/lib/notion/blocks";
-import { makeContext } from "./context";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { makeT } from "@/lib/copy/words";
+import { blockLabels, makeContext } from "./context";
+
+const labels = blockLabels(makeT(DEFAULT_COPY));
 import { NotionBody } from "./NotionBlocks";
 import { CodeBlock, CodeFigure } from "./CodeBlock";
 
@@ -30,7 +34,7 @@ beforeAll(async () => {
   vi.stubEnv("NOTION_TOKEN", "ntn_test");
   const blocks = await fetchBlockTree(page("Haunting the grid").id, list);
   const spells = page("Small spells in CSS").id.replace(/-/g, "");
-  const ctx = makeContext(blocks, (id) => (id === spells ? "/field-notes/small-spells" : undefined));
+  const ctx = makeContext(blocks, (id) => (id === spells ? "/field-notes/small-spells" : undefined), labels);
   html = renderToStaticMarkup(<NotionBody blocks={blocks} ctx={ctx} font="default" />);
 });
 
@@ -88,7 +92,7 @@ describe("NotionBody", () => {
     const url = "https://vimeo.com/76979871";
     // blocks as the site keeps them (src/lib/notion/blocks.ts): a video's address is its `external`
     const block = (type: string, payload: object) => ({ id: type, type, [type]: { caption: [], ...payload } }) as unknown as ReadBlock;
-    const draw = (b: ReadBlock) => renderToStaticMarkup(<NotionBody blocks={[b]} ctx={makeContext([b], () => undefined)} />);
+    const draw = (b: ReadBlock) => renderToStaticMarkup(<NotionBody blocks={[b]} ctx={makeContext([b], () => undefined, labels)} />);
     const video = draw(block("video", { source: "external", external: url }));
     expect(video).toContain('<div class="n-video">');
     expect(video).toContain("Plays from Vimeo. Nothing loads from Vimeo until you press play.");

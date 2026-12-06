@@ -5,7 +5,7 @@
  */
 import { projects, workUrl } from "@/lib/site/projects";
 import { commaList } from "@/lib/seo/metadata";
-import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
+import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn } from "@/lib/site/art";

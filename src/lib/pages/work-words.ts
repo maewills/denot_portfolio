@@ -31,8 +31,9 @@
 import { projects } from "@/lib/site/projects";
 import type { WorkWords } from "@/lib/notion/rows";
 import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
-import { copyText, type SiteCopy } from "@/lib/copy/slots";
-import { DEFAULT_COPY, defaultWords } from "@/lib/copy/site-copy";
+import { blankListPast, copyText, type SiteCopy } from "@/lib/copy/slots";
+import { defaultWords } from "@/lib/copy/site-copy";
+import { themeKey, type Filing } from "@/lib/copy/profile";
 import { ENTRIES, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 
@@ -115,17 +116,16 @@ const BODY_SLOTS: Record<"project" | "entry", { intro: string; parts: Partial<Re
   },
 };
 
-/** How many items the code gives a list slot (`book.project.starboard.decision`). */
-const codeItems = (list: string) => Object.keys(DEFAULT_COPY).filter((key) => key.startsWith(`${list}.`) && /^\d+$/.test(key.slice(list.length + 1))).length;
-
 /**
- * The Site Copy slots the Work rows' bodies fill, by the work's id. A part's
- * lines are the whole of its list: more items than the code has are added
- * (src/lib/copy/slots.ts, `resolveCopy`), and the code's items past the last
- * are left blank, so hidden. A paragraph slot takes the part's paragraphs,
- * a blank line between each. The Proof's bold opening words are its figure.
+ * The Site Copy slots the Work rows' bodies fill, by the work's id, read
+ * against Site Copy as it is now (`copy`). A part's lines are the whole of
+ * its list: more items than the code has are added (src/lib/copy/slots.ts,
+ * `resolveCopy`), and every item past the last, the code's or a Site Copy
+ * row's, is left blank, so hidden. A paragraph slot takes the part's
+ * paragraphs, a blank line between each. The Proof's bold opening words are
+ * its figure.
  */
-export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, string> {
+export function bodyCopy(bodies: Record<string, WorkBody>, copy: SiteCopy = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [id, body] of Object.entries(bodies)) {
     const work = workAt(id);
@@ -140,8 +140,8 @@ export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, strin
         out[key] = lines.join("\n\n");
         continue;
       }
+      Object.assign(out, blankListPast(key, lines.length, copy));
       lines.forEach((line, i) => (out[`${key}.${i + 1}`] = line));
-      for (let i = lines.length + 1; i <= codeItems(key); i++) out[`${key}.${i}`] = "";
     }
     // the Proof is one thing: a body's figure never sits beside the code's caption
     if (work.kind === "project" && body.proof) {
@@ -158,11 +158,11 @@ export function bodyCopy(bodies: Record<string, WorkBody>): Record<string, strin
  * own Site Copy rows, which win over the code.
  */
 export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, bodies: Record<string, WorkBody> = {}): SiteCopy {
-  return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies) };
+  return { ...copy, ...workCopy(words, copy), ...bodyCopy(bodies, copy) };
 }
 
 /** A chapter's name, to match a Theme by: no case, no outer spaces. */
-const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB");
+const chapterName = (name: string) => name.trim().toLocaleLowerCase("en-GB");
 
 /**
  * Which chapter of the Work page each Work row files its work under, by the
@@ -170,12 +170,12 @@ const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB");
  * Theme. A Theme that names no chapter is passed over, so the work stays
  * where the code files it.
  */
-export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}): Record<string, string> {
-  const out: Record<string, string> = {};
+export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}): Filing {
+  const out: Filing = {};
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue;
     const theme = THEMES.find(
-      (theme) => themeKey(theme.title) === themeKey(row.theme!) || themeKey(copyText(copy, `portfolio.theme.${theme.id}.title`)) === themeKey(row.theme!),
+      (theme) => chapterName(theme.title) === chapterName(row.theme!) || chapterName(copyText(copy, themeKey(theme.id, "title"))) === chapterName(row.theme!),
     );
     if (theme) out[id] = theme.id;
   }

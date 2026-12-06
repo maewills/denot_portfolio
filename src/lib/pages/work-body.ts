@@ -22,6 +22,7 @@ import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
 import { plainText } from "@/lib/notion/properties";
 import type { RichRun } from "@/lib/notion/types";
+import { headingKey } from "./heading";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;
@@ -37,15 +38,6 @@ export type WorkBody = {
    *  that open it (the figure, "234") and the rest (the caption) */
   proof?: { figure?: string; caption: string }
 }
-
-/** A heading's words, to match by: no case, plain apostrophes, no closing colon.
- *  A Page row's body names its parts the same way (./page-body.ts). */
-export const headingKey = (text: string) =>
-  text
-    .replace(/[‘’]/g, "'")
-    .trim()
-    .replace(/[:.]\s*$/, "")
-    .toLocaleLowerCase("en-GB");
 
 /** Each part's headings, as a body may write them. */
 const HEADINGS: Record<string, BodyPart> = {

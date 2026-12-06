@@ -28,7 +28,7 @@ import {
   profilesWithWords,
   themesWithWords,
   type PageKey,
-} from "@/lib/copy/pages";
+} from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";

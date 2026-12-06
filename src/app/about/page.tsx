@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { commaList, sitePageMetadata } from "@/lib/seo/metadata";
-import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";

@@ -9,7 +9,7 @@
  * page's Site Copy slots: `cv.*` for the CV; `profile.*` for About, which the
  * CV's header, the Links page and every page's structured data read too;
  * `links.item.*` for Links; and for the others the slots their outline names
- * (src/lib/pages/page-outlines.ts). The pages' own buttons, labels and
+ * (src/lib/pages/outlined-pages.ts). The pages' own buttons, labels and
  * decorations (`*.ui.*` but a section's title, `legal.*`) stay their Site Copy
  * rows.
  *
@@ -30,20 +30,7 @@
  */
 import { isPageSlug, pageWords } from "./page-body";
 import type { PageBody } from "./page-outline";
-import type { SiteCopy } from "@/lib/copy/slots";
-import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-
-/** Every slot of a list past its `count`th item (`cv.job.4.title` and on,
- *  past three jobs): the code's, and any a Site Copy row adds. */
-function itemsPast(list: string, count: number, copy: SiteCopy): string[] {
-  const head = `${list}.`;
-  const keys = new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(copy)]);
-  return [...keys].filter((key) => {
-    if (!key.startsWith(head)) return false;
-    const n = Number(key.slice(head.length).split(".")[0]);
-    return Number.isInteger(n) && n > count;
-  });
-}
+import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 
 /**
  * The Site Copy slots the Page rows' bodies fill, by the page's Slug, read
@@ -56,7 +43,7 @@ export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}):
   for (const [slug, body] of Object.entries(bodies)) {
     if (!isPageSlug(slug)) continue;
     const { slots, lists } = pageWords(slug, body, copy);
-    for (const [list, count] of Object.entries(lists)) for (const key of itemsPast(list, count, copy)) out[key] = "";
+    for (const [list, count] of Object.entries(lists)) Object.assign(out, blankListPast(list, count, copy));
     Object.assign(out, slots);
   }
   return out;

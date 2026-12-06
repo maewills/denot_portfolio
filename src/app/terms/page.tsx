@@ -4,7 +4,7 @@ import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { wordsFor } from "@/lib/copy/slots";
 import { TERMS_SLOTS } from "@/lib/copy/surfaces";
-import { listOf } from "@/lib/copy/reader";
+import { itemsOf } from "@/lib/copy/reader";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -39,7 +39,7 @@ export default async function TermsOfService() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `terms.responsibilities.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "terms.responsibilities", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("terms.ip.title")}</LegalHeading>

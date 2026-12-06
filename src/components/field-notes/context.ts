@@ -6,36 +6,17 @@
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings";
 
-/** The words the renderer adds around what a note's author wrote, as the code
- *  words them; pages pass Notion's (`field-notes.blocks.*`, blockLabels).
- *  `{provider}` stands for YouTube or Vimeo. */
-export const BLOCK_LABELS = {
-  contents: "Contents",
-  table: "Table (scrolls sideways on a small screen)",
-  copy: "Copy",
-  copied: "Copied",
-  copyFailed: "Select and copy",
-  openPdf: "Open PDF",
-  download: "Download",
-  pdf: "PDF",
-  file: "File",
-  downloadVideo: "Download the video",
-  downloadAudio: "Download the audio",
-  video: "{provider} video",
-  play: "Play video",
-  playNote: "Plays from {provider}. Nothing loads from {provider} until you press play.",
-  watchOn: "Watch on {provider}",
-  done: "Done",
-  notDone: "Not done",
-};
+/** The words the renderer adds around what a note's author wrote, by name:
+ *  each is a Site Copy slot (`field-notes.blocks.*`, src/lib/copy/site-copy.ts,
+ *  which holds the code's words for them), so a page reads them from Notion
+ *  and passes them in (blockLabels). `{provider}` stands for YouTube or Vimeo. */
+const LABELS = ["contents", "table", "copy", "copied", "copyFailed", "openPdf", "download", "pdf", "file", "downloadVideo", "downloadAudio", "video", "play", "playNote", "watchOn", "done", "notDone"] as const;
 
-export type BlockLabels = typeof BLOCK_LABELS
+export type BlockLabels = Record<(typeof LABELS)[number], string>
 
 /** The labels as Notion words them (`field-notes.blocks.*`), for a page to pass to makeContext. */
 export function blockLabels(t: (key: `field-notes.blocks.${keyof BlockLabels}`) => string): BlockLabels {
-  const out = { ...BLOCK_LABELS };
-  for (const key of Object.keys(out) as (keyof BlockLabels)[]) out[key] = t(`field-notes.blocks.${key}`);
-  return out;
+  return Object.fromEntries(LABELS.map((key) => [key, t(`field-notes.blocks.${key}`)])) as BlockLabels;
 }
 
 export type RenderContext = {
@@ -50,7 +31,7 @@ export type RenderContext = {
   labels: BlockLabels
 }
 
-export function makeContext(blocks: ReadBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels = BLOCK_LABELS): RenderContext {
+export function makeContext(blocks: ReadBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels): RenderContext {
   const headings = collectHeadings(blocks, 1);
   return {
     pageUrl,

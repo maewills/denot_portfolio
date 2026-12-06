@@ -9,7 +9,7 @@ import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
 import { wordsFor } from "@/lib/copy/slots";
@@ -20,7 +20,6 @@ import { workIndexJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, WORK_PATH } from "@/lib/site/person";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/content/work-pictures";
-import { filedUnder } from "@/lib/pages/work-words";
 import type { Project } from "@/lib/site/project-types";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
@@ -109,12 +108,11 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
 
 export default async function WorkPage() {
   const content = await getSiteContent();
-  const { copy, workOrder, workWords } = content;
+  // `filed`: the chapter a Work row in Notion files the work under, before the code's
+  const { copy, workOrder, filed } = content;
   const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  // the chapter a Work row in Notion files the work under, before the code's
-  const filed = filedUnder(workWords, copy);
   const entries = entriesWithWords(t, shots, filed);
   // the case studies in the order set in Notion (src/lib/site/book.ts)
   const studies = projectsWithWords(t, studyOrder(workOrder), shots);

@@ -18,11 +18,15 @@ import type { Project } from "@/lib/site/project-types";
 
 type ProjectKey = `book.project.${string}`
 
+/** A project's slot key, spelled once for its defaults and its reader:
+ *  `projectKey("starboard", "decision.2")` is `book.project.starboard.decision.2`. */
+const projectKey = (id: string, field: string): ProjectKey => `book.project.${id}.${field}`;
+
 /** Every project slot with the data file's words. */
 export function projectCopyDefaults(list: readonly Project[] = projects): Record<ProjectKey, string> {
   const out: Record<ProjectKey, string> = {};
   for (const p of list) {
-    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey;
+    const k = (field: string) => projectKey(p.id, field);
     out[k("name")] = p.name;
     out[k("tagline")] = p.tagline;
     out[k("hook")] = p.hook;
@@ -58,7 +62,7 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
  *  everything else as the data file has it. */
 export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {
-    const k = (field: string) => `book.project.${p.id}.${field}` as ProjectKey;
+    const k = (field: string) => projectKey(p.id, field);
     const each = (items: readonly string[], field: string) => itemsOf(t, k(field), items.length);
     return {
       ...p,

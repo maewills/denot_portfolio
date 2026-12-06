@@ -39,9 +39,14 @@
  *
  * The CV, About and Links have readers of their own (./page-cv.ts,
  * ./page-about.ts, ./page-links.ts, sharing ./page-own.ts). The other pages
- * are read by outline: their parts declared as data (./page-outlines.ts),
+ * are read by outline: their parts declared as data (./outlined-pages.ts),
  * with one reader and one writer for all of them (./page-outline.ts). Both
- * kinds are looked up by slug in one place (`OWN_PAGES`, `OUTLINES`).
+ * kinds are looked up by slug in one place (`OWN_PAGES`, `OUTLINES`), and
+ * both stay: a page keeps a reader of its own where its body needs more than
+ * the outline's pieces (the CV's dates and closing, About's opening fields).
+ * A divider closes only a page whose outline has a closing; on the others,
+ * the three with readers of their own included, its words are the part's
+ * above it (`foldRules`). docs/site-copy.md says the same for an editor.
  *
  * `readPageBody` keeps what the body says as written, so it can be cached by
  * the row's last edit; `pageWords` reads it as slots against Site Copy as it
@@ -53,7 +58,7 @@ import type { RichRun } from "@/lib/notion/types";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { foldRules, outlineSlots, readOutline, writeOutline, type NewBlock, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
-import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines";
+import { OUTLINED_SLUGS, OUTLINES } from "./outlined-pages";
 import { ABOUT_PAGE } from "./page-about";
 import { CV_PAGE } from "./page-cv";
 import { LINKS_PAGE } from "./page-links";
