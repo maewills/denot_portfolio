@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { mediaName, mediaUrl, signMedia, stillFresh, verifyMedia, FRESH_MS } from "./media";
 import { mediaWidth, pictureProps } from "./media-sizes";
-import { fetchable, isPrivateAddress } from "@/lib/http/outbound";
+import { fetchable, fetchPublic, isPrivateAddress, NOT_PUBLIC, outbound } from "@/lib/http/outbound";
 import type { MediaRef } from "@/lib/notion/types";
 
 const ref: MediaRef = { owner: "page", id: "1046f6cc-b2c1-826d-8f66-01b419bf949b", field: "cover", v: "2026-11-27T10:00:00.000Z" };
@@ -101,5 +101,44 @@ describe("outbound fetches", () => {
     expect(await fetchable("https://localhost/a.png", { resolve })).toBe(false);
     expect(await fetchable("https://user:pass@files.example/", { resolve })).toBe(false);
     expect(await fetchable("http://127.0.0.1:3199/files/a.png", { standIn: "http://127.0.0.1:3199", resolve })).toBe(true);
+  });
+
+  describe("fetchPublic", () => {
+    // public addresses written as numbers, so nothing is looked up
+    const HOST = "https://93.184.216.34";
+    afterEach(() => {
+      outbound.send = null;
+    });
+
+    it("gives the host's answer, whatever it says", async () => {
+      outbound.send = async () => new Response("gone", { status: 404 });
+      const fetched = await fetchPublic(`${HOST}/a.png`, {});
+      expect(fetched.kind).toBe("answer");
+      expect(fetched.kind === "answer" && fetched.response.status).toBe(404);
+    });
+
+    it("follows a redirect to a public host, and refuses one to a private host, or a fourth", async () => {
+      outbound.send = async (url) => (url.endsWith("/a.png") ? new Response(null, { status: 302, headers: { location: "/b.png" } }) : new Response("b"));
+      expect((await fetchPublic(`${HOST}/a.png`, {})).kind).toBe("answer");
+      outbound.send = async () => new Response(null, { status: 302, headers: { location: "https://10.0.0.5/b.png" } });
+      expect(await fetchPublic(`${HOST}/a.png`, {})).toEqual({ kind: "refused" });
+      let hops = 0;
+      outbound.send = async () => new Response(null, { status: 302, headers: { location: `/${++hops}.png` } });
+      expect(await fetchPublic(`${HOST}/a.png`, {})).toEqual({ kind: "refused" });
+      expect(hops).toBe(4);
+    });
+
+    it("says a connection refused as it was made is refused, and any other failure unreachable, never throwing", async () => {
+      outbound.send = async () => {
+        throw Object.assign(new Error("inside"), { code: NOT_PUBLIC });
+      };
+      expect(await fetchPublic(`${HOST}/a.png`, {})).toEqual({ kind: "refused" });
+      const reset = Object.assign(new Error("socket hang up"), { code: "ECONNRESET" });
+      outbound.send = async () => {
+        throw reset;
+      };
+      expect(await fetchPublic(`${HOST}/a.png`, {})).toEqual({ kind: "unreachable", error: reset });
+      expect(await fetchPublic("http://93.184.216.34/a.png", {})).toEqual({ kind: "refused" });
+    });
   });
 });

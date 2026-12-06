@@ -68,7 +68,10 @@ const FORMATS = new Set(["png", "jpeg", "webp", "avif", "heif", "tiff"]);
 type Sharp = typeof import("sharp").default
 let loading: Promise<Sharp | null> | undefined;
 
-const sharp = () =>
+/** `sharp`, loaded once for every picture that needs it, or null on a host
+ *  without it: each caller says what it does then (here, the original is
+ *  sent; ./media-dimensions.ts, the size stays unknown and is asked again). */
+export const loadSharp = (): Promise<Sharp | null> =>
   (loading ??= import("sharp").then(
     // CommonJS: the function is the module, or its default, by who loaded it
     (module) => (module as { default?: Sharp }).default ?? (module as unknown as Sharp),
@@ -83,7 +86,7 @@ const sharp = () =>
  * read, or one that holds more than MAX_PIXELS.
  */
 async function still(input: Buffer) {
-  const make = await sharp();
+  const make = await loadSharp();
   if (!make) return null;
   const image = make(input, { limitInputPixels: MAX_PIXELS, failOn: "error" });
   const meta = await image.metadata();

@@ -19,12 +19,12 @@
  */
 import { unstable_cache } from "next/cache";
 
-import { MAX_RESIZE_BYTES } from "@/lib/media/media-resize";
+import { loadSharp, MAX_RESIZE_BYTES } from "@/lib/media/media-resize";
 import { fetchPublic } from "@/lib/http/outbound";
 import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config";
 import { orElse } from "@/lib/notion/next-signal";
 import type { MediaRef } from "@/lib/notion/types";
-import { upstreamFor } from "./media-upstream";
+import { currentUpstream } from "./media-upstream";
 import { logFor } from "@/lib/log/log";
 
 export type PixelSize = { width: number; height: number }
@@ -32,9 +32,9 @@ export type PixelSize = { width: number; height: number }
 /** The size a header says, turned upright when the picture is stored on its
  *  side (EXIF orientations 5 to 8, as a phone's photographs are). */
 async function sizeOf(bytes: Buffer): Promise<PixelSize | null> {
-  const sharp = await import("sharp").then(
-    (module) => (module as { default?: typeof import("sharp").default }).default ?? (module as unknown as typeof import("sharp").default),
-  );
+  const sharp = await loadSharp();
+  // says nothing of the picture, so it throws, and the size is asked for again
+  if (!sharp) throw new Error("sharp could not be loaded");
   try {
     // the header only: nothing is decoded
     const { width, height, orientation } = await sharp(bytes, { failOn: "none" }).metadata();
@@ -77,15 +77,17 @@ async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null>
 export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
   // as Notion gives it this moment: an address kept for another request may be
   // near its hour. Read during a render, so the kept answer is left be.
-  const address = await upstreamFor(ref, "now");
+  const address = await currentUpstream(ref);
   if (!address) throw new Error("Notion no longer lists the file");
-  const response = await fetchPublic(
+  const fetched = await fetchPublic(
     address,
     { headers: { Accept: "image/*" }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
     // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
     { standIn: notionApiBaseUrl() },
   );
-  if (!response) throw new Error("the file's address may not be fetched");
+  if (fetched.kind === "refused") throw new Error("the file's address may not be fetched");
+  if (fetched.kind === "unreachable") throw fetched.error;
+  const { response } = fetched;
   if (!response.ok || !response.body) {
     await response.body?.cancel().catch(() => {});
     if (response.status === 404 || response.status === 415) return null;

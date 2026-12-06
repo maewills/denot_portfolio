@@ -25,7 +25,7 @@
  *   connect, so the request is Node's own (`pinnedFetch`), answered as a
  *   `Response` as fetch would answer it.
  *
- * Node only (dns, https, net); tested in outbound.test.ts.
+ * Node only (dns, https, net); tested in src/lib/media/media.test.ts.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/outbound.ts).
  */
 import { lookup } from "node:dns/promises";
@@ -224,38 +224,43 @@ export type Send = (url: string, init: Omit<RequestInit, "redirect"> & { redirec
 export const outbound: { send: Send | null } = { send: null };
 
 /**
+ * How a `fetchPublic` went, one shape for every way it can:
+ * - `answer`: the host answered, whatever it said (a 404, a 503, or a
+ *   redirect with nowhere to go are answers too);
+ * - `refused`: the address, a redirect, or what a name resolved to as the
+ *   connection was made, may not be fetched; or there were too many redirects;
+ * - `unreachable`: nothing came back (no connection, a timeout, a broken answer).
+ */
+export type Fetched = { kind: "answer"; response: Response } | { kind: "refused" } | { kind: "unreachable"; error: Error }
+
+const REFUSED: Fetched = { kind: "refused" };
+
+/**
  * A GET to an address that passes `fetchable`, following at most three
  * redirects that each pass it too, each connected to a checked address.
- * Null when the address, anywhere it redirects to, or what its name
- * resolves to as the connection is made, is refused.
+ * Never throws: every way it can go is a `Fetched`.
  */
-export async function fetchPublic(
-  raw: string,
-  init: Omit<RequestInit, "redirect">,
-  { standIn, resolve, send }: { standIn?: string; resolve?: Resolve; send?: Send } = {},
-): Promise<Response | null> {
+export async function fetchPublic(raw: string, init: Omit<RequestInit, "redirect">, { standIn }: { standIn?: string } = {}): Promise<Fetched> {
   let url = raw;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!(await fetchable(url, { standIn, resolve }))) return null;
+    if (!(await fetchable(url, { standIn }))) return REFUSED;
     // the stand-in Notion under test is local by design, and fetched as it is
     const toStandIn = standIn !== undefined && sameOrigin(url, standIn);
-    const sender: Send = toStandIn ? (u, i) => fetch(u, i) : (send ?? outbound.send ?? ((u, i) => pinnedFetch(u, i, resolve)));
+    const sender: Send = toStandIn ? (u, i) => fetch(u, i) : (outbound.send ?? ((u, i) => pinnedFetch(u, i)));
     let response: Response;
     try {
       response = await sender(url, { ...init, redirect: "manual" });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === NOT_PUBLIC) return null;
-      throw error;
+      if ((error as NodeJS.ErrnoException).code === NOT_PUBLIC) return REFUSED;
+      return { kind: "unreachable", error: error instanceof Error ? error : new Error(String(error)) };
     }
     const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
-    if (!location) return response;
+    if (!location) return { kind: "answer", response };
     // the redirect's own body is not wanted; let the connection go
     await response.body?.cancel().catch(() => {});
-    try {
-      url = new URL(location, url).toString();
-    } catch {
-      return null;
-    }
+    const next = URL.parse(location, url);
+    if (!next) return REFUSED;
+    url = next.toString();
   }
-  return null;
+  return REFUSED;
 }

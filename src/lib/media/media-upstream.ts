@@ -115,23 +115,11 @@ function fileIn(files: OwnerFiles, ref: MediaRef): string | undefined {
 
 /** How fresh an address must be: as Notion says it this moment, letting the
  *  kept answer go ("replace", route handlers only) or leaving it ("now",
- *  safe in a render). */
-export type Fresh = "now" | "replace"
+ *  safe in a render). Kept inside this module: which one a caller may use
+ *  is in the name of the function it calls. */
+type Fresh = "now" | "replace"
 
-/**
- * Where the file is right now; `fresh`: as Notion says this moment. Without
- * `fresh`, a kept answer found stale is replaced, so call it from a route
- * handler, never a render.
- *
- * The kept answer is the owner's, for all its files, and an address names its
- * own file's version (fileVersion). So a file replaced since the answer was
- * kept (a new cover, uploaded a minute ago) is told apart by its version, and
- * a file added since is not in it at all. Either way Notion is asked as it is
- * now, once: the new address is never answered with the old picture, which
- * every cache would then keep for a year, nor refused for the 50 minutes the
- * kept answer has left.
- */
-export async function upstreamFor(ref: MediaRef, fresh?: Fresh): Promise<string | undefined> {
+async function upstream(ref: MediaRef, fresh?: Fresh): Promise<string | undefined> {
   if (ref.external) return ref.external;
   if (!notionConfigured()) return undefined;
   const url = fileIn(await cachedOwnerFiles(ref, fresh), ref);
@@ -141,3 +129,25 @@ export async function upstreamFor(ref: MediaRef, fresh?: Fresh): Promise<string 
   const stale = !url || (FILE_VERSION.test(ref.v) && fileVersion(url, "") !== ref.v);
   return stale ? fileIn(await cachedOwnerFiles(ref, "replace"), ref) : url;
 }
+
+/**
+ * Where the file is right now, for a route handler: the kept answer when it
+ * still holds the file, else Notion's afresh, which then replaces it. Next
+ * allows the replacing only outside a render, so a render calls
+ * `currentUpstream` instead. `replace` asks Notion afresh whatever is kept (a
+ * host refused the kept address).
+ *
+ * The kept answer is the owner's, for all its files, and an address names its
+ * own file's version (fileVersion). So a file replaced since the answer was
+ * kept (a new cover, uploaded a minute ago) is told apart by its version, and
+ * a file added since is not in it at all. Either way Notion is asked as it is
+ * now, once: the new address is never answered with the old picture, which
+ * every cache would then keep for a year, nor refused for the 50 minutes the
+ * kept answer has left.
+ */
+export const upstreamForRoute = (ref: MediaRef, { replace = false }: { replace?: boolean } = {}): Promise<string | undefined> =>
+  upstream(ref, replace ? "replace" : undefined);
+
+/** Where the file is right now, as Notion says this moment, for a render:
+ *  the kept answer is neither used nor let go. */
+export const currentUpstream = (ref: MediaRef): Promise<string | undefined> => upstream(ref, "now");
