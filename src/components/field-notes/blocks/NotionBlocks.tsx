@@ -32,7 +32,7 @@ import { Anchor, resolveHref, RichText, runsPlain } from "./RichText";
 import { VideoEmbed } from "./VideoEmbed";
 import { logFor } from "@/lib/log/log";
 
-/** A block's payload, whatever its type (./payloads.ts). */
+/** A block's payload, whatever its type (src/lib/notion/payloads.ts). */
 const payload = (block: ReadBlock) => payloadOf(block);
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
