@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { BIO_LINKS } from "@/lib/site/links";
-import { bioLinksWithWords } from "@/lib/copy/pages";
+import { bioLinksWithWords, linkKey } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { gather, li, linesOf, matchByName, namesOf, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
@@ -22,11 +22,11 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
   const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text));
   matchByName(
     buttons.map(([name]) => name),
-    BIO_LINKS.map((_, i) => namesOf(copy, `links.item.${i + 1}.label`)),
+    BIO_LINKS.map((_, i) => namesOf(copy, linkKey(i + 1, "label"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(`links.item.${at + 1}.label`, buttons[j][0]);
-    put(`links.item.${at + 1}.note`, buttons[j][1]);
+    put(linkKey(at + 1, "label"), buttons[j][0]);
+    put(linkKey(at + 1, "note"), buttons[j][1]);
   });
   return words;
 }

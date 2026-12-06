@@ -17,7 +17,7 @@ import { ART_PICTURE_ALT, DRAWINGS, DRAWINGS_CREDIT, SECTIONS, type ArtSection, 
 import { CV, type CvWords } from "@/lib/site/cv";
 import { BIO_LINKS, type BioLink } from "@/lib/site/links";
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person";
-import { CV_WORK, DEVICES, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
+import { CV_WORK, DEVICES, ENTRIES, THEMES, type Device, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
 import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
 import { given, itemKey, itemsOf, slotPath, type Reader } from "./reader";
@@ -26,7 +26,27 @@ export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string
 
 type Read = Reader<PageKey>
 
-/** A list's key without its number ("cv", "intro" for cv.intro.1, cv.intro.2…). */
+/*
+ * Each entry's slot keys, spelled once: the defaults below, the readers after
+ * them and a Page row's body (src/lib/pages) all build a key with these, so
+ * a field's name cannot drift between writing the code's words and reading
+ * Notion's. A list's key (a facet's `body`, a job's `summary`) is its items'
+ * key without their number.
+ */
+export const facetKey = (n: number, field: "role" | "heading" | "more" | "body") => slotPath("profile", "facet", n, field);
+export const questionKey = (n: number, field: "q" | "a") => slotPath("profile", "question", n, field);
+export const socialKey = (id: string, field: "label" | "handle" | "note") => slotPath("profile", "social", id, field);
+export const jobKey = (n: number, field: "title" | "organisation" | "client" | "from" | "to" | "summary") => slotPath("cv", "job", n, field);
+export const skillKey = (n: number, field: "area" | "detail") => slotPath("cv", "skill", n, field);
+export const educationKey = (n: number, field: "award" | "school" | "place") => slotPath("cv", "education", n, field);
+export const cvWorkKey = (n: number, field: "name" | "summary") => slotPath("cv", "work", n, field);
+export const themeKey = (id: string, field: "title" | "intro") => slotPath("portfolio", "theme", id, field);
+export const entryKey = (slug: string, field: "name" | "tagline" | "kind" | "role" | "client" | "summary" | "credit" | "url" | "site" | "did" | "outcome" | `shot.${Device}`) =>
+  slotPath("portfolio", "entry", slug, field);
+export const drawingKey = (n: number, field: "alt" | "caption") => slotPath("art", "drawing", n, field);
+export const artSectionKey = (id: string, field: "title" | "body" | "video") => slotPath("art", "section", id, field);
+export const artPictureKey = (id: string, n: number, field: "alt" | "caption") => slotPath("art", "section", id, "picture", n, field);
+export const linkKey = (n: number, field: "label" | "note") => slotPath("links", "item", n, field);
 
 /** Every slot made from the pages' data files, with their words. */
 export function pagesCopyDefaults(): Record<PageKey, string> {
@@ -40,19 +60,19 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   out["profile.knowsAbout"] = PERSON.knowsAbout;
   list(slotPath("profile", "role"), PERSON.roles);
   PERSON.facets.forEach((facet, i) => {
-    out[`profile.facet.${i + 1}.role`] = facet.role;
-    out[`profile.facet.${i + 1}.heading`] = facet.heading;
-    out[`profile.facet.${i + 1}.more`] = facet.more;
-    list(slotPath("profile", "facet", i + 1, "body"), facet.body);
+    out[facetKey(i + 1, "role")] = facet.role;
+    out[facetKey(i + 1, "heading")] = facet.heading;
+    out[facetKey(i + 1, "more")] = facet.more;
+    list(facetKey(i + 1, "body"), facet.body);
   });
   PERSON.questions.forEach((question, i) => {
-    out[`profile.question.${i + 1}.q`] = question.q;
-    out[`profile.question.${i + 1}.a`] = question.a;
+    out[questionKey(i + 1, "q")] = question.q;
+    out[questionKey(i + 1, "a")] = question.a;
   });
   for (const profile of PROFILES) {
-    out[`profile.social.${profile.id}.label`] = profile.label;
-    out[`profile.social.${profile.id}.handle`] = profile.handle;
-    out[`profile.social.${profile.id}.note`] = profile.note;
+    out[socialKey(profile.id, "label")] = profile.label;
+    out[socialKey(profile.id, "handle")] = profile.handle;
+    out[socialKey(profile.id, "note")] = profile.note;
   }
 
   // The CV (src/lib/site/cv.ts)
@@ -60,38 +80,38 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
   list(slotPath("cv", "do"), CV.whatIDo);
   out["cv.range"] = CV.range;
   CV.experience.forEach((job, i) => {
-    const k = (field: string): PageKey => `cv.job.${i + 1}.${field}`;
+    const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
     out[k("title")] = job.title;
     out[k("organisation")] = job.organisation;
     if (job.client) out[k("client")] = job.client;
     out[k("from")] = job.from;
     out[k("to")] = job.to;
-    list(slotPath("cv", "job", i + 1, "summary"), job.summary);
+    list(k("summary"), job.summary);
   });
   out["cv.earlier"] = CV.earlier;
   CV.skills.forEach((skill, i) => {
-    out[`cv.skill.${i + 1}.area`] = skill.area;
-    out[`cv.skill.${i + 1}.detail`] = skill.detail;
+    out[skillKey(i + 1, "area")] = skill.area;
+    out[skillKey(i + 1, "detail")] = skill.detail;
   });
   CV.education.forEach((q, i) => {
-    out[`cv.education.${i + 1}.award`] = q.award;
-    out[`cv.education.${i + 1}.school`] = q.school;
-    if (q.place) out[`cv.education.${i + 1}.place`] = q.place;
+    out[educationKey(i + 1, "award")] = q.award;
+    out[educationKey(i + 1, "school")] = q.school;
+    if (q.place) out[educationKey(i + 1, "place")] = q.place;
   });
   out["cv.closing.heading"] = CV.closing.heading;
   out["cv.closing.body"] = CV.closing.body;
   CV_WORK.forEach((work, i) => {
-    out[`cv.work.${i + 1}.name`] = work.name;
-    out[`cv.work.${i + 1}.summary`] = work.summary;
+    out[cvWorkKey(i + 1, "name")] = work.name;
+    out[cvWorkKey(i + 1, "summary")] = work.summary;
   });
 
   // The Work page (src/lib/site/portfolio.ts)
   for (const theme of THEMES) {
-    out[`portfolio.theme.${theme.id}.title`] = theme.title;
-    out[`portfolio.theme.${theme.id}.intro`] = theme.intro;
+    out[themeKey(theme.id, "title")] = theme.title;
+    out[themeKey(theme.id, "intro")] = theme.intro;
   }
   for (const entry of ENTRIES) {
-    const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`;
+    const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
     out[k("name")] = entry.name;
     out[k("tagline")] = entry.tagline;
     out[k("kind")] = entry.kind;
@@ -107,32 +127,32 @@ export function pagesCopyDefaults(): Record<PageKey, string> {
       out[k("url")] = entry.site.url;
       out[k("site")] = entry.site.label;
     }
-    list(slotPath("portfolio", "entry", entry.slug, "did"), entry.did);
-    list(slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes);
+    list(k("did"), entry.did);
+    list(k("outcome"), entry.outcomes);
   }
 
   // The Art page (src/lib/site/art.ts)
   out["art.credit"] = DRAWINGS_CREDIT;
   out["art.picture.alt"] = ART_PICTURE_ALT;
   DRAWINGS.forEach((drawing, i) => {
-    out[`art.drawing.${i + 1}.alt`] = drawing.alt;
-    out[`art.drawing.${i + 1}.caption`] = drawing.caption;
+    out[drawingKey(i + 1, "alt")] = drawing.alt;
+    out[drawingKey(i + 1, "caption")] = drawing.caption;
   });
   for (const section of SECTIONS) {
-    out[`art.section.${section.id}.title`] = section.title;
-    list(slotPath("art", "section", section.id, "body"), section.body);
+    out[artSectionKey(section.id, "title")] = section.title;
+    list(artSectionKey(section.id, "body"), section.body);
     section.pictures.forEach((picture, i) => {
-      out[slotPath("art", "section", section.id, "picture", i + 1, "alt")] = picture.alt;
-      out[slotPath("art", "section", section.id, "picture", i + 1, "caption")] = picture.caption;
+      out[artPictureKey(section.id, i + 1, "alt")] = picture.alt;
+      out[artPictureKey(section.id, i + 1, "caption")] = picture.caption;
     });
     // a film in the chapter's frame: its caption (the row's Link can change the film)
-    if (section.video) out[`art.section.${section.id}.video`] = section.video.caption;
+    if (section.video) out[artSectionKey(section.id, "video")] = section.video.caption;
   }
 
   // The link-in-bio page (src/lib/site/links.ts)
   BIO_LINKS.forEach((link, i) => {
-    out[`links.item.${i + 1}.label`] = link.label;
-    out[`links.item.${i + 1}.note`] = link.note;
+    out[linkKey(i + 1, "label")] = link.label;
+    out[linkKey(i + 1, "note")] = link.note;
   });
   return out;
 }
@@ -166,14 +186,14 @@ export function personWithWords(t: Read): PersonWords {
     roles: each(t, slotPath("profile", "role"), PERSON.roles),
     facets: PERSON.facets.map((facet, i) => ({
       ...facet,
-      role: t(`profile.facet.${i + 1}.role`),
-      heading: t(`profile.facet.${i + 1}.heading`),
-      more: t(`profile.facet.${i + 1}.more`),
-      body: each(t, slotPath("profile", "facet", i + 1, "body"), facet.body),
+      role: t(facetKey(i + 1, "role")),
+      heading: t(facetKey(i + 1, "heading")),
+      more: t(facetKey(i + 1, "more")),
+      body: each(t, facetKey(i + 1, "body"), facet.body),
     })),
     // a question with no words is left out: a Page row's body that has fewer blanks the rest
-    questions: entries(t, PERSON.questions.length, (n) => `profile.question.${n}.q`)
-      .map((n) => ({ q: read(t, `profile.question.${n}.q`), a: read(t, `profile.question.${n}.a`) }))
+    questions: entries(t, PERSON.questions.length, (n) => questionKey(n, "q"))
+      .map((n) => ({ q: read(t, questionKey(n, "q")), a: read(t, questionKey(n, "a")) }))
       .filter((question) => question.q),
   };
 }
@@ -182,9 +202,9 @@ export function personWithWords(t: Read): PersonWords {
 export function profilesWithWords(t: Read): Profile[] {
   return PROFILES.map((profile) => ({
     ...profile,
-    label: t(`profile.social.${profile.id}.label`),
-    handle: t(`profile.social.${profile.id}.handle`),
-    note: t(`profile.social.${profile.id}.note`),
+    label: t(socialKey(profile.id, "label")),
+    handle: t(socialKey(profile.id, "handle")),
+    note: t(socialKey(profile.id, "note")),
   }));
 }
 
@@ -200,8 +220,8 @@ export function cvWithWords(t: Read): CvWords {
     intro: each(t, slotPath("cv", "intro"), CV.intro),
     whatIDo: each(t, slotPath("cv", "do"), CV.whatIDo),
     range: t("cv.range"),
-    experience: entries(t, CV.experience.length, (n) => `cv.job.${n}.title`).flatMap((n) => {
-      const k = (field: string): PageKey => `cv.job.${n}.${field}`;
+    experience: entries(t, CV.experience.length, (n) => jobKey(n, "title")).flatMap((n) => {
+      const k = (field: Parameters<typeof jobKey>[1]) => jobKey(n, field);
       const title = read(t, k("title"));
       if (!title) return [];
       const client = read(t, k("client"));
@@ -212,20 +232,20 @@ export function cvWithWords(t: Read): CvWords {
           ...(client ? { client } : {}),
           from: read(t, k("from")),
           to: read(t, k("to")),
-          summary: itemsOf(t, slotPath("cv", "job", n, "summary"), CV.experience[n - 1]?.summary.length ?? 0),
+          summary: itemsOf(t, k("summary"), CV.experience[n - 1]?.summary.length ?? 0),
           // her own venture, as the code's job at this place in the list is
           ...(CV.experience[n - 1]?.founded ? { founded: true } : {}),
         },
       ];
     }),
     earlier: t("cv.earlier"),
-    skills: entries(t, CV.skills.length, (n) => `cv.skill.${n}.area`)
-      .map((n) => ({ area: read(t, `cv.skill.${n}.area`), detail: read(t, `cv.skill.${n}.detail`) }))
+    skills: entries(t, CV.skills.length, (n) => skillKey(n, "area"))
+      .map((n) => ({ area: read(t, skillKey(n, "area")), detail: read(t, skillKey(n, "detail")) }))
       .filter((skill) => skill.area),
-    education: entries(t, CV.education.length, (n) => `cv.education.${n}.award`).flatMap((n) => {
-      const award = read(t, `cv.education.${n}.award`);
-      const place = read(t, `cv.education.${n}.place`);
-      return award ? [{ award, school: read(t, `cv.education.${n}.school`), ...(place ? { place } : {}) }] : [];
+    education: entries(t, CV.education.length, (n) => educationKey(n, "award")).flatMap((n) => {
+      const award = read(t, educationKey(n, "award"));
+      const place = read(t, educationKey(n, "place"));
+      return award ? [{ award, school: read(t, educationKey(n, "school")), ...(place ? { place } : {}) }] : [];
     }),
     closing: { heading: t("cv.closing.heading"), body: t("cv.closing.body") },
   };
@@ -237,7 +257,7 @@ export const introShown = (intro: readonly string[]): string[] => (intro.length 
 
 /** The CV's "Selected work", with its words from `t`. */
 export function cvWorkWithWords(t: Read) {
-  return CV_WORK.map((work, i) => ({ ...work, name: t(`cv.work.${i + 1}.name`), summary: t(`cv.work.${i + 1}.summary`) }));
+  return CV_WORK.map((work, i) => ({ ...work, name: t(cvWorkKey(i + 1, "name")), summary: t(cvWorkKey(i + 1, "summary")) }));
 }
 
 export { shotAlt };
@@ -253,8 +273,8 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
   const home = (id: string) => filed[id] ?? THEMES.find((theme) => theme.projects.includes(id))?.id;
   return THEMES.map((theme) => ({
     ...theme,
-    title: t(`portfolio.theme.${theme.id}.title`),
-    intro: t(`portfolio.theme.${theme.id}.intro`),
+    title: t(themeKey(theme.id, "title")),
+    intro: t(themeKey(theme.id, "intro")),
     projects: ids.filter((id) => home(id) === theme.id),
   }));
 }
@@ -263,7 +283,7 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
  *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
  *  code's files) and its theme (a Work row's, `filed`, before the code's). */
 export function entryWithWords(entry: WorkEntry, t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry {
-  const k = (field: string): PageKey => `portfolio.entry.${entry.slug}.${field}`;
+  const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
   return {
     ...entry,
     theme: filed[entry.slug] ?? entry.theme,
@@ -276,8 +296,8 @@ export function entryWithWords(entry: WorkEntry, t: Read, shots: WorkShots = {},
     shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
     ...(entry.credit ? { credit: t(k("credit")) } : {}),
     site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
-    did: each(t, slotPath("portfolio", "entry", entry.slug, "did"), entry.did),
-    outcomes: each(t, slotPath("portfolio", "entry", entry.slug, "outcome"), entry.outcomes),
+    did: each(t, k("did"), entry.did),
+    outcomes: each(t, k("outcome"), entry.outcomes),
   };
 }
 
@@ -288,24 +308,24 @@ export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing =
 
 /** The Art page's drawings and sections, with their words from `t`. */
 export function drawingsWithWords(t: Read): Picture[] {
-  return DRAWINGS.map((drawing, i) => ({ ...drawing, alt: t(`art.drawing.${i + 1}.alt`), caption: t(`art.drawing.${i + 1}.caption`) }));
+  return DRAWINGS.map((drawing, i) => ({ ...drawing, alt: t(drawingKey(i + 1, "alt")), caption: t(drawingKey(i + 1, "caption")) }));
 }
 
 export function artSectionsWithWords(t: Read): ArtSection[] {
   return SECTIONS.map((section) => ({
     ...section,
-    title: t(`art.section.${section.id}.title`),
-    body: each(t, slotPath("art", "section", section.id, "body"), section.body),
+    title: t(artSectionKey(section.id, "title")),
+    body: each(t, artSectionKey(section.id, "body"), section.body),
     pictures: section.pictures.map((picture, i) => ({
       ...picture,
-      alt: t(slotPath("art", "section", section.id, "picture", i + 1, "alt")),
-      caption: t(slotPath("art", "section", section.id, "picture", i + 1, "caption")),
+      alt: t(artPictureKey(section.id, i + 1, "alt")),
+      caption: t(artPictureKey(section.id, i + 1, "caption")),
     })),
-    ...(section.video ? { video: { ...section.video, caption: t(`art.section.${section.id}.video`) } } : {}),
+    ...(section.video ? { video: { ...section.video, caption: t(artSectionKey(section.id, "video")) } } : {}),
   }));
 }
 
 /** The link-in-bio page's buttons, with their words from `t`. */
 export function bioLinksWithWords(t: Read): BioLink[] {
-  return BIO_LINKS.map((link, i) => ({ ...link, label: t(`links.item.${i + 1}.label`), note: t(`links.item.${i + 1}.note`) }));
+  return BIO_LINKS.map((link, i) => ({ ...link, label: t(linkKey(i + 1, "label")), note: t(linkKey(i + 1, "note")) }));
 }

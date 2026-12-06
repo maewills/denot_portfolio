@@ -157,7 +157,7 @@ export function withWorkWords(copy: SiteCopy, words: Record<string, WorkWords>, 
 }
 
 /** A chapter's name, to match a Theme by: no case, no outer spaces. */
-const themeKey = (name: string) => name.trim().toLocaleLowerCase("en-GB");
+const chapterName = (name: string) => name.trim().toLocaleLowerCase("en-GB");
 
 /**
  * Which chapter of the Work page each Work row files its work under, by the
@@ -170,7 +170,7 @@ export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue;
     const theme = THEMES.find(
-      (theme) => themeKey(theme.title) === themeKey(row.theme!) || themeKey(copyText(copy, `portfolio.theme.${theme.id}.title`)) === themeKey(row.theme!),
+      (theme) => chapterName(theme.title) === chapterName(row.theme!) || chapterName(copyText(copy, `portfolio.theme.${theme.id}.title`)) === chapterName(row.theme!),
     );
     if (theme) out[id] = theme.id;
   }

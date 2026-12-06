@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { PERSON, PROFILES } from "@/lib/site/person";
-import { personWithWords, profilesWithWords } from "@/lib/copy/pages";
+import { facetKey, personWithWords, profilesWithWords, questionKey, socialKey } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
@@ -71,24 +71,24 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   const facets = known.facets?.entries ?? [];
   matchByName(
     facets.map((facet) => facet.name),
-    PERSON.facets.map((_, i) => namesOf(copy, `profile.facet.${i + 1}.role`)),
+    PERSON.facets.map((_, i) => namesOf(copy, facetKey(i + 1, "role"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
     const n = at + 1;
-    put(`profile.facet.${n}.role`, facets[j].name);
+    put(facetKey(n, "role"), facets[j].name);
     const lines: string[] = [];
     for (const line of facets[j].lines) {
       const field = fieldOf(line.text, FACET_FIELDS);
       if (!field) lines.push(line.text);
-      else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1]);
+      else put(facetKey(n, field[0]), field[1]);
     }
-    list(slotPath("profile", "facet", n, "body"), lines);
+    list(facetKey(n, "body"), lines);
   });
 
   const questions = (known.questions?.entries ?? []).filter((entry) => entry.name);
   questions.forEach((question, i) => {
-    put(`profile.question.${i + 1}.q`, question.name);
-    put(`profile.question.${i + 1}.a`, paragraphs(question.lines));
+    put(questionKey(i + 1, "q"), question.name);
+    put(questionKey(i + 1, "a"), paragraphs(question.lines));
   });
   count(slotPath("profile", "question"), questions.length);
 
@@ -98,13 +98,13 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
     .map((line) => profileLine(line.text));
   matchByName(
     profiles.map((profile) => profile.name),
-    PROFILES.map((profile) => namesOf(copy, `profile.social.${profile.id}.label`)),
+    PROFILES.map((profile) => namesOf(copy, socialKey(profile.id, "label"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
     const { id } = PROFILES[at];
-    put(`profile.social.${id}.label`, profiles[j].name);
-    put(`profile.social.${id}.handle`, profiles[j].handle);
-    put(`profile.social.${id}.note`, profiles[j].note);
+    put(socialKey(id, "label"), profiles[j].name);
+    put(socialKey(id, "handle"), profiles[j].handle);
+    put(socialKey(id, "note"), profiles[j].note);
   });
   return words;
 }

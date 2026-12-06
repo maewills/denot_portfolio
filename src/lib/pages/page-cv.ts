@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { CV_WORK } from "@/lib/site/portfolio";
-import { cvWithWords, cvWorkWithWords } from "@/lib/copy/pages";
+import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
@@ -89,18 +89,18 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   const works = known.work?.entries ?? [];
   matchByName(
     works.map((work) => work.name),
-    CV_WORK.map((_, i) => namesOf(copy, `cv.work.${i + 1}.name`)),
+    CV_WORK.map((_, i) => namesOf(copy, cvWorkKey(i + 1, "name"))),
   ).forEach((at, j) => {
     if (at === undefined) return;
-    put(`cv.work.${at + 1}.name`, works[j].name);
-    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines));
+    put(cvWorkKey(at + 1, "name"), works[j].name);
+    put(cvWorkKey(at + 1, "summary"), paragraphs(works[j].lines));
   });
 
   const experience = known.experience?.entries ?? [];
   put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines)));
   const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
   jobs.forEach((job, i) => {
-    const k = (field: string) => `cv.job.${i + 1}.${field}`;
+    const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
     put(k("title"), job.name);
     let client = "";
     const lines: string[] = [];
@@ -118,21 +118,21 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
     set(k("client"), client);
-    list(slotPath("cv", "job", i + 1, "summary"), lines);
+    list(k("summary"), lines);
   });
   count(slotPath("cv", "job"), jobs.length);
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
     const [area, detail] = splitAt(line.text);
-    put(`cv.skill.${i + 1}.area`, area);
-    put(`cv.skill.${i + 1}.detail`, detail);
+    put(skillKey(i + 1, "area"), area);
+    put(skillKey(i + 1, "detail"), detail);
   });
   count(slotPath("cv", "skill"), skills.length);
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name);
   education.forEach((entry, i) => {
-    const k = (field: string) => `cv.education.${i + 1}.${field}`;
+    const k = (field: Parameters<typeof educationKey>[1]) => educationKey(i + 1, field);
     put(k("award"), entry.name);
     let place = "";
     for (const line of entry.lines) {
