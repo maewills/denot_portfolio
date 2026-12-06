@@ -31,6 +31,7 @@ import { rateLimit } from "@/lib/http/rate-limit";
 import { isNotionNotFound, notionApiBaseUrl, notionErrorText } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
 import { errorText, logFor } from "@/lib/log/log";
+import { parseUrl } from "@/lib/site-url";
 
 const log = logFor("media");
 
@@ -58,11 +59,7 @@ function retryable(fetched: Fetched): boolean {
 
 /** A host, for a log line: never the address, whose query holds a signature. */
 function logHost(url: string): string {
-  try {
-    return new URL(url).host.replace(/[^\w.:-]/g, "");
-  } catch {
-    return "(no host)";
-  }
+  return parseUrl(url)?.host.replace(/[^\w.:-]/g, "") ?? "(no host)";
 }
 
 /** A refusal, which nothing may cache: the next request may be answered. */

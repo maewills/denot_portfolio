@@ -27,7 +27,7 @@
  *
  * The words are Site Copy slots (`support.*`, src/lib/copy/site-copy.ts).
  */
-import { sameSite } from "@/lib/site-url";
+import { parseUrl, sameSite } from "@/lib/site-url";
 
 import type { IconName } from "./icons";
 
@@ -46,7 +46,7 @@ const HOSTS: Record<Way, readonly string[]> = {
 
 /** A way's address, if it is a real https address on that way's own site. */
 export function wayUrl(way: Way, raw: string): string | undefined {
-  const url = URL.parse(raw.trim());
+  const url = parseUrl(raw.trim());
   if (!url || url.protocol !== "https:" || !HOSTS[way].includes(url.hostname)) return undefined;
   if (way === "githubsponsors" && !url.pathname.startsWith("/sponsors/")) return undefined;
   return url.toString();
@@ -66,7 +66,7 @@ export function githubSponsorsUrl(links: Record<string, string> | undefined): st
  *  button's popup shows. */
 export function kofiPanelUrl(kofiUrl: string): string | undefined {
   const url = wayUrl("kofi", kofiUrl);
-  const name = url ? URL.parse(url)?.pathname.split("/").filter(Boolean)[0] : undefined;
+  const name = url ? parseUrl(url)?.pathname.split("/").filter(Boolean)[0] : undefined;
   if (!name || !/^[A-Za-z0-9_-]{1,64}$/.test(name)) return undefined;
   return `https://ko-fi.com/${name}/?hidefeed=true&widget=true&embed=true&preview=true`;
 }
@@ -94,7 +94,7 @@ export type Involved = (typeof INVOLVED)[number]["id"];
 export function involvedUrl(id: Involved, links: Record<string, string> | undefined): string {
   const fallback = INVOLVED.find((item) => item.id === id)!.url;
   // no Link, or not an address: the page above
-  const url = URL.parse((links?.[`support.involved.${id}`] ?? "").trim());
+  const url = parseUrl((links?.[`support.involved.${id}`] ?? "").trim());
   if (url?.protocol === "https:" && sameSite(url, new URL(fallback))) return url.toString();
   return fallback;
 }

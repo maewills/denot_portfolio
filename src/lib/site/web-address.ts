@@ -8,7 +8,7 @@
  * component, links out with it.
  */
 
-import { bareHost } from "@/lib/site-url";
+import { bareHost, parseUrl } from "@/lib/site-url";
 
 /** An address the work may link out to: http or https, and nothing else. */
 export function webAddress(raw: string | undefined): string | undefined {
@@ -16,22 +16,15 @@ export function webAddress(raw: string | undefined): string | undefined {
   // a tab or a line break inside an address is dropped by a browser, and a
   // space has no place in one: either means it is not what it looks like
   if (/[\u0000- \u007f]/.test(href)) return undefined;
-  try {
-    const url = new URL(href);
-    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname ? href : undefined;
-  } catch {
-    return undefined;
-  }
+  const url = parseUrl(href);
+  return url && (url.protocol === "https:" || url.protocol === "http:") && url.hostname ? href : undefined;
 }
 
 /** How a link names the place it goes: "https://www.example.com/a/b" is
  *  "example.com". Words that are not an address are given back as they are. */
 export function hostOf(raw: string): string {
-  try {
-    return bareHost(new URL(raw));
-  } catch {
-    return raw;
-  }
+  const url = parseUrl(raw);
+  return url ? bareHost(url) : raw;
 }
 
 /** The live work, from its slots' words: none when the address is empty or

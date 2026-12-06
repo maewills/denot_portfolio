@@ -27,6 +27,7 @@
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
  * renumber; each keeps its own frame.
  */
+import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
 
@@ -166,7 +167,7 @@ export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | unde
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
   // no Link, or not an address: the address in ELSEWHERE
-  const url = URL.parse((links?.[`art.link.${id}`] ?? "").trim());
+  const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
   if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
   if (id === "youtube") url.searchParams.delete("si");
   return url.toString();
