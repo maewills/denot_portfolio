@@ -53,5 +53,11 @@ on each other.
 
 ## `src/app`
 
-Routes only: each page reads its words from `src/lib/content/store.ts`,
-resolves the slots it draws, and hands them to components.
+Each page reads its words from `src/lib/content/store.ts` and resolves the
+slots it draws. The home page hands them to one component
+(`src/components/home/HomePage.tsx`), since what it draws moves in the
+browser. The inner pages are drawn on the server only, and each is drawn
+once, so each sets its own markup in its route and borrows components only
+for the pieces more than one page draws: About, CV, Work, Art and Sponsor
+inside `PageFrame`, Privacy and Terms inside `LegalPage`, the links page
+over `BioScene`. Field Notes' pages are made of `field-notes` components.
