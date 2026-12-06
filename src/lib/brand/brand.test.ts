@@ -3,26 +3,23 @@
  * Denot's mark (docs/brand.md): that the logo files and the site's icons are
  * the bookplate stamp on the site, words and all, and that every file in the
  * repo is drawn from the stamp as it stands. ico.test.ts checks the .ico
- * container; the e2e suite (site-pages.spec.ts) that the site serves them.
+ * container, src/app/manifest.test.ts the web app manifest, and the e2e suite
+ * (site-pages.spec.ts) that the site serves them.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] }) }));
+import { describe, expect, it } from "vitest";
 
 import { declared, rule, stylesheet } from "@/test/css";
-import manifestRoute from "@/app/manifest";
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { THEME_COLOR } from "@/lib/season/season";
 
 import { BRAND_FILES, brandFile, servedAt } from "./files";
 import { icoSizes, pngSize } from "./ico";
-import { HOME_SCREEN_ICONS, ICON_FILL, INK, MASKABLE_FILL, PAPER } from "./icons";
+import { ICON_FILL, INK, MASKABLE_FILL, PAPER } from "./icons";
 import lettering from "./lettering.json";
 import { drawnFrom, MANIFEST_PATH, type Manifest } from "./manifest";
 import { inkFilter, MARK, markSvg, STAMP_WORDS, stampDrawing, stampSvg } from "./stamp";
@@ -217,26 +214,5 @@ describe("the files", () => {
   it("are all written up in docs/brand.md", () => {
     const docs = read("docs/brand.md").toString();
     for (const file of BRAND_FILES) expect(docs, file.path).toContain(file.path.startsWith("public/") ? servedAt(file) : file.path);
-  });
-});
-
-describe("the web app manifest", () => {
-  it("names Denot and shows the stamp on a home screen", async () => {
-    const made = await manifestRoute();
-    expect(made).toMatchObject({
-      name: "Denot",
-      short_name: "Denot",
-      start_url: "/",
-      display: "browser",
-      background_color: PAPER,
-      theme_color: THEME_COLOR.autumn,
-    });
-    expect(made.description).toMatch(/^Denot is the London studio of Megan Aileen Williams/);
-    expect(made.icons).toEqual([
-      { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ]);
-    for (const { src } of HOME_SCREEN_ICONS) expect(BRAND_FILES.some((f) => f.path === `public${src}`), src).toBe(true);
   });
 });

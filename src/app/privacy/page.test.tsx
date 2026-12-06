@@ -1,7 +1,7 @@
 /**
- * The privacy and terms pages drawn from Site Copy: with no Notion they say
- * what they said before, Notion's words replace the code's, and a ticked row
- * left blank removes a list item without leaving a gap. A Page row's body
+ * The privacy page drawn from Site Copy: with no Notion it says what it said
+ * before, Notion's words replace the code's, and a ticked row left blank
+ * removes a list item without leaving a gap. A Page row's body
  * (src/lib/pages/outlined-pages.ts) gives a list whole, however long, a
  * section a new title and an item a new bold label.
  */
@@ -12,14 +12,14 @@ import type { SiteContent } from "@/lib/content/store";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
 import { withPageWords } from "@/lib/pages/page-words";
-import { DEFAULT_COPY } from "./site-copy";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 const content = vi.hoisted(() => ({ current: { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] } as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
-async function draw(page: "privacy" | "terms", copy: SiteContent["copy"] = {}) {
+async function draw(copy: SiteContent["copy"] = {}) {
   content.current = { notes: [], people: [], copy, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
-  const mod = page === "privacy" ? await import("@/app/privacy/page") : await import("@/app/terms/page");
+  const mod = await import("./page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }
 
@@ -43,7 +43,7 @@ const hr = () => block("divider", []);
 
 describe("the privacy page", () => {
   it("says what it said before, with no Notion", async () => {
-    await draw("privacy");
+    await draw();
     expect(h1()).toBe(DEFAULT_COPY["privacy.title"]);
     expect(itemsAfter(DEFAULT_COPY["privacy.use.intro"])).toEqual([1, 2, 3, 4].map((n) => DEFAULT_COPY[`privacy.use.${n}` as keyof typeof DEFAULT_COPY]));
     // the cookies' names stay code inside Notion's sentences, and the settings button stays a button
@@ -52,7 +52,7 @@ describe("the privacy page", () => {
   });
 
   it("shows Notion's words, and drops a list item whose ticked row is blank", async () => {
-    await draw("privacy", { "privacy.title": "Privacy, from Notion", "privacy.use.4": "", "privacy.use.title": "" });
+    await draw({ "privacy.title": "Privacy, from Notion", "privacy.use.4": "", "privacy.use.title": "" });
     expect(h1()).toBe("Privacy, from Notion");
     expect(itemsAfter(DEFAULT_COPY["privacy.use.intro"])).toEqual([1, 2, 3].map((n) => DEFAULT_COPY[`privacy.use.${n}` as keyof typeof DEFAULT_COPY]));
     // a heading left blank keeps its words: only list items may go
@@ -70,7 +70,7 @@ describe("the privacy page with a Page row of its own", () => {
       hr(),
       p("This policy changes only when the site does."),
     ]);
-    await draw("privacy", withPageWords({ "privacy.use.4": "" }, { privacy: body }));
+    await draw(withPageWords({ "privacy.use.4": "" }, { privacy: body }));
     expect(headings()).toContain("What We Keep");
     expect(headings()).not.toContain(DEFAULT_COPY["privacy.collect.title"]);
     expect(itemsAfter(DEFAULT_COPY["privacy.use.intro"])).toEqual(Array.from({ length: 6 }, (_, i) => `Use ${i + 1}`));
@@ -87,26 +87,5 @@ describe("the privacy page with a Page row of its own", () => {
     expect(h1()).toBe(DEFAULT_COPY["privacy.title"]);
     expect(itemsAfter(DEFAULT_COPY["privacy.rights.intro"])).toEqual([1, 2, 3, 4, 5].map((n) => DEFAULT_COPY[`privacy.rights.${n}` as keyof typeof DEFAULT_COPY]));
     expect(document.body.textContent).toContain(DEFAULT_COPY["privacy.contact.email"]);
-  });
-});
-
-describe("the terms page", () => {
-  it("keeps the date it was last updated, not the day it was built", async () => {
-    await draw("terms");
-    expect(document.body.textContent).toContain(DEFAULT_COPY["terms.updated"]);
-    expect(DEFAULT_COPY["terms.updated"]).toBe("11/30/2026");
-  });
-
-  it("takes a new date from Notion", async () => {
-    await draw("terms", { "terms.updated": "1 December 2026" });
-    expect(document.body.textContent).toContain("1 December 2026");
-  });
-
-  it("draws the responsibilities a Page row's body gives, fewer than the code's, and its date", async () => {
-    const body = readPageBody([p("Last updated: 2 December 2026"), h2("User Responsibilities"), li("Be kind"), li("Be lawful")]);
-    await draw("terms", withPageWords({}, { terms: body }));
-    expect(itemsAfter(DEFAULT_COPY["terms.responsibilities.intro"])).toEqual(["Be kind", "Be lawful"]);
-    expect(document.body.textContent).toContain("2 December 2026");
-    expect(document.body.textContent).not.toContain(DEFAULT_COPY["terms.updated"]);
   });
 });
