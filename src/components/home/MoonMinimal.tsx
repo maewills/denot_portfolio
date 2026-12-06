@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import { useFadeAway, type FadeAway } from "@/lib/hooks/use-fade-away";
 
@@ -33,11 +34,13 @@ export function MoonMinimal({ alt }: { alt: string }) {
         willChange: 'opacity', // Optimize for animation
       }}
     >
-      <img
+      <Image
         src="/moon.png"
         alt={alt}
-        width={200}
-        height={200}
+        width={160}
+        height={160}
+        // it is up at once, on the opening's first frames
+        preload
         style={{
           width: '160px',
           height: '160px',

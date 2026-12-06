@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { drawScene } from "@/lib/season/scene";
+import { Markup } from "@/components/Markup";
 import type { Landscape } from "@/lib/season/scenery";
 import { useFestive, useSeason } from "@/lib/season/store";
 
@@ -37,7 +38,7 @@ export function Decorations({ land, id, fixed = false }: { land: Landscape; id: 
   if (!festive) return null;
   return (
     <div className={`season-scene${fixed ? " season-scene-fixed" : ""}`} data-scene={season} aria-hidden="true">
-      <div ref={ref} className="season-scene-box" dangerouslySetInnerHTML={{ __html: drawScene(season, land, id, box[0], box[1]) }} />
+      <Markup as="div" ref={ref} className="season-scene-box" html={drawScene(season, land, id, box[0], box[1])} />
     </div>
   );
 }

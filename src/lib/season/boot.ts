@@ -9,8 +9,10 @@
 
 import { THEME_COLOR } from "./season";
 import { FESTIVE_KEY, SEASON_KEY } from "./storage";
+import { madeHere, type Markup } from "@/lib/html/markup";
 
-export const SEASON_BOOT_SCRIPT =
+// the script's own text, with the code's keys and colours
+export const SEASON_BOOT_SCRIPT: Markup = madeHere(
   "(function(){var d=document.documentElement,s='autumn',f='off';" +
   "try{var v=window.localStorage.getItem('" + SEASON_KEY + "');" +
   "if(v==='autumn'||v==='winter'||v==='spring'||v==='summer')s=v;" +
@@ -18,4 +20,5 @@ export const SEASON_BOOT_SCRIPT =
   "d.setAttribute('data-season',s);d.setAttribute('data-deco',f);" +
   "try{var c=" + JSON.stringify(THEME_COLOR) + ",m=document.createElement('meta');" +
   "m.setAttribute('name','theme-color');m.setAttribute('content',c[s]);" +
-  "document.head.appendChild(m);}catch(e){}})();";
+  "document.head.appendChild(m);}catch(e){}})();",
+);

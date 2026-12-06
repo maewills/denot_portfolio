@@ -10,14 +10,14 @@
  *
  * docs/frames.md has the whole story.
  */
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
 import { FRAME_NAMES, FRAMES_DIR, frameSize, frameSvg, type FrameName } from "@/lib/frames";
 import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "@/lib/frames/manifest";
 
-import { fail, run } from "./run";
+import { fail, readJsonFile, run } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
@@ -32,7 +32,7 @@ for (const name of named) {
 }
 
 const manifestFile = path.join(ROOT, MANIFEST_PATH);
-const manifest: Manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
+const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
 
 async function main() {
   const dir = path.join(ROOT, FRAMES_DIR);

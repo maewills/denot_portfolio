@@ -28,7 +28,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("/api/notion-webhook", () => {
   it("logs a real verification token once, and never a forged multi-line one", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
     expect((await webhook(post("/api/notion-webhook", JSON.stringify({ verification_token: "secret_abc123" })))).status).toBe(200);
     expect(log).toHaveBeenCalledWith(expect.stringContaining("secret_abc123"));
     log.mockClear();
@@ -39,7 +39,7 @@ describe("/api/notion-webhook", () => {
 
   it("answers a handshake once a secret is set, but writes no stranger's token to the log", async () => {
     vi.stubEnv("NOTION_WEBHOOK_SECRET", SECRET);
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
     expect((await webhook(post("/api/notion-webhook", JSON.stringify({ verification_token: "secret_from_anyone" })))).status).toBe(200);
     expect(log).not.toHaveBeenCalled();
     expect(cache.tags).toEqual([]);

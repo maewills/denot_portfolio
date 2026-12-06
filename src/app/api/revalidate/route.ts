@@ -4,6 +4,9 @@ import { rateLimit } from "@/lib/http/rate-limit";
 import { refreshSite } from "@/lib/content/revalidate";
 import { revalidationSecret } from "@/lib/notion/config";
 import { secretMatches } from "@/lib/notion/secret";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("revalidate");
 
 /**
  * Refresh Field Notes now rather than within the minute. Called by a Notion
@@ -26,7 +29,7 @@ export async function POST(request: Request) {
 
   const expected = revalidationSecret();
   if (!expected) {
-    console.error("[revalidate] REVALIDATION_SECRET is not set; refusing");
+    log.error("REVALIDATION_SECRET is not set; refusing");
     return NextResponse.json({ message: "Revalidation is not configured" }, { status: 503 });
   }
 

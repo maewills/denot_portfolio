@@ -20,6 +20,8 @@ import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
 import { NO_SCRIPT_CSS } from "@/lib/motion/entrance";
 import { SeasonNight } from "@/components/season/SeasonNight";
 import { SeasonKeeper } from "@/components/season/SeasonKeeper";
+import { JsonLd } from "@/components/JsonLd";
+import { Markup } from "@/components/Markup";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
  *  (src/lib/seo/metadata.ts). */
@@ -55,11 +57,11 @@ export default async function RootLayout({
       <head>
         {/* First in <head>: a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
-        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
+        <Markup as="script" html={SEASON_BOOT_SCRIPT} />
         {/* What script brings in is drawn unseen until it does (globals.css,
             "Entrances"); with scripting off it is simply there. */}
         <noscript>
-          <style dangerouslySetInnerHTML={{ __html: NO_SCRIPT_CSS }} />
+          <Markup as="style" html={NO_SCRIPT_CSS} />
         </noscript>
         {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
@@ -67,10 +69,7 @@ export default async function RootLayout({
         ))}
       </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy, portraitUrl(portraitOf(people)))).replace(/</g, "\\u003c") }}
-        />
+        <JsonLd data={structuredData(copy, portraitUrl(portraitOf(people)))} />
         {/* First, so the visitor's season is back before anything else draws */}
         <SeasonKeeper />
         <OrnamentDefs />

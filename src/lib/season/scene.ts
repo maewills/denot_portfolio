@@ -17,6 +17,7 @@ import { CIRCUITS } from "./lights";
 import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "./season";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
+import { madeHere, type Markup } from "@/lib/html/markup";
 
 type Point = [number, number];
 
@@ -537,10 +538,11 @@ function summer(land: Landscape, w: number, h: number): string {
 }
 
 /** The markup for `season`'s Festive pieces over `land`, in a box of w x h. */
-export function drawScene(season: Season, land: Landscape, id: string, w: number, h: number): string {
-  if (w <= 0 || h <= 0) return "";
-  if (season === "winter") return winter(id, land, w, h);
-  if (season === "spring") return spring(id, land, w, h);
-  if (season === "summer") return summer(land, w, h);
-  return autumn(id, land, w, h);
+export function drawScene(season: Season, land: Landscape, id: string, w: number, h: number): Markup {
+  if (w <= 0 || h <= 0) return madeHere("");
+  // shapes from the code's own numbers and colours
+  if (season === "winter") return madeHere(winter(id, land, w, h));
+  if (season === "spring") return madeHere(spring(id, land, w, h));
+  if (season === "summer") return madeHere(summer(land, w, h));
+  return madeHere(autumn(id, land, w, h));
 }

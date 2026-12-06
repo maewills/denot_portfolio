@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";

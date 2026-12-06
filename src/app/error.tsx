@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { LegalPage, LegalText } from "@/components/LegalPage";
 import { useErrorWords } from "@/components/providers/ErrorWords";
 import { makeT } from "@/lib/copy/words";
+import { logFor } from "@/lib/log/log";
 
 /**
  * Where a page that fails on purpose lands: a note whose body Notion would
@@ -14,7 +15,7 @@ import { makeT } from "@/lib/copy/words";
 export default function PageError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = makeT(useErrorWords());
   useEffect(() => {
-    console.error("[page] could not be drawn:", error.digest ?? error.message);
+    logFor("page").error("could not be drawn:", error.digest ?? error.message);
   }, [error]);
   return (
     <LegalPage back={t("legal.back")} title={t("error.title")} footnote={t("error.footnote")}>

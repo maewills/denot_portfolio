@@ -6,9 +6,11 @@
  * sitting in Notion.
  *
  * Call it first in any catch on a render path, or let `orElse` make the
- * call. No imports, so tests load it.
+ * call. It imports only the log, which imports nothing, so tests load it.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/next-signal.ts).
  */
+import { errorText, type Log } from "@/lib/log/log";
+
 export function rethrowNextSignal(error: unknown): void {
   const digest = (error as { digest?: unknown } | null)?.digest;
   if (typeof digest === "string" && (digest === "DYNAMIC_SERVER_USAGE" || digest.startsWith("NEXT_"))) {
@@ -19,14 +21,14 @@ export function rethrowNextSignal(error: unknown): void {
 /**
  * `work`'s answer, or `fallback` when it fails: a catch on a render path in
  * one call. Next's signals pass through; any other failure is logged under
- * `label` (what could not be done) and answered with the fallback.
+ * `log`, saying `what` could not be done, and answered with the fallback.
  */
-export async function orElse<T>(work: () => Promise<T>, fallback: T, label: string): Promise<T> {
+export async function orElse<T>(work: () => Promise<T>, fallback: T, log: Log, what: string): Promise<T> {
   try {
     return await work();
   } catch (error) {
     rethrowNextSignal(error);
-    console.warn(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+    log.warn(`${what}: ${errorText(error)}`);
     return fallback;
   }
 }

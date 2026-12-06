@@ -25,6 +25,9 @@ import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
 import { withWorkWords } from "@/lib/pages/work-words";
+import { errorText, logFor } from "@/lib/log/log";
+
+const log = logFor("notion");
 
 export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords };
 
@@ -99,7 +102,7 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
     const key = rows[i][0];
     if (result.status === "rejected") {
       rethrowNextSignal(result.reason);
-      console.error(`[notion] The page body of "${key}" could not be read: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`);
+      log.error(`The page body of "${key}" could not be read: ${errorText(result.reason)}`);
     } else if (says(result.value)) out[key] = result.value;
   });
   return out;
@@ -169,7 +172,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   if (!notionConfigured()) {
     if (process.env.NODE_ENV === "production" && !warnedUnconfigured) {
       warnedUnconfigured = true;
-      console.warn(`[notion] ${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`);
+      log.warn(`${notionSetupProblem()} Until then the site shows its own words and Field Notes is empty (docs/field-notes.md).`);
     }
     return EMPTY;
   }
@@ -180,7 +183,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   } catch (error) {
     rethrowNextSignal(error);
     const refusal = notionRefusal(error);
-    console.error(`[notion] ${refusal ?? `Notion could not be read: ${error instanceof Error ? error.message : String(error)}`} Showing the last good content until then.`);
+    log.error(`${refusal ?? `Notion could not be read: ${errorText(error)}`} Showing the last good content until then.`);
     return lastGood ?? UNREAD;
   }
 });

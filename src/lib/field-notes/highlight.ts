@@ -2,6 +2,8 @@ import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationRaw 
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 import { orElse } from "@/lib/notion/next-signal";
+import { madeHere, type Markup } from "@/lib/html/markup";
+import { logFor } from "@/lib/log/log";
 
 /**
  * Code in a note, highlighted on the server by shiki for the Notion code
@@ -118,7 +120,7 @@ function getHighlighter(): Promise<HighlighterCore> {
 export const languageFor = (language: string): string => ALIASES[language.toLowerCase()] ?? language.toLowerCase();
 
 /** The code as highlighted HTML, or null to fall back to plain text. */
-export async function highlight(code: string, language: string): Promise<string | null> {
+export async function highlight(code: string, language: string): Promise<Markup | null> {
   const lang = languageFor(language);
   const load = LANGS[lang];
   if (!load) return null;
@@ -128,7 +130,8 @@ export async function highlight(code: string, language: string): Promise<string 
       await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0]);
       loaded.add(lang);
     }
-    return h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE });
+    // Shiki escapes the code it is given
+    return madeHere(h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE }));
   };
-  return orElse<string | null>(draw, null, `[field-notes] could not highlight ${language}`);
+  return orElse<Markup | null>(draw, null, logFor("field-notes"), `could not highlight ${language}`);
 }

@@ -11,6 +11,28 @@ const eslintConfig = defineConfig([
     files: ["**/*.{ts,tsx,mts,mjs,js}"],
     rules: { semi: ["error", "always"] },
   },
+  // The site writes to the log only through logFor (src/lib/log/log.ts), so
+  // every line says where it comes from.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/log/log.ts", "src/**/*.test.{ts,tsx}", "src/lib/field-notes/style-sample.ts"],
+    rules: { "no-console": "error" },
+  },
+  // Markup goes into a page unescaped only through <Markup> (src/lib/html/markup.ts):
+  // everywhere else React escapes it.
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/Markup.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: "Write unescaped markup with <Markup html={...}> (src/components/Markup.tsx), whose html must be Markup.",
+        },
+      ],
+    },
+  },
   // The end-to-end specs wait on what the page does, never on the wall clock
   // (e2e/support/settle.ts): a fixed sleep races a slow machine.
   {

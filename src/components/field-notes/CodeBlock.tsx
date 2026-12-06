@@ -7,6 +7,8 @@
 import type React from "react";
 
 import { highlight } from "@/lib/field-notes/highlight";
+import type { Markup as Made } from "@/lib/html/markup";
+import { Markup } from "@/components/Markup";
 import { CopyButton } from "./CopyButton";
 
 type CodeProps = {
@@ -26,7 +28,7 @@ export async function CodeBlock(props: CodeProps) {
  * is not. Kept apart from the highlighting so it renders anywhere a promise
  * cannot (tests).
  */
-export function CodeFigure({ code, language, caption, labels, html }: CodeProps & { html: string | null }) {
+export function CodeFigure({ code, language, caption, labels, html }: CodeProps & { html: Made | null }) {
   const name = language && language !== "plain text" ? language : "";
   return (
     <figure className="n-code fn-code">
@@ -35,7 +37,7 @@ export function CodeFigure({ code, language, caption, labels, html }: CodeProps 
         <CopyButton text={code} label={labels.copy} copied={labels.copied} failed={labels.failed} />
       </div>
       {html ? (
-        <div className="n-code-body" dangerouslySetInnerHTML={{ __html: html }} />
+        <Markup as="div" className="n-code-body" html={html} />
       ) : (
         <pre className="n-code-body">
           <code>{code}</code>

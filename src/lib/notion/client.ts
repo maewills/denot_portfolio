@@ -16,6 +16,9 @@ import { limiter } from "./limit";
 import { everyRow } from "./properties";
 import type { ChildrenPage } from "./blocks";
 import type { NotionRow, RichRun, RowsPage } from "./types";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("notion");
 
 /**
  * The SDK's `Client`. The package is CommonJS and defines its exports through
@@ -169,8 +172,8 @@ export async function dataSourceId(): Promise<string> {
   const key = `${connectionKey()}|${databaseId}`;
   if (dataSource?.key === key) return dataSource.id;
   const found = await findDataSource(notion(), databaseId, run);
-  if (found.count > 1) console.warn(`[notion] the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`);
-  if (found.via === "page") console.info("[notion] NOTION_DATABASE_ID is a page; the site reads the database on it");
+  if (found.count > 1) log.warn(`the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`);
+  if (found.via === "page") log.info("NOTION_DATABASE_ID is a page; the site reads the database on it");
   dataSource = { key, id: found.id };
   return found.id;
 }

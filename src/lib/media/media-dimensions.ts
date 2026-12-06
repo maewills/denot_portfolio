@@ -25,6 +25,7 @@ import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config";
 import { orElse } from "@/lib/notion/next-signal";
 import type { MediaRef } from "@/lib/notion/types";
 import { upstreamFor } from "./media-upstream";
+import { logFor } from "@/lib/log/log";
 
 export type PixelSize = { width: number; height: number }
 
@@ -98,5 +99,5 @@ export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
 export async function pictureSize(ref: MediaRef): Promise<PixelSize | null> {
   if (!ref.external && !notionConfigured()) return null;
   const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""];
-  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, "[media] a picture's size could not be read");
+  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, logFor("media"), "a picture's size could not be read");
 }

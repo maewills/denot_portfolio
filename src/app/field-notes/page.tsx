@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { getSiteContent } from "@/lib/content/store";

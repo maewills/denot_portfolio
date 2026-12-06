@@ -12,13 +12,12 @@
  * whose page is empty: a body already written is hers, and is never written
  * over (CLAUDE.md). docs/site-copy.md, "A page's own row", has the whole story.
  */
-import { readFileSync } from "node:fs";
 
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import { calmDashes } from "@/lib/notion/dashes";
 import { PAGE_SLUGS, isPageSlug, pageBodyBlocks, pageSlots } from "@/lib/pages/page-body";
-import { fail } from "./run";
+import { fail, readJson } from "./run";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--copy");
@@ -27,12 +26,7 @@ const asked = args.filter((arg, i) => !arg.startsWith("--") && !(at >= 0 && i ==
 
 /** Site Copy from a file, as the site reads its rows: words by slot, no em dashes. */
 function readCopy(file: string): SiteCopy {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(file, "utf8"));
-  } catch (error) {
-    fail(`Could not read ${file} as JSON: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  const parsed = readJson(file);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) fail(`${file} should hold an object of slot → words.`);
   const copy: SiteCopy = {};
   for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
  *  e2e/support/fake-notion-data.mts, which runs as an ES module of its own). */
@@ -152,7 +153,7 @@ test.describe("Field Notes", () => {
 
   test("the revalidation route refuses a stranger and accepts the secret", async ({ request }) => {
     expect((await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "wrong" } })).status()).toBe(401);
-    const ok = await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "e2e-revalidation-secret" } });
+    const ok = await request.post("/api/revalidate", { headers: { "x-revalidation-secret": STAND_IN_REVALIDATION_SECRET } });
     expect(ok.status()).toBe(200);
     expect((await request.get("/field-notes")).status()).toBe(200);
   });

@@ -18,6 +18,8 @@
  * See docs/entrances.md.
  */
 
+import { madeHere, type Markup } from "@/lib/html/markup";
+
 export const ENTRANCE = {
   /** The hero's opening and the nav: wherever motion is welcome. */
   motion: "(prefers-reduced-motion: no-preference)",
@@ -49,10 +51,11 @@ export const ENTER_PROPERTY = "--enter";
  * its own rule would have it already lifted. `!important`, as the stylesheet
  * may come after this, and its own animations for both must give way.
  */
-export const NO_SCRIPT_CSS =
+export const NO_SCRIPT_CSS: Markup = madeHere(
   `[data-entrance]{${ENTER_PROPERTY}:1!important}` +
   ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both!important}" +
-  ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}";
+  ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}",
+);
 
 /**
  * Whether `entrance` (the element carrying `data-entrance`) is to play: its

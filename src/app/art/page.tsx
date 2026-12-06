@@ -7,7 +7,7 @@ import { ArtPlate } from "@/components/art/ArtPlate";
 import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";

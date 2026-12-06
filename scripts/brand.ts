@@ -22,12 +22,12 @@ import { BRAND_FILES, type BrandFile } from "@/lib/brand/files";
 import { icoFrom } from "@/lib/brand/ico";
 import { MANIFEST_PATH, drawnFrom, type Manifest } from "@/lib/brand/manifest";
 
-import { fail, run } from "./run";
+import { fail, readJsonFile, run } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
 const check = process.argv.includes("--check");
 const manifestFile = path.join(ROOT, MANIFEST_PATH);
-const manifest: Manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
+const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
 
 /** Small pictures are drawn four times over and shrunk, for edges that hold at 16 pixels. */
 const OVERSAMPLE_BELOW = 256;

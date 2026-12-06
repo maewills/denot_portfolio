@@ -28,6 +28,7 @@ import { BlockEquation } from "./Equation";
 import { NotionIcon } from "./NotionIcon";
 import { Anchor, resolveHref, RichText, runsPlain } from "./RichText";
 import { VideoEmbed } from "./VideoEmbed";
+import { logFor } from "@/lib/log/log";
 
 type Payload = {
   rich_text?: RichRun[];
@@ -466,7 +467,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
     default:
       // child databases, breadcrumbs, templates, meeting notes, tabs and
       // anything newer than this renderer: left out rather than half-drawn
-      if (process.env.NODE_ENV === "development") console.warn(`[field-notes] not drawn: a ${block.type} block`);
+      if (process.env.NODE_ENV === "development") logFor("field-notes").warn(`not drawn: a ${block.type} block`);
       return null;
   }
 }

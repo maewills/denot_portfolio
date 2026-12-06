@@ -4,6 +4,9 @@ import { rateLimit } from "@/lib/http/rate-limit";
 import { refreshSite } from "@/lib/content/revalidate";
 import { notionWebhookSecret } from "@/lib/notion/config";
 import { notionSignature, secretMatches } from "@/lib/notion/secret";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("notion-webhook");
 
 /**
  * Notion's integration webhooks: Field Notes follows within seconds of a note
@@ -54,13 +57,13 @@ export async function POST(request: Request) {
   // write lines of their own into the server log.
   if (typeof body.verification_token === "string" && !request.headers.get("x-notion-signature")) {
     if (!secret && TOKEN_SHAPE.test(body.verification_token)) {
-      console.log(`[notion-webhook] verification token (paste into Notion, set as NOTION_WEBHOOK_SECRET): ${body.verification_token}`);
+      log.info(`verification token (paste into Notion, set as NOTION_WEBHOOK_SECRET): ${body.verification_token}`);
     }
     return NextResponse.json({ received: true });
   }
 
   if (!secret) {
-    console.error("[notion-webhook] NOTION_WEBHOOK_SECRET is not set; refusing events");
+    log.error("NOTION_WEBHOOK_SECRET is not set; refusing events");
     return NextResponse.json({ message: "Webhooks are not configured" }, { status: 503 });
   }
   const given = request.headers.get("x-notion-signature") ?? "";

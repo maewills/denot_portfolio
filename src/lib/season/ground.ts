@@ -6,6 +6,7 @@
 
 import { sceneRandom } from "./cover";
 import { SEASONS, type Season } from "./season";
+import { madeHere, type Markup } from "@/lib/html/markup";
 
 export const GROUND_WIDTH = 1200;
 export const GROUND_HEIGHT = 190;
@@ -299,7 +300,8 @@ export function groundArtSrc(
 
 const n = (value: number) => Math.round(value * 10) / 10;
 
-export function drawGround(season: Exclude<Season, "autumn">, ink: string): string {
+/** The ground's markup: shapes from the code's own numbers, in `ink` (a palette's). */
+export function drawGround(season: Exclude<Season, "autumn">, ink: string): Markup {
   const W = GROUND_WIDTH;
   const H = GROUND_HEIGHT;
   const r = sceneRandom(season.length * 7919);
@@ -344,5 +346,5 @@ export function drawGround(season: Exclude<Season, "autumn">, ink: string): stri
       }
     }
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+  return madeHere(`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`);
 }

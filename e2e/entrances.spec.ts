@@ -1,6 +1,6 @@
 import { devices, expect, test, type Page } from "@playwright/test";
 
-import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS } from "../src/lib/motion/entrance";
+import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS, NO_SCRIPT_CSS } from "../src/lib/motion/entrance";
 import { animationsDone } from "./support/settle";
 import { returning } from "./support/visitor";
 
@@ -325,6 +325,14 @@ test.describe("when script is late or never comes", () => {
 
 test.describe("with scripting off", () => {
   test.use({ javaScriptEnabled: false });
+
+  test("every page carries the fallback in a <noscript> in its <head>", async ({ page }) => {
+    for (const path of ["/", "/cv", "/field-notes"]) {
+      await page.goto(path);
+      // a <style>'s text is not text Playwright reads as shown, so read it as written
+      expect(await page.locator("head > noscript > style").evaluate((style) => style.textContent), path).toBe(NO_SCRIPT_CSS);
+    }
+  });
 
   test("every word is there at once, and the home page's night holds, then lifts", async ({ page }) => {
     await page.goto("/", { waitUntil: "commit" });

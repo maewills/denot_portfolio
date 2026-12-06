@@ -9,6 +9,9 @@
  */
 import { cutAtWord, fileVersion } from "./properties";
 import type { MediaRef, RichRun } from "./types";
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("notion");
 
 /** One block, with the fields the renderer reads and its children inline. */
 export type NBlock = {
@@ -110,7 +113,7 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
       if (count >= MAX_BLOCKS) {
         if (!warned) {
           warned = true;
-          console.warn(`[notion] ${rootId} has more than ${MAX_BLOCKS} blocks; the rest are left out`);
+          log.warn(`${rootId} has more than ${MAX_BLOCKS} blocks; the rest are left out`);
         }
         break;
       }
@@ -127,7 +130,7 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
         if (depth + 1 > MAX_DEPTH) {
           if (!warnedDeep) {
             warnedDeep = true;
-            console.warn(`[notion] ${rootId} nests deeper than ${MAX_DEPTH} levels; the blocks below are left out`);
+            log.warn(`${rootId} nests deeper than ${MAX_DEPTH} levels; the blocks below are left out`);
           }
           return;
         }

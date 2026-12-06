@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 import { DEFAULT_COPY } from "./src/lib/copy/site-copy";
 import { FAKE_POSTHOG_PORT, FAKE_POSTHOG_URL, LIVE } from "./e2e/support/analytics";
+import { STAND_IN_REVALIDATION_SECRET } from "./e2e/support/revalidation";
 
 const PORT = 3100;
 /** The stand-in Notion the build reads Field Notes from (e2e/support/fake-notion.mts). */
@@ -68,7 +69,7 @@ export default defineConfig({
         NOTION_TOKEN: "ntn_e2e_stand_in",
         NOTION_DATABASE_ID: FAKE_NOTION_DATABASE_ID,
         NOTION_API_BASE_URL: `http://127.0.0.1:${FAKE_NOTION_PORT}`,
-        REVALIDATION_SECRET: "e2e-revalidation-secret",
+        REVALIDATION_SECRET: STAND_IN_REVALIDATION_SECRET,
       },
       url: `http://localhost:${PORT}`,
       reuseExistingServer: false,

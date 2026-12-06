@@ -11,6 +11,7 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { Decorations } from "@/components/season/Decorations";
 import { HERO_LANDSCAPE } from "@/lib/season/scenery";
 import { entrancePlays } from "@/lib/motion/entrance";
+import { logFor } from "@/lib/log/log";
 
 /**
  * The home page's opening: a night that lifts off the landscape while the
@@ -178,7 +179,7 @@ export function Hero({ words }: { words: Words }) {
           // The context reverts its own tweens and scroll triggers; the split is ours.
           return () => split.revert();
         } catch (err) {
-          console.warn("[Hero] The opening failed, so its words are shown at once:", err);
+          logFor("hero").warn("The opening failed, so its words are shown at once:", err);
           clearTimeout(safetyTimer);
           show();
         }

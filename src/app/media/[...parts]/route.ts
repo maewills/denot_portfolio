@@ -8,6 +8,9 @@ import { fetchPublic } from "@/lib/http/outbound";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { notionApiBaseUrl, notionRefusal } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
+import { errorText, logFor } from "@/lib/log/log";
+
+const log = logFor("media");
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -172,7 +175,7 @@ async function fetchWithRetry(
       try {
         again = await upstreamFor(ref, "replace");
       } catch (error) {
-        console.error(`[media] Notion could not be asked again for a file: ${notionSaid(error)}`);
+        log.error(`Notion could not be asked again for a file: ${notionSaid(error)}`);
         again = undefined;
       }
     }
@@ -189,7 +192,7 @@ async function fetchWithRetry(
   const gone = upstream instanceof Response && upstream.status === 404;
   if (!gone) {
     const what = upstream instanceof Error ? `could not be reached (${upstream.name})` : `answered ${upstream.status}`;
-    console.warn(`[media] the file's host ${what}, ${tries === 2 ? "twice" : "once"}: ${logHost(asked)}`);
+    log.warn(`the file's host ${what}, ${tries === 2 ? "twice" : "once"}: ${logHost(asked)}`);
   }
   if (upstream instanceof Response) void drop(upstream);
   return { refusal: gone ? notFound() : badGateway() };
@@ -209,7 +212,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
   } catch (error) {
     // the page or block is gone from Notion: so is its file
     if ((error as { status?: number }).status === 404) return notFound();
-    console.error(`[media] Notion could not be asked for a file: ${notionSaid(error)}`);
+    log.error(`Notion could not be asked for a file: ${notionSaid(error)}`);
     return badGateway();
   }
   if (!url) return notFound();
@@ -245,7 +248,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
   let body: ReadableStream<Uint8Array> = upstream.body;
   if (width && !range && upstream.status === 200 && RESIZABLE.test(type) && length <= MAX_RESIZE_BYTES) {
     const read = await readWhole(upstream.body, MAX_RESIZE_BYTES).catch((error: unknown) => {
-      console.warn(`[media] a picture stopped arriving from its host: ${error instanceof Error ? error.message : String(error)}`);
+      log.warn(`a picture stopped arriving from its host: ${errorText(error)}`);
       return null;
     });
     if (!read) return badGateway();

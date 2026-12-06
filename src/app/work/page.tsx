@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/PageFrame";
 import { Paragraphs } from "@/components/case-study/Paragraphs";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";

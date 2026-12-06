@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
 import { PageFrame } from "@/components/PageFrame";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { commaList, sitePageMetadata } from "@/lib/seo/metadata";

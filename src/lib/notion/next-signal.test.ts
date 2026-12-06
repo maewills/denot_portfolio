@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { logFor } from "@/lib/log/log";
 import { orElse, rethrowNextSignal } from "./next-signal";
 
 const signal = (digest: string) => Object.assign(new Error("signal"), { digest });
@@ -20,7 +21,7 @@ describe("rethrowNextSignal", () => {
 describe("orElse", () => {
   it("gives the work's answer when it succeeds, and logs nothing", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(await orElse(async () => 4, 0, "[test] sums")).toBe(4);
+    expect(await orElse(async () => 4, 0, logFor("test"), "sums")).toBe(4);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -29,7 +30,7 @@ describe("orElse", () => {
     const failing = async (): Promise<number> => {
       throw new Error("down");
     };
-    expect(await orElse(failing, 0, "[test] sums")).toBe(0);
+    expect(await orElse(failing, 0, logFor("test"), "sums")).toBe(0);
     expect(warn).toHaveBeenCalledExactlyOnceWith("[test] sums: down");
   });
 
@@ -38,7 +39,7 @@ describe("orElse", () => {
     const bailing = async (): Promise<number> => {
       throw signal("DYNAMIC_SERVER_USAGE");
     };
-    await expect(orElse(bailing, 0, "[test] sums")).rejects.toThrow("signal");
+    await expect(orElse(bailing, 0, logFor("test"), "sums")).rejects.toThrow("signal");
     expect(warn).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { GROUND_ART, drawGround } from "@/lib/season/ground";
 import { PALETTES } from "@/lib/season/palette";
+import { Markup } from "@/components/Markup";
 
 const SEASONS = ["winter", "spring", "summer"] as const;
 
@@ -13,12 +14,13 @@ export function SeasonGround() {
   return (
     <>
       {SEASONS.filter((season) => !GROUND_ART[season]).map((season) => (
-        <div
+        <Markup
+          as="div"
           key={season}
           className="season-ground"
           data-ground={season}
           aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: drawGround(season, PALETTES[season].ink) }}
+          html={drawGround(season, PALETTES[season].ink)}
         />
       ))}
     </>

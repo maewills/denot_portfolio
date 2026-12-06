@@ -106,10 +106,7 @@ describe("the markup", () => {
 });
 
 describe("with scripting off", () => {
-  it("is in a <noscript> at the top of every page", () => {
-    expect(read("src/app/layout.tsx")).toMatch(/<noscript>\s*<style dangerouslySetInnerHTML=\{\{ __html: NO_SCRIPT_CSS \}\} \/>\s*<\/noscript>/);
-  });
-
+  // that every page carries it, in a <noscript> in its <head>: e2e/entrances.spec.ts
   const noScript = css(NO_SCRIPT_CSS);
 
   it("shows every entrance's pieces at once", () => {

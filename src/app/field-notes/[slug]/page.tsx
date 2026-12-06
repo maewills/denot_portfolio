@@ -5,7 +5,7 @@ import { blockLabels, makeContext } from "@/components/field-notes/context";
 import { FollowBlock } from "@/components/FollowBlock";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { NotionBody } from "@/components/field-notes/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { noSuchPage } from "@/lib/content/missing";
@@ -34,6 +34,7 @@ import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
 import { SPONSOR_PATH } from "@/lib/site/support";
+import { logFor } from "@/lib/log/log";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -62,7 +63,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const note = findNote(content.notes, await slugOf(props));
   if (!note) return { title: t("meta.field-notes.title"), robots: { index: false } };
   // a body that cannot be read costs the description alone; the page itself asks again, and says so
-  const description = note.description || blocksExcerpt(await orElse(() => getNoteBody(note), [], "[field-notes] a note's body could not be read for its description")) || undefined;
+  const description = note.description || blocksExcerpt(await orElse(() => getNoteBody(note), [], logFor("field-notes"), "a note's body could not be read for its description")) || undefined;
   const image = coverImage(note) ?? pagePicture(content, "meta.field-notes.image")?.url;
   const title = fillIn(t("meta.field-notes.note.title"), { title: note.title });
   return {

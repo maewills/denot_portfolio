@@ -6,7 +6,7 @@ import "./links.css";
 import { BioMotion } from "@/components/links/BioMotion";
 import { BioScene } from "@/components/links/BioScene";
 import { SocialIcon } from "@/components/SocialIcon";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
