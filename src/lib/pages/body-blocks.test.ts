@@ -20,7 +20,7 @@ describe("a block's words", () => {
   });
 
   it("are plain: spaces collapsed, ends trimmed, no em dashes", () => {
-    expect(plainOf([run("  A \n line—with a dash ")])).not.toMatch(/\s{2}|—/);
+    expect(plainOf([run("  A \n line\u2014with a dash ")])).not.toMatch(/\s{2}|\u2014/);
     expect(wordsOf(read("paragraph", run(" Hello "), run(" world ")))).toBe("Hello world");
   });
 
@@ -52,7 +52,7 @@ describe("the kinds of block", () => {
   });
 
   it("read the same words in a Work row's body and a Page row's", () => {
-    const line = read("bulleted_list_item", run("  A  line— "), run("with runs "));
+    const line = read("bulleted_list_item", run("  A  line\u2014 "), run("with runs "));
     const work = readWorkBody([read("heading_2", run("The problem")), line]);
     const page = readPageBody([read("heading_2", run("The problem")), line]);
     expect(work.parts.problem).toEqual([page.sections[0].lines[0].text]);
