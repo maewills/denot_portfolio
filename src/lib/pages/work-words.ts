@@ -2,9 +2,9 @@
  * What a Work row in Notion says about its work, on the site.
  *
  * Each piece of work (a case study in src/lib/site/projects.ts, or an entry on
- * the Work page in ./portfolio.ts) can have a row in Notion: Kind = Work, its
- * Slug the work's id. Besides its pictures (./work-pictures.ts) and its place
- * in the book (./book.ts), the row's fields fill the work's Site Copy slots:
+ * the Work page in src/lib/site/portfolio.ts) can have a row in Notion: Kind = Work, its
+ * Slug the work's id. Besides its pictures (src/lib/content/work-pictures.ts) and its place
+ * in the book (src/lib/site/book.ts), the row's fields fill the work's Site Copy slots:
  *
  *   Field        a case study's slot           other work's slot
  *   Title        book.project.<id>.name        portfolio.entry.<slug>.name

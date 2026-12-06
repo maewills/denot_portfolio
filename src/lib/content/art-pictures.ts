@@ -7,7 +7,7 @@
  * pictures (src/lib/notion/rows.ts, readArtPictures) are:
  *
  *  - in Image-making, her image-making, in place of the drawings the code
- *    holds (DRAWINGS in ./art.ts), which show while the row has none;
+ *    holds (DRAWINGS in src/lib/site/art.ts), which show while the row has none;
  *  - in any other chapter, its pictures, in place of the film in its frame
  *    (Midori Note's) or the drawn plate that stands in until it has some
  *    (src/components/art/ArtPlate.tsx).

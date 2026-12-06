@@ -15,7 +15,7 @@
  *
  * A part with no heading, or a heading with nothing under it, leaves that part
  * as it was. Words under a heading the site does not know are not shown.
- * Lines are plain text with no em dashes (./dashes.ts), as every Notion word on
+ * Lines are plain text with no em dashes (src/lib/notion/dashes.ts), as every Notion word on
  * the site is.
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
@@ -82,7 +82,7 @@ function proofOf(block: ReadBlock): WorkBody["proof"] {
 }
 
 /**
- * A Work row's body (its blocks, as ./blocks.ts fetches them) read as its
+ * A Work row's body (its blocks, as src/lib/notion/blocks.ts fetches them) read as its
  * work's story. A toggle heading's own children are its part's lines.
  */
 export function readWorkBody(blocks: ReadBlock[]): WorkBody {

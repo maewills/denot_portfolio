@@ -3,7 +3,7 @@
  * The Art page's chapters of her art elsewhere (./art.ts): Midori Note, her
  * YouTube channel, a film of it in the frame, and her Etsy shop; where each
  * button goes and which film plays, as Notion moves them; and what search
- * engines and AI assistants are told of them (./jsonld.ts, ./llms.ts).
+ * engines and AI assistants are told of them (src/lib/seo/jsonld.ts, src/lib/seo/llms.ts).
  */
 import { existsSync } from "node:fs";
 import path from "node:path";

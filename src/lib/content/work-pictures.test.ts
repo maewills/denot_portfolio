@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The pictures of the work: which one each frame shows (./shots.ts), and the
+ * The pictures of the work: which one each frame shows (src/lib/site/shots.ts), and the
  * addresses on this site that the pictures set in Notion are given
  * (./work-pictures.ts).
  */

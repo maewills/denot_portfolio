@@ -51,7 +51,7 @@ const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/,
 
 /** A Dates line's two ends: "2021 to 2026", "2021–2026", "2026 to present".
  *  One alone is when it began. (A spaced en dash or an em dash has already
- *  become a comma, ./dashes.ts.) */
+ *  become a comma, src/lib/notion/dashes.ts.) */
 export function datesOf(value: string): { from?: string; to?: string } {
   for (const pattern of DATES) {
     const at = pattern.exec(value);

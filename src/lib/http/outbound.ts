@@ -2,7 +2,7 @@
  * Fetching an address somebody else chose, for the media route.
  *
  * The media route fetches only addresses this site signed
- * (./media.ts), and those come from Notion: its own file host, or
+ * (src/lib/media/media.ts), and those come from Notion: its own file host, or
  * an outside picture an editor embedded. So a stranger cannot name an
  * address. But an address an editor pasted is still not the site's own, and
  * the host it names decides where the request finally lands: it can answer

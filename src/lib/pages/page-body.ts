@@ -28,7 +28,7 @@
  * A part or a field the body leaves out leaves its slots as they were, so a
  * body never blanks a page by leaving something out. Words under a heading the
  * page does not know are not shown, but for the CV's closing (`cvWords`).
- * Lines are plain text with no em dashes (./dashes.ts); a line keeps the bold
+ * Lines are plain text with no em dashes (src/lib/notion/dashes.ts); a line keeps the bold
  * words it opens with (`lead`), a label on the pages read by outline.
  *
  * Entries the site links somewhere (a piece of work's case study, a button's
@@ -78,7 +78,7 @@ export const PAGE_SLUGS = [...(Object.keys(OWN_PAGES) as OwnSlug[]), ...OUTLINED
 export type PageSlug = (typeof PAGE_SLUGS)[number]
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
-/** A block as the body reads it: Notion's, as ./blocks.ts fetches them, or
+/** A block as the body reads it: Notion's, as src/lib/notion/blocks.ts fetches them, or
  *  one `pageBodyBlocks` writes. */
 export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown }
 
@@ -112,7 +112,7 @@ function leadOf(block: BodyBlock): string {
 }
 
 /**
- * A Page row's body (its blocks, as ./blocks.ts fetches them) as written:
+ * A Page row's body (its blocks, as src/lib/notion/blocks.ts fetches them) as written:
  * its parts, entries and lines. A toggle heading's own children are what it
  * holds. A divider starts a part with no name, the page's closing words
  * (`rule`), when anything follows it. Other blocks (pictures, code) are not
