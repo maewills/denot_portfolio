@@ -11,5 +11,11 @@ import path from "node:path";
 
 import { CIRCUITS, LIGHTS_FILE, LIGHT_CYCLE, LIGHT_PROGRAM, buildLightsCss } from "../src/lib/season/scene/lights";
 
-writeFileSync(path.join(process.cwd(), LIGHTS_FILE), buildLightsCss());
-console.log(`${LIGHTS_FILE}: ${CIRCUITS} circuits, ${LIGHT_PROGRAM.length} steps, ${LIGHT_CYCLE}s round`);
+import { run } from "./run";
+
+function main() {
+  writeFileSync(path.join(process.cwd(), LIGHTS_FILE), buildLightsCss());
+  console.log(`${LIGHTS_FILE}: ${CIRCUITS} circuits, ${LIGHT_PROGRAM.length} steps, ${LIGHT_CYCLE}s round`);
+}
+
+run(main);

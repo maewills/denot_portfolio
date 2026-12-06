@@ -25,9 +25,6 @@ import { MANIFEST_PATH, drawnFrom, type Manifest } from "@/lib/brand/manifest";
 import { fail, readJsonFile, run } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
-const check = process.argv.includes("--check");
-const manifestFile = path.join(ROOT, MANIFEST_PATH);
-const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
 
 /** Small pictures are drawn four times over and shrunk, for edges that hold at 16 pixels. */
 const OVERSAMPLE_BELOW = 256;
@@ -57,6 +54,9 @@ async function contents(page: Page, file: BrandFile): Promise<Buffer> {
 }
 
 async function main() {
+  const check = process.argv.includes("--check");
+  const manifestFile = path.join(ROOT, MANIFEST_PATH);
+  const manifest: Manifest = readJsonFile<Manifest>(manifestFile, {});
   const stale: string[] = [];
   const browser = check ? undefined : await chromium.launch();
   const page = await browser?.newPage();
