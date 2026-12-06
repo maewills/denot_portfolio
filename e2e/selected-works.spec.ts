@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { FLICK_WITHIN_MS } from "../src/components/folio/flip-math";
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { holdStill } from "./support/settle";
 
 /**
  * Selected Work: the book on the home page (src/components/folio) and the
@@ -191,8 +193,9 @@ test.describe("Selected Work on a wide screen", () => {
     await page.mouse.down();
     await page.mouse.move(...(Object.values(await point(book(page), 0.86, 0.5)) as [number, number]), { steps: 4 });
     await expect(leaf(page)).toHaveCount(1);
-    // Hold still, so the release carries no flick.
-    await page.waitForTimeout(150);
+    // Hold still, so the release carries no flick: the page reads that from
+    // the events' own times, so real time has to pass, past FLICK_WITHIN_MS.
+    await holdStill(page, FLICK_WITHIN_MS);
     await page.mouse.up();
     await expectWork(page, 1);
 

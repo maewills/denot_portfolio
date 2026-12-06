@@ -1,11 +1,20 @@
 /**
- * How long the opening bookmark (SeasonPrompt.tsx) stays out while the
+ * When the opening bookmark (SeasonPrompt.tsx) comes, how long it stays out while the
  * visitor goes on browsing without answering it, and what counts as going
  * on browsing. Escape and changing season put it away at once; these are
  * only for rolling it up as the visitor browses on. Kept apart from the
  * component so the end-to-end tests can read them too. docs/seasons.md
  * gives the reasons for each number.
  */
+
+/** It comes once the hero's night-to-day opening has finished (Hero.tsx: 5.5 s). */
+export const PROMPT_AFTER_MS = 5600;
+
+/** With reduced motion there is no opening to wait for, only a moment. */
+export const REDUCED_AFTER_MS = 1200;
+
+/** After the cookie banner is answered, a breath before the leaf flies. */
+export const AFTER_BANNER_MS = 900;
 
 /**
  * Going on browsing rolls it up only once it has been out this long (ms),

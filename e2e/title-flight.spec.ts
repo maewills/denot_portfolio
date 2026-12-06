@@ -197,6 +197,18 @@ async function watchLogo(page: Page) {
   return () => page.evaluate(() => (window as unknown as { logoMoves: string[] }).logoMoves);
 }
 
+/** The nav's entrance over (Nav.tsx, its GSAP tweens): every piece it brought in is fully in. */
+async function navIn(page: Page) {
+  await expect
+    .poll(() =>
+      page.locator("nav[data-entrance]").evaluate((nav) => {
+        const brought = [...nav.querySelectorAll<HTMLElement>("*")].filter((el) => el.style.opacity !== "" && !el.closest("[data-nav-logo]"));
+        return brought.length > 0 && brought.every((el) => el.style.opacity === "1" && !/translate\(0px, -/.test(el.style.transform));
+      }),
+    )
+    .toBe(true);
+}
+
 test("the logo stands still where the title lands: on the home page the flight is its entrance", async ({ page }) => {
   const moves = await watchLogo(page);
   await home(page);
@@ -205,8 +217,8 @@ test("the logo stands still where the title lands: on the home page the flight i
   await expect.poll(() => state(page)).toBe("flying");
   const last = (await copy(page).boundingBox())!;
   // The nav comes in 2 s after it mounts, over 0.7 s; the flight mounts with
-  // it, so by now any entrance of the logo's own would have been written.
-  await page.waitForTimeout(3_000);
+  // it, so once the nav is in, any entrance of the logo's own would have been written.
+  await navIn(page);
   expect(await moves()).toEqual([]);
   // and the title's last frame lies where the logo stays
   const placed = (await logo(page).boundingBox())!;

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
+import { frames, scrollRest } from "./support/settle";
 
 /**
  * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
@@ -179,8 +180,8 @@ test.describe("the sponsor page", () => {
     const before = await page.evaluate(() => window.scrollY);
     await page.mouse.move(20, viewport.height / 2);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await frames(page, 3);
+    expect(await scrollRest(page)).toBe(before);
 
     await page.keyboard.press("Tab");
     await expect(panel).toBeFocused();

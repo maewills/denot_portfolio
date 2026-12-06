@@ -1,0 +1,109 @@
+/**
+ * Waiting on what the page does, never on the wall clock: frames drawn,
+ * hydration, the page's own timers (run on Playwright's clock) and its
+ * animations. A spec that must show something did *not* happen runs the
+ * page's clock past the moment it would have, so the answer comes at once
+ * and does not race a slow machine.
+ */
+import { expect, type Locator, type Page } from "@playwright/test";
+
+/** Waits for the page to draw `count` frames: by then a scroll, a click, a
+ *  class or an observer it set going has been handled and painted. */
+export async function frames(page: Page, count = 2): Promise<void> {
+  await page.evaluate(
+    (n) =>
+      new Promise<void>((resolve) => {
+        const step = (left: number) => (left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1)));
+        step(n);
+      }),
+    count,
+  );
+}
+
+/** Waits until React has hydrated the page (its nodes carry React's own
+ *  keys) and run the effects of that first commit. */
+export async function hydrated(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const node = document.querySelector("main") ?? document.body;
+    return Object.keys(node).some((key) => key.startsWith("__reactFiber$"));
+  });
+  await frames(page);
+}
+
+/**
+ * Runs the page's clock (it must be installed, `page.clock.install`) `ms`
+ * on from now, firing every timer due on the way, once the page has
+ * hydrated and set them; then lets it draw what they did.
+ */
+export async function runPast(page: Page, ms: number): Promise<void> {
+  await hydrated(page);
+  await page.clock.runFor(ms);
+  await frames(page);
+}
+
+/** Waits until every animation on `target` and inside it that ends has
+ *  ended (a CSS transition, keyframes, or the Web Animations API). */
+export async function animationsDone(target: Locator): Promise<void> {
+  await target.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .filter((run) => Number.isFinite(run.effect?.getComputedTiming().endTime ?? Infinity))
+        .map((run) => run.finished.catch(() => undefined)),
+    ),
+  );
+}
+
+/** Scrolls by `by` at once and waits for the page to have heard it (or,
+ *  at the end of the page with nowhere to go, for a frame to pass). */
+export async function jumpBy(page: Page, by: number): Promise<void> {
+  await page.evaluate(
+    (y) =>
+      new Promise<void>((resolve) => {
+        const from = window.scrollY;
+        window.addEventListener("scroll", () => resolve(), { once: true });
+        window.scrollBy({ top: y, behavior: "instant" });
+        requestAnimationFrame(() => requestAnimationFrame(() => window.scrollY === from && resolve()));
+      }),
+    by,
+  );
+}
+
+/** Waits until the page has stopped scrolling (a smooth scroll come to rest). */
+export async function scrollRest(page: Page): Promise<number> {
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const now = await page.evaluate(() => window.scrollY);
+        const still = now === last;
+        last = now;
+        return still;
+      },
+      { intervals: [100, 250] },
+    )
+    .toBe(true);
+  return last;
+}
+
+/**
+ * Holds the pointer still for longer than `ms` of real time. Only for what
+ * the page reads from its events' own times (a flick's speed), which no
+ * clock of Playwright's can run on: everything else waits on a signal.
+ */
+export async function holdStill(page: Page, ms: number): Promise<void> {
+  const from = await page.evaluate(() => performance.now());
+  await page.waitForFunction((at) => performance.now() > at, from + ms + 20, { polling: "raf" });
+}
+
+/** PostHog sends what it has queued every 3 s, GA4 within 5 s: past both. */
+export const ANALYTICS_FLUSH_MS = 10_000;
+
+/**
+ * Whatever analytics had queued has gone, or would have: the page's clock
+ * (installed) run past both tools' batching. The page's answer comes back
+ * after every request it made meanwhile, so a recorder has heard them all.
+ */
+export async function flushed(page: Page): Promise<void> {
+  await runPast(page, ANALYTICS_FLUSH_MS);
+}

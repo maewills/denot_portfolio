@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 import { canAnimate, rollUp, unroll } from "./bookmark-motion";
 import { useLeafArrival, type Clasp } from "./use-leaf-arrival";
 
-export { PROMPT_AFTER_MS } from "./use-leaf-arrival";
+export { PROMPT_AFTER_MS } from "@/lib/season/bookmark-stay";
 
 const PICKER = '[data-season-controls="nav"] .season-picker';
 

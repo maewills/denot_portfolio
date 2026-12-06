@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { banner } from "./support/analytics";
+import { frames, hydrated, jumpBy, scrollRest } from "./support/settle";
 
 /**
  * The pages about Megan, against a production build: what a search engine or
@@ -250,7 +251,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // hung at 16:9, and nothing asked of YouTube yet
     const box = (await frame.locator(".pg-video").boundingBox())!;
     expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
-    await page.waitForTimeout(500);
+    await page.waitForLoadState("networkidle");
     expect(youtube).toEqual([]);
 
     await play.click();
@@ -512,9 +513,10 @@ test.describe("the link-in-bio page with reduced motion", () => {
 
   test("is the still painting: nothing follows the mouse or the scroll, and nothing drifts", async ({ page }) => {
     await page.goto("/links");
+    await hydrated(page);
     await page.mouse.move(1270, 790, { steps: 8 });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(800);
+    await jumpBy(page, 1e6);
+    await frames(page, 5);
     await expect(page.locator("[data-bio-scene]")).not.toHaveAttribute("data-motion", "on");
     const moved = await page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
       els.flatMap((el) => [getComputedStyle(el).transform, getComputedStyle(el.querySelector(".bio-layer-art")!).transform]),
@@ -874,8 +876,8 @@ test.describe("the phone menu", () => {
     // a swipe or a wheel over the sheet does not move the page
     await page.mouse.move(200, 500);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+    await frames(page, 3);
+    expect(await scrollRest(page)).toBe(600);
 
     await close(page).click();
     await expect(sheet(page)).toHaveCount(0);

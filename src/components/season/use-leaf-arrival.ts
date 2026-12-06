@@ -3,15 +3,10 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { CONSENT_CLOSED_EVENT, readConsent } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { AFTER_BANNER_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
 import { wasAsked } from "@/lib/season/storage";
 import { canAnimate, flyLeaf } from "./bookmark-motion";
 
-/** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
-export const PROMPT_AFTER_MS = 5600;
-/** With reduced motion there is no opening to wait for, only a moment. */
-const REDUCED_AFTER_MS = 1200;
-/** After the cookie banner is answered, a breath before the leaf. */
-const AFTER_BANNER_MS = 900;
 /** After the leaf lands, the picker pulses this long before the bookmark comes. */
 const PING_BEFORE_MS = 450;
 const PING_MS = 2400;
