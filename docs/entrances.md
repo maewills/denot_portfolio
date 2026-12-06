@@ -147,7 +147,7 @@ a press drops a ring of ink with the same `dropRipple`
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
 | `src/components/season/SeasonNight.tsx` | `data-night="restart"` and `data-restart` |
-| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `field-notes/Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
+| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
 
 ## Tests
 

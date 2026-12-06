@@ -1,5 +1,5 @@
 /**
- * Field Notes' entrance (src/components/field-notes/Reveal.tsx): where the
+ * The inner pages' entrance (src/components/Reveal.tsx): where the
  * desktop entrance plays, each `[data-fn-reveal]` rises into place as it
  * scrolls into view, those already on screen in a short stagger; where it
  * does not, nothing is touched. Leaving undoes every tween.

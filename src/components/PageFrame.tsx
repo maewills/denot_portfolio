@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { Postmark } from "@/components/ornaments/Ornaments";
-import { Reveal } from "@/components/field-notes/Reveal";
+import { Reveal } from "@/components/Reveal";
 import { getSiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
 import { FRAME_SLOTS } from "@/lib/copy/surfaces";
