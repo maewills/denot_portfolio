@@ -68,6 +68,7 @@ import {
   readOutline,
   writeOutline,
   type NotionBlock,
+  type Said,
 } from "./page-outline"
 import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines"
 import type { RichRun } from "./types"
@@ -82,15 +83,19 @@ export type PageSlug = (typeof PAGE_SLUGS)[number]
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug)
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
- *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
-export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean }
+ *  bold words it opens with, if any (`lead`); whether it is a list item or a
+ *  quote; and when its block was last edited (`edited`, as Notion gives it),
+ *  which decides whether it or a Site Copy row edited since is the newer
+ *  word (src/lib/site/page-words.ts). */
+export type PageLine = { text: string; item: boolean; lead?: string; quote?: boolean; edited?: string }
 
-/** An entry: a Heading 3's words, and the lines under it. */
-export type PageEntry = { name: string; lines: PageLine[] }
+/** An entry: a Heading 3's words, and the lines under it; `edited`, its heading's last edit. */
+export type PageEntry = { name: string; lines: PageLine[]; edited?: string }
 
 /** A part of the body: a Heading 1 or 2's words, its lines, then its entries.
- *  A divider starts a part with no name (`rule`): the page's closing words. */
-export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean }
+ *  A divider starts a part with no name (`rule`): the page's closing words.
+ *  `edited`: its heading's (or divider's) last edit. */
+export type PageSection = { name: string; lines: PageLine[]; entries: PageEntry[]; rule?: boolean; edited?: string }
 
 /** What a Page row's body says, as written: its opening (the words before
  *  the first heading, with no name) and each part after it, in order. */
@@ -129,6 +134,14 @@ function leadOf(block: BodyBlock): string {
   return plainOf(bold < 0 ? runs : runs.slice(0, bold))
 }
 
+/** A block's last edit, as a line, an entry or a part carries it: Notion's
+ *  `last_edited_time`, kept by ./blocks.ts as `edited`. A block written by
+ *  `pageBodyBlocks`, or in a test, has none. */
+function editedOf(block: BodyBlock): { edited?: string } {
+  const edited = block.edited ?? block.last_edited_time
+  return typeof edited === "string" && edited ? { edited } : {}
+}
+
 /**
  * A Page row's body (its blocks, as ./blocks.ts fetches them) as written:
  * its parts, entries and lines. A toggle heading's own children are what it
@@ -144,20 +157,21 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
   const walk = (list: readonly BodyBlock[]) => {
     for (const block of list) {
       const level = LEVELS[block.type]
+      const edited = editedOf(block)
       if (level) {
         if (level < 3) {
-          section = { name: wordsOf(block), lines: [], entries: [] }
+          section = { name: wordsOf(block), lines: [], entries: [], ...edited }
           body.sections.push(section)
           entry = undefined
         } else {
-          entry = { name: wordsOf(block), lines: [] }
+          entry = { name: wordsOf(block), lines: [], ...edited }
           section.entries.push(entry)
         }
         walk(block.children ?? [])
         continue
       }
       if (block.type === "divider") {
-        section = { name: "", lines: [], entries: [], rule: true }
+        section = { name: "", lines: [], entries: [], rule: true, ...edited }
         body.sections.push(section)
         entry = undefined
         continue
@@ -166,7 +180,7 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
       const text = wordsOf(block)
       if (!text) continue
       const lead = leadOf(block)
-      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}) })
+      ;(entry ?? section).lines.push({ text, item: ITEMS.has(block.type), ...(lead ? { lead } : {}), ...(block.type === "quote" ? { quote: true } : {}), ...edited })
     }
   }
   walk(blocks)
@@ -184,8 +198,11 @@ export const saysAnything = (body: PageBody) =>
 
 /** What a body says, by slot: each slot it fills, and each list it gives
  *  whole (`cv.do`, `cv.job`) with how many items it has. The site blanks the
- *  list's items past those (src/lib/site/page-words.ts). */
-export type PageWords = { slots: Record<string, string>; lists: Record<string, number> }
+ *  list's items past those (src/lib/site/page-words.ts). `edited` is when
+ *  each slot's words (and each list's items) were last edited in the body,
+ *  by the latest of the blocks they were read from: a Site Copy row edited
+ *  since is the newer word. A slot read from blocks with no time has none. */
+export type PageWords = { slots: Record<string, string>; lists: Record<string, number>; edited: Record<string, string> }
 
 /** A part of a page a body can tell: the slot the page names it by, and other names for it. */
 type Part<P extends string> = { part: P; slot: SlotKey; also: string[] }
@@ -211,7 +228,7 @@ function sortSections<P extends string>(body: PageBody, parts: Part<P>[], copy: 
   sections.forEach((section, i) => {
     const part = at[i]
     if (!part) return
-    const into = (known[part] ??= { name: section.name, lines: [], entries: [] })
+    const into = (known[part] ??= { name: section.name, lines: [], entries: [], ...(section.edited ? { edited: section.edited } : {}) })
     into.lines.push(...section.lines)
     into.entries.push(...section.entries)
   })
@@ -305,14 +322,15 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    closing's words.
  */
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather()
+  const { words, put, set, list, count } = gather()
   const { known, closing } = sortSections(body, CV_PARTS, copy)
 
-  list(path("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)].map((line) => line.text))
+  list(path("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)])
 
   const what = linesOf(known.what)
-  list(path("cv", "do"), what.filter((line) => line.item).map((line) => line.text))
-  put("cv.range", paragraphs(what.filter((line) => !line.item)))
+  const range = what.filter((line) => !line.item)
+  list(path("cv", "do"), what.filter((line) => line.item))
+  put("cv.range", paragraphs(range), range)
 
   const works = known.work?.entries ?? []
   matchByName(
@@ -320,62 +338,63 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     CV_WORK.map((_, i) => namesOf(copy, `cv.work.${i + 1}.name`)),
   ).forEach((at, j) => {
     if (at === undefined) return
-    put(`cv.work.${at + 1}.name`, works[j].name)
-    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines))
+    put(`cv.work.${at + 1}.name`, works[j].name, works[j])
+    put(`cv.work.${at + 1}.summary`, paragraphs(works[j].lines), works[j].lines)
   })
 
   const experience = known.experience?.entries ?? []
-  put("cv.earlier", paragraphs(experience.filter((entry) => EARLIER.has(named(entry.name))).flatMap((entry) => entry.lines)))
+  const earlier = experience.filter((entry) => EARLIER.has(named(entry.name))).flatMap((entry) => entry.lines)
+  put("cv.earlier", paragraphs(earlier), earlier)
   const jobs = experience.filter((entry) => entry.name && !EARLIER.has(named(entry.name)))
   jobs.forEach((job, i) => {
     const k = (field: string) => `cv.job.${i + 1}.${field}`
-    put(k("title"), job.name)
-    let client = ""
-    const lines: string[] = []
+    put(k("title"), job.name, job)
+    let client: PageLine | undefined
+    const lines: Said[] = []
     for (const line of job.lines) {
       const field = fieldOf(line.text, JOB_FIELDS)
-      if (!field) lines.push(line.text)
-      else if (field[0] === "organisation") put(k("organisation"), field[1])
-      else if (field[0] === "client") client = field[1]
+      if (!field) lines.push(line)
+      else if (field[0] === "organisation") put(k("organisation"), field[1], line)
+      else if (field[0] === "client") client = { ...line, text: field[1] }
       else {
         const { from, to } = datesOf(field[1])
-        put(k("from"), from)
-        put(k("to"), to)
+        put(k("from"), from, line)
+        put(k("to"), to, line)
       }
     }
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
-    words.slots[k("client")] = client
+    set(k("client"), client?.text ?? "", client ?? [job, ...job.lines])
     list(path("cv", "job", i + 1, "summary"), lines)
   })
-  if (jobs.length) words.lists[path("cv", "job")] = jobs.length
+  if (jobs.length) count(path("cv", "job"), jobs.length, jobs.flatMap((job) => [job, ...job.lines]))
 
   const skills = linesOf(known.skills)
   skills.forEach((line, i) => {
     const [area, detail] = splitAt(line.text)
-    put(`cv.skill.${i + 1}.area`, area)
-    put(`cv.skill.${i + 1}.detail`, detail)
+    put(`cv.skill.${i + 1}.area`, area, line)
+    put(`cv.skill.${i + 1}.detail`, detail, line)
   })
-  if (skills.length) words.lists[path("cv", "skill")] = skills.length
+  if (skills.length) count(path("cv", "skill"), skills.length, skills)
 
   const education = (known.education?.entries ?? []).filter((entry) => entry.name)
   education.forEach((entry, i) => {
     const k = (field: string) => `cv.education.${i + 1}.${field}`
-    put(k("award"), entry.name)
-    let place = ""
+    put(k("award"), entry.name, entry)
+    let place: PageLine | undefined
     for (const line of entry.lines) {
       const field = fieldOf(line.text, SCHOOL_FIELDS)
-      if (field?.[0] === "school") put(k("school"), field[1])
-      else if (field?.[0] === "place") place = field[1]
+      if (field?.[0] === "school") put(k("school"), field[1], line)
+      else if (field?.[0] === "place") place = { ...line, text: field[1] }
     }
     // as a client: the place only this qualification names
-    words.slots[k("place")] = place
+    set(k("place"), place?.text ?? "", place ?? [entry, ...entry.lines])
   })
-  if (education.length) words.lists[path("cv", "education")] = education.length
+  if (education.length) count(path("cv", "education"), education.length, education.flatMap((entry) => [entry, ...entry.lines]))
 
   if (closing) {
-    put("cv.closing.heading", closing.name)
-    put("cv.closing.body", paragraphs(closing.lines))
+    put("cv.closing.heading", closing.name, closing)
+    put("cv.closing.body", paragraphs(closing.lines), closing.lines)
   }
   return words
 }
@@ -426,18 +445,23 @@ function profileLine(text: string) {
  *  - Elsewhere: each list item a profile, "Label (handle): note".
  */
 function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, list } = gather()
+  const { words, put, list, count } = gather()
   const { known } = sortSections(body, ABOUT_PARTS, copy)
 
   const tagline: PageLine[] = []
   for (const line of linesOf(body.opening)) {
     const field = fieldOf(line.text, OPENING_FIELDS)
     if (!field) tagline.push(line)
-    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1])
-    else list(path("profile", "role"), field[1].split(/\s*[,\u00b7]\s*/))
+    else if (field[0] === "jobTitle") put("profile.jobTitle", field[1], line)
+    else
+      list(
+        path("profile", "role"),
+        field[1].split(/\s*[,\u00b7]\s*/).map((text) => ({ text, edited: line.edited })),
+      )
   }
-  put("profile.tagline", paragraphs(tagline))
-  put("profile.description", paragraphs(linesOf(known.short)))
+  put("profile.tagline", paragraphs(tagline), tagline)
+  const short = linesOf(known.short)
+  put("profile.description", paragraphs(short), short)
 
   const facets = known.facets?.entries ?? []
   matchByName(
@@ -446,36 +470,36 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   ).forEach((at, j) => {
     if (at === undefined) return
     const n = at + 1
-    put(`profile.facet.${n}.role`, facets[j].name)
-    const lines: string[] = []
+    put(`profile.facet.${n}.role`, facets[j].name, facets[j])
+    const lines: Said[] = []
     for (const line of facets[j].lines) {
       const field = fieldOf(line.text, FACET_FIELDS)
-      if (!field) lines.push(line.text)
-      else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1])
+      if (!field) lines.push(line)
+      else put(field[0] === "heading" ? `profile.facet.${n}.heading` : `profile.facet.${n}.more`, field[1], line)
     }
     list(path("profile", "facet", n, "body"), lines)
   })
 
   const questions = (known.questions?.entries ?? []).filter((entry) => entry.name)
   questions.forEach((question, i) => {
-    put(`profile.question.${i + 1}.q`, question.name)
-    put(`profile.question.${i + 1}.a`, paragraphs(question.lines))
+    put(`profile.question.${i + 1}.q`, question.name, question)
+    put(`profile.question.${i + 1}.a`, paragraphs(question.lines), question.lines)
   })
-  if (questions.length) words.lists[path("profile", "question")] = questions.length
+  if (questions.length) count(path("profile", "question"), questions.length, questions.flatMap((question) => [question, ...question.lines]))
 
   // list items only: a paragraph there is a note to herself, never a profile
   const profiles = linesOf(known.elsewhere)
     .filter((line) => line.item)
-    .map((line) => profileLine(line.text))
+    .map((line) => ({ ...profileLine(line.text), edited: line.edited }))
   matchByName(
     profiles.map((profile) => profile.name),
     PROFILES.map((profile) => namesOf(copy, `profile.social.${profile.id}.label`)),
   ).forEach((at, j) => {
     if (at === undefined) return
     const { id } = PROFILES[at]
-    put(`profile.social.${id}.label`, profiles[j].name)
-    put(`profile.social.${id}.handle`, profiles[j].handle)
-    put(`profile.social.${id}.note`, profiles[j].note)
+    put(`profile.social.${id}.label`, profiles[j].name, profiles[j])
+    put(`profile.social.${id}.handle`, profiles[j].handle, profiles[j])
+    put(`profile.social.${id}.note`, profiles[j].note, profiles[j])
   })
   return words
 }
@@ -491,14 +515,15 @@ const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", als
 function linksWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put } = gather()
   const { known } = sortSections(body, LINKS_PARTS, copy)
-  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item).map((line) => splitAt(line.text))
+  const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item)
+  const said = buttons.map((line) => splitAt(line.text))
   matchByName(
-    buttons.map(([name]) => name),
+    said.map(([name]) => name),
     BIO_LINKS.map((_, i) => namesOf(copy, `links.item.${i + 1}.label`)),
   ).forEach((at, j) => {
     if (at === undefined) return
-    put(`links.item.${at + 1}.label`, buttons[j][0])
-    put(`links.item.${at + 1}.note`, buttons[j][1])
+    put(`links.item.${at + 1}.label`, said[j][0], buttons[j])
+    put(`links.item.${at + 1}.note`, said[j][1], buttons[j])
   })
   return words
 }

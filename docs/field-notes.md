@@ -110,7 +110,8 @@ ones:
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 - **Page**: one of the site's pages, by its **Slug** (`cv`, `about`,
   `links`, `sponsor`, `privacy`, `terms`, `art`, `work`, `home`). The row's
-  page itself holds that page's words, and wins over their Site Copy rows
+  page itself holds that page's words: line by line, whichever of the page
+  and a slot's Site Copy row was edited last shows
   ([A page's own row](site-copy.md#a-pages-own-row)).
 
 Nothing else in the database is fetched: no other pages, products or plans.
@@ -336,7 +337,9 @@ Its content is in [`e2e/support/fake-notion-data.mts`](../e2e/support/fake-notio
 - with the edits, Page rows whose pages are the CV's, About's, the Links
   page's, the privacy page's and the home page's words, an unticked CV row,
   and a row for a page the site does not have (`e2e/notion-pages.spec.ts`
-  checks what each shows, or that it never does).
+  checks what each shows, or that it never does); and a Site Copy row edited
+  after the home page's body, which wins, and an unticked About paragraph,
+  which comes off the home page.
 
 ## Where the code is
 
@@ -345,7 +348,7 @@ names the REPO THEM file it came from.
 
 | Path | What it does |
 |---|---|
-| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
+| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429, and every read asked again after a timeout or a passing server failure, `retry.ts`), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
 | `src/lib/site/author.ts` | Megan as an author: her Person row, portrait and where her name links |
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
@@ -368,6 +371,8 @@ stand-in and checks it in a browser.
 | Field Notes says "The first notes are still being written" | No note is live yet. Check **Kind** is **Post**, **Published** is ticked, and **Published Date** is not in the future. If notes are ticked, check `NOTION_TOKEN` and `NOTION_DATABASE_ID` are set in Vercel, and that you redeployed after setting them. |
 | Vercel's log says `object_not_found` or "Could not find database" | The integration is not connected to the database: open **⋯ → Connections** on 🎃 Denot content. |
 | Vercel's log says `unauthorized` | The token is wrong or was revoked. Copy it again from the integration. |
-| A change takes a minute to appear | That is the cache; set up a [webhook](#updates-in-seconds-webhooks) for seconds. |
+| A change takes a minute to appear | That is the cache; set up a [webhook](#updates-in-seconds-webhooks) for seconds. A page is drawn again in the background, so the first visit after a change can still show the page before it: look again a moment later. |
+| I changed a Site Copy row but the site shows other words | The slot is also told by a Page row's page (Kind = Page, for the CV, About, Links, Sponsor, Privacy, Terms, Art, Work or the home page), and that line was edited after the row: the newest edit wins ([A page's own row](site-copy.md#a-pages-own-row)). Edit the line in the page instead, or edit the row again. Unticking a row shows the code's words, except for a line that can go, which comes off the page ([the rules](site-copy.md#the-rules)). |
+| Vercel's log says "Notion did not answer in time; asking again" | Notion was slow, and the site asked again (up to three times in all). Nothing to do unless it fails every time, when the site keeps showing what it last read. |
 | A picture is missing | Check it is uploaded to Notion, or is an `https` address on a public host. Addresses on private networks are refused. |
 | A block is missing from a note | See [What you can write with](#what-you-can-write-with). Child databases and sub-pages are left out on purpose. |

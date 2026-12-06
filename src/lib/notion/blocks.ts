@@ -14,7 +14,9 @@ import type { MediaRef, RichRun } from "./types"
 export type NBlock = {
   id: string
   type: string
-  /** the block's last edit: part of a callout icon's /media/ address */
+  /** the block's last edit: part of a callout icon's /media/ address, and
+   *  when a Page row's line was last written (./page-body.ts), which decides
+   *  whether it or a Site Copy row edited since is the newer word */
   edited?: string
   children?: NBlock[]
   /** the payload under the block's own type name, e.g. `paragraph` */
@@ -82,7 +84,7 @@ function trim(raw: RawBlock): NBlock | null {
     }
   }
 
-  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: payload }
+  return { id, type, ...(type === "callout" || raw.last_edited_time ? { edited: raw.last_edited_time ?? "" } : {}), [type]: payload }
 }
 
 /**

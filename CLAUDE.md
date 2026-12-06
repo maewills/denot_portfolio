@@ -16,6 +16,11 @@ picture on the site. The code's words are only the fallback.
   not "fix" Notion.
 - A Work row's page body is her story for that work and wins over its fields,
   its Site Copy rows and the code (docs/site-copy.md, "A piece of work's own row").
+- A Page row's page body and a slot's Site Copy row: the newest edit wins,
+  line by line (docs/site-copy.md, "A page's own row").
+- Never create a row or start a page body (`npm run notion:page-body`) unless
+  she asks for that one. Words written for her hold the day they were
+  written, and once stood over her later Site Copy edits.
 
 ## Working rules
 

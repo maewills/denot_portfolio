@@ -582,4 +582,7 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",
+  // the home page's About paragraphs: HowWeWork.tsx draws only those with
+  // words, so merging two lines into one and unticking the other leaves no gap
+  ...Array.from({ length: 8 }, (_, i) => `about.body.${i + 1}`),
 ]

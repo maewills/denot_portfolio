@@ -28,7 +28,8 @@ test("the home page says what Notion says, and the code's words where Notion agr
   // a row for a slot the site doesn't have changes nothing
   await expect(body).not.toContainText("Not a slot the site has");
   // every other slot, ticked with the code's words, reads as it always has
-  for (const key of ["hero.title", "intro.title", "work.title", "about.title", "xd.title", "footer.copyright", "nav.links.work"] as const) {
+  // (About's title is edited in the stand-in: e2e/notion-pages.spec.ts)
+  for (const key of ["hero.title", "intro.title", "work.title", "about.more", "xd.title", "footer.copyright", "nav.links.work"] as const) {
     await expect(body, key).toContainText(words(key));
   }
   await expect(page.locator('[data-track-location="hero"]').getByRole("link", { name: words("hero.cta.hello") })).toBeVisible();

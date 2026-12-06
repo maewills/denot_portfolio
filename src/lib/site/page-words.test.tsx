@@ -1,6 +1,7 @@
 /**
- * A Page row's body on the site (./page-words.ts): it wins over Site Copy,
- * which wins over the code; a list of words alone is the body's whole, while
+ * A Page row's body on the site (./page-words.ts): it wins over Site Copy
+ * (unless the row was edited since: src/lib/notion/page-outline.test.ts,
+ * "the newest edit"), which wins over the code; a list of words alone is the body's whole, while
  * a list whose entries link somewhere is never blanked; and the CV, About and
  * Links pages draw what it says, a CV with more jobs than the code has
  * included.

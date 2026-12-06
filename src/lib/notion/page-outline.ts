@@ -105,7 +105,7 @@ export const namesOf = (copy: SiteCopy, key: string): string[] =>
 export const linesOf = (section: PageSection | undefined): PageLine[] => (section ? [...section.lines, ...section.entries.flatMap((entry) => entry.lines)] : [])
 
 /** Lines as a paragraph slot holds them: a blank line between each. */
-export const paragraphs = (lines: readonly PageLine[]) => lines.map((line) => line.text).join("\n\n")
+export const paragraphs = (lines: readonly Said[]) => lines.map((line) => line.text).join("\n\n")
 
 /**
  * Which of the site's entries each of the body's is, by its name whatever
@@ -133,20 +133,57 @@ export function matchByName(written: readonly string[], names: readonly (readonl
   })
 }
 
-/** What a body fills, gathered: a slot is filled only with words. */
+/** Words a body gives, and when the block they were written in was last
+ *  edited (`edited`, as Notion gives it; a line read in a test has none). */
+export type Said = { text: string; edited?: string }
+
+/** What a slot's words were read from: the lines, headings or entries that gave them. */
+export type From = { edited?: string } | readonly ({ edited?: string } | undefined)[] | undefined
+
+/** The latest of `from`'s edits; undefined when none has one. Notion's times
+ *  are all one form (`2026-12-04T10:21:00.000Z`), so they compare as words. */
+export function newestOf(from: From): string | undefined {
+  const list: readonly ({ edited?: string } | undefined)[] = Array.isArray(from) ? from : [from as { edited?: string } | undefined]
+  let out: string | undefined
+  for (const each of list) if (each?.edited && (!out || each.edited > out)) out = each.edited
+  return out
+}
+
+/**
+ * What a body fills, gathered, with when each slot's words were last edited
+ * in it (`words.edited`): a slot is filled only with words, unless `set`.
+ */
 export function gather() {
-  const words: PageWords = { slots: {}, lists: {} }
-  const put = (key: string, value: string | undefined) => {
-    if (value) words.slots[key] = value
+  const words: PageWords = { slots: {}, lists: {}, edited: {} }
+  const stamp = (key: string, from: From) => {
+    const at = newestOf(from)
+    if (at) words.edited[key] = at
+    else delete words.edited[key]
+  }
+  /** A slot's words, read from `from`; nothing when the body gives none. */
+  const put = (key: string, value: string | undefined, from?: From) => {
+    if (!value) return
+    words.slots[key] = value
+    stamp(key, from)
+  }
+  /** A slot's words even when there are none: the body says it has none. */
+  const set = (key: string, value: string, from?: From) => {
+    words.slots[key] = value
+    stamp(key, from)
   }
   /** A list the body gives whole: its items, counted from 1. */
-  const list = (key: string, items: readonly string[]) => {
-    const kept = items.filter(Boolean)
+  const list = (key: string, items: readonly Said[]) => {
+    const kept = items.filter((item) => item.text)
     if (!kept.length) return
-    kept.forEach((item, i) => (words.slots[path(key, i + 1)] = item))
-    words.lists[key] = kept.length
+    kept.forEach((item, i) => put(path(key, i + 1), item.text, item))
+    count(key, kept.length, kept)
   }
-  return { words, put, list }
+  /** How many items a list the body gives whole has, from `from`. */
+  const count = (key: string, n: number, from?: From) => {
+    words.lists[key] = n
+    stamp(key, from)
+  }
+  return { words, put, set, list, count }
 }
 
 type Gathered = ReturnType<typeof gather>
@@ -157,7 +194,12 @@ type Gathered = ReturnType<typeof gather>
  * it sits in. A copy: the body itself is cached as read.
  */
 export function foldRules(body: PageBody): PageBody {
-  const copy = (section: PageSection): PageSection => ({ name: section.name, lines: [...section.lines], entries: section.entries.map((entry) => ({ name: entry.name, lines: [...entry.lines] })) })
+  const copy = (section: PageSection): PageSection => ({
+    name: section.name,
+    lines: [...section.lines],
+    entries: section.entries.map((entry) => ({ ...entry, lines: [...entry.lines] })),
+    ...(section.edited ? { edited: section.edited } : {}),
+  })
   const opening = copy(body.opening)
   const sections: PageSection[] = []
   for (const section of body.sections) {
@@ -226,8 +268,8 @@ function fieldValue(line: PageLine, labels: ReadonlySet<string>): string | undef
   return undefined
 }
 
-/** What a structured piece takes from a line. */
-type Claim = { at: number; value: string; item?: LabelledItem; label?: string }
+/** What a structured piece takes from a line (`edited`, the line's last edit). */
+type Claim = { at: number; value: string; item?: LabelledItem; label?: string; edited?: string }
 
 /** The first of `places` at or after `pointer`, else the last before it. */
 function pick(places: readonly number[], pointer: number): number | undefined {
@@ -255,13 +297,13 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
   )
   lines.forEach((line, i) => {
     if (line.quote && quoteAt >= 0) {
-      claims[i] = { at: quoteAt, value: line.text }
+      claims[i] = { at: quoteAt, value: line.text, edited: line.edited }
       return
     }
     for (const { at, labels } of fields) {
       const value = fieldValue(line, labels)
       if (value === undefined) continue
-      claims[i] = { at, value }
+      claims[i] = { at, value, edited: line.edited }
       return
     }
   })
@@ -283,13 +325,13 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
     ).forEach((k, j) => {
       if (k === undefined) return
       const { i, label, rest } = candidates[j]
-      claims[i] = { at: items[k].at, value: rest, item: items[k].item, label }
+      claims[i] = { at: items[k].at, value: rest, item: items[k].item, label, edited: lines[i].edited }
     })
   }
 
   const textual = pieces.flatMap((piece, at) => (piece.kind === "text" || piece.kind === "seq" || (piece.kind === "list" && piece.from === "paragraphs") ? [at] : []))
   const bullets = pieces.flatMap((piece, at) => (piece.kind === "list" && piece.from === "items" ? [at] : []))
-  const held: string[][] = pieces.map(() => [])
+  const held: Said[][] = pieces.map(() => [])
   let pointer = 0
   lines.forEach((line, i) => {
     const claim = claims[i]
@@ -297,25 +339,25 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
       pointer = claim.at
       const piece = pieces[claim.at]
       if (piece.kind === "labelled" && claim.item) {
-        out.put(claim.item.label, claim.label)
-        out.put(claim.item.value, claim.value)
+        out.put(claim.item.label, claim.label, claim)
+        out.put(claim.item.value, claim.value, claim)
       } else if (piece.kind === "field") {
         // the first line that gives a field is the field's
-        if (!held[claim.at].length) out.put(piece.slot, claim.value)
-        held[claim.at].push(claim.value)
-      } else held[claim.at].push(claim.value)
+        if (!held[claim.at].length) out.put(piece.slot, claim.value, claim)
+        held[claim.at].push({ text: claim.value, edited: claim.edited })
+      } else held[claim.at].push({ text: claim.value, edited: claim.edited })
       return
     }
     const at = pick(line.item && bullets.length ? bullets : textual, pointer)
     if (at === undefined) return
-    held[at].push(line.text)
+    held[at].push(line)
     pointer = at
   })
 
   pieces.forEach((piece, at) => {
     const words = held[at]
-    if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, words.join("\n\n"))
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(path(piece.prefix, n + 1), line))
+    if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, paragraphs(words), words)
+    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(path(piece.prefix, n + 1), line.text, line))
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words)
   })
 }
@@ -323,7 +365,7 @@ function readPieces(pieces: readonly Piece[], lines: readonly PageLine[], copy: 
 /** A part as the body tells it: its heading (its title, if it has one), its
  *  own lines, and its entries, each matched to the part's by name. */
 function readPart(part: Part, section: PageSection, copy: SiteCopy, out: Gathered) {
-  if (part.title) out.put(part.title, section.name)
+  if (part.title) out.put(part.title, section.name, section)
   const entries = part.entries ?? []
   if (!entries.length) return readPieces(part.pieces, linesOf(section), copy, out)
   readPieces(part.pieces, section.lines, copy, out)

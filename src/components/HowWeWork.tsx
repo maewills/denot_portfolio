@@ -17,6 +17,14 @@ export function HowWeWork({ words }: { words: Words }) {
 
   useScrollEntrance(sectionRef, contentRef, RISE);
 
+  // the paragraphs, in the groups the section sets them in
+  const lead = t("about.body.1");
+  const aside = t("about.body.2");
+  const traits = [t("about.body.3"), t("about.body.4"), t("about.body.5")].filter(Boolean);
+  const maker = t("about.body.6");
+  const craft = t("about.body.7");
+  const closing = t("about.body.8");
+
   return (
     <section
       ref={sectionRef}
@@ -52,53 +60,64 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("about.title")}
           </p>
 
-          {/* Main content */}
+          {/* Main content: a paragraph with no words (an emptied or unticked
+              Site Copy row, src/lib/copy/site-copy.ts HIDEABLE) is left out,
+              and so is a group with none, so nothing leaves a gap */}
           <div className="space-y-8">
-            <div className="space-y-6">
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                {t("about.body.1")}
-              </p><br></br>
-              
-              <p className="text-body text-lg lg:text-xl leading-relaxed italic">
-                {t("about.body.2")}
-              </p>
-            </div>
+            {(lead || aside) && (
+              <div className="space-y-6">
+                {lead && (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                    {lead}
+                  </p>
+                )}
+                {lead && aside && <br />}
+                {aside && (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed italic">
+                    {aside}
+                  </p>
+                )}
+              </div>
+            )}
 
-            <div className="space-y-4">
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                {t("about.body.3")}
-              </p>
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                {t("about.body.4")}
-              </p>
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                {t("about.body.5")}
-              </p>
-            </div>
+            {traits.length > 0 && (
+              <div className="space-y-4">
+                {traits.map((line, i) => (
+                  <p key={i} className="text-body text-lg lg:text-xl leading-relaxed font-light">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            )}
 
             <div className="my-8" style={{ paddingTop: '1.5rem', paddingBottom: '1.5rem' }}>
               <p className="pull-quote" style={{ margin: 0 }}>
                 {t("about.pullquote")}
               </p>
-              
             </div>
 
-            <div className="space-y-6">
-              <p className="text-body text-lg lg:text-xl leading-relaxed">
-                {t("about.body.6")}
-              </p><br></br>
-              
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                {t("about.body.7")}
-              </p><br></br>
+            {(maker || craft) && (
+              <div className="space-y-6">
+                {maker && (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed">
+                    {maker}
+                  </p>
+                )}
+                {maker && craft && <br />}
+                {craft && (
+                  <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                    {craft}
+                  </p>
+                )}
+                <br />
               </div>
+            )}
 
-
-            
-
-            <p className="text-body text-lg lg:text-xl leading-relaxed">
-              {t("about.body.8")}
-            </p>
+            {closing && (
+              <p className="text-body text-lg lg:text-xl leading-relaxed">
+                {closing}
+              </p>
+            )}
 
             <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
               <Link href="/about" className="pg-more-link pencil-arrow">{t("about.more")}</Link>

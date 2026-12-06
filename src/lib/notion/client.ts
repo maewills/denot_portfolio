@@ -1,7 +1,8 @@
 /**
  * The one way the site talks to Notion. Every request goes through the
  * limiter below (three at a time across the server instance), and the
- * official client retries a 429 after the delay Notion asks for. Rows and
+ * official client retries a 429 after the delay Notion asks for. Every read
+ * is asked again after a timeout or a passing server failure (./retry.ts). Rows and
  * blocks come back as Notion holds them: a note keeps its author's dashes.
  * Only the site's own words lose theirs (./dashes.ts).
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
@@ -12,6 +13,7 @@ import * as sdk from "@notionhq/client"
 
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config"
 import { limiter } from "./limit"
+import { again, SERVER } from "./retry"
 import { everyRow } from "./properties"
 import { calmDashes } from "./dashes"
 import { contentQuery, schemaOf, type Schema } from "./posts"
@@ -30,7 +32,12 @@ export type NotionClient = InstanceType<typeof Client>
 /** The API version the site is written against: data sources, not databases.query. */
 export const NOTION_VERSION = "2025-09-03"
 
-const run = limiter(3)
+const limit = limiter(3)
+
+/** A read, through the limiter, asked again after a timeout or a passing
+ *  failure (`also`: statuses the client retries for a GET but not a query),
+ *  giving its place in the limiter back while it waits. */
+const run = <T>(request: () => Promise<T>, also: readonly number[] = []): Promise<T> => again(() => limit(request), { also })
 
 let client: NotionClient | null = null
 let clientKey = ""
@@ -161,7 +168,8 @@ export async function describeDatabase(): Promise<{ schema: Schema; description:
 export async function queryContent(schema: Schema): Promise<NotionRow[]> {
   const id = await dataSourceId()
   const rows = await everyRow(
-    (body) => run(() => notion().dataSources.query({ data_source_id: id, ...body } as never)) as unknown as Promise<RowsPage>,
+    // a query is a POST, so the client never retries its 500 or 503: asked again here
+    (body) => run(() => notion().dataSources.query({ data_source_id: id, ...body } as never), SERVER) as unknown as Promise<RowsPage>,
     contentQuery(schema),
   )
   return rows

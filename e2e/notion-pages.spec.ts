@@ -11,8 +11,9 @@ import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
  * bio; the Links page's first button a new note; Privacy a section renamed
  * where it stands, with a bold label of its own, Your Rights whole and a new
  * footnote under a divider; and the home page a new subtitle and About's
- * first paragraph. An unticked CV row and a row for a page the site does
- * not have are never read.
+ * first paragraph and title, its Site Copy row edited since, so the row's
+ * words win (the newest edit wins). An unticked CV row and a row for a page
+ * the site does not have are never read.
  */
 
 /** The rows' words, as e2e/support/fake-notion-data.mts holds them
@@ -31,7 +32,13 @@ const PRIVACY = {
   rights: ["Ask what we hold about you", "Ask us to delete it"],
   footnote: "Written by lantern light, and read again each autumn.",
 };
-const HOME = { subtitle: "Lanterns for the strange.", about: "Led by Megan Aileen Williams, who still trims every wick herself." };
+const HOME = {
+  subtitle: "Lanterns for the strange.",
+  about: "Led by Megan Aileen Williams, who still trims every wick herself.",
+  // About's title: the body's, written before its Site Copy row was edited, and the row's
+  oldTitle: "A title written before her row was edited",
+  title: "A studio of one, by lantern light",
+};
 
 const words = (key: keyof typeof DEFAULT_COPY) => DEFAULT_COPY[key];
 
@@ -131,6 +138,17 @@ test.describe("a Page row's body set in Notion", () => {
     await expect(about).toContainText(HOME.about);
     await expect(about).not.toContainText(words("about.body.1"));
     await expect(about).toContainText(words("about.body.2"));
-    await expect(about).toContainText(words("about.title"));
+  });
+
+  test("the newest edit wins: a Site Copy row edited after the body's line shows, and an unticked line comes off", async ({ page }) => {
+    await page.goto("/");
+    const about = page.locator("#about");
+    await expect(about).toContainText(HOME.title);
+    await expect(about).not.toContainText(HOME.oldTitle);
+    // About's fourth paragraph, unticked: gone, with no empty paragraph left in its place
+    await expect(about).not.toContainText(words("about.body.4"));
+    await expect(about).toContainText(words("about.body.3"));
+    await expect(about).toContainText(words("about.body.5"));
+    await expect(about.locator("p.text-body")).toHaveCount(7);
   });
 });

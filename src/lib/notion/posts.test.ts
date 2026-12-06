@@ -41,6 +41,7 @@ function row(props: {
   client?: string;
   theme?: string;
   in_trash?: boolean;
+  edited?: string;
 }): NotionRow {
   const p: NonNullable<NotionRow["properties"]> = {
     Title: { type: "title", title: text(props.title ?? "A note") },
@@ -71,7 +72,7 @@ function row(props: {
     object: "page",
     id: props.id ?? "11111111-2222-3333-4444-555555555555",
     created_time: "2026-10-01T09:00:00.000Z",
-    last_edited_time: "2026-11-27T10:00:00.000Z",
+    last_edited_time: props.edited ?? "2026-11-27T10:00:00.000Z",
     in_trash: props.in_trash ?? false,
     cover: props.cover ?? null,
     properties: p,
@@ -164,6 +165,39 @@ describe("readContent", () => {
       row({ id: "e", kind: "Site Copy", title: "privacy.intro", text: "Gone.", in_trash: true }),
     ]);
     expect(content.copy).toEqual({ "hero.title": "Denot", "intro.builds.5": "", "about.body.1": "Line one\nLine two" });
+  });
+
+  it("knows when each slot's row was last edited, to weigh it against a Page row's line", () => {
+    const content = readContent([
+      row({ id: "a", kind: "Site Copy", title: "hero.title", text: "Denot", edited: "2026-12-05T18:01:00.000Z" }),
+      row({ id: "b", kind: "Site Copy", title: "hero.title", text: "A second row loses", edited: "2026-12-06T09:00:00.000Z" }),
+      row({ id: "c", kind: "Site Copy", title: "intro.builds.5", text: "" }),
+    ]);
+    // the time of the row whose words show, not a later duplicate's
+    expect(content.copyEdited).toEqual({ "hero.title": "2026-12-05T18:01:00.000Z", "intro.builds.5": "2026-11-27T10:00:00.000Z" });
+  });
+
+  it("takes a line that can go off its page when its only rows are unticked, and never otherwise", () => {
+    const content = readContent([
+      // merged into another line and unticked: off
+      row({ id: "a", kind: "Site Copy", title: "about.body.2", text: "Merged into about.body.3.", published: false, edited: "2026-12-05T18:00:00.000Z" }),
+      row({ id: "b", kind: "Site Copy", title: "about.body.4", text: "Older.", published: false, edited: "2026-12-04T10:00:00.000Z" }),
+      row({ id: "c", kind: "Site Copy", title: "about.body.4", text: "Newer.", published: false, edited: "2026-12-05T17:58:00.000Z" }),
+      // a duplicate tried out and the original unticked: the ticked row shows
+      row({ id: "d", kind: "Site Copy", title: "intro.builds.1", text: "The original.", published: false }),
+      row({ id: "e", kind: "Site Copy", title: "intro.builds.1", text: "The new words." }),
+      // a Hidden row is put away: it says nothing
+      row({ id: "f", kind: "Site Copy", title: "about.body.5", text: "Put away.", published: false, hidden: true }),
+      // a slot that must keep words: unticked, it shows the code's
+      row({ id: "g", kind: "Site Copy", title: "hero.title", text: "Unticked.", published: false }),
+    ]);
+    expect(content.copy).toEqual({ "about.body.2": "", "about.body.4": "", "intro.builds.1": "The new words." });
+    // when it was unticked, the latest of its rows: a Page row's line edited before gives way
+    expect(content.copyEdited).toEqual({
+      "about.body.2": "2026-12-05T18:00:00.000Z",
+      "about.body.4": "2026-12-05T17:58:00.000Z",
+      "intro.builds.1": "2026-11-27T10:00:00.000Z",
+    });
   });
 
   it("takes em dashes out of the site's own words, never out of a note or a bio", () => {
@@ -411,7 +445,7 @@ describe("readContent", () => {
 });
 
 describe("the query", () => {
-  it("asks a REPO THEM database for ticked posts, people, Site Copy, Work and Page rows, and every Art row", () => {
+  it("asks a REPO THEM database for ticked posts, people, Work and Page rows, and every Site Copy and Art row", () => {
     const schema = schemaOf({ Title: { type: "title" }, Kind: { type: "select" } });
     expect(schema).toEqual({ hasKind: true, titleProperty: "Title" });
     const body = contentQuery(schema)("cursor-2");
@@ -422,8 +456,9 @@ describe("the query", () => {
     const kind = (name: string) => ({ and: [ticked, ofKind(name)] });
     // every slot, not only Field Notes': all the site's words are Site Copy rows
     // and the Work and Art rows, for the book's order and their pictures, and the Page rows, for their bodies;
-    // every Art row, ticked or not, since an unticked one takes its chapter off the Art page
-    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), kind("Site Copy"), kind("Work"), ofKind("Art"), kind("Page")] });
+    // every Site Copy and Art row, ticked or not, since an unticked one takes
+    // its line (one that can go) or its chapter off the page
+    expect(body.filter).toEqual({ or: [kind("Post"), kind("Person"), ofKind("Site Copy"), kind("Work"), ofKind("Art"), kind("Page")] });
     expect(contentQuery(schema)()).not.toHaveProperty("start_cursor");
   });
 

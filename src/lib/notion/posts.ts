@@ -51,6 +51,7 @@ import {
   textOf,
   urlOf,
 } from "./properties"
+import { isHideable } from "@/lib/copy/slots"
 import { calmDashes } from "./dashes"
 import type { Icon, MediaRef, NotionRow, Tag } from "./types"
 
@@ -185,9 +186,15 @@ const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || 
 export type FieldNotesContent = {
   notes: FieldNote[]
   people: Person[]
-  /** Site Copy: slot → a ticked row's words ("" when its Text is blank);
-   *  an unticked row is left out, so the code's words show */
+  /** Site Copy: slot → a ticked row's words ("" when its Text is blank).
+   *  A slot whose only rows are unticked (and not Hidden) is "" when it is a
+   *  line that can go (src/lib/copy/site-copy.ts, HIDEABLE), so it is taken
+   *  off its page; any other unticked row is left out, so the code's words show */
   copy: Record<string, string>
+  /** When each slot in `copy` was last edited in Notion: its ticked row's
+   *  last edit, or its unticked row's. A Page row's line edited before that
+   *  gives way to the row (src/lib/site/page-words.ts) */
+  copyEdited: Record<string, string>
   /** Site Copy rows' Image: slot → the picture (share pictures) */
   pictures: Record<string, MediaRef>
   /** Site Copy rows' Link: slot → the address its words point to */
@@ -294,6 +301,9 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
   const notes: FieldNote[] = []
   const people: Person[] = []
   const copy: Record<string, string> = {}
+  const copyEdited: Record<string, string> = {}
+  // lines that can go whose rows are unticked: slot → the latest such row's edit
+  const copyOff: Record<string, string> = {}
   const pictures: Record<string, MediaRef> = {}
   const links: Record<string, string> = {}
   const workOrder: Record<string, number> = {}
@@ -316,12 +326,21 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       people.push(person)
       continue
     }
-    if (usable(row) && checkboxOf(row, PROPS.published) && kindOf(row) === KINDS.copy) {
+    if (usable(row) && kindOf(row) === KINDS.copy) {
       const key = rowTitle(row)
+      if (!key) continue
+      const edited = row.last_edited_time ?? row.created_time ?? ""
+      if (!checkboxOf(row, PROPS.published)) {
+        // unticked: a line that can go comes off its page, unless a ticked
+        // row says otherwise (below); a Hidden row is put away, and says nothing
+        if (isHideable(key) && !checkboxOf(row, PROPS.hidden) && edited >= (copyOff[key] ?? "")) copyOff[key] = edited
+        continue
+      }
       // the first ticked row for a slot wins, as in REPO THEM
-      if (!key || key in copy) continue
+      if (key in copy) continue
       // the site's own words: no em dashes (./dashes.ts)
       copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim())
+      if (edited) copyEdited[key] = edited
       const picture = filesOf(row, PROPS.image)[0]
       if (picture) pictures[key] = picture
       const link = urlOf(row, PROPS.link)
@@ -360,8 +379,13 @@ export function readContent(rows: NotionRow[]): FieldNotesContent {
       pageRows[slug] = { id: row.id as string, lastEdited: row.last_edited_time ?? row.created_time ?? "" }
     }
   }
+  for (const [key, edited] of Object.entries(copyOff)) {
+    if (key in copy) continue
+    copy[key] = ""
+    if (edited) copyEdited[key] = edited
+  }
   const artOff = [...artUnticked].filter((slug) => !artOn.has(slug))
-  return { notes, people, copy, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff }
+  return { notes, people, copy, copyEdited, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff }
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as
@@ -458,10 +482,9 @@ export function schemaOf(properties: Record<string, { type?: string } | undefine
 /**
  * The body of a data-source query for what the site reads, a page at a time.
  * In a REPO THEM database: ticked posts, people, Site Copy, Work and Page rows, and
- * every Art row, ticked or not, since an unticked one takes its chapter off the Art
- * page; anything else in the database (pages, products, plans) is never fetched. An
- * unticked Site Copy row isn't either: its slot shows the code's words. In a
- * notes-only database: every ticked row.
+ * every Art row and Site Copy row, ticked or not, since an unticked one takes its
+ * chapter, or its line, off the page; anything else in the database (pages,
+ * products, plans) is never fetched. In a notes-only database: every ticked row.
  */
 export function contentQuery(schema: Schema) {
   const published = { property: PROPS.published, checkbox: { equals: true } }
@@ -471,7 +494,8 @@ export function contentQuery(schema: Schema) {
         or: [
           { and: [published, kind(KINDS.post)] },
           { and: [published, kind(KINDS.person)] },
-          { and: [published, kind(KINDS.copy)] },
+          // unticked too: an unticked row takes a line that can go off its page
+          kind(KINDS.copy),
           { and: [published, kind(KINDS.work)] },
           // unticked too: an unticked Art row takes its chapter off the page
           kind(KINDS.art),

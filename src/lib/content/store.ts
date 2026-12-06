@@ -41,8 +41,10 @@ export type SiteContent = {
   /** the authors notes can name */
   people: Person[]
   /** Site Copy as Notion has it: ticked rows' words by slot (src/lib/copy/slots.ts),
+   *  "" for a line that can go whose rows are unticked (src/lib/notion/posts.ts),
    *  with the Work rows' words laid over their work's slots (src/lib/site/work-words.ts)
-   *  and the Page rows' bodies over their page's (src/lib/site/page-words.ts) */
+   *  and the Page rows' bodies over their page's, line by line, the newest edit
+   *  winning (src/lib/site/page-words.ts) */
   copy: SiteCopy
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>
@@ -85,12 +87,12 @@ async function workBodies(pages: Record<string, WorkPage>): Promise<Record<strin
 }
 
 /**
- * A Page row's body, as written, cached by the row's last edit as a Work
- * row's is: it is read as the page's slots against Site Copy as it is now,
- * each time the rows are (src/lib/site/page-words.ts).
+ * A Page row's body, as written, with each line's last edit, cached by the
+ * row's last edit as a Work row's is: it is read as the page's slots against
+ * Site Copy as it is now, each time the rows are (src/lib/site/page-words.ts).
  */
 function getPageBody(page: RowPage): Promise<PageBody> {
-  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v2", page.id, page.lastEdited], {
+  return unstable_cache(async () => readPageBody(await fetchBlockTree(page.id, listChildren)), ["page-body-v3", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
   })()
@@ -106,13 +108,14 @@ async function pageBodies(rows: Record<string, RowPage>): Promise<Record<string,
 
 async function fetchSiteContent(): Promise<SiteContent> {
   const { schema, description } = await describeDatabase()
-  const { workPages, pageRows, ...content } = readContent(await queryContent(schema))
+  const { workPages, pageRows, copyEdited, ...content } = readContent(await queryContent(schema))
   // a notes-only database has no Site Copy: its own description is Field Notes' intro
   if (!schema.hasKind && description && content.copy["field-notes.intro"] === undefined) content.copy["field-notes.intro"] = description
   const [works, pages] = await Promise.all([workBodies(workPages), pageBodies(pageRows)])
   // a Work row's words, and its body, fill its work's slots, over their Site Copy rows';
-  // a Page row's body fills its page's
-  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages) }
+  // a Page row's body fills its page's, line by line, unless the line's Site
+  // Copy row was edited since: the newest edit wins
+  return { ...content, copy: withPageWords(withWorkWords(content.copy, content.workWords, works), pages, copyEdited) }
 }
 
 /**
@@ -121,7 +124,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
  * "there are no notes": the previous answer is served instead and the next
  * request tries again.
  */
-const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v11"], {
+const getSiteContentCached = unstable_cache(fetchSiteContent, ["site-content-v12"], {
   revalidate: 60,
   tags: [SITE_TAG],
 })
