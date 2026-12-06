@@ -1,15 +1,17 @@
 /**
  * The sums behind the link-in-bio page's landscape (docs/links.md), and the
- * three places that must agree on them: this module, the script that cuts
- * the layers (scripts/links-scene.py) and the page's stylesheet
- * (src/app/links/links.css).
+ * places that must agree on them: this module and the script that cuts the
+ * layers (scripts/links-scene.py) both read scene.json; the page's
+ * stylesheet (src/app/links/links.css) is held to this module here.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { declared, keyframes, stylesheet } from "@/test/css";
 import {
   DOLLY,
+  LEAF_SPRITES,
   LEAN,
   REACH,
   SCENE_LAYERS,
@@ -28,7 +30,15 @@ import {
 } from "./parallax";
 
 const root = path.resolve(__dirname, "../../..");
-const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+const links = stylesheet("src/app/links/links.css");
+/** Every url(...) the stylesheet asks for. */
+const declaredUrls = (sheet: typeof links): string[] => {
+  const found: string[] = [];
+  sheet.walkDecls((decl) => {
+    for (const [, url] of decl.value.matchAll(/url\(["']?([^"')]+)["']?\)/g)) found.push(url);
+  });
+  return found;
+};
 
 describe("the layers", () => {
   it("run back to front, each nearer one moving at least as far", () => {
@@ -47,17 +57,6 @@ describe("the layers", () => {
     expect(depth("ground-far")).toBe(depth("right"));
   });
 
-  it("are cut at the depths they are moved at", () => {
-    const script = read("scripts/links-scene.py");
-    const match = script.match(/^DEPTH = \{(.+)\}$/m);
-    expect(match, "DEPTH in scripts/links-scene.py").not.toBeNull();
-    const cut = Object.fromEntries(
-      [...match![1].matchAll(/"([\w-]+)":\s*([\d.]+)/g)].map(([, name, value]) => [name, Number(value)]),
-    );
-    expect(cut).toEqual(Object.fromEntries(SCENE_LAYERS.map((layer) => [layer.name, layer.depth])));
-    const order = script.match(/^ORDER = \[(.+)\]$/m)?.[1].match(/[\w-]+/g);
-    expect(order).toEqual(SCENE_LAYERS.map((layer) => layer.name));
-  });
 
   it("are each served, as the size the script cuts them", () => {
     for (const { name } of SCENE_LAYERS) {
@@ -70,30 +69,25 @@ describe("the layers", () => {
   });
 
   it("has a sprite for every autumn leaf the stylesheet lets fall", () => {
-    const css = read("src/app/links/links.css");
-    const leaves = [...css.matchAll(/\/links\/(leaf-\d+)\.webp/g)].map(([, name]) => name);
+    const leaves = [...new Set(declaredUrls(links).flatMap((url) => /^\/links\/(leaf-\d+)\.webp$/.exec(url)?.[1] ?? []))];
     expect(leaves.length).toBeGreaterThan(0);
-    const cut = read("scripts/links-scene.py").match(/^LEAVES = \[(.+)\]$/m)![1].split(",").length;
     for (const name of leaves) {
-      expect(Number(name.split("-")[1])).toBeLessThanOrEqual(cut);
+      expect(Number(name.split("-")[1])).toBeLessThanOrEqual(LEAF_SPRITES);
       expect(existsSync(path.join(root, "public/links", `${name}.webp`)), name).toBe(true);
     }
   });
 
   it("walk into the picture in CSS by the same distance as the script fallback", () => {
-    const css = read("src/app/links/links.css");
-    const walk = css.match(/@keyframes bio-walk \{[^}]*\}/)?.[0] ?? "";
+    const walk = keyframes(links, "bio-walk").map(({ declarations }) => Object.values(declarations).join(" ")).join(" ");
     expect(walk).toContain(`var(--depth) * -${TRAVEL}px`);
     expect(walk).toContain(`1 + var(--depth) * ${DOLLY}`);
-    expect(css).toMatch(/animation-timeline:\s*scroll\(root block\)/);
+    expect(declared(links, "animation-timeline")).toContain("scroll(root block)");
   });
 
   it("fade into the page once, at the stops the script measured", () => {
-    const script = read("scripts/links-scene.py");
-    const css = read("src/app/links/links.css");
-    const stops = css.match(/linear-gradient\(180deg, #000 ([\d.]+)%, transparent ([\d.]+)%\)/);
-    expect(stops, "the frame's mask in links.css").not.toBeNull();
-    expect(script).toContain("links.css");
+    const masks = [...declared(links, "mask-image"), ...declared(links, "-webkit-mask-image")];
+    const stops = masks.map((mask) => /linear-gradient\(180deg, #000 ([\d.]+)%, transparent ([\d.]+)%\)/.exec(mask)).find(Boolean);
+    expect(stops, "the frame's mask in links.css").toBeTruthy();
     expect(Number(stops![1])).toBeLessThan(Number(stops![2]));
   });
 });

@@ -262,18 +262,14 @@ export function Hero({ words }: { words: Words }) {
 
             <HauntedScene />
 
-      {/* Dark cinematic overlay (fades out on load) */}
+      {/* Dark cinematic overlay (fades out on load); its night is drawn in globals.css */}
       {/* On mobile: CSS .hero-overlay animation handles the fade (immune to
           React re-renders). On desktop: GSAP tweens opacity directly.
           No inline opacity here: React must not override JS/CSS values.  */}
       <div
         ref={overlayRef}
         className="absolute inset-0 pointer-events-none hero-overlay"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%)",
-          zIndex: 10,
-        }}
+        style={{ zIndex: 10 }}
         aria-hidden="true"
       />
 

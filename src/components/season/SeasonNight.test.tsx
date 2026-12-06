@@ -35,9 +35,9 @@ afterEach(() => {
 });
 
 /** A change of season asking for the night; whether the night took it on. */
-function night(season: NightDetail["season"]) {
+function night(season: NightDetail["season"], restart = false) {
   const swap = vi.fn();
-  const event = new CustomEvent<NightDetail>(SEASON_NIGHT_EVENT, { detail: { swap, season, restart: false }, cancelable: true });
+  const event = new CustomEvent<NightDetail>(SEASON_NIGHT_EVENT, { detail: { swap, season, restart }, cancelable: true });
   act(() => void window.dispatchEvent(event));
   return { swap, taken: event.defaultPrevented };
 }
@@ -69,5 +69,15 @@ describe("SeasonNight", () => {
     act(() => animations[1].finish());
     expect(newer.swap).toHaveBeenCalledTimes(1);
     expect(older.swap).not.toHaveBeenCalled();
+  });
+
+  it("starting the page again, falls to the restart night and puts the page's pieces away with the day; in place, leaves them be", () => {
+    const sky = () => document.querySelector(".season-night")!;
+    night("winter", true);
+    expect(document.documentElement.dataset.night).toBe("restart");
+    expect(sky().hasAttribute("data-restart")).toBe(true);
+    night("spring");
+    expect(document.documentElement.dataset.night).toBeUndefined();
+    expect(sky().hasAttribute("data-restart")).toBe(false);
   });
 });

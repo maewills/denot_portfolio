@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { RESTART_GRACE_MS, SEASON_NIGHT_EVENT, pageReload, type NightDetail } from "@/lib/season/store";
+import { DAWN_MS, DUSK_MS, RESTART_GRACE_MS, SEASON_NIGHT_EVENT, pageReload, type NightDetail } from "@/lib/season/store";
 import { NIGHT_RGB } from "@/lib/season/season";
 import { ScrollTrigger } from "@/lib/gsap";
 
-/** Dusk, then dawn, in milliseconds. */
-export const DUSK_MS = 500;
-export const DAWN_MS = 2600;
 
 /**
  * Night between seasons. A change of season is never a colour fade: dusk

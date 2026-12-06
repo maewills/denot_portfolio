@@ -4,17 +4,18 @@
  * against the darkest paper each sits on: the page, the cards' parchment and
  * the code block.
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 
+import { allRules, rule, section, stylesheet } from "@/test/css";
 import { SEASONS } from "../season/season";
 import { seasonValue } from "../season/tokens-css";
 import { CODE_GROUND, FIELD_NOTES_CODE, SEASONED_CODE } from "./highlight";
 import { NOTION_COLOR_CLASSES } from "./notion-colors";
 
-const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
-const fieldNotes = css.slice(css.indexOf("/* ─── Field Notes"));
+const css = stylesheet("src/app/globals.css");
+const HEADING = "─── Field Notes";
+const fieldNotes = section(css, HEADING);
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -30,18 +31,19 @@ export const contrast = (a: string, b: string) => {
 const PAGE = "#eddba9";
 const CARD = "#e6cc98";
 
-/** A class's `color:` in the Field Notes section. */
-const colorOf = (cls: string) => fieldNotes.match(new RegExp(`\\.${cls} \\{[^}]*?\\bcolor: (#[0-9a-f]{6})`, "i"))?.[1];
-const backgroundOf = (cls: string) => fieldNotes.match(new RegExp(`\\.${cls} \\{[^}]*?background-color: (#[0-9a-f]{6})`, "i"))?.[1];
+/** A class's colour, and its background's, in the Field Notes section. */
+const colorOf = (cls: string) => rule(fieldNotes, `.${cls}`).color;
+const backgroundOf = (cls: string) => rule(fieldNotes, `.${cls}`)["background-color"];
 
 describe("Field Notes' styles", () => {
   it("are all new: nothing above the Field Notes section uses their names", () => {
-    const before = css.slice(0, css.indexOf("/* ─── Field Notes"));
-    expect(before).not.toMatch(/\.(fn|n)-[a-z]/);
+    const heading = css.nodes.findIndex((node) => node.type === "comment" && node.text.startsWith(HEADING));
+    const before = allRules(postcss.root({ nodes: css.nodes.slice(0, heading).map((node) => node.clone()) }));
+    expect(before.filter(({ selector }) => /\.(fn|n)-[a-z]/.test(selector))).toEqual([]);
   });
 
   it("define every Notion colour class the renderer can make", () => {
-    for (const cls of NOTION_COLOR_CLASSES) expect(fieldNotes, cls).toContain(`.${cls} {`);
+    for (const cls of NOTION_COLOR_CLASSES) expect(() => rule(fieldNotes, `.${cls}`), cls).not.toThrow();
   });
 
   it("keep Notion's text colours readable on the page and on their own highlight", () => {
@@ -78,7 +80,7 @@ describe("Field Notes' styles", () => {
     for (const fg of colours) expect(contrast(fg, CODE_GROUND), fg).toBeGreaterThanOrEqual(5);
     // the block's paper is the ground's season token; its autumn value is CODE_GROUND
     expect(SEASONED_CODE[CODE_GROUND]).toBe("var(--k-efe0bb)");
-    expect(fieldNotes).toContain(`background: ${SEASONED_CODE[CODE_GROUND]};`);
+    expect(allRules(fieldNotes).some(({ declarations }) => declarations.background === SEASONED_CODE[CODE_GROUND])).toBe(true);
     // in each season: the seasoned paper, ink and comments, and the syntax colours as they are
     const hex = ([r, g, b]: number[]) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
     for (const season of SEASONS) {

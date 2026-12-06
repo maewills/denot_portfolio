@@ -336,7 +336,7 @@
    "Entrances"), the stamps and the cookie pop-up, which sits above the night.
    What is left under it is just the landscape, which is what the page that
    starts again opens on: none of its pieces are there yet. Over the dusk's
-   own time, DUSK_MS. */
+   own time, DUSK_MS (src/lib/season/store.ts). */
 :root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket) {
   opacity: 0 !important;
   transition: opacity 0.5s ease-in !important;

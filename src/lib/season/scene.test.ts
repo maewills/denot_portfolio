@@ -1,4 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
+
+import { allRules, keyframes, media, rule, stylesheet } from "@/test/css";
+
+const seasons = stylesheet("src/app/seasons.css");
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, sceneRandom } from "./cover";
@@ -237,9 +241,7 @@ describe("drawScene", () => {
   });
 
   it("autumn: the candle flickers unevenly and never goes out", () => {
-    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
-    const body = css.match(/@keyframes season-candle \{([\s\S]*?)\n\}/)![1];
-    const steps = [...body.matchAll(/([\d.]+)%(?:, [\d.]+%)? \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const steps = keyframes(seasons, "season-candle").map(({ at, declarations }) => [parseFloat(at), Number(declarations.opacity)]);
     expect(steps.length).toBeGreaterThan(8);
     for (const [, opacity] of steps) {
       expect(opacity).toBeGreaterThan(0.7);
@@ -518,18 +520,23 @@ describe("drawScene", () => {
   });
 
   it("spring: lanterns sway and the light breathes gently, and hold still with reduced motion", () => {
-    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
-    const turns = [...css.match(/@keyframes season-paper-sway \{([\s\S]*?)\n\}/)![1].matchAll(/rotate\((-?[\d.]+)deg\)/g)].map((m) => Number(m[1]));
+    const turns = keyframes(seasons, "season-paper-sway").flatMap(({ declarations }) =>
+      [...(declarations.transform ?? "").matchAll(/rotate\((-?[\d.]+)deg\)/g)].map((m) => Number(m[1])),
+    );
+    expect(turns.length).toBeGreaterThan(1);
     expect(Math.max(...turns)).toBeLessThanOrEqual(3);
     expect(Math.min(...turns)).toBeGreaterThanOrEqual(-3);
     expect(Math.max(...turns)).toBe(-Math.min(...turns));
     // from where it hangs
-    expect(css).toMatch(/\.season-paper-sway \{[^}]*transform-origin: 50% 0;/);
-    const dims = [...css.match(/@keyframes season-paper-breathe \{([\s\S]*?)\n\}/)![1].matchAll(/opacity: ([\d.]+)/g)].map((m) => Number(m[1]));
+    expect(rule(seasons, ".season-paper-sway")["transform-origin"]).toBe("50% 0");
+    const dims = keyframes(seasons, "season-paper-breathe").flatMap(({ declarations }) => (declarations.opacity === undefined ? [] : [Number(declarations.opacity)]));
+    expect(dims.length).toBeGreaterThan(1);
     // never out, nor near it: a light breathing, not a flash
     expect(Math.min(...dims)).toBeGreaterThan(0.75);
-    const still = css.slice(css.indexOf("/* ── Reduced motion"));
-    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) expect(still, piece).toContain(`${piece},`);
+    const still = allRules(media(seasons, "(prefers-reduced-motion: reduce)"));
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) {
+      expect(still.some(({ selector, declarations }) => selector.split(", ").includes(piece) && declarations.animation === "none"), piece).toBe(true);
+    }
   });
 
   it("spring's light belongs to spring only", () => {
@@ -675,10 +682,12 @@ describe("drawScene", () => {
   });
 
   it("spring: the glitter is a brief spark, two to a cycle, unevenly spaced, and dark the rest of the time", () => {
-    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
     const sparksIn = (name: string) => {
-      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))![1];
-      const steps = [...body.matchAll(/([\d.]+)% \{ opacity: ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      // every step, each of a shared step's stops on its own, in order
+      const steps = keyframes(seasons, name)
+        .filter(({ declarations }) => declarations.opacity !== undefined)
+        .flatMap(({ at, declarations }) => at.split(", ").map((stop) => [parseFloat(stop), Number(declarations.opacity)]))
+        .sort(([a], [b]) => a - b);
       // each spark: a run of lit steps between two dark ones
       const sparks: { from: number; to: number; peak: number; at: number }[] = [];
       steps.forEach(([when, opacity], i) => {
@@ -1098,32 +1107,31 @@ describe("ground artwork", () => {
   });
 
   it("the glow is warm, soft and fades to nothing; each clock in it has a halo; it gives way to words and the nav", () => {
-    const css = readFileSync(join(process.cwd(), "src/app/seasons.css"), "utf8");
-    const rule = /\.season-ground-glow \{([^}]*)\}/.exec(css)![1];
+    const glow = rule(seasons, ".season-ground-glow");
     // behind everything in the ground, and never in the way of a click
-    expect(rule).toMatch(/z-index: 0;/);
-    expect(rule).toMatch(/pointer-events: none;/);
+    expect(glow["z-index"]).toBe("0");
+    expect(glow["pointer-events"]).toBe("none");
     // never taller than GroundGlow.tsx allows it, below the nav
-    expect(rule).toMatch(/max-height: var\(--glow-max, none\);/);
+    expect(glow["max-height"]).toBe("var(--glow-max, none)");
     // a warm light: more red than green, more green than blue
-    const [r, g, b] = /--glow: (\d+) (\d+) (\d+);/.exec(rule)!.slice(1).map(Number);
+    const [r, g, b] = glow["--glow"].split(" ").map(Number);
     expect(r).toBeGreaterThan(g);
     expect(g).toBeGreaterThan(b + 50);
     // soft: never more than two thirds opaque, and every layer fading to nothing
-    const alphas = [...rule.matchAll(/\/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    const alphas = [...Object.values(glow).join(";").matchAll(/\/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
     expect(Math.max(...alphas)).toBeLessThanOrEqual(0.66);
-    const fade = /--glow-fade: ([^;]*);/.exec(rule)![1];
+    const fade = glow["--glow-fade"];
     expect(fade.trim()).toMatch(/\/ 0\)$/);
-    const layers = /background:([^;]*);/.exec(rule)![1];
+    const layers = glow.background;
     expect(layers.match(/radial-gradient\([^)]*var\(--glow-fade\)\)/g)!.length).toBeGreaterThanOrEqual(4);
     expect(layers.trim()).toMatch(/\/ 0\) 60%\)$/);
     // a halo round each clock, of the same warm light, as wide as GROUND_ART.glow gives it
-    const halo = /\.season-ground-glow ~ \.season-ground-standing \{([^}]*)\}/.exec(css)![1];
-    expect(halo).toMatch(/filter: drop-shadow\(0 0 var\(--glow-halo, \d+px\) rgb\(255 \d+ \d+ \/ 0\.\d+\)\);/);
+    const halo = rule(seasons, ".season-ground-glow ~ .season-ground-standing").filter;
+    expect(halo).toMatch(/^drop-shadow\(0 0 var\(--glow-halo, \d+px\) rgb\(255 \d+ \d+ \/ 0\.\d+\)\)$/);
     // over words it rises only to their lowest line, fading in softly round them
-    const clear = /\.season-ground-glow\[data-clear\] \{([^}]*)\}/.exec(css)![1];
+    const clear = rule(seasons, ".season-ground-glow[data-clear]");
     for (const property of ["-webkit-mask-image", "mask-image"]) {
-      const mask = new RegExp(`(?:^|\\s)${property}:([^;]*);`).exec(clear)![1];
+      const mask = clear[property];
       expect(mask, property).toContain("transparent var(--clear-left), transparent var(--clear-right)");
       expect(mask, property).toContain("transparent var(--clear-height)");
       const feathers = [...mask.matchAll(/var\(--clear-(?:left|right|height)\) [-+] (\d+)px/g)].map((m) => Number(m[1]));

@@ -6,22 +6,21 @@
  * src/components/links/BioMotion.tsx. docs/links.md tells the whole story.
  */
 
+import scene from "./scene.json";
+
 /** One layer of the painting, back to front. `depth` is how far it moves for
  *  one unit of parallax: 0 would stand still, 1 moves the full reach. */
 export type SceneLayer = { name: string; depth: number };
 
 /**
- * Back to front, as scripts/links-scene.py cuts them (its DEPTH must match:
- * a test holds the two together). The meadow's far band moves with the trees
- * whose feet it covers, so the two never part.
+ * Back to front, at the depths scripts/links-scene.py cuts them at: both read
+ * them from scene.json, so they cannot part. The meadow's far band moves with
+ * the trees whose feet it covers, so the two never part either.
  */
-export const SCENE_LAYERS: readonly SceneLayer[] = [
-  { name: "back", depth: 0.15 },
-  { name: "right", depth: 0.42 },
-  { name: "ground-far", depth: 0.42 },
-  { name: "ground-near", depth: 0.75 },
-  { name: "left", depth: 0.9 },
-];
+export const SCENE_LAYERS: readonly SceneLayer[] = scene.layers;
+
+/** How many drifting leaves the script writes (leaf-1.webp onwards), from which of the site's leaves. */
+export const LEAF_SPRITES = scene.leaves.length;
 
 /** Where a layer's picture is served. */
 export const layerSrc = (name: string) => `/links/${name}.webp`;

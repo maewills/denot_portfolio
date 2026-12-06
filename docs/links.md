@@ -146,9 +146,9 @@ That writes each layer over a checkerboard, the layers stacked at rest
 (which must match the painting), and the scene pulled apart both ways, to
 check for ghosts by eye. The zones in `covers()` are fractions of the
 painting: a new painting may need them moved. Copy the fade stops it prints
-into the mask on `.bio-scene-frame`. Depths live in two places, the script's
-`DEPTH` and `SCENE_LAYERS` in `src/lib/links/parallax.ts`; a test fails if
-they differ.
+into the mask on `.bio-scene-frame`. The layers' depths and the drifting
+leaves live in one place, `src/lib/links/scene.json`, which the script and
+`src/lib/links/parallax.ts` both read.
 
 ## Where the code is
 

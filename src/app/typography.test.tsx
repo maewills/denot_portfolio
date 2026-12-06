@@ -7,36 +7,27 @@
  *   2. Ysabeau Office paragraphs are tightened slightly (-0.01em).
  *   3. Small UI text is Medium (500) or SemiBold (600), never lighter.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { Hero } from "@/components/home/Hero";
+import { LegalPage } from "@/components/LegalPage";
+import { resolveCopy } from "@/lib/copy/slots";
+import { HOME_SLOTS } from "@/lib/copy/surfaces";
+import type { Rule } from "postcss";
+
+import { allRules, css as parse, declarationsOf, declared, rule, section, stylesheet, uses } from "@/test/css";
+import { sourceFiles } from "@/test/files";
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-const css = read("src/app/globals.css");
+const css = stylesheet("src/app/globals.css");
 const layout = read("src/app/layout.tsx");
 
-/** The declarations of the first rule whose selector list is exactly `selector`. */
-const rule = (source: string, selector: string) => {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/,\s*/g, ",\\s*");
-  const match = new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(source);
-  if (!match) throw new Error(`no rule for ${selector}`);
-  return Object.fromEntries(
-    match[1]
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .split(";")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => [line.slice(0, line.indexOf(":")).trim(), line.slice(line.indexOf(":") + 1).trim()]),
-  );
-};
-
-const sources = (dir: string): string[] =>
-  readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(dir, entry.name);
-    if (entry.isDirectory()) return sources(file);
-    return /\.(tsx?|css)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [file] : [];
-  });
+const sources = (dir: string) => sourceFiles(dir, /\.(tsx?|css)$/);
 
 describe("the fonts the site loads", () => {
   it("are served from the site itself: nothing in the source links to Google Fonts", () => {
@@ -52,10 +43,10 @@ describe("the fonts the site loads", () => {
   });
 
   it("are named by the display, sans and hand tokens: the variable first, the family by name if it is missing", () => {
-    expect(css).toMatch(/--font-display:\s*var\(--font-fraunces, "Fraunces"\), "Iowan Old Style", "Palatino Linotype", serif;/);
-    expect(css).toMatch(/--font-sans:\s*var\(--font-ysabeau-office, "Ysabeau Office"\), system-ui, -apple-system, sans-serif;/);
-    expect(css).toMatch(/--font-serif:\s*var\(--font-display\)/);
-    expect(css).toMatch(/--font-hand:\s*var\(--font-reenie-beanie, "Reenie Beanie"\), "Bradley Hand", cursive;/);
+    expect(declared(css, "--font-display")).toEqual(['var(--font-fraunces, "Fraunces"), "Iowan Old Style", "Palatino Linotype", serif']);
+    expect(declared(css, "--font-sans")).toEqual(['var(--font-ysabeau-office, "Ysabeau Office"), system-ui, -apple-system, sans-serif']);
+    expect(declared(css, "--font-serif")).toEqual(["var(--font-display)"]);
+    expect(declared(css, "--font-hand")).toEqual(['var(--font-reenie-beanie, "Reenie Beanie"), "Bradley Hand", cursive']);
   });
 
   it("are set through the tokens only: no rule or component names a family itself", () => {
@@ -77,7 +68,7 @@ describe("the fonts the site loads", () => {
 
 describe("the handwriting face", () => {
   it("is used only for pencilled words: the name inside the cover and the signatures", () => {
-    const users = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-hand\)[^{}]*\}/g)].map((m) => m[1].trim().split("\n").pop());
+    const users = uses(css, "var(--font-hand)").map(({ selector }) => selector);
     expect(users).toEqual([".hand", ".fn-signoff-mark"]);
     const inline = sources("src").filter((file) => file.endsWith(".tsx") && read(file).includes("--font-hand"));
     expect(inline).toEqual([]);
@@ -94,18 +85,27 @@ describe("large Fraunces headings", () => {
   });
 
   it("hold in the case study and the Selected Work book too", () => {
-    const study = read("src/components/case-study/CaseStudy.module.css");
-    const folio = read("src/components/folio/Folio.module.css");
+    const study = stylesheet("src/components/case-study/CaseStudy.module.css");
+    const folio = stylesheet("src/components/folio/Folio.module.css");
     expect(rule(study, ".title")["letter-spacing"]).toBe("-0.03em");
     expect(rule(study, ".title").font).toMatch(/\/ 1 var\(--font-display\)$/);
     expect(rule(folio, ".name")).toMatchObject(solid);
   });
 
   it("hold where a heading sets its own type inline", () => {
-    const hero = read("src/components/home/Hero.tsx");
-    expect(hero.match(/letterSpacing: "-0\.03em",\s*lineHeight: 1,/g)).toHaveLength(2);
+    /** The inline style of each heading drawn, by its tag. */
+    const headings = (html: string) => [...html.matchAll(/<(h[12])\b[^>]*style="([^"]*)"/g)].map(([, tag, style]) => ({ tag, style }));
+    const set = (style: string) => {
+      const { "letter-spacing": tracking, "line-height": leading } = declarationsOf(parse(`a{${style}}`).first as Rule);
+      return tracking === "-0.03em" && leading === "1";
+    };
+    const hero = headings(renderToStaticMarkup(createElement(Hero, { words: resolveCopy({}, HOME_SLOTS) })));
+    expect(hero.map(({ tag }) => tag)).toEqual(["h1", "h2"]);
+    for (const { style } of hero) expect(set(style), style).toBe(true);
     // Privacy and Terms: both titles are the legal page's
-    expect(read("src/components/LegalPage.tsx")).toMatch(/letterSpacing: '-0\.03em',[\s\S]{0,80}lineHeight: 1,/);
+    const legal = headings(renderToStaticMarkup(<LegalPage back="Back" title="Title" footnote="">{null}</LegalPage>));
+    expect(legal.map(({ tag }) => tag)).toEqual(["h1"]);
+    expect(set(legal[0].style), legal[0].style).toBe(true);
     for (const page of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) expect(read(page)).toContain("<LegalPage ");
   });
 });
@@ -118,13 +118,16 @@ describe("Ysabeau Office paragraphs", () => {
   });
 
   it("leave monospace alone", () => {
-    const mono = [...css.matchAll(/font-family: ui-monospace[^;]*;\s*([a-z-]+: [^;]+;)/g)].map((m) => m[1]);
+    const mono = allRules(css).filter(({ declarations }) => declarations["font-family"]?.startsWith("ui-monospace"));
     expect(mono.length).toBeGreaterThanOrEqual(3);
-    expect(new Set(mono)).toEqual(new Set(["letter-spacing: 0;"]));
+    for (const { selector, declarations } of mono) expect(declarations["letter-spacing"], selector).toBe("0");
   });
 });
 
 describe("small UI text", () => {
+  /** A size set in rem, else 1 (unset, or in another unit, it is not small type). */
+  const rem = (size: string | undefined) => Number(/^(\d*\.?\d+)rem$/.exec(size ?? "")?.[1] ?? 1);
+
   it("is Medium or SemiBold in the shared classes", () => {
     for (const selector of [".btn", ".text-small", ".text-caption"]) {
       expect(Number(rule(css, selector)["font-weight"])).toBeGreaterThanOrEqual(500);
@@ -134,25 +137,16 @@ describe("small UI text", () => {
   });
 
   it("is never lighter than Medium anywhere a rule sets type under 0.9rem", () => {
-    const light = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .map(([, selector, body]) => ({
-        selector: selector.trim(),
-        size: Number(/font-size:\s*(0\.\d+)rem/.exec(body)?.[1] ?? 1),
-        weight: Number(/font-weight:\s*(\d+)/.exec(body)?.[1] ?? NaN),
-      }))
-      .filter(({ size, weight }) => size < 0.9 && weight < 500)
+    const light = allRules(css)
+      .filter(({ declarations }) => rem(declarations["font-size"]) < 0.9 && Number(declarations["font-weight"]) < 500)
       .map(({ selector }) => selector);
     expect(light).toEqual([]);
   });
 
   it("is SemiBold at 0.7rem and under in Field Notes", () => {
-    const thin = [...css.slice(css.indexOf("/* ─── Field Notes")).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .filter(([, , body]) => {
-        const size = Number(/font-size:\s*(0\.\d+)rem/.exec(body)?.[1] ?? 1);
-        const weight = /font-weight:\s*(\d+)/.exec(body)?.[1];
-        return size <= 0.7 && weight !== undefined && Number(weight) < 600;
-      })
-      .map(([, selector]) => selector.trim());
+    const thin = allRules(section(css, "─── Field Notes"))
+      .filter(({ declarations }) => rem(declarations["font-size"]) <= 0.7 && Number(declarations["font-weight"]) < 600)
+      .map(({ selector }) => selector);
     expect(thin).toEqual([]);
   });
 });

@@ -48,6 +48,10 @@ export const OPENING_SELECTOR = "[data-season-opening]";
  *  season changes in place after all, and day breaks (ms). */
 export const RESTART_GRACE_MS = 5000;
 
+/** The night's dusk, then dawn (SeasonNight, seasons.css), in milliseconds. */
+export const DUSK_MS = 500;
+export const DAWN_MS = 2600;
+
 /** In sessionStorage while a page that started again is loading. */
 export const STARTED_AGAIN_KEY = "denot-started-again";
 

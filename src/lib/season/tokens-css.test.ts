@@ -30,10 +30,13 @@ import {
   type Rgb,
 } from "./palette";
 import { NIGHT_RGB, SEASONS, THEME_COLOR } from "./season";
+import { allRules, rule, stylesheet } from "@/test/css";
 import { TOKENS_FILE, buildSeasonTokens, seasonValue, themeColors, usedTokens } from "./tokens-css";
 
 const root = process.cwd();
 const css = readFileSync(path.join(root, TOKENS_FILE), "utf8");
+/** Autumn's tokens: the sheet's :root, which every season starts from. */
+const autumn = rule(stylesheet(TOKENS_FILE), ":root");
 const OTHERS = ["winter", "spring", "summer"] as const;
 
 describe("season-tokens.css", () => {
@@ -44,38 +47,34 @@ describe("season-tokens.css", () => {
   it("gives autumn every literal exactly as written", () => {
     const tokens = usedTokens(root);
     expect(tokens.length).toBeGreaterThan(40);
-    const autumn = css.slice(css.indexOf(":root {"), css.indexOf("\n}"));
     for (const token of tokens) {
       const name = token.slice(4);
       const literal = name.includes("-") ? name.split("-").join(" ") : `#${name}`;
-      expect(autumn).toContain(`  ${token}: ${literal};`);
+      expect(autumn[token], token).toBe(literal);
       expect(tokenValue(token, "autumn")).toBe(literal);
     }
     // The night sky, the footer strip, the slider and the picture's grade, as in production.
-    for (const line of [
-      "--night-rgb: 21 12 42;",
-      "--strip: #4a3b32;",
-      "--slider-before-rgb: 21 12 42;",
-      "--slider-after-rgb: 255 146 69;",
-      "--hero-grade: contrast(1.05) saturate(1.1);",
-      "--hero-grade-soft: blur(3px) contrast(1.1) saturate(1.3);",
+    expect(autumn).toMatchObject({
+      "--night-rgb": "21 12 42",
+      "--strip": "#4a3b32",
+      "--slider-before-rgb": "21 12 42",
+      "--slider-after-rgb": "255 146 69",
+      "--hero-grade": "contrast(1.05) saturate(1.1)",
+      "--hero-grade-soft": "blur(3px) contrast(1.1) saturate(1.3)",
       // the slider's words and the wash behind them: exactly as they were written
-      "--slider-ink: black;",
-      "--slider-title: var(--k-2c1810);",
-      "--slider-mark-rgb: var(--k-26-15-2);",
-      "--slider-label-rgb: var(--slider-before-rgb);",
-      "--slider-veil-rgb: var(--k-246-150-84);",
-    ]) {
-      expect(autumn).toContain(line);
-    }
-    expect(autumn).toContain("--k-246-150-84: 246 150 84;");
+      "--slider-ink": "black",
+      "--slider-title": "var(--k-2c1810)",
+      "--slider-mark-rgb": "var(--k-26-15-2)",
+      "--slider-label-rgb": "var(--slider-before-rgb)",
+      "--slider-veil-rgb": "var(--k-246-150-84)",
+      "--k-246-150-84": "246 150 84",
+    });
   });
 
   it("never overrides a colour for autumn", () => {
-    expect(css).not.toContain('[data-season="autumn"]');
+    expect(allRules(stylesheet(TOKENS_FILE)).filter(({ selector }) => selector.includes('[data-season="autumn"]'))).toEqual([]);
     // @theme's own colours are autumn's; only other seasons redefine them.
-    const autumn = css.slice(css.indexOf(":root {"), css.indexOf("\n}"));
-    expect(autumn).not.toMatch(/^\s*--color-/m);
+    expect(Object.keys(autumn).filter((name) => name.startsWith("--color-"))).toEqual([]);
   });
 
   it("uses the owner's colours for each season", () => {
@@ -220,9 +219,7 @@ describe("a season's own colours", () => {
       expect(THEME_COLOR[season], season).toBe(PALETTES[season].nav.toUpperCase());
       expect(seasonValue(root, "--nav-bg", season)).toEqual(hexToRgb(PALETTES[season].nav));
     }
-    const globals = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
-    const htmlRule = globals.slice(globals.indexOf("\nhtml {"), globals.indexOf("}", globals.indexOf("\nhtml {")));
-    expect(htmlRule).toContain("background-color: var(--nav-bg);");
+    expect(rule(stylesheet("src/app/globals.css"), "html")["background-color"]).toBe("var(--nav-bg)");
   });
 
   it("treat a warm white as paper, and leave greys and the wax seal alone", () => {

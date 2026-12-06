@@ -82,6 +82,12 @@
   }
 }
 
+/* The hero's night (Hero.tsx), which a page starting again in a new season
+   falls to stop for stop (seasons.css, .season-night[data-restart]). */
+.hero-overlay {
+  background: radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%);
+}
+
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
 
 @media (max-width: 768px) {

@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { css as parse, keyframes, media, rule } from "@/test/css";
 import {
   CIRCUITS,
   FILAMENT,
@@ -44,11 +45,12 @@ describe("season-lights.css", () => {
   });
 
   it("runs every circuit on one clock, round and round, and holds still with reduced motion", () => {
+    const sheet = parse(css);
     for (const circuit of circuits) {
-      expect(css).toContain(`.season-light-lit[data-circuit="${circuit}"] { animation: ${lightAnimation(circuit)} ${LIGHT_CYCLE}s linear infinite; }`);
-      expect(css).toContain(`@keyframes ${lightAnimation(circuit)} {\n  0% {`);
+      expect(rule(sheet, `.season-light-lit[data-circuit="${circuit}"]`)).toEqual({ animation: `${lightAnimation(circuit)} ${LIGHT_CYCLE}s linear infinite` });
+      expect(keyframes(sheet, lightAnimation(circuit))[0].at).toBe("0%");
     }
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n {2}\.season-light-lit\[data-circuit\] \{ animation: none; \}\n\}/);
+    expect(rule(media(sheet, "(prefers-reduced-motion: reduce)"), ".season-light-lit[data-circuit]")).toEqual({ animation: "none" });
   });
 
   it("has no em dashes", () => {

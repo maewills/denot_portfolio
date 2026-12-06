@@ -34,6 +34,7 @@ may need moving. docs/links.md tells the whole story.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -45,16 +46,20 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "public" / "denot background transparent bottonm.png"
 OUT = ROOT / "public" / "links"
 
+# The layers and the leaves, shared with the page (src/lib/links/parallax.ts
+# reads the same file, so the two cannot part).
+SCENE = json.loads((ROOT / "src" / "lib" / "links" / "scene.json").read_text())
+
 # The leaves that drift down the page: which of public/leaf <n>.png, and the
 # long side each is written at (drawn at about a third of that on screen).
-LEAVES = [1, 3, 5, 6, 8, 13]
+LEAVES = SCENE["leaves"]
 LEAF_SIDE = 150
 
-# How far each layer moves for one unit of parallax, as in links.css. Only
+# How far each layer moves for one unit of parallax, as on the page. Only
 # used for the preview's pulled-apart frames.
-DEPTH = {"back": 0.15, "right": 0.42, "ground-far": 0.42, "ground-near": 0.75, "left": 0.9}
+DEPTH = {layer["name"]: layer["depth"] for layer in SCENE["layers"]}
 
-ORDER = ["back", "right", "ground-far", "ground-near", "left"]
+ORDER = [layer["name"] for layer in SCENE["layers"]]
 
 
 def hero_grade(rgb: np.ndarray) -> np.ndarray:
