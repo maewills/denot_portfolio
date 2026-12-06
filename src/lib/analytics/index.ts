@@ -266,6 +266,6 @@ export function trackLinkClick(event: MouseEvent): void {
 
 /** Remove matching keys from localStorage and sessionStorage. */
 function removeStorage(predicate: (key: string) => boolean): void {
-  // storage blocked, nothing was stored there
+  // storage blocked: only what was held for this page view
   for (const area of [local, session]) area.keys().filter(predicate).forEach(area.remove);
 }

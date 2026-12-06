@@ -18,7 +18,11 @@ export const OPEN_CONSENT_EVENT = "denot:open-consent";
 /** Window event fired once a choice is made and the banner goes away. */
 export const CONSENT_CLOSED_EVENT = "denot:consent-closed";
 
-/** The visitor's choice; undecided where storage is blocked (private mode, disabled cookies). */
+/**
+ * The visitor's choice. Where storage is blocked (private mode, disabled
+ * cookies) it is undecided until they choose, then their choice for this
+ * page view (src/lib/safe-storage.ts holds it).
+ */
 export function readConsent(): ConsentState {
   const value = local.get(ANALYTICS_CONSENT_KEY);
   if (value === "true") return "granted";

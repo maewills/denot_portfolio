@@ -14,6 +14,7 @@ vi.mock("./index", () => ({
   track: vi.fn(),
 }));
 
+import { forgetHeldForTests } from "@/lib/safe-storage";
 import { track } from "./index";
 import type { LeavingWatch } from "./leaving";
 import { LEFT_KEY, RELOADED_WITHIN_MS, leaveWord, sayReload, watchReloads, type Left } from "./reloads";
@@ -64,6 +65,7 @@ afterEach(() => {
   stop?.();
   stop = null;
   window.sessionStorage.clear();
+  forgetHeldForTests();
   delete (window as { navigation?: unknown }).navigation;
   vi.mocked(track).mockClear();
   vi.restoreAllMocks();
