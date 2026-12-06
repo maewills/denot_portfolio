@@ -5,7 +5,7 @@
  * src/components/home/TitleFlight.tsx.
  */
 
-import { clamp } from "@/lib/links/parallax";
+import { clamp } from "@/lib/clamp";
 
 /** Where a line of type sits: its left edge, its vertical middle, and its
  *  size, spacing and weight. */

@@ -8,13 +8,13 @@
  * 1 is the page turned over to the left.
  */
 
+import { clamp } from "@/lib/clamp";
+
 export type FolioMode = "spread" | "leaf";
 export type TurnMethod = "click" | "drag" | "key" | "nav" | "catchword";
 
 /** Below this width the book is one page at a time. Mirrors Folio.module.css. */
 export const SPREAD_MIN_WIDTH = 900;
-
-export const clamp = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value));
 
 export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOut = (t: number): number => 1 - Math.pow(1 - t, 3);

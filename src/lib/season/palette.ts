@@ -11,6 +11,8 @@
  * against the page; only its hue and warmth move.
  */
 
+import { clamp } from "@/lib/clamp";
+
 import type { Season } from "./season";
 
 export type Rgb = [number, number, number];
@@ -145,7 +147,6 @@ function withLuminance(hue: number, chroma: number, target: number): Rgb {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpHue = (a: number, b: number, t: number) => (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360;
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 /** Lightness above which a colour is a ground (paper), not ink. */
 const GROUND = 0.62;
@@ -183,7 +184,7 @@ export function mapColor(input: Rgb, season: Exclude<Season, "autumn">): Rgb {
   let chroma: number;
   if (role === "neutral") {
     // Where the colour sits between ink and paper decides its hue and warmth.
-    const t = clamp01((src.l - inkA.l) / (paperA.l - inkA.l));
+    const t = clamp((src.l - inkA.l) / (paperA.l - inkA.l));
     hue = lerpHue(inkS.h, paperS.h, t);
     const ratio = lerp(inkS.c, paperS.c, t) / lerp(inkA.c, paperA.c, t);
     chroma = Math.min(0.13, src.c * ratio);

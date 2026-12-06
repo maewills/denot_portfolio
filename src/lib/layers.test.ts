@@ -83,6 +83,18 @@ describe("src/lib's layers", () => {
     expect(upward).toEqual([]);
   });
 
+  it("leave the few modules at src/lib's root importing nothing of src/lib, so any layer may read them", () => {
+    // a root module sits outside every package, so the check above passes it by
+    const roots = SOURCES.filter((path) => dirname(path) === LIB);
+    expect(roots.map((path) => relative(LIB, path)).sort()).toEqual(["clamp.ts", "gsap.ts", "site-url.ts"]);
+    const reaching = roots.flatMap((path) =>
+      imports(path)
+        .filter((target) => !relative(LIB, target).startsWith(".."))
+        .map((target) => `${relative(SRC, path)} imports ${relative(SRC, target)}`),
+    );
+    expect(reaching).toEqual([]);
+  });
+
   it("never import a component, but for the one stamp drawn at build time", () => {
     const up = SOURCES.flatMap((path) =>
       imports(path)

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
+import { clamp } from "@/lib/clamp";
 import { EVENTS, track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
@@ -38,7 +39,6 @@ export function useSlideEdge() {
     const edge = { at: 0.7 };
     // Where it is heading, which is where the next key press counts from
     let target = edge.at;
-    const clamp = (at: number) => Math.max(0, Math.min(1, at));
     const draw = () => {
       const width = beforeAfterWrap.getBoundingClientRect().width;
       const x = width * edge.at;

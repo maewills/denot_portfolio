@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
+import { clamp } from "@/lib/clamp";
+
 import {
   approach,
-  clamp,
   layerShift,
   lean,
   pointerUnit,
