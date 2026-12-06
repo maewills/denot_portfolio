@@ -18,6 +18,7 @@ import { mediaUrl } from "@/lib/media/media";
 import { pictureProps } from "@/lib/media/media-sizes";
 import { splitCaption } from "@/lib/notion/alt-text";
 import type { ReadBlock } from "@/lib/notion/blocks";
+import { undashedId } from "@/lib/notion/config";
 import { outsideLink } from "@/lib/notion/href";
 import { fileVersion, iconFileUrl, iconFrom } from "@/lib/notion/properties";
 import { payloadOf } from "@/lib/notion/payloads";
@@ -427,7 +428,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
       return block.children?.length ? <Blocks blocks={block.children} ctx={ctx} /> : null;
 
     case "link_to_page": {
-      const id = (p.type === "page_id" ? p.page_id : undefined)?.replace(/-/g, "");
+      const id = p.type === "page_id" && p.page_id ? undashedId(p.page_id) : undefined;
       const href = id ? ctx.pageUrl(id) : undefined;
       if (!href) return null;
       return (

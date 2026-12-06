@@ -5,6 +5,7 @@
 import type React from "react";
 
 import { colorClass, colorRunClass } from "@/lib/field-notes/notion-colors";
+import { undashedId } from "@/lib/notion/config";
 import { notionHref, outsideLink } from "@/lib/notion/href";
 import type { RichRun } from "@/lib/notion/types";
 import type { RenderContext } from "./context";
@@ -30,7 +31,7 @@ function Mention({ run, ctx }: { run: RichRun; ctx: RenderContext }) {
   switch (mention.type) {
     case "page": {
       const id = ((mention.page as { id?: string }) ?? {}).id ?? "";
-      const href = ctx.pageUrl(id.replace(/-/g, ""));
+      const href = ctx.pageUrl(undashedId(id));
       return href ? <Anchor href={href}>{text}</Anchor> : <span className="n-c-gray">{text}</span>;
     }
     case "date": {

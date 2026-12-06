@@ -42,6 +42,11 @@ export function notionDatabaseId(): string | undefined {
   return notionId(process.env.NOTION_DATABASE_ID);
 }
 
+/** A Notion ID without its dashes, as Notion's links and the site's tags
+ *  and media addresses write it. IDs arrive both ways, so two are compared
+ *  undashed. `notionId` gives the dashed form. */
+export const undashedId = (id: string): string => id.replace(/-/g, "");
+
 /** A Notion ID out of an ID, a dashed UUID or a URL that ends in one. */
 export function notionId(raw: string | undefined): string | undefined {
   // Invisible characters (zero-width spaces and joiners, byte-order marks,
@@ -61,7 +66,7 @@ export function notionId(raw: string | undefined): string | undefined {
   // so the last wins.
   const dashed = path.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi);
   const runs = path.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/gi);
-  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : runs?.[runs.length - 1];
+  const hex = dashed ? undashedId(dashed[dashed.length - 1]) : runs?.[runs.length - 1];
   if (!hex) return undefined;
   const h = hex.toLowerCase();
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;

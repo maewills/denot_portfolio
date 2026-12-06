@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { cleanToken, isNotionNotFound, notionConfigured, notionDatabaseId, notionErrorText, notionId, notionRefusal, notionSetupProblem } from "./config";
+import { cleanToken, isNotionNotFound, notionConfigured, notionDatabaseId, notionErrorText, notionId, notionRefusal, notionSetupProblem, undashedId } from "./config";
 
 const ID = "1046f6cc-b2c1-826d-8f66-01b419bf949b";
 
@@ -119,5 +119,13 @@ describe("the token", () => {
     expect(isNotionNotFound(null)).toBe(false);
     expect(notionErrorText({ status: 401, code: "unauthorized" })).toMatch(/^Notion refused NOTION_TOKEN/);
     expect(notionErrorText(new Error("socket hang up"))).toBe("socket hang up");
+  });
+});
+
+describe("undashedId", () => {
+  it("is the dashed ID without its dashes, and notionId takes it back", () => {
+    expect(undashedId(ID)).toBe("1046f6ccb2c1826d8f6601b419bf949b");
+    expect(undashedId(undashedId(ID))).toBe("1046f6ccb2c1826d8f6601b419bf949b");
+    expect(notionId(undashedId(ID))).toBe(ID);
   });
 });

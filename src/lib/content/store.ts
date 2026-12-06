@@ -16,7 +16,7 @@ import type { Filing } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
-import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/notion/config";
+import { notionConfigured, notionErrorText, notionSetupProblem, undashedId } from "@/lib/notion/config";
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
@@ -36,7 +36,7 @@ export const SITE_TAG = "notion";
 export const BODIES_TAG = "field-notes-bodies";
 
 /** The tag one note's body carries, so a webhook about it clears it alone. */
-export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, "")}`;
+export const noteTag = (id: string): string => `field-note:${undashedId(id)}`;
 
 export type SiteContent = {
   /** every ticked note, scheduled ones included: `liveNotes` picks what shows */
