@@ -10,7 +10,7 @@
 declare const MADE: unique symbol;
 
 /** Markup made by the site, safe to write as it is. */
-export type Markup = string & { readonly [MADE]: true }
+export type Markup = string & { readonly [MADE]: true };
 
 /**
  * Marks markup as the site's own. Only for code that builds it from its own

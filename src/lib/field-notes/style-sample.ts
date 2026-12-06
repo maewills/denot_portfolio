@@ -11,9 +11,9 @@
 import { fetchBlockTree, type ChildrenPage } from "@/lib/notion/blocks";
 import { SITE_URL } from "@/lib/site-url";
 
-type Run = Record<string, unknown>
-type Style = { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean; underline?: boolean; color?: string; link?: string }
-type Spec = { type: string; payload?: Record<string, unknown>; children?: Spec[] }
+type Run = Record<string, unknown>;
+type Style = { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean; underline?: boolean; color?: string; link?: string };
+type Spec = { type: string; payload?: Record<string, unknown>; children?: Spec[] };
 
 const t = (content: string, style: Style = {}): Run => ({
   type: "text",

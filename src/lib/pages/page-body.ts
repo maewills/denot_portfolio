@@ -66,7 +66,7 @@ import type { OwnPage } from "./page-own";
 
 /** The pages with readers of their own, by Slug. */
 const OWN_PAGES = { cv: CV_PAGE, about: ABOUT_PAGE, links: LINKS_PAGE } as const satisfies Record<string, OwnPage>;
-type OwnSlug = keyof typeof OWN_PAGES
+type OwnSlug = keyof typeof OWN_PAGES;
 
 /** A page's reader of its own, if it has one; else its outline (`outlineOf`). */
 const ownPage = (slug: PageSlug): OwnPage | undefined => (Object.hasOwn(OWN_PAGES, slug) ? OWN_PAGES[slug as OwnSlug] : undefined);
@@ -75,12 +75,12 @@ const outlineOf = (slug: PageSlug) => OUTLINES[slug as (typeof OUTLINED_SLUGS)[n
 /** The pages that have a row of their own, by its Slug: three with readers
  *  of their own, then those read by outline. */
 export const PAGE_SLUGS = [...(Object.keys(OWN_PAGES) as OwnSlug[]), ...OUTLINED_SLUGS] as const;
-export type PageSlug = (typeof PAGE_SLUGS)[number]
+export type PageSlug = (typeof PAGE_SLUGS)[number];
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
 /** A block as the body reads it: Notion's, as src/lib/notion/blocks.ts fetches them, or
  *  one `pageBodyBlocks` writes. */
-export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown }
+export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown };
 
 const LEVELS: Record<string, 1 | 2 | 3> = { heading_1: 1, heading_2: 2, heading_3: 3 };
 /** Blocks whose words are a line. */

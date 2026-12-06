@@ -59,7 +59,7 @@ export function findNote(notes: FieldNote[], slug: string, now: Date = new Date(
 export const tagSlug = (name: string): string => slugify(name) || wordSlug(name) || "untitled";
 
 /** A tag as its page knows it: its address and how many live notes carry it. */
-export type FiledTag = Tag & { slug: string; count: number }
+export type FiledTag = Tag & { slug: string; count: number };
 
 /** The tags on `notes`, each once by its address, alphabetical, counted. */
 export function tags(notes: FieldNote[]): FiledTag[] {

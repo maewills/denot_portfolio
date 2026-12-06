@@ -18,7 +18,7 @@ export function slotPath<P extends string>(prefix: P, ...parts: (string | number
 
 /** A slot reader, as `makeT` makes one, or a plain function over Site Copy
  *  (structured data, the share card, tests). */
-export type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) => boolean }
+export type Reader<K extends string> = ((key: K) => string) & { has?: (key: K) => boolean };
 
 /** Whether a reader was given a slot: as `makeT`'s reader says, or for a
  *  plain one, whether it has words for it. A list past the code's last item

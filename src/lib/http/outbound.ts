@@ -78,7 +78,7 @@ export function isPrivateAddress(ip: string): boolean {
   );
 }
 
-type Resolve = (host: string) => Promise<string[]>
+type Resolve = (host: string) => Promise<string[]>;
 
 const resolveAll: Resolve = async (host) => (await lookup(host, { all: true })).map((found) => found.address);
 
@@ -120,7 +120,7 @@ const sameOrigin = (url: string, other: string): boolean => {
 /** Why a connection was refused at the moment it was made. */
 export const NOT_PUBLIC = "EADDRNOTPUBLIC";
 
-type LookupCallback = (error: NodeJS.ErrnoException | null, address?: string | { address: string; family: number }[], family?: number) => void
+type LookupCallback = (error: NodeJS.ErrnoException | null, address?: string | { address: string; family: number }[], family?: number) => void;
 
 /**
  * `dns.lookup` as a socket calls it, answering only with addresses that are
@@ -204,7 +204,7 @@ export function pinnedFetch(raw: string, init: Omit<RequestInit, "redirect"> = {
 }
 
 /** A sender, as `fetch` is called. */
-export type Send = (url: string, init: Omit<RequestInit, "redirect"> & { redirect: "manual" }) => Promise<Response>
+export type Send = (url: string, init: Omit<RequestInit, "redirect"> & { redirect: "manual" }) => Promise<Response>;
 
 /**
  * The sender `fetchPublic` uses for every address but the stand-in's:
@@ -220,7 +220,7 @@ export const outbound: { send: Send | null } = { send: null };
  *   connection was made, may not be fetched; or there were too many redirects;
  * - `unreachable`: nothing came back (no connection, a timeout, a broken answer).
  */
-export type Fetched = { kind: "answer"; response: Response } | { kind: "refused" } | { kind: "unreachable"; error: Error }
+export type Fetched = { kind: "answer"; response: Response } | { kind: "refused" } | { kind: "unreachable"; error: Error };
 
 const REFUSED: Fetched = { kind: "refused" };
 

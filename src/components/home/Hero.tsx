@@ -347,7 +347,7 @@ export function Hero({ words }: { words: Words }) {
               {t("hero.body")}
             </p>
 
-            <div ref={ctasRef} data-enter="" data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+            <div ref={ctasRef} data-enter="" data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: "2rem", paddingBottom: "2rem" }}>
               <a
                 href="/portfolio"
                 target="_blank"

@@ -93,126 +93,126 @@ export const KINDS = { post: "Post", person: "Person", copy: "Site Copy", work: 
 /** Where a cover is cut, from the top (0) to the bottom (100), by Cover Position. */
 export const COVER_POSITIONS = { Top: 0, Upper: 25, Middle: 50, Lower: 75, Bottom: 100 } as const;
 
-export type Font = "default" | "serif" | "mono"
+export type Font = "default" | "serif" | "mono";
 
 /** One note, as plain data: no Notion address that expires is kept. */
 export type FieldNote = {
   /** the Notion page's ID, dashed */
-  id: string
-  title: string
+  id: string;
+  title: string;
   /** its address under /field-notes/ */
-  slug: string
+  slug: string;
   /** one or two sentences for the card, search results and share previews */
-  description: string
+  description: string;
   /** Published Date: a date ("2026-11-28") or a moment with its offset */
-  date?: string
-  created: string
-  lastEdited: string
-  category?: Tag
-  tags: Tag[]
-  featured: boolean
+  date?: string;
+  created: string;
+  lastEdited: string;
+  category?: Tag;
+  tags: Tag[];
+  featured: boolean;
   /** order among the featured, 1 first */
-  featureBlock?: number
+  featureBlock?: number;
   /** the page's own Notion cover, else the Image property's first file */
-  cover?: MediaRef
+  cover?: MediaRef;
   /** where the cover is cut, 0 (top) to 100 (bottom) */
-  coverAt?: number
-  icon?: Icon
+  coverAt?: number;
+  icon?: Icon;
   /** the Author property: a Person row's name */
-  author?: string
+  author?: string;
   /** Notion's page style */
-  font: Font
-  fullWidth: boolean
-}
+  font: Font;
+  fullWidth: boolean;
+};
 
 /** An author, from a Person row. */
 export type Person = {
-  name: string
+  name: string;
   /** their job title: the Description */
-  role: string
+  role: string;
   /** the line under their notes: Author Bio, else Text */
-  bio: string
+  bio: string;
   /** their portrait: the Image property, else the page's cover */
-  image?: MediaRef
+  image?: MediaRef;
   /** where the portrait is cut, 0 (top) to 100 (bottom): Cover Position */
-  imageAt?: number
+  imageAt?: number;
   /** their page, from Link: a path on this site ("/about") or an https address */
-  link?: string
-}
+  link?: string;
+};
 
 /** A Work row's pictures: the first file of its Desktop Image, for the
  *  computer frame, and of its Mobile Image, for the phone's. */
-export type WorkPictures = { desktop?: MediaRef; phone?: MediaRef }
+export type WorkPictures = { desktop?: MediaRef; phone?: MediaRef };
 
 /** A Work row's words, each left out when its field is empty
  *  (src/lib/pages/work-words.ts says where each shows). */
 export type WorkWords = {
   /** the Title: the work's name */
-  name?: string
+  name?: string;
   /** Work Type: what kind of thing it is */
-  workType?: string
+  workType?: string;
   /** Description: its line */
-  description?: string
-  year?: string
-  role?: string
-  client?: string
+  description?: string;
+  year?: string;
+  role?: string;
+  client?: string;
   /** Link: the live work's address, as typed (checked where it is used) */
-  link?: string
+  link?: string;
   /** Theme: the name of the Work page's chapter it is filed under */
-  theme?: string
-}
+  theme?: string;
+};
 
 /** A row's own page: where its body is, and when it last changed. */
-export type RowPage = { id: string; lastEdited: string }
+export type RowPage = { id: string; lastEdited: string };
 
 /** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
  *  same place as a phone's version of it, and its words from the row's Text. */
 export type ArtPicture = {
-  desktop: MediaRef
-  mobile?: MediaRef
+  desktop: MediaRef;
+  mobile?: MediaRef;
   /** shown under it ("" for none) */
-  caption: string
+  caption: string;
   /** what it shows, for people who can't see it: "" marks it as decoration,
    *  null is no Alt line (the page then says what it can) */
-  alt: string | null
-}
+  alt: string | null;
+};
 
 /** A Link worth printing: a path on this site, or an https address. */
 const safeLink = (raw: string): string | undefined => (/^\/(?!\/)/.test(raw) || /^https:\/\/[^\s]+$/i.test(raw) ? raw : undefined);
 
 /** Everything the site reads from the database. */
 export type DatabaseContent = {
-  notes: FieldNote[]
-  people: Person[]
+  notes: FieldNote[];
+  people: Person[];
   /** Site Copy: slot → a ticked row's words ("" when its Text is blank);
    *  an unticked row is left out, so the code's words show */
-  copy: Record<string, string>
+  copy: Record<string, string>;
   /** Site Copy rows' Image: slot → the picture (share pictures) */
-  pictures: Record<string, MediaRef>
+  pictures: Record<string, MediaRef>;
   /** Site Copy rows' Link: slot → the address its words point to */
-  links: Record<string, string>
+  links: Record<string, string>;
   /** Work rows' Order: the work's Slug → its place in the book
    *  (src/lib/site/book.ts); a row with no number is left out */
-  workOrder: Record<string, number>
+  workOrder: Record<string, number>;
   /** Work rows' Desktop Image and Mobile Image: the work's Slug → its
    *  pictures; a row with neither is left out */
-  workPictures: Record<string, WorkPictures>
+  workPictures: Record<string, WorkPictures>;
   /** Work rows' words (Title, Work Type, Description, Year, Role, Client,
    *  Link, Theme): the work's Slug → them; a row with none is left out */
-  workWords: Record<string, WorkWords>
+  workWords: Record<string, WorkWords>;
   /** Work rows themselves: the work's Slug → the row's page and its last
    *  edit, to read its body by (src/lib/pages/work-body.ts) */
-  workPages: Record<string, RowPage>
+  workPages: Record<string, RowPage>;
   /** Page rows themselves: the page's Slug (`cv`) → the row's page and its
    *  last edit, to read its body by (src/lib/pages/page-body.ts) */
-  pageRows: Record<string, RowPage>
+  pageRows: Record<string, RowPage>;
   /** Art rows' pictures: the chapter's Slug → its pictures, in order; a row
    *  with none is left out */
-  artPictures: Record<string, ArtPicture[]>
+  artPictures: Record<string, ArtPicture[]>;
   /** The Art page's chapters taken off it, by Slug: each has an unticked Art
    *  row that is not Hidden, and no ticked one (src/lib/site/art.ts, chaptersOn) */
-  artOff: string[]
-}
+  artOff: string[];
+};
 
 /** The row's Kind, or undefined in a database without one. */
 const kindOf = (row: NotionRow): string | undefined =>
@@ -464,7 +464,7 @@ export function authorOf(note: Pick<FieldNote, "author">, people: Person[]): Per
 
 /** What the query needs to know about the database: whether it has a Kind,
  *  and what its title property is called. */
-export type Schema = { hasKind: boolean; titleProperty: string }
+export type Schema = { hasKind: boolean; titleProperty: string };
 
 /** The schema from a data source's properties, as Notion returns them. */
 export function schemaOf(properties: DataSourceProperties | undefined): Schema {

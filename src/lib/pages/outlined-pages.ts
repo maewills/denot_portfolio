@@ -18,7 +18,7 @@ import { field, labelled, list, quote, seq, text, type Outline, type Part, type 
 
 /** The pages read by outline, by their Page row's Slug. */
 export const OUTLINED_SLUGS = ["sponsor", "privacy", "terms", "art", "work", "home"] as const;
-export type OutlinedSlug = (typeof OUTLINED_SLUGS)[number]
+export type OutlinedSlug = (typeof OUTLINED_SLUGS)[number];
 
 /** A part whose heading is its title. */
 const titled = (title: SlotKey, ...pieces: Piece[]): Part => ({ title, pieces });

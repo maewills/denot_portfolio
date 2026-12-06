@@ -34,7 +34,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  colorScheme: 'light',
+  colorScheme: "light",
 };
 
 export default async function RootLayout({

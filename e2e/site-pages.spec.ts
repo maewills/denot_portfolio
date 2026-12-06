@@ -114,7 +114,7 @@ test.describe("pages about Megan", () => {
   test("a plate on the work page leads to its own case study, not to Field Notes", async ({ page }) => {
     await page.goto("/work");
     // Waymo's story is live in Field Notes, and its plate still does not link there
-    await expect(page.locator('#waymo-learning-journeys .pg-folio-shots img').first()).toBeVisible();
+    await expect(page.locator("#waymo-learning-journeys .pg-folio-shots img").first()).toBeVisible();
     await expect(page.locator('main article.pg-entry a[href^="/field-notes/"]')).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Read the full story in Field Notes" })).toHaveCount(0);
     const waymo = page.locator("#waymo-learning-journeys");
@@ -716,7 +716,7 @@ test.describe("the phone menu", () => {
     await expect(chapters).toHaveText(["Intro", "Work", "About", "Field Notes"]);
     // numbered in roman, the number drawn and not read out
     const numbers = await chapters.evaluateAll((links) => links.map((a) => getComputedStyle(a, "::before").content));
-    expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill('counter(chapter, upper-roman)'));
+    expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill("counter(chapter, upper-roman)"));
     await expect(chapters.nth(2)).toHaveAttribute("aria-current", "page");
     // big enough to read and to tap
     for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);

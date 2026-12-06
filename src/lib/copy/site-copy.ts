@@ -520,7 +520,7 @@ const WRITTEN = {
 } as const;
 
 /** A key written above, which always has the code's words. */
-export type WrittenKey = keyof typeof WRITTEN
+export type WrittenKey = keyof typeof WRITTEN;
 
 /** The list a written key is an item of (`privacy.use` for `privacy.use.3`),
  *  or never for a key that is not a list's item. */
@@ -528,20 +528,20 @@ type ListOf<K extends string, Before extends string = ""> = K extends `${infer H
   ? ListOf<Rest, Before extends "" ? Head : `${Before}.${Head}`>
   : K extends `${number}`
     ? Before
-    : never
+    : never;
 
 /** An item of one of the written lists, `privacy.use.3`. A list may run on
  *  past the code's last item (a Site Copy row: ./slots.ts, `extendsList`), so
  *  its items are keys the code never wrote; a list it never wrote is not one. */
-export type ListItemKey = `${ListOf<keyof typeof WRITTEN>}.${number}`
+export type ListItemKey = `${ListOf<keyof typeof WRITTEN>}.${number}`;
 
 /** A list's key: one of the written lists, or one made from a page's data
  *  (`cv.intro`), whose items are `<list>.1`, `<list>.2`… */
-export type ListName = ListOf<keyof typeof WRITTEN> | PageKey
+export type ListName = ListOf<keyof typeof WRITTEN> | PageKey;
 
 /** A slot's key: one written above, one made from a project's or a page's
  *  data, or an item of a list. */
-export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey | ListItemKey
+export type SlotKey = keyof typeof WRITTEN | `book.project.${string}` | PageKey | ListItemKey;
 
 /** The code's words for every slot it has. A key the type allows may have
  *  none (an item past a list's last, a misspelt key), so a lookup can miss. */

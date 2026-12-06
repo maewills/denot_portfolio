@@ -6,7 +6,7 @@
  * memory only: enough to stop one client sitting in a loop, not a
  * distributed flood, which Vercel's own firewall is for.
  */
-type Bucket = { count: number; resetAt: number }
+type Bucket = { count: number; resetAt: number };
 
 const buckets = new Map<string, Bucket>();
 

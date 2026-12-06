@@ -27,7 +27,7 @@ import type { MediaRef } from "@/lib/notion/types";
 import { currentUpstream } from "./media-upstream";
 import { logFor } from "@/lib/log/log";
 
-export type PixelSize = { width: number; height: number }
+export type PixelSize = { width: number; height: number };
 
 /** The size a header says, turned upright when the picture is stored on its
  *  side (EXIF orientations 5 to 8, as a phone's photographs are). */

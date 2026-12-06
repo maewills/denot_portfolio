@@ -8,7 +8,7 @@ import { createElement, type ComponentProps } from "react";
 
 import type { Markup as Made } from "@/lib/html/markup";
 
-type Tag = "div" | "span" | "script" | "style"
+type Tag = "div" | "span" | "script" | "style";
 
 export function Markup<T extends Tag>({ as, html, ...props }: { as: T; html: Made } & Omit<ComponentProps<T>, "children" | "dangerouslySetInnerHTML">) {
   return createElement(as, { ...props, dangerouslySetInnerHTML: { __html: html } });

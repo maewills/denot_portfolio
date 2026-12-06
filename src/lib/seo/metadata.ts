@@ -18,7 +18,7 @@ import { personWithWords } from "@/lib/copy/profile";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 
-export type SharePicture = { url: string; alt: string }
+export type SharePicture = { url: string; alt: string };
 
 /** A comma-separated slot as a list ("a, b, c"). */
 export const commaList = (text: string): string[] =>

@@ -150,7 +150,7 @@ async function readWhole(body: ReadableStream<Uint8Array>, max: number): Promise
 }
 
 /** A file to send on: an answer that is ok, with a body. */
-type Sendable = Response & { body: ReadableStream<Uint8Array> }
+type Sendable = Response & { body: ReadableStream<Uint8Array> };
 
 /**
  * Where Notion says the file is (`url`; none when Notion no longer lists

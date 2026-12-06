@@ -34,7 +34,7 @@ function key(): Buffer | null {
 
 const b64 = (data: Buffer | string) => Buffer.from(data).toString("base64url");
 
-type Payload = { o: "p" | "b"; i: string; f: "c" | "i" | "p" | "b"; p?: string; n?: number; v: string; x?: string }
+type Payload = { o: "p" | "b"; i: string; f: "c" | "i" | "p" | "b"; p?: string; n?: number; v: string; x?: string };
 
 const FIELD = { cover: "c", icon: "i", prop: "p", block: "b" } as const;
 const FIELD_BACK = { c: "cover", i: "icon", p: "prop", b: "block" } as const;

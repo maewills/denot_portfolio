@@ -26,18 +26,18 @@ import { headingKey } from "./heading";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;
-export type BodyPart = (typeof BODY_PARTS)[number]
+export type BodyPart = (typeof BODY_PARTS)[number];
 
 /** What a Work row's body says: its opening words, and each part it has. */
 export type WorkBody = {
   /** the paragraphs before the first heading */
-  intro: string[]
+  intro: string[];
   /** each part's lines, a paragraph or list item each; a part with none is left out */
-  parts: Partial<Record<BodyPart, string[]>>
+  parts: Partial<Record<BodyPart, string[]>>;
   /** The proof's first line split as the case study shows it: the bold words
    *  that open it (the figure, "234") and the rest (the caption) */
-  proof?: { figure?: string; caption: string }
-}
+  proof?: { figure?: string; caption: string };
+};
 
 /** Each part's headings, as a body may write them. */
 const HEADINGS: Record<string, BodyPart> = {

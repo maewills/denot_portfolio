@@ -33,11 +33,11 @@ export function rssFeed({
   author,
   notes,
 }: {
-  title: string
-  description: string
-  siteUrl: string
-  author: string
-  notes: FieldNote[]
+  title: string;
+  description: string;
+  siteUrl: string;
+  author: string;
+  notes: FieldNote[];
 }): string {
   const items = notes
     .map((note) => {

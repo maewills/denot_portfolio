@@ -38,13 +38,13 @@ export function sizedMedia(src: string, width: number): string {
 }
 
 export type PictureProps = {
-  src: string
-  srcSet?: string
-  sizes?: string
-  loading: "lazy" | "eager"
-  decoding: "async"
-  fetchPriority?: "high"
-}
+  src: string;
+  srcSet?: string;
+  sizes?: string;
+  loading: "lazy" | "eager";
+  decoding: "async";
+  fetchPriority?: "high";
+};
 
 /**
  * What an `<img>` needs to load a picture at the size it is shown: spread it

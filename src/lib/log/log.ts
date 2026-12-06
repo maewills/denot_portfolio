@@ -4,9 +4,9 @@
  * (`[media] ...`), so the log reads and searches by part. Every log line the
  * site writes goes through here, never a bare console call.
  */
-type Level = "info" | "warn" | "error"
+type Level = "info" | "warn" | "error";
 
-export type Log = Readonly<Record<Level, (message: string, ...detail: unknown[]) => void>>
+export type Log = Readonly<Record<Level, (message: string, ...detail: unknown[]) => void>>;
 
 /** The log for one part of the site, its lines starting `[scope]`. */
 export function logFor(scope: string): Log {

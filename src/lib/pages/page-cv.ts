@@ -12,7 +12,7 @@ import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type 
 import { fieldLine, fieldOf, labels, sortSections, splitAt, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "./heading";
 
-type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education"
+type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
 
 const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },

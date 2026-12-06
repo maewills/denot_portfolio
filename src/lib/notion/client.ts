@@ -37,19 +37,19 @@ const log = logFor("notion");
  * directly. Either way, one class.
  */
 const { Client } = ((sdk as unknown as { default?: typeof sdk }).default ?? sdk) as typeof sdk;
-export type NotionClient = InstanceType<typeof Client>
+export type NotionClient = InstanceType<typeof Client>;
 
 /** The API version the site is written against: data sources, not databases.query. */
 export const NOTION_VERSION = "2025-09-03";
 
 /** How a request is made: at once, or through the rate limiter and its retries (run). */
-type Call = <T>(request: () => Promise<T>) => Promise<T>
+type Call = <T>(request: () => Promise<T>) => Promise<T>;
 
 /** A data source query without its id: filter, sorts, cursor, page size. */
-export type RowQuery = Omit<QueryDataSourceParameters, "data_source_id">
+export type RowQuery = Omit<QueryDataSourceParameters, "data_source_id">;
 
 /** A new row's properties, as Notion takes them. */
-export type RowProperties = CreatePageParameters["properties"]
+export type RowProperties = CreatePageParameters["properties"];
 
 /**
  * Notion's answer read as the shape the site writes for it (NotionRow,
@@ -194,7 +194,7 @@ export async function dataSourceId(): Promise<string> {
 }
 
 /** A database's properties, by name, as Notion describes them. */
-export type DataSourceProperties = Record<string, { type?: string } | undefined>
+export type DataSourceProperties = Record<string, { type?: string } | undefined>;
 
 /**
  * The database as Notion describes it: its properties and its description's
@@ -225,7 +225,7 @@ export function listChildren(blockId: string, cursor?: string): Promise<Children
 
 /** A block as Notion holds it: its type, and what it holds under that
  *  type's name (an image block's `image`), each field possibly missing. */
-export type RetrievedBlock = { type?: string; [payload: string]: unknown }
+export type RetrievedBlock = { type?: string; [payload: string]: unknown };
 
 /** One block, as written. */
 export function retrieveBlock(blockId: string): Promise<RetrievedBlock> {

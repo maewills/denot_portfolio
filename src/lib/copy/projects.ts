@@ -16,7 +16,7 @@ import { siteOf } from "@/lib/site/web-address";
 import { itemsOf, type Reader } from "./reader";
 import type { Project } from "@/lib/site/project-types";
 
-type ProjectKey = `book.project.${string}`
+type ProjectKey = `book.project.${string}`;
 
 /** A project's slot key, spelled once for its defaults and its reader:
  *  `projectKey("starboard", "decision.2")` is `book.project.starboard.decision.2`. */
