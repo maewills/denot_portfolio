@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A case study loaded for its page and its panel alike (study.tsx), and the
- * pieces a Selected Work's study and another work's both draw (parts.tsx).
+ * pieces a Selected Work's study and another work's both draw (StudyParts.tsx).
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,18 +16,20 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 const content = vi.hoisted(() => ({
-  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, workWords: {}, artPictures: {} },
+  current: { notes: [], people: [], copy: {} as Record<string, string>, pictures: {}, links: {}, workOrder: {} as Record<string, number>, workPictures: {}, filed: {}, artPictures: {} },
 }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
-import { STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
+import { entriesWithWords } from "@/lib/copy/profile";
+import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { ENTRIES } from "@/lib/site/portfolio";
-import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import { loadStudy } from "./study";
 
 const t = makeT(resolveCopy({}, STUDY_SLOTS));
@@ -58,6 +60,24 @@ describe("loadStudy", () => {
     const page = renderToStaticMarkup(study.content("page"));
     expect(page).toContain(`data-entry="${entry.slug}"`);
     expect(page).toMatch(new RegExp(`<h1[^>]*>${study.name}</h1>`));
+  });
+
+  it("gives each study its page's metadata, from the same words: a Selected Work's, and another piece of work's", async () => {
+    const project = projects[0];
+    const work = (await loadStudy(project.id))!;
+    expect(work.metadata).toEqual(workMetadata(content.current, project, `/work/${project.id}`));
+    expect(String(work.metadata.title)).toContain(work.name);
+
+    const entry = ENTRIES[0];
+    const other = (await loadStudy(entry.slug))!;
+    expect(other.metadata).toEqual(entryMetadata(content.current, entriesWithWords(makeT(resolveCopy({}, ENTRY_STUDY_SLOTS)))[0], `/work/${entry.slug}`));
+  });
+
+  it("names a client's work by its kind only, and asks search engines to leave it out", async () => {
+    const entry = ENTRIES.find((e) => e.clientWork)!;
+    const study = (await loadStudy(entry.slug))!;
+    expect(String(study.metadata.title)).not.toContain(study.name);
+    expect(study.metadata.robots).toMatchObject({ index: false, follow: true });
   });
 
   it("reads Notion's words and Notion's order", async () => {
@@ -94,6 +114,18 @@ describe("a study's shared pieces", () => {
       expect(html.match(/data-device="(\w+)"/g)).toEqual(['data-device="desktop"', 'data-device="phone"']);
       expect(html.split("Coming soon").length - 1).toBe(2);
     }
+  });
+
+  it("sets the facts on a library card: the slip's rows in its pocket, the name on its front for the eye only", () => {
+    const card = renderToStaticMarkup(
+      <StudyCard name="Oracle">
+        <SlipRow term="Kind">An app</SlipRow>
+        <SlipRow term="Year">2025</SlipRow>
+      </StudyCard>,
+    );
+    expect(card).toMatch(
+      /^<div class="pocket [^"]*"><dl class="slip [^"]*"><div class="slip-row"><dt>Kind<\/dt><dd>An app<\/dd><\/div><div class="slip-row"><dt>Year<\/dt><dd>2025<\/dd><\/div><\/dl><div class="pocket-front" aria-hidden="true"><div class="pocket-label"><p>Oracle<\/p><\/div><\/div><\/div>$/,
+    );
   });
 
   it("goes on to the next study in the panel's place, or by a full load from a page", () => {

@@ -8,11 +8,11 @@
   position: relative;
   max-width: calc(72rem + 2 * var(--content-padding));
 }
-.pg-header .fn-title {
+.pg-header .page-title {
   font-size: clamp(2.9rem, 8vw, 6rem);
   text-wrap: balance;
 }
-.pg-header .fn-intro a,
+.pg-header .page-intro a,
 .pg-body a,
 .pg-facts a,
 .pg-meta a {
@@ -21,7 +21,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.pg-header .fn-intro a:hover,
+.pg-header .page-intro a:hover,
 .pg-body a:hover,
 .pg-facts a:hover,
 .pg-meta a:hover {
@@ -119,7 +119,7 @@
   align-items: center;
   gap: 1.4rem;
 }
-.pg-title-foot .fn-intro {
+.pg-title-foot .page-intro {
   max-width: 34rem;
   font-size: clamp(1.1rem, 2vw, 1.35rem);
 }
@@ -473,7 +473,7 @@
 .pg-work-header .section-label {
   justify-content: center;
 }
-.pg-work-header .fn-intro {
+.pg-work-header .page-intro {
   margin-inline: auto;
 }
 .pg-toc {
@@ -635,7 +635,7 @@
 .pg-folio-figure figcaption {
   text-align: center;
 }
-/* The product's screens, in the book's own frames (folio/ProductShot.tsx),
+/* The product's screens, in the book's own frames (work/ProductShot.tsx),
    sized here by their own --u as a case study does */
 .pg-folio-shots {
   --u: clamp(4px, 0.95vw, 7px);
@@ -1182,18 +1182,18 @@ a.pg-folio-shots:hover {
   padding-bottom: clamp(1rem, 4vw, 2.5rem);
   text-align: center;
 }
-.pg-art-title .fn-title {
+.pg-art-title .page-title {
   margin: 0;
   font-size: clamp(4.5rem, 15vw, 9rem);
 }
 .pg-art-title .orn-flourish {
   width: min(100%, 22rem);
 }
-.pg-art-title .fn-intro {
+.pg-art-title .page-intro {
   max-width: 34rem;
   margin: 0;
 }
-.pg-art-title .fn-intro a {
+.pg-art-title .page-intro a {
   color: inherit;
   text-decoration: none;
   background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
@@ -1417,7 +1417,7 @@ a.pg-folio-shots:hover {
   width: 1.15rem;
   height: 1.15rem;
 }
-/* A film hung in a chapter's frame (src/components/ArtVideo.tsx): its still,
+/* A film hung in a chapter's frame (src/components/art/ArtVideo.tsx): its still,
    a play mark on it, then the player in its place, at 16:9 */
 .pg-mount > .pg-video {
   position: relative;
@@ -1782,10 +1782,10 @@ a.pg-folio-shots:hover {
   }
   nav,
   footer,
-  .fn-ornaments,
+  .page-ornaments,
   .pg-print-hide,
   .pg-follow,
-  main.fn-page ~ section,
+  main.page-frame ~ section,
   [class*="cookie"],
   [data-cookie-banner],
   [data-festive-button] {
@@ -1793,25 +1793,25 @@ a.pg-folio-shots:hover {
   }
   html,
   body,
-  .fn-page {
+  .page-frame {
     background: #fff !important;
   }
-  .fn-page {
+  .page-frame {
     min-height: 0;
     padding: 0;
   }
-  .fn-page .container {
+  .page-frame .container {
     max-width: none;
     padding-left: 0;
     padding-right: 0;
   }
-  .fn-page * {
+  .page-frame * {
     color: #000 !important;
     opacity: 1 !important;
     transform: none !important;
     box-shadow: none !important;
   }
-  .pg-header .fn-title {
+  .pg-header .page-title {
     margin: 0 0 4pt;
     font-size: 26pt;
   }

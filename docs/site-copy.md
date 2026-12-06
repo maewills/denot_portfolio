@@ -2,8 +2,7 @@
 
 Every word on the site is a row in the **🎃 Denot content** database. That
 covers the home page, the nav, the footer and the cookie banner. It also
-covers the privacy and terms pages, the merge game (its cards and map
-included) and Field Notes' own labels. Page titles, descriptions, keywords,
+covers the privacy and terms pages and Field Notes' own labels. Page titles, descriptions, keywords,
 share text and share pictures, and what search engines are told about Denot,
 are rows too.
 
@@ -104,7 +103,7 @@ Titles are `area.name`, so rows sort into groups:
 | Starts with | Where it shows |
 |---|---|
 | `meta.site.` | The whole site's title, description, keywords, author and share card |
-| `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.merge.`, `meta.field-notes.` | One page's title, description and share picture |
+| `meta.home.`, `meta.privacy.`, `meta.terms.`, `meta.field-notes.` | One page's title, description and share picture |
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
@@ -131,11 +130,6 @@ Titles are `area.name`, so rows sort into groups:
 | `cookie.` | The cookie banner, its pocket's label, and the "Cookie settings" link |
 | `legal.` | Words the privacy and terms pages share: "Back to Home", "Last updated:", "Email:" |
 | `privacy.`, `terms.` | The two pages, heading by heading and paragraph by paragraph |
-| `merge.` | The merge game: its buttons, notices and finale |
-| `merge.chain.<chain>.` | A dragon line: `title`, `family`, then `tier.1` to `tier.5`, each with `name`, `flavor`, and on later tiers `object`, `region`, `heading`, `unlock` and `bullet.1`… Tiers count from 1, as the game does |
-| `merge.region.1.` to `merge.region.6.` | The map's regions, bottom row first: `name`, `intro` |
-| `merge.profile.` | The finale's name, location, summary and quote |
-| `merge.cardType.` | The card labels: Capability, Milestone, Proof, Identity |
 | `field-notes.` | Field Notes' own words: the intro, the empty state, labels, and `field-notes.blocks.*`, the words the note renderer adds (Copy, Contents, Play video…) |
 
 ## Blanks in curly brackets
@@ -161,8 +155,6 @@ or reword around it, freely.
 | `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline) |
 | `meta.work.client.title` | `{kind}`: the kind of client work ("Learning programme"), its page title in place of a name, so no title names a client |
 | `study.entry.kicker` | `{chapter}`: the Work page chapter a piece of work is filed under |
-| `merge.region.waiting` | `{region}`, `{threshold}` |
-| `merge.finale.healed` | `{merges}`, `{clarity}` |
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
 | `privacy.cookies.ga` | `{cookie}`, `{cookie2}` |
 | `privacy.cookies.choice` | `{button}`: the "Cookie settings" button, whose words are `cookie.settings` |
@@ -178,8 +170,8 @@ or on X. To set one, put a picture in the **Image** property of these rows:
 |---|---|
 | `meta.site.image` | Every page without its own |
 | `meta.home.image` | The home page |
+| `meta.about.image`, `meta.cv.image`, `meta.portfolio.image`, `meta.art.image`, `meta.links.image`, `meta.support.image` | Those pages |
 | `meta.privacy.image`, `meta.terms.image` | Those pages |
-| `meta.merge.image` | The merge game |
 | `meta.field-notes.image` | Field Notes and its tag pages. A note shares its own cover |
 
 - **Size.** Use 1200 × 630 pixels, as a JPG or PNG, under 5 MB. It is sent as
@@ -252,7 +244,7 @@ The words are Notion's. The shape of the page stays in code, so an edit can
 never break the layout:
 
 - where links go, including each project's link to its live site
-  (`site.url` in `src/data/projects.ts`);
+  (`site.url` in `src/lib/site/projects.ts`);
 - which words are bold, and the `<code>` around cookie names;
 - the ornaments around words, such as ✦, ◆, ← and →;
 - capital letters the design applies (some labels are set in capitals
@@ -281,8 +273,8 @@ page on a phone and on a wide screen:
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
   the reports from that day.
-- **`meta.site.keywords`, `meta.merge.keywords`,
-  `jsonld.person.alternateNames` and `profile.knowsAbout`** are lists:
+- **`meta.site.keywords`, `jsonld.person.alternateNames` and
+  `profile.knowsAbout`** are lists:
   separate items with commas.
 - **`meta.site.author` is Megan's name everywhere**: the About page's
   heading, the CV, the link-in-bio page, the share card and what search
@@ -334,12 +326,10 @@ from the code, so nothing is missing in the meantime.
 
 1. Add the key and today's words to `WRITTEN` in
    [`src/lib/copy/site-copy.ts`](../src/lib/copy/site-copy.ts).
-   - The book's projects come from `src/data/projects.ts`
+   - The book's projects come from `src/lib/site/projects.ts`
      (`src/lib/copy/projects.ts`). A new project there gets its slots by
      itself; its pictures (`illustration`, `shots`) and its place in the
      order stay in the data file.
-   - The merge game's cards and map come from
-     `src/components/merge-game/data.ts` (`src/components/merge-game/copy.ts`).
    - For a slot that may be emptied, add it to `HIDEABLE` too.
 2. Draw it with `t("the.key")`.
    - A client component receives its words as a `words` prop, which the
@@ -369,19 +359,22 @@ them out to the pixel as before.
 | `src/lib/copy/slots.ts` | The rules: `copyText`, `resolveCopy` (server) |
 | `src/lib/copy/words.ts` | `makeT`, `fillIn`: reading final words in a component (no registry, so the browser never downloads it) |
 | `src/lib/copy/nodes.tsx` | `fillNodes`: blanks filled with elements (`{button}`, `{cookie}`) |
-| `src/lib/copy/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
+| `src/lib/seo/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' and Page rows' words laid over it), pictures |
-| `src/lib/notion/posts.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
-| `src/lib/notion/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
-| `src/lib/site/page-words.ts` | The Page rows' words laid over their page's slots |
-| `src/lib/site/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
-| `src/lib/site/work-words.ts`, `src/lib/site/work-site.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
-| `src/lib/site/art-pictures.ts`, `src/lib/field-notes/media-dimensions.ts` | The Art page's pictures from Notion, each with its size read from the file |
+| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
+| `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
+| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest. Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings by different rules (a heading neither knows, a part written twice, a divider, a bold label), which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
+| `src/lib/pages/field-lines.ts` | Every page's labelled lines, read and written one way: `Label: value`, a bold label, "Area: detail", and a page's own fields from one table (`fieldSet`), so a line is written with a label it is read back by |
+| `src/lib/pages/page-words.ts` | The Page rows' words laid over their page's slots |
+| `src/lib/content/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
+| `src/lib/pages/work-words.ts`, `src/lib/site/web-address.ts` | The Work rows' words laid over their work's slots, the chapter a Theme files it under, and where its link goes |
+| `src/lib/content/art-pictures.ts`, `src/lib/media/measured-size.ts` | The Art page's pictures from Notion, each with its size read from the file |
 | `src/lib/notion/dashes.ts` | Takes em dashes out of Site Copy rows' words (never a note's or a bio) |
 | `src/lib/no-em-dash.test.ts` | Fails if an em dash is written anywhere in the repo |
-| `src/lib/field-notes/revalidate.ts` | Webhooks clear the copy and redraw every page |
+| `src/lib/content/revalidate.ts` | Webhooks clear the copy and redraw every page |
 
 Tests:
 
@@ -396,7 +389,8 @@ Tests:
   can go comes off the home page.
 
 When the words moved to Notion, the site was compared to the version before
-on `/`, `/privacy`, `/terms` and `/merge`. Two builds were checked: one with
+on `/`, `/privacy`, `/terms` and the merge game (then at `/merge`, since
+moved to a repo of its own). Two builds were checked: one with
 Notion off, and one reading every slot from the stand-in.
 
 | What was compared | How | Result |
@@ -446,14 +440,14 @@ names no chapter leaves the work where the code files it.
 Image** and **Mobile Image** are its pictures (below). Every piece of work
 has a case study at `/work/<slug>`, so the site does not read **Case
 Study**: it is ticked on every Work row as a record. A Selected Work study's
-story and shape are in `src/data/projects.ts`; the rest of the work is told
+story and shape are in `src/lib/site/projects.ts`; the rest of the work is told
 by its Site Copy slots, shorter (`EntryStudyContent`).
 
 ### The row's page: the work's story
 
 The Work row's page itself tells the work's story, written as the case study
 reads: the opening paragraphs, then a heading for each part. The site knows
-these headings, whatever their level or case (`src/lib/notion/work-body.ts`):
+these headings, whatever their level or case (`src/lib/pages/work-body.ts`):
 
 | Heading | A case study's slot | Other work's slot |
 |---|---|---|
@@ -474,7 +468,7 @@ words off the site; a part with no heading stays as the row and the code have
 it. Text is plain, with no em dashes.
 
 The page wins over the row's fields, which win over the slots' own Site Copy
-rows, which win over the code (`src/lib/site/work-words.ts`). Edits show
+rows, which win over the code (`src/lib/pages/work-words.ts`). Edits show
 within a minute, with no deploy.
 
 ## A page's own row
@@ -491,7 +485,7 @@ new words within a minute, with no deploy.
 own Site Copy row both say something, the site shows whichever was edited
 last: Notion's edit time on the Site Copy row, against the edit time of the
 block (paragraph, bullet, heading) the line was read from
-(`src/lib/site/page-words.ts`). So editing a line in either place shows,
+(`src/lib/pages/page-words.ts`). So editing a line in either place shows,
 whichever you used last, and a page written for you from the site's words
 never hides an edit you make to a Site Copy row afterwards. Unticking a
 line's row (one that can go) counts as an edit too: it takes the line off,
@@ -512,7 +506,7 @@ if the row is unticked.
 
 ### How the page is read
 
-The same rules hold on every page (`src/lib/notion/page-body.ts`):
+The same rules hold on every page (`src/lib/pages/page-body.ts`):
 
 - **A Heading 1 or 2 starts a part of the page.** The site knows the part by
   its name, in any case, with or without a colon at the end: the name the
@@ -526,8 +520,10 @@ The same rules hold on every page (`src/lib/notion/page-body.ts`):
   six pages after Links below, a label in bold works too, with or without its
   colon: **Last updated** 28 November 2026.
 - **A divider closes the page.** On Sponsor, Privacy and Terms, the words
-  after a divider are the page's closing words. On a page with no closing
-  words, a divider is only a line across the page and changes nothing.
+  after a divider are the page's closing words. On the other pages, the CV
+  included, a divider is only a line across the page and changes nothing:
+  the words after it belong to the part (and the entry) above it. The CV's
+  closing is the last heading it does not know, never a divider.
 - **Every other paragraph, list item or quote is a line.** Bullets and
   numbers count the same, except where a part below says otherwise.
 
@@ -535,10 +531,13 @@ The same rules hold on every page (`src/lib/notion/page-body.ts`):
 and Work, a section's heading is its title: write a new heading and the page
 shows it. On the CV, the About page and the home page, the heading only names
 the part, and the page keeps its own heading: to reword it, edit its Site
-Copy row. Either way a heading is known by its name. A heading whose name
-matches no part is taken for the part at its own place on the page, unless
-that one is named elsewhere in the body, so renaming a section where it
-stands works. Keep the sections in the page's order when you rename one.
+Copy row. Either way a heading is known by its name. On Sponsor, Privacy,
+Terms, Art, Work and the home page, a heading whose name matches no part is
+taken for the part at its own place on the page, unless that one is named
+elsewhere in the body, so renaming a section where it stands works. Keep the
+sections in the page's order when you rename one. On the CV, About and Links,
+a heading whose name matches no part is left off the page (the CV's last one
+is its closing), and a part written under two of its names is read as one.
 
 Text is plain: italics and links are not kept, bold only where it marks a
 label (below), and em dashes are taken out, as in Site Copy. Placeholders in
@@ -962,7 +961,7 @@ the Work page. Each frame's picture is the first of these that has one
 2. the **Image** of the frame's Site Copy row: `book.project.<id>.shot.desktop`
    or `.phone` for a case study, `portfolio.entry.<slug>.shot.desktop` or
    `.phone` for other work (the way pictures were first set from Notion);
-3. the file the code names under `shots` (`src/data/projects.ts`,
+3. the file the code names under `shots` (`src/lib/site/projects.ts`,
    `src/lib/site/portfolio.ts`), a file under `public/work/`.
 
 A frame with none says "Coming soon"; a Work-page entry with no picture at
@@ -986,7 +985,7 @@ from the top, so a screenshot of a page's top shows as it was taken.
 Each chapter of the Art page has a row (Kind = Art), its **Slug** the
 chapter's: `drawings` (Image-making), `dance`, `world-zombie-day`,
 `fiction`, `youtube` (Midori Note) and `etsy` (The Etsy shop)
-(`src/lib/site/art-pictures.ts`).
+(`src/lib/content/art-pictures.ts`).
 
 - In **Image-making** they take the place of the drawings the code holds,
   in their order, each in a carved frame of its own. The site's nine are

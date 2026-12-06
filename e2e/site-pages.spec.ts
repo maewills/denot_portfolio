@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { banner } from "./support/analytics";
+import { frames, hydrated, jumpBy, scrollRest } from "./support/settle";
 
 /**
  * The pages about Megan, against a production build: what a search engine or
@@ -51,7 +52,6 @@ test.describe("pages about Megan", () => {
       // a share picture always: Notion's when it has one, else the card drawn from her name
       expect(html).toMatch(/property="og:image" content="https:\/\/denot\.app\/(opengraph-image|media\/)/);
       expect(html).not.toMatch(personalMail);
-      expect(html).not.toContain('href="/merge"');
       const blocks = jsonLd(html);
       expect(blocks.length).toBeGreaterThan(0);
       expect(JSON.stringify(blocks)).toContain('"name":"Megan Aileen Williams"');
@@ -114,7 +114,7 @@ test.describe("pages about Megan", () => {
   test("a plate on the work page leads to its own case study, not to Field Notes", async ({ page }) => {
     await page.goto("/work");
     // Waymo's story is live in Field Notes, and its plate still does not link there
-    await expect(page.locator('#waymo-learning-journeys .pg-folio-shots img').first()).toBeVisible();
+    await expect(page.locator("#waymo-learning-journeys .pg-folio-shots img").first()).toBeVisible();
     await expect(page.locator('main article.pg-entry a[href^="/field-notes/"]')).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Read the full story in Field Notes" })).toHaveCount(0);
     const waymo = page.locator("#waymo-learning-journeys");
@@ -151,7 +151,6 @@ test.describe("pages about Megan", () => {
     expect(html).toContain("Megan Aileen Williams");
     expect(html).toContain('href="/about"');
     expect(html).toContain('href="/work"');
-    expect(html).not.toContain('href="/merge"');
     expect(html).not.toMatch(personalMail);
   });
 
@@ -252,7 +251,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // hung at 16:9, and nothing asked of YouTube yet
     const box = (await frame.locator(".pg-video").boundingBox())!;
     expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
-    await page.waitForTimeout(500);
+    await page.waitForLoadState("networkidle");
     expect(youtube).toEqual([]);
 
     await play.click();
@@ -514,9 +513,10 @@ test.describe("the link-in-bio page with reduced motion", () => {
 
   test("is the still painting: nothing follows the mouse or the scroll, and nothing drifts", async ({ page }) => {
     await page.goto("/links");
+    await hydrated(page);
     await page.mouse.move(1270, 790, { steps: 8 });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(800);
+    await jumpBy(page, 1e6);
+    await frames(page, 5);
     await expect(page.locator("[data-bio-scene]")).not.toHaveAttribute("data-motion", "on");
     const moved = await page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) =>
       els.flatMap((el) => [getComputedStyle(el).transform, getComputedStyle(el.querySelector(".bio-layer-art")!).transform]),
@@ -646,7 +646,7 @@ test.describe("the fonts", () => {
       return page.locator(`#${id}`).screenshot({ animations: "disabled" });
     };
 
-    // the hero title's flight sets "opsz" (src/components/TitleFlight.tsx): small sizes are drawn wider
+    // the hero title's flight sets "opsz" (src/components/home/TitleFlight.tsx): small sizes are drawn wider
     expect(await width("opsz9")).toBeGreaterThan((await width("opsz144")) * 1.1);
     // softness rounds the same letters without moving them much: it shows in the pixels
     expect((await look("soft0")).equals(await look("soft100"))).toBe(false);
@@ -661,7 +661,7 @@ test.describe("the fonts", () => {
 test.describe("the phone menu", () => {
   // One sheet with the bar, from the bar to the foot of the screen, laid out
   // as a book's contents page, over a page that holds still beneath it
-  // (Nav.tsx, src/lib/page-hold.ts).
+  // (Nav.tsx, src/lib/motion/page-hold.ts).
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   const sheet = (page: Page) => page.locator("#nav-menu");
@@ -716,7 +716,7 @@ test.describe("the phone menu", () => {
     await expect(chapters).toHaveText(["Intro", "Work", "About", "Field Notes"]);
     // numbered in roman, the number drawn and not read out
     const numbers = await chapters.evaluateAll((links) => links.map((a) => getComputedStyle(a, "::before").content));
-    expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill('counter(chapter, upper-roman)'));
+    expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill("counter(chapter, upper-roman)"));
     await expect(chapters.nth(2)).toHaveAttribute("aria-current", "page");
     // big enough to read and to tap
     for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);
@@ -876,8 +876,8 @@ test.describe("the phone menu", () => {
     // a swipe or a wheel over the sheet does not move the page
     await page.mouse.move(200, 500);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+    await frames(page, 3);
+    expect(await scrollRest(page)).toBe(600);
 
     await close(page).click();
     await expect(sheet(page)).toHaveCount(0);
@@ -958,7 +958,7 @@ test.describe("the phone menu", () => {
  * and looked low resolution.
  */
 test.describe("background pictures on a phone", () => {
-  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/merge", "/sponsor", "/privacy", "/terms"];
+  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/sponsor", "/privacy", "/terms"];
 
   for (const season of ["autumn", "winter", "spring", "summer"]) {
     test(`are never stretched, in ${season}`, async ({ browser }) => {

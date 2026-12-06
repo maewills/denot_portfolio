@@ -10,8 +10,8 @@
  * is 60 wide, as wide as the other mouldings, so the same carving fits.
  */
 import { Carver, cove, flat, ogee, ramp, torus, type Point, type Profile } from "./carving";
-import { frameSvg } from "./build";
-import { el, hp, n, pts, seeded } from "./svg";
+import { svgDocument } from "./build";
+import { el, hp, n, pts, carvingRandom } from "./svg";
 import { woodFilter, type Wood } from "./woods";
 
 /** The ring's width, as a share of the frame's width: the mount's padding (site-pages.css). */
@@ -146,7 +146,7 @@ function rosette(c: Carver, s: Spot) {
 
 /** The grain: lines running round the ring, each a sum of whole waves, so it closes on itself. */
 function grain(seed: number) {
-  const rand = seeded(seed);
+  const rand = carvingRandom(seed);
   const out: string[] = [];
   for (let j = 0; j < 30; j++) {
     const base = (j + rand()) * (T / 30);
@@ -199,5 +199,5 @@ export function buildOval(wood: Wood, scale: number): string {
   }
   body.push(wreath(c, 28.5));
   const defs = [...c.defs.values(), woodFilter("wood", wood, { x: -2, y: -2, width: OVAL_W + 4, height: OVAL_H + 4 }, scale)].join("");
-  return frameSvg(OVAL_W, OVAL_H, scale, defs, el("g", { filter: "url(#wood)" }, body.join("") + el("g", { style: "mix-blend-mode:lighten" }, grain(113))));
+  return svgDocument(OVAL_W, OVAL_H, scale, defs, el("g", { filter: "url(#wood)" }, body.join("") + el("g", { style: "mix-blend-mode:lighten" }, grain(113))));
 }

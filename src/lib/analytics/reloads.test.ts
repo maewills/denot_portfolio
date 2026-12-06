@@ -14,12 +14,13 @@ vi.mock("./index", () => ({
   track: vi.fn(),
 }));
 
+import { forgetHeldForTests } from "@/lib/safe-storage";
 import { track } from "./index";
 import type { LeavingWatch } from "./leaving";
-import { LEFT_KEY, RELOADED_WITHIN_MS, leaveWord, sayReload, watchReloads, type Left } from "./reloads";
+import { LEFT_KEY, RELOADED_WITHIN_MS, writeLeftToStorage, trackReload, watchReloads, type Left } from "./reloads";
 
 const NOW = new Date("2026-12-04T19:06:48Z").getTime();
-let cameBy: string | undefined;
+let loadedAs: string | undefined;
 let stop: (() => void) | null = null;
 
 /** A watch that saw the browser take a page nobody was touching. */
@@ -51,12 +52,12 @@ const word = (over: Partial<Left> = {}): Partial<Left> => ({
 
 beforeEach(() => {
   analytics.accepted = true;
-  cameBy = "reload";
+  loadedAs = "reload";
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   vi.spyOn(performance, "now").mockImplementation(() => 9_300.4);
   vi.spyOn(performance, "getEntriesByType").mockImplementation((type) =>
-    type === "navigation" && cameBy ? ([{ type: cameBy }] as unknown as PerformanceEntryList) : [],
+    type === "navigation" && loadedAs ? ([{ type: loadedAs }] as unknown as PerformanceEntryList) : [],
   );
 });
 
@@ -64,6 +65,7 @@ afterEach(() => {
   stop?.();
   stop = null;
   window.sessionStorage.clear();
+  forgetHeldForTests();
   delete (window as { navigation?: unknown }).navigation;
   vi.mocked(track).mockClear();
   vi.restoreAllMocks();
@@ -72,7 +74,7 @@ afterEach(() => {
 
 describe("a page going", () => {
   it("leaves how it went for the page that loads next", () => {
-    leaveWord(sawNothing);
+    writeLeftToStorage(sawNothing);
     expect(left()).toEqual({
       left_by: "browser",
       pulled_down: false,
@@ -89,15 +91,15 @@ describe("a page going", () => {
 
   it("keeps nothing without analytics accepted", () => {
     analytics.accepted = false;
-    leaveWord(sawNothing);
+    writeLeftToStorage(sawNothing);
     expect(window.sessionStorage.length).toBe(0);
   });
 
   it("analytics refused on a page that had left something before: that goes with it", () => {
-    leaveWord(sawNothing); // gone once, to another site, and back from the back/forward cache
+    writeLeftToStorage(sawNothing); // gone once, to another site, and back from the back/forward cache
     expect(left()).not.toBeNull();
     analytics.accepted = false; // "Essential Only"
-    leaveWord(sawNothing);
+    writeLeftToStorage(sawNothing);
     expect(window.sessionStorage.length).toBe(0);
   });
 
@@ -105,14 +107,14 @@ describe("a page going", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError");
     });
-    expect(() => leaveWord(sawNothing)).not.toThrow();
+    expect(() => writeLeftToStorage(sawNothing)).not.toThrow();
   });
 });
 
 describe("the page that loads", () => {
   it("came by a reload: says how the page before it went, and only once", () => {
     leave(word());
-    sayReload();
+    trackReload();
     expect(said()).toEqual([
       [
         "page_reloaded",
@@ -131,19 +133,19 @@ describe("the page that loads", () => {
       ],
     ]);
     expect(window.sessionStorage.getItem(LEFT_KEY)).toBeNull();
-    sayReload();
+    trackReload();
     expect(said()).toHaveLength(1);
   });
 
   it("a reload the page's own code asked for comes with where it asked", () => {
     leave(word({ left_by: "script", left_as: "reload", left_from: "Object.startAgain 3dbc36ce4cd488c6.js:1:2345" }));
-    sayReload();
+    trackReload();
     expect(said()[0][1]).toMatchObject({ left_by: "script", left_as: "reload", left_from: "Object.startAgain 3dbc36ce4cd488c6.js:1:2345" });
   });
 
   it("the visitor's own reload shows their hands", () => {
     leave(word({ reload_key: true, idle_ms: 180 }));
-    sayReload();
+    trackReload();
     expect(said()[0][1]).toMatchObject({ left_by: "browser", reload_key: true, idle_ms: 180 });
   });
 
@@ -154,7 +156,7 @@ describe("the page that loads", () => {
     ["a reload the browser counted as the visitor's own", { left_by: "link", left_as: "reload" }],
   ] as const)("the page heard something else before it went (%s), not its reload: that came from outside it", (_what, heard) => {
     leave(word(heard));
-    sayReload();
+    trackReload();
     const [, properties] = said()[0];
     expect(properties).toMatchObject({ left_by: "browser", reload_key: false, pointer: "in" });
     expect(properties!.left_as).toBeUndefined();
@@ -163,14 +165,14 @@ describe("the page that loads", () => {
 
   it("a browser that cannot say who took a page stays unknown", () => {
     leave(word({ left_by: "unknown" }));
-    sayReload();
+    trackReload();
     expect(said()[0][1]).toMatchObject({ left_by: "unknown" });
   });
 
   it.each(["navigate", "back_forward", "prerender", undefined])("came another way (%s): says nothing, and what was left is gone", (type) => {
-    cameBy = type;
+    loadedAs = type;
     leave(word());
-    sayReload();
+    trackReload();
     expect(said()).toHaveLength(0);
     expect(window.sessionStorage.getItem(LEFT_KEY)).toBeNull();
   });
@@ -183,20 +185,20 @@ describe("the page that loads", () => {
       word({ at: undefined }),
     ]) {
       leave(other);
-      sayReload();
+      trackReload();
       expect(said()).toHaveLength(0);
       expect(window.sessionStorage.getItem(LEFT_KEY)).toBeNull();
     }
     leave(word({ at: NOW - RELOADED_WITHIN_MS })); // a slow reload still counts
-    sayReload();
+    trackReload();
     expect(said()).toHaveLength(1);
   });
 
   it("says nothing with nothing left, or with what no page left", () => {
-    sayReload();
+    trackReload();
     for (const junk of ["", "not json", "null", "7", '"reload"']) {
       leave(junk);
-      sayReload();
+      trackReload();
     }
     expect(said()).toHaveLength(0);
     expect(window.sessionStorage.getItem(LEFT_KEY)).toBeNull();
@@ -207,11 +209,11 @@ describe("the page that loads", () => {
     vi.spyOn(performance, "getEntriesByType").mockImplementation(() => {
       throw new TypeError("not here");
     });
-    expect(() => sayReload()).not.toThrow();
+    expect(() => trackReload()).not.toThrow();
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError");
     });
-    expect(() => sayReload()).not.toThrow();
+    expect(() => trackReload()).not.toThrow();
     expect(said()).toHaveLength(0);
   });
 });
@@ -227,7 +229,7 @@ describe("keeping watch for the whole of a page's life", () => {
 
   it("a reload by the page's own code: the page it loads says so, with where it was asked", () => {
     const navigate = navigationApi();
-    cameBy = "navigate";
+    loadedAs = "navigate";
     stop = watchReloads(); // a first load: nothing to say
     expect(said()).toHaveLength(0);
     navigate("reload");
@@ -235,7 +237,7 @@ describe("keeping watch for the whole of a page's life", () => {
     expect(left()).toMatchObject({ left_by: "script", left_as: "reload", left_from: expect.any(String), reload_key: false, pointer: "unseen" });
     stop();
 
-    cameBy = "reload";
+    loadedAs = "reload";
     stop = watchReloads(); // the page that loads
     expect(said()).toEqual([["page_reloaded", expect.objectContaining({ left_by: "script", left_as: "reload", left_from: expect.any(String) })]]);
     expect(window.sessionStorage.getItem(LEFT_KEY)).toBeNull();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { glowCeiling, glowClearance, type Box } from "@/lib/season/ground";
+import { glowCeiling, glowClearance, type Box } from "@/lib/season/scene/ground";
 
 /** Words that must stay clear of the glow: the home page's closing words, and
  *  every other page's own words (PageFrame, FieldNotesFrame). */

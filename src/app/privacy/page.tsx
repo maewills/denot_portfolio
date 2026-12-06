@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
-import { pageMetadata } from "@/lib/copy/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/words";
+import { wordsFor } from "@/lib/copy/slots";
+import { PRIVACY_SLOTS } from "@/lib/copy/surfaces";
+import { itemsOf } from "@/lib/copy/reader";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PrivacyPolicy() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["legal.", "privacy.", "cookie.settings"]));
+  const t = wordsFor(copy, PRIVACY_SLOTS);
   return (
     <LegalPage back={t("legal.back")} title={t("privacy.title")} footnote={t("privacy.footnote")}>
       <LegalText>
@@ -48,7 +49,7 @@ export default async function PrivacyPolicy() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `privacy.use.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "privacy.use", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("privacy.cookies.title")}</LegalHeading>
@@ -83,7 +84,7 @@ export default async function PrivacyPolicy() {
       <LegalText>
         {fillNodes(
           t("privacy.cookies.choice"),
-          { button: <CookieSettingsButton style={{ color: 'var(--color-ink)', fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
+          { button: <CookieSettingsButton style={{ color: "var(--color-ink)", fontWeight: 500 }}>{t("cookie.settings")}</CookieSettingsButton> },
           { spaceApart: ["button"] },
         )}
       </LegalText>
@@ -107,7 +108,7 @@ export default async function PrivacyPolicy() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `privacy.rights.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "privacy.rights", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("privacy.contact.title")}</LegalHeading>

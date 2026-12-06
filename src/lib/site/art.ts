@@ -3,22 +3,22 @@
  *
  * The drawings are the site's own, made by Megan with AI image tools and
  * credited that way. The dance, World Zombie Day and fiction sections have
- * no real pictures yet, so each shows a drawn plate (ArtPlates.tsx): a
+ * no real pictures yet, so each shows a drawn plate (ArtPlate.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
  * Two chapters are her art elsewhere, each with a button to it under its
  * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
  * holds one of its films (`video`, played from YouTube only when pressed:
- * src/components/ArtVideo.tsx), and her Etsy shop.
+ * src/components/art/ArtVideo.tsx), and her Etsy shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
- * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
+ * src/lib/copy/profile.ts): a ticked row in Notion replaces it.
  *
  * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
  * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`,
  * `youtube`, `etsy`), with its words in the row's Text
- * (src/lib/site/art-pictures.ts). In Image-making Notion's pictures take the
+ * (src/lib/content/art-pictures.ts). In Image-making Notion's pictures take the
  * drawings' place; in another chapter the film or the plate gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
@@ -27,8 +27,9 @@
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
  * renumber; each keeps its own frame.
  */
-import type { IconName } from "@/components/SocialIcon";
-import { videoFor } from "@/lib/field-notes/embeds";
+import { parseUrl } from "@/lib/site-url";
+import type { IconName } from "./icons";
+import { videoFor } from "@/lib/media/embeds";
 
 export interface Picture {
   src: string;
@@ -47,15 +48,15 @@ export const DRAWINGS_CREDIT =
 
 /** The site's drawings, as a gallery. */
 export const DRAWINGS: Picture[] = [
-  { src: "/cat 1.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
-  { src: "/witch 3.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
-  { src: "/skellington1.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
-  { src: "/doggo 3.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
-  { src: "/alien1.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
-  { src: "/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
-  { src: "/pumpkin 1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
-  { src: "/ghost 1.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
-  { src: "/denot background var.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
+  { src: "/drawings/cat.png", alt: "A black cat with yellow eyes, drawn in ink and coloured pencil", caption: "The black cat", width: 864, height: 1184 },
+  { src: "/drawings/witch.png", alt: "A witch in a pointed hat, drawn in a vintage storybook style", caption: "The witch, Starboard’s keeper", width: 864, height: 1184 },
+  { src: "/drawings/skeleton.png", alt: "A friendly skeleton, drawn in a vintage storybook style", caption: "The skeleton, for The Dead Good Club", width: 864, height: 1184 },
+  { src: "/drawings/dog.png", alt: "A dog, drawn in a vintage storybook style", caption: "The dog", width: 864, height: 1184 },
+  { src: "/drawings/alien.png", alt: "A small alien, drawn in a vintage storybook style", caption: "The visitor", width: 864, height: 1184 },
+  { src: "/drawings/mummy.png", alt: "A mummy, drawn in a vintage storybook style", caption: "The mummy", width: 864, height: 1184 },
+  { src: "/drawings/pumpkin-1.png", alt: "A carved pumpkin, drawn in a vintage storybook style", caption: "The pumpkin", width: 864, height: 1184 },
+  { src: "/drawings/ghost.png", alt: "A ghost, drawn in a vintage storybook style", caption: "The ghost", width: 1184, height: 864 },
+  { src: "/drawings/autumn-river.png", alt: "An autumn river with a stone bridge and orange trees, in coloured pencil", caption: "The autumn river, the site’s backdrop", width: 1536, height: 1024 },
 ];
 
 /** A film that plays in a chapter's frame. */
@@ -72,7 +73,7 @@ export interface ArtVideo {
 export interface ArtSection {
   id: string;
   title: string;
-  /** Which drawn plate to show while there are no pictures: see ArtPlates.tsx. */
+  /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
   plate: "stage" | "route" | "chart" | "screen" | "shop";
   body: string[];
   pictures: Picture[];
@@ -165,16 +166,11 @@ export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
-  try {
-    const url = new URL((links?.[`art.link.${id}`] ?? "").trim());
-    if (url.protocol === "https:" && own(url.hostname)) {
-      if (id === "youtube") url.searchParams.delete("si");
-      return url.toString();
-    }
-  } catch {
-    // no Link, or not an address
-  }
-  return place.url;
+  // no Link, or not an address: the address in ELSEWHERE
+  const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
+  if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
+  if (id === "youtube") url.searchParams.delete("si");
+  return url.toString();
 }
 
 /** A film ready for its frame: where it plays from, and its still if this
@@ -219,7 +215,7 @@ export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: 
 export const DRAWINGS_CHAPTER = "drawings";
 
 /** Whether a chapter is on the Art page: it is, unless an unticked Art row
- *  in Notion takes it off (`off`: src/lib/notion/posts.ts, artOff). */
+ *  in Notion takes it off (`off`: src/lib/notion/rows.ts, artOff). */
 export function isChapterOn(id: string, off: readonly string[] | undefined): boolean {
   return !(off ?? []).includes(id);
 }

@@ -44,8 +44,8 @@ describe("the site's reads", () => {
 
   it("ask the rows again after a timeout, and after a server's failure the client leaves to a query", async () => {
     sdk.query.mockRejectedValueOnce(timeout()).mockRejectedValueOnce(status(503)).mockResolvedValueOnce({ results: [{ object: "page", id: "row-1" }], has_more: false, next_cursor: null });
-    const { queryContent } = await import("./client");
-    expect((await queryContent({ hasKind: true, titleProperty: "Title" })).map((row) => row.id)).toEqual(["row-1"]);
+    const { queryRows } = await import("./client");
+    expect((await queryRows(() => ({}))).map((row) => row.id)).toEqual(["row-1"]);
     expect(sdk.query).toHaveBeenCalledTimes(3);
   });
 
@@ -60,8 +60,8 @@ describe("the site's reads", () => {
 
   it("never ask again after a refusal", async () => {
     sdk.query.mockRejectedValue(status(401));
-    const { queryContent } = await import("./client");
-    await expect(queryContent({ hasKind: true, titleProperty: "Title" })).rejects.toMatchObject({ status: 401 });
+    const { queryRows } = await import("./client");
+    await expect(queryRows(() => ({}))).rejects.toMatchObject({ status: 401 });
     expect(sdk.query).toHaveBeenCalledTimes(1);
   });
 });

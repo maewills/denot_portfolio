@@ -13,6 +13,15 @@ export type Hemisphere = "north" | "south";
 /** What the server renders, and what a first visit sees. */
 export const DEFAULT_SEASON: Season = "autumn";
 
+/**
+ * Every season but autumn: the ones the page draws on top of autumn's own
+ * (their falling art, ground and palette), as autumn's is the page itself.
+ */
+export type NonAutumnSeason = Exclude<Season, "autumn">;
+export const NON_AUTUMN_SEASONS: readonly NonAutumnSeason[] = SEASONS.filter(
+  (season): season is NonAutumnSeason => season !== "autumn",
+);
+
 export function isSeason(value: unknown): value is Season {
   return typeof value === "string" && (SEASONS as readonly string[]).includes(value);
 }
@@ -82,9 +91,10 @@ export function hemisphereForTimeZone(timeZone: string | null | undefined): Hemi
   return "north";
 }
 
-/** The season to show: the visitor's remembered choice, or autumn. */
-export function resolve({ stored }: { stored?: unknown }): Season {
-  return isSeason(stored) ? stored : DEFAULT_SEASON;
+/** A season, if `value` is one, and autumn for anything else: what the boot
+ *  script makes of the visitor's remembered choice (boot.ts). */
+export function seasonOrDefault(value: unknown): Season {
+  return isSeason(value) ? value : DEFAULT_SEASON;
 }
 
 /** The season outside the visitor's window right now. */

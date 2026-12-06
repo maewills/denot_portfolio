@@ -4,7 +4,7 @@
  * here. The newest Field Note is added by the page itself.
  *
  * The words are the fallback for Site Copy slots (`links.item.<n>.*`,
- * src/lib/copy/pages.ts): a ticked row in Notion replaces them.
+ * src/lib/copy/profile.ts): a ticked row in Notion replaces them.
  */
 import { ABOUT_PATH, CV_PATH, PERSON, WORK_PATH } from "./person";
 import { SPONSOR_PATH } from "./support";

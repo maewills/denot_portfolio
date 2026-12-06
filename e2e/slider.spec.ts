@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
 
 /**
- * The Experience Design slider (src/components/BeforeAfterSlider.tsx): the
+ * The Experience Design slider (src/components/home/BeforeAfterSlider.tsx): the
  * page's edge can be moved with a mouse, a finger, a trackpad's sideways
  * swipe and the keyboard, and a vertical swipe on a phone still scrolls.
  */

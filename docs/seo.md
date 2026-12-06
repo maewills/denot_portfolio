@@ -49,7 +49,7 @@ that is unticked or missing.
 | Bio, roles, the four facets, the questions, each profile's words | `profile.` | `src/lib/site/person.ts` |
 | CV: intro, experience, skills, education | `cv.` | `src/lib/site/cv.ts` |
 | The Work page's themes, and the work outside Selected Work (its plate and shorter case study) | `portfolio.` | `src/lib/site/portfolio.ts` |
-| A case study | `book.project.<project>.` | `src/data/projects.ts` |
+| A case study | `book.project.<project>.` | `src/lib/site/projects.ts` |
 | The Art page | `art.` | `src/lib/site/art.ts` |
 | The buttons on `/links` | `links.item.` | `src/lib/site/links.ts` |
 
@@ -111,12 +111,12 @@ and `llms.txt` with everything else. See
 **Pictures of the work.** Upload them to the work's row in Notion (Kind:
 Work): **Desktop Image** for the computer's frame, **Mobile Image** for the
 phone's. They show in the book, the case study and on `/work` within a
-minute, in place of the files in `public/work` that `src/data/projects.ts`
+minute, in place of the files in `public/work` that `src/lib/site/projects.ts`
 and `portfolio.ts` name. Reword the frame's alt text in its Site Copy row
 (`book.project.<id>.shot.desktop`…). See
 [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 
-**Giving more work a case study.** Add it to `src/data/projects.ts` and it
+**Giving more work a case study.** Add it to `src/lib/site/projects.ts` and it
 gets a page at `/work/<id>` and a place in the book. Then remove its entry
 from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
@@ -130,7 +130,7 @@ to a section's `pictures` in `art.ts`.)
 
 ## Rules the site keeps
 
-Tests fail if these are broken (`src/lib/site/site.test.ts`,
+Tests fail if these are broken (`src/lib/seo/site.test.ts`,
 `e2e/site-pages.spec.ts`).
 
 1. **`hello@denot.app` is the only address shown.** No personal address
@@ -142,10 +142,9 @@ Tests fail if these are broken (`src/lib/site/site.test.ts`,
    case study names its client once, in its facts; its page title and share
    card name the kind of work instead ("Learning programme: case study -
    Denot", `meta.work.client.title`), and the page asks search engines to
-   leave it out (`noindex`, `src/lib/copy/metadata.ts`) and is not in the
+   leave it out (`noindex`, `src/lib/seo/metadata.ts`) and is not in the
    sitemap. The tests check the code's words; keep to the rule in Notion too.
 3. **Education has no years.**
-4. **`/merge` is not linked** from any of these pages.
 
 ### AI crawlers
 

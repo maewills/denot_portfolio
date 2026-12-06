@@ -15,11 +15,14 @@ npm run links:scene  # cut the landscape behind /links into parallax layers (doc
 npm run build
 ```
 
+Where the code lives, and which way its packages may import one another:
+**[docs/architecture.md](docs/architecture.md)**.
+
 ## Every word is edited in Notion
 
 Every word on the site is a **Site Copy** row in the **🎃 Denot content**
 Notion database. That includes page titles, share text and share pictures,
-the privacy and terms pages and the merge game. Change a row's **Text** and
+the privacy and terms pages. Change a row's **Text** and
 the site follows within a minute, with no deploy.
 
 An unticked row, or no row, shows the words in the code, so the site never
@@ -83,7 +86,7 @@ drawn from the stamp on the site with `npm run brand`;
 change the stamp.
 
 **No picture the code names is missing**: a test reads every path a
-component or stylesheet names (`src="/slide-sign.png"`, `url("/moon.png")`)
+component or stylesheet names (`src="/slider/sign.png"`, `url("/scenes/moon.png")`)
 and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
 Before deleting a file from `public/`, search for its name; if the test still
 passes once it is gone, nothing drew it.
@@ -149,10 +152,10 @@ directly, so every study can be shared and found by search.
   has a case study all the same, shorter, at `/work/<slug>`
   (`EntryStudyContent`), read in the Work page's order. With no numbers at
   all, the book holds every Selected Work study in the order of
-  `src/data/projects.ts`. Changes show within a minute, with no
+  `src/lib/site/projects.ts`. Changes show within a minute, with no
   deploy (`src/lib/site/book.ts`).
-- **Adding a project.** Add it to `src/data/projects.ts` (the fields are
-  described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
+- **Adding a project.** Add it to `src/lib/site/projects.ts` (the fields are
+  described in `src/lib/site/project-types.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
 - **Adding other work.** Add it to `ENTRIES` in `src/lib/site/portfolio.ts`,
   then run `npm run notion:seed-copy`. Its plate on the Work page, its case
@@ -171,7 +174,7 @@ directly, so every study can be shared and found by search.
 - **Placeholder copy.** The top of `projects.ts` says which projects were
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
-  page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
+  page-turn arithmetic, `use-flip.ts` the turn engine); `src/components/case-study/`
   is the study (`study.tsx` loads one for both its page and its panel,
   `parts.tsx` holds what the two kinds of study share); `src/app/@modal/` is
   what makes it open as a panel.
@@ -191,7 +194,7 @@ and never sent anywhere.
 
 - **Autumn never changes.** Every colour is a token whose autumn value is the
   literal it replaced; other seasons override tokens. Tests hold this.
-- **Colours** per season are in `src/lib/season/palette.ts`. After changing
+- **Colours** per season are in `src/lib/season/tokens/palette.ts`. After changing
   one, or adding a colour token, run `npm run season:tokens`.
 - **Your own artwork** (seasonal piles, character outfits, landscapes) drops
   in without code changes beyond listing the file.
@@ -254,7 +257,7 @@ Everything lives in `src/lib/analytics/`:
 - `consent.ts`: stores the visitor's choice in `localStorage` (`analytics-consent`).
 - `ga.ts`: loads gtag.js with Consent Mode v2. Analytics storage is granted on accept; ad storage, ad user data and ad personalisation are always denied.
 - `posthog-storage.ts`: `isPostHogStorageKey`, which recognises every cookie and storage key posthog-js writes, so withdrawal can remove them all.
-- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `handleConsentStorageChange` (cross-tab sync).
+- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `syncConsentFromStorage` (cross-tab sync).
 - `leaving.ts`: how a page went, as far as the page itself can tell: who took it away (the Navigation API's `navigate` event, with the calls that asked when it was code in the page) and what the visitor's own hands were doing (a reload key, the pointer gone up to the browser's buttons).
 - `reloads.ts`: `watchReloads`, started by `AnalyticsProvider` on every page. A page that came by a reload says how the page before it went (`page_reloaded`); see [Why did a page reload?](#why-did-a-page-reload).
 
@@ -272,7 +275,7 @@ Everything lives in `src/lib/analytics/`:
 | Event | When | Properties |
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
-| `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
+| `portfolio_opened` | Any link to the Work page, `/work` (or `/portfolio`, which redirects there) | `location`, `label` |
 | `case_study_opened` | A case study was shown, as a panel over the book or the Work page, or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`), `kind` (`study`: a Selected Work study; `entry`: the rest of the work) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
@@ -337,6 +340,8 @@ Each row but the last was checked in a real Chrome with a real extension, real k
 
   By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
 
+- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every push, and the end-to-end suite on pull requests, every night and by hand. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
+
 ## Retired components
 
 Sections no page drew any more were taken out of `src/components/`. Git
@@ -349,6 +354,7 @@ went:
 | WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
 | LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
 | Contact | `git checkout c8a0965 -- src/components/Contact.tsx` |
+| The inline-SVG Bat, Cat, Ghost, Moon and Pumpkin | `git checkout 552eec6 -- src/components/illustrations` |
 
 Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
 letters with `.char`; both rules went with them, and are still in

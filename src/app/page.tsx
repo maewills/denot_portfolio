@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { HomePage } from "@/components/HomePage";
+import { HomePage } from "@/components/home/HomePage";
 import { getSiteContent } from "@/lib/content/store";
-import { pageMetadata } from "@/lib/copy/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { bookOrder } from "@/lib/site/book";
-import { workShots } from "@/lib/site/work-pictures";
+import { workShots } from "@/lib/content/work-pictures";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;

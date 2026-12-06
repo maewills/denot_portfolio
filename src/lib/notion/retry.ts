@@ -8,36 +8,38 @@
  * timed out", attempt 0). Every call ./client.ts wraps in this only reads, so
  * asking again changes nothing in Notion.
  *
- * Imports nothing, so tests load it.
  */
+import { logFor } from "@/lib/log/log";
+
+const log = logFor("notion");
 
 /** The client's code for a request Notion did not answer within its time. */
-export const TIMEOUT = "notionhq_client_request_timeout"
+export const TIMEOUT = "notionhq_client_request_timeout";
 
 /** Statuses worth asking again for, of every read: a gateway's passing failure. */
-const GATEWAY = [502, 504]
+const GATEWAY = [502, 504];
 
 /** Statuses the client already retries for a GET; a query (POST) asks for them here. */
-export const SERVER = [500, 503]
+export const SERVER = [500, 503];
 
 /** Whether `error` is a passing failure worth asking again for: a timeout, or one of `statuses`. */
 export function passing(error: unknown, statuses: readonly number[] = GATEWAY): boolean {
-  const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown }
-  return code === TIMEOUT || statuses.includes(Number(status))
+  const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
+  return code === TIMEOUT || statuses.includes(Number(status));
 }
 
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export type Again = {
   /** how many times to ask in all */
-  tries?: number
+  tries?: number;
   /** the first wait between them, doubled each time */
-  wait?: number
+  wait?: number;
   /** statuses worth asking again for besides a timeout and a gateway's */
-  also?: readonly number[]
+  also?: readonly number[];
   /** how to wait (a test's clock) */
-  sleep?: (ms: number) => Promise<void>
-}
+  sleep?: (ms: number) => Promise<void>;
+};
 
 /**
  * `request`, asked again after a timeout or a passing failure (a gateway's,
@@ -46,15 +48,15 @@ export type Again = {
  * already waited out) is thrown at once, as is the last failure.
  */
 export async function again<T>(request: () => Promise<T>, { tries = 3, wait = 500, also = [], sleep = pause }: Again = {}): Promise<T> {
-  const statuses = [...GATEWAY, ...also]
+  const statuses = [...GATEWAY, ...also];
   for (let attempt = 1; ; attempt++) {
     try {
-      return await request()
+      return await request();
     } catch (error) {
-      if (attempt >= tries || !passing(error, statuses)) throw error
-      const why = (error as { code?: string; status?: number }).code === TIMEOUT ? "Notion did not answer in time" : `Notion answered ${(error as { status?: number }).status}`
-      console.warn(`[notion] ${why}; asking again (${attempt + 1} of ${tries})`)
-      await sleep(wait * 2 ** (attempt - 1))
+      if (attempt >= tries || !passing(error, statuses)) throw error;
+      const why = (error as { code?: string; status?: number }).code === TIMEOUT ? "Notion did not answer in time" : `Notion answered ${(error as { status?: number }).status}`;
+      log.warn(`${why}; asking again (${attempt + 1} of ${tries})`);
+      await sleep(wait * 2 ** (attempt - 1));
     }
   }
 }

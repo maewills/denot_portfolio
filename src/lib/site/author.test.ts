@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Person } from "@/lib/notion/posts";
+import type { Person } from "@/lib/notion/rows";
 
 import { authorLink, isSiteAuthorName, noteAuthor, portraitOf, portraitUrl, siteAuthor } from "./author";
 

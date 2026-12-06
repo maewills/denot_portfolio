@@ -7,6 +7,12 @@ and inks. There is no admin to log in to and no deploy to run.
 The Notion side is [REPO THEM](https://github.com/maewills/repo-them-cms)'s.
 It uses the same database shape, property names and conventions, so the
 **🎃 Denot content** database (a copy of the REPO THEM template) works as it is.
+Much of the code that reads it began as REPO THEM's own, file for file: the
+Notion client, rows, blocks and links (`src/lib/notion`), the media addresses
+and route (`src/lib/media`, `src/app/media`), the outbound fetch and secrets
+(`src/lib/http`), the webhook routes (`src/app/api`), the feed, highlighting
+and selection (`src/lib/field-notes`) and the block renderer
+(`src/components/field-notes/blocks`). A fix there may be worth taking back.
 
 - [Set it up](#set-it-up) (once)
 - [Write a note](#write-a-note)
@@ -288,7 +294,9 @@ changed).
 5. Set the token as `NOTION_WEBHOOK_SECRET` in Vercel, and redeploy.
 
 From then on, every event is signed with that token. Anything unsigned or
-wrongly signed is refused.
+wrongly signed is refused, and a verification token sent here is no longer
+written to the log (anyone can send one). To point a new subscription at the
+site, unset `NOTION_WEBHOOK_SECRET` first, then follow the steps again.
 
 **B. A database automation.**
 
@@ -353,11 +361,12 @@ names the REPO THEM file it came from.
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |
-| `src/lib/field-notes/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
+| `src/lib/media/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
 | `src/app/media/[...parts]/route.ts` | Serves pictures and files from Notion |
 | `src/app/field-notes/` | The index, a note, a tag, the RSS feed |
 | `src/app/api/notion-webhook`, `src/app/api/revalidate` | The two ways Notion can say something changed |
-| `src/components/field-notes/` | The renderer and the cards |
+| `src/components/field-notes/blocks/` | The renderer: a note's Notion blocks, its rich text, code, equations and videos |
+| `src/components/field-notes/` | The cards, the shelf, the tags, the frame and the sign-off |
 | `src/app/globals.css`, the "Field Notes" section at the end | Every Field Notes style; nothing above it was changed |
 
 Tests: `npm test` covers the engine, the renderer, the routes, the media

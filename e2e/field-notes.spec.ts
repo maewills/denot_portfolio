@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
  *  e2e/support/fake-notion-data.mts, which runs as an ES module of its own). */
@@ -124,6 +125,9 @@ test.describe("Field Notes", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Process" })).toBeVisible();
     expect(await page.locator(".fn-card-title").allTextContents()).toEqual(["Notes on the merge game", "Haunting the grid"]);
     expect((await page.goto("/field-notes/tag/nothing"))?.status()).toBe(404);
+    // the site's own page, in its own words, with a way on
+    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Read Field Notes" })).toHaveAttribute("href", "/field-notes");
   });
 
   test("a scheduled note, a draft, and a page that is not a note are not found", async ({ page }) => {
@@ -141,7 +145,7 @@ test.describe("Field Notes", () => {
     expect(xml).not.toContain("From the future");
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/", "/merge", "/privacy", "/terms", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/design"]) {
+    for (const path of ["/", "/privacy", "/terms", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/design"]) {
       expect(sitemap, path).toContain(`<loc>https://denot.app${path}</loc>`);
     }
     expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /api/");
@@ -149,7 +153,7 @@ test.describe("Field Notes", () => {
 
   test("the revalidation route refuses a stranger and accepts the secret", async ({ request }) => {
     expect((await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "wrong" } })).status()).toBe(401);
-    const ok = await request.post("/api/revalidate", { headers: { "x-revalidation-secret": "e2e-revalidation-secret" } });
+    const ok = await request.post("/api/revalidate", { headers: { "x-revalidation-secret": STAND_IN_REVALIDATION_SECRET } });
     expect(ok.status()).toBe(200);
     expect((await request.get("/field-notes")).status()).toBe(200);
   });

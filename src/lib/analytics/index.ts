@@ -1,7 +1,9 @@
 /**
  * Consent-gated analytics for denot.app: PostHog (EU) + Google Analytics 4.
  *
- * Nothing is loaded, stored or sent until the visitor clicks "Accept All".
+ * Nothing is loaded, stored or sent until the visitor clicks "Accept All":
+ * posthog-js itself is fetched only then (a dynamic import), so a visitor
+ * who never accepts is never sent the SDK.
  * "Essential Only" (now or later, via "Cookie settings", in any open tab)
  * stops both tools and removes their cookies; PostHog's storage goes too.
  *
@@ -10,7 +12,9 @@
  *         GA4 events show up in Admin → DebugView.
  */
 
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
+
+import { local, session } from "@/lib/safe-storage";
 import {
   GA4_MEASUREMENT_ID,
   POSTHOG_API_HOST,
@@ -22,7 +26,7 @@ import { ANALYTICS_CONSENT_KEY, readConsent, writeConsent } from "./consent";
 import { deleteCookies, disableGA, loadGA, sendGAEvent } from "./ga";
 import { isPostHogStorageKey } from "./posthog-storage";
 
-export { openConsentSettings, readConsent, OPEN_CONSENT_EVENT } from "./consent";
+export { openConsentSettings, readConsent, CONSENT_CLOSED_EVENT, OPEN_CONSENT_EVENT } from "./consent";
 export { isPostHogStorageKey } from "./posthog-storage";
 export type { ConsentState } from "./consent";
 
@@ -30,7 +34,8 @@ export type { ConsentState } from "./consent";
 export const EVENTS = {
   /** A mailto: link was clicked: the site's main conversion. */
   contactClicked: "contact_clicked",
-  /** A link to /portfolio (redirects to /work) was clicked. */
+  /** A link to the Work page (/work, or /portfolio, which redirects there)
+   *  was clicked. */
   portfolioOpened: "portfolio_opened",
   /** A case study was shown, as a panel over the book or on its own page. */
   caseStudyOpened: "case_study_opened",
@@ -50,23 +55,13 @@ export const EVENTS = {
   festiveToggled: "decorations_toggled",
   /** The opening bookmark asking "Update season?" was shown (src/components/season/SeasonPrompt.tsx). */
   seasonPromptShown: "season_prompt_shown",
-  /** The opening bookmark was put away: answered (`how` switched: a season
-   *  chosen with its switch or the picker, or escape) or put away
-   *  as the visitor went on browsing (clicked_away / scrolled / tabbed_away:
-   *  the third action, once it had been out STAY_MS (src/lib/season/bookmark-stay.ts);
-   *  left_page: another page, a reload, the tab closed, said with how the
-   *  page went: left_by, left_as, left_from, pulled_down, from
-   *  src/lib/analytics/leaving.ts, and drops_again: true when it
-   *  went before it could be read, so it drops again on the next load).
-   *  Always with out_ms (how long it was out) and actions (the visitor's
-   *  scrolls, clicks elsewhere and Tabs out of it meanwhile). */
+  /** The opening bookmark was put away, answered or left behind. Its
+   *  properties: `how` (PutAway, src/components/season/SeasonPrompt.tsx),
+   *  `out_ms` and `actions`; left behind with its page, also how the page
+   *  went (Leaving, src/lib/analytics/leaving.ts) and `drops_again`. */
   seasonPromptClosed: "season_prompt_closed",
-  /** A page was reloaded: said by the page that loaded, with what the one
-   *  before it saw as it went (src/lib/analytics/reloads.ts). Who asked for
-   *  it (left_by, left_as, left_from, pulled_down, as above), whether it
-   *  could have been the visitor's own hands (reload_key, pointer, focused,
-   *  idle_ms), and whether that page was the tab in front (visible) and how
-   *  long it had been there (lived_ms). */
+  /** A page was reloaded, said by the page that loaded. Its properties are
+   *  what the page before it left (Left, src/lib/analytics/reloads.ts). */
   pageReloaded: "page_reloaded",
   /** A way to support the work was clicked (marked data-support: a tipping
    *  page's id, Ko-fi's being the button that opens its panel in a popup on
@@ -78,13 +73,8 @@ export const EVENTS = {
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
 export type EventProperties = Record<string, string | number | boolean | null | undefined>;
 
-function isDebug(): boolean {
-  try {
-    return new URLSearchParams(window.location.search).has("analytics_debug");
-  } catch {
-    return false;
-  }
-}
+/** Whether ?analytics_debug is on the address: PostHog then logs what it does. */
+const isDebug = (): boolean => new URLSearchParams(window.location.search).has("analytics_debug");
 
 /** True only in a browser, on a production hostname, with consent given. */
 export function canTrack(): boolean {
@@ -95,13 +85,56 @@ export function canTrack(): boolean {
   );
 }
 
-/** Start both providers. Safe to call repeatedly; no-op without consent. */
-export function startAnalytics(): void {
-  if (!canTrack()) return;
-  const debug = isDebug();
+/** posthog-js, once fetched (the first time analytics start, with consent). */
+let posthog: PostHog | null = null;
+/** posthog-js on its way, from the first start until it has arrived and been started. */
+let loading: Promise<void> | null = null;
+/**
+ * What was asked of PostHog while posthog-js was on its way: run in order
+ * once it arrives, if consent still holds then, and dropped if it no longer
+ * does, or the SDK cannot be fetched. An event tracked as the page goes, by
+ * beacon, before the SDK has arrived goes with the page.
+ */
+let waiting: ((ph: PostHog) => void)[] = [];
+/** So a page whose SDK never arrives does not keep every event it tracks. */
+const MAX_WAITING = 50;
 
-  if (!posthog.__loaded) {
-    posthog.init(POSTHOG_KEY, {
+/** Runs `run` with PostHog now, or once posthog-js has arrived (fetching it the first time). */
+function withPostHog(run: (ph: PostHog) => void): void {
+  if (posthog) {
+    run(posthog);
+    return;
+  }
+  if (waiting.length < MAX_WAITING) waiting.push(run);
+  loading ??= import("posthog-js").then(
+    ({ default: ph }) => {
+      posthog = ph;
+      const ready = waiting;
+      waiting = [];
+      // "Essential Only" while it came: start nothing, send nothing.
+      if (canTrack()) ready.forEach((next) => next(ph));
+    },
+    () => {
+      // Not fetched (offline, or blocked): what waited goes; a later start tries again.
+      waiting = [];
+      loading = null;
+    },
+  );
+}
+
+/**
+ * Resolves once posthog-js, if on its way, has arrived and what waited for
+ * it has run. For tests, and for anything that must know PostHog is there.
+ */
+export function postHogSettled(): Promise<void> {
+  return loading ?? Promise.resolve();
+}
+
+/** Starts PostHog, opted in. Safe to call repeatedly. */
+function startPostHog(ph: PostHog): void {
+  if (!ph.__loaded) {
+    const debug = isDebug();
+    ph.init(POSTHOG_KEY, {
       api_host: POSTHOG_API_HOST,
       ui_host: POSTHOG_UI_HOST,
       // 2026-01-30 defaults: SPA page views on history changes (+ page leave),
@@ -115,8 +148,8 @@ export function startAnalytics(): void {
       // ph_<key>_posthog cookie on the next DOM change after "Essential Only".
       opt_out_capturing_by_default: true,
       opt_out_persistence_by_default: true,
-      loaded: (ph) => {
-        if (debug) ph.debug(true);
+      loaded: (loaded) => {
+        if (debug) loaded.debug(true);
       },
     });
   }
@@ -124,14 +157,25 @@ export function startAnalytics(): void {
   // Covers the first "Accept All", accepting again after withdrawing (same
   // page view or a later visit) and an opt-out flag left by an older version.
   // The initial $pageview is sent here, once per page load.
-  if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing({ captureEventName: false });
+  if (ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
+}
 
-  loadGA(GA4_MEASUREMENT_ID, { debug });
+/**
+ * Start both providers. Safe to call repeatedly; no-op without consent.
+ * GA4 starts at once; PostHog as soon as posthog-js has been fetched, the
+ * first time, then at once too.
+ */
+export function startAnalytics(): void {
+  if (!canTrack()) return;
+  withPostHog(startPostHog);
+  loadGA(GA4_MEASUREMENT_ID, { debug: isDebug() });
 }
 
 /** Stop both providers and remove their identifiers from this browser. */
 export function stopAnalytics(): void {
-  if (posthog.__loaded) {
+  // Nothing asked of a PostHog still on its way is sent.
+  waiting = [];
+  if (posthog?.__loaded) {
     // Forget this visitor: new anonymous id, no flags, no session.
     posthog.reset();
     // Switches PostHog's persistence off, which deletes its cookie and storage
@@ -161,7 +205,7 @@ export function setAnalyticsConsent(granted: boolean): void {
  * so no other open tab keeps tracking (or recreates the cookies) after
  * "Essential Only". A null key means that tab cleared all storage.
  */
-export function handleConsentStorageChange(event: StorageEvent): void {
+export function syncConsentFromStorage(event: StorageEvent): void {
   if (event.key !== ANALYTICS_CONSENT_KEY && event.key !== null) return;
   if (readConsent() === "granted") startAnalytics();
   else stopAnalytics();
@@ -174,13 +218,20 @@ export type TrackOptions = {
   beforeUnload?: boolean;
 };
 
-/** Send a custom event to PostHog and GA4 (only with consent). */
+/**
+ * Send a custom event to PostHog and GA4 (only with consent). An event sent
+ * before the providers have started (a page's own mount effect runs before
+ * AnalyticsProvider's) starts them first. Sent before posthog-js has
+ * arrived, it waits for it (see `waiting`), so it is not dropped.
+ */
 export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
-  if (posthog.__loaded) {
-    if (beforeUnload) posthog.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
-    else posthog.capture(event, properties);
-  }
+  if (!posthog?.__loaded) startAnalytics();
+  withPostHog((ph) => {
+    if (!ph.__loaded) return;
+    if (beforeUnload) ph.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
+    else ph.capture(event, properties);
+  });
   sendGAEvent(event, toGAParams(properties));
 }
 
@@ -209,13 +260,21 @@ export function toGAParams(properties: EventProperties): Record<string, string |
   return params;
 }
 
+/** The Work page's address (WORK_PATH in src/lib/site/person.ts, written out
+ *  here as analytics sits below the site's facts), and its old one, which
+ *  redirects there. */
+const PORTFOLIO_PATHS = ["/work", "/portfolio"];
+
+/** Whether a link opens the Work page; a piece of work's own page is not it. */
+const opensPortfolio = (href: string): boolean => PORTFOLIO_PATHS.includes(href.split(/[?#]/)[0]);
+
 /**
- * Document-level click listener (capture phase) for the conversion links, so
- * every "Say hello" / "Portfolio" link on the site is covered without wiring
- * each component. Mark a region with data-track-location="hero" to say where
+ * Document-level click listener (capture phase) that tracks the links worth
+ * counting: every "Say hello" and Work page link, and the link-in-bio,
+ * profile and support links marked for it, without wiring each component. Mark a region with data-track-location="hero" to say where
  * the click came from; otherwise the page path is used.
  */
-export function handleLinkClick(event: MouseEvent): void {
+export function trackLinkClick(event: MouseEvent): void {
   const target = event.target;
   if (!(target instanceof Element)) return;
   const link = target.closest("a[href]");
@@ -248,24 +307,13 @@ export function handleLinkClick(event: MouseEvent): void {
 
   if (href.startsWith("mailto:")) {
     track(EVENTS.contactClicked, { method: "email", location, label });
-  } else if (href === "/portfolio" || href.startsWith("/portfolio?") || href.startsWith("/portfolio#")) {
+  } else if (opensPortfolio(href)) {
     track(EVENTS.portfolioOpened, { location, label });
   }
 }
 
 /** Remove matching keys from localStorage and sessionStorage. */
 function removeStorage(predicate: (key: string) => boolean): void {
-  for (const area of ["localStorage", "sessionStorage"] as const) {
-    try {
-      const storage = window[area];
-      const keys: string[] = [];
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key && predicate(key)) keys.push(key);
-      }
-      keys.forEach((key) => storage.removeItem(key));
-    } catch {
-      // Storage blocked: nothing was stored there.
-    }
-  }
+  // storage blocked: only what was held for this page view
+  for (const area of [local, session]) area.keys().filter(predicate).forEach(area.remove);
 }

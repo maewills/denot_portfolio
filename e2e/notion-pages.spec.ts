@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { DEFAULT_COPY, type WrittenKey } from "../src/lib/copy/site-copy";
 
 /**
- * A Page row's body in Notion (src/lib/notion/page-body.ts,
- * src/lib/site/page-words.ts): Kind = Page, its Slug the page's, its page
+ * A Page row's body in Notion (src/lib/pages/page-body.ts,
+ * src/lib/pages/page-words.ts): Kind = Page, its Slug the page's, its page
  * body the page's words, over their Site Copy rows. The stand-in's rows
  * (PAGE_BODIES in e2e/support/fake-notion-data.mts) give the CV a shorter
  * What I do, a job before the code's five and a new closing; About a new
@@ -40,7 +40,7 @@ const HOME = {
   title: "A studio of one, by lantern light",
 };
 
-const words = (key: keyof typeof DEFAULT_COPY) => DEFAULT_COPY[key];
+const words = (key: WrittenKey) => DEFAULT_COPY[key];
 
 test.describe("a Page row's body set in Notion", () => {
   test("the CV's body gives What I do whole, adds a job before the code's, and closes in its own words", async ({ page }) => {

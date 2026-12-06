@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** The lightbulb: an Edison bulb, its filament alight. Replace the file to
  *  change the drawing; nothing else needs to change. */
@@ -59,7 +60,7 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
 
   useEffect(() => {
     const mark = document.querySelector("[data-festive-nudge]");
-    if (!mark || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!mark || prefersReducedMotion()) return;
     let frame = 0;
     const stop = () => {
       window.removeEventListener("scroll", queue);

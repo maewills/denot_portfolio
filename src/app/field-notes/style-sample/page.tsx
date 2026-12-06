@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
-import { NotionBody } from "@/components/field-notes/NotionBlocks";
+import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
-import { blockLabels, makeContext } from "@/components/field-notes/context";
+import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
 import { getSiteContent } from "@/lib/content/store";
-import { fillIn } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import { formatDate, isoDate, readingMinutes } from "@/lib/field-notes/select";
@@ -30,25 +30,25 @@ export default async function StyleSamplePage() {
     <FieldNotesFrame name={t("field-notes.name")} date={SAMPLE.date.split("-").reverse().map((part, i) => (i === 2 ? part.slice(2) : part)).join("·")}>
       <article className="fn-article-page">
         <header className="container fn-article">
-          <Link href="/field-notes" className="fn-back" data-fn-reveal="">
+          <Link href="/field-notes" className="fn-back" data-enter="">
             {`← ${t("field-notes.back")}`}
           </Link>
-          <p className="section-label" data-fn-reveal="">
+          <p className="section-label" data-enter="">
             {SAMPLE.category}
           </p>
-          <h1 className="text-display fn-article-title" data-fn-reveal="">
+          <h1 className="text-display fn-article-title" data-enter="">
             {SAMPLE.title}
           </h1>
-          <p className="fn-standfirst" data-fn-reveal="">
+          <p className="fn-standfirst" data-enter="">
             {SAMPLE.description}
           </p>
-          <p className="fn-article-meta" data-fn-reveal="">
+          <p className="fn-article-meta" data-enter="">
             <span className="seal-dot" aria-hidden="true" />
             <time dateTime={isoDate(SAMPLE.date)}>{formatDate(SAMPLE.date)}</time>
             <span aria-hidden="true">·</span>
             <span>{fillIn(t("field-notes.note.minutes"), { minutes })}</span>
           </p>
-          <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-fn-reveal="">
+          <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-enter="">
             {SAMPLE.tags.map((tag) => (
               <li key={tag.name}>
                 <span className={`fn-tag ${tagClass(tag.color)}`}>{tag.name}</span>

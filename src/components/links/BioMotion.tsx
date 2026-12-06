@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
+import { clamp } from "@/lib/clamp";
+
 import {
   approach,
-  clamp,
   layerShift,
   lean,
   pointerUnit,
@@ -12,8 +13,9 @@ import {
   scrollProgress,
   tiltUnit,
   translate,
-} from "@/lib/links/parallax";
+} from "@/lib/bio-scene/parallax";
 import { dropRipple } from "@/lib/motion/ripple";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** The share of the gap to the pointer closed each 60th of a second: slow
  *  enough to feel like weight, quick enough to follow. */
@@ -39,7 +41,7 @@ type Orientation = typeof DeviceOrientationEvent & { requestPermission?: () => P
  */
 export function BioMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const scene = document.querySelector<HTMLElement>("[data-bio-scene]");
     if (!scene) return;
     scene.dataset.motion = "on";

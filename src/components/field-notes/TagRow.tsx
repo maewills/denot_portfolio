@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import { tagUrl, type FiledTag } from "@/lib/field-notes/select";
-import { fillIn, type T } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { type T } from "@/lib/copy/words";
 
 /** The tags notes are filed under, each a link to its notes. */
 export function TagRow({ tags, current, t }: { tags: FiledTag[]; current?: string; t: T }) {

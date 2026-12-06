@@ -9,7 +9,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SCENE_LAYERS } from "@/lib/links/parallax";
+import { SCENE_LAYERS } from "@/lib/bio-scene/parallax";
 import { BioMotion } from "./BioMotion";
 import { BioScene } from "./BioScene";
 

@@ -20,7 +20,7 @@
  *   A wash is painted exactly once over each repeat (clipped to it), because
  *   two coats would cut twice as deep and leave a line at every join.
  */
-import { bezier, el, hp, n, pts, seeded } from "./svg";
+import { bezier, el, hp, n, pts, carvingRandom } from "./svg";
 
 export type Profile = (t: number) => number;
 export type Point = [number, number];
@@ -52,7 +52,7 @@ export class Carver {
     readonly T: number,
     seed: number,
   ) {
-    this.rand = seeded(seed);
+    this.rand = carvingRandom(seed);
   }
 
   /** A random number between `a` and `b`, the same on every build. */
@@ -382,7 +382,7 @@ export class Carver {
    * the next one exactly.
    */
   grain(options: { lines: number; waviness: number; dark: number; seed: number; flecks?: number }) {
-    const rand = seeded(options.seed);
+    const rand = carvingRandom(options.seed);
     const out: string[] = [];
     const samples = 32;
     for (let j = 0; j < options.lines; j++) {

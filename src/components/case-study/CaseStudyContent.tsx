@@ -1,20 +1,21 @@
 import Link from "next/link";
 
-import { roman } from "@/components/folio/flip-math";
-import { workUrl } from "@/data/projects";
+import { roman } from "@/components/work/roman";
+import { workUrl } from "@/lib/site/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/support";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "./Paragraphs";
-import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { Paragraphs } from "@/components/work/Paragraphs";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
-interface CaseStudyContentProps {
-  /** Which project, by its id in src/data/projects.ts. */
+type CaseStudyContentProps = {
+  /** Which project, by its id in src/lib/site/projects.ts. */
   id: string;
   /** The study's words: Site Copy slots under `study.` and `book.project.`. */
   words: Words;
@@ -33,7 +34,7 @@ interface CaseStudyContentProps {
   /** Where to get involved with this project (involvedUrl), for the ones
    *  that run on people joining in. */
   involvedUrl?: string;
-}
+};
 
 /** The body of a case study. The same content serves the panel and the page. */
 export function CaseStudyContent({
@@ -80,34 +81,15 @@ export function CaseStudyContent({
       </Title>
       <p className={styles.hook}>{project.hook}</p>
       <VisitLink t={t} site={site} visit={visit} />
-      {/* The facts as a library card: a date-due slip in its pocket (globals.css, "Ex Libris ornaments") */}
-      <div className={`pocket ${styles.card}`}>
-        <dl className={`slip ${styles.ledger}`}>
-          <div className="slip-row">
-            <dt>{t("study.kind")}</dt>
-            <dd>{project.tagline}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.year")}</dt>
-            <dd>
-              <span className="stamp stamp-date stamp-tilt">{project.year}</span>
-            </dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.role")}</dt>
-            <dd>{project.role}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.stack")}</dt>
-            <dd>{project.stack.join(" · ")}</dd>
-          </div>
-        </dl>
-        <div className="pocket-front" aria-hidden="true">
-          <div className="pocket-label">
-            <p>{project.name}</p>
-          </div>
-        </div>
-      </div>
+      {/* The facts as a library card */}
+      <StudyCard name={project.name}>
+        <SlipRow term={t("study.kind")}>{project.tagline}</SlipRow>
+        <SlipRow term={t("study.year")}>
+          <span className="stamp stamp-date stamp-tilt">{project.year}</span>
+        </SlipRow>
+        <SlipRow term={t("study.role")}>{project.role}</SlipRow>
+        <SlipRow term={t("study.stack")}>{project.stack.join(" · ")}</SlipRow>
+      </StudyCard>
 
       <StudyShots shots={project.shots} soon={soon} visit={visit} />
 

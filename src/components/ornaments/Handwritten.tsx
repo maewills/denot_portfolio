@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /** How fast the pencil moves: the gap between letters, the time one takes to
  *  appear, and the pause at a space. */
@@ -35,7 +36,7 @@ export function Handwritten({ text, className = "", delay = 0, style }: { text: 
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (!el || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
     // cover the letters on the next frame, once the page has been drawn with them
     const cover = requestAnimationFrame(() => setState("waiting"));
     const seen = new IntersectionObserver(

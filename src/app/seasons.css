@@ -336,7 +336,7 @@
    "Entrances"), the stamps and the cookie pop-up, which sits above the night.
    What is left under it is just the landscape, which is what the page that
    starts again opens on: none of its pieces are there yet. Over the dusk's
-   own time, DUSK_MS. */
+   own time, DUSK_MS (src/lib/season/store.ts). */
 :root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket) {
   opacity: 0 !important;
   transition: opacity 0.5s ease-in !important;
@@ -349,7 +349,7 @@
   width: 160px;
   height: 160px;
   transform: translateX(-50%);
-  background: url("/moon.png") center / contain no-repeat;
+  background: url("/scenes/moon.png") center / contain no-repeat;
   opacity: 0.85;
   filter: drop-shadow(0 0 30px #fff) brightness(1.5) contrast(1.3) saturate(1.2);
 }
@@ -659,7 +659,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 
 /* Winter's Christmas lights blink in a pattern: their keyframes are
-   generated into season-lights.css (src/lib/season/lights.ts). */
+   generated into season-lights.css (src/lib/season/scene/lights.ts). */
 .season-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -732,7 +732,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 /* The paper colour is part of the picture: its left half fades into it, and
    the season's grade tints both together. */
 .season-band-bg {
-  background: var(--k-ebdaa9) url("/denot background var flipped.png") center / cover no-repeat;
+  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.png") center / cover no-repeat;
   filter: var(--scene-grade);
 }
 /* Pieces fade out under the words, which sit on the left */

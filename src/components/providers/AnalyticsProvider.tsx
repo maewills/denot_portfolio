@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { handleConsentStorageChange, handleLinkClick, startAnalytics } from "@/lib/analytics";
+import { syncConsentFromStorage, trackLinkClick, startAnalytics } from "@/lib/analytics";
 import { watchReloads } from "@/lib/analytics/reloads";
 
 /**
@@ -16,12 +16,12 @@ export function AnalyticsProvider() {
     startAnalytics();
     // After analytics have started: a page that came by a reload says so at once.
     const stopWatching = watchReloads();
-    document.addEventListener("click", handleLinkClick, true);
-    window.addEventListener("storage", handleConsentStorageChange);
+    document.addEventListener("click", trackLinkClick, true);
+    window.addEventListener("storage", syncConsentFromStorage);
     return () => {
       stopWatching();
-      document.removeEventListener("click", handleLinkClick, true);
-      window.removeEventListener("storage", handleConsentStorageChange);
+      document.removeEventListener("click", trackLinkClick, true);
+      window.removeEventListener("storage", syncConsentFromStorage);
     };
   }, []);
 

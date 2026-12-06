@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { RESTART_GRACE_MS, SEASON_NIGHT_EVENT, page, type NightDetail } from "@/lib/season/store";
+import { DAWN_MS, DUSK_MS, RESTART_GRACE_MS, SEASON_NIGHT_EVENT, pageReload, type NightDetail } from "@/lib/season/store";
 import { NIGHT_RGB } from "@/lib/season/season";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ScrollTrigger } from "@/lib/gsap";
 
-/** Dusk, then dawn, in milliseconds. */
-export const DUSK_MS = 500;
-export const DAWN_MS = 2600;
 
 /**
  * Night between seasons. A change of season is never a colour fade: dusk
@@ -28,23 +25,28 @@ export function SeasonNight() {
   const ref = useRef<HTMLDivElement>(null);
 
   // The page that a change of season started again has loaded: settle it.
-  useEffect(() => page.settle(), []);
+  useEffect(() => pageReload.settle(), []);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
     const root = document.documentElement;
     let running: Animation | null = null;
+    // The swap of the change this took on, until dusk has made it. A newer
+    // change replaces it (only the season arrived at is shown); one left when
+    // the night goes is made there and then, without the night.
+    let unswapped: (() => void) | null = null;
     let comingBack = 0;
     const piecesBack = () => {
       window.clearTimeout(comingBack);
       delete root.dataset.night;
     };
 
-    const onNight = (event: Event) => {
-      const { swap, season, restart } = (event as CustomEvent<NightDetail>).detail;
+    const onNight = (event: CustomEvent<NightDetail>) => {
+      const { swap, season, restart } = event.detail;
       event.preventDefault(); // this component makes the swap, at full dark
       running?.cancel();
+      unswapped = swap;
       el.style.setProperty("--season-night-rgb", NIGHT_RGB[season].replace(/,/g, " "));
       el.toggleAttribute("data-restart", restart);
       piecesBack();
@@ -53,6 +55,7 @@ export function SeasonNight() {
       const from = Number(getComputedStyle(el).opacity) || 0;
       running = el.animate([{ opacity: from }, { opacity: 1 }], { duration: DUSK_MS, easing: "ease-in", fill: "forwards" });
       running.onfinish = () => {
+        unswapped = null;
         swap();
         // Sections may have changed height; let scroll-driven motion re-measure.
         if (!restart) requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -79,7 +82,7 @@ export function SeasonNight() {
       window.removeEventListener(SEASON_NIGHT_EVENT, onNight);
       running?.cancel();
       piecesBack();
-      gsap.killTweensOf(el);
+      unswapped?.();
     };
   }, []);
 

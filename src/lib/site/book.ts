@@ -2,7 +2,7 @@
  * The order of the work, set in Notion.
  *
  * Each piece of work has a row in Notion's database with Kind = Work, its
- * Slug the work's id here (src/data/projects.ts). Its **Order** decides two
+ * Slug the work's id here (src/lib/site/projects.ts). Its **Order** decides two
  * things:
  *
  *  - **The book.** The Selected Work book on the home page shows the case
@@ -26,36 +26,36 @@
  * Imports nothing that reaches the server alone: the book is a client
  * component.
  */
-import { projects } from "@/data/projects"
-import type { Project } from "@/types"
+import { projects } from "@/lib/site/projects";
+import type { Project } from "@/lib/site/project-types";
 
 /** A Work row's Order, by the work's id: what `readContent` reads from Notion. */
-export type WorkOrder = Record<string, number>
+export type WorkOrder = Record<string, number>;
 
 const numbered = (order: WorkOrder, list: readonly Project[]): Project[] =>
   list
     .map((project, at) => ({ project, at, n: order[project.id] }))
     .filter((item): item is { project: Project; at: number; n: number } => typeof item.n === "number" && Number.isFinite(item.n))
     .sort((a, b) => a.n - b.n || a.at - b.at)
-    .map((item) => item.project)
+    .map((item) => item.project);
 
 /** Every case study, in reading order: the numbered ones by their number,
  *  then the rest as the data file has them. */
 export function studyOrder(order: WorkOrder, list: readonly Project[] = projects): Project[] {
-  const first = numbered(order, list)
-  return [...first, ...list.filter((project) => !first.includes(project))]
+  const first = numbered(order, list);
+  return [...first, ...list.filter((project) => !first.includes(project))];
 }
 
 /** The case studies in the book: the numbered ones, by their number; every
  *  one, in the data file's order, when none is numbered. */
 export function bookOrder(order: WorkOrder, list: readonly Project[] = projects): Project[] {
-  const book = numbered(order, list)
-  return book.length ? book : [...list]
+  const book = numbered(order, list);
+  return book.length ? book : [...list];
 }
 
 /** The Selected Work studies with these ids, in this order; any other id
  *  is passed over. With no ids, every case study as the data file has them. */
 export function projectsById(ids: readonly string[] | undefined, list: readonly Project[] = projects): Project[] {
-  if (!ids) return [...list]
-  return ids.map((id) => list.find((project) => project.id === id)).filter((project): project is Project => Boolean(project))
+  if (!ids) return [...list];
+  return ids.map((id) => list.find((project) => project.id === id)).filter((project): project is Project => Boolean(project));
 }

@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from "react";
 
 import { onceInView } from "./once-in-view";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /**
  * Marks an element for a CSS entrance that plays once, as it comes into view:
@@ -20,7 +21,7 @@ export function useSeen(element: RefObject<HTMLElement | null>, share = 0.35): v
   useEffect(() => {
     const el = element.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     el.setAttribute("data-seen", "wait");
     const stop = onceInView(el, share, () => el.setAttribute("data-seen", "in"));
     return () => {

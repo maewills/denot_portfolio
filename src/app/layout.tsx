@@ -9,19 +9,22 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
+import { ErrorWords } from "@/components/providers/ErrorWords";
 import { getSiteContent } from "@/lib/content/store";
-import { siteMetadata, structuredData } from "@/lib/copy/metadata";
+import { siteMetadata, structuredData } from "@/lib/seo/metadata";
 import { resolveCopy } from "@/lib/copy/slots";
-import { COOKIE_SLOTS } from "@/lib/copy/surfaces";
+import { COOKIE_SLOTS, ERROR_SLOTS } from "@/lib/copy/surfaces";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
 import { NO_SCRIPT_CSS } from "@/lib/motion/entrance";
 import { SeasonNight } from "@/components/season/SeasonNight";
 import { SeasonKeeper } from "@/components/season/SeasonKeeper";
+import { JsonLd } from "@/components/JsonLd";
+import { Markup } from "@/components/Markup";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
- *  (src/lib/copy/metadata.ts). */
+ *  (src/lib/seo/metadata.ts). */
 export async function generateMetadata(): Promise<Metadata> {
   return siteMetadata(await getSiteContent());
 }
@@ -31,7 +34,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  colorScheme: 'light',
+  colorScheme: "light",
 };
 
 export default async function RootLayout({
@@ -52,13 +55,13 @@ export default async function RootLayout({
     // served from the site itself, so no page asks Google for anything.
     <html lang="en" className={fontVariables} data-season="autumn" data-deco="off" suppressHydrationWarning>
       <head>
-        {/* First in <head>: a returning visitor's season, before anything paints.
+        {/* The first script in <head> (React puts the <link>s above it): a returning visitor's season, before anything paints.
             It also owns the theme-color meta (autumn's is today's #ECDBA9). */}
-        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
+        <Markup as="script" html={SEASON_BOOT_SCRIPT} />
         {/* What script brings in is drawn unseen until it does (globals.css,
             "Entrances"); with scripting off it is simply there. */}
         <noscript>
-          <style dangerouslySetInnerHTML={{ __html: NO_SCRIPT_CSS }} />
+          <Markup as="style" html={NO_SCRIPT_CSS} />
         </noscript>
         {/* Her profiles, declared as hers (src/lib/site/person.ts) */}
         {PROFILES.map((profile) => (
@@ -66,16 +69,16 @@ export default async function RootLayout({
         ))}
       </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(copy, portraitUrl(portraitOf(people)))).replace(/</g, "\\u003c") }}
-        />
+        <JsonLd data={structuredData(copy, portraitUrl(portraitOf(people)))} />
         {/* First, so the visitor's season is back before anything else draws */}
         <SeasonKeeper />
         <OrnamentDefs />
         <SmoothScroll>
-          {children}
-          {modal}
+          {/* A page that fails draws src/app/error.tsx, in these words */}
+          <ErrorWords words={resolveCopy(copy, ERROR_SLOTS)}>
+            {children}
+            {modal}
+          </ErrorWords>
         </SmoothScroll>
         <SeasonNight />
         <AnalyticsProvider />
