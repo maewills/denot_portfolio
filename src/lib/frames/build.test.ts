@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { buildFrame, frameSvg, type Moulding } from "./build";
+import { buildFrame, svgDocument, type Moulding } from "./build";
 import { Carver, flat } from "./carving";
 import { WOODS } from "./woods";
 
@@ -22,9 +22,9 @@ const plain = (corner?: Moulding["corner"]): Moulding => ({
   ...(corner ? { corner } : {}),
 });
 
-describe("frameSvg", () => {
+describe("svgDocument", () => {
   it("sizes the document in pixels for the scale, its view box in units", () => {
-    const svg = frameSvg(40, 30, 2.5, "<g id='d'/>", "<rect/>");
+    const svg = svgDocument(40, 30, 2.5, "<g id='d'/>", "<rect/>");
     const root = parse(svg).documentElement;
     expect(root.getAttribute("width")).toBe("100");
     expect(root.getAttribute("height")).toBe("75");
@@ -33,7 +33,7 @@ describe("frameSvg", () => {
   });
 
   it("writes sizes to at most two decimals", () => {
-    expect(parse(frameSvg(10, 10, 1 / 3, "", "")).documentElement.getAttribute("width")).toBe("3.33");
+    expect(parse(svgDocument(10, 10, 1 / 3, "", "")).documentElement.getAttribute("width")).toBe("3.33");
   });
 });
 
