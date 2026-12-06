@@ -13,7 +13,7 @@
 
 import { clamp } from "@/lib/clamp";
 
-import type { Season } from "../season";
+import type { NonAutumnSeason, Season } from "../season";
 
 export type Rgb = [number, number, number];
 type Lch = { l: number; c: number; h: number };
@@ -47,7 +47,7 @@ export interface SeasonPalette {
 /** Autumn's anchors: today's site. Used only as the "from" side of the mapping. */
 export const AUTUMN = { paper: "#f2e4c4", accent: "#f07820", deep: "#3d1d5c", ink: "#1a0f02" };
 
-export const PALETTES: Record<Exclude<Season, "autumn">, SeasonPalette> = {
+export const PALETTES: Record<NonAutumnSeason, SeasonPalette> = {
   // One cold family: paper, ink, nav and night share the night sky's blue-grey
   // hue, so nothing on the page is aged or warm; the red and the evergreen
   // are the only colours in it.
@@ -169,7 +169,7 @@ export function roleOf(rgb: Rgb): Role {
  * An autumn colour in another season. Pure: the same input always gives the
  * same output, so the generated stylesheet can be checked in a test.
  */
-export function mapColor(input: Rgb, season: Exclude<Season, "autumn">): Rgb {
+export function mapColor(input: Rgb, season: NonAutumnSeason): Rgb {
   const role = roleOf(input);
   if (role === "other") return input;
 
@@ -323,7 +323,7 @@ export interface SliderPanel {
  * with `sliderInk`, every word and ornament in that colour on a deepened
  * wash.
  */
-export function sliderPanel(season: Exclude<Season, "autumn">): SliderPanel {
+export function sliderPanel(season: NonAutumnSeason): SliderPanel {
   const p = PALETTES[season];
   const panel = hexToRgb(p.sliderAfter);
   const veil = sliderVeil(p);

@@ -13,6 +13,15 @@ export type Hemisphere = "north" | "south";
 /** What the server renders, and what a first visit sees. */
 export const DEFAULT_SEASON: Season = "autumn";
 
+/**
+ * Every season but autumn: the ones the page draws on top of autumn's own
+ * (their falling art, ground and palette), as autumn's is the page itself.
+ */
+export type NonAutumnSeason = Exclude<Season, "autumn">;
+export const NON_AUTUMN_SEASONS: readonly NonAutumnSeason[] = SEASONS.filter(
+  (season): season is NonAutumnSeason => season !== "autumn",
+);
+
 export function isSeason(value: unknown): value is Season {
   return typeof value === "string" && (SEASONS as readonly string[]).includes(value);
 }

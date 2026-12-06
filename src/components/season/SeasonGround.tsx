@@ -1,8 +1,7 @@
 import { GROUND_ART, drawGround } from "@/lib/season/scene/ground";
+import { NON_AUTUMN_SEASONS } from "@/lib/season/season";
 import { PALETTES } from "@/lib/season/tokens/palette";
 import { Markup } from "@/components/Markup";
-
-const SEASONS = ["winter", "spring", "summer"] as const;
 
 /**
  * Winter's snowdrift, spring's flower bed and summer's tall grass, where
@@ -13,7 +12,7 @@ const SEASONS = ["winter", "spring", "summer"] as const;
 export function SeasonGround() {
   return (
     <>
-      {SEASONS.filter((season) => !GROUND_ART[season]).map((season) => (
+      {NON_AUTUMN_SEASONS.filter((season) => !GROUND_ART[season]).map((season) => (
         <Markup
           as="div"
           key={season}
