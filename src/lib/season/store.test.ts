@@ -205,9 +205,11 @@ describe("a page React has to draw again", () => {
     document.documentElement.setAttribute("data-deco", "off");
     document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
   };
+  let stopListening = () => {};
+  afterEach(() => stopListening());
   const changes = () => {
     const seen: string[] = [];
-    window.addEventListener(store.SEASON_CHANGE_EVENT, () => seen.push(season() ?? ""));
+    stopListening = store.subscribeToSeason(() => seen.push(season() ?? ""));
     return seen;
   };
 

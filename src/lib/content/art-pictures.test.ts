@@ -2,7 +2,7 @@
 /**
  * The Art page's pictures set in Notion: what each chapter is handed
  * (./art-pictures.ts), how big a picture in Notion is
- * (src/lib/media/media-dimensions.ts), and what search engines are told
+ * (src/lib/media/measured-size.ts), and what search engines are told
  * of the image-making (src/lib/seo/jsonld.ts).
  */
 import sharp from "sharp";
@@ -13,7 +13,7 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn, revali
 vi.mock("@/lib/notion/client", () => ({ retrievePage: vi.fn(async () => page.current) }));
 
 import { verifyMedia } from "@/lib/media/media";
-import { measurePicture, pictureSize } from "@/lib/media/media-dimensions";
+import { measurePixelSize, cachedPixelSize } from "@/lib/media/measured-size";
 import { outbound } from "@/lib/http/outbound";
 import type { ArtPicture } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
@@ -60,15 +60,15 @@ describe("a picture's size", () => {
   it("is read from the file Notion holds now", async () => {
     files["https://files.example/wide.png?sig=1"] = await png(1200, 800);
     files["https://files.example/tall.png?sig=1"] = await png(600, 900);
-    expect(await measurePicture(ref("Desktop Image", 0))).toEqual({ width: 1200, height: 800 });
-    expect(await measurePicture(ref("Desktop Image", 1))).toEqual({ width: 600, height: 900 });
+    expect(await measurePixelSize(ref("Desktop Image", 0))).toEqual({ width: 1200, height: 800 });
+    expect(await measurePixelSize(ref("Desktop Image", 1))).toEqual({ width: 600, height: 900 });
     expect(asked).toEqual(["https://files.example/wide.png?sig=1", "https://files.example/tall.png?sig=1"]);
   });
 
   it("is read from an outside address as it is, without asking Notion", async () => {
     files["https://example.com/a.png"] = await png(300, 200);
     page.current = {};
-    expect(await measurePicture(ref("Desktop Image", 0, { external: "https://example.com/a.png" }))).toEqual({ width: 300, height: 200 });
+    expect(await measurePixelSize(ref("Desktop Image", 0, { external: "https://example.com/a.png" }))).toEqual({ width: 300, height: 200 });
   });
 
   it("stands upright: a phone's photograph stored on its side is turned", async () => {
@@ -76,34 +76,34 @@ describe("a picture's size", () => {
       .jpeg()
       .withMetadata({ orientation: 6 })
       .toBuffer();
-    expect(await measurePicture(ref("Desktop Image", 0))).toEqual({ width: 300, height: 400 });
+    expect(await measurePixelSize(ref("Desktop Image", 0))).toEqual({ width: 300, height: 400 });
   });
 
   it("is unknown for a file that is not a picture, or is gone", async () => {
     files["https://files.example/wide.png?sig=1"] = Buffer.from("%PDF-1.4 not a picture");
-    expect(await measurePicture(ref("Desktop Image", 0))).toBeNull();
-    expect(await measurePicture(ref("Desktop Image", 1))).toBeNull(); // 404
+    expect(await measurePixelSize(ref("Desktop Image", 0))).toBeNull();
+    expect(await measurePixelSize(ref("Desktop Image", 1))).toBeNull(); // 404
   });
 
   it("is not kept as unknown when the failure says nothing of the file", async () => {
     // Notion no longer lists it: the page that named it is about to be drawn again
-    await expect(measurePicture(ref("Desktop Image", 5))).rejects.toThrow("no longer lists");
+    await expect(measurePixelSize(ref("Desktop Image", 5))).rejects.toThrow("no longer lists");
     // an address that may not be fetched (a private one) is refused, not measured
-    await expect(measurePicture(ref("Desktop Image", 0, { external: "http://127.0.0.1/a.png" }))).rejects.toThrow("may not be fetched");
+    await expect(measurePixelSize(ref("Desktop Image", 0, { external: "http://127.0.0.1/a.png" }))).rejects.toThrow("may not be fetched");
   });
 
   it("is unknown, and asked again later, when the host fails", async () => {
     files["https://files.example/wide.png?sig=1"] = 503;
-    await expect(measurePicture(ref("Desktop Image", 0))).rejects.toThrow("503");
+    await expect(measurePixelSize(ref("Desktop Image", 0))).rejects.toThrow("503");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(await pictureSize(ref("Desktop Image", 0))).toBeNull();
+    expect(await cachedPixelSize(ref("Desktop Image", 0))).toBeNull();
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();
   });
 
   it("is not asked for at all without Notion", async () => {
     vi.stubEnv("NOTION_TOKEN", "");
-    expect(await pictureSize(ref("Desktop Image", 0))).toBeNull();
+    expect(await cachedPixelSize(ref("Desktop Image", 0))).toBeNull();
     expect(asked).toEqual([]);
   });
 });

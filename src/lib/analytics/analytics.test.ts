@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // posthog-js stand-in: records calls and mimics __loaded / consent state.
-// (posthog-consent.test.ts runs the same flows against the real SDK.)
+// (posthog-consent.test.ts runs the same flows against the real SDK, and
+// posthog-lazy.test.ts what happens while posthog-js is on its way.)
 const ph = vi.hoisted(() => ({
   __loaded: false,
   config: {} as { opt_out_capturing_by_default?: boolean },
@@ -22,6 +23,7 @@ import {
   syncConsentFromStorage,
   trackLinkClick,
   isPostHogStorageKey,
+  postHogSettled,
   setAnalyticsConsent,
   startAnalytics,
   stopAnalytics,
@@ -39,6 +41,7 @@ import {
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
 import { WORK_PATH } from "@/lib/site/person";
+import { forgetHeldForTests } from "@/lib/safe-storage";
 
 const PH_OPT_OUT_FLAG = `__ph_opt_in_out_${POSTHOG_KEY}`;
 const PH_PERSISTENCE = `ph_${POSTHOG_KEY}_posthog`;
@@ -87,9 +90,33 @@ beforeEach(() => {
   history.replaceState(null, "", "/");
 });
 
+// posthog-js is fetched the first time analytics start: fetch it once here,
+// so every test below sees PostHog as a page does once it has arrived.
+beforeAll(async () => {
+  writeConsent(true);
+  startAnalytics();
+  await postHogSettled();
+});
+
 afterEach(() => {
   vi.unstubAllEnvs();
+  forgetHeldForTests();
 });
+
+/** Storage as private browsing or switched-off cookies leave it: every use throws. */
+function blockStorage() {
+  for (const method of ["getItem", "setItem", "removeItem", "key"] as const) {
+    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+  }
+  // The stand-in keeps its own consent flag in storage; blocked, it keeps it here.
+  let phFlag: boolean | null = null;
+  ph.opt_in_capturing.mockImplementation(() => void (phFlag = true));
+  ph.opt_out_capturing.mockImplementation(() => void (phFlag = false));
+  ph.reset.mockImplementation(() => void (phFlag = null));
+  ph.has_opted_out_capturing.mockImplementation(() => phFlag !== true);
+}
 
 describe("consent storage", () => {
   it("is unset until the visitor chooses", () => {
@@ -122,6 +149,15 @@ describe("consent storage", () => {
     });
     expect(readConsent()).toBe("unset");
     expect(() => writeConsent(true)).not.toThrow();
+  });
+
+  it("holds the choice for this page view where storage is blocked", () => {
+    blockStorage();
+    expect(readConsent()).toBe("unset");
+    writeConsent(true);
+    expect(readConsent()).toBe("granted");
+    writeConsent(false);
+    expect(readConsent()).toBe("denied");
   });
 
   it("reopens the banner via a window event", () => {
@@ -319,6 +355,36 @@ describe("stopAnalytics", () => {
       { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" },
     ]);
     expect(gtagScripts()).toHaveLength(1);
+  });
+});
+
+describe("with storage blocked (private browsing, cookies switched off)", () => {
+  it("Accept All still starts both tools for this page view", () => {
+    blockStorage();
+    setAnalyticsConsent(true);
+    expect(canTrack()).toBe(true);
+    expect(ph.init).toHaveBeenCalledOnce();
+    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
+    expect(gtagScripts()).toHaveLength(1);
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(false);
+    track(EVENTS.contactClicked, { method: "email" });
+    expect(ph.capture).toHaveBeenCalledWith("contact_clicked", { method: "email" });
+  });
+
+  it("Essential Only still starts nothing, and stops what Accept All started", () => {
+    blockStorage();
+    setAnalyticsConsent(false);
+    expect(canTrack()).toBe(false);
+    expect(ph.init).not.toHaveBeenCalled();
+    expect(gtagScripts()).toHaveLength(0);
+
+    setAnalyticsConsent(true);
+    setAnalyticsConsent(false);
+    expect(canTrack()).toBe(false);
+    expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+    track(EVENTS.contactClicked, { method: "email" });
+    expect(ph.capture).not.toHaveBeenCalled();
   });
 });
 

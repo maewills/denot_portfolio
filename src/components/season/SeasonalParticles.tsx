@@ -5,7 +5,7 @@ import { FallingLeaves } from "@/components/season/FallingLeaves";
 import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/scene/drift";
 import { FALLING_ART } from "@/lib/season/scene/sprites";
 import { useSeason } from "@/lib/season/store";
-import type { Season } from "@/lib/season/season";
+import type { NonAutumnSeason } from "@/lib/season/season";
 import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 
 /**
@@ -24,7 +24,7 @@ import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
 type Kind = "ball" | "petal" | "seed";
 
 /** How many pieces a desktop gets; a phone gets half. */
-export const PARTICLE_PROFILE: Record<Exclude<Season, "autumn">, { kind: Kind; count: number }> = {
+export const PARTICLE_PROFILE: Record<NonAutumnSeason, { kind: Kind; count: number }> = {
   winter: { kind: "ball", count: 46 },
   spring: { kind: "petal", count: 26 },
   summer: { kind: "seed", count: 22 },
@@ -50,7 +50,7 @@ function drawArtwork(ctx: CanvasRenderingContext2D, img: HTMLImageElement, long:
   ctx.drawImage(img, (-iw * k) / 2, (-ih * k) / 2, iw * k, ih * k);
 }
 
-function Drift({ season, zIndex }: { season: Exclude<Season, "autumn">; zIndex: number }) {
+function Drift({ season, zIndex }: { season: NonAutumnSeason; zIndex: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

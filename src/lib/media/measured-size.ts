@@ -1,5 +1,8 @@
 /**
- * How big a picture in Notion is, standing upright: its width and height.
+ * How big a picture in Notion is, standing upright: its width and height in
+ * pixels, measured from the file itself (`measurePixelSize`) and kept for as
+ * long as the file is the same (`cachedPixelSize`). (The widths a picture is
+ * displayed at are ./display-widths.ts.)
  *
  * Notion's API says nothing of a file's size, and a page that places a
  * picture well needs it: the Art page frames a landscape and a portrait
@@ -71,10 +74,10 @@ async function read(body: ReadableStream<Uint8Array>): Promise<PixelSize | null>
   }
 }
 
-/** The picture's size, or null when it is not a picture that can be read.
- *  Throws for anything that says nothing of the file itself (the header
- *  comment lists them), so `pictureSize` never keeps it. */
-export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
+/** The picture's pixel size, measured now from its file (fetched, every
+ *  call), or null when it is not a picture that can be read. Throws for anything that says nothing of the file itself (the header
+ *  comment lists them), so `cachedPixelSize` never keeps it. */
+export async function measurePixelSize(ref: MediaRef): Promise<PixelSize | null> {
   // as Notion gives it this moment: an address kept for another request may be
   // near its hour. Read during a render, so the kept answer is left be.
   const address = await currentUpstream(ref);
@@ -96,10 +99,10 @@ export async function measurePicture(ref: MediaRef): Promise<PixelSize | null> {
   return read(response.body);
 }
 
-/** The picture's size, kept for as long as the file is the same; null when
- *  it is not known (yet). */
-export async function pictureSize(ref: MediaRef): Promise<PixelSize | null> {
+/** The picture's pixel size, measured once and cached for as long as the
+ *  file is the same; null when it is not known (yet). What pages use. */
+export async function cachedPixelSize(ref: MediaRef): Promise<PixelSize | null> {
   if (!ref.external && !notionConfigured()) return null;
   const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""];
-  return orElse(unstable_cache(() => measurePicture(ref), key, { revalidate: false }), null, logFor("media"), "a picture's size could not be read");
+  return orElse(unstable_cache(() => measurePixelSize(ref), key, { revalidate: false }), null, logFor("media"), "a picture's size could not be read");
 }

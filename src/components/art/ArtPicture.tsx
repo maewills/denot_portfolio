@@ -1,4 +1,4 @@
-import { pictureProps } from "@/lib/media/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import type { NotionArtPicture } from "@/lib/content/art-pictures";
 
 /** The screens a picture's Mobile Image is shown on: a phone's, as the

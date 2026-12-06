@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { mediaUrl } from "@/lib/media/media";
-import { pictureProps } from "@/lib/media/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import { formatDate, isoDate, noteDate, noteUrl } from "@/lib/field-notes/select";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import type { T } from "@/lib/copy/words";
@@ -12,7 +12,7 @@ import type { FieldNote } from "@/lib/notion/rows";
  * (the Selected Work book's parchment, ruled lines and corner ticks): its
  * cover if it has one, the date between diamonds, the title in the display
  * face, its line, its tags. The whole card is the link. `lead` is the card a
- * page opens on: its picture is fetched first (media-sizes.ts, `picture`).
+ * page opens on: its picture is fetched first (display-widths.ts, `picture`).
  */
 export function FieldNoteCard({
   note,

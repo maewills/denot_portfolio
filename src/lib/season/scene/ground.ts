@@ -5,7 +5,7 @@
  */
 
 import { sceneRandom } from "./cover";
-import { SEASONS, type Season } from "../season";
+import { NON_AUTUMN_SEASONS, type NonAutumnSeason } from "../season";
 import { madeHere, type Markup } from "@/lib/html/markup";
 
 export const GROUND_WIDTH = 1200;
@@ -108,7 +108,7 @@ const CLOCK_HEIGHT = {
   phoneTall: { bottom: "26%", height: "calc(22px + 16vw)" },
 };
 
-export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> = {
+export const GROUND_ART: Partial<Record<NonAutumnSeason, GroundArt>> = {
   spring: {
     // the two heaps with a clean foot, taken in turn
     main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-alt.webp"],
@@ -240,8 +240,7 @@ export const GROUND_ART: Partial<Record<Exclude<Season, "autumn">, GroundArt>> =
 };
 
 /** The seasons with illustrated ground, each with its art, in the seasons' order. */
-export const GROUND_ART_SEASONS: readonly (readonly [Exclude<Season, "autumn">, GroundArt])[] = SEASONS.flatMap((season) => {
-  if (season === "autumn") return [];
+export const GROUND_ART_SEASONS: readonly (readonly [NonAutumnSeason, GroundArt])[] = NON_AUTUMN_SEASONS.flatMap((season) => {
   const art = GROUND_ART[season];
   return art ? [[season, art] as const] : [];
 });
@@ -287,7 +286,7 @@ export function glowCeiling({ height, scrollHeight, foot, bar }: { height: numbe
 
 /** The picture for the pile at `index`, standing in for the autumn picture `autumnSrc`. */
 export function groundArtSrc(
-  season: Exclude<Season, "autumn">,
+  season: NonAutumnSeason,
   autumnSrc: string,
   index: number,
 ): string | undefined {
@@ -301,7 +300,7 @@ export function groundArtSrc(
 const n = (value: number) => Math.round(value * 10) / 10;
 
 /** The ground's markup: shapes from the code's own numbers, in `ink` (a palette's). */
-export function drawGround(season: Exclude<Season, "autumn">, ink: string): Markup {
+export function drawGround(season: NonAutumnSeason, ink: string): Markup {
   const W = GROUND_WIDTH;
   const H = GROUND_HEIGHT;
   const r = sceneRandom(season.length * 7919);

@@ -773,7 +773,7 @@ whole table.
 
 | | |
 |---|---|
-| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
 | `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
@@ -795,7 +795,7 @@ whole table.
 
 ## Tests
 
-- `npm test`: dates and hemispheres, the boot script against `resolve()`,
+- `npm test`: dates and hemispheres, the boot script against `seasonOrDefault()`,
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files; the band's six

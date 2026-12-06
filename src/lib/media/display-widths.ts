@@ -1,6 +1,8 @@
 /**
- * A picture from Notion at the size it is shown, not the size it was
- * uploaded.
+ * A picture from Notion at the width it is displayed, not the size it was
+ * uploaded: the widths the media route makes, and the `<img>` attributes
+ * that ask for them. (A picture's own pixel size, measured from its file,
+ * is ./measured-size.ts.)
  *
  * An editor drops a 4000-pixel photograph into Notion and the site shows it
  * 56 pixels wide; sent as it is, every reader downloads megabytes to see a

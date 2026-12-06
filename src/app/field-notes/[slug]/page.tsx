@@ -14,7 +14,7 @@ import { pagePicture } from "@/lib/seo/metadata";
 import { fillIn } from "@/lib/copy/reader";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
 import { mediaUrl } from "@/lib/media/media";
-import { pictureProps } from "@/lib/media/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import {
   findNote,

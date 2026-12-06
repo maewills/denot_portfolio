@@ -51,11 +51,12 @@ export type Left = Leaving &
   };
 
 /**
- * As a page goes: leaves how for the page that loads next. Nothing is kept
- * without analytics accepted, and what an earlier going left (the page came
- * back from the back/forward cache, and analytics were refused on it) goes.
+ * As a page goes: writes how it went (Left) to sessionStorage, for the page
+ * that loads next. Nothing is kept without analytics accepted, and what an
+ * earlier going left (the page came back from the back/forward cache, and
+ * analytics were refused on it) goes.
  */
-export function leaveWord(watch: LeavingWatch): void {
+export function writeLeftToStorage(watch: LeavingWatch): void {
   if (!canTrack()) {
     session.remove(LEFT_KEY);
     return;
@@ -72,8 +73,8 @@ export function leaveWord(watch: LeavingWatch): void {
   session.set(LEFT_KEY, JSON.stringify(left));
 }
 
-/** What the page before this one left, taken out of storage: it is read once. */
-function takeWord(): Partial<Left> | null {
+/** Reads what the page before this one left in sessionStorage, and removes it: it is read once. */
+function readAndRemoveLeft(): Partial<Left> | null {
   const value = session.get(LEFT_KEY);
   if (value === null) return null; // none left, or storage blocked
   session.remove(LEFT_KEY);
@@ -85,8 +86,8 @@ function takeWord(): Partial<Left> | null {
   }
 }
 
-/** How this page came, as the browser tells it: `reload`, `navigate`, `back_forward` or `prerender`. */
-function cameBy(): string | undefined {
+/** Reads how this page came from the browser's navigation timing: `reload`, `navigate`, `back_forward` or `prerender`. */
+function readNavigationType(): string | undefined {
   try {
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     return entry?.type;
@@ -95,10 +96,10 @@ function cameBy(): string | undefined {
   }
 }
 
-/** On a page that came by a reload: says how the page before it went. */
-export function sayReload(): void {
-  const left = takeWord();
-  if (!left || cameBy() !== "reload") return;
+/** On a page that came by a reload: sends page_reloaded, with how the page before it went. */
+export function trackReload(): void {
+  const left = readAndRemoveLeft();
+  if (!left || readNavigationType() !== "reload") return;
   // Left by this page, just now: not by another page of the tab, or another visit to it.
   const ago = Date.now() - Number(left.at);
   if (left.path !== window.location.pathname || !(ago >= 0 && ago <= RELOADED_WITHIN_MS)) return;
@@ -125,9 +126,9 @@ function whoReloaded({ left_by, left_as, left_from }: Partial<Left>): Pick<Parti
  * Returns how to stop.
  */
 export function watchReloads(): () => void {
-  sayReload();
+  trackReload();
   const watch = watchLeaving();
-  const onHide = () => leaveWord(watch);
+  const onHide = () => writeLeftToStorage(watch);
   window.addEventListener("pagehide", onHide);
   return () => {
     window.removeEventListener("pagehide", onHide);

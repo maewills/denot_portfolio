@@ -3,8 +3,10 @@
  *
  * The server always renders autumn. A returning visitor who chose another
  * season is switched here, before the first paint, so nothing flashes. It is
- * hand-written ES5 in one try/catch and must agree with resolve() in
- * season.ts; boot.test.ts runs this exact string to hold that.
+ * hand-written ES5 in one try/catch and must agree with seasonOrDefault()
+ * in season.ts and readFestive() in storage.ts (as restoreStoredSeason() in
+ * store.ts does, once React is up); season.test.ts ("the pre-paint boot
+ * script") runs this exact string to hold that.
  */
 
 import { THEME_COLOR } from "./season";

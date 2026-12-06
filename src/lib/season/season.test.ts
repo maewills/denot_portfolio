@@ -4,6 +4,7 @@ import { coverMap, sceneRandom } from "./scene/cover";
 import {
   DEFAULT_SEASON,
   NIGHT_RGB,
+  NON_AUTUMN_SEASONS,
   SEASONS,
   THEME_COLOR,
   hemisphereForTimeZone,
@@ -45,6 +46,12 @@ describe("hemisphereForTimeZone", () => {
     "%s is northern",
     (zone) => expect(hemisphereForTimeZone(zone)).toBe("north"),
   );
+});
+
+describe("NON_AUTUMN_SEASONS", () => {
+  it("is every season but autumn, in the seasons' order", () => {
+    expect(NON_AUTUMN_SEASONS).toEqual(["winter", "spring", "summer"]);
+  });
 });
 
 describe("seasonOrDefault", () => {
