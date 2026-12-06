@@ -45,16 +45,16 @@ export default async function FieldNotesPage() {
   return (
     <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("field-notes.name")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {t("field-notes.name")}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {t("field-notes.intro")}
         </p>
-        <div className="fn-header-foot" data-fn-reveal="">
+        <div className="fn-header-foot" data-enter="">
           <TagRow tags={tags(live)} t={t} />
           <a href="/field-notes/rss.xml" className="fn-rss">
             {t("field-notes.rss")}

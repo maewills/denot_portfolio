@@ -80,7 +80,7 @@ describe("large Fraunces headings", () => {
 
   it("are tracked in to -0.03em and set solid at 1.0", () => {
     expect(rule(css, "h1.text-display, h2.text-display, .text-display.leading-tight")).toMatchObject(solid);
-    expect(rule(css, ".fn-title")).toMatchObject(solid);
+    expect(rule(css, ".page-title")).toMatchObject(solid);
     expect(rule(css, ".fn-article-title")).toMatchObject(solid);
   });
 

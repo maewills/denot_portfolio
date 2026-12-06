@@ -71,14 +71,14 @@ describe("a tag's page", () => {
     expect(document.querySelector("h1")?.textContent).toBe("CSS");
     expect([...document.querySelectorAll(".fn-card-title")].map((h) => h.textContent)).toEqual(["Title of a", "Title of b"]);
     expect(document.querySelector(".fn-card-feature")).toBeNull();
-    expect(document.querySelector(".fn-intro")?.textContent).toBe("2 notes filed under CSS.");
+    expect(document.querySelector(".page-intro")?.textContent).toBe("2 notes filed under CSS.");
     expect(document.querySelector("section")?.getAttribute("aria-label")).toBe("Notes tagged CSS");
   });
 
   it("says one note in the singular", async () => {
     given([note("only", { tags: [ink] })]);
     await draw("fountain-ink");
-    expect(document.querySelector(".fn-intro")?.textContent).toBe("1 note filed under Fountain Ink.");
+    expect(document.querySelector(".page-intro")?.textContent).toBe("1 note filed under Fountain Ink.");
   });
 
   it("marks this tag as the current one in the tag row", async () => {

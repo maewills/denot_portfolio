@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A project to back: what it is, the button handed in, and the way to its case study. */
 function SupportCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
   return (
-    <li id={project.id} className="pg-sponsor" data-fn-reveal="">
+    <li id={project.id} className="pg-sponsor" data-enter="">
       <p className="pg-card-kind">{project.tagline}</p>
       <h3 className="pg-card-name">{project.name}</h3>
       <p className="pg-body">{project.hook}</p>
@@ -69,26 +69,26 @@ export default async function SponsorPage() {
   return (
     <PageFrame location="support">
       <header className="container pg-header">
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("support.ui.label")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {t("support.ui.title")}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {t("support.ui.intro")}
         </p>
       </header>
 
       {ways.length ? (
         <section className="container pg-section" aria-labelledby="coffee">
-          <h2 id="coffee" className="pg-h2" data-fn-reveal="">
+          <h2 id="coffee" className="pg-h2" data-enter="">
             {t("support.ui.coffee.heading")}
           </h2>
-          <p className="pg-body" data-fn-reveal="">
+          <p className="pg-body" data-enter="">
             {t("support.ui.coffee.intro")}
           </p>
-          <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-fn-reveal="">
+          <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-enter="">
             {ways.map(({ way, url, label }, i) => {
               const className = i === 0 ? "btn btn-primary pg-support-way" : "btn btn-secondary pg-support-way";
               return (
@@ -122,10 +122,10 @@ export default async function SponsorPage() {
       ) : null}
 
       <section className="container pg-section" aria-labelledby="sponsor">
-        <h2 id="sponsor" className="pg-h2" data-fn-reveal="">
+        <h2 id="sponsor" className="pg-h2" data-enter="">
           {t("support.ui.sponsor.heading")}
         </h2>
-        <p className="pg-body" data-fn-reveal="">
+        <p className="pg-body" data-enter="">
           {t("support.ui.sponsor.intro")}
         </p>
         <ul className="pg-sponsors">
@@ -150,10 +150,10 @@ export default async function SponsorPage() {
 
       {involved.length ? (
         <section className="container pg-section" aria-labelledby="involved">
-          <h2 id="involved" className="pg-h2" data-fn-reveal="">
+          <h2 id="involved" className="pg-h2" data-enter="">
             {t("support.ui.involved.heading")}
           </h2>
-          <p className="pg-body" data-fn-reveal="">
+          <p className="pg-body" data-enter="">
             {t("support.ui.involved.intro")}
           </p>
           <ul className="pg-sponsors">
@@ -178,7 +178,7 @@ export default async function SponsorPage() {
 
       <section className="container pg-section">
         <span className="orn-flourish" aria-hidden="true" />
-        <p className="pg-support-thanks" data-fn-reveal="">
+        <p className="pg-support-thanks" data-enter="">
           {t("support.ui.thanks")}
         </p>
       </section>

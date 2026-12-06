@@ -7,8 +7,8 @@
  * home page starting again after a change of season.
  *
  * In the markup, a `data-entrance` (one of the kinds below) holds the clock
- * and says when its pieces wait; each piece inside it is a `data-enter` (or,
- * inside Reveal, a `data-fn-reveal`). The home page's nav logo is
+ * and says when its pieces wait; each piece inside it, Reveal's as much as
+ * the home page's, is a `data-enter`. The home page's nav logo is
  * `data-enter="flight"`: the hero's title flies up and becomes it
  * (TitleFlight.tsx), so it waits until the flight has begun.
  *

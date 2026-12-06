@@ -56,19 +56,19 @@ export default async function FieldNotesTagPage(props: Props) {
   return (
     <FieldNotesFrame name={t("field-notes.name")}>
       <header className="container fn-header">
-        <Link href="/field-notes" className="fn-back" data-fn-reveal="">
+        <Link href="/field-notes" className="fn-back" data-enter="">
           {`← ${t("field-notes.back")}`}
         </Link>
-        <p className="section-label" data-fn-reveal="">
+        <p className="section-label" data-enter="">
           {t("field-notes.tag.label")}
         </p>
-        <h1 className="text-display fn-title" data-fn-reveal="">
+        <h1 className="text-display page-title" data-enter="">
           {found.tag.name}
         </h1>
-        <p className="fn-intro" data-fn-reveal="">
+        <p className="page-intro" data-enter="">
           {fillIn(t(found.notes.length === 1 ? "field-notes.tag.count.one" : "field-notes.tag.count.other"), { count: found.notes.length, tag: found.tag.name })}
         </p>
-        <div className="fn-header-foot" data-fn-reveal="">
+        <div className="fn-header-foot" data-enter="">
           <TagRow tags={tags(live)} current={found.tag.slug} t={t} />
         </div>
       </header>

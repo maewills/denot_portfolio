@@ -55,17 +55,17 @@ export default async function AboutPage() {
           and an imprint at the foot, as the first page of a book is set. */}
       <header className="container pg-title-page">
         <div className="pg-title-head">
-          <p className="pg-title-label" data-fn-reveal="">
+          <p className="pg-title-label" data-enter="">
             {t("profile.ui.label")}
           </p>
-          <h1 className="text-display fn-title pg-title-name" data-fn-reveal="">
+          <h1 className="text-display page-title pg-title-name" data-enter="">
             {name}
           </h1>
-          <span className="orn-flourish" aria-hidden="true" data-fn-reveal="" />
-          <p className="pg-title-sub" data-fn-reveal="">
+          <span className="orn-flourish" aria-hidden="true" data-enter="" />
+          <p className="pg-title-sub" data-enter="">
             {person.jobTitle}
           </p>
-          <p className="pg-roles" data-fn-reveal="">
+          <p className="pg-roles" data-enter="">
             {person.roles.map((role) => (
               <span key={role}>{role}</span>
             ))}
@@ -74,7 +74,7 @@ export default async function AboutPage() {
         {/* Her portrait, from her Person row in Notion (src/lib/site/author.ts).
             Until there is one the title page goes without. */}
         {portrait ? (
-          <div className="pg-title-seal" data-fn-reveal="">
+          <div className="pg-title-seal" data-enter="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="pg-portrait"
@@ -87,10 +87,10 @@ export default async function AboutPage() {
           </div>
         ) : null}
         <div className="pg-title-foot">
-          <p className="fn-intro" data-fn-reveal="">
+          <p className="page-intro" data-enter="">
             {person.tagline}
           </p>
-          <p className="pg-title-imprint" data-fn-reveal="">
+          <p className="pg-title-imprint" data-enter="">
             {t("profile.ui.facts.basedValue")}
           </p>
         </div>
@@ -98,19 +98,19 @@ export default async function AboutPage() {
 
       <section className="container pg-section pg-bio" aria-labelledby="bio">
         <div>
-          <h2 id="bio" className="pg-h2" data-fn-reveal="">
+          <h2 id="bio" className="pg-h2" data-enter="">
             {t("profile.ui.short")}
           </h2>
-          <p className="pg-lede" data-fn-reveal="">
+          <p className="pg-lede" data-enter="">
             {person.description}
           </p>
-          <blockquote className="pg-quote" data-fn-reveal="">
+          <blockquote className="pg-quote" data-enter="">
             {introShown(cvWithWords(t).intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
             <footer>{t("profile.ui.quoteBy")}</footer>
           </blockquote>
-          <p className="pg-actions" data-fn-reveal="">
+          <p className="pg-actions" data-enter="">
             <Link href={WORK_PATH} className="btn btn-primary">
               {t("profile.ui.cta.work")}
             </Link>
@@ -119,7 +119,7 @@ export default async function AboutPage() {
             </a>
           </p>
         </div>
-        <dl className="pg-facts" data-fn-reveal="">
+        <dl className="pg-facts" data-enter="">
           {facts.map((fact) => (
             <div key={fact.term}>
               <dt>{fact.term}</dt>
@@ -142,7 +142,7 @@ export default async function AboutPage() {
       <section className="container pg-section" aria-label={t("profile.ui.facets")}>
         <div className="pg-facets">
           {person.facets.map((facet, i) => (
-            <article key={facet.role} className="pg-facet" data-fn-reveal="">
+            <article key={facet.role} className="pg-facet" data-enter="">
               {i > 0 ? <span className="orn-flourish" aria-hidden="true" /> : null}
               <p className="pg-facet-no" aria-hidden="true">
                 {roman(i + 1)}
@@ -165,10 +165,10 @@ export default async function AboutPage() {
       </section>
 
       <section className="container pg-section" aria-labelledby="selected-work">
-        <h2 id="selected-work" className="pg-h2" data-fn-reveal="">
+        <h2 id="selected-work" className="pg-h2" data-enter="">
           {t("profile.ui.work.heading")}
         </h2>
-        <ul className="pg-list" data-fn-reveal="">
+        <ul className="pg-list" data-enter="">
           {FEATURED.map((project) => (
             <li key={project.id}>
               <Link href={workUrl(project)}>
@@ -187,12 +187,12 @@ export default async function AboutPage() {
       </section>
 
       <section className="container pg-section" aria-labelledby="questions">
-        <h2 id="questions" className="pg-h2" data-fn-reveal="">
+        <h2 id="questions" className="pg-h2" data-enter="">
           {t("profile.ui.questions")}
         </h2>
         <dl className="pg-questions">
           {person.questions.map(({ q, a }) => (
-            <div key={q} data-fn-reveal="">
+            <div key={q} data-enter="">
               <dt>{q}</dt>
               <dd>{a}</dd>
             </div>
@@ -201,10 +201,10 @@ export default async function AboutPage() {
       </section>
 
       <section className="container pg-section" aria-labelledby="elsewhere">
-        <h2 id="elsewhere" className="pg-h2" data-fn-reveal="">
+        <h2 id="elsewhere" className="pg-h2" data-enter="">
           {t("profile.ui.elsewhere")}
         </h2>
-        <ul className="pg-list" data-fn-reveal="">
+        <ul className="pg-list" data-enter="">
           {profilesWithWords(t).map((profile) => (
             <li key={profile.href}>
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
@@ -220,7 +220,7 @@ export default async function AboutPage() {
             </Link>
           </li>
         </ul>
-        <p className="pg-updated" data-fn-reveal="">
+        <p className="pg-updated" data-enter="">
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>
       </section>

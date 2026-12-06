@@ -17,7 +17,7 @@ export async function FollowBlock() {
   const t = wordsFor((await getSiteContent()).copy, FOLLOW_SLOTS);
   const heading = fillIn(t("follow.heading"), { handle: PERSON.handle });
   return (
-    <aside className="pg-follow" aria-label={heading} data-fn-reveal="">
+    <aside className="pg-follow" aria-label={heading} data-enter="">
       <p className="pg-follow-heading">{heading}</p>
       <ul>
         {profilesWithWords(t)

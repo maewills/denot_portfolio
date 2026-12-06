@@ -43,7 +43,7 @@ describe("FieldNoteCard", () => {
     const host = draw();
     const article = host.querySelector("article")!;
     expect(article.className).toBe("fn-card");
-    expect(article.hasAttribute("data-fn-reveal")).toBe(true);
+    expect(article.hasAttribute("data-enter")).toBe(true);
     const links = host.querySelectorAll("a");
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/field-notes/haunting-the-grid");

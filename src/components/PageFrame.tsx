@@ -38,8 +38,8 @@ export async function PageFrame({
   return (
     <>
       <Nav words={words} />
-      <main className="fn-page" data-ground-clear="" data-track-location={location}>
-        <div className="fn-ornaments" aria-hidden="true">
+      <main className="page-frame" data-ground-clear="" data-track-location={location}>
+        <div className="page-ornaments" aria-hidden="true">
           {postmark ? (
             <Postmark top={postmark.top} bottom={stamp} date={postmark.date} />
           ) : (

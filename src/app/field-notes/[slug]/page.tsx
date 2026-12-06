@@ -125,21 +125,21 @@ export default async function FieldNotePage(props: Props) {
     <FieldNotesFrame name={t("field-notes.name")} date={isoDate(date).slice(0, 10).split("-").reverse().map((part, i) => (i === 2 ? part.slice(2) : part)).join("·")}>
       <article className="fn-article-page">
         <header className={note.fullWidth ? "container fn-article fn-article-wide" : "container fn-article"}>
-          <Link href="/field-notes" className="fn-back" data-fn-reveal="">
+          <Link href="/field-notes" className="fn-back" data-enter="">
             {`← ${t("field-notes.back")}`}
           </Link>
-          <p className="section-label" data-fn-reveal="">
+          <p className="section-label" data-enter="">
             {note.category?.name ?? t("field-notes.note.category")}
           </p>
-          <h1 className="text-display fn-article-title" data-fn-reveal="">
+          <h1 className="text-display fn-article-title" data-enter="">
             {note.title}
           </h1>
           {note.description ? (
-            <p className="fn-standfirst" data-fn-reveal="">
+            <p className="fn-standfirst" data-enter="">
               {note.description}
             </p>
           ) : null}
-          <p className="fn-article-meta" data-fn-reveal="">
+          <p className="fn-article-meta" data-enter="">
             <span className="seal-dot" aria-hidden="true" />
             <time dateTime={isoDate(date)}>{formatDate(date)}</time>
             <span aria-hidden="true">·</span>
@@ -148,7 +148,7 @@ export default async function FieldNotePage(props: Props) {
             {authorHref ? <AuthorName href={authorHref} name={authorName} className="fn-byline" /> : <span>{authorName}</span>}
           </p>
           {note.tags.length ? (
-            <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-fn-reveal="">
+            <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-enter="">
               {note.tags.map((tag) => (
                 <li key={tag.name}>
                   <Link href={tagUrl(tagSlug(tag.name))} className={`fn-tag fn-tag-link ${tagClass(tag.color)}`}>
@@ -161,7 +161,7 @@ export default async function FieldNotePage(props: Props) {
         </header>
 
         {note.cover ? (
-          <figure className="container fn-cover" data-fn-reveal="">
+          <figure className="container fn-cover" data-enter="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               {...pictureProps(mediaUrl(note.cover, "cover"), "(min-width: 1100px) 1000px, 100vw", { eager: true })}

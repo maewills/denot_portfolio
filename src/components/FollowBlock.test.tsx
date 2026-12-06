@@ -25,7 +25,7 @@ describe("FollowBlock", () => {
   it("names itself with her handle, as its heading and its label", async () => {
     const heading = DEFAULT_COPY["follow.heading"].replace("{handle}", PERSON.handle);
     const html = await draw();
-    expect(html).toContain(`<aside class="pg-follow" aria-label="${heading}" data-fn-reveal="">`);
+    expect(html).toContain(`<aside class="pg-follow" aria-label="${heading}" data-enter="">`);
     expect(html).toContain(`<p class="pg-follow-heading">${heading}</p>`);
   });
 

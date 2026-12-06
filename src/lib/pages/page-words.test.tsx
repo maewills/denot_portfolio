@@ -258,7 +258,7 @@ describe("the About page", () => {
     });
     expect(document.querySelector(".pg-title-sub")?.textContent).toBe("Maker of things");
     expect(texts(".pg-title-head .pg-roles span")).toEqual(["Maker", "Writer"]);
-    expect(document.querySelector(".pg-title-foot .fn-intro")?.textContent).toBe("A tagline.");
+    expect(document.querySelector(".pg-title-foot .page-intro")?.textContent).toBe("A tagline.");
     expect(document.querySelector(".pg-bio .pg-lede")?.textContent).toBe("One sentence about her.");
     const facets = [...document.querySelectorAll(".pg-facet")];
     // the page keeps its own order; the body's words go to their own facet

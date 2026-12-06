@@ -30,7 +30,7 @@ export function FieldNoteCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const date = noteDate(note);
   return (
-    <article className={feature ? "fn-card fn-card-feature" : "fn-card"} data-fn-reveal="">
+    <article className={feature ? "fn-card fn-card-feature" : "fn-card"} data-enter="">
       <Link href={noteUrl(note)} className="fn-card-link">
         {note.cover ? (
           <span className="fn-card-cover">

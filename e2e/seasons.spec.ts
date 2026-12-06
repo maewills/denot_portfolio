@@ -315,7 +315,7 @@ test.describe("the picker", () => {
 
     await page.goto("/field-notes");
     await expect(html(page)).toHaveAttribute("data-season", "spring");
-    await expect(page.locator("main.fn-page")).toBeVisible();
+    await expect(page.locator("main.page-frame")).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim())).toBe("#f6efe0");
   });
 

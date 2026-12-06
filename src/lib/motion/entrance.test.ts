@@ -49,7 +49,7 @@ describe("the stylesheet hides exactly what script brings in", () => {
 
   it("hides what rises into view under the same condition as script raises it", () => {
     const block = media(globals, ENTRANCE.desktop);
-    expect(rule(block, '[data-entrance="desktop"] :is([data-enter], [data-fn-reveal])')).toEqual({ opacity: "var(--enter)" });
+    expect(rule(block, '[data-entrance="desktop"] [data-enter]')).toEqual({ opacity: "var(--enter)" });
   });
 
   it("shows anything script has not taken over once the clock runs out", () => {
