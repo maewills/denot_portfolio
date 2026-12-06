@@ -11,22 +11,51 @@
  * component) and the registry share it.
  */
 import { projects } from "@/lib/site/projects";
-import { DEVICES, shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots";
+import { DEVICES, shotAlt, shotsFor, type Device, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
 import { itemsOf, type Reader } from "./reader";
 import type { Project } from "@/lib/site/project-types";
 
 type ProjectKey = `book.project.${string}`;
 
-/** A project's slot key, spelled once for its defaults and its reader:
- *  `projectKey("starboard", "decision.2")` is `book.project.starboard.decision.2`. */
-const projectKey = (id: string, field: string): ProjectKey => `book.project.${id}.${field}`;
+/** A project's lists: each item is `<list>.<n>`, from 1. */
+export type ProjectList = "decision" | "outcome" | "note" | "stack";
+
+/** Every field a project has a slot for: its words, a list (as the prefix
+ *  `itemsOf` reads it from) or one of a list's items, and each screen's
+ *  picture's words. */
+export type ProjectField =
+  | "name"
+  | "tagline"
+  | "hook"
+  | "description"
+  | "year"
+  | "role"
+  | "problem"
+  | "approach"
+  | "proof.figure"
+  | "proof.caption"
+  | "next"
+  | "shotCaption"
+  | "url"
+  | "site"
+  | ProjectList
+  | `${ProjectList}.${number}`
+  | `shot.${Device}`;
+
+/** Where a project's slots are: `projectPrefix("starboard")` is `book.project.starboard`. */
+export const projectPrefix = (id: string): ProjectKey => `book.project.${id}`;
+
+/** A project's slot key, spelled once for its defaults, its reader and every
+ *  page that names it: `projectKey("starboard", "decision.2")` is
+ *  `book.project.starboard.decision.2`. */
+export const projectKey = <F extends ProjectField>(id: string, field: F): `book.project.${string}.${F}` => `${projectPrefix(id)}.${field}`;
 
 /** Every project slot with the data file's words. */
 export function projectCopyDefaults(list: readonly Project[] = projects): Record<ProjectKey, string> {
   const out: Record<ProjectKey, string> = {};
   for (const p of list) {
-    const k = (field: string) => projectKey(p.id, field);
+    const k = (field: ProjectField) => projectKey(p.id, field);
     out[k("name")] = p.name;
     out[k("tagline")] = p.tagline;
     out[k("hook")] = p.hook;
@@ -62,8 +91,8 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
  *  everything else as the data file has it. */
 export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
   return list.map((p) => {
-    const k = (field: string) => projectKey(p.id, field);
-    const each = (items: readonly string[], field: string) => itemsOf(t, k(field), items.length);
+    const k = (field: ProjectField) => projectKey(p.id, field);
+    const each = (items: readonly string[], list: ProjectList) => itemsOf(t, k(list), items.length);
     return {
       ...p,
       name: t(k("name")),

@@ -8,6 +8,7 @@
  * rich text's runs read as plain text with no em dashes
  * (src/lib/notion/dashes.ts). What each makes of them is its own.
  */
+import { richTextOf } from "@/lib/notion/payloads";
 import { calmDashes } from "@/lib/notion/dashes";
 import type { RichRun } from "@/lib/notion/types";
 
@@ -30,7 +31,7 @@ export const LINES: ReadonlySet<string> = new Set(["paragraph", "bulleted_list_i
 export const ITEMS: ReadonlySet<string> = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
 
 /** A block's rich text: the runs under its own type's payload. */
-export const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
+export const runsOf = (block: BodyBlock): RichRun[] => richTextOf(block);
 
 /** Runs' text as written, joined. Notion gives a run's `plain_text`; a block
  *  written to be sent has only its `text`. */

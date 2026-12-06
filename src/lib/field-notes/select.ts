@@ -4,6 +4,7 @@
  *
  * Pure functions over plain data, so tests load them as they are.
  */
+import { undashedId } from "@/lib/notion/config";
 import { slugify, wordSlug } from "@/lib/notion/properties";
 import type { FieldNote } from "@/lib/notion/rows";
 import type { Tag } from "@/lib/notion/types";
@@ -92,8 +93,8 @@ export const tagUrl = (slug: string): string => `${FIELD_NOTES_PATH}/tag/${slug}
  * arrive with and without dashes, so both are compared without.
  */
 export function urlForNotionId(notes: FieldNote[], id: string): string | undefined {
-  const bare = id.replace(/-/g, "");
-  const note = notes.find((n) => n.id.replace(/-/g, "") === bare);
+  const bare = undashedId(id);
+  const note = notes.find((n) => undashedId(n.id) === bare);
   return note ? noteUrl(note) : undefined;
 }
 

@@ -109,6 +109,17 @@ describe("the typed calls", () => {
       ["retrieve", { data_source_id: "ds" }],
     ]);
   });
+
+  it("each goes through the call it is handed, and gives the new row as a row", async () => {
+    asked.length = 0;
+    let through = 0;
+    const call = <T,>(request: () => Promise<T>) => (through++, request());
+    await queryDataSource(client, "ds", {}, call);
+    expect((await createRow(client, "ds", {}, call)).id).toBe("new");
+    await describeDataSource(client, "ds", call);
+    expect(through).toBe(3);
+    expect((asked as [string, unknown][]).map(([what]) => what)).toEqual(["query", "create", "retrieve"]);
+  });
 });
 
 describe("dataSourceId", () => {

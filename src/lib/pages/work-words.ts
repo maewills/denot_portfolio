@@ -34,6 +34,7 @@ import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
 import { blankListPast, copyText, type SiteCopy } from "@/lib/copy/slots";
 import { defaultWords } from "@/lib/copy/site-copy";
 import { themeKey, type Filing } from "@/lib/copy/profile";
+import { projectPrefix } from "@/lib/copy/projects";
 import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 import { nameKey } from "@/lib/text-key";
@@ -48,7 +49,7 @@ const SLOTS: Record<"project" | "entry", [keyof WorkWords, string][]> = {
 /** The work an id names, and where its slots are. */
 function workAt(id: string): { prefix: string; kind: "project" | "entry"; url?: string } | undefined {
   const project = findProject(id);
-  if (project) return { prefix: `book.project.${id}`, kind: "project", url: project.site?.url };
+  if (project) return { prefix: projectPrefix(id), kind: "project", url: project.site?.url };
   const entry = findEntry(id);
   if (entry) return { prefix: `portfolio.entry.${id}`, kind: "entry", url: entry.site?.url };
   return undefined;

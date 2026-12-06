@@ -163,6 +163,23 @@ describe("getSiteContent", () => {
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "about" could not be read: body down'));
   });
 
+  it("says a body Notion can't find is gone, not that the database is disconnected; a 404 on the rows is", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const notFound = (what: string) => Object.assign(new Error(`Could not find ${what}.`), { status: 404, code: "object_not_found" });
+    client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("p2", "Page", "About", "", "about")]);
+    client.listChildren.mockRejectedValue(notFound("block p2"));
+    const { getSiteContent } = store;
+    await getSiteContent();
+    const said = String(error.mock.calls[0][0]);
+    expect(said).toContain('The page body of "about" could not be read: Notion can\'t find the page (Could not find block p2.)');
+    expect(said).not.toMatch(/isn't connected/);
+
+    error.mockClear();
+    client.queryRows.mockRejectedValueOnce(notFound("database"));
+    await getSiteContent();
+    expect(String(error.mock.calls[0][0])).toMatch(/Notion could not be read: Notion can't find the database with this token: the integration isn't connected to it/);
+  });
+
   it("keeps showing a body it read before when a later read of it fails, rather than the words under it", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     client.queryRows.mockResolvedValue([row("c", "Site Copy", "cv.range", "From Site Copy."), row("p1", "Page", "CV", "", "cv")]);

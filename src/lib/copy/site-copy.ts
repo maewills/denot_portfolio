@@ -1,4 +1,6 @@
 /**
+ * Package `copy`, step 2 of the words' path (docs/architecture.md): every word by its slot, Notion's over the code's.
+ *
  * Every word on denot.app, by its Site Copy slot, as the site said it before
  * its words moved to Notion. This is both the fallback (an unticked row, or no
  * row, shows these words; ./slots.ts) and what `npm run notion:seed-copy`

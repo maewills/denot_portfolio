@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { fillNodes } from "./nodes";
 import { DEFAULT_COPY, HIDEABLE, defaultWords, type SlotKey } from "./site-copy";
-import { copyText, hasDefault, isHideable, resolveCopy, wordsFor, type SiteCopy } from "./slots";
+import { copyReader, copyText, hasDefault, isHideable, resolveCopy, wordsFor, type SiteCopy } from "./slots";
 import { fillIn } from "./reader";
 import { makeT } from "./words";
 import * as SURFACES from "./surfaces";
@@ -37,6 +37,12 @@ describe("a slot's words", () => {
   it("are the code's words for a slot made from a data file, too", () => {
     expect(copyText({}, "book.project.starboard.name")).toBe(DEFAULT_COPY["book.project.starboard.name"]);
     expect(copyText({ "book.project.starboard.name": "Starboard, from Notion" }, "book.project.starboard.name")).toBe("Starboard, from Notion");
+  });
+
+  it("are read the same through a copy reader", () => {
+    const copy = { "hero.title": "Denot, from Notion", "privacy.use.4": "" };
+    const t = copyReader(copy);
+    for (const key of ["hero.title", "privacy.use.4", "meta.site.title"] as const) expect(t(key)).toBe(copyText(copy, key));
   });
 });
 

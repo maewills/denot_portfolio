@@ -1,4 +1,6 @@
 /**
+ * Package `content`, step 4 of the words' path (docs/architecture.md): the one cached read of Notion.
+ *
  * Everything the site reads from Notion (the notes, their authors, every
  * Site Copy slot's words, the share pictures, the support links, the Work
  * and Art rows' order, pictures and words, the Work rows' bodies and the Page
@@ -16,7 +18,7 @@ import type { Filing } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
-import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/notion/config";
+import { notionConfigured, notionErrorText, notionSetupProblem, undashedId } from "@/lib/notion/config";
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
@@ -36,7 +38,7 @@ export const SITE_TAG = "notion";
 export const BODIES_TAG = "field-notes-bodies";
 
 /** The tag one note's body carries, so a webhook about it clears it alone. */
-export const noteTag = (id: string): string => `field-note:${id.replace(/-/g, "")}`;
+export const noteTag = (id: string): string => `field-note:${undashedId(id)}`;
 
 export type SiteContent = {
   /** every ticked note, scheduled ones included: `liveNotes` picks what shows */
@@ -116,7 +118,7 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
     const key = rows[i][0];
     if (result.status === "rejected") {
       rethrowNextSignal(result.reason);
-      log.error(`The page body of "${key}" could not be read: ${notionErrorText(result.reason)}`);
+      log.error(`The page body of "${key}" could not be read: ${notionErrorText(result.reason, "page")}`);
       out.unread.push(key);
     } else if (says(result.value)) out.read[key] = result.value;
   });
@@ -219,7 +221,7 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
       instance.lastGood ??= error.content;
       return instance.lastGood;
     }
-    log.error(`Notion could not be read: ${notionErrorText(error)} Showing the last good content until then.`);
+    log.error(`Notion could not be read: ${notionErrorText(error, "database")} Showing the last good content until then.`);
     return instance.lastGood ?? UNREAD;
   }
 });

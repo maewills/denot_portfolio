@@ -22,6 +22,7 @@
 import { createHash, createHmac } from "node:crypto";
 
 import { mediaSigningSecret, secretMatches } from "@/lib/http/secrets";
+import { undashedId } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
 
 const SIG_BYTES = 16;
@@ -43,7 +44,7 @@ const FIELD_BACK = { c: "cover", i: "icon", p: "prop", b: "block" } as const;
 export function signMedia(ref: MediaRef): string {
   const payload: Payload = {
     o: ref.owner === "page" ? "p" : "b",
-    i: ref.id.replace(/-/g, ""),
+    i: undashedId(ref.id),
     f: FIELD[ref.field],
     v: ref.v,
     ...(ref.prop ? { p: ref.prop } : {}),

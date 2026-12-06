@@ -6,11 +6,11 @@ import { llmsText } from "@/lib/seo/llms";
 export const revalidate = 60;
 
 export async function GET() {
-  const { copy, notes, filed, links, artOff } = await getSiteContent();
-  const listed = liveNotes(notes)
+  const content = await getSiteContent();
+  const listed = liveNotes(content.notes)
     .slice(0, 20)
     .map((note) => ({ title: note.title, path: noteUrl(note), description: note.description || undefined }));
-  return new Response(llmsText(copy, listed, filed, links, artOff), {
+  return new Response(llmsText(content, listed), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

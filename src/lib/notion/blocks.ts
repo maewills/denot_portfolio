@@ -8,7 +8,8 @@
  * rate limiter), so tests run this against a fake (blocks.test.ts).
  */
 import { cutAtWord, fileVersion } from "./properties";
-import type { MediaRef, RichRun } from "./types";
+import { filePayloadOf, payloadOf, richTextOf, type BlockLike } from "./payloads";
+import type { MediaRef, Paginated } from "./types";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
@@ -25,12 +26,11 @@ export type ReadBlock = {
   [payload: string]: unknown;
 };
 
-export type ChildrenPage = { results: unknown[]; has_more: boolean; next_cursor: string | null };
-export type ListChildren = (blockId: string, cursor?: string) => Promise<ChildrenPage>;
+export type ListChildren = (blockId: string, cursor?: string) => Promise<Paginated>;
 
-type RawBlock = {
+/** A block as Notion lists it, before it is trimmed. */
+type RawBlock = BlockLike & {
   id?: string;
-  type?: string;
   has_children?: boolean;
   last_edited_time?: string;
   in_trash?: boolean;
@@ -59,16 +59,16 @@ function trim(raw: RawBlock): ReadBlock | null {
   const id = raw.id;
   const type = raw.type;
   if (!id || !type || raw.in_trash || raw.archived) return null;
-  const payload = (raw[type] ?? {}) as Record<string, unknown>;
 
   if ((MEDIA_TYPES as readonly string[]).includes(type)) {
-    const external = payload.type === "external" ? (payload.external as { url?: string } | undefined)?.url?.trim() : undefined;
+    const payload = filePayloadOf(raw) ?? {};
+    const external = payload.type === "external" ? payload.external?.url?.trim() : undefined;
     const media: MediaRef = {
       owner: "block",
       id,
       field: "block",
       // the file's own version, so an edited caption leaves its address as it was
-      v: fileVersion(external ?? (payload.file as { url?: string } | undefined)?.url, raw.last_edited_time ?? ""),
+      v: fileVersion(external ?? payload.file?.url, raw.last_edited_time ?? ""),
       ...(external ? { external } : {}),
       ...(typeof payload.name === "string" && payload.name ? { name: payload.name } : {}),
     };
@@ -77,7 +77,7 @@ function trim(raw: RawBlock): ReadBlock | null {
       type,
       edited: raw.last_edited_time ?? "",
       [type]: {
-        caption: (payload.caption as RichRun[] | undefined) ?? [],
+        caption: payload.caption ?? [],
         source: payload.type === "external" ? "external" : "file",
         external: external ?? null,
         name: typeof payload.name === "string" ? payload.name : null,
@@ -86,7 +86,7 @@ function trim(raw: RawBlock): ReadBlock | null {
     };
   }
 
-  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: payload };
+  return { id, type, ...(type === "callout" ? { edited: raw.last_edited_time ?? "" } : {}), [type]: raw[type] ?? {} };
 }
 
 /**
@@ -135,10 +135,7 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
           }
           return;
         }
-        const syncedFrom =
-          block.type === "synced_block"
-            ? ((block.synced_block as { synced_from?: { block_id?: string } | null })?.synced_from?.block_id ?? undefined)
-            : undefined;
+        const syncedFrom = payloadOf(block, "synced_block")?.synced_from?.block_id ?? undefined;
         blocks[i] = { ...block, children: await children(syncedFrom ?? block.id, depth + 1) };
       }),
     );
@@ -160,7 +157,7 @@ export function blocksExcerpt(blocks: ReadBlock[], max = 160): string {
     for (const block of list) {
       if (length > max) return;
       if (block.type === "paragraph") {
-        const runs = (block.paragraph as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
+        const runs = payloadOf(block, "paragraph")?.rich_text ?? [];
         const text = runs
           .map((r) => r.plain_text ?? "")
           .join("")
@@ -183,9 +180,7 @@ export function blocksText(blocks: ReadBlock[]): string {
   const out: string[] = [];
   const walk = (list: ReadBlock[]) => {
     for (const block of list) {
-      const payload = block[block.type] as { rich_text?: RichRun[]; caption?: RichRun[] } | undefined;
-      const runs = payload?.rich_text ?? [];
-      const text = runs.map((r) => r.plain_text ?? "").join("");
+      const text = richTextOf(block).map((r) => r.plain_text ?? "").join("");
       if (text) out.push(text);
       if (block.children) walk(block.children);
     }

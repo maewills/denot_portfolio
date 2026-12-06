@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readJsonFile } from "./run";
+import { readJsonFile, run } from "./run";
 
 const dir = mkdtempSync(path.join(tmpdir(), "run-"));
 
@@ -28,5 +28,17 @@ describe("readJsonFile", () => {
     expect(() => readJsonFile(file, {})).toThrow("exit 1");
     expect(exit).toHaveBeenCalledWith(1);
     expect(said.mock.calls[0][0]).toContain(`Could not read ${file} as JSON`);
+  });
+});
+
+describe("run", () => {
+  it("says a 404 is something not found, with Notion's words for what, not only a disconnected database", async () => {
+    const exited = new Promise<number>((resolve) => vi.spyOn(process, "exit").mockImplementation(((code: number) => resolve(code)) as never));
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    run(() => {
+      throw Object.assign(new Error("Could not find page with ID: p1."), { status: 404, code: "object_not_found" });
+    });
+    expect(await exited).toBe(1);
+    expect(said.mock.calls[0][0]).toMatch(/^Notion can't find what was asked for \(Could not find page with ID: p1\.\)\. If that is the database/);
   });
 });

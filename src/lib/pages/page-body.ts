@@ -1,4 +1,6 @@
 /**
+ * Package `pages`, step 3 of the words' path (docs/architecture.md): Page and Work rows' bodies, not routes.
+ *
  * A Page row's page body, read as that page's words.
  *
  * Each of the pages with words of their own can have a row of its own in the

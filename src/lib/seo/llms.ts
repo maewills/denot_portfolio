@@ -5,9 +5,11 @@
  */
 import { projects, workUrl } from "@/lib/site/projects";
 import { commaList } from "@/lib/seo/metadata";
-import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords, type Filing } from "@/lib/copy/profile";
-import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
+import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords } from "@/lib/copy/profile";
+import type { SiteContent } from "@/lib/content/store";
+import { copyReader } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
 import { chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn } from "@/lib/site/art";
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
@@ -16,19 +18,21 @@ import { entryUrl } from "@/lib/site/portfolio";
 /** A link line; its note on the one line, however many paragraphs it has. */
 const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note.replace(/\s+/g, " ").trim()}` : ""}`;
 
-/** `filed`: the chapter a Work row in Notion files each piece of work under
- *  (src/lib/pages/work-words.ts, filedUnder). `links`: the Site Copy rows'
- *  Links, where Notion has moved her art elsewhere (src/lib/site/art.ts):
- *  a chapter whose art is off this site links there. `artOff`: the Art
- *  page's chapters an unticked Art row takes off it, left out here too. */
+/** What llms.txt is written from: the site's content, as its sibling
+ *  builders take it. Only `copy` is required; the rest default to none. */
+export type LlmsContent = Pick<SiteContent, "copy"> & Partial<Pick<SiteContent, "filed" | "links" | "artOff">>;
+
+/** `content.filed`: the chapter a Work row in Notion files each piece of
+ *  work under (src/lib/pages/work-words.ts, filedUnder). `content.links`: the
+ *  Site Copy rows' Links, where Notion has moved her art elsewhere
+ *  (src/lib/site/art.ts): a chapter whose art is off this site links there.
+ *  `content.artOff`: the Art page's chapters an unticked Art row takes off
+ *  it, left out here too. `notes`: the Field Notes to list. */
 export function llmsText(
-  copy: SiteCopy,
+  { copy, filed = {}, links = {}, artOff = [] }: LlmsContent,
   notes: { title: string; path: string; description?: string }[] = [],
-  filed: Filing = {},
-  links: Record<string, string> = {},
-  artOff: readonly string[] = [],
 ): string {
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const cv = cvWithWords(t);
@@ -61,7 +65,7 @@ export function llmsText(
       ...theme.projects
         .map((id) => projects.find((project) => project.id === id))
         .filter((project) => project !== undefined)
-        .map((project) => link(t(`book.project.${project.id}.name`), workUrl(project), t(`book.project.${project.id}.hook`))),
+        .map((project) => link(t(projectKey(project.id, "name")), workUrl(project), t(projectKey(project.id, "hook")))),
       ...entries.filter((entry) => entry.theme === theme.id).map((entry) => link(entry.name, entryUrl(entry), entry.summary)),
       "",
     ]),

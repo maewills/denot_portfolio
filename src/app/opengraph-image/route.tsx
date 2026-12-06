@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { getSiteContent } from "@/lib/content/store";
 import { personWithWords } from "@/lib/copy/profile";
-import { copyText, type SlotKey } from "@/lib/copy/slots";
+import { copyReader } from "@/lib/copy/slots";
 
 /**
  * The share card a page uses when Notion has no picture for it
@@ -18,7 +18,7 @@ export const revalidate = 60;
 
 export async function GET() {
   const { copy } = await getSiteContent();
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   const person = personWithWords(t);
   return new ImageResponse(
     (

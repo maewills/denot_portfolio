@@ -7,11 +7,13 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
  *
  * Two groups, kept apart below:
- * - **With a client you hold** (`notionWith`, `queryDataSource`, `createRow`,
- *   `describeDataSource`, `findDataSource`): each takes the client it asks,
- *   and goes at once unless it is handed a `call` to go through. The scripts
- *   and the tests use these, with a client of their own; each answer is
- *   Notion's as it is.
+ * - **With a client you hold** (`notionWith` makes one; `queryDataSource`,
+ *   `createRow`, `describeDataSource`, `findDataSource` ask it): each takes
+ *   the client it asks first and, last, an optional `call` that every
+ *   request goes through (the site hands in its limiter); without one, each
+ *   request goes at once. The scripts and the tests use these, with a client
+ *   of their own; each answer is Notion's as it is, read as the shape the
+ *   site writes for it.
  * - **The site's** (`retrieveDataSource`, `queryRows`, `listChildren`,
  *   `retrieveBlock`, `retrievePage`): the one client for NOTION_TOKEN, every
  *   request through the limiter, each answer read into what the site uses.
@@ -24,8 +26,8 @@ import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config";
 import { limiter } from "./limit";
 import { everyRow } from "./properties";
-import type { ChildrenPage } from "./blocks";
-import type { NotionRow, RichRun, RowsPage } from "./types";
+import type { BlockLike } from "./payloads";
+import type { NotionRow, Paginated, RichRun } from "./types";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
@@ -42,8 +44,12 @@ export type NotionClient = InstanceType<typeof Client>;
 /** The API version the site is written against: data sources, not databases.query. */
 export const NOTION_VERSION = "2025-09-03";
 
-/** How a request is made: at once, or through the rate limiter and its retries (run). */
-type Call = <T>(request: () => Promise<T>) => Promise<T>;
+/** How a request is made: at once (`immediately`), or through the site's
+ *  rate limiter (`limited`). */
+export type Call = <T>(request: () => Promise<T>) => Promise<T>;
+
+/** Each request at once: the default `call`. */
+const immediately: Call = (request) => request();
 
 /** A data source query without its id: filter, sorts, cursor, page size. */
 export type RowQuery = Omit<QueryDataSourceParameters, "data_source_id">;
@@ -53,7 +59,7 @@ export type RowProperties = CreatePageParameters["properties"];
 
 /**
  * Notion's answer read as the shape the site writes for it (NotionRow,
- * ChildrenPage, a data source's description). The SDK types each answer as a
+ * Paginated, a data source's description). The SDK types each answer as a
  * union of full and partial objects the site does not narrow field by field:
  * this is the one place an answer's type is set aside, and every reader of
  * those shapes treats each field as possibly missing.
@@ -65,19 +71,19 @@ function readAs<T>(answer: object): T {
 // ---------------------------------------------------------------- with a client you hold
 
 /** One page of a data source's rows, as Notion gives them. */
-export function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery): Promise<RowsPage> {
-  return client.dataSources.query({ data_source_id: dataSourceId, ...query });
+export async function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery, call: Call = immediately): Promise<Paginated> {
+  return readAs<Paginated>(await call(() => client.dataSources.query({ data_source_id: dataSourceId, ...query })));
 }
 
-/** A new row in a data source. */
-export function createRow(client: NotionClient, dataSourceId: string, properties: RowProperties): Promise<unknown> {
-  return client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties });
+/** A new row in a data source: the page Notion made, as a query gives its rows. */
+export async function createRow(client: NotionClient, dataSourceId: string, properties: RowProperties, call: Call = immediately): Promise<NotionRow> {
+  return readAs<NotionRow>(await call(() => client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties })));
 }
 
 /** A data source's properties, by name, and its description, as Notion
  *  describes them: the description as Notion's runs of text. The site's
  *  `retrieveDataSource` gives it as words. */
-export async function describeDataSource(client: NotionClient, dataSourceId: string, call: Call = (work) => work()) {
+export async function describeDataSource(client: NotionClient, dataSourceId: string, call: Call = immediately) {
   return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })));
 }
 
@@ -112,7 +118,7 @@ const notThis = (error: unknown) => [400, 404].includes(Number((error as { statu
 export async function findDataSource(
   notionClient: NotionClient,
   databaseId: string,
-  call: Call = (request) => request(),
+  call: Call = immediately,
 ): Promise<{ id: string; name?: string; count: number; via?: "data source" | "page" }> {
   const fromDatabase = async (id: string) => {
     const database = readAs<{ data_sources?: { id: string; name?: string }[] }>(await call(() => notionClient.databases.retrieve({ database_id: id })));
@@ -146,8 +152,8 @@ export async function findDataSource(
 async function databaseOnPage(notionClient: NotionClient, pageId: string, call: Call): Promise<string | undefined> {
   let cursor: string | undefined;
   do {
-    const page: ChildrenPage = await call(() =>
-      notionClient.blocks.children.list({ block_id: pageId, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) }),
+    const page = readAs<Paginated>(
+      await call(() => notionClient.blocks.children.list({ block_id: pageId, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) })),
     );
     const database = (page.results as { id: string; type?: string }[]).find((block) => block.type === "child_database");
     if (database) return database.id;
@@ -158,7 +164,8 @@ async function databaseOnPage(notionClient: NotionClient, pageId: string, call: 
 
 // ---------------------------------------------------------------- the site's
 
-const run = limiter(3);
+/** The site's rate limiter: every request the site makes goes through it. */
+const limited: Call = limiter(3);
 
 let client: NotionClient | null = null;
 let clientKey = "";
@@ -186,7 +193,7 @@ export async function dataSourceId(): Promise<string> {
   if (!databaseId) throw new Error("NOTION_DATABASE_ID is not set");
   const key = `${connectionKey()}|${databaseId}`;
   if (dataSource?.key === key) return dataSource.id;
-  const found = await findDataSource(notion(), databaseId, run);
+  const found = await findDataSource(notion(), databaseId, limited);
   if (found.count > 1) log.warn(`the database has ${found.count} data sources; the site reads the first, "${found.name ?? found.id}"`);
   if (found.via === "page") log.info("NOTION_DATABASE_ID is a page; the site reads the database on it");
   dataSource = { key, id: found.id };
@@ -202,37 +209,36 @@ export type DataSourceProperties = Record<string, { type?: string } | undefined>
  */
 export async function retrieveDataSource(): Promise<{ properties: DataSourceProperties; description: string }> {
   const id = await dataSourceId();
-  const source = await describeDataSource(notion(), id, run);
+  const source = await describeDataSource(notion(), id, limited);
   return { properties: source.properties ?? {}, description: (source.description ?? []).map((r) => r.plain_text ?? "").join("").trim() };
 }
 
 /** Every row a query matches, a hundred to a request, in order. */
 export async function queryRows(query: (cursor?: string) => RowQuery): Promise<NotionRow[]> {
   const id = await dataSourceId();
-  return everyRow((body) => run(() => queryDataSource(notion(), id, body)), query);
+  return everyRow((body) => queryDataSource(notion(), id, body, limited), query);
 }
 
 /** One page of a block's children, as written. */
-export function listChildren(blockId: string, cursor?: string): Promise<ChildrenPage> {
-  return run(() =>
-    notion().blocks.children.list({
-      block_id: blockId,
-      page_size: 100,
-      ...(cursor ? { start_cursor: cursor } : {}),
-    }),
+export async function listChildren(blockId: string, cursor?: string): Promise<Paginated> {
+  return readAs<Paginated>(
+    await limited(() =>
+      notion().blocks.children.list({
+        block_id: blockId,
+        page_size: 100,
+        ...(cursor ? { start_cursor: cursor } : {}),
+      }),
+    ),
   );
 }
 
-/** A block as Notion holds it: its type, and what it holds under that
- *  type's name (an image block's `image`), each field possibly missing. */
-export type RetrievedBlock = { type?: string; [payload: string]: unknown };
-
-/** One block, as written. */
-export function retrieveBlock(blockId: string): Promise<RetrievedBlock> {
-  return run(async () => readAs<RetrievedBlock>(await notion().blocks.retrieve({ block_id: blockId })));
+/** One block, as written: its type, and what it holds under that type's
+ *  name (an image block's `image`, read with ./payloads.ts). */
+export async function retrieveBlock(blockId: string): Promise<BlockLike> {
+  return readAs<BlockLike>(await limited(() => notion().blocks.retrieve({ block_id: blockId })));
 }
 
 /** One page, as a query gives its rows. */
-export function retrievePage(pageId: string): Promise<NotionRow> {
-  return run(async () => readAs<NotionRow>(await notion().pages.retrieve({ page_id: pageId })));
+export async function retrievePage(pageId: string): Promise<NotionRow> {
+  return readAs<NotionRow>(await limited(() => notion().pages.retrieve({ page_id: pageId })));
 }

@@ -8,7 +8,9 @@
  * The page is kept out of the index, the tag pages, the feed, the sitemap and
  * search engines. Its pictures and files are the site's own public files.
  */
-import { fetchBlockTree, type ChildrenPage, type ReadBlock } from "@/lib/notion/blocks";
+import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
+import { undashedId } from "@/lib/notion/config";
+import type { Paginated } from "@/lib/notion/types";
 import { SITE_URL } from "@/lib/site-url";
 
 type Run = Record<string, unknown>;
@@ -163,7 +165,7 @@ const BODY: Spec[] = [
 
 const ROOT = "5a3f1e00-0000-4000-8000-000000000000";
 const EDITED = "2026-11-30T00:00:00.000Z";
-const bare = (id: string) => id.replace(/-/g, "");
+const bare = undashedId;
 
 /** The blocks as Notion would list them: each parent's children, in order. */
 function listing(): Record<string, unknown[]> {
@@ -195,6 +197,6 @@ function listing(): Record<string, unknown[]> {
  *  by the same reader, from a listing held here rather than asked of Notion. */
 export function sampleBlocks(): Promise<ReadBlock[]> {
   const children = listing();
-  const list = (id: string): Promise<ChildrenPage> => Promise.resolve({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null });
+  const list = (id: string): Promise<Paginated> => Promise.resolve({ results: children[bare(id)] ?? [], has_more: false, next_cursor: null });
   return fetchBlockTree(ROOT, list);
 }

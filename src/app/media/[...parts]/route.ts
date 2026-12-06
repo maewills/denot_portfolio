@@ -164,7 +164,7 @@ async function askNotion(ref: MediaRef, replace: boolean): Promise<{ url: string
     return { url: await upstreamForRoute(ref, { replace }) };
   } catch (error) {
     if (isNotionNotFound(error)) return { refusal: notFound() };
-    log.error(`Notion could not be asked${replace ? " again" : ""} for a file: ${notionErrorText(error)}`);
+    log.error(`Notion could not be asked${replace ? " again" : ""} for a file: ${notionErrorText(error, ref.owner)}`);
     return { refusal: badGateway() };
   }
 }

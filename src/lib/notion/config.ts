@@ -1,6 +1,7 @@
 /**
- * The environment the Notion layer reads, and the webhook route Notion calls.
- * The site's other secrets are src/lib/http/secrets.ts's.
+ * The environment the Notion layer reads: its token, its database and where
+ * it asks. The secrets a caller is checked against, the Notion webhook's
+ * among them, are src/lib/http/secrets.ts's.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/config.ts).
  *
  * Nothing here runs at import or throws: the site works with no credentials
@@ -42,6 +43,11 @@ export function notionDatabaseId(): string | undefined {
   return notionId(process.env.NOTION_DATABASE_ID);
 }
 
+/** A Notion ID without its dashes, as Notion's links and the site's tags
+ *  and media addresses write it. IDs arrive both ways, so two are compared
+ *  undashed. `notionId` gives the dashed form. */
+export const undashedId = (id: string): string => id.replace(/-/g, "");
+
 /** A Notion ID out of an ID, a dashed UUID or a URL that ends in one. */
 export function notionId(raw: string | undefined): string | undefined {
   // Invisible characters (zero-width spaces and joiners, byte-order marks,
@@ -61,7 +67,7 @@ export function notionId(raw: string | undefined): string | undefined {
   // so the last wins.
   const dashed = path.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi);
   const runs = path.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/gi);
-  const hex = dashed ? dashed[dashed.length - 1].replace(/-/g, "") : runs?.[runs.length - 1];
+  const hex = dashed ? undashedId(dashed[dashed.length - 1]) : runs?.[runs.length - 1];
   if (!hex) return undefined;
   const h = hex.toLowerCase();
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
@@ -73,16 +79,33 @@ export const printable = (value: string): string =>
   value.replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
 /**
- * What Notion's refusal means, in words to act on, or undefined for any other
- * error. Never includes the token.
+ * What was asked of Notion, which decides what its "not found" means: the
+ * database (the integration is not connected to it), one page or block (it
+ * is gone), or, from a script that asks for several, any of them.
  */
-export function notionRefusal(error: unknown): string | undefined {
+export type NotionAsked = "database" | "page" | "block" | "anything";
+
+const CONNECT = "In Notion open the database, ••• → Connections, and add the integration.";
+
+/** What Notion's "not found" means, for what was asked. */
+function notFoundText(asked: NotionAsked, error: unknown): string {
+  if (asked === "database") return `Notion can't find the database with this token: the integration isn't connected to it. ${CONNECT}`;
+  if (asked === "anything")
+    return `Notion can't find what was asked for (${errorText(error)}). If that is the database, the integration isn't connected to it: ${CONNECT}`;
+  return `Notion can't find the ${asked} (${errorText(error)}): it has been deleted or moved to the trash, or sits outside what the integration is connected to.`;
+}
+
+/**
+ * What Notion's refusal means, in words to act on, or undefined for any other
+ * error. `asked`: what the request was for, which decides what a "not found"
+ * means. Never includes the token.
+ */
+export function notionRefusal(error: unknown, asked: NotionAsked): string | undefined {
   const status = (error as { status?: number } | null)?.status;
   const code = (error as { code?: string } | null)?.code;
   if (status === 401 || code === "unauthorized")
     return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
-  if (isNotionNotFound(error))
-    return "Notion can't find the database with this token: the integration isn't connected to it. In Notion open the database, ••• → Connections, and add the integration.";
+  if (isNotionNotFound(error)) return notFoundText(asked, error);
   if (status === 403 || code === "restricted_resource")
     return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations.";
   return undefined;
@@ -98,9 +121,9 @@ export function isNotionNotFound(error: unknown): boolean {
   return (error as { status?: number } | null)?.status === 404 || (error as { code?: string } | null)?.code === "object_not_found";
 }
 
-/** What went wrong asking Notion, in words: what to do about a refusal, or
- *  else what the error says. Never includes the token. */
-export const notionErrorText = (error: unknown): string => notionRefusal(error) ?? errorText(error);
+/** What went wrong asking Notion for `asked`, in words: what to do about a
+ *  refusal, or else what the error says. Never includes the token. */
+export const notionErrorText = (error: unknown, asked: NotionAsked): string => notionRefusal(error, asked) ?? errorText(error);
 
 /** Both halves of the Notion connection are set. Without them an empty
  *  Field Notes is the expected answer, not a failure worth logging. */
@@ -134,9 +157,3 @@ export function notionSetupProblem(): string | undefined {
  */
 export const notionApiBaseUrl = (): string | undefined =>
   process.env.NOTION_API_BASE_URL?.trim().replace(/\/+$/, "") || undefined;
-
-/** The verification token Notion sends when an integration webhook is
- *  created; every event after it is signed with it. Unset, the webhook route
- *  refuses events, and logs the token a handshake sends so it can be set;
- *  once set, no handshake's token is logged. */
-export const notionWebhookSecret = (): string | undefined => process.env.NOTION_WEBHOOK_SECRET?.trim() || undefined;

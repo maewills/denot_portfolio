@@ -1,4 +1,6 @@
 /**
+ * Package `site`, step 1 of the words' path (docs/architecture.md): the code's facts and fallback words.
+ *
  * Who Megan Aileen Williams is, as the site says it.
  *
  * Search engines and AI assistants recognise a person from facts stated the

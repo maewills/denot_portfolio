@@ -132,20 +132,20 @@ describe("where the buttons go, as Notion moves them", () => {
 
 describe("what search engines and assistants are told", () => {
   it("gives the Art page's places as its related links, and nothing when it is given none", () => {
-    const [collection] = artJsonLd({}, [], placesOf(SECTIONS, undefined)) as Record<string, unknown>[];
+    const [collection] = artJsonLd({}, { elsewhere: placesOf(SECTIONS, undefined) }) as Record<string, unknown>[];
     expect(collection.relatedLink).toEqual([CHANNEL, SHOP]);
     const [bare] = artJsonLd({}) as Record<string, unknown>[];
     expect(bare).not.toHaveProperty("relatedLink");
   });
 
   it("lists every chapter of the Art page in llms.txt, a chapter whose art is elsewhere linking there", () => {
-    const text = llmsText({});
+    const text = llmsText({ copy: {} });
     const art = text.slice(text.indexOf("## Art\n"), text.indexOf("\n\n", text.indexOf("## Art\n") + 8));
     expect(art).toContain("- [Image-making](https://denot.app/art#drawings): The creatures and autumn scenes");
     expect(art).toContain("- [Dance](https://denot.app/art#dance): Megan trained as a dancer");
     expect(art).toContain(`- [Midori Note](${CHANNEL}): There is a meadow at the edge of sleep`);
     expect(art).toContain(`- [The Etsy shop](${SHOP}): Some of Megan’s art can be taken home`);
-    const fromNotion = llmsText({ "art.section.etsy.title": "Il Fuoco" }, [], {}, { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" });
+    const fromNotion = llmsText({ copy: { "art.section.etsy.title": "Il Fuoco" }, links: { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" } });
     expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@MidoriNoteDreamwave/videos): ");
     expect(fromNotion).toContain(`- [Il Fuoco](${SHOP}): `);
   });
@@ -166,7 +166,7 @@ describe("a chapter Notion takes off the page", () => {
   });
 
   it("leaves its place off the page's related links, and Image-making's artworks off its structured data", () => {
-    const [collection] = artJsonLd({}, [], placesOf(chaptersOn(SECTIONS, ["youtube"]), undefined), false) as Record<string, unknown>[];
+    const [collection] = artJsonLd({}, { elsewhere: placesOf(chaptersOn(SECTIONS, ["youtube"]), undefined), withDrawings: false }) as Record<string, unknown>[];
     expect(collection.relatedLink).toEqual([SHOP]);
     expect(collection).not.toHaveProperty("hasPart");
     const [whole] = artJsonLd({}) as Record<string, unknown>[];
@@ -175,12 +175,12 @@ describe("a chapter Notion takes off the page", () => {
 
   it("leaves it out of llms.txt, Image-making too", () => {
     const art = (text: string) => text.slice(text.indexOf("## Art\n"), text.indexOf("\n\n", text.indexOf("## Art\n") + 8));
-    const off = art(llmsText({}, [], {}, {}, ["drawings", "world-zombie-day", "etsy"]));
+    const off = art(llmsText({ copy: {}, artOff: ["drawings", "world-zombie-day", "etsy"] }));
     expect(off).not.toContain("Image-making");
     expect(off).not.toContain("World Zombie Day");
     expect(off).not.toContain("Etsy");
     expect(off).toContain("- [Dance](https://denot.app/art#dance)");
     expect(off).toContain(`- [Midori Note](${CHANNEL})`);
-    expect(art(llmsText({}))).toContain("- [World Zombie Day: London](https://denot.app/art#world-zombie-day)");
+    expect(art(llmsText({ copy: {} }))).toContain("- [World Zombie Day: London](https://denot.app/art#world-zombie-day)");
   });
 });
