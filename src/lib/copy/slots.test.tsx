@@ -61,8 +61,8 @@ describe("resolveCopy", () => {
     expect(resolveCopy(copy, ["nav."])["nav.links.work"]).toBe(DEFAULT_COPY["nav.links.work"]);
   });
 
-  /** Read outside the surfaces' lists: by the metadata, the structured data and Field Notes, slot by slot. */
-  const READ_ELSEWHERE = ["meta.", "jsonld.", "field-notes."];
+  /** Read outside the surfaces' lists, slot by slot: by the metadata and the structured data. */
+  const READ_ELSEWHERE = ["meta.", "jsonld."];
   const claims = (key: string, prefix: string) => (prefix.endsWith(".") ? key.startsWith(prefix) : key === prefix);
 
   it("every slot is drawn by some surface or page", () => {

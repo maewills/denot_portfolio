@@ -3,8 +3,9 @@
  * place so every page says it the same way.
  */
 import type { SiteContent } from "@/lib/content/store"
-import { resolveCopy } from "@/lib/copy/slots"
-import { makeT, type T } from "@/lib/copy/words"
+import { wordsFor } from "@/lib/copy/slots"
+import { FIELD_NOTES_SLOTS } from "@/lib/copy/surfaces"
+import type { T } from "@/lib/copy/words"
 import { SITE_URL } from "@/lib/site-url"
 import type { FieldNote } from "@/lib/notion/rows"
 import { isSiteAuthorName } from "@/lib/site/author"
@@ -15,11 +16,8 @@ import { FIELD_NOTES_PATH, isoDate, noteDate, noteUrl } from "./select"
 export const AUTHOR_ID = `${SITE_URL}/#megan-williams`
 export const PUBLISHER_ID = `${SITE_URL}/#organization`
 
-/** The slots Field Notes' pages read: its own words, its titles, the site's name and share picture. */
-export const FIELD_NOTES_SLOTS = ["field-notes.", "meta.field-notes.", "meta.site."] as const
-
 /** Field Notes' words, from Notion where it has them. */
-export const fieldNotesT = (content: Pick<SiteContent, "copy">): T => makeT(resolveCopy(content.copy, FIELD_NOTES_SLOTS))
+export const fieldNotesT = (content: Pick<SiteContent, "copy">): T => wordsFor(content.copy, FIELD_NOTES_SLOTS)
 
 /** A note's cover as an absolute address, at a share card's width. */
 export function coverImage(note: FieldNote): string | undefined {

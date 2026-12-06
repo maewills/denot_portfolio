@@ -38,11 +38,11 @@ export function sitePathFromHref(href: string, siteUrl: string): string | undefi
   return own || keptByNotion ? `${url.pathname}${url.search}${url.hash}` : undefined
 }
 
-/** A Notion page ID out of a link Notion wrote: "/1f16…85", a notion.so
- *  address, with or without dashes. */
+/** A Notion page ID out of a link Notion wrote: "/1f16…85", or a page's
+ *  address on notion.so, notion.com or a published <workspace>.notion.site. */
 export function notionPageIdFromHref(href: string): string | undefined {
   const m =
     href.match(/^\/([0-9a-f]{32})(?:[?#].*)?$/i) ??
-    href.match(/^https?:\/\/(?:www\.)?(?:app\.)?notion\.(?:so|site|com)\/(?:.*?[-/])?([0-9a-f]{32})(?:[?#].*)?$/i)
+    href.match(/^https?:\/\/(?:[a-z0-9-]+\.)*notion\.(?:so|site|com)\/(?:.*?[-/])?([0-9a-f]{32})(?:[?#].*)?$/i)
   return m?.[1]?.toLowerCase()
 }

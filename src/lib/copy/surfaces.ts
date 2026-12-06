@@ -45,6 +45,9 @@ export const PRIVACY_SLOTS = ["legal.", "privacy.", "cookie.settings"] as const
 /** The Terms page. */
 export const TERMS_SLOTS = ["legal.", "terms."] as const
 
+/** Field Notes' pages: its own words, its titles, the site's name and share picture. */
+export const FIELD_NOTES_SLOTS = ["field-notes.", "meta.field-notes.", "meta.site."] as const
+
 /** A page that is not there (src/app/not-found.tsx). */
 export const NOT_FOUND_SLOTS = ["legal.back", "notfound.", "meta.notfound."] as const
 
