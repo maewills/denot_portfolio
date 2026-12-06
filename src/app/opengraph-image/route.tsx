@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { getSiteContent } from "@/lib/content/store";
-import { personWithWords } from "@/lib/copy/pages";
+import { personWithWords } from "@/lib/copy/profile";
 import { copyText, type SlotKey } from "@/lib/copy/slots";
 
 /**

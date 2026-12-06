@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SiteContent } from "@/lib/content/store";
-import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords, type PageKey } from "@/lib/copy/pages";
+import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords, type PageKey } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";

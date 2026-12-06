@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { PERSON, PROFILES } from "@/lib/site/person";
-import { facetKey, personWithWords, profilesWithWords, questionKey, socialKey } from "@/lib/copy/pages";
+import { facetKey, personWithWords, profilesWithWords, questionKey, socialKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";

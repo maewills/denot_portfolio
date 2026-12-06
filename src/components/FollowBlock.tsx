@@ -1,6 +1,6 @@
 import { SocialIcon } from "@/components/SocialIcon";
 import { getSiteContent } from "@/lib/content/store";
-import { profilesWithWords } from "@/lib/copy/pages";
+import { profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";

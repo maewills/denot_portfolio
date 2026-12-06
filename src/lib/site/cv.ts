@@ -3,7 +3,7 @@
  * data and /llms.txt read the same entries.
  *
  * Every word is the fallback for a Site Copy slot (`cv.*`,
- * src/lib/copy/pages.ts): a ticked row in Notion replaces it.
+ * src/lib/copy/profile.ts): a ticked row in Notion replaces it.
  *
  * Two rules, both hers:
  *  - Client and employer work is described in words, never figures: no

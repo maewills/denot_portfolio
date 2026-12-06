@@ -1,7 +1,7 @@
 /**
  * Helpers over a slot reader and its words that need no registry: filling
  * blanks, joining a key, reading a list. Imports nothing, so the registry's
- * own builders (./pages.ts, ./projects.ts) and the browser both use them.
+ * own builders (./profile.ts, ./projects.ts) and the browser both use them.
  */
 
 /** `{name}` in some words, filled in; an unknown blank is left as written. */

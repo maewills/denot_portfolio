@@ -9,7 +9,7 @@ import { ProductShot } from "@/components/folio/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
 import { wordsFor } from "@/lib/copy/slots";

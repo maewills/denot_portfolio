@@ -7,7 +7,7 @@
  * page's structured data, the share card and /llms.txt all read them.
  *
  * Like every word on the site, these are the fallback for Site Copy slots
- * (`profile.*`, src/lib/copy/pages.ts): a ticked row in Notion replaces them.
+ * (`profile.*`, src/lib/copy/profile.ts): a ticked row in Notion replaces them.
  * The addresses, ids and handles are not words and stay here.
  *
  * Privacy rule: `email` is the only address the site ever shows. Never add a

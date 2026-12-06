@@ -9,7 +9,7 @@
  * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { pagesCopyDefaults, type PageKey } from "./pages";
+import { pagesCopyDefaults, type PageKey } from "./profile";
 import { projectCopyDefaults } from "./projects";
 
 const WRITTEN = {
@@ -408,10 +408,10 @@ const WRITTEN = {
   "jsonld.art.medium": "AI-assisted image-making",
   "jsonld.art.form": "Digital illustration",
 
-  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (pages.ts)
+  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (profile.ts)
   "follow.heading": "Follow {handle}",
 
-  // The About page (src/app/about); her bio, facets and questions are profile.* (pages.ts)
+  // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
   "profile.ui.label": "About",
   "profile.ui.short": "In short",
   "profile.ui.quoteBy": "In her words",
@@ -438,7 +438,7 @@ const WRITTEN = {
   "profile.ui.updated": "Last updated {date}",
   "profile.ui.portrait": "{name}, product designer and founder of Denot",
 
-  // The CV (src/app/cv); its entries are cv.* (pages.ts)
+  // The CV (src/app/cv); its entries are cv.* (profile.ts)
   "cv.ui.label": "Curriculum Vitae",
   "cv.ui.location": "London",
   "cv.ui.work": "See the work",
@@ -452,7 +452,7 @@ const WRITTEN = {
   "cv.ui.dates": "{from} to {to}",
   "cv.ui.email": "Email {email}",
 
-  // The Work page (src/app/work); its themes and entries are portfolio.* (pages.ts)
+  // The Work page (src/app/work); its themes and entries are portfolio.* (profile.ts)
   "portfolio.ui.label": "Selected Work",
   "portfolio.ui.title": "Work",
   "portfolio.ui.intro": "Digital experiences people can move through, by {name}.",
@@ -463,7 +463,7 @@ const WRITTEN = {
   "portfolio.ui.study": "Read the case study",
   "portfolio.ui.client": "Client",
 
-  // The Art page (src/app/art); its drawings and sections are art.* (pages.ts)
+  // The Art page (src/app/art); its drawings and sections are art.* (profile.ts)
   "art.ui.label": "Art",
   "art.ui.title": "Art",
   "art.ui.intro": "{name} was a dancer before she was a designer. Symbolism, voice and atmosphere are still her working materials.",
@@ -510,7 +510,7 @@ const WRITTEN = {
   "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
 
-  // The link-in-bio page (src/app/links); its buttons are links.item.* (pages.ts)
+  // The link-in-bio page (src/app/links); its buttons are links.item.* (profile.ts)
   "links.ui.sigil": "MW",
   "links.ui.latest": "Latest Field Note",
   "links.ui.nav": "Links",

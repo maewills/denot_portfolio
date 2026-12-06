@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { BIO_LINKS } from "@/lib/site/links";
-import { bioLinksWithWords, linkKey } from "@/lib/copy/pages";
+import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { gather, li, linesOf, matchByName, namesOf, type NotionBlock, type PageBody, type PageWords } from "./page-outline";

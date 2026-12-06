@@ -2,7 +2,7 @@
  * Addresses on the web, as the site links out to them: the web only, so a
  * slot reworded in Notion can never make a link run a script, and a link with
  * no words of its own named by its host. A piece of work's link comes from
- * its `.url` and `.site` slots (src/lib/copy/projects.ts, src/lib/copy/pages.ts).
+ * its `.url` and `.site` slots (src/lib/copy/projects.ts, src/lib/copy/profile.ts).
  *
  * Imports nothing that reaches the server alone: the book, a client
  * component, links out with it.

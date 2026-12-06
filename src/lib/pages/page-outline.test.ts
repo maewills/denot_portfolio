@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/pages";
+import { artSectionsWithWords, drawingsWithWords, themesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { itemsOf } from "@/lib/copy/reader";

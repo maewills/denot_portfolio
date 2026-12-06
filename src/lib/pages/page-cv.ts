@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { CV_WORK } from "@/lib/site/portfolio";
-import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/pages";
+import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";

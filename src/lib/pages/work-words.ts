@@ -33,6 +33,7 @@ import type { WorkWords } from "@/lib/notion/rows";
 import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
 import { blankListPast, copyText, type SiteCopy } from "@/lib/copy/slots";
 import { defaultWords } from "@/lib/copy/site-copy";
+import { themeKey, type Filing } from "@/lib/copy/profile";
 import { ENTRIES, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 
@@ -165,12 +166,12 @@ const chapterName = (name: string) => name.trim().toLocaleLowerCase("en-GB");
  * Theme. A Theme that names no chapter is passed over, so the work stays
  * where the code files it.
  */
-export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}): Record<string, string> {
-  const out: Record<string, string> = {};
+export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}): Filing {
+  const out: Filing = {};
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue;
     const theme = THEMES.find(
-      (theme) => chapterName(theme.title) === chapterName(row.theme!) || chapterName(copyText(copy, `portfolio.theme.${theme.id}.title`)) === chapterName(row.theme!),
+      (theme) => chapterName(theme.title) === chapterName(row.theme!) || chapterName(copyText(copy, themeKey(theme.id, "title"))) === chapterName(row.theme!),
     );
     if (theme) out[id] = theme.id;
   }

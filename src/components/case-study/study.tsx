@@ -9,7 +9,7 @@ import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { entryUrl, findEntry, type WorkEntry } from "@/lib/site/portfolio";
-import { entryWithWords } from "@/lib/copy/pages";
+import { entryWithWords } from "@/lib/copy/profile";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
 import { workShots } from "@/lib/content/work-pictures";

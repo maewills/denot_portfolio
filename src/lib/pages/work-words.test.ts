@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { copyText, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";

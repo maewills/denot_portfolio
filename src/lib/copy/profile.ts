@@ -1,9 +1,10 @@
 /**
- * The pages about Megan (About, CV, Work, Art, Links) as Site Copy slots.
- * Their data files (src/lib/site) keep each page's shape, addresses and
- * pictures; every word a reader sees comes from Notion, with the data files'
- * words as the fallback. The same arrangement as the book's projects
- * (./projects.ts).
+ * Her profile: the pages about Megan (About, CV, Work, Art, Links) as Site
+ * Copy slots. Their data files (src/lib/site) keep each page's shape,
+ * addresses and pictures; every word a reader sees comes from Notion, with
+ * the data files' words as the fallback. The same arrangement as the book's
+ * projects (./projects.ts). A Page row's body laid over these slots is
+ * src/lib/pages.
  *
  *   profile.*    who she is: bio, roles, the four facets, the questions, her profiles
  *   cv.*         the CV
@@ -263,7 +264,8 @@ export function cvWorkWithWords(t: Read) {
 export { shotAlt };
 
 /** Which chapter each piece of work is filed under, by its id, when a Work
- *  row in Notion moves it (src/lib/pages/work-words.ts, filedUnder). */
+ *  row in Notion moves it. src/lib/pages/work-words.ts, `filedUnder`, makes
+ *  one from the Work rows; it is declared here, below it, for the readers. */
 export type Filing = Record<string, string>
 
 /** The Work page's themes, with their words from `t`; each case study under

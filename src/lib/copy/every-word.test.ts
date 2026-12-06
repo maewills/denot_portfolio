@@ -24,7 +24,7 @@ import { describe, expect, it } from "vitest";
 
 import { projects } from "@/lib/site/projects";
 import { BLOCK_LABELS } from "@/components/field-notes/context";
-import { pagesCopyDefaults } from "./pages";
+import { pagesCopyDefaults } from "./profile";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";
