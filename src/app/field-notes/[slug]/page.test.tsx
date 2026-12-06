@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SiteContent } from "@/lib/content/store";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import type { FieldNote, Person } from "@/lib/notion/rows";
 
 const content = vi.hoisted(() => ({ current: {} as SiteContent, body: vi.fn() }));
@@ -45,7 +45,7 @@ const note = (slug: string, over: Partial<FieldNote> = {}): FieldNote => ({
   ...over,
 });
 
-const para = (text: string): NBlock => ({
+const para = (text: string): ReadBlock => ({
   id: `b-${text.length}`,
   type: "paragraph",
   paragraph: { rich_text: [{ type: "text", plain_text: text, text: { content: text }, annotations: {} }] },

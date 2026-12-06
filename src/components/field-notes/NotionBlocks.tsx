@@ -17,7 +17,7 @@ import { hostOf } from "@/lib/site/web-address";
 import { mediaUrl } from "@/lib/media/media";
 import { pictureProps } from "@/lib/media/media-sizes";
 import { splitCaption } from "@/lib/notion/alt-text";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { outsideLink } from "@/lib/notion/href";
 import { fileVersion, iconFileUrl, iconFrom } from "@/lib/notion/properties";
 import type { IconValue, MediaRef, RichRun } from "@/lib/notion/types";
@@ -54,12 +54,12 @@ type Payload = {
   list_start_index?: number;
 };
 
-const payload = (block: NBlock): Payload => (block[block.type] ?? {}) as Payload;
+const payload = (block: ReadBlock): Payload => (block[block.type] ?? {}) as Payload;
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 /** Children of a block, indented as Notion indents them. */
-function Children({ blocks, ctx }: { blocks?: NBlock[]; ctx: RenderContext }) {
+function Children({ blocks, ctx }: { blocks?: ReadBlock[]; ctx: RenderContext }) {
   if (!blocks?.length) return null;
   return (
     <div className="n-children">
@@ -72,9 +72,9 @@ const LIST_TYPES = new Set(["bulleted_list_item", "numbered_list_item"]);
 type ListKind = "bulleted_list_item" | "numbered_list_item";
 
 /** Consecutive list items of one kind, as one list. */
-type Group = { list: ListKind; items: NBlock[] } | { block: NBlock };
+type Group = { list: ListKind; items: ReadBlock[] } | { block: ReadBlock };
 
-function group(blocks: NBlock[]): Group[] {
+function group(blocks: ReadBlock[]): Group[] {
   const out: Group[] = [];
   for (const block of blocks) {
     const last = out[out.length - 1];
@@ -87,7 +87,7 @@ function group(blocks: NBlock[]): Group[] {
 }
 
 /** Every block in order, list items gathered into their lists. */
-export function Blocks({ blocks, ctx }: { blocks: NBlock[]; ctx: RenderContext }) {
+export function Blocks({ blocks, ctx }: { blocks: ReadBlock[]; ctx: RenderContext }) {
   return (
     <>
       {group(blocks).map((g) =>
@@ -97,7 +97,7 @@ export function Blocks({ blocks, ctx }: { blocks: NBlock[]; ctx: RenderContext }
   );
 }
 
-function List({ kind, items, ctx }: { kind: ListKind; items: NBlock[]; ctx: RenderContext }) {
+function List({ kind, items, ctx }: { kind: ListKind; items: ReadBlock[]; ctx: RenderContext }) {
   const Tag = kind === "numbered_list_item" ? "ol" : "ul";
   const start = kind === "numbered_list_item" ? payload(items[0]).list_start_index : undefined;
   return (
@@ -116,8 +116,8 @@ function List({ kind, items, ctx }: { kind: ListKind; items: NBlock[]; ctx: Rend
 }
 
 /** A callout's icon as Notion gives it; the site's star when it has none. */
-function CalloutIcon({ block }: { block: NBlock }) {
-  const raw = payload(block).icon as IconValue | null | undefined;
+function CalloutIcon({ block }: { block: ReadBlock }) {
+  const raw = payload(block).icon;
   const icon = iconFrom(raw, (external) => ({
     owner: "block",
     id: block.id,
@@ -140,7 +140,7 @@ function Figure({
   className,
   children,
 }: {
-  block: NBlock;
+  block: ReadBlock;
   ctx: RenderContext;
   caption?: RichRun[];
   className?: string;
@@ -178,7 +178,7 @@ function videoLabels(labels: RenderContext["labels"], provider: string) {
 
 /** A file to open or download, served from this site. */
 /** A YouTube or Vimeo film in its figure, titled by the block's caption. */
-function VideoFigure({ block, ctx, video }: { block: NBlock; ctx: RenderContext; video: Video }) {
+function VideoFigure({ block, ctx, video }: { block: ReadBlock; ctx: RenderContext; video: Video }) {
   const words = videoLabels(ctx.labels, video.provider);
   return (
     <Figure block={block} ctx={ctx}>
@@ -187,7 +187,7 @@ function VideoFigure({ block, ctx, video }: { block: NBlock; ctx: RenderContext;
   );
 }
 
-function FileCard({ block, verb, ctx }: { block: NBlock; verb: string; ctx: RenderContext }) {
+function FileCard({ block, verb, ctx }: { block: ReadBlock; verb: string; ctx: RenderContext }) {
   const p = payload(block);
   if (!p.media) return null;
   const href = mediaUrl(p.media, block.type === "pdf" ? "document.pdf" : "file");
@@ -203,7 +203,7 @@ function FileCard({ block, verb, ctx }: { block: NBlock; verb: string; ctx: Rend
   );
 }
 
-function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.ReactNode {
+function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.ReactNode {
   const p = payload(block);
   const color = colorClass(p.color);
   switch (block.type) {
@@ -377,7 +377,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
       const [first, ...rest] = rows;
       const header = p.has_column_header;
       const rowHeader = p.has_row_header;
-      const cells = (row: NBlock, isHead: boolean) =>
+      const cells = (row: ReadBlock, isHead: boolean) =>
         (payload(row).cells ?? []).map((cell, i) => {
           const content = <RichText runs={cell} ctx={ctx} />;
           if (isHead)
@@ -473,7 +473,7 @@ function Block({ block, ctx }: { block: NBlock; ctx: RenderContext }): React.Rea
 }
 
 /** A whole note body in Notion's page style. */
-export function NotionBody({ blocks, ctx, font = "default" }: { blocks: NBlock[]; ctx: RenderContext; font?: string }) {
+export function NotionBody({ blocks, ctx, font = "default" }: { blocks: ReadBlock[]; ctx: RenderContext; font?: string }) {
   return (
     <div className="fn-prose" data-font={font}>
       <Blocks blocks={blocks} ctx={ctx} />

@@ -9,26 +9,26 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { PAGE_SLUGS, datesOf, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 import { matchByName } from "./page-outline";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
 let n = 0;
-const block = (type: string, runs: Run[], children?: NBlock[]): NBlock =>
-  ({ id: `b${++n}`, type, [type]: { rich_text: runs }, ...(children ? { children, has_children: true } : {}) }) as unknown as NBlock;
+const block = (type: string, runs: Run[], children?: ReadBlock[]): ReadBlock =>
+  ({ id: `b${++n}`, type, [type]: { rich_text: runs }, ...(children ? { children, has_children: true } : {}) }) as unknown as ReadBlock;
 const plain = (text: string): Run[] => [{ plain_text: text }];
 
 const p = (text: string) => block("paragraph", plain(text));
-const h1 = (text: string, children?: NBlock[]) => block("heading_1", plain(text), children);
-const h2 = (text: string, children?: NBlock[]) => block("heading_2", plain(text), children);
-const h3 = (text: string, children?: NBlock[]) => block("heading_3", plain(text), children);
+const h1 = (text: string, children?: ReadBlock[]) => block("heading_1", plain(text), children);
+const h2 = (text: string, children?: ReadBlock[]) => block("heading_2", plain(text), children);
+const h3 = (text: string, children?: ReadBlock[]) => block("heading_3", plain(text), children);
 const li = (text: string) => block("bulleted_list_item", plain(text));
 const ni = (text: string) => block("numbered_list_item", plain(text));
 
 /** A body's slots and lists, as the site reads them against `copy`. */
-const read = (slug: PageSlug, blocks: NBlock[], copy: SiteCopy = {}) => pageWords(slug, readPageBody(blocks), copy);
+const read = (slug: PageSlug, blocks: ReadBlock[], copy: SiteCopy = {}) => pageWords(slug, readPageBody(blocks), copy);
 const code = (key: string) => DEFAULT_COPY[key as keyof typeof DEFAULT_COPY];
 const EM = "\u2014"; // an escape: no file holds the dash itself
 
@@ -91,7 +91,7 @@ describe("readPageBody", () => {
   it("reads plain text, Notion's or a block written to be sent: runs joined, spaces collapsed, no em dashes", () => {
     const body = readPageBody([
       block("paragraph", [{ plain_text: "Made  by " }, { plain_text: "hand", annotations: { bold: true } }, { plain_text: ` ${EM} slowly.\n` }]),
-      { type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: "Written to be sent" } }] } } as unknown as NBlock,
+      { type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: "Written to be sent" } }] } } as unknown as ReadBlock,
       p("   "),
     ]);
     expect(body.opening.lines.map((line) => line.text)).toEqual(["Made by hand, slowly.", "Written to be sent"]);

@@ -4,7 +4,7 @@
  * so the two agree.
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/headings.ts).
  */
-import type { NBlock } from "./blocks";
+import type { ReadBlock } from "./blocks";
 import { slugify } from "./properties";
 import type { RichRun } from "./types";
 
@@ -31,12 +31,12 @@ const runsText = (runs: RichRun[] | undefined) => (runs ?? []).map((r) => r.plai
  * straight under a Heading 1, and a screen reader's list of headings would
  * then have gaps in it; the look stays Notion's either way.
  */
-export function collectHeadings(blocks: NBlock[], under: 1 | 2 = 1): HeadingRef[] {
+export function collectHeadings(blocks: ReadBlock[], under: 1 | 2 = 1): HeadingRef[] {
   const out: HeadingRef[] = [];
   const used = new Map<string, number>();
   // the heading the body sits under: the page's <h1>, or a section's <h2>
   let last: number = under;
-  const walk = (list: NBlock[]) => {
+  const walk = (list: ReadBlock[]) => {
     for (const block of list) {
       const level = HEADING_LEVEL[block.type];
       if (level) {

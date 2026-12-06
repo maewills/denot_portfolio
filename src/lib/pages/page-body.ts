@@ -52,7 +52,7 @@ import { calmDashes } from "@/lib/notion/dashes";
 import type { RichRun } from "@/lib/notion/types";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { foldRules, outlineSlots, readOutline, writeOutline, type NotionBlock, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
+import { foldRules, outlineSlots, readOutline, writeOutline, type NewBlock, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
 import { OUTLINED_SLUGS, OUTLINES } from "./page-outlines";
 import { ABOUT_PAGE } from "./page-about";
 import { CV_PAGE } from "./page-cv";
@@ -177,7 +177,7 @@ export function pageWords(slug: PageSlug, body: PageBody, copy: SiteCopy = {}): 
  * back to the same words. For starting a row whose page is empty: a body
  * already written is hers, and never written over.
  */
-export function pageBodyBlocks(slug: PageSlug, t: T): NotionBlock[] {
+export function pageBodyBlocks(slug: PageSlug, t: T): NewBlock[] {
   return ownPage(slug)?.blocks(t) ?? writeOutline(outlineOf(slug), t);
 }
 

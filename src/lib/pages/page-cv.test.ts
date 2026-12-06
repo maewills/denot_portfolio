@@ -4,14 +4,14 @@ import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import { CV_PAGE, datesOf } from "./page-cv";
-import type { NotionBlock, PageBody, PageEntry, PageLine, PageSection } from "./page-outline";
+import type { NewBlock, PageBody, PageEntry, PageLine, PageSection } from "./page-outline";
 
 const line = (text: string, item = false): PageLine => ({ text, item });
 const entry = (name: string, ...lines: string[]): PageEntry => ({ name, lines: lines.map((text) => line(text)) });
 const section = (name: string, lines: PageLine[] = [], entries: PageEntry[] = []): PageSection => ({ name, lines, entries });
 const body = (opening: PageLine[], ...sections: PageSection[]): PageBody => ({ opening: section("", opening), sections });
 const read = (b: PageBody) => CV_PAGE.words(b, {});
-const textOf = (b: NotionBlock) => (b[b.type] as { rich_text: { text: { content: string } }[] }).rich_text.map((r) => r.text.content).join("");
+const textOf = (b: NewBlock) => (b[b.type] as { rich_text: { text: { content: string } }[] }).rich_text.map((r) => r.text.content).join("");
 const code = (key: string) => (DEFAULT_COPY as Record<string, string>)[key];
 
 describe("datesOf", () => {

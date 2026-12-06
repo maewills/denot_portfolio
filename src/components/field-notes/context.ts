@@ -3,7 +3,7 @@
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/context.ts),
  * with the renderer's words read from Site Copy slots (blockLabels).
  */
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings";
 
 /** The words the renderer adds around what a note's author wrote, as the code
@@ -50,7 +50,7 @@ export type RenderContext = {
   labels: BlockLabels
 }
 
-export function makeContext(blocks: NBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels = BLOCK_LABELS): RenderContext {
+export function makeContext(blocks: ReadBlock[], pageUrl: RenderContext["pageUrl"], labels: BlockLabels = BLOCK_LABELS): RenderContext {
   const headings = collectHeadings(blocks, 1);
   return {
     pageUrl,

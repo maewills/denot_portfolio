@@ -6,7 +6,7 @@
  */
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { namesOf, p, type NotionBlock, type PageBody, type PageSection, type PageWords } from "./page-outline";
+import { namesOf, p, type NewBlock, type PageBody, type PageSection, type PageWords } from "./page-outline";
 import { headingKey } from "./work-body";
 
 /**
@@ -17,7 +17,7 @@ import { headingKey } from "./work-body";
  */
 export type OwnPage = {
   words: (body: PageBody, copy: SiteCopy) => PageWords;
-  blocks: (t: T) => NotionBlock[];
+  blocks: (t: T) => NewBlock[];
   slots: readonly string[];
 }
 

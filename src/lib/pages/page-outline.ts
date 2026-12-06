@@ -386,14 +386,15 @@ export function readOutline(outline: Outline, body: PageBody, copy: SiteCopy = {
 /** Notion's longest run of text. */
 const RUN = 2000;
 
-/** A block as Notion's API takes it, to be added to a page. */
-export type NotionBlock = { object: "block"; type: string; [payload: string]: unknown }
+/** A block to write: as Notion's API takes it, to be added to a page (a
+ *  block read from a page is a `ReadBlock`, src/lib/notion/blocks.ts). */
+export type NewBlock = { object: "block"; type: string; [payload: string]: unknown }
 
 /** Words to write, bold or not. */
 export type Run = { text: string; bold?: boolean }
 
 /** A block of rich text: plain words, or runs (a bold label, then the rest). */
-export function block(type: string, words: string | readonly Run[]): NotionBlock {
+export function block(type: string, words: string | readonly Run[]): NewBlock {
   const runs = typeof words === "string" ? [{ text: words }] : words;
   const rich = runs.flatMap(({ text, bold }) => {
     const out = [];
@@ -407,7 +408,7 @@ export const h2 = (text: string) => block("heading_2", text);
 export const h3 = (text: string) => block("heading_3", text);
 export const p = (words: string | readonly Run[]) => block("paragraph", words);
 export const li = (words: string | readonly Run[]) => block("bulleted_list_item", words);
-export const divider = (): NotionBlock => ({ object: "block", type: "divider", divider: {} });
+export const divider = (): NewBlock => ({ object: "block", type: "divider", divider: {} });
 
 /** The label a field is written with: its label slot's words without their colon, else its first other name. */
 const fieldLabel = (piece: FieldPiece, t: T) => (piece.label ? t(piece.label).trim().replace(/\s*:\s*$/, "") : "") || piece.also[0] || "";
@@ -416,10 +417,10 @@ const fieldLabel = (piece: FieldPiece, t: T) => (piece.label ? t(piece.label).tr
 const paragraphsOf = (words: string) => words.split(/\n\s*\n/).map((line) => line.trim()).filter(Boolean);
 
 /** A part's pieces as blocks, in the page's order; a quote after its `after` slot's block. */
-function writePieces(pieces: readonly Piece[], t: T): NotionBlock[] {
-  const out: { key: string; block: NotionBlock }[] = [];
-  const later: { after: string; block: NotionBlock }[] = [];
-  const push = (key: string, block: NotionBlock) => out.push({ key, block });
+function writePieces(pieces: readonly Piece[], t: T): NewBlock[] {
+  const out: { key: string; block: NewBlock }[] = [];
+  const later: { after: string; block: NewBlock }[] = [];
+  const push = (key: string, block: NewBlock) => out.push({ key, block });
   for (const piece of pieces) {
     if (piece.kind === "text") paragraphsOf(t(piece.slot)).forEach((line) => push(piece.slot, p(line)));
     else if (piece.kind === "field") {
@@ -456,7 +457,7 @@ function writePieces(pieces: readonly Piece[], t: T): NotionBlock[] {
 /** A part's heading: its title's words, else its first other name, else its first name's words. */
 const headingOf = (part: Part, t: T) => (part.title ? t(part.title) : (part.also?.[0] ?? (part.names?.[0] ? t(part.names[0]) : "")));
 
-function writePart(part: Part, t: T, heading: (text: string) => NotionBlock): NotionBlock[] {
+function writePart(part: Part, t: T, heading: (text: string) => NewBlock): NewBlock[] {
   return [heading(headingOf(part, t)), ...writePieces(part.pieces, t), ...(part.entries ?? []).flatMap((entry) => writePart(entry, t, h3))];
 }
 
@@ -466,7 +467,7 @@ function writePart(part: Part, t: T, heading: (text: string) => NotionBlock): No
  * for each part (a Heading 3 for each entry), then a divider and the closing.
  * `readOutline` reads them back to the same words.
  */
-export function writeOutline(outline: Outline, t: T): NotionBlock[] {
+export function writeOutline(outline: Outline, t: T): NewBlock[] {
   const out = [...writePieces(outline.opening, t), ...outline.sections.flatMap((part) => writePart(part, t, h2))];
   const closing = outline.closing ? writePieces(outline.closing.pieces, t) : [];
   return closing.length ? [...out, divider(), ...closing] : out;

@@ -13,14 +13,14 @@ import { Intro } from "@/components/home/Intro";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
 import { withPageWords } from "@/lib/pages/page-words";
 
 // the sections' motion runs only in the browser, after drawing
 vi.mock("@/lib/gsap", () => ({ gsap: {}, ScrollTrigger: {}, SplitText: {} }));
 
-const block = (type: string, text: string) => ({ id: text, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as NBlock;
+const block = (type: string, text: string) => ({ id: text, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as ReadBlock;
 const h2 = (text: string) => block("heading_2", text);
 const h3 = (text: string) => block("heading_3", text);
 const p = (text: string) => block("paragraph", text);
@@ -28,7 +28,7 @@ const li = (text: string) => block("bulleted_list_item", text);
 const q = (text: string) => block("quote", text);
 
 /** The home page's words with this body over the code's. */
-const words = (...blocks: NBlock[]) => resolveCopy(withPageWords({}, { home: readPageBody(blocks) }), HOME_SLOTS);
+const words = (...blocks: ReadBlock[]) => resolveCopy(withPageWords({}, { home: readPageBody(blocks) }), HOME_SLOTS);
 const draw = (node: React.ReactElement) => {
   document.body.innerHTML = renderToStaticMarkup(node);
 };

@@ -8,7 +8,7 @@ import { cvWithWords, cvWorkWithWords } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
-import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
+import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageWords } from "./page-outline";
 import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
 import { headingKey } from "./work-body";
 
@@ -154,7 +154,7 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
 
 // ---------------------------------------------------------------- writing
 
-function cvBlocks(t: T): NotionBlock[] {
+function cvBlocks(t: T): NewBlock[] {
   const cv = cvWithWords(t);
   return [
     h2(t("cv.ui.heading.profile")),

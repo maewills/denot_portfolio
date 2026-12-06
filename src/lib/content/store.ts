@@ -13,7 +13,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 import type { SiteCopy } from "@/lib/copy/slots";
-import { fetchBlockTree, type NBlock } from "@/lib/notion/blocks";
+import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
 import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/notion/config";
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
@@ -28,7 +28,7 @@ import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
 
-export type { ArtPicture, FieldNote, NBlock, Person, WorkPictures, WorkWords };
+export type { ArtPicture, FieldNote, ReadBlock, Person, WorkPictures, WorkWords };
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
 export const SITE_TAG = "notion";
@@ -227,7 +227,7 @@ export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent(
  * A failure throws on purpose: inside an incremental render that keeps the
  * last good page being served.
  */
-export function getNoteBody(note: Pick<FieldNote, "id" | "lastEdited">): Promise<NBlock[]> {
+export function getNoteBody(note: Pick<FieldNote, "id" | "lastEdited">): Promise<ReadBlock[]> {
   if (!notionConfigured()) return Promise.resolve([]);
   return unstable_cache(() => fetchBlockTree(note.id, listChildren), ["field-note-body-v3", note.id, note.lastEdited], {
     revalidate: 600,

@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { resolveCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import { BIO_LINKS } from "@/lib/site/links";
-import type { NotionBlock, PageBody, PageSection } from "./page-outline";
+import type { NewBlock, PageBody, PageSection } from "./page-outline";
 import { LINKS_PAGE } from "./page-links";
 
 const section = (name: string, lines: [string, boolean][] = []): PageSection => ({ name, lines: lines.map(([text, item]) => ({ text, item })), entries: [] });
 const body = (opening: [string, boolean][], ...sections: PageSection[]): PageBody => ({ opening: section("", opening), sections });
-const textOf = (b: NotionBlock) => (b[b.type] as { rich_text: { text: { content: string } }[] }).rich_text.map((r) => r.text.content).join("");
+const textOf = (b: NewBlock) => (b[b.type] as { rich_text: { text: { content: string } }[] }).rich_text.map((r) => r.text.content).join("");
 
 describe("LINKS_PAGE.words", () => {
   it("reads each list item as a button, matched to the site's by its label", () => {

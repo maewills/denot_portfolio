@@ -14,7 +14,7 @@ import { makeT } from "@/lib/copy/words";
 import { SECTIONS } from "@/lib/site/art";
 import { withPageWords } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
 import { field, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
 import { OUTLINED_SLUGS } from "./page-outlines";
@@ -22,7 +22,7 @@ import { OUTLINED_SLUGS } from "./page-outlines";
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
 let n = 0;
-const block = (type: string, runs: Run[]): NBlock => ({ id: `b${++n}`, type, [type]: { rich_text: runs } }) as unknown as NBlock;
+const block = (type: string, runs: Run[]): ReadBlock => ({ id: `b${++n}`, type, [type]: { rich_text: runs } }) as unknown as ReadBlock;
 const plain = (words: string): Run[] => [{ plain_text: words }];
 const bold = (label: string, rest: string): Run[] => [{ plain_text: label, annotations: { bold: true } }, { plain_text: rest }];
 
@@ -37,7 +37,7 @@ const bp = (label: string, rest: string) => block("paragraph", bold(label, rest)
 const bli = (label: string, rest: string) => block("bulleted_list_item", bold(label, rest));
 
 /** A body's slots and lists, as the site reads them against `copy`. */
-const read = (slug: PageSlug, blocks: NBlock[], copy: SiteCopy = {}) => pageWords(slug, readPageBody(blocks), copy);
+const read = (slug: PageSlug, blocks: ReadBlock[], copy: SiteCopy = {}) => pageWords(slug, readPageBody(blocks), copy);
 const code = (key: string) => DEFAULT_COPY[key as SlotKey];
 const EM = "\u2014"; // an escape: no file holds the dash itself
 
@@ -114,7 +114,7 @@ describe("a part's lines", () => {
     ],
     sections: [],
   };
-  const words = (...blocks: NBlock[]) => readOutline(outline, readPageBody(blocks));
+  const words = (...blocks: ReadBlock[]) => readOutline(outline, readPageBody(blocks));
 
   it("gives text before a list to the text before it, and text after it to the next text piece", () => {
     expect(words(p("Before."), p("And more."), li("One"), li("Two"), p("After.")).slots).toMatchObject({

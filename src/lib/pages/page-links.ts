@@ -7,7 +7,7 @@ import { BIO_LINKS } from "@/lib/site/links";
 import { bioLinksWithWords } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { gather, li, linesOf, matchByName, namesOf, type NotionBlock, type PageBody, type PageWords } from "./page-outline";
+import { gather, li, linesOf, matchByName, namesOf, type NewBlock, type PageBody, type PageWords } from "./page-outline";
 import { sortSections, splitAt, type OwnPage, type Part } from "./page-own";
 
 const LINKS_PARTS: Part<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
@@ -33,7 +33,7 @@ function linksWords(body: PageBody, copy: SiteCopy): PageWords {
 
 // ---------------------------------------------------------------- writing
 
-const linksBlocks = (t: T): NotionBlock[] => bioLinksWithWords(t).map((link) => li(`${link.label}: ${link.note}`));
+const linksBlocks = (t: T): NewBlock[] => bioLinksWithWords(t).map((link) => li(`${link.label}: ${link.note}`));
 
 /** The Links page, as ./page-body.ts reads and writes it. */
 export const LINKS_PAGE: OwnPage = { words: linksWords, blocks: linksBlocks, slots: ["links."] };

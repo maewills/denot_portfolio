@@ -5,18 +5,18 @@
  */
 import { describe, expect, it } from "vitest";
 
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { readWorkBody, workSaysAnything } from "./work-body";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
 let n = 0;
-const block = (type: string, runs: Run[], children?: NBlock[]): NBlock =>
-  ({ id: `b${++n}`, type, [type]: { rich_text: runs }, ...(children ? { children, has_children: true } : {}) }) as unknown as NBlock;
+const block = (type: string, runs: Run[], children?: ReadBlock[]): ReadBlock =>
+  ({ id: `b${++n}`, type, [type]: { rich_text: runs }, ...(children ? { children, has_children: true } : {}) }) as unknown as ReadBlock;
 const plain = (text: string): Run[] => [{ plain_text: text }];
 
 const p = (text: string) => block("paragraph", plain(text));
-const h2 = (text: string, children?: NBlock[]) => block("heading_2", plain(text), children);
+const h2 = (text: string, children?: ReadBlock[]) => block("heading_2", plain(text), children);
 const li = (text: string) => block("bulleted_list_item", plain(text));
 const ni = (text: string) => block("numbered_list_item", plain(text));
 

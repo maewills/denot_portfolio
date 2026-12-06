@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { SITE_URL } from "@/lib/site-url";
 import { SAMPLE, sampleBlocks } from "./style-sample";
 
 type Rich = { plain_text: string; href: string | null; annotations: Record<string, unknown>; type: string };
 
 /** Every block in the tree, depth first. */
-const flatten = (blocks: NBlock[]): NBlock[] => blocks.flatMap((block) => [block, ...flatten(block.children ?? [])]);
-const payload = (block: NBlock) => block[block.type] as Record<string, unknown>;
-const richOf = (block: NBlock) => (payload(block).rich_text ?? []) as Rich[];
+const flatten = (blocks: ReadBlock[]): ReadBlock[] => blocks.flatMap((block) => [block, ...flatten(block.children ?? [])]);
+const payload = (block: ReadBlock) => block[block.type] as Record<string, unknown>;
+const richOf = (block: ReadBlock) => (payload(block).rich_text ?? []) as Rich[];
 
 describe("SAMPLE", () => {
   it("gives the page header its title, category, date and tags", () => {

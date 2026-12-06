@@ -14,7 +14,7 @@ import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profi
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
 import { CV } from "@/lib/site/cv";
@@ -35,12 +35,12 @@ vi.mock("@/components/links/BioScene", () => ({ BioScene: () => null }));
 vi.mock("@/components/links/BioMotion", () => ({ BioMotion: () => null }));
 
 let n = 0;
-const block = (type: string, text: string): NBlock => ({ id: `b${++n}`, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as NBlock;
+const block = (type: string, text: string): ReadBlock => ({ id: `b${++n}`, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as ReadBlock;
 const p = (text: string) => block("paragraph", text);
 const h2 = (text: string) => block("heading_2", text);
 const h3 = (text: string) => block("heading_3", text);
 const li = (text: string) => block("bulleted_list_item", text);
-const body = (...blocks: NBlock[]): PageBody => readPageBody(blocks);
+const body = (...blocks: ReadBlock[]): PageBody => readPageBody(blocks);
 
 /** Every slot as a page reads it, from these words. */
 const reader = (copy: SiteCopy) => makeT(resolveCopy(copy, ["cv.", "profile.", "links."]));

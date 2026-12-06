@@ -8,7 +8,7 @@ import { personWithWords, profilesWithWords } from "@/lib/copy/pages";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
-import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NotionBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
+import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
 import { field, fieldOf, labels, sortSections, splitAt, type OwnPage, type Part } from "./page-own";
 
 type AboutPart = "short" | "facets" | "questions" | "elsewhere"
@@ -111,7 +111,7 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
 
 // ---------------------------------------------------------------- writing
 
-function aboutBlocks(t: T): NotionBlock[] {
+function aboutBlocks(t: T): NewBlock[] {
   const person = personWithWords(t);
   return [
     field("Job title", person.jobTitle),

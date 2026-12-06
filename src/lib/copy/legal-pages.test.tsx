@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SiteContent } from "@/lib/content/store";
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
 import { withPageWords } from "@/lib/pages/page-words";
 import { DEFAULT_COPY } from "./site-copy";
@@ -34,7 +34,7 @@ const itemsAfter = (intro: string) => {
 afterEach(() => vi.resetModules());
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
-const block = (type: string, runs: Run[]) => ({ id: type, type, [type]: { rich_text: runs } }) as unknown as NBlock;
+const block = (type: string, runs: Run[]) => ({ id: type, type, [type]: { rich_text: runs } }) as unknown as ReadBlock;
 const h2 = (text: string) => block("heading_2", [{ plain_text: text }]);
 const p = (text: string) => block("paragraph", [{ plain_text: text }]);
 const li = (text: string) => block("bulleted_list_item", [{ plain_text: text }]);

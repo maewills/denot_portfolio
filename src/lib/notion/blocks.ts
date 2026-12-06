@@ -13,13 +13,14 @@ import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
 
-/** One block, with the fields the renderer reads and its children inline. */
-export type NBlock = {
+/** A block read from a page: the fields the renderer reads, and its
+ *  children inline (a block to write is a `NewBlock`, src/lib/pages/page-outline.ts). */
+export type ReadBlock = {
   id: string
   type: string
   /** the block's last edit: part of a callout icon's /media/ address */
   edited?: string
-  children?: NBlock[]
+  children?: ReadBlock[]
   /** the payload under the block's own type name, e.g. `paragraph` */
   [payload: string]: unknown
 }
@@ -54,7 +55,7 @@ export const MAX_BLOCKS = 2000;
  * block keeps where its file is (a MediaRef the media route resolves) and
  * its caption and name.
  */
-function trim(raw: RawBlock): NBlock | null {
+function trim(raw: RawBlock): ReadBlock | null {
   const id = raw.id;
   const type = raw.type;
   if (!id || !type || raw.in_trash || raw.archived) return null;
@@ -94,12 +95,12 @@ function trim(raw: RawBlock): NBlock | null {
  * copy reads the original's children, as Notion shows them. Child pages and
  * databases are listed but not descended into.
  */
-export async function fetchBlockTree(rootId: string, list: ListChildren): Promise<NBlock[]> {
+export async function fetchBlockTree(rootId: string, list: ListChildren): Promise<ReadBlock[]> {
   let count = 0;
   let warned = false;
   let warnedDeep = false;
 
-  const children = async (blockId: string, depth: number): Promise<NBlock[]> => {
+  const children = async (blockId: string, depth: number): Promise<ReadBlock[]> => {
     const raws: RawBlock[] = [];
     let cursor: string | undefined;
     do {
@@ -108,7 +109,7 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
       cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined;
     } while (cursor);
 
-    const blocks: NBlock[] = [];
+    const blocks: ReadBlock[] = [];
     for (const raw of raws) {
       if (count >= MAX_BLOCKS) {
         if (!warned) {
@@ -152,10 +153,10 @@ export async function fetchBlockTree(rootId: string, list: ListChildren): Promis
  * no Description: its first paragraphs, cut at a word to the length a search
  * result prints whole.
  */
-export function blocksExcerpt(blocks: NBlock[], max = 160): string {
+export function blocksExcerpt(blocks: ReadBlock[], max = 160): string {
   const parts: string[] = [];
   let length = 0;
-  const walk = (list: NBlock[]) => {
+  const walk = (list: ReadBlock[]) => {
     for (const block of list) {
       if (length > max) return;
       if (block.type === "paragraph") {
@@ -178,9 +179,9 @@ export function blocksExcerpt(blocks: NBlock[], max = 160): string {
 }
 
 /** The plain words of a list of blocks, for a reading time and a summary. */
-export function blocksText(blocks: NBlock[]): string {
+export function blocksText(blocks: ReadBlock[]): string {
   const out: string[] = [];
-  const walk = (list: NBlock[]) => {
+  const walk = (list: ReadBlock[]) => {
     for (const block of list) {
       const payload = block[block.type] as { rich_text?: RichRun[]; caption?: RichRun[] } | undefined;
       const runs = payload?.rich_text ?? [];

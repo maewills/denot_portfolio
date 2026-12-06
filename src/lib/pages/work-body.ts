@@ -18,7 +18,7 @@
  * Lines are plain text with no em dashes (./dashes.ts), as every Notion word on
  * the site is.
  */
-import type { NBlock } from "@/lib/notion/blocks";
+import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
 import { plainText } from "@/lib/notion/properties";
 import type { RichRun } from "@/lib/notion/types";
@@ -72,11 +72,11 @@ const HEADING = /^heading_[123]$/;
 /** Blocks whose words are a line of the part they sit in. */
 const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"]);
 
-const runsOf = (block: NBlock): RichRun[] => ((block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []);
-const lineOf = (block: NBlock) => calmDashes(plainText(runsOf(block)).replace(/\s+/g, " ").trim());
+const runsOf = (block: ReadBlock): RichRun[] => ((block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []);
+const lineOf = (block: ReadBlock) => calmDashes(plainText(runsOf(block)).replace(/\s+/g, " ").trim());
 
 /** The proof's line as figure and caption: the bold runs it opens with, then the rest. */
-function proofOf(block: NBlock): WorkBody["proof"] {
+function proofOf(block: ReadBlock): WorkBody["proof"] {
   const runs = runsOf(block);
   const lead: RichRun[] = [];
   for (const run of runs) {
@@ -93,12 +93,12 @@ function proofOf(block: NBlock): WorkBody["proof"] {
  * A Work row's body (its blocks, as ./blocks.ts fetches them) read as its
  * work's story. A toggle heading's own children are its part's lines.
  */
-export function readWorkBody(blocks: NBlock[]): WorkBody {
+export function readWorkBody(blocks: ReadBlock[]): WorkBody {
   const body: WorkBody = { intro: [], parts: {} };
   // where lines go: the intro until a heading, then that heading's part (or nowhere)
   let into: string[] | null = body.intro;
   let part: BodyPart | undefined;
-  const take = (block: NBlock) => {
+  const take = (block: ReadBlock) => {
     if (!LINES.has(block.type) || !into) return;
     const line = lineOf(block);
     if (!line) return;
