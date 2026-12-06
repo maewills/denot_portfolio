@@ -11,7 +11,7 @@ import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
 import { Paragraphs } from "@/components/work/Paragraphs";
-import { NextStudy, StudyShots, VisitLink, visitProps } from "./parts";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
 interface CaseStudyContentProps {
@@ -81,34 +81,15 @@ export function CaseStudyContent({
       </Title>
       <p className={styles.hook}>{project.hook}</p>
       <VisitLink t={t} site={site} visit={visit} />
-      {/* The facts as a library card: a date-due slip in its pocket (globals.css, "Ex Libris ornaments") */}
-      <div className={`pocket ${styles.card}`}>
-        <dl className={`slip ${styles.ledger}`}>
-          <div className="slip-row">
-            <dt>{t("study.kind")}</dt>
-            <dd>{project.tagline}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.year")}</dt>
-            <dd>
-              <span className="stamp stamp-date stamp-tilt">{project.year}</span>
-            </dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.role")}</dt>
-            <dd>{project.role}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.stack")}</dt>
-            <dd>{project.stack.join(" · ")}</dd>
-          </div>
-        </dl>
-        <div className="pocket-front" aria-hidden="true">
-          <div className="pocket-label">
-            <p>{project.name}</p>
-          </div>
-        </div>
-      </div>
+      {/* The facts as a library card */}
+      <StudyCard name={project.name}>
+        <SlipRow term={t("study.kind")}>{project.tagline}</SlipRow>
+        <SlipRow term={t("study.year")}>
+          <span className="stamp stamp-date stamp-tilt">{project.year}</span>
+        </SlipRow>
+        <SlipRow term={t("study.role")}>{project.role}</SlipRow>
+        <SlipRow term={t("study.stack")}>{project.stack.join(" · ")}</SlipRow>
+      </StudyCard>
 
       <StudyShots shots={project.shots} soon={soon} visit={visit} />
 
