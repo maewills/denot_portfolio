@@ -13,8 +13,6 @@
  *
  * `sharp` is loaded when the first picture is asked for, and a host without
  * it serves originals: slower, never broken.
- *
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/content/media-resize.ts).
  */
 
 /** Hosts that make a picture at any width themselves (Unsplash's, which is

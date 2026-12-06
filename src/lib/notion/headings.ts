@@ -2,7 +2,6 @@
  * A Notion page's headings, as the page draws them and as its Markdown
  * lists them in its table of contents (src/components/field-notes/blocks/NotionBlocks.tsx),
  * so the two agree.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/headings.ts).
  */
 import type { ReadBlock } from "./blocks";
 import { slugify } from "./properties";

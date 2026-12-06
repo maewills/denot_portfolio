@@ -11,7 +11,6 @@ import { outsideLink } from "@/lib/notion/href";
  * card is this site's own markup. Pressing it loads the player from
  * youtube-nocookie.com or player.vimeo.com (with Vimeo's do-not-track). The
  * link under it opens the video on its own site instead.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/video-embed.tsx).
  */
 export function VideoEmbed({
   embedUrl,

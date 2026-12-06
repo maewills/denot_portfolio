@@ -4,7 +4,6 @@
  * callouts and lists an editor uses. Pictures and files come from the site's
  * /media/ route; videos load only when asked; anything that would open a
  * private part of Notion is left out.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/blocks.tsx).
  *
  * The styles are globals.css's Field Notes section (`.fn-prose .n-*`).
  */

@@ -1,6 +1,5 @@
 /**
  * Links from Notion's text to this site's own pages.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/links.ts).
  *
  * Notion's API takes only a full address for a link, and Notion keeps a link
  * written as a path (/pricing) as one on its own app

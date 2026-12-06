@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
  * A button that puts some text on the clipboard exactly as it is (a code
  * block). It says "Copied" for a moment, or says the clipboard refused, in
  * which case the text is still on the page to select.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/ui/copy.tsx).
  */
 export function CopyButton({ text, label, copied, failed }: { text: string; label: string; copied: string; failed: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");

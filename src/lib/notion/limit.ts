@@ -4,9 +4,6 @@
  * integration and answers 429 past that, so every call the site makes goes
  * through one of these (./client.ts); the client then retries a
  * 429 after the delay Notion asks for.
- *
- * Imports nothing, so tests load it.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/limit.ts).
  */
 export function limiter(max: number) {
   let active = 0;

@@ -6,14 +6,13 @@
  * signature (src/lib/notion/secret.ts) is compared here too.
  *
  * Read through functions rather than captured in constants, so a test can set
- * a variable after import. Node's crypto only, so tests load it.
+ * a variable after import.
  */
 import { timingSafeEqual } from "node:crypto";
 
 /**
  * Comparing secrets and signatures in constant time, so a caller cannot
  * narrow one down a byte at a time by measuring how long a comparison took.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/secret.ts).
  */
 export function secretMatches(given: string | Buffer, expected: string | Buffer): boolean {
   const a = Buffer.from(given);

@@ -5,7 +5,6 @@
  *
  *     curl -X POST https://denot.app/api/revalidate -H "x-revalidation-secret: …"
  *
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/api/revalidate).
  * The check fails closed: with REVALIDATION_SECRET unset the route refuses
  * everything, and a request without the secret is refused. The header is the
  * one way in: a secret in a body is kept in an automation's payload history.

@@ -4,8 +4,7 @@
  * and Art rows' order, pictures and words, the Work rows' bodies and the Page
  * rows' bodies) in one query and a read of each Work and Page row's body, cached so
  * Notion is asked at most once a minute per deployment whatever the traffic,
- * with a last-good answer behind it. Pattern ported from REPO THEM
- * (github.com/maewills/repo-them-cms, lib/content/store.ts and blocks.ts).
+ * with a last-good answer behind it.
  *
  * Every page, feed and route asks this module rather than Notion.
  */

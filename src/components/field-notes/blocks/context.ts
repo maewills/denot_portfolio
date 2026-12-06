@@ -1,7 +1,6 @@
 /**
  * What a block needs to know about the rest of the site to draw itself.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, components/notion/context.ts),
- * with the renderer's words read from Site Copy slots (blockLabels).
+ * The renderer's words are read from Site Copy slots (blockLabels).
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { collectHeadings, type HeadingRef, type HeadingTag } from "@/lib/notion/headings";

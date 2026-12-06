@@ -1,7 +1,6 @@
 /**
  * Field Notes as an RSS 2.0 feed (/field-notes/rss.xml): every live note,
  * newest first, with its description, date, author and tags.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/feed.ts).
  *
  * Pure: it takes the notes and the site's address and returns the XML.
  */
