@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { mediaSigningSecret, revalidationSecret, secretMatches } from "./secrets";
+import { mediaSigningSecret, notionWebhookSecret, revalidationSecret, secretMatches } from "./secrets";
 
 describe("secretMatches", () => {
   it("accepts equal strings and equal buffers", () => {
@@ -43,5 +43,12 @@ describe("the secrets' variables", () => {
     expect(revalidationSecret()).toBeUndefined();
     vi.stubEnv("REVALIDATION_SECRET", "s3cret");
     expect(revalidationSecret()).toBe("s3cret");
+  });
+
+  it("has no Notion webhook secret when NOTION_WEBHOOK_SECRET is blank, and trims one that is set", () => {
+    vi.stubEnv("NOTION_WEBHOOK_SECRET", " ");
+    expect(notionWebhookSecret()).toBeUndefined();
+    vi.stubEnv("NOTION_WEBHOOK_SECRET", " secret_v ");
+    expect(notionWebhookSecret()).toBe("secret_v");
   });
 });

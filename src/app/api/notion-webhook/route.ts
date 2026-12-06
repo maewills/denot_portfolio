@@ -18,8 +18,7 @@ import { NextResponse } from "next/server";
 
 import { rateLimit } from "@/lib/http/rate-limit";
 import { refreshSite } from "@/lib/content/revalidate";
-import { notionWebhookSecret } from "@/lib/notion/config";
-import { secretMatches } from "@/lib/http/secrets";
+import { notionWebhookSecret, secretMatches } from "@/lib/http/secrets";
 import { notionSignature } from "@/lib/notion/secret";
 import { logFor } from "@/lib/log/log";
 
