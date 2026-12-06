@@ -13,7 +13,6 @@
 import posthog from "posthog-js";
 
 import { local, session } from "@/lib/safe-storage";
-import { WORK_PATH } from "@/lib/site/person";
 import {
   GA4_MEASUREMENT_ID,
   POSTHOG_API_HOST,
@@ -213,12 +212,13 @@ export function toGAParams(properties: EventProperties): Record<string, string |
   return params;
 }
 
-/** Whether a link opens the Work page: /work itself, or its old address
- *  /portfolio, which redirects there; a piece of work's own page is not it. */
-function opensPortfolio(href: string): boolean {
-  const path = href.split(/[?#]/)[0];
-  return path === WORK_PATH || path === "/portfolio";
-}
+/** The Work page's address (WORK_PATH in src/lib/site/person.ts, written out
+ *  here as analytics sits below the site's facts), and its old one, which
+ *  redirects there. */
+const PORTFOLIO_PATHS = ["/work", "/portfolio"];
+
+/** Whether a link opens the Work page; a piece of work's own page is not it. */
+const opensPortfolio = (href: string): boolean => PORTFOLIO_PATHS.includes(href.split(/[?#]/)[0]);
 
 /**
  * Document-level click listener (capture phase) that tracks the links worth

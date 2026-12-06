@@ -38,6 +38,7 @@ import {
   writeConsent,
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
+import { WORK_PATH } from "@/lib/site/person";
 
 const PH_OPT_OUT_FLAG = `__ph_opt_in_out_${POSTHOG_KEY}`;
 const PH_PERSISTENCE = `ph_${POSTHOG_KEY}_posthog`;
@@ -555,9 +556,9 @@ describe("conversion link tracking", () => {
 
   it("tracks the Work page's own links as portfolio clicks too, but not a piece of work's page", () => {
     document.body.innerHTML = `
-      <nav data-track-location="nav"><a href="/work">Work</a></nav>
-      <footer data-track-location="footer"><a href="/work#plates">All the work</a></footer>
-      <a href="/work/starboard">Starboard</a>`;
+      <nav data-track-location="nav"><a href="${WORK_PATH}">Work</a></nav>
+      <footer data-track-location="footer"><a href="${WORK_PATH}#plates">All the work</a></footer>
+      <a href="${WORK_PATH}/starboard">Starboard</a>`;
     const [nav, footer, piece] = [...document.querySelectorAll("a")];
     click(nav);
     expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "nav", label: "Work" });

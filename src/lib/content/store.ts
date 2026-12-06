@@ -20,7 +20,7 @@ import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/not
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
-import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows";
+import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
