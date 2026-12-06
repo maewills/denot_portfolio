@@ -6,6 +6,16 @@
  * Only the site's own words lose theirs (./dashes.ts).
  * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/notion/client.ts).
  *
+ * Two groups, kept apart below:
+ * - **With a client you hold** (`notionWith`, `queryDataSource`, `createRow`,
+ *   `describeDataSource`, `findDataSource`): each takes the client it asks,
+ *   and goes at once unless it is handed a `call` to go through. The scripts
+ *   and the tests use these, with a client of their own; each answer is
+ *   Notion's as it is.
+ * - **The site's** (`retrieveDataSource`, `queryRows`, `listChildren`,
+ *   `retrieveBlock`, `retrievePage`): the one client for NOTION_TOKEN, every
+ *   request through the limiter, each answer read into what the site uses.
+ *
  * No Next imports, so tests load it with a fake client.
  */
 import * as sdk from "@notionhq/client";
@@ -52,6 +62,8 @@ function readAs<T>(answer: object): T {
   return answer as T;
 }
 
+// ---------------------------------------------------------------- with a client you hold
+
 /** One page of a data source's rows, as Notion gives them. */
 export function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery): Promise<RowsPage> {
   return client.dataSources.query({ data_source_id: dataSourceId, ...query });
@@ -62,15 +74,12 @@ export function createRow(client: NotionClient, dataSourceId: string, properties
   return client.pages.create({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties });
 }
 
-/** A data source's properties, by name, and its description, as Notion describes them. */
+/** A data source's properties, by name, and its description, as Notion
+ *  describes them: the description as Notion's runs of text. The site's
+ *  `retrieveDataSource` gives it as words. */
 export async function describeDataSource(client: NotionClient, dataSourceId: string, call: Call = (work) => work()) {
   return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })));
 }
-
-const run = limiter(3);
-
-let client: NotionClient | null = null;
-let clientKey = "";
 
 /** A client for a token. */
 export function notionWith(token: string | undefined): NotionClient {
@@ -84,22 +93,8 @@ export function notionWith(token: string | undefined): NotionClient {
   });
 }
 
-/** One client per token and address, made on first use. */
-/** Which Notion the site is talking to: the token and the address it asks. */
-const connectionKey = () => `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`;
-
-export function notion(): NotionClient {
-  const key = connectionKey();
-  if (!client || key !== clientKey) {
-    client = notionWith(notionToken());
-    clientKey = key;
-  }
-  return client;
-}
-
 /** Notion's answer for an ID that names something else, or nothing it shares. */
 const notThis = (error: unknown) => [400, 404].includes(Number((error as { status?: number }).status));
-
 
 /**
  * The data source behind NOTION_DATABASE_ID. Since Notion's 2025-09-03 API a
@@ -161,6 +156,26 @@ async function databaseOnPage(notionClient: NotionClient, pageId: string, call: 
   return undefined;
 }
 
+// ---------------------------------------------------------------- the site's
+
+const run = limiter(3);
+
+let client: NotionClient | null = null;
+let clientKey = "";
+
+/** Which Notion the site is talking to: the token and the address it asks. */
+const connectionKey = () => `${notionToken() ?? ""}|${notionApiBaseUrl() ?? ""}`;
+
+/** The site's client: one per token and address, made on first use. */
+export function notion(): NotionClient {
+  const key = connectionKey();
+  if (!client || key !== clientKey) {
+    client = notionWith(notionToken());
+    clientKey = key;
+  }
+  return client;
+}
+
 let dataSource: { key: string; id: string } | null = null;
 
 /** The data source behind NOTION_DATABASE_ID (findDataSource), looked up
@@ -208,10 +223,16 @@ export function listChildren(blockId: string, cursor?: string): Promise<Children
   );
 }
 
-export function retrieveBlock(blockId: string): Promise<Record<string, unknown>> {
-  return run(async () => readAs<Record<string, unknown>>(await notion().blocks.retrieve({ block_id: blockId })));
+/** A block as Notion holds it: its type, and what it holds under that
+ *  type's name (an image block's `image`), each field possibly missing. */
+export type RetrievedBlock = { type?: string; [payload: string]: unknown }
+
+/** One block, as written. */
+export function retrieveBlock(blockId: string): Promise<RetrievedBlock> {
+  return run(async () => readAs<RetrievedBlock>(await notion().blocks.retrieve({ block_id: blockId })));
 }
 
+/** One page, as a query gives its rows. */
 export function retrievePage(pageId: string): Promise<NotionRow> {
   return run(async () => readAs<NotionRow>(await notion().pages.retrieve({ page_id: pageId })));
 }

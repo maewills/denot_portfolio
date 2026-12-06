@@ -37,7 +37,7 @@ function soonest(values: (FileValue | null | undefined)[]): number | undefined {
 /** Where a page's or a block's files are right now: one request to Notion. */
 async function ownerFiles(owner: MediaRef["owner"], id: string): Promise<OwnerFiles> {
   if (owner === "block") {
-    const block = (await retrieveBlock(id)) as { type?: string; [k: string]: unknown };
+    const block = await retrieveBlock(id);
     const payload = block.type ? (block[block.type] as (FileValue & { icon?: FileValue | null }) | undefined) : undefined;
     // a callout's icon, and the block's own file
     return { icon: fileUrl(payload?.icon), file: fileUrl(payload), until: soonest([payload?.icon, payload]) };
