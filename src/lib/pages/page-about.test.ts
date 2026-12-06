@@ -5,7 +5,8 @@ import { resolveCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
 import { ABOUT_PAGE } from "./page-about";
-import type { NewBlock, PageBody, PageEntry, PageLine, PageSection } from "./page-outline";
+import type { NewBlock } from "./body-blocks";
+import type { PageBody, PageEntry, PageLine, PageSection } from "./page-outline";
 
 const line = (text: string, item = false): PageLine => ({ text, item });
 const entry = (name: string, ...lines: string[]): PageEntry => ({ name, lines: lines.map((text) => line(text)) });

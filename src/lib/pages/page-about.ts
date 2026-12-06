@@ -8,7 +8,8 @@ import { facetKey, personWithWords, profilesWithWords, questionKey, socialKey } 
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
-import { gather, h2, h3, li, linesOf, matchByName, namesOf, p, paragraphs, type NewBlock, type PageBody, type PageLine, type PageWords } from "./page-outline";
+import { h2, h3, li, p, type NewBlock } from "./body-blocks";
+import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords } from "./page-outline";
 import { fieldLine, fieldOf, labels, sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
 
 type AboutPart = "short" | "facets" | "questions" | "elsewhere";

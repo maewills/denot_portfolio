@@ -33,6 +33,7 @@ import { itemKey, itemsOf } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import { foldText, headingKey } from "@/lib/text-key";
+import { block, divider, h2, h3, li, p, type NewBlock } from "./body-blocks";
 
 /** A line of a body: a paragraph's, a list item's or a quote's words; the
  *  bold words it opens with, if any (`lead`); whether it is a list item or a quote. */
@@ -389,33 +390,6 @@ export function readOutline(outline: Outline, body: PageBody, copy: SiteCopy = {
 }
 
 // ---------------------------------------------------------------- writing
-
-/** Notion's longest run of text. */
-const RUN = 2000;
-
-/** A block to write: as Notion's API takes it, to be added to a page (a
- *  block read from a page is a `ReadBlock`, src/lib/notion/blocks.ts). */
-export type NewBlock = { object: "block"; type: string; [payload: string]: unknown };
-
-/** Words to write, bold or not. */
-export type Run = { text: string; bold?: boolean };
-
-/** A block of rich text: plain words, or runs (a bold label, then the rest). */
-export function block(type: string, words: string | readonly Run[]): NewBlock {
-  const runs = typeof words === "string" ? [{ text: words }] : words;
-  const rich = runs.flatMap(({ text, bold }) => {
-    const out = [];
-    for (let at = 0; at < text.length; at += RUN) out.push({ type: "text", text: { content: text.slice(at, at + RUN) }, ...(bold ? { annotations: { bold: true } } : {}) });
-    return out;
-  });
-  return { object: "block", type, [type]: { rich_text: rich } };
-}
-
-export const h2 = (text: string) => block("heading_2", text);
-export const h3 = (text: string) => block("heading_3", text);
-export const p = (words: string | readonly Run[]) => block("paragraph", words);
-export const li = (words: string | readonly Run[]) => block("bulleted_list_item", words);
-export const divider = (): NewBlock => ({ object: "block", type: "divider", divider: {} });
 
 /** The label a field is written with: its label slot's words without their colon, else its first other name. */
 const fieldLabel = (piece: FieldPiece, t: T) => (piece.label ? t(piece.label).trim().replace(/\s*:\s*$/, "") : "") || piece.also[0] || "";

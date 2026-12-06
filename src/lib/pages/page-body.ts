@@ -53,11 +53,10 @@
  * is now. `pageBodyBlocks` writes a page's words back as such a body, in
  * Notion's blocks, to start a row with.
  */
-import { calmDashes } from "@/lib/notion/dashes";
-import type { RichRun } from "@/lib/notion/types";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { foldRules, outlineSlots, readOutline, writeOutline, type NewBlock, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
+import { headingLevel, ITEMS, LINES, plainOf, runsOf, splitBold, wordsOf, type BodyBlock, type NewBlock } from "./body-blocks";
+import { foldRules, outlineSlots, readOutline, writeOutline, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
 import { OUTLINED_SLUGS, OUTLINES } from "./outlined-pages";
 import { ABOUT_PAGE } from "./page-about";
 import { CV_PAGE } from "./page-cv";
@@ -78,38 +77,8 @@ export const PAGE_SLUGS = [...(Object.keys(OWN_PAGES) as OwnSlug[]), ...OUTLINED
 export type PageSlug = (typeof PAGE_SLUGS)[number];
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
-/** A block as the body reads it: Notion's, as src/lib/notion/blocks.ts fetches them, or
- *  one `pageBodyBlocks` writes. */
-export type BodyBlock = { type: string; children?: readonly BodyBlock[]; [payload: string]: unknown };
-
-const LEVELS: Record<string, 1 | 2 | 3> = { heading_1: 1, heading_2: 2, heading_3: 3 };
-/** Blocks whose words are a line. */
-const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"]);
-/** Lines that are list items. */
-const ITEMS = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
-
-/** Runs' words: plain, spaces collapsed, no em dashes. Notion gives a
- *  run's `plain_text`; a block written to be sent has only its `text`. */
-const plainOf = (runs: readonly RichRun[]) =>
-  calmDashes(
-    runs
-      .map((run) => run.plain_text ?? run.text?.content ?? "")
-      .join("")
-      .replace(/\s+/g, " ")
-      .trim(),
-  );
-
-const runsOf = (block: BodyBlock): RichRun[] => (block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? [];
-
-/** A block's words. */
-const wordsOf = (block: BodyBlock) => plainOf(runsOf(block));
-
 /** The bold words a block's text opens with: its leading bold runs. */
-function leadOf(block: BodyBlock): string {
-  const runs = runsOf(block);
-  const bold = runs.findIndex((run) => !run.annotations?.bold);
-  return plainOf(bold < 0 ? runs : runs.slice(0, bold));
-}
+const leadOf = (block: BodyBlock) => plainOf(splitBold(runsOf(block)).bold);
 
 /**
  * A Page row's body (its blocks, as src/lib/notion/blocks.ts fetches them) as written:
@@ -125,7 +94,7 @@ export function readPageBody(blocks: readonly BodyBlock[]): PageBody {
   let entry: PageEntry | undefined;
   const walk = (list: readonly BodyBlock[]) => {
     for (const block of list) {
-      const level = LEVELS[block.type];
+      const level = headingLevel(block);
       if (level) {
         if (level < 3) {
           section = { name: wordsOf(block), lines: [], entries: [] };

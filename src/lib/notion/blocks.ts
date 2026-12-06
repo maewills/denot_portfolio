@@ -14,7 +14,7 @@ import { logFor } from "@/lib/log/log";
 const log = logFor("notion");
 
 /** A block read from a page: the fields the renderer reads, and its
- *  children inline (a block to write is a `NewBlock`, src/lib/pages/page-outline.ts). */
+ *  children inline (a block to write is a `NewBlock`, src/lib/pages/body-blocks.ts). */
 export type ReadBlock = {
   id: string;
   type: string;

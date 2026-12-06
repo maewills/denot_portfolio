@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { resolveCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import { BIO_LINKS } from "@/lib/site/links";
-import type { NewBlock, PageBody, PageSection } from "./page-outline";
+import type { NewBlock } from "./body-blocks";
+import type { PageBody, PageSection } from "./page-outline";
 import { LINKS_PAGE } from "./page-links";
 
 const section = (name: string, lines: [string, boolean][] = []): PageSection => ({ name, lines: lines.map(([text, item]) => ({ text, item })), entries: [] });

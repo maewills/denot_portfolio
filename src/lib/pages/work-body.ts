@@ -16,13 +16,12 @@
  * A part with no heading, or a heading with nothing under it, leaves that part
  * as it was. Words under a heading the site does not know are not shown.
  * Lines are plain text with no em dashes (src/lib/notion/dashes.ts), as every Notion word on
- * the site is.
+ * the site is, read from the blocks as a Page row's are (./body-blocks.ts).
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
-import { plainText } from "@/lib/notion/properties";
-import type { RichRun } from "@/lib/notion/types";
 import { headingKey } from "@/lib/text-key";
+import { headingLevel, LINES, plainOf, runsOf, splitBold, textOf, wordsOf } from "./body-blocks";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;
@@ -60,23 +59,11 @@ const HEADINGS: Record<string, BodyPart> = {
   stack: "stack",
 };
 
-const HEADING = /^heading_[123]$/;
-/** Blocks whose words are a line of the part they sit in. */
-const LINES = new Set(["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout"]);
-
-const runsOf = (block: ReadBlock): RichRun[] => ((block[block.type] as { rich_text?: RichRun[] } | undefined)?.rich_text ?? []);
-const lineOf = (block: ReadBlock) => calmDashes(plainText(runsOf(block)).replace(/\s+/g, " ").trim());
-
 /** The proof's line as figure and caption: the bold runs it opens with, then the rest. */
 function proofOf(block: ReadBlock): WorkBody["proof"] {
-  const runs = runsOf(block);
-  const lead: RichRun[] = [];
-  for (const run of runs) {
-    if (!run.annotations?.bold) break;
-    lead.push(run);
-  }
-  const figure = calmDashes(plainText(lead).trim());
-  const caption = calmDashes(plainText(runs.slice(lead.length)).replace(/\s+/g, " ").trim());
+  const { bold, rest } = splitBold(runsOf(block));
+  const figure = calmDashes(textOf(bold).trim());
+  const caption = plainOf(rest);
   if (!figure) return caption ? { caption } : undefined;
   return { figure, caption };
 }
@@ -92,14 +79,14 @@ export function readWorkBody(blocks: ReadBlock[]): WorkBody {
   let part: BodyPart | undefined;
   const take = (block: ReadBlock) => {
     if (!LINES.has(block.type) || !into) return;
-    const line = lineOf(block);
+    const line = wordsOf(block);
     if (!line) return;
     if (part === "proof" && !body.proof) body.proof = proofOf(block);
     into.push(line);
   };
   for (const block of blocks) {
-    if (HEADING.test(block.type)) {
-      part = HEADINGS[headingKey(plainText(runsOf(block)))];
+    if (headingLevel(block)) {
+      part = HEADINGS[headingKey(textOf(runsOf(block)))];
       into = part ? (body.parts[part] ??= []) : null;
       for (const child of block.children ?? []) take(child);
       continue;

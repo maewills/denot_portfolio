@@ -7,7 +7,8 @@ import { BIO_LINKS } from "@/lib/site/links";
 import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { gather, li, linesOf, matchByName, namesOf, type NewBlock, type PageBody, type PageWords } from "./page-outline";
+import { li, type NewBlock } from "./body-blocks";
+import { gather, linesOf, matchByName, namesOf, type PageBody, type PageWords } from "./page-outline";
 import { sortSections, splitLabel, type OwnPage, type OwnPart } from "./page-own";
 
 const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", also: ["Links", "Buttons"] }];
