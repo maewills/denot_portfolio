@@ -64,8 +64,6 @@ import { CV_PAGE } from "./page-cv";
 import { LINKS_PAGE } from "./page-links";
 import type { OwnPage } from "./page-own";
 
-export { datesOf } from "./page-cv";
-
 /** The pages with readers of their own, by Slug. */
 const OWN_PAGES = { cv: CV_PAGE, about: ABOUT_PAGE, links: LINKS_PAGE } as const satisfies Record<string, OwnPage>;
 type OwnSlug = keyof typeof OWN_PAGES

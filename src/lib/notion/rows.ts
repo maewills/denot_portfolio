@@ -165,9 +165,6 @@ export type WorkWords = {
 /** A row's own page: where its body is, and when it last changed. */
 export type RowPage = { id: string; lastEdited: string }
 
-/** A Work row's page: where its body is, and when it last changed. */
-export type WorkPage = RowPage
-
 /** One of an Art row's pictures: a Desktop Image, the Mobile Image at the
  *  same place as a phone's version of it, and its words from the row's Text. */
 export type ArtPicture = {
@@ -205,7 +202,7 @@ export type DatabaseContent = {
   workWords: Record<string, WorkWords>
   /** Work rows themselves: the work's Slug → the row's page and its last
    *  edit, to read its body by (src/lib/pages/work-body.ts) */
-  workPages: Record<string, WorkPage>
+  workPages: Record<string, RowPage>
   /** Page rows themselves: the page's Slug (`cv`) → the row's page and its
    *  last edit, to read its body by (src/lib/pages/page-body.ts) */
   pageRows: Record<string, RowPage>
@@ -318,7 +315,7 @@ export function readContent(rows: NotionRow[], database?: Pick<Schema, "hasKind"
   const workOrder: Record<string, number> = {};
   const workPictures: Record<string, WorkPictures> = {};
   const workWords: Record<string, WorkWords> = {};
-  const workPages: Record<string, WorkPage> = {};
+  const workPages: Record<string, RowPage> = {};
   const pageRows: Record<string, RowPage> = {};
   const artPictures: Record<string, ArtPicture[]> = {};
   // the Art rows' chapters, ticked and unticked: an unticked one is off the page

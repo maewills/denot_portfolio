@@ -21,7 +21,7 @@
  * from the file (src/lib/media/media-dimensions.ts), so a landscape and
  * a portrait are each framed as they should be.
  */
-import type { ArtPicture } from "@/lib/content/store";
+import type { ArtPicture } from "@/lib/notion/rows";
 import { mediaUrl } from "@/lib/media/media";
 import { pictureSize, type PixelSize } from "@/lib/media/media-dimensions";
 import type { MediaRef } from "@/lib/notion/types";

@@ -31,8 +31,6 @@ export interface WorkTheme {
 import type { ProjectShot } from "@/lib/site/project-types";
 import type { Device } from "./shots";
 
-export { DEVICES, type Device } from "./shots";
-
 /** Where a piece of work lives, when it can be visited. */
 export interface WorkSite {
   url: string;

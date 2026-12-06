@@ -18,8 +18,8 @@ import { ART_PICTURE_ALT, DRAWINGS, DRAWINGS_CREDIT, SECTIONS, type ArtSection, 
 import { CV, type CvWords } from "@/lib/site/cv";
 import { BIO_LINKS, type BioLink } from "@/lib/site/links";
 import { PERSON, PROFILES, type PersonWords, type Profile } from "@/lib/site/person";
-import { CV_WORK, DEVICES, ENTRIES, THEMES, type Device, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
-import { shotAlt, shotsFor, type WorkShots } from "@/lib/site/shots";
+import { CV_WORK, ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
+import { DEVICES, shotAlt, shotsFor, type Device, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
 import { given, itemKey, itemsOf, slotPath, type Reader } from "./reader";
 
@@ -260,8 +260,6 @@ export const introShown = (intro: readonly string[]): string[] => (intro.length 
 export function cvWorkWithWords(t: Read) {
   return CV_WORK.map((work, i) => ({ ...work, name: t(cvWorkKey(i + 1, "name")), summary: t(cvWorkKey(i + 1, "summary")) }));
 }
-
-export { shotAlt };
 
 /** Which chapter each piece of work is filed under, by its id, when a Work
  *  row in Notion moves it. src/lib/pages/work-words.ts, `filedUnder`, makes

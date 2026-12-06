@@ -20,7 +20,7 @@ import { notionConfigured, notionErrorText, notionSetupProblem } from "@/lib/not
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-outline";
-import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows";
+import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures, type WorkWords } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
 import { withPageWords } from "@/lib/pages/page-words";
@@ -28,8 +28,6 @@ import { filedUnder, isWorkId, withWorkWords } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
 
 const log = logFor("notion");
-
-export type { ArtPicture, FieldNote, ReadBlock, Person, WorkPictures, WorkWords };
 
 /** The cache tag the rows carry (notes, people, copy); the webhook routes clear it. */
 export const SITE_TAG = "notion";
@@ -85,7 +83,7 @@ let warnedUnconfigured = false;
  * A Work row's body, read as its work's story, cached by the row's last edit
  * as a note's body is (`getNoteBody`): an unedited row is fetched once.
  */
-function getWorkBody(page: WorkPage): Promise<WorkBody> {
+function getWorkBody(page: RowPage): Promise<WorkBody> {
   return unstable_cache(async () => readWorkBody(await fetchBlockTree(page.id, listChildren)), ["work-body-v1", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
@@ -116,7 +114,7 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
 
 /** Every Work row's body that says something, by the work's id; a row for
  *  work the site does not have is never read, so costs Notion nothing. */
-const workBodies = (pages: Record<string, WorkPage>) =>
+const workBodies = (pages: Record<string, RowPage>) =>
   bodiesOf(
     Object.entries(pages).filter(([id]) => isWorkId(id)),
     getWorkBody,
