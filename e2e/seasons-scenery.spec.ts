@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { SEED_DRIFT_MS } from "../src/lib/season/scene/drift";
 import { returning } from "./support/visitor";
 import { inked } from "./support/seasons";
+import { runClock } from "./support/settle";
 
 /**
  * What each season draws round the page: the "How we work" band's
@@ -165,7 +166,7 @@ test.describe("summer's dandelion seeds", () => {
   test("drift for about nine seconds, then fade away for good", async ({ page }) => {
     await returning(page, { "denot-season": "summer" });
     // The drift keeps its own time by the frames it draws: the page's clock
-    // runs it on, frame by frame.
+    // runs it on, a frame at a time (runClock).
     await page.clock.install();
     await page.goto("/");
     const canvas = page.locator('canvas[data-season-particles="summer"]');
@@ -173,15 +174,15 @@ test.describe("summer's dandelion seeds", () => {
     // Drifting: seeds are drawn.
     await expect.poll(() => inked(page)).toBeGreaterThan(0);
     // A second short of the end, it is still drifting.
-    await page.clock.runFor(SEED_DRIFT_MS - 1_000);
+    await runClock(page, SEED_DRIFT_MS - 1_000);
     await expect(canvas).not.toHaveAttribute("data-drift", "over");
     expect(await inked(page)).toBeGreaterThan(0);
     // Then over, with nothing left on the canvas.
-    await page.clock.runFor(1_500);
+    await runClock(page, 1_500);
     await expect(canvas).toHaveAttribute("data-drift", "over");
     expect(await inked(page)).toBe(0);
     // And it stays over.
-    await page.clock.runFor(5_000);
+    await runClock(page, 5_000);
     expect(await inked(page)).toBe(0);
   });
 
@@ -263,12 +264,12 @@ test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
       await expect(drift).toBeAttached();
       if (season === "autumn") await expect(drift.locator("img")).not.toHaveCount(0);
 
-      await page.clock.runFor(20_000);
+      await runClock(page, 20_000);
       await expect(drift).not.toHaveAttribute("data-drift", "over");
       if (season === "autumn") await expect(drift.locator("img")).not.toHaveCount(0);
       else expect(await inked(page, season)).toBeGreaterThan(0);
 
-      await page.clock.runFor(21_000);
+      await runClock(page, 21_000);
       await expect(drift).toHaveAttribute("data-drift", "over");
       if (season === "autumn") await expect(drift.locator("img")).toHaveCount(0);
       else expect(await inked(page, season)).toBe(0);

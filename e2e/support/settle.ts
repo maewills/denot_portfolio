@@ -30,23 +30,31 @@ export async function hydrated(page: Page): Promise<void> {
   await frames(page);
 }
 
-/** How far `runPast` moves the page's clock at a time. */
+/** How far `runClock` moves the page's clock at a time: the most one frame
+ *  counts for in a drift's own clock (MAX_FRAME_MS, src/lib/season/scene/drift.ts). */
 export const RUN_STEP_MS = 100;
 
 /**
- * Runs the page's clock (it must be installed, `page.clock.install`) `ms`
- * on from now, once the page has hydrated and set its timers; then lets it
- * draw what they did.
+ * Runs the page's clock (it must be installed, `page.clock.install`) `ms` on
+ * from now, `RUN_STEP_MS` at a time. Each step fires every timer then due and
+ * draws one frame, so a timer set by another still fires on the way, and a
+ * drift or GSAP, which keep time by the frames they draw, keep it whole.
  *
- * It goes `RUN_STEP_MS` at a time, each step firing every timer then due, so
- * a timer set by another still fires on the way. It does not use
- * `clock.runFor`, which runs every 16 ms animation frame in between, one at
- * a time: the seasons' scenery draws on each, and on a busy machine (CI's)
+ * Use it, never `clock.runFor`, which draws every 16 ms frame in between, one
+ * at a time: the seasons' scenery draws on each, and on a busy machine (CI's)
  * eight seconds of them took half a minute and ran tests out of time.
+ */
+export async function runClock(page: Page, ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= RUN_STEP_MS) await page.clock.fastForward(Math.min(RUN_STEP_MS, left));
+}
+
+/**
+ * Runs the page's clock `ms` on (`runClock`), once the page has hydrated and
+ * set its timers; then lets it draw what they did.
  */
 export async function runPast(page: Page, ms: number): Promise<void> {
   await hydrated(page);
-  for (let left = ms; left > 0; left -= RUN_STEP_MS) await page.clock.fastForward(Math.min(RUN_STEP_MS, left));
+  await runClock(page, ms);
   await frames(page);
 }
 
