@@ -44,8 +44,9 @@ function Children({ blocks, ctx }: { blocks?: ReadBlock[]; ctx: RenderContext })
   );
 }
 
-const LIST_TYPES = new Set(["bulleted_list_item", "numbered_list_item"]);
-type ListKind = "bulleted_list_item" | "numbered_list_item";
+const LIST_TYPES = ["bulleted_list_item", "numbered_list_item"] as const;
+type ListKind = (typeof LIST_TYPES)[number];
+const isListKind = (type: string): type is ListKind => (LIST_TYPES as readonly string[]).includes(type);
 
 /** Consecutive list items of one kind, as one list. */
 type Group = { list: ListKind; items: ReadBlock[] } | { block: ReadBlock };
@@ -54,9 +55,10 @@ function group(blocks: ReadBlock[]): Group[] {
   const out: Group[] = [];
   for (const block of blocks) {
     const last = out[out.length - 1];
-    if (LIST_TYPES.has(block.type)) {
-      if (last && "list" in last && last.list === block.type) last.items.push(block);
-      else out.push({ list: block.type as ListKind, items: [block] });
+    const type = block.type;
+    if (isListKind(type)) {
+      if (last && "list" in last && last.list === type) last.items.push(block);
+      else out.push({ list: type, items: [block] });
     } else out.push({ block });
   }
   return out;

@@ -244,7 +244,7 @@ const coverAtOf = (row: NotionRow): number | undefined => {
   return name !== undefined && Object.hasOwn(COVER_POSITIONS, name) ? COVER_POSITIONS[name as keyof typeof COVER_POSITIONS] : undefined;
 };
 
-const FONTS: Record<string, Font> = { default: "default", serif: "serif", mono: "mono" };
+const FONTS: Partial<Record<string, Font>> = { default: "default", serif: "serif", mono: "mono" };
 
 /**
  * A row as a note, or null when it is not one the site shows: trashed,

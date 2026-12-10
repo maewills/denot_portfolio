@@ -9,6 +9,7 @@ import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { entryUrl, findEntry, type WorkEntry } from "@/lib/site/portfolio";
+import { entryKey } from "@/lib/copy/profile";
 import { entryWithWords } from "@/lib/copy/profile";
 import { projectKey } from "@/lib/copy/projects";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
@@ -75,7 +76,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
   const words = resolveCopy(content.copy, ENTRY_STUDY_SLOTS);
   const t = makeT(words);
   return {
-    name: t(`portfolio.entry.${entry.slug}.name`),
+    name: t(entryKey(entry.slug, "name")),
     t,
     listedAt: `/work#${entry.slug}`,
     metadata: entryMetadata(content, entryWithWords(entry, t), entryUrl(entry)),

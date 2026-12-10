@@ -44,7 +44,10 @@ function writeWords<W extends string, O extends W>(out: Record<PageKey, string>,
   const optional: readonly W[] = spec.optional;
   for (const field of spec.words) {
     const words = (source as Partial<Record<W, string>>)[field];
-    if (optional.includes(field) ? words : words !== undefined) out[key(field)] = words as string;
+    if (words === undefined) continue;
+    // an optional field left empty has no slot; a required one keeps even ""
+    if (optional.includes(field) && !words) continue;
+    out[key(field)] = words;
   }
 }
 
@@ -102,6 +105,8 @@ export const educationKey = (n: number, field: FieldOf<typeof EDUCATION_FIELDS>)
 const closingKey = (field: FieldOf<typeof CLOSING_FIELDS>) => slotPath("cv", "closing", field);
 export const cvWorkKey = (n: number, field: FieldOf<typeof CV_WORK_FIELDS>) => slotPath("cv", "work", n, field);
 export const themeKey = (id: string, field: FieldOf<typeof THEME_FIELDS>) => slotPath("portfolio", "theme", id, field);
+/** Where a work entry's slots are: `entryPrefix("ledger")` is `portfolio.entry.ledger`. */
+export const entryPrefix = (slug: string) => slotPath("portfolio", "entry", slug);
 export const entryKey = (slug: string, field: FieldOf<typeof ENTRY_FIELDS> | "url" | "site" | "did" | "outcome" | `shot.${Device}`) =>
   slotPath("portfolio", "entry", slug, field);
 export const drawingKey = (n: number, field: FieldOf<typeof PICTURE_FIELDS>) => slotPath("art", "drawing", n, field);
