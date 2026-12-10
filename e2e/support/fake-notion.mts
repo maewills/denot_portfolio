@@ -9,13 +9,14 @@
  *
  *     node e2e/support/fake-notion.mts            # listens on 3199
  *     NOTION_TOKEN=fake NOTION_DATABASE_ID=<printed id> \
- *       NOTION_API_BASE_URL=http://127.0.0.1:3199 npm run dev
+ *       NOTION_API_BASE_URL=http://127.0.0.1:3199 \
+ *       BANDCAMP_STAND_IN=http://127.0.0.1:3199/bandcamp npm run dev
  *
  * Plain Node (type stripping), so only erasable TypeScript here.
  */
 import { createServer, type IncomingMessage, type Server } from "node:http";
 
-import { FAKE_DATA_SOURCE_ID, FAKE_DATABASE_ID, fixture, picture, type FakeBlock, type FakePage } from "./fake-notion-data.mts";
+import { bandcampPage, FAKE_DATA_SOURCE_ID, FAKE_DATABASE_ID, fixture, picture, type FakeBlock, type FakePage } from "./fake-notion-data.mts";
 
 export { FAKE_DATABASE_ID };
 
@@ -87,6 +88,13 @@ export async function startFakeNotion({ port = 0, pageSize }: { port?: number; p
       if (failing) return send({ status: Number(failing[1]), body: "", type: "text/plain" });
       const made = await picture(url.pathname.slice("/files/".length));
       return made ? send({ status: 200, body: made.bytes, type: made.type }) : send(notFound());
+    }
+
+    // a stand-in Bandcamp (BANDCAMP_STAND_IN=<this>/bandcamp): a track's page
+    // at /bandcamp/<host>/track/<name>, its cover among the files above
+    if (url.pathname.startsWith("/bandcamp/")) {
+      const page = bandcampPage(url.pathname.slice("/bandcamp/".length), base || `http://${req.headers.host}`);
+      return send({ status: page.status, body: page.body, type: "text/html; charset=utf-8" });
     }
 
     if (!req.headers.authorization?.startsWith("Bearer ") || !req.headers["notion-version"]) {

@@ -417,15 +417,17 @@ describe("readContent", () => {
       art("a4", "youtube", { title: "A second row", description: "Never read." }), // the first ticked row wins
       art("a5", "fiction", { title: "Unticked", published: false }),
       art("a6", "world-zombie-day", { title: "Hidden", hidden: true }),
-      art("a7", "music", { title: "Birdie Jung" }), // a chapter the page lacks: read here, passed over by the site
+      art("a7", "music", { title: "Birdie Jung" }),
+      art("a8", "mixtapes", { title: "Mixtapes" }), // a chapter the page lacks: read here, passed over by the site
     ]);
     expect(content.artWords).toEqual({
       // trimmed, and no em dash in the site's words
       youtube: { title: "Hiraesu Caf\u00e9 // Dreamwave LoFi", description: "A meadow, at the edge of the map." },
       etsy: { title: "Il Fuoco Designs" },
       music: { title: "Birdie Jung" },
+      mixtapes: { title: "Mixtapes" },
     });
-    expect(Object.keys(content.artPages)).toEqual(["youtube", "etsy", "dance", "music"]);
+    expect(Object.keys(content.artPages)).toEqual(["youtube", "etsy", "dance", "music", "mixtapes"]);
     expect(content.artPages.youtube).toEqual({ id: "a1", lastEdited: expect.any(String) });
     // an Art row's words are never Site Copy
     expect(content.copy).toEqual({});

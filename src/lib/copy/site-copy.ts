@@ -391,7 +391,7 @@ const WRITTEN = {
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, the music of Birdie Jung, and her Etsy shop.",
   "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
@@ -476,9 +476,16 @@ const WRITTEN = {
   // art.link.<id> is its words, and the row's Link can move it, on that site only
   "art.ui.newTab": "{label} (opens in a new tab)",
   "art.link.youtube": "Watch on YouTube",
+  "art.link.bandcamp": "Listen on Bandcamp",
   "art.link.etsy": "Shop on Etsy",
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
+  // A track in a frame of its own (src/components/art/ArtTrack.tsx): what its play
+  // button is called, the line under its cover until it plays, and, when Bandcamp
+  // could not be asked for its player, what the frame's link to it is called
+  "art.track.play": "Listen to {title} (plays from Bandcamp)",
+  "art.track.from": "Plays from Bandcamp",
+  "art.track.open": "Listen to {title} on Bandcamp",
 
   // Sponsor (src/app/sponsor, src/lib/site/sponsor.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
@@ -588,6 +595,11 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // items blanks the rest (src/lib/pages/page-words.ts), and so does a ticked
   // Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
+  // a chapter's tracks, which an Art row's page gives whole in the same way
+  // (src/lib/pages/art-words.ts, artTrackSlots). A track whose Link names
+  // one on Bandcamp, its words blank, is named by Bandcamp; one with no Link
+  // of its own, its words blank, is left out (src/lib/site/art.ts, chapterTracks)
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.track\.\d+$/.test(key)),
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",

@@ -24,8 +24,8 @@ import type { PageBody } from "@/lib/pages/page-lines";
 import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
-import { artSaysAnything, readArtBody } from "@/lib/pages/art-body";
-import { hasArtBody, withArtRows } from "@/lib/pages/art-words";
+import { artSaysAnything, readArtBody, type ArtBody } from "@/lib/pages/art-body";
+import { artTrackSlots, hasArtBody, hasArtTracks, withArtRows } from "@/lib/pages/art-words";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { filedUnder, isWorkId, withWorkRows } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
@@ -55,7 +55,9 @@ export type SiteContent = {
   copy: SiteCopy;
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>;
-  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/sponsor.ts) */
+  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/sponsor.ts),
+   *  with the tracks an Art row's page links to laid over their chapter's
+   *  (src/lib/pages/art-words.ts, artTrackSlots) */
   links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>;
@@ -138,9 +140,11 @@ const workBodies = (pages: Record<string, RowPage>) =>
     workSaysAnything,
   );
 
-/** An Art row's body, read as its chapter's paragraphs, cached as a Work row's is. */
-function getArtBody(page: RowPage): Promise<string[]> {
-  return unstable_cache(async () => readArtBody(await fetchBlockTree(page.id, listChildren)), ["art-body-v1", page.id, page.lastEdited], {
+/** An Art row's body, read as its chapter's paragraphs (and in a chapter
+ *  with tracks, its tracks), cached as a Work row's is. */
+function getArtBody([id, page]: [string, RowPage]): Promise<ArtBody> {
+  const tracks = hasArtTracks(id);
+  return unstable_cache(async () => readArtBody(await fetchBlockTree(page.id, listChildren), { tracks }), ["art-body-v2", page.id, page.lastEdited, tracks ? "tracks" : ""], {
     revalidate: 600,
     tags: [SITE_TAG],
   })();
@@ -150,10 +154,15 @@ function getArtBody(page: RowPage): Promise<string[]> {
  *  Image-making, or for a chapter the page does not have, is never read. */
 const artBodies = (pages: Record<string, RowPage>) =>
   bodiesOf(
-    Object.entries(pages).filter(([id]) => hasArtBody(id)),
+    Object.entries(pages)
+      .filter(([id]) => hasArtBody(id))
+      .map(([id, page]) => [id, [id, page]] as [string, [string, RowPage]]),
     getArtBody,
     artSaysAnything,
   );
+
+const mapValues = <A, B>(record: Record<string, A>, map: (value: A) => B): Record<string, B> =>
+  Object.fromEntries(Object.entries(record).map(([key, value]) => [key, map(value)]));
 
 /**
  * A Page row's body, as written, with each line's last edit, cached by the
@@ -200,9 +209,16 @@ async function fetchSiteContent(): Promise<SiteContent> {
   // a Page row's body fills its page's, line by line, unless the line's Site
   // Copy row was edited since: the newest edit wins; an Art row's words fill
   // its chapter's over them all, the Art page's own row included
-  const copy = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, arts.read);
+  const worded = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, mapValues(arts.read, (body) => body.paragraphs));
+  // and the tracks its page links to, each one's caption and its address
+  const tracks = artTrackSlots(
+    mapValues(arts.read, (body) => body.tracks),
+    { copy: worded, links: content.links },
+  );
+  const copy = { ...worded, ...tracks.copy };
+  const links = { ...content.links, ...tracks.links };
   // its Theme names a chapter as the page now words it, a Page row's renaming included
-  const read: SiteContent = { ...content, copy, filed: filedUnder(workWords, copy) };
+  const read: SiteContent = { ...content, copy, links, filed: filedUnder(workWords, copy) };
   if (works.unread.length || pages.unread.length || arts.unread.length) throw new BodiesUnread(read);
   return read;
 }

@@ -251,7 +251,7 @@ describe("getSiteContent", () => {
       etsy,
       row("p1", "Page", "Art", "", "art"),
       row("a2", "Art", "Image-making", "", "drawings"),
-      row("a3", "Art", "Birdie Jung", "", "music"),
+      row("a3", "Art", "Mixtapes", "", "mixtapes"),
     ]);
     client.listChildren.mockImplementation(async (id: string) => ({
       results:
@@ -275,6 +275,33 @@ describe("getSiteContent", () => {
     expect(copy["art.section.youtube.title"]).toBe("Midori, from Site Copy");
     // Image-making's page, and a row for a chapter the page lacks, are never read
     expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "p1"]);
+  });
+
+  it("hangs the tracks Birdie Jung's page links to, each caption and address over the code's, the rest blanked", async () => {
+    const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const linked = (id: string, text: string, url: string) => ({
+      object: "block",
+      id,
+      type: "paragraph",
+      has_children: false,
+      paragraph: { rich_text: [{ type: "text", plain_text: text, href: url, text: { content: text, link: { url } } }] },
+    });
+    client.queryRows.mockResolvedValue([row("a1", "Art", "Birdie Jung", "", "music"), row("a2", "Art", "Dance", "", "dance")]);
+    client.listChildren.mockImplementation(async () => ({
+      results: [linked("b1", "Tonight\u2019s a drum, by Birdie Jung", DRUM), child("b2", "paragraph", "Recorded at night.")],
+      has_more: false,
+      next_cursor: null,
+    }));
+    const { copy, links } = await store.getSiteContent();
+    expect(copy["art.section.music.title"]).toBe("Birdie Jung");
+    expect(copy["art.section.music.body.1"]).toBe("Recorded at night.");
+    expect(copy["art.section.music.track.1"]).toBe("Tonight\u2019s a drum");
+    expect(links["art.section.music.track.1"]).toBe(DRUM);
+    expect(copy["art.section.music.track.2"]).toBe("");
+    expect(links["art.section.music.track.2"]).toBe("");
+    // in a chapter without tracks the same link is only its words
+    expect(copy["art.section.dance.body.1"]).toBe("Tonight\u2019s a drum, by Birdie Jung");
+    expect(Object.keys(links).filter((key) => key.includes("dance"))).toEqual([]);
   });
 
   it("keeps the rows when an Art row's body cannot be read, and says so", async () => {

@@ -27,7 +27,8 @@ writeFileSync(SITE_COPY_FILE, JSON.stringify(DEFAULT_COPY));
  *
  * The build uses NEXT_PUBLIC_ANALYTICS_FORCE=true so tracking runs on localhost,
  * and reads every word and Field Notes from a stand-in Notion started first
- * (e2e/support/fake-notion.mts), so no Notion account is needed. Unless live,
+ * (e2e/support/fake-notion.mts), so no Notion account is needed; it also
+ * stands in for Bandcamp, where the Art page looks its tracks up. Unless live,
  * its /ingest goes to a stand-in PostHog (e2e/support/fake-posthog.mts): what
  * a page sends as it goes slips past page.route, and must not reach PostHog.
  * First run on a new machine: npx playwright install chromium
@@ -69,6 +70,8 @@ export default defineConfig({
         NOTION_TOKEN: "ntn_e2e_stand_in",
         NOTION_DATABASE_ID: FAKE_NOTION_DATABASE_ID,
         NOTION_API_BASE_URL: `http://127.0.0.1:${FAKE_NOTION_PORT}`,
+        // Birdie Jung's tracks are looked up on the stand-in's Bandcamp, never Bandcamp's
+        BANDCAMP_STAND_IN: `http://127.0.0.1:${FAKE_NOTION_PORT}/bandcamp`,
         REVALIDATION_SECRET: STAND_IN_REVALIDATION_SECRET,
       },
       url: `http://localhost:${PORT}`,

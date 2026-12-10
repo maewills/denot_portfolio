@@ -10,8 +10,8 @@ import { checkboxOf, rowProperty } from "@/lib/notion/properties";
 import { contentQuery, KINDS, PROPS, readContent, type RowPage, type Schema } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 
-import { readArtBody } from "./art-body";
-import { artCopy, hasArtBody } from "./art-words";
+import { readArtBody, type ArtBody } from "./art-body";
+import { artCopy, artTrackSlots, hasArtBody, hasArtTracks } from "./art-words";
 import { readWorkBody } from "./work-body";
 import { bodyCopy, isWorkId, workCopy } from "./work-words";
 
@@ -41,14 +41,16 @@ export async function heldSlots(client: NotionClient, dataSourceId: string, sche
   const rows = await everyRow((body) => queryDataSource(client, dataSourceId, body), contentQuery(schema));
   const { copy, workWords, workPages, artWords, artPages } = readContent(withDrafts(rows), { hasKind: schema.hasKind, hideable: isHideable });
   // one body after another: Notion allows about three requests a second
-  const bodies = async <B>(pages: Record<string, RowPage>, mine: (id: string) => boolean, read: (blocks: ReadBlock[]) => B) => {
+  const bodies = async <B>(pages: Record<string, RowPage>, mine: (id: string) => boolean, read: (blocks: ReadBlock[], id: string) => B) => {
     const out: Record<string, B> = {};
     for (const [id, page] of Object.entries(pages)) {
-      if (mine(id)) out[id] = read(await fetchBlockTree(page.id, (blockId, cursor) => childrenOf(client, blockId, cursor)));
+      if (mine(id)) out[id] = read(await fetchBlockTree(page.id, (blockId, cursor) => childrenOf(client, blockId, cursor)), id);
     }
     return out;
   };
   const works = await bodies(workPages, isWorkId, readWorkBody);
-  const arts = await bodies(artPages, hasArtBody, readArtBody);
-  return new Set(Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy), ...artCopy(artWords, arts, copy) }));
+  const arts = await bodies(artPages, hasArtBody, (blocks, id): ArtBody => readArtBody(blocks, { tracks: hasArtTracks(id) }));
+  const of = <K extends keyof ArtBody>(key: K) => Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body[key]])) as Record<string, ArtBody[K]>;
+  const worded = { ...copy, ...artCopy(artWords, of("paragraphs"), copy) };
+  return new Set(Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy), ...artCopy(artWords, of("paragraphs"), copy), ...artTrackSlots(of("tracks"), { copy: worded }).copy }));
 }

@@ -2,14 +2,16 @@ import type { ArtSection } from "@/lib/site/art";
 
 /**
  * Drawn plates for the Art page's sections that have no real pictures yet: a
- * stage, a route map, a sea chart, an old television set and a little shop,
- * in the site's ink-and-paper line. They are ornament, hidden from screen
- * readers, and are replaced as soon as a section has `pictures` or a `video`
- * (src/lib/site/art.ts).
+ * stage, a route map, a sea chart, an old television set, a record and a
+ * little shop, in the site's ink-and-paper line. They are ornament, hidden
+ * from screen readers, and are replaced as soon as a section has `pictures`,
+ * a `video` or `tracks` (src/lib/site/art.ts).
  */
 const INK = "var(--k-2c1d0a)";
 const PUMPKIN = "var(--k-c4520a)";
 const RULE = "var(--k-c8a868)";
+/** The plate's paper, where one line passes behind another. */
+const PAPER = "var(--k-f4e8cb)";
 
 function Stage() {
   return (
@@ -107,6 +109,40 @@ function Screen() {
   );
 }
 
+/** A record sliding out of its sleeve, a tune drifting off: Birdie Jung's, until her tracks are in their frames. */
+function RecordSleeve() {
+  return (
+    <>
+      <path d="M40 250 L360 250" stroke={RULE} strokeWidth="1" />
+      <ellipse cx="200" cy="250" rx="118" ry="8" fill={PUMPKIN} opacity="0.12" />
+      {/* stars */}
+      {[
+        [54, 60],
+        [70, 196],
+        [352, 52],
+        [366, 206],
+      ].map(([x, y]) => (
+        <path key={`${x}-${y}`} d={`M${x} ${y - 5} L${x} ${y + 5} M${x - 5} ${y} L${x + 5} ${y}`} stroke={RULE} strokeWidth="1.5" strokeLinecap="round" />
+      ))}
+      {/* the record: its grooves, a gleam, its label and the hole */}
+      <circle cx="248" cy="138" r="90" fill="none" stroke={INK} strokeWidth="2" />
+      {[78, 68, 58, 48].map((r) => (
+        <circle key={r} cx="248" cy="138" r={r} fill="none" stroke={RULE} strokeWidth="1" />
+      ))}
+      <path d="M300 78 A76 76 0 0 1 320 116" fill="none" stroke={PUMPKIN} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+      <circle cx="248" cy="138" r="26" fill={PUMPKIN} opacity="0.8" />
+      <circle cx="248" cy="138" r="3.5" fill={INK} />
+      {/* the sleeve it slides from, in front */}
+      <rect x="78" y="48" width="180" height="180" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <circle cx="168" cy="138" r="30" fill="none" stroke={RULE} strokeWidth="1.5" strokeDasharray="3 5" />
+      <path d="M96 66 L132 66 M96 74 L120 74" stroke={RULE} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M150 210 Q168 196 186 210" fill="none" stroke={PUMPKIN} strokeWidth="1.5" strokeLinecap="round" />
+      {/* a tune drifting off */}
+      <path d="M352 120 a6 4.5 -20 1 1 -1 -1 M357 118 L357 92 L371 97 L371 112 a6 4.5 -20 1 1 -1 -1" fill="none" stroke={PUMPKIN} strokeWidth="1.5" strokeLinejoin="round" />
+    </>
+  );
+}
+
 /** A little shop under a striped awning, art in its window and a parcel at
  *  the door: the Etsy shop's, until a picture of it is set in Notion. */
 function Shop() {
@@ -155,7 +191,7 @@ function Shop() {
   );
 }
 
-const PLATES = { stage: Stage, route: Route, chart: Chart, screen: Screen, shop: Shop } as const;
+const PLATES = { stage: Stage, route: Route, chart: Chart, screen: Screen, record: RecordSleeve, shop: Shop } as const;
 
 export function ArtPlate({ plate }: { plate: ArtSection["plate"] }) {
   const Drawing = PLATES[plate];

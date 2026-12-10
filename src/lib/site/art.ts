@@ -6,10 +6,13 @@
  * no real pictures yet, so each shows a drawn plate (ArtPlate.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
- * Two chapters are her art elsewhere, each with a button to it under its
+ * Three chapters are her art elsewhere, each with a button to it under its
  * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
  * holds one of its films (`video`, played from YouTube only when pressed:
- * src/components/art/ArtVideo.tsx), and her Etsy shop.
+ * src/components/art/ArtVideo.tsx); Birdie Jung, her music on Bandcamp,
+ * each of whose tracks hangs in a frame of its own (`tracks`, played from
+ * Bandcamp only when pressed: src/components/art/ArtTrack.tsx); and her Etsy
+ * shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
  * src/lib/copy/art.ts): a ticked row in Notion replaces it.
@@ -17,15 +20,18 @@
  * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
  * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`,
- * `youtube`, `etsy`), with its words in the row's Text
+ * `youtube`, `music`, `etsy`), with its words in the row's Text
  * (src/lib/content/art-pictures.ts). In Image-making Notion's pictures take the
- * drawings' place; in another chapter the film or the plate gives way. Or,
+ * drawings' place; in another chapter the film, the tracks or the plate give
+ * way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  *
  * The row also holds the chapter's words: its Title, its Description and
  * its page are the chapter's title and paragraphs, over the code's here
- * (src/lib/pages/art-words.ts).
+ * (src/lib/pages/art-words.ts). In a chapter with tracks, a line of its page
+ * that is a link to a track on Bandcamp hangs that track, its words the
+ * caption (src/lib/pages/art-body.ts).
  *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
@@ -34,6 +40,7 @@
 import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
+import { bandcampTrackFor } from "@/lib/media/bandcamp";
 
 export type Picture = {
   src: string;
@@ -74,17 +81,27 @@ export type ArtVideo = {
   poster: { src: string; width: number; height: number };
 };
 
+/** A track that plays in a frame of its own in a chapter, from Bandcamp. */
+export type ArtTrack = {
+  /** Its address on Bandcamp: `https://<artist>.bandcamp.com/track/<name>`. */
+  url: string;
+  /** Its caption, its name: the Site Copy slot `art.section.<id>.track.<n>`. */
+  caption: string;
+};
+
 export type ArtSection = {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
-  plate: "stage" | "route" | "chart" | "screen" | "shop";
+  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop";
   body: string[];
   pictures: Picture[];
   /** Where the chapter's art is, off this site: a button under its words (ELSEWHERE). */
   place?: Elsewhere;
   /** A film in the chapter's frame, in place of its plate (chapterVideo). */
   video?: ArtVideo;
+  /** Tracks, each in a frame of its own, in place of its plate (chapterTracks). */
+  tracks?: ArtTrack[];
 };
 
 export const SECTIONS: ArtSection[] = [
@@ -138,6 +155,19 @@ export const SECTIONS: ArtSection[] = [
     },
   },
   {
+    // Birdie Jung, her music: its words are her Art row's (Slug `music`)
+    id: "music",
+    title: "Birdie Jung",
+    plate: "record",
+    body: ["Sound baths for no one and vaporwave meditations."],
+    pictures: [],
+    place: "bandcamp",
+    tracks: [
+      { url: "https://jungrdryas.bandcamp.com/track/1015-con-science", caption: "1015 Con Science" },
+      { url: "https://jungrdryas.bandcamp.com/track/tonights-a-drum", caption: "Tonight’s a drum" },
+    ],
+  },
+  {
     id: "etsy",
     title: "The Etsy shop",
     plate: "shop",
@@ -148,18 +178,20 @@ export const SECTIONS: ArtSection[] = [
 ];
 
 /**
- * Her art elsewhere: Midori Note, her YouTube channel, and her Etsy shop,
- * each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
- * under its id), its words the Site Copy slot `art.link.<id>`, and a click
- * on it is counted as social_clicked with its id as `network`.
+ * Her art elsewhere: Midori Note, her YouTube channel, Birdie Jung, her
+ * music on Bandcamp, and her Etsy shop, each a chapter's `place`. Its button
+ * carries its mark (SocialIcon.tsx, under its id), its words the Site Copy
+ * slot `art.link.<id>`, and a click on it is counted as social_clicked with
+ * its id as `network`.
  *
  * The address is the one here until the slot's Site Copy row has one in its
  * Link: then that, if it is https on the place's own site (`hosts`, or a
- * subdomain of one, as an Etsy shop's own address is), so a slip in Notion
- * never sends anyone somewhere else.
+ * subdomain of one, as an Etsy shop's or a Bandcamp artist's own address
+ * is), so a slip in Notion never sends anyone somewhere else.
  */
 export const ELSEWHERE = [
   { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
+  { id: "bandcamp", url: "https://jungrdryas.bandcamp.com", hosts: ["bandcamp.com"] },
   { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
@@ -207,6 +239,42 @@ export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: R
     caption: section.video.caption,
     ...(same ? { poster: section.video.poster } : {}),
   };
+}
+
+/** A track ready to be looked up on Bandcamp (src/lib/content/bandcamp-tracks.ts): its address, and its caption ("" to take its name from Bandcamp). */
+export type ChapterTrack = { url: string; caption: string };
+
+/**
+ * The tracks in a chapter's frames, in order. For each place in its list
+ * (the code's, and on as long as Notion gives the next one's words:
+ * src/lib/copy/art.ts), the track in the Link of its Site Copy slot
+ * `art.section.<id>.track.<n>` when that is a Bandcamp track's address,
+ * otherwise the code's at that place. Past them, the list goes on as long as
+ * the next slot's Link names a track, its words left to Bandcamp. An Art
+ * row's page fills those Links with its own tracks, and blanks the rest
+ * (src/lib/pages/art-words.ts).
+ *
+ * A place drops out when it has no track (a Link blanked, or no code's
+ * track past the code's last), or when its words are blank and its Link
+ * names no track, as a list's item left blank does. A Link that is anything
+ * else (an album, another site) is ignored, as the film's is.
+ */
+export function chapterTracks(section: Pick<ArtSection, "id" | "tracks">, links: Record<string, string> | undefined): ChapterTrack[] {
+  // only a chapter with tracks hangs any (Birdie Jung's)
+  if (!section.tracks) return [];
+  const list = section.tracks;
+  const linkOf = (n: number) => links?.[`art.section.${section.id}.track.${n}`]?.trim();
+  const out: ChapterTrack[] = [];
+  for (let n = 1; n <= list.length || bandcampTrackFor(linkOf(n)); n++) {
+    const track = list[n - 1] ?? { url: "", caption: "" };
+    const linked = linkOf(n);
+    // blanked by an Art row's list, which ends before this place
+    if (linked === "") continue;
+    const own = bandcampTrackFor(linked)?.url;
+    const url = own ?? bandcampTrackFor(track.url)?.url;
+    if (url && (own || track.caption)) out.push({ url, caption: track.caption });
+  }
+  return out;
 }
 
 /** Each chapter's place off this site, in the page's order, at its address

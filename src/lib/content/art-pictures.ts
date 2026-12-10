@@ -3,14 +3,14 @@
  *
  * Each chapter of the page has a row in Notion (Kind = Art), its Slug the
  * chapter's id: `drawings` (Image-making), `dance`, `world-zombie-day`,
- * `fiction`, `youtube` (Midori Note) and `etsy` (The Etsy shop). Its
- * pictures (src/lib/notion/rows.ts, readArtPictures) are:
+ * `fiction`, `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The
+ * Etsy shop). Its pictures (src/lib/notion/rows.ts, readArtPictures) are:
  *
  *  - in Image-making, her image-making, in place of the drawings the code
  *    holds (DRAWINGS in src/lib/site/art.ts), which show while the row has none;
  *  - in any other chapter, its pictures, in place of the film in its frame
- *    (Midori Note's) or the drawn plate that stands in until it has some
- *    (src/components/art/ArtPlate.tsx).
+ *    (Midori Note's), the tracks in theirs (Birdie Jung's), or the drawn
+ *    plate that stands in until it has some (src/components/art/ArtPlate.tsx).
  *
  * Each has a Desktop Image and, when it should be cut differently for a
  * phone, a Mobile Image (src/components/art/ArtPicture.tsx). Its words come from

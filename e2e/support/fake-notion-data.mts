@@ -492,18 +492,99 @@ export const ART_WORDS = {
  */
 export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
 
+/**
+ * Birdie Jung's chapter, as her Art row holds it: its Description, and a
+ * page that links to its tracks, in its own order (e2e/site-pages.spec.ts
+ * holds a copy). One is pasted as a mention, which Notion titles as
+ * Bandcamp does, "<name>, by <artist>", copied with Bandcamp's own tag; one
+ * as a link on words of her own; one as a bookmark, captioned, of a track
+ * whose page the stand-in Bandcamp cannot give (BANDCAMP, `failing`). A
+ * paragraph between them is the chapter's second.
+ */
+export const ART_MUSIC = {
+  description: "Sound baths for no one and vaporwave meditations.",
+  paragraph: "Recorded at home, at night.",
+  tracks: [
+    { url: "https://jungrdryas.bandcamp.com/track/tonights-a-drum?from=embed", words: "Tonight’s a drum, by Birdie Jung", caption: "Tonight’s a drum" },
+    { url: "https://jungrdryas.bandcamp.com/track/night-bus", words: "Night bus", caption: "Night bus" },
+    { url: "https://jungrdryas.bandcamp.com/track/static", words: "Static", caption: "Static" },
+  ],
+};
+
+const linkMention = (url: string, title: string): Run => ({
+  type: "mention",
+  mention: { type: "link_mention", link_mention: { href: url, title } },
+  annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" },
+  plain_text: url,
+  href: url,
+});
+
 /** The Art rows' bodies. */
 function artBodies(): Record<string, Spec[]> {
   const [opening, next] = ART_CHAPTER.dance;
-  return { [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))] };
+  const [drum, bus, staticTrack] = ART_MUSIC.tracks;
+  return {
+    [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))],
+    [fakeId("art:music")]: [
+      p(linkMention(drum.url, drum.words)),
+      p(t(bus.words, { link: bus.url })),
+      p(t(ART_MUSIC.paragraph)),
+      b("bookmark", { url: staticTrack.url, caption: [t(staticTrack.words)] }),
+    ],
+  };
+}
+
+/**
+ * A stand-in Bandcamp (BANDCAMP_STAND_IN, playwright.config.ts): each track
+ * by its host and name, as its page tells sites that show it: its number,
+ * its name and its artist, and its cover among the stand-in's pictures. The
+ * code's two tracks (src/lib/site/art.ts) and those of Birdie Jung's row
+ * (ART_MUSIC); `static`'s page fails, as a Bandcamp that cannot be reached.
+ */
+export const BANDCAMP: Record<string, { id: string; title: string; artist: string; cover: string } | { status: number }> = {
+  "jungrdryas.bandcamp.com/1015-con-science": { id: "1015000001", title: "1015 Con Science", artist: "Birdie Jung", cover: "cover-con-science.jpg" },
+  "jungrdryas.bandcamp.com/tonights-a-drum": { id: "2024000002", title: "Tonight's a drum", artist: "Birdie Jung", cover: "cover-drum.jpg" },
+  "jungrdryas.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg" },
+  "jungrdryas.bandcamp.com/static": { status: 503 },
+};
+
+const attr = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
+
+/** A track's page on the stand-in Bandcamp, at `<host>/track/<name>`, as Bandcamp writes one's head. */
+export function bandcampPage(path: string, base: string): { status: number; body: string } {
+  const [host, kind, name] = path.split("/");
+  const track = kind === "track" ? BANDCAMP[`${host}/${name}`] : undefined;
+  if (!track) return { status: 404, body: "<!DOCTYPE html><title>Sorry, that something isn't here.</title>" };
+  if ("status" in track) return { status: track.status, body: "" };
+  const shared = `${track.title}, by ${track.artist}`;
+  const properties = JSON.stringify({ item_type: "t", item_id: Number(track.id), tralbum_page_version: 0 });
+  return {
+    status: 200,
+    body: `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>${attr(track.title)} | ${attr(track.artist)}</title>
+<meta name="title" content="${attr(shared)}">
+<meta property="og:title" content="${attr(shared)}">
+<meta property="og:type" content="song">
+<meta property="og:site_name" content="${attr(track.artist)}">
+<meta property="og:url" content="https://${host}/track/${name}">
+<meta property="og:image" content="${base}/files/${track.cover}">
+<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/tracklist=false/artwork=small/">
+<meta property="og:video:secure_url" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/tracklist=false/artwork=small/">
+<meta property="twitter:player" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/linkcol=0084B4/notracklist=true/twitter=true/">
+<meta name="bc-page-properties" content="${attr(properties)}">
+</head><body><h2 class="trackTitle">${attr(track.title)}</h2></body></html>`,
+  };
 }
 
 /**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
  * for a phone, with its words, and the chapter's own words (ART_CHAPTER); three pictures for Image-making, which take
  * the drawings' place (two portraits around a landscape); a hidden row's
- * picture, which no page shows; and World Zombie Day: London's row,
- * unticked, which takes that chapter off the Art page, picture and all.
+ * picture, which no page shows; Birdie Jung's, whose page hangs its tracks
+ * (ART_MUSIC); and World Zombie Day: London's row, unticked, which takes
+ * that chapter off the Art page, picture and all.
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -532,6 +613,15 @@ function artRows(base: string): Row[] {
       created: "2026-09-04T09:00:00.000Z",
     },
     { id: fakeId("art:fiction"), kind: "Art", title: "Fiction", slug: "fiction", published: true, hidden: true, desktopImage: uploaded(base, "dance-wide.jpg"), created: "2026-09-04T09:00:00.000Z" },
+    {
+      id: fakeId("art:music"),
+      kind: "Art",
+      title: "Birdie Jung",
+      slug: "music",
+      published: true,
+      description: ART_MUSIC.description,
+      created: "2026-09-04T09:00:00.000Z",
+    },
     {
       id: fakeId("art:world-zombie-day"),
       kind: "Art",
@@ -810,6 +900,22 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     w: 700,
     h: 1000,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#efe6cc"/><ellipse cx="${w / 2}" cy="${h * 0.55}" rx="${w * 0.22}" ry="${h * 0.25}" fill="#2f6b3a"/><circle cx="${w / 2}" cy="${h * 0.26}" r="${w * 0.1}" fill="#1c2a1c"/></svg>`,
+  },
+  // the covers of the stand-in Bandcamp's tracks (BANDCAMP): squares, as Bandcamp's are
+  "cover-con-science.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1050"/><stop offset="1" stop-color="#e0559a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#s)"/><circle cx="${w / 2}" cy="${h * 0.46}" r="${w * 0.2}" fill="#ffcf5a"/>${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${h * (0.6 + i * 0.05)}" x2="${w}" y2="${h * (0.6 + i * 0.05)}" stroke="#40e0d0" stroke-width="3"/>`).join("")}</svg>`,
+  },
+  "cover-drum.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#101a2c"/><circle cx="${w * 0.7}" cy="${h * 0.28}" r="${w * 0.1}" fill="#f2e4c4"/><ellipse cx="${w / 2}" cy="${h * 0.7}" rx="${w * 0.3}" ry="${h * 0.08}" fill="#c4520a"/><rect x="${w * 0.2}" y="${h * 0.56}" width="${w * 0.6}" height="${h * 0.14}" fill="#8b1515"/></svg>`,
+  },
+  "cover-night-bus.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#0d2420"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${w * 0.12 + i * w * 0.13}" y="${h * 0.45}" width="${w * 0.09}" height="${h * 0.08}" fill="#e8c040"/>`).join("")}<rect x="${w * 0.08}" y="${h * 0.4}" width="${w * 0.84}" height="${h * 0.22}" rx="${w * 0.04}" fill="none" stroke="#f2e4c4" stroke-width="6"/></svg>`,
   },
   "megan.jpg": {
     w: 400,
