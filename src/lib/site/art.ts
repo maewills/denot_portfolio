@@ -7,8 +7,8 @@
  * decoration, never a stand-in "photo" of something that happened.
  *
  * Three chapters are her art elsewhere, each with a button to it under its
- * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
- * holds one of its films (`video`, played from YouTube only when pressed:
+ * words (`place`, ELSEWHERE): her YouTube channel, whose frame holds one of
+ * its films (`video`, played from YouTube only when pressed:
  * src/components/art/ArtVideo.tsx); Birdie Jung, her music on Bandcamp,
  * each of whose tracks hangs in a frame of its own (`tracks`, played from
  * Bandcamp only when pressed: src/components/art/ArtTrack.tsx); and her Etsy
@@ -27,12 +27,13 @@
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  *
- * The row also holds the chapter's words: its Title, its Description and
- * its page are the chapter's title and paragraphs, over the code's here,
- * and its Link is where the chapter's button goes
- * (src/lib/pages/art-words.ts). In a chapter with tracks, a line of its page
- * that is a link to a track on Bandcamp hangs that track, its words the
- * caption (src/lib/pages/art-body.ts).
+ * The row also holds the rest of the chapter: its Title, its Description
+ * and its page are the chapter's title and paragraphs, its Link where the
+ * button goes and its Text's `Link:` line what the button says, and a film
+ * on its page the film in the frame, its caption under it, each over the
+ * code's here (src/lib/pages/art-words.ts). In a chapter with tracks, a line
+ * of its page that is a link to a track on Bandcamp hangs that track, its
+ * words the caption (src/lib/pages/art-body.ts).
  *
  * To add a chapter, add an Art row with a new Slug (or none: its Title
  * makes one) and tick Published: it follows the chapters here, in its
@@ -111,9 +112,10 @@ export type ArtSection = {
   /** Made from an Art row in Notion whose Slug the code does not have
    *  (src/lib/pages/new-rows.ts): its words are the row's own, not slots. */
   fromNotion?: true;
-  /** A row-made chapter's button: its row's Link, and the place whose site
-   *  that is, when it is one of ELSEWHERE's. */
-  visit?: { url: string; place?: Elsewhere };
+  /** A row-made chapter's button: its row's Link, the place whose site
+   *  that is, when it is one of ELSEWHERE's, and its words, when the row's
+   *  Text has a `Link:` line. */
+  visit?: { url: string; place?: Elsewhere; label?: string };
 };
 
 export const SECTIONS: ArtSection[] = [
@@ -191,35 +193,45 @@ export const SECTIONS: ArtSection[] = [
 ];
 
 /**
- * Her art elsewhere: Midori Note, her YouTube channel, Birdie Jung, her
- * music on Bandcamp, and her Etsy shop, each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
- * under its id), its words the Site Copy slot `art.link.<id>`, and a click
- * on it is counted as social_clicked with its id as `network`.
+ * Her art elsewhere: her YouTube channel, Birdie Jung, her music on
+ * Bandcamp, and her Etsy shop, each a chapter's `place`. Its button carries
+ * its mark (SocialIcon.tsx, under its id), its words the Site Copy slot
+ * `art.link.<id>`, and a click on it is counted as social_clicked with its
+ * id as `network`.
  *
- * The address is the one here until the chapter's Art row has one in its
- * Link, or else the slot's Site Copy row (src/lib/pages/art-words.ts,
- * artLinks): then that, if it is https on the place's own site (`hosts`, or
- * a subdomain of one, as an Etsy shop's own address is, and every Bandcamp
+ * The address is the one here until Notion gives one: the Link of the
+ * chapter's own Art row, else the Link of the slot's Site Copy row
+ * (src/lib/pages/art-words.ts, artLinks, lays the first over the second).
+ * Either counts only if it is https on the place's own site (`hosts`, or a
+ * subdomain of one, as an Etsy shop's own address is, and every Bandcamp
  * artist's), so a slip in Notion never sends anyone somewhere else.
  */
 export const ELSEWHERE = [
-  { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
+  { id: "youtube", url: "https://www.youtube.com/@hiraesu.cafe.dreamwave", hosts: ["youtube.com", "youtu.be"] },
   { id: "bandcamp", url: "https://jungrdryas.bandcamp.com", hosts: ["bandcamp.com"] },
   { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 
-/** Where a place's button goes: its Site Copy row's Link when that is https
- *  on the place's own site, otherwise the address in ELSEWHERE. YouTube's
- *  share tag (`si`, which ties a click to whoever shared it) is left off. */
-export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
+/** Whether a host is a place's own site, or a subdomain of it. */
+const onSite = (place: (typeof ELSEWHERE)[number], host: string): boolean => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
+
+/** An address typed in Notion for a place, ready for its button: when it is
+ *  https on the place's own site, with YouTube's share tag (`si`, which ties
+ *  a click to whoever shared it) left off; undefined for anything else. */
+export function placeUrl(id: Elsewhere, raw: string | undefined): string | undefined {
   const place = ELSEWHERE.find((item) => item.id === id)!;
-  const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
-  // no Link, or not an address: the address in ELSEWHERE
-  const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
-  if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
+  const url = parseUrl((raw ?? "").trim());
+  if (url?.protocol !== "https:" || !onSite(place, url.hostname)) return undefined;
   if (id === "youtube") url.searchParams.delete("si");
   return url.toString();
+}
+
+/** Where a place's button goes: its Link from Notion (`links`, the Art
+ *  row's laid over the Site Copy row's) when `placeUrl` takes it, otherwise
+ *  the address in ELSEWHERE. */
+export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
+  return placeUrl(id, links?.[`art.link.${id}`]) ?? ELSEWHERE.find((item) => item.id === id)!.url;
 }
 
 /** A film ready for its frame: where it plays from, and its still if this
@@ -233,11 +245,13 @@ export type FramedVideo = {
 };
 
 /**
- * The film in a chapter's frame: the one in the Link of its Site Copy row
- * `art.section.<id>.video` when that is a YouTube or Vimeo film's address,
- * otherwise the code's. The code's still goes with the code's film only: a
- * film set in Notion plays from a plain card, as a Field Note's does, since
- * fetching its still would contact YouTube before anyone pressed play.
+ * The film in a chapter's frame: the one Notion gives (`links`, at
+ * `art.section.<id>.video`: a film on the chapter's Art row's page, laid
+ * over the Link of that slot's Site Copy row, src/lib/pages/art-words.ts)
+ * when it is a YouTube or Vimeo film's address, otherwise the code's. The
+ * code's still goes with the code's film only: a film set in Notion plays
+ * from a plain card, as a Field Note's does, since fetching its still would
+ * contact YouTube before anyone pressed play.
  */
 export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: Record<string, string> | undefined): FramedVideo | undefined {
   if (!section.video) return undefined;
@@ -300,7 +314,7 @@ export function placesOf(sections: readonly Pick<ArtSection, "place" | "visit">[
 export function placeOf(address: string): Elsewhere | undefined {
   const url = parseUrl(address.trim());
   if (url?.protocol !== "https:") return undefined;
-  return ELSEWHERE.find((place) => place.hosts.some((home) => url.hostname === home || url.hostname.endsWith(`.${home}`)))?.id;
+  return ELSEWHERE.find((place) => onSite(place, url.hostname))?.id;
 }
 
 /** Image-making's id: the drawings' chapter, the page's first. */

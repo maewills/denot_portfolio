@@ -30,6 +30,7 @@
  *   (SHOT_PICTURES), which take the place of the code's;
  * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
  *   phone's cut, one more for Image-making, and a hidden row's, never shown;
+ *   the YouTube chapter's button and film (ART_PLACE);
  * - the addresses of three tipping pages in their rows' Link (COPY_LINKS):
  *   two real (Ko-fi, GitHub Sponsors), one on the wrong site, which the
  *   support page must ignore;
@@ -494,6 +495,22 @@ export const ART_WORDS = {
 export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
 
 /**
+ * Her YouTube chapter's button and film, as its Art row holds them: its
+ * Link, which wins over the Site Copy row's (COPY_LINKS), its Text's
+ * `Link:` line, and the code's own film pasted onto its page as a video with
+ * a caption of hers (e2e/site-pages.spec.ts holds a copy; e2e/analytics.spec.ts
+ * the button's words).
+ */
+export const ART_PLACE = {
+  youtube: {
+    link: "https://www.youtube.com/@denot-art-row?si=Zz9Yy8Xx7",
+    label: "Watch the films",
+    film: "https://www.youtube.com/watch?v=UqOwXgdIz-o",
+    caption: "Serendipity Stream, in its row",
+  },
+};
+
+/**
  * Birdie Jung's chapter, as her Art row holds it: its Description, its Link
  * (a track, where the chapter's button goes) and a page that links to its
  * tracks, in its own order (e2e/site-pages.spec.ts holds a copy). One is
@@ -575,6 +592,7 @@ function newBodies(): Record<string, Spec[]> {
 function artBodies(): Record<string, Spec[]> {
   const [opening, next] = ART_CHAPTER.dance;
   const [drum, bus, staticTrack] = ART_MUSIC.tracks;
+  const { film, caption } = ART_PLACE.youtube;
   return {
     [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))],
     [fakeId("art:music")]: [
@@ -583,6 +601,7 @@ function artBodies(): Record<string, Spec[]> {
       p(t(ART_MUSIC.paragraph)),
       b("bookmark", { url: staticTrack.url, caption: [t(staticTrack.words)] }),
     ],
+    [fakeId("art:youtube")]: [b("video", { type: "external", external: { url: film }, caption: [t(caption)] })],
   };
 }
 
@@ -635,8 +654,9 @@ export function bandcampPage(path: string, base: string): { status: number; body
  * for a phone, with its words, and the chapter's own words (ART_CHAPTER); three pictures for Image-making, which take
  * the drawings' place (two portraits around a landscape); a hidden row's
  * picture, which no page shows; World Zombie Day: London's row,
- * unticked, which takes that chapter off the Art page, picture and all; and
- * Birdie Jung's, with its Link and a page that hangs its tracks (ART_MUSIC).
+ * unticked, which takes that chapter off the Art page, picture and all;
+ * Birdie Jung's, with its Link and a page that hangs its tracks (ART_MUSIC);
+ * and her YouTube chapter's row, with its button and its film (ART_PLACE).
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -683,6 +703,16 @@ function artRows(base: string): Row[] {
       published: false,
       description: "A draft, kept in its row until the chapter is back.",
       desktopImage: uploaded(base, "dance-wide.jpg"),
+      created: "2026-09-04T09:00:00.000Z",
+    },
+    {
+      id: fakeId("art:youtube"),
+      kind: "Art",
+      title: "Midori Note",
+      slug: "youtube",
+      published: true,
+      link: ART_PLACE.youtube.link,
+      text: `Link: ${ART_PLACE.youtube.label}`,
       created: "2026-09-04T09:00:00.000Z",
     },
   ];

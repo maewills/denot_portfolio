@@ -98,7 +98,8 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
   await page.goto("/art");
   await acceptAll(page);
   for (const [id, name] of [
-    ["youtube", "Watch on YouTube (opens in a new tab)"],
+    // worded by the stand-in's YouTube Art row (ART_PLACE in e2e/support/fake-notion-data.mts)
+    ["youtube", "Watch the films (opens in a new tab)"],
     ["music", "Listen on Bandcamp (opens in a new tab)"],
     ["etsy", "Shop on Etsy (opens in a new tab)"],
   ]) {

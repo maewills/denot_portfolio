@@ -54,13 +54,14 @@ const webAddress = (raw: string | undefined): string | undefined => {
  * The button under a chapter's words: the code's place (ELSEWHERE), at the
  * address Notion moves it to; or, for a chapter that is in Notion alone,
  * its row's Link, with the place's mark and words when it is on one of
- * those sites and "Visit <site>" when it is anywhere else.
+ * those sites and "Visit <site>" when it is anywhere else. Its row's
+ * `Link:` line, when it has one, is the button's words wherever it goes.
  */
 function placeButton(section: Pick<ArtSection, "place" | "visit">, links: Record<string, string> | undefined, t: (key: SlotKey) => string) {
   if (section.visit) {
-    const { url, place } = section.visit;
+    const { url, place, label } = section.visit;
     const site = hostOf(url);
-    return { id: place ?? site, icon: place, url, label: place ? t(`art.link.${place}`) : fillIn(t("art.link.other"), { site }) };
+    return { id: place ?? site, icon: place, url, label: label ?? (place ? t(`art.link.${place}`) : fillIn(t("art.link.other"), { site })) };
   }
   if (!section.place) return undefined;
   return { id: section.place, icon: section.place, url: elsewhereUrl(section.place, links), label: t(`art.link.${section.place}`) };

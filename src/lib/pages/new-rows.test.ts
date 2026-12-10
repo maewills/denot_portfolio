@@ -102,7 +102,7 @@ describe("newEntries", () => {
 
 describe("newChapters", () => {
   it("makes a chapter of a row the code does not have: its Title, its Description, then its page", () => {
-    expect(newChapters({ pottery: { title: "Pots", description: "Thrown on a wheel." } }, { pottery: [{ text: "thrown on a wheel." }, { text: "Fired twice." }] })).toEqual([
+    expect(newChapters({ pottery: { title: "Pots", description: "Thrown on a wheel." } }, { pottery: { lines: [{ text: "thrown on a wheel." }, { text: "Fired twice." }] } })).toEqual([
       { fromNotion: true, id: "pottery", title: "Pots", plate: "easel", body: ["Thrown on a wheel.", "Fired twice."], pictures: [] },
     ]);
   });
@@ -123,6 +123,17 @@ describe("newChapters", () => {
     expect(placesOf([shop, band, slip], undefined)).toEqual(["https://pots.example.com/shop", "https://someone.bandcamp.com/album/x"]);
   });
 
+  it("words its button as the Text's Link: line says, wherever it goes", () => {
+    const [shop, band] = newChapters({
+      pottery: { title: "Pots", link: "https://pots.example.com/shop", linkLabel: "Buy a pot" },
+      band: { title: "A band", link: "https://someone.bandcamp.com/album/x", linkLabel: "Hear the album" },
+    });
+    expect(shop.visit).toEqual({ url: "https://pots.example.com/shop", label: "Buy a pot" });
+    expect(band.visit).toEqual({ url: "https://someone.bandcamp.com/album/x", place: "bandcamp", label: "Hear the album" });
+    // a Link: line with no Link is no button
+    expect(newChapters({ quiet: { title: "Quiet", linkLabel: "Words with nowhere to go" } })[0]).not.toHaveProperty("visit");
+  });
+
   it("puts them in the rows' Order, a row with none last, the rest as they came", () => {
     const words = { c: { title: "C" }, b: { title: "B" }, a: { title: "A" }, d: { title: "D" } };
     expect(newChapters(words, {}, { a: 1, b: 2 }).map((chapter) => chapter.id)).toEqual(["a", "b", "c", "d"]);
@@ -133,7 +144,7 @@ describe("newChapters", () => {
   });
 
   it("follows the code's chapters on the page and in llms.txt, a linked paragraph keeping its address", () => {
-    const lines = { pottery: [{ text: "A pot", href: "https://pots.example.com/pot" }] };
+    const lines = { pottery: { lines: [{ text: "A pot", href: "https://pots.example.com/pot" }] } };
     const extra = newChapters({ pottery: { title: "Pots", description: "Thrown on a wheel.", link: "https://pots.example.com" } }, lines);
     expect(artSectionsWithWords(copyReader({}), extra).map((section) => section.id)).toEqual([...SECTIONS.map((section) => section.id), "pottery"]);
     expect(artLinks({ pottery: { title: "Pots", description: "Thrown on a wheel." } }, lines)).toEqual({ "art.section.pottery.body.2": "https://pots.example.com/pot" });

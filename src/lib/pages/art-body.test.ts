@@ -1,17 +1,23 @@
 /**
- * An Art row's page body read as its chapter's paragraphs (./art-body.ts):
- * what counts as a paragraph, and what is left out; and in a chapter with
- * tracks (Birdie Jung's), which lines are its tracks.
+ * An Art row's page body read as its chapter's paragraphs and film
+ * (./art-body.ts): what counts as a paragraph, what is a film, and what is
+ * left out; and in a chapter with tracks (Birdie Jung's), which lines are
+ * its tracks.
  */
 import { describe, expect, it } from "vitest";
 
 import type { ReadBlock } from "@/lib/notion/blocks";
-import { artSaysAnything, paragraphsOf, readArtBody, readArtLines, readArtPage, trackOf } from "./art-body";
+import { artSaysAnything, filmOf, paragraphsOf, readArtBody, readArtLines, readArtPage, trackOf } from "./art-body";
 
 let n = 0;
 const block = (type: string, text: string, children?: ReadBlock[]): ReadBlock =>
   ({ id: `b${++n}`, type, [type]: { rich_text: [{ plain_text: text }] }, ...(children ? { children, has_children: true } : {}) }) as unknown as ReadBlock;
 const p = (text: string) => block("paragraph", text);
+/** A block that is not words of its own: a video, a bookmark, an embed. */
+const media = (type: string, payload: Record<string, unknown>): ReadBlock => ({ id: `b${++n}`, type, [type]: payload }) as unknown as ReadBlock;
+const caption = (text: string) => [{ plain_text: text }];
+/** Its paragraphs' words alone. */
+const paragraphs = (blocks: ReadBlock[]) => readArtPage(blocks).lines.map((line) => line.text);
 
 describe("paragraphsOf", () => {
   it("parts words at a blank line, as Etsy's one block of two paragraphs is typed", () => {
@@ -32,7 +38,7 @@ describe("paragraphsOf", () => {
 
 describe("readArtBody", () => {
   it("reads each paragraph, list item, quote and callout as a paragraph, in the page's order", () => {
-    expect(readArtBody([p("First."), block("bulleted_list_item", "Second."), block("numbered_list_item", "Third."), block("quote", "Fourth."), block("callout", "Fifth.")])).toEqual([
+    expect(paragraphs([p("First."), block("bulleted_list_item", "Second."), block("numbered_list_item", "Third."), block("quote", "Fourth."), block("callout", "Fifth.")])).toEqual([
       "First.",
       "Second.",
       "Third.",
@@ -42,7 +48,7 @@ describe("readArtBody", () => {
   });
 
   it("leaves out her headings and anything that is not words", () => {
-    const body = readArtBody([
+    const body = paragraphs([
       block("heading_2", "The drawings"),
       p("Under the heading."),
       { id: "d1", type: "divider", divider: {} } as unknown as ReadBlock,
@@ -54,17 +60,58 @@ describe("readArtBody", () => {
   });
 
   it("reads what a toggle heading holds, not the heading", () => {
-    expect(readArtBody([block("heading_3", "More", [p("Inside the toggle."), block("heading_3", "Deeper", [p("And deeper.")])])])).toEqual(["Inside the toggle.", "And deeper."]);
+    expect(paragraphs([block("heading_3", "More", [p("Inside the toggle."), block("heading_3", "Deeper", [p("And deeper.")])])])).toEqual(["Inside the toggle.", "And deeper."]);
   });
 
   it("parts one block typed as two paragraphs", () => {
-    expect(readArtBody([p("Some of her art can be taken home.\n\nEach print is signed.")])).toEqual(["Some of her art can be taken home.", "Each print is signed."]);
+    expect(paragraphs([p("Some of her art can be taken home.\n\nEach print is signed.")])).toEqual(["Some of her art can be taken home.", "Each print is signed."]);
   });
 
   it("says nothing for an empty page, or one of headings alone", () => {
     expect(artSaysAnything(readArtPage([]))).toBe(false);
     expect(artSaysAnything(readArtPage([block("heading_2", "Notes")]))).toBe(false);
     expect(artSaysAnything(readArtPage([p("Words.")]))).toBe(true);
+    // a film alone is something to show
+    expect(artSaysAnything(readArtPage([media("video", { source: "external", external: "https://youtu.be/Ezxu8pwoMFk" })]))).toBe(true);
+  });
+});
+
+describe("the film on an Art row's page", () => {
+  const FILM = "https://www.youtube.com/watch?v=Ezxu8pwoMFk";
+
+  it("is a YouTube or Vimeo film pasted as a video, with its caption", () => {
+    const body = readArtPage([p("Films for rest."), media("video", { source: "external", external: ` ${FILM} `, caption: caption("Serendipity Stream \u2014 396 Hz") }), p("After it.")]);
+    expect(body).toEqual({ tracks: [], lines: [{ text: "Films for rest." }, { text: "After it." }], film: { url: FILM, caption: "Serendipity Stream, 396 Hz" } });
+    expect(readArtPage([media("video", { source: "external", external: "https://vimeo.com/76979871" })]).film).toEqual({ url: "https://vimeo.com/76979871" });
+  });
+
+  it("is a film pasted as a bookmark, an embed or a preview", () => {
+    for (const type of ["bookmark", "embed", "link_preview"]) {
+      expect(filmOf(media(type, { url: FILM, caption: caption("A film") })), type).toEqual({ url: FILM, caption: "A film" });
+    }
+  });
+
+  it("is never a line of words, a film's address typed or linked included: that is a paragraph, as any link is", () => {
+    expect(filmOf(p("https://youtu.be/Ezxu8pwoMFk"))).toBeUndefined();
+    expect(readArtPage([p("https://youtu.be/Ezxu8pwoMFk")])).toEqual({ tracks: [], lines: [{ text: "https://youtu.be/Ezxu8pwoMFk" }] });
+    expect(readArtPage([p(`Watch ${FILM} tonight.`)])).toEqual({ tracks: [], lines: [{ text: `Watch ${FILM} tonight.` }] });
+    // a film's name linked to it is a link on the page, as a track's is
+    const linked = { id: "l1", type: "paragraph", paragraph: { rich_text: [{ plain_text: "Serendipity Stream", href: FILM }] } } as unknown as ReadBlock;
+    expect(readArtPage([linked])).toEqual({ tracks: [], lines: [{ text: "Serendipity Stream", href: FILM }] });
+  });
+
+  it("is never a video uploaded to Notion, nor an address that is not a film", () => {
+    expect(filmOf(media("video", { source: "file", external: null, caption: caption("Uploaded") }))).toBeUndefined();
+    for (const url of ["https://www.youtube.com/@hiraesu.cafe.dreamwave", "https://www.etsy.com/shop/ilfuoco", "javascript:alert(1)", ""]) {
+      expect(filmOf(media("bookmark", { url })), url).toBeUndefined();
+    }
+    // the channel's address on a line of its own is a paragraph, not a film
+    expect(readArtPage([p("https://www.youtube.com/@hiraesu.cafe.dreamwave")])).toEqual({ tracks: [], lines: [{ text: "https://www.youtube.com/@hiraesu.cafe.dreamwave" }] });
+  });
+
+  it("is the first film on the page, a toggle heading's included; the rest are left out", () => {
+    const body = readArtPage([block("heading_3", "Films", [media("bookmark", { url: FILM })]), media("video", { source: "external", external: "https://vimeo.com/76979871" })]);
+    expect(body).toEqual({ tracks: [], lines: [], film: { url: FILM } });
   });
 });
 
@@ -105,9 +152,11 @@ describe("readArtLines", () => {
     expect(readArtLines([runs({ plain_text: "One.\n\nTwo.", href: TRACK })])).toEqual([{ text: "One." }, { text: "Two." }]);
   });
 
-  it("says what readArtBody says, word for word", () => {
-    const blocks = [block("heading_2", "Tracks"), runs({ plain_text: "A drum", href: TRACK }), p("And a line.")];
-    expect(readArtLines(blocks).map((line) => line.text)).toEqual(readArtBody(blocks));
+  it("are readArtPage's lines, a film beside them or not, and readArtBody their words", () => {
+    const blocks = [block("heading_2", "Tracks"), runs({ plain_text: "A drum", href: TRACK }), p("And a line."), media("bookmark", { url: "https://youtu.be/Ezxu8pwoMFk" })];
+    expect(readArtPage(blocks)).toEqual({ lines: readArtLines(blocks), tracks: [], film: { url: "https://youtu.be/Ezxu8pwoMFk" } });
+    expect(readArtLines(blocks)).toEqual([{ text: "A drum", href: TRACK }, { text: "And a line." }]);
+    expect(readArtBody(blocks)).toEqual(["A drum", "And a line."]);
   });
 });
 
@@ -181,5 +230,10 @@ describe("an Art row's page in a chapter with tracks", () => {
 
   it("takes the em dashes out of a caption, as out of every Notion word", () => {
     expect(withTracks([line(run("Drum \u2014 live", DRUM))]).tracks[0].words).not.toContain("\u2014");
+  });
+
+  it("is never a film: a track's bookmark hangs as a track, and a film beside the tracks is read as a film", () => {
+    const body = withTracks([linkBlock("bookmark", DRUM, "Drum"), linkBlock("bookmark", "https://youtu.be/Ezxu8pwoMFk", "A film")]);
+    expect(body).toEqual({ lines: [], tracks: [{ url: DRUM, words: "Drum" }], film: { url: "https://youtu.be/Ezxu8pwoMFk", caption: "A film" } });
   });
 });

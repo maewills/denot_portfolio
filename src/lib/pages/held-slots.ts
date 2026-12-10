@@ -11,7 +11,7 @@ import { contentQuery, KINDS, PROPS, readContent, type RowPage, type Schema } fr
 import type { NotionRow } from "@/lib/notion/types";
 
 import { readArtPage, type ArtBody } from "./art-body";
-import { artCopy, artTrackSlots, hasArtBody, hasArtTracks } from "./art-words";
+import { artCopy, artHeld, artTrackSlots, hasArtBody, hasArtTracks } from "./art-words";
 import { readWorkBody } from "./work-body";
 import { bodyCopy, isWorkId, workCopy } from "./work-words";
 
@@ -34,7 +34,9 @@ function withDrafts(rows: NotionRow[]): NotionRow[] {
  * (src/lib/content/store.ts): the rows' fields and their page bodies, read
  * through the site's own readers, so seeding and the site never disagree on
  * which words have a home already; a chapter whose Art row is unticked
- * counts too (`withDrafts`). A body that cannot be read stops the
+ * counts too (`withDrafts`). A button or a film counts once the Art row
+ * gives its address as well as its words (`artHeld`): until then its Site
+ * Copy row still holds the address. A body that cannot be read stops the
  * seed: guessing would put a second copy of her words in the table.
  */
 export async function heldSlots(client: NotionClient, dataSourceId: string, schema: Schema): Promise<Set<string>> {
@@ -50,8 +52,8 @@ export async function heldSlots(client: NotionClient, dataSourceId: string, sche
   };
   const works = await bodies(workPages, isWorkId, readWorkBody);
   const arts = await bodies(artPages, hasArtBody, (blocks, id): ArtBody => readArtPage(blocks, { tracks: hasArtTracks(id) }));
-  const paragraphs = Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body.lines.map((line) => line.text)]));
   const tracks = Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body.tracks]));
-  const chapters = artCopy(artWords, paragraphs, copy);
-  return new Set(Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy), ...chapters, ...artTrackSlots(tracks, { copy: { ...copy, ...chapters } }).copy }));
+  const chapters = artCopy(artWords, arts, copy);
+  const held = [...Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy) }), ...artHeld(artWords, arts, copy)];
+  return new Set([...held, ...Object.keys(artTrackSlots(tracks, { copy: { ...copy, ...chapters } }).copy)]);
 }

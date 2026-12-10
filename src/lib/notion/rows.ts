@@ -24,8 +24,11 @@
  *   wherever it is shown (src/lib/content/work-pictures.ts).
  * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
  *   Mobile Image are the chapter's pictures, the second the first as a phone
- *   shows it, and its Text their words (src/lib/content/art-pictures.ts).
- *   Unticked (and not Hidden), it takes its chapter off the Art page.
+ *   shows it, and its Text their words (src/lib/content/art-pictures.ts);
+ *   its Title, Description and page are the chapter's words, its Link where
+ *   its button goes and its Text's `Link:` line what the button says
+ *   (src/lib/pages/art-words.ts). Unticked (and not Hidden), it takes its
+ *   chapter off the Art page.
  * - **Page**: one of the site's pages, by its Slug (`cv`, `about`, `links`,
  *   `sponsor`, `privacy`, `terms`, `art`, `work`, `home`): the row's page
  *   body is that page's words, laid over its Site Copy slots
@@ -180,8 +183,11 @@ export type ArtWords = {
   title?: string;
   /** Description: the chapter's opening paragraph */
   description?: string;
-  /** Link: where the chapter's button goes, as typed (checked where it is used) */
+  /** Link: where the chapter's button goes, as typed (checked where it is
+   *  used: src/lib/site/art.ts, placeUrl) */
   link?: string;
+  /** from Text, its `Link:` line: the words on the chapter's button */
+  linkLabel?: string;
 };
 
 /** A row's own page: where its body is, and when it last changed. */
@@ -575,16 +581,39 @@ export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktop
 }
 
 /** An Art row's words, trimmed and with no em dashes (./dashes.ts), as a
- *  Work row's are; an empty field is left out, so the site's own shows. */
+ *  Work row's are; an empty field is left out, so the site's own shows. Its
+ *  Link is kept as typed, and its Text gives the button's words (`artText`). */
 export function readArtWords(row: NotionRow): ArtWords {
   const words: ArtWords = {};
-  const title = calmDashes(rowTitle(row).trim());
-  if (title) words.title = title;
-  const description = calmDashes(propertyText(row, PROPS.description).trim());
-  if (description) words.description = description;
-  const link = urlOf(row, PROPS.link);
+  const put = (field: "title" | "description" | "linkLabel", value: string | undefined) => {
+    const calm = calmDashes((value ?? "").trim());
+    if (calm) words[field] = calm;
+  };
+  put("title", rowTitle(row));
+  put("description", propertyText(row, PROPS.description));
+  const link = urlOf(row, PROPS.link).trim();
   if (link) words.link = link;
+  put("linkLabel", artText(plainText(rowProperty(row, PROPS.text)?.rich_text)).linkLabel);
   return words;
+}
+
+/**
+ * An Art row's Text: its pictures' words (`pictureWords`), and, on a line
+ * starting "Link:" wherever it stands, the words on its chapter's button,
+ * as a Work row's `Link:` line names its link (`workText`):
+ *
+ *   Serendipity Stream, in the meadow
+ *   Alt: A deer under a green moon
+ *
+ *   Link: Watch the films
+ */
+export function artText(text: string): { pictures: string; linkLabel?: string } {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const label = lines.find((line) => LINK_LINE.test(line.trim()));
+  return {
+    pictures: lines.filter((line) => !LINK_LINE.test(line.trim())).join("\n"),
+    ...(label === undefined ? {} : { linkLabel: label.trim().replace(LINK_LINE, "").trim() }),
+  };
 }
 
 /**
@@ -594,12 +623,13 @@ export function readArtWords(row: NotionRow): ArtWords {
  * Text gives their words, a paragraph each, in the same order: its lines are
  * the caption, but for one starting "Alt:" (or "Alt text:"), which says what
  * the picture shows, as an image's caption in a note does (./alt-text.ts); a
- * bare "Alt:" marks a picture as decoration.
+ * bare "Alt:" marks a picture as decoration. A "Link:" line is the button's
+ * words, never a picture's (`artText`).
  */
 export function readArtPictures(row: NotionRow): ArtPicture[] {
   const desktop = filesOf(row, PROPS.desktopImage);
   const mobile = filesOf(row, PROPS.mobileImage);
-  const words = pictureWords(plainText(rowProperty(row, PROPS.text)?.rich_text));
+  const words = pictureWords(artText(plainText(rowProperty(row, PROPS.text)?.rich_text)).pictures);
   return Array.from({ length: Math.max(desktop.length, mobile.length) }, (_, i) => {
     const wide = desktop[i];
     const narrow = mobile[i];
