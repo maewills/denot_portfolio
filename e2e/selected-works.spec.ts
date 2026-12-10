@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { FLICK_WITHIN_MS } from "../src/components/folio/flip-math";
-import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll, answerBanner } from "./support/analytics";
 import { holdStill } from "./support/settle";
 
 /**
@@ -56,7 +56,7 @@ async function centreBook(page: Page) {
 async function openBook(page: Page) {
   await page.goto("/");
   // The cookie banner sits over the foot of the book.
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+  await answerBanner(page);
   await centreBook(page);
   await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
 }
@@ -336,7 +336,7 @@ test.describe("Selected Work on a wide screen", () => {
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
     }
 
-    if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+    await answerBanner(page);
     // Next study reads on in the Work page's order, read here off its own
     // contents: the piece after The Dead Good Club, whether a Selected Work
     // study or other work in the same chapter

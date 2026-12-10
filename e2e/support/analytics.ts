@@ -231,6 +231,27 @@ export async function essentialOnly(page: Page) {
   await expect(banner(page)).toBeHidden();
 }
 
+/**
+ * Answers the cookie banner (Essential Only) if this visitor has not, so it
+ * is out of the way. It comes a second after the page loads
+ * (CookieConsent.tsx): a page looked at sooner shows none yet, and is
+ * covered by it a moment later. A visitor who has answered (returning(), or
+ * on an earlier page) is never asked again, so there is nothing to wait for.
+ * Call after the first `goto`.
+ */
+export async function answerBanner(page: Page) {
+  const answered = await page.evaluate(() => {
+    try {
+      return window.localStorage.getItem("analytics-consent") !== null;
+    } catch {
+      return false;
+    }
+  });
+  if (answered) return;
+  await expect(banner(page)).toBeVisible();
+  await essentialOnly(page);
+}
+
 export async function analyticsCookies(page: Page) {
   const cookies = await page.context().cookies();
   return cookies
