@@ -3,9 +3,13 @@
  * work outside Selected Work. The data file is src/lib/site/portfolio.ts.
  */
 import { ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
+import { projectsById } from "@/lib/site/book";
+import { readingOrder, type WorkItem } from "@/lib/site/reading-order";
+import type { Project } from "@/lib/site/project-types";
 import { DEVICES, shotAlt, shotsFor, type Device, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
-import { slotPath } from "./reader";
+import { slotPath, type Reader } from "./reader";
+import { projectsWithWords, type ProjectKey } from "./projects";
 import { each, fields, readWords, writeList, writeWords, type FieldOf, type PageWordsOut, type Read } from "./entry-words";
 
 const THEME_FIELDS = fields(["title", "intro"]);
@@ -58,6 +62,8 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
  *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
  *  code's files) and its theme (a Work row's, `filed`, before the code's). */
 export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = {} }: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry {
+  // work that is in Notion alone has no slots: its words are its row's (src/lib/pages/new-rows.ts)
+  if (entry.fromNotion) return { ...entry, shots: shotsFor(undefined, shots[entry.slug], (device) => entry.alts?.[device] ?? shotAlt(entry.name, device)) };
   const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
   return {
     ...entry,
@@ -71,7 +77,24 @@ export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = 
   };
 }
 
-/** The Work page's entries, each with its words (entryWithWords). */
-export function entriesWithWords(t: Read, options: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry[] {
-  return ENTRIES.map((entry) => entryWithWords(t, entry, options));
+/** The Work page's entries, each with its words (entryWithWords): the
+ *  code's, then those in Notion alone (`extra`). */
+export function entriesWithWords(t: Read, { extra = [], ...options }: { shots?: WorkShots; filed?: Filing; extra?: readonly WorkEntry[] } = {}): WorkEntry[] {
+  return [...ENTRIES, ...extra].map((entry) => entryWithWords(t, entry, options));
+}
+
+/** Every piece of work with its words: the Work page's themes (a Work row's
+ *  `filed` moves work between them), its case studies in `sequence` (the
+ *  order set in Notion, src/lib/site/book.ts `studyOrder`), its other work
+ *  (the code's, then that in Notion alone, `extra`), and all of it in the
+ *  order the Work page reads it (src/lib/site/reading-order.ts), which
+ *  "Next study" follows. */
+export function workWithWords(
+  t: Read & Reader<ProjectKey>,
+  { sequence, shots, filed, extra }: { sequence?: readonly string[]; shots?: WorkShots; filed?: Filing; extra?: readonly WorkEntry[] } = {},
+): { themes: WorkTheme[]; studies: Project[]; entries: WorkEntry[]; order: WorkItem[] } {
+  const themes = themesWithWords(t, filed);
+  const studies = projectsWithWords(t, { list: projectsById(sequence), shots });
+  const entries = entriesWithWords(t, { shots, filed, extra });
+  return { themes, studies, entries, order: readingOrder(themes, studies, entries) };
 }

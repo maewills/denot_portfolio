@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { SECTIONS } from "@/lib/site/art";
-import { artCopy, artTrackSlots, chapterParagraphs, hasArtBody, hasArtTracks, trackCaption, withArtRows } from "./art-words";
+import { artCopy, artLinks, artTrackSlots, chapterParagraphs, hasArtBody, hasArtTracks, trackCaption, withArtRows } from "./art-words";
 
 const defaults = DEFAULT_COPY as Record<string, string>;
 /** How many paragraphs the code has for a chapter. */
@@ -19,13 +19,14 @@ describe("hasArtBody", () => {
     expect(SECTIONS.map((section) => section.id).every(hasArtBody)).toBe(true);
     expect(hasArtBody("drawings")).toBe(false);
     expect(hasArtBody("music")).toBe(true);
+    expect(hasArtBody("pottery")).toBe(false);
     expect(hasArtBody("no-such-chapter")).toBe(false);
   });
 });
 
 describe("hasArtTracks", () => {
   it("is Birdie Jung's chapter alone", () => {
-    expect(["drawings", ...SECTIONS.map((section) => section.id), "no-such-chapter"].filter(hasArtTracks)).toEqual(["music"]);
+    expect(["drawings", ...SECTIONS.map((section) => section.id), "pottery", "no-such-chapter"].filter(hasArtTracks)).toEqual(["music"]);
   });
 });
 
@@ -89,13 +90,23 @@ describe("artCopy", () => {
   });
 
   it("passes over a row for a chapter the page does not have", () => {
-    expect(artCopy({ mixtapes: { title: "Mixtapes", description: "Songs." } }, { mixtapes: ["On cassette."] })).toEqual({});
+    expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: ["On a wheel."] })).toEqual({});
   });
 
   it("gives Birdie Jung's row its chapter, as her Art row words it", () => {
     expect(artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one and vaporwave meditations." } }, { music: [] })).toEqual({
       "art.section.music.title": "Birdie Jung",
       "art.section.music.body.1": "Sound baths for no one and vaporwave meditations.",
+    });
+  });
+
+  it("fills Birdie Jung's chapter from her row: its title, its line and each paragraph", () => {
+    const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: ["1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung"] });
+    expect(copy).toEqual({
+      "art.section.music.title": "Birdie Jung",
+      "art.section.music.body.1": "Sound baths for no one.",
+      "art.section.music.body.2": "1015 Con Science, by Birdie Jung",
+      "art.section.music.body.3": "Tonight's a drum, by Birdie Jung",
     });
   });
 
@@ -185,5 +196,34 @@ describe("artTrackSlots", () => {
   it("only ever fills a track's slots", () => {
     const slots = artTrackSlots({ music: [{ url: DRUM, words: "Drum" }] }, { copy: defaults, links: {} });
     for (const key of [...Object.keys(slots.copy), ...Object.keys(slots.links)]) expect(key).toMatch(/^art\.section\.music\.track\.\d+$/);
+  });
+});
+
+describe("artLinks", () => {
+  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const OTHER = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+
+  it("puts a row's Link under its chapter's button, for a chapter whose art is elsewhere", () => {
+    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": TRACK });
+    // Dance has no button, and a chapter the page lacks has nothing at all
+    expect(artLinks({ dance: { link: TRACK }, pottery: { link: TRACK } })).toEqual({});
+    expect(artLinks({})).toEqual({});
+  });
+
+  it("puts a linked paragraph's address under its slot, counted after the Description", () => {
+    const lines = { music: [{ text: "1015 Con Science", href: OTHER }, { text: "A plain line." }, { text: "Tonight's a drum", href: TRACK }] };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": OTHER, "art.section.music.body.4": TRACK });
+    // no Description: the page's first paragraph is the chapter's first
+    expect(artLinks({}, lines)).toEqual({ "art.section.music.body.1": OTHER, "art.section.music.body.3": TRACK });
+  });
+
+  it("counts a page that opens with the Description once, as the words are", () => {
+    const lines = { music: [{ text: "sound  baths." }, { text: "Tonight's a drum", href: TRACK }] };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": TRACK });
+  });
+
+  it("only ever names slots the site has, or a paragraph past the code's last", () => {
+    const links = artLinks(Object.fromEntries(SECTIONS.map(({ id }) => [id, { link: TRACK }])));
+    for (const key of Object.keys(links)) expect(defaults[key], key).toBeDefined();
   });
 });

@@ -190,6 +190,8 @@ describe("where the buttons go, as Notion moves them", () => {
     expect(moved("etsy", "https://ilfuoco.etsy.com")).toBe("https://ilfuoco.etsy.com/");
     expect(moved("bandcamp", "https://jungrdryas.bandcamp.com/music")).toBe("https://jungrdryas.bandcamp.com/music");
     expect(moved("bandcamp", "https://bandcamp.com/jungrdryas")).toBe("https://bandcamp.com/jungrdryas");
+    // a track of hers, on her own Bandcamp address
+    expect(moved("bandcamp", "https://jungrdryas.bandcamp.com/track/tonights-a-drum")).toBe("https://jungrdryas.bandcamp.com/track/tonights-a-drum");
   });
 
   it("leaves YouTube's share tag off a link pasted into Notion, and keeps the rest of it", () => {
@@ -207,6 +209,9 @@ describe("where the buttons go, as Notion moves them", () => {
       expect(moved("bandcamp", slip), slip).toBe(BANDCAMP);
     }
     // one place's row never moves the other
+    for (const slip of ["https://bandcamp.com.evil.example/track/x", "http://jungrdryas.bandcamp.com", "https://notbandcamp.com/x", SHOP]) {
+      expect(moved("bandcamp", slip), slip).toBe(BANDCAMP);
+    }
     expect(elsewhereUrl("etsy", { "art.link.youtube": CHANNEL })).toBe(SHOP);
   });
 });

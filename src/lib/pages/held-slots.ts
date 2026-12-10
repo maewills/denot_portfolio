@@ -10,7 +10,7 @@ import { checkboxOf, rowProperty } from "@/lib/notion/properties";
 import { contentQuery, KINDS, PROPS, readContent, type RowPage, type Schema } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 
-import { readArtBody, type ArtBody } from "./art-body";
+import { readArtPage, type ArtBody } from "./art-body";
 import { artCopy, artTrackSlots, hasArtBody, hasArtTracks } from "./art-words";
 import { readWorkBody } from "./work-body";
 import { bodyCopy, isWorkId, workCopy } from "./work-words";
@@ -49,8 +49,9 @@ export async function heldSlots(client: NotionClient, dataSourceId: string, sche
     return out;
   };
   const works = await bodies(workPages, isWorkId, readWorkBody);
-  const arts = await bodies(artPages, hasArtBody, (blocks, id): ArtBody => readArtBody(blocks, { tracks: hasArtTracks(id) }));
-  const of = <K extends keyof ArtBody>(key: K) => Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body[key]])) as Record<string, ArtBody[K]>;
-  const worded = { ...copy, ...artCopy(artWords, of("paragraphs"), copy) };
-  return new Set(Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy), ...artCopy(artWords, of("paragraphs"), copy), ...artTrackSlots(of("tracks"), { copy: worded }).copy }));
+  const arts = await bodies(artPages, hasArtBody, (blocks, id): ArtBody => readArtPage(blocks, { tracks: hasArtTracks(id) }));
+  const paragraphs = Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body.lines.map((line) => line.text)]));
+  const tracks = Object.fromEntries(Object.entries(arts).map(([id, body]) => [id, body.tracks]));
+  const chapters = artCopy(artWords, paragraphs, copy);
+  return new Set(Object.keys({ ...workCopy(workWords, copy), ...bodyCopy(works, copy), ...chapters, ...artTrackSlots(tracks, { copy: { ...copy, ...chapters } }).copy }));
 }

@@ -24,8 +24,11 @@ import type { PageBody } from "@/lib/pages/page-lines";
 import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
-import { artSaysAnything, readArtBody, type ArtBody } from "@/lib/pages/art-body";
-import { artTrackSlots, hasArtBody, hasArtTracks, withArtRows } from "@/lib/pages/art-words";
+import { artSaysAnything, readArtPage, type ArtBody } from "@/lib/pages/art-body";
+import { artLinks, artTrackSlots, hasArtTracks, withArtRows } from "@/lib/pages/art-words";
+import { isNewChapter, isNewWork, newChapters, newEntries } from "@/lib/pages/new-rows";
+import { SECTIONS, type ArtSection } from "@/lib/site/art";
+import type { WorkEntry } from "@/lib/site/portfolio";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { filedUnder, isWorkId, withWorkRows } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
@@ -56,8 +59,8 @@ export type SiteContent = {
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>;
   /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/sponsor.ts),
-   *  with the tracks an Art row's page links to laid over their chapter's
-   *  (src/lib/pages/art-words.ts, artTrackSlots) */
+   *  with the Art rows' Links and the tracks an Art row's page links to laid
+   *  over their chapter's (src/lib/pages/art-words.ts) */
   links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>;
@@ -73,6 +76,12 @@ export type SiteContent = {
   artPictures: Record<string, ArtPicture[]>;
   /** The Art page's chapters an unticked Art row takes off it, by id (src/lib/site/art.ts) */
   artOff: string[];
+  /** Work that is in Notion alone: a ticked Work row whose Slug the code
+   *  does not have, on the Work page with a case study of its own
+   *  (src/lib/pages/new-rows.ts) */
+  newWork?: WorkEntry[];
+  /** Chapters of the Art page that are in Notion alone, after the code's */
+  newArt?: ArtSection[];
   /** Notion could not be read and this instance has no earlier answer: what
    *  is here is the code's alone, so a note that seems missing may only be
    *  unread (./missing.ts) */
@@ -131,31 +140,34 @@ async function bodiesOf<P, B>(rows: [string, P][], read: (row: P) => Promise<B>,
   return out;
 }
 
-/** Every Work row's body that says something, by the work's id; a row for
- *  work the site does not have is never read, so costs Notion nothing. */
+/** Every Work row's body that says something, by the work's id: the code's
+ *  work, and work that is in Notion alone (src/lib/pages/new-rows.ts); a row
+ *  whose Slug is no address is never read, so costs Notion nothing. */
 const workBodies = (pages: Record<string, RowPage>) =>
   bodiesOf(
-    Object.entries(pages).filter(([id]) => isWorkId(id)),
+    Object.entries(pages).filter(([id]) => isWorkId(id) || isNewWork(id)),
     getWorkBody,
     workSaysAnything,
   );
 
-/** An Art row's body, read as its chapter's paragraphs (and in a chapter
- *  with tracks, its tracks), cached as a Work row's is. */
+/** An Art row's body, read as its chapter's paragraphs (each with its
+ *  address when it is one link) and, in a chapter with tracks, its tracks,
+ *  cached as a Work row's is. */
 function getArtBody([id, page]: [string, RowPage]): Promise<ArtBody> {
   const tracks = hasArtTracks(id);
-  return unstable_cache(async () => readArtBody(await fetchBlockTree(page.id, listChildren), { tracks }), ["art-body-v2", page.id, page.lastEdited, tracks ? "tracks" : ""], {
+  return unstable_cache(async () => readArtPage(await fetchBlockTree(page.id, listChildren), { tracks }), ["art-body-v3", page.id, page.lastEdited, tracks ? "tracks" : ""], {
     revalidate: 600,
     tags: [SITE_TAG],
   })();
 }
 
-/** Every Art row's body that says something, by the chapter's id; a row for
- *  Image-making, or for a chapter the page does not have, is never read. */
+/** Every Art row's body that says something, by the chapter's id: the
+ *  code's chapters, and a chapter that is in Notion alone; Image-making's
+ *  row, or one whose Slug is no address, is never read. */
 const artBodies = (pages: Record<string, RowPage>) =>
   bodiesOf(
     Object.entries(pages)
-      .filter(([id]) => hasArtBody(id))
+      .filter(([id]) => SECTIONS.some((section) => section.id === id) || isNewChapter(id))
       .map(([id, page]) => [id, [id, page]] as [string, [string, RowPage]]),
     getArtBody,
     artSaysAnything,
@@ -199,7 +211,7 @@ class BodiesUnread extends Error {
 async function fetchSiteContent(): Promise<SiteContent> {
   const source = await retrieveDataSource();
   const schema = schemaOf(source.properties);
-  const { workPages, pageRows, workWords, copyEdited, artWords, artPages, ...content } = readContent(await queryRows(contentQuery(schema)), {
+  const { workPages, pageRows, workWords, copyEdited, artWords, artPages, artOrder, ...content } = readContent(await queryRows(contentQuery(schema)), {
     hasKind: schema.hasKind,
     description: source.description,
     hideable: isHideable,
@@ -209,16 +221,27 @@ async function fetchSiteContent(): Promise<SiteContent> {
   // a Page row's body fills its page's, line by line, unless the line's Site
   // Copy row was edited since: the newest edit wins; an Art row's words fill
   // its chapter's over them all, the Art page's own row included
-  const worded = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, mapValues(arts.read, (body) => body.paragraphs));
-  // and the tracks its page links to, each one's caption and its address
+  const artLines = mapValues(arts.read, (body) => body.lines);
+  const artParagraphs = mapValues(artLines, (lines) => lines.map((line) => line.text));
+  const worded = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, artParagraphs);
+  // and the tracks its page links to, in a chapter with tracks: each one's caption and its address
   const tracks = artTrackSlots(
     mapValues(arts.read, (body) => body.tracks),
     { copy: worded, links: content.links },
   );
   const copy = { ...worded, ...tracks.copy };
-  const links = { ...content.links, ...tracks.links };
+  // an Art row's Link, and a paragraph of its page that is one link, over the slots' Site Copy rows' Links
+  const links = { ...content.links, ...artLinks(artWords, artLines), ...tracks.links };
   // its Theme names a chapter as the page now words it, a Page row's renaming included
-  const read: SiteContent = { ...content, copy, links, filed: filedUnder(workWords, copy) };
+  const read: SiteContent = {
+    ...content,
+    copy,
+    links,
+    filed: filedUnder(workWords, copy),
+    // a row whose Slug the code does not have: new work, or a new chapter, shown as the row says it
+    newWork: newEntries(workWords, works.read, copy),
+    newArt: newChapters(artWords, artLines, artOrder),
+  };
   if (works.unread.length || pages.unread.length || arts.unread.length) throw new BodiesUnread(read);
   return read;
 }

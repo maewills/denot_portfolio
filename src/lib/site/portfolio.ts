@@ -39,6 +39,11 @@ export type WorkSite = {
 };
 
 export type WorkEntry = {
+  /** Made from a Work row in Notion whose Slug the code does not have
+   *  (src/lib/pages/new-rows.ts): its words are the row's own, not slots. */
+  fromNotion?: true;
+  /** A row-made entry's pictures' alt text, from the row's Text. */
+  alts?: Partial<Record<Device, string>>;
   /** Its lasting id: in the page's address and in its Site Copy slots, so it
    *  stays put when the work is renamed ("learn-chromebook" is now Compute
    *  with Google). */

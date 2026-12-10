@@ -22,6 +22,9 @@ picture on the site. The code's words are only the fallback.
   win over the Art page's row, its Site Copy rows and the code
   (docs/site-copy.md, "Art"). Seeding never adds a Site Copy row for a slot a
   Work or Art row fills.
+- A ticked Work or Art row whose Slug the code does not have is new work, or
+  a new chapter, shown from the row itself (docs/site-copy.md, "Adding work
+  or a chapter from Notion"): a row she adds is live once ticked.
 - A Page row's page body and a slot's Site Copy row: the newest edit wins,
   line by line (docs/site-copy.md, "A page's own row").
 - Never create a row or start a page body (`npm run notion:page-body`) unless

@@ -10,9 +10,9 @@ import { ProductShot } from "@/components/work-parts/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
-import { projectsWithWords } from "@/lib/copy/projects";
+import { workWithWords } from "@/lib/copy/portfolio";
 import { studyOrder } from "@/lib/site/book";
+import { workChapters } from "@/lib/site/reading-order";
 import { wordsFor } from "@/lib/copy/slots";
 import { WORK_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
@@ -110,9 +110,12 @@ export default async function WorkPage() {
   const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  const entries = entriesWithWords(t, { shots, filed });
-  // the case studies in the order set in Notion (src/lib/site/book.ts)
-  const studies = projectsWithWords(t, { list: studyOrder(workOrder), shots });
+  // the case studies in the order set in Notion (src/lib/site/book.ts), and
+  // the rest of the work (the code's, then that in Notion alone), each in its
+  // chapter (src/lib/site/reading-order.ts: a case study's "Next study" walks
+  // the page in this same order)
+  const sequence = studyOrder(workOrder).map((study) => study.id);
+  const { themes, studies, entries } = workWithWords(t, { sequence, shots, filed, extra: content.newWork });
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     client: t("portfolio.ui.client"),
@@ -123,15 +126,16 @@ export default async function WorkPage() {
   // other work, each a plate numbered through the whole page, each leading to
   // its case study.
   let count = 0;
-  const chapters = themesWithWords(t, filed).map((theme, i) => ({
+  const chapters = workChapters(themes, studies, entries).map(({ theme, items }, i) => ({
     theme,
     label: fillIn(t("portfolio.ui.chapter"), { n: roman(i + 1) }),
-    plates: [
-      ...studies
-        .filter((study) => theme.projects.includes(study.id))
-        .map((project) => ({ id: project.id, name: project.name, kind: project.tagline, project, entry: undefined })),
-      ...entries.filter((entry) => entry.theme === theme.id).map((entry) => ({ id: entry.slug, name: entry.name, kind: entry.kind, project: undefined, entry })),
-    ].map((item) => ({ ...item, plate: fillIn(t("portfolio.ui.plate"), { n: roman(++count) }) })),
+    plates: items
+      .map((item) =>
+        item.kind === "study"
+          ? { id: item.id, name: item.name, kind: item.project.tagline, project: item.project, entry: undefined }
+          : { id: item.id, name: item.name, kind: item.entry.kind, project: undefined, entry: item.entry },
+      )
+      .map((item) => ({ ...item, plate: fillIn(t("portfolio.ui.plate"), { n: roman(++count) }) })),
   }));
 
   return (
@@ -194,7 +198,7 @@ export default async function WorkPage() {
         </section>
       ))}
 
-      <JsonLd data={workIndexJsonLd(copy)} />
+      <JsonLd data={workIndexJsonLd(copy, content.newWork)} />
     </PageFrame>
   );
 }

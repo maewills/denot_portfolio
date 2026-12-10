@@ -277,7 +277,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(page).toHaveURL(/\/work\/repothem$/);
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).getByRole("heading", { level: 2, name: "REPO THEM" })).toBeVisible();
-    // its place among every study: the book's five, then the one left out of it
+    // its place among every study, counted through the Work page's chapters
     await expect(panel(page).getByText("Case study II of VI")).toBeVisible();
     // It is a panel over the page, not the page itself: the book is still there behind it.
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
@@ -285,15 +285,17 @@ test.describe("Selected Work on a wide screen", () => {
     expect((await side())!.width).toBeLessThan(800);
     await expect(folio(page)).toBeAttached();
 
-    // The next study replaces this one, and the book behind follows along.
-    await panel(page).getByRole("link", { name: /Next study: Sea-Buddies/ }).click();
-    await expect(page).toHaveURL(/\/work\/sea-buddies$/);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Sea-Buddies" })).toBeVisible();
+    // The next study (the Work page's order: Indie builds is Starboard, REPO
+    // THEM, The Dead Good Club, Mobile Free Mondays) replaces this one, and
+    // the book behind follows along.
+    await panel(page).getByRole("link", { name: /Next study: Dead Good Club/ }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(panel(page)).toHaveCount(0);
-    await expectWork(page, 2);
+    await expectWork(page, 4);
     // The page behind is where it was left.
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
   });
@@ -335,10 +337,22 @@ test.describe("Selected Work on a wide screen", () => {
     }
 
     if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    // Dead Good Club is last in the book: the study after it is the one left out
-    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
-    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
+    // Next study reads on in the Work page's order, read here off its own
+    // contents: the piece after The Dead Good Club, whether a Selected Work
+    // study or other work in the same chapter
+    const work = await page.context().newPage();
+    await work.goto("/work");
+    const order = await work.locator(".pg-toc-list a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!.slice(1)));
+    await work.close();
+    const next = order[order.indexOf("deadgoodclub") + 1];
+    expect(next).toBeTruthy();
+    await page.getByRole("link", { name: /^Next study: / }).click();
+    await expect(page).toHaveURL(new RegExp(`/work/${next}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // a study's number counts through the Work page, not the book: Mobile
+    // Free Mondays, left out of the book, is the last study on the Work page
+    expect(order.indexOf("mobilefreemondays")).toBeGreaterThan(order.indexOf("deadgoodclub"));
+    await page.goto("/work/mobilefreemondays");
     await expect(page.getByText("Case study VI of VI")).toBeVisible();
 
     await page.getByRole("link", { name: "All work", exact: true }).click();

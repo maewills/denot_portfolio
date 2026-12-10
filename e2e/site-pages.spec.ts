@@ -66,11 +66,50 @@ test.describe("pages about Megan", () => {
     await page.goto("/about");
     await expect(page.getByText("Who is Megan Aileen Williams?")).toBeVisible();
     await expect(page.getByText("Mae Wills")).toHaveCount(0);
-    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills", "https://bsky.app/profile/maewills.bsky.social"]) {
-      const link = page.locator(`main a[href="${href}"]`).first();
-      await expect(link).toHaveAttribute("rel", /\bme\b/);
+    // the three she posts on in the box under In short; every profile in the footer
+    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills"]) {
+      await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute("rel", /\bme\b/);
     }
+    await expect(page.locator('a[href="https://bsky.app/profile/maewills.bsky.social"]').first()).toHaveAttribute("rel", /\bme\b/);
     await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
+  });
+
+  test("the about page says once how to reach her: her address and three profiles between the corners, two by two", async ({ page }) => {
+    await page.goto("/about");
+    const box = page.locator(".pg-bio dl.pg-facts");
+    await expect(box.locator("dt")).toHaveText(["Contact", "GitHub", "LinkedIn", "Threads"]);
+    await expect(box.locator("dd > a").first()).toHaveAttribute("href", "mailto:hello@denot.app");
+    for (const network of ["github", "linkedin", "threads"]) {
+      await expect(box.locator(`a[data-social="${network}"]`)).toHaveAttribute("target", "_blank");
+      await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
+    }
+    await expect(box.locator(".pg-facts-note")).toHaveCount(3);
+    // the dark "Follow" box is gone, and Elsewhere lists no profile: each is linked once on the page
+    await expect(page.locator(".pg-follow")).toHaveCount(0);
+    await expect(page.locator('main a[data-social="github"]')).toHaveCount(1);
+    // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
+    const tops = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBe(tops[3]);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+    // one column on a phone, nothing wider than the screen
+    await page.setViewportSize({ width: 390, height: 844 });
+    const lefts = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("the about page's Elsewhere leads to her writing here, then to each venture's own site", async ({ page }) => {
+    await page.goto("/about");
+    const links = page.locator("#elsewhere ~ ul > li > a");
+    await expect(links.locator(".pg-list-name")).toHaveText(["Field Notes", "Starboard Manifest", "Dead Good Club", "REPO THEM"]);
+    await expect(links.first()).toHaveAttribute("href", "/field-notes");
+    const sites = ["https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://github.com/maewills/repo-them-cms"];
+    for (const [i, href] of sites.entries()) {
+      await expect(links.nth(i + 1)).toHaveAttribute("href", href);
+      await expect(links.nth(i + 1)).toHaveAttribute("target", "_blank");
+    }
+    await expect(links.nth(1).locator(".pg-list-note")).toHaveText("starboardmanifest.com · Daily Vision Board App");
   });
 
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
@@ -199,9 +238,11 @@ test.describe("pages about Megan", () => {
 test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   const BANDCAMP = "https://jungrdryas.bandcamp.com";
+  /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
+  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note, Birdie Jung and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+  test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
@@ -222,11 +263,12 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const watch = youtube.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
     const listen = music.getByRole("link", { name: "Listen on Bandcamp (opens in a new tab)" });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
+    // Birdie Jung's Art row has a track in its Link: the button goes there
+    await expect(listen).toHaveAttribute("href", MUSIC.link);
     // YouTube's row in the stand-in moves it, its share tag left off
     await expect(watch).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
     // Etsy's row points off Etsy, so the shop's own address stands
     await expect(shop).toHaveAttribute("href", SHOP);
-    await expect(listen).toHaveAttribute("href", BANDCAMP);
     for (const [link, id] of [[watch, "youtube"], [listen, "bandcamp"], [shop, "etsy"]] as const) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", "me noopener");
@@ -236,7 +278,8 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // and search engines are told the page links to them
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
-    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", BANDCAMP, SHOP]);
+    // and to the chapter that is in Notion alone (e2e/new-rows.spec.ts)
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.link, SHOP, "https://pots.denot-test.example/shop"]);
   });
 
   test("Midori Note's frame holds its film: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
@@ -279,8 +322,9 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     });
     await page.goto("/art");
     const music = chapter(page, "music");
-    // her row's Description, then her page's paragraph between its links
-    await expect(music.locator(".pg-art-words .pg-body")).toHaveText(["Sound baths for no one and vaporwave meditations.", "Recorded at home, at night."]);
+    // her row's Description, then her page's paragraph between its links, which are frames and not links in her words
+    await expect(music.locator(".pg-art-words .pg-body")).toHaveText([MUSIC.description, MUSIC.paragraph]);
+    await expect(music.locator(".pg-art-words .pg-body a")).toHaveCount(0);
     // her page's tracks, in its order: a mention named as Bandcamp names it, less her name; her own words; a bookmark's caption
     await expect(music.locator(".pg-tracks figcaption")).toHaveText(["Tonight\u2019s a drum", "Night bus", "Static"]);
     const frames = music.locator(".pg-tracks .pg-mount");

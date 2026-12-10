@@ -10,9 +10,10 @@
  * A heading is hers, to find her way round the page: it is not shown, and
  * neither is anything that is not words (a picture, a divider, an embed).
  * Lines are plain text with no em dashes (src/lib/notion/dashes.ts), as
- * every Notion word on the site is; a link keeps its words and loses its
- * address. The site lays the paragraphs over the chapter's Site Copy slots
- * (./art-words.ts).
+ * every Notion word on the site is. A paragraph that is one link from end
+ * to end keeps its address (`href`) and is a link on the page; a link
+ * inside a longer line keeps its words and loses its address. The site lays
+ * the paragraphs over the chapter's Site Copy slots (./art-words.ts).
  *
  * In a chapter with tracks, a line that is nothing but a link to a track on
  * Bandcamp (pasted as a link or as a mention), or a bookmark or embed of
@@ -21,17 +22,12 @@
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
+import { safeHref } from "@/lib/notion/href";
 import { payloadOf, richTextOf } from "@/lib/notion/payloads";
 import { plainText } from "@/lib/notion/properties";
 import type { RichRun } from "@/lib/notion/types";
 import { bandcampTrackFor } from "@/lib/media/bandcamp";
 import { headingLevel, LINES, type BodyBlock } from "./body-blocks";
-
-/** A track an Art row's page hangs: its address on Bandcamp, and the words its link was given ("" for none). */
-export type ArtBodyTrack = { url: string; words: string };
-
-/** An Art row's page as its chapter shows it: its paragraphs, and its tracks (none, but in a chapter with tracks). */
-export type ArtBody = { paragraphs: string[]; tracks: ArtBodyTrack[] };
 
 /** Words as paragraphs: parted at a blank line, spaces collapsed, no em dashes. */
 export function paragraphsOf(text: string): string[] {
@@ -40,6 +36,26 @@ export function paragraphsOf(text: string): string[] {
     .split(/\n[^\S\n]*\n/)
     .map((paragraph) => calmDashes(paragraph.replace(/\s+/g, " ").trim()))
     .filter(Boolean);
+}
+
+/** One paragraph of a chapter: its words, and where they go when the whole
+ *  paragraph is one link. */
+export type ArtLine = { text: string; href?: string };
+
+/** A track an Art row's page hangs: its address on Bandcamp, and the words its link was given ("" for none). */
+export type ArtBodyTrack = { url: string; words: string };
+
+/** An Art row's page as its chapter shows it: its paragraphs, and its tracks (none, but in a chapter with tracks). */
+export type ArtBody = { lines: ArtLine[]; tracks: ArtBodyTrack[] };
+
+/** Where a block's words go when every one of them is the same link to the
+ *  web (https only): a line with any words outside the link has none. */
+function wholeLink(runs: readonly RichRun[]): string | undefined {
+  const said = runs.filter((run) => (run.plain_text ?? run.text?.content ?? "").trim());
+  const first = said[0]?.href ?? said[0]?.text?.link?.url;
+  if (!first || !said.every((run) => (run.href ?? run.text?.link?.url) === first)) return undefined;
+  const href = safeHref(first);
+  return href && /^https:\/\//i.test(href) ? href : undefined;
 }
 
 /** Where a run of words links to: its link, or the page a mention of a link names. */
@@ -85,24 +101,38 @@ export function trackOf(block: BodyBlock): ArtBodyTrack | undefined {
 
 /**
  * An Art row's body (its blocks, as src/lib/notion/blocks.ts fetches them)
- * as its chapter's paragraphs and, with `tracks` (a chapter with tracks),
- * its tracks. A toggle heading's own children are read, the heading's
- * words are not.
+ * as its chapter's paragraphs, each with its address when it is one link,
+ * and, with `tracks` (a chapter with tracks), its tracks. A toggle heading's
+ * own children are read, the heading's words are not. A block parted into
+ * paragraphs by a blank line is words alone.
  */
-export function readArtBody(blocks: readonly ReadBlock[], { tracks = false }: { tracks?: boolean } = {}): ArtBody {
-  const out: ArtBody = { paragraphs: [], tracks: [] };
+export function readArtPage(blocks: readonly ReadBlock[], { tracks = false }: { tracks?: boolean } = {}): ArtBody {
+  const out: ArtBody = { lines: [], tracks: [] };
   const take = (block: BodyBlock) => {
     if (headingLevel(block)) {
       for (const child of block.children ?? []) take(child);
       return;
     }
     const track = tracks ? trackOf(block) : undefined;
-    if (track) out.tracks.push(track);
-    else if (LINES.has(block.type)) out.paragraphs.push(...paragraphsOf(plainText(richTextOf(block))));
+    if (track) {
+      out.tracks.push(track);
+      return;
+    }
+    if (!LINES.has(block.type)) return;
+    const runs = richTextOf(block);
+    const paragraphs = paragraphsOf(plainText(runs));
+    const href = paragraphs.length === 1 ? wholeLink(runs) : undefined;
+    out.lines.push(...paragraphs.map((text) => ({ text, ...(href ? { href } : {}) })));
   };
   for (const block of blocks) take(block);
   return out;
 }
 
+/** An Art row's body as its chapter's paragraphs, each with its address when it is one link. */
+export const readArtLines = (blocks: readonly ReadBlock[]): ArtLine[] => readArtPage(blocks).lines;
+
+/** An Art row's body as its chapter's paragraphs, words alone. */
+export const readArtBody = (blocks: readonly ReadBlock[]): string[] => readArtLines(blocks).map((line) => line.text);
+
 /** Whether a body says anything the site shows: a paragraph, or a track. */
-export const artSaysAnything = (body: ArtBody) => body.paragraphs.length > 0 || body.tracks.length > 0;
+export const artSaysAnything = (body: ArtBody) => body.lines.length > 0 || body.tracks.length > 0;

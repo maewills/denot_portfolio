@@ -45,7 +45,7 @@ export const EVENTS = {
   /** A Field Notes note was shown (src/components/field-notes/FieldNoteTracker.tsx). */
   fieldNoteOpened: "field_note_opened",
   /** A link to one of Megan's profiles (marked data-social="linkedin"), or to
-   *  her art elsewhere (data-social="youtube", "bandcamp", "etsy"), was clicked. */
+   *  her art elsewhere (data-social="youtube", "bandcamp", "etsy", or the host of a chapter added in Notion), was clicked. */
   socialClicked: "social_clicked",
   /** A button on the link-in-bio page (/links) was clicked. */
   linkInBioClicked: "link_in_bio_clicked",

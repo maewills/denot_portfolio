@@ -23,7 +23,7 @@ const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_
 
 /** What llms.txt is written from: the site's content, as its sibling
  *  builders take it. Only `copy` is required; the rest default to none. */
-export type LlmsContent = Pick<SiteContent, "copy"> & Partial<Pick<SiteContent, "filed" | "links" | "artOff">>;
+export type LlmsContent = Pick<SiteContent, "copy"> & Partial<Pick<SiteContent, "filed" | "links" | "artOff" | "newWork" | "newArt">>;
 
 /** `content.filed`: the chapter a Work row in Notion files each piece of
  *  work under (src/lib/pages/work-words.ts, filedUnder). `content.links`: the
@@ -32,14 +32,14 @@ export type LlmsContent = Pick<SiteContent, "copy"> & Partial<Pick<SiteContent, 
  *  `content.artOff`: the Art page's chapters an unticked Art row takes off
  *  it, left out here too. `notes`: the Field Notes to list. */
 export function llmsText(
-  { copy, filed = {}, links = {}, artOff = [] }: LlmsContent,
+  { copy, filed = {}, links = {}, artOff = [], newWork = [], newArt = [] }: LlmsContent,
   notes: { title: string; path: string; description?: string }[] = [],
 ): string {
   const t = copyReader(copy);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const cv = cvWithWords(t);
-  const entries = entriesWithWords(t, { filed });
+  const entries = entriesWithWords(t, { filed, extra: newWork });
   const lines = [
     `# ${name}`,
     "",
@@ -92,9 +92,9 @@ export function llmsText(
     "",
     // the chapters on the Art page: an unticked Art row takes one off (src/lib/site/art.ts)
     ...(isChapterOn(DRAWINGS_CHAPTER, artOff) ? [link(t("art.ui.drawings.heading"), `${ART_PATH}#${DRAWINGS_CHAPTER}`, t("art.ui.drawings.intro"))] : []),
-    ...chaptersOn(artSectionsWithWords(t), artOff).map((section) =>
-      section.place
-        ? `- [${section.title}](${elsewhereUrl(section.place, links)}): ${section.body.join(" ").replace(/\s+/g, " ").trim()}`
+    ...chaptersOn(artSectionsWithWords(t, newArt), artOff).map((section) =>
+      section.visit || section.place
+        ? `- [${section.title}](${section.visit?.url ?? elsewhereUrl(section.place!, links)}): ${section.body.join(" ").replace(/\s+/g, " ").trim()}`
         : link(section.title, `${ART_PATH}#${section.id}`, section.body.join(" ")),
     ),
     "",

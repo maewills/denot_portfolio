@@ -3,8 +3,9 @@
  *
  * Each chapter of the page has a row in Notion (Kind = Art), its Slug the
  * chapter's id: `drawings` (Image-making), `dance`, `world-zombie-day`,
- * `fiction`, `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The
- * Etsy shop). Its pictures (src/lib/notion/rows.ts, readArtPictures) are:
+ * `fiction`, `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop),
+ * or a chapter that is in Notion alone (src/lib/pages/new-rows.ts). Its
+ * pictures (src/lib/notion/rows.ts, readArtPictures) are:
  *
  *  - in Image-making, her image-making, in place of the drawings the code
  *    holds (DRAWINGS in src/lib/site/art.ts), which show while the row has none;

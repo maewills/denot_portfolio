@@ -28,10 +28,16 @@
  * `pictures` with alt text and a caption.
  *
  * The row also holds the chapter's words: its Title, its Description and
- * its page are the chapter's title and paragraphs, over the code's here
+ * its page are the chapter's title and paragraphs, over the code's here,
+ * and its Link is where the chapter's button goes
  * (src/lib/pages/art-words.ts). In a chapter with tracks, a line of its page
  * that is a link to a track on Bandcamp hangs that track, its words the
  * caption (src/lib/pages/art-body.ts).
+ *
+ * To add a chapter, add an Art row with a new Slug (or none: its Title
+ * makes one) and tick Published: it follows the chapters here, in its
+ * Order, with its words, its pictures and a button to its Link
+ * (src/lib/pages/new-rows.ts). Until it has a picture it shows an easel.
  *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
@@ -93,7 +99,7 @@ export type ArtSection = {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
-  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop";
+  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop" | "easel";
   body: string[];
   pictures: Picture[];
   /** Where the chapter's art is, off this site: a button under its words (ELSEWHERE). */
@@ -102,6 +108,12 @@ export type ArtSection = {
   video?: ArtVideo;
   /** Tracks, each in a frame of its own, in place of its plate (chapterTracks). */
   tracks?: ArtTrack[];
+  /** Made from an Art row in Notion whose Slug the code does not have
+   *  (src/lib/pages/new-rows.ts): its words are the row's own, not slots. */
+  fromNotion?: true;
+  /** A row-made chapter's button: its row's Link, and the place whose site
+   *  that is, when it is one of ELSEWHERE's. */
+  visit?: { url: string; place?: Elsewhere };
 };
 
 export const SECTIONS: ArtSection[] = [
@@ -155,7 +167,8 @@ export const SECTIONS: ArtSection[] = [
     },
   },
   {
-    // Birdie Jung, her music: its words are her Art row's (Slug `music`)
+    // her music, as Birdie Jung, on Bandcamp: its words are her Art row's
+    // (Slug `music`), and so are its tracks, a link to each on its page
     id: "music",
     title: "Birdie Jung",
     plate: "record",
@@ -179,15 +192,15 @@ export const SECTIONS: ArtSection[] = [
 
 /**
  * Her art elsewhere: Midori Note, her YouTube channel, Birdie Jung, her
- * music on Bandcamp, and her Etsy shop, each a chapter's `place`. Its button
- * carries its mark (SocialIcon.tsx, under its id), its words the Site Copy
- * slot `art.link.<id>`, and a click on it is counted as social_clicked with
- * its id as `network`.
+ * music on Bandcamp, and her Etsy shop, each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
+ * under its id), its words the Site Copy slot `art.link.<id>`, and a click
+ * on it is counted as social_clicked with its id as `network`.
  *
- * The address is the one here until the slot's Site Copy row has one in its
- * Link: then that, if it is https on the place's own site (`hosts`, or a
- * subdomain of one, as an Etsy shop's or a Bandcamp artist's own address
- * is), so a slip in Notion never sends anyone somewhere else.
+ * The address is the one here until the chapter's Art row has one in its
+ * Link, or else the slot's Site Copy row (src/lib/pages/art-words.ts,
+ * artLinks): then that, if it is https on the place's own site (`hosts`, or
+ * a subdomain of one, as an Etsy shop's own address is, and every Bandcamp
+ * artist's), so a slip in Notion never sends anyone somewhere else.
  */
 export const ELSEWHERE = [
   { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
@@ -279,8 +292,15 @@ export function chapterTracks(section: Pick<ArtSection, "id" | "tracks">, links:
 
 /** Each chapter's place off this site, in the page's order, at its address
  *  (elsewhereUrl): what search engines and llms.txt are told of. */
-export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: Record<string, string> | undefined): string[] {
-  return sections.flatMap((section) => (section.place ? [elsewhereUrl(section.place, links)] : []));
+export function placesOf(sections: readonly Pick<ArtSection, "place" | "visit">[], links: Record<string, string> | undefined): string[] {
+  return sections.flatMap((section) => (section.visit ? [section.visit.url] : section.place ? [elsewhereUrl(section.place, links)] : []));
+}
+
+/** Which of ELSEWHERE's places an https address is on, if any. */
+export function placeOf(address: string): Elsewhere | undefined {
+  const url = parseUrl(address.trim());
+  if (url?.protocol !== "https:") return undefined;
+  return ELSEWHERE.find((place) => place.hosts.some((home) => url.hostname === home || url.hostname.endsWith(`.${home}`)))?.id;
 }
 
 /** Image-making's id: the drawings' chapter, the page's first. */

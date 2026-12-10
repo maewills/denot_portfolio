@@ -69,7 +69,7 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
           </div>
 
           <p className="work-all relative z-10" style={{ textAlign: "center" }}>
-            <Link href="/work" className="pg-more-link">{`${t("work.all")} →`}</Link>
+            <Link href="/work" className="pg-more-link"><span className="pencil-underline">{t("work.all")}</span> →</Link>
           </p>
         </section>
 

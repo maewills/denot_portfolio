@@ -12,13 +12,13 @@ import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-lines";
 import { withPageBodies } from "@/lib/pages/page-words";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { ART_PATH, PERSON, PROFILES } from "@/lib/site/person";
 
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
-// the frame (nav, footer) and the Follow block are drawn and tested on their own
+// the frame (nav, footer) is drawn and tested on its own
 vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
-vi.mock("@/components/FollowBlock", () => ({ FollowBlock: () => null }));
 
 let n = 0;
 const block = (type: string, text: string): ReadBlock => ({ id: `b${++n}`, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as ReadBlock;
@@ -73,12 +73,74 @@ describe("the About page", () => {
     expect(texts(".pg-body", facets[3])).toEqual(["She draws."]);
     expect(facets[3].querySelector("a")?.getAttribute("href")).toBe(ART_PATH);
     expect(facets[3].querySelector("a")?.textContent).toBe("See the art");
+    // its words carry their own pencil line, so a line they wrap onto keeps one
+    expect(facets[3].querySelector("a > .pencil-underline")?.textContent).toBe("See the art");
     expect(facets[0].querySelector(".pg-facet-heading")?.textContent).toBe("Studios");
     expect(texts(".pg-body", facets[0])).toEqual(PERSON.facets[0].body);
     expect(texts(".pg-questions dt")).toEqual(["Who?"]);
     expect(texts(".pg-questions dd")).toEqual(["Her."]);
-    const github = document.querySelector('#elsewhere ~ ul a[data-social="github"]');
+    // Elsewhere's profile line, from a body written before it had a Contact part, names the profile in the box
+    const github = document.querySelector('.pg-facts a[data-social="github"]');
     expect(github?.getAttribute("href")).toBe(PROFILES[0].href);
-    expect(texts(".pg-list-note", github!)).toEqual(["octo · Code"]);
+    expect(github?.textContent).toBe("octo");
+    expect(github?.nextElementSibling?.textContent).toBe("Code");
+  });
+
+  it("lists under Elsewhere her writing here, then each venture on its own site, in its Work row's words", async () => {
+    await draw({}, { "book.project.deadgoodclub.name": "The Dead Good Club", "book.project.repothem.url": "https://example.com/repo", "book.project.repothem.site": "the repo" });
+    const list = document.querySelector("#elsewhere ~ ul")!;
+    const items = [...list.querySelectorAll("li > a")];
+    expect(items.map((a) => a.querySelector(".pg-list-name")?.textContent)).toEqual([DEFAULT_COPY["profile.ui.notes"], "Starboard Manifest", "The Dead Good Club", "REPO THEM"]);
+    expect(items.map((a) => a.getAttribute("href"))).toEqual(["/field-notes", "https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://example.com/repo"]);
+    expect(items[0].getAttribute("target")).toBeNull();
+    for (const venture of items.slice(1)) {
+      expect(venture.getAttribute("target")).toBe("_blank");
+      expect(venture.getAttribute("rel")).toBe("noopener");
+    }
+    expect(items[1].querySelector(".pg-list-note")?.textContent).toBe("starboardmanifest.com · Daily Vision Board App");
+    expect(items[3].querySelector(".pg-list-note")?.textContent).toBe("the repo · A Notion-powered CMS");
+    // no profile here: they are in the box under In short, and the footer
+    expect(list.querySelector("[data-social]")).toBeNull();
+  });
+
+  it("gives the ways to reach her between the corners: her address, then each profile she posts on, and nothing else", async () => {
+    await draw({});
+    const box = document.querySelector(".pg-bio dl.pg-facts")!;
+    const primary = PROFILES.filter((profile) => profile.primary);
+    expect(primary.length).toBeLessThan(PROFILES.length);
+    expect(texts("dt", box)).toEqual([DEFAULT_COPY["profile.ui.facts.contact"], ...primary.map((profile) => profile.label)]);
+    const [mail, ...links] = [...box.querySelectorAll("dd > a")];
+    expect(mail.getAttribute("href")).toBe(`mailto:${PERSON.email}`);
+    expect(mail.textContent).toBe(PERSON.email);
+    expect(mail.querySelector('svg[data-icon="mail"]')?.getAttribute("aria-hidden")).toBe("true");
+    expect(links).toHaveLength(primary.length);
+    links.forEach((link, i) => {
+      const profile = primary[i];
+      expect(link.getAttribute("href")).toBe(profile.href);
+      // hers, said to search engines; opened apart; counted as social_clicked
+      expect(link.getAttribute("rel")).toBe("me noopener");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("data-social")).toBe(profile.id);
+      expect(link.textContent).toBe(profile.handle);
+      expect(link.querySelector(`svg[data-icon="${profile.id}"]`)?.getAttribute("aria-hidden")).toBe("true");
+      expect(link.nextElementSibling?.className).toBe("pg-facts-note");
+      expect(link.nextElementSibling?.textContent).toBe(profile.note);
+    });
+    // the dark "Follow" box is gone from this page: the box above says it once
+    expect(document.querySelector(".pg-follow")).toBeNull();
+    for (const gone of ["Full name", "Also known as", "Handle", "Based in", "Founder of"]) expect(texts("dt", box)).not.toContain(gone);
+  });
+
+  it("names each profile in the box as Notion does, from Site Copy or the body's Contact", async () => {
+    await draw(
+      { about: body(h2("Contact"), li("Code shelf (octo): Things I make")) },
+      { "profile.ui.facts.contact": "Write to me", "profile.social.threads.note": "Sketches" },
+    );
+    const box = document.querySelector(".pg-facts")!;
+    expect(texts("dt", box).slice(0, 2)).toEqual(["Write to me", "Code shelf"]);
+    const github = box.querySelector('a[data-social="github"]')!;
+    expect(github.textContent).toBe("octo");
+    expect(github.nextElementSibling?.textContent).toBe("Things I make");
+    expect(box.querySelector('a[data-social="threads"]')?.nextElementSibling?.textContent).toBe("Sketches");
   });
 });

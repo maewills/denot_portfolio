@@ -427,12 +427,16 @@ body::before {
   gap: 0.65rem;
 }
 
+/* The stroke is drawn under the words' descenders (the p of Sponsors), not
+   across them. These buttons keep to one line (.btn, white-space); one that
+   may wrap carries its words in a .pencil-underline span instead
+   (site-pages.css, .pg-sponsor-actions). */
 .btn-secondary::before {
   content: "";
   position: absolute;
   left: 0.2rem;
   right: 0.2rem;
-  bottom: calc(50% - 0.95em);
+  bottom: calc(50% - 1.1em);
   height: 0.42em;
   background: var(--orn-pencil-line) left bottom / 100% 100% no-repeat;
   pointer-events: none;
@@ -597,6 +601,7 @@ h2.text-display,
 
 /* Pull quote styling */
 .pull-quote {
+  --sprig: 2.6rem;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   line-height: 1.3;
@@ -604,20 +609,37 @@ h2.text-display,
   color: var(--color-pumpkin);
   font-style: italic;
   margin: var(--space-2xl) 0;
-  padding-left: 3.4rem;
-  position: relative;
 }
 
-.pull-quote::before {
+/* A sprig in the margin of a quote: the one treatment for every quote that
+   wears one (About on the home page, the About page, a case study's field
+   notes, a quote in a Field Notes post). The sprig stands level with the
+   first line, never above the quote into the label over it; the words keep
+   clear of it by over half its width; and the quote is at least as tall as
+   the sprig, so a short quote does not leave it hanging into what follows.
+   --sprig is its width; its height keeps the drawing's shape (80 by 150). */
+.sprig-quote {
+  --sprig-top: 0.2em;
+  position: relative;
+  min-height: calc(var(--sprig-top) + var(--sprig, 2.4rem) * 1.875);
+  padding-left: calc(var(--sprig, 2.4rem) * 1.6);
+}
+.sprig-quote::before {
   content: "";
   position: absolute;
   left: 0;
-  top: -0.5rem;
-  width: 2.6rem;
-  height: 4.9rem;
+  top: var(--sprig-top);
+  width: var(--sprig, 2.4rem);
+  height: calc(var(--sprig, 2.4rem) * 1.875);
   background: var(--color-pumpkin);
   -webkit-mask: var(--orn-sprig) center / contain no-repeat;
   mask: var(--orn-sprig) center / contain no-repeat;
+}
+/* On a phone a smaller sprig, so the words keep their width */
+@media (max-width: 640px) {
+  .sprig-quote {
+    --sprig: 2rem;
+  }
 }
 
 /* Sophisticated section transitions */
@@ -690,6 +712,78 @@ h2.text-display,
   right: 0;
   bottom: 0;
   transform: rotate(180deg);
+}
+
+/* The home Intro's card, set as a pencil edit (Intro.tsx): a set-up line
+   with the words it quotes struck through in pencil, the turn set large in
+   italic and underlined in pencil from the thing it finds, and the lines
+   that answer it. It is as tall as the list beside it, its words in the
+   middle, so its two florals frame the row and the two columns balance. */
+.content-block.intro-edit {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3.75rem 3.5rem;
+}
+.intro-edit p {
+  text-wrap: pretty;
+}
+.intro-setup {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+/* Struck through, not taken out: the stroke is drawn a little above the
+   middle of the words (where a pencil strikes lower-case letters), on each
+   line they wrap onto, and the words go grey under it. They still read as
+   they are; the stroke is drawn, not said. */
+.intro-struck {
+  padding: 0 0.1em;
+  color: var(--color-ash);
+  background: var(--orn-pencil-line) left 62% / 100% 0.5em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.intro-edit .intro-turn {
+  margin-top: 0.7rem;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+/* The underline is thinner than a link's, for words this size, and the
+   line-height above leaves it clear of a wrapped second line */
+.intro-turn .pencil-underline {
+  padding-bottom: 0.3em;
+  background-size: 100% 0.3em;
+}
+.intro-then {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--color-charcoal);
+}
+.intro-edit .intro-then {
+  margin-top: 1.4rem;
+}
+.intro-edit .intro-then + .intro-then {
+  margin-top: 0.4em;
+}
+/* On a phone the card is one column's width: less padding, so the turn
+   keeps a few words to a line */
+@media (max-width: 640px) {
+  .content-block.intro-edit {
+    padding: 3rem 1.75rem;
+  }
 }
 
 /* ─── Utility Classes ────────────────────────────────────────────────────── */
@@ -1143,19 +1237,32 @@ h2.text-display,
   transform: rotate(180deg);
 }
 
-/* Pencil: an underline that follows the words onto each line, and an arrow */
+/* Pencil: an underline that follows the words onto each line, and an arrow.
+   The padding is the stroke's own room, so it is drawn under the words'
+   descenders, not through them. A link whose words may wrap on a phone
+   carries them in a .pencil-underline span: a line drawn on the link's own
+   box runs under its last line only, or through the words when it is pinned
+   to the box's middle (.btn-secondary). Lines of these words need a
+   line-height of about 1.5 or more, or the stroke meets the next line. */
 .pencil-underline {
-  padding-bottom: 0.16em;
-  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  padding-bottom: 0.34em;
+  background: var(--orn-pencil-line) left bottom / 100% 0.34em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+.pencil-arrow {
+  padding-right: 2.85rem;
+}
+/* The arrow takes no room on the line (its right margin gives back its
+   width and gap): it rides in the link's right padding, so when the words
+   wrap it stays with the last word instead of falling onto a line alone */
 .pencil-arrow::after {
   content: "";
   display: inline-block;
   width: 2.2rem;
   height: 1rem;
   margin-left: 0.65rem;
+  margin-right: -2.85rem;
   vertical-align: middle;
   background: var(--orn-pencil-arrow) center / contain no-repeat;
   transition: transform 0.25s var(--ease-smooth);
@@ -1502,6 +1609,26 @@ html[data-menu="open"] .cookie-pocket {
   position: absolute;
   top: 2.75rem;
   left: calc(100% + 2rem);
+}
+/* The About band's words (HowWeWork.tsx), side by side in one column: each
+   paragraph a line's space from the next, as a line break leaves it,
+   whichever paragraphs are there (an emptied one leaves no gap), the pull
+   quote standing off them, then the link on and the library card. */
+.about-copy > .text-body + .text-body {
+  margin-top: 1.7em;
+  margin-top: 1lh;
+}
+.about-copy > .pull-quote {
+  margin: 2.5rem 0;
+}
+.about-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 2rem;
+}
+.about-card {
+  margin-top: 3rem;
 }
 @media (max-width: 1023px) {
   .hero-bookplate {
@@ -2304,7 +2431,8 @@ html[data-menu="open"] .cookie-pocket {
   font-family: var(--font-display);
   font-size: 1.7rem;
   font-weight: 500;
-  line-height: 1.08;
+  /* room between the lines for the pencil stroke under each one */
+  line-height: 1.16;
   letter-spacing: -0.02em;
   color: var(--color-ink);
   overflow-wrap: anywhere;
@@ -2316,7 +2444,8 @@ html[data-menu="open"] .cookie-pocket {
    darker when the card is pointed at. (The double line drawn elsewhere was
    too busy under a title that runs to three or four lines.) */
 .fn-card-underline {
-  padding-bottom: 0.08em;
+  /* under the descenders (the g of merge), not across them */
+  padding-bottom: 0.17em;
   background: var(--orn-pencil-stroke) left bottom / 100% 0.16em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -2741,26 +2870,15 @@ html[data-menu="open"] .cookie-pocket {
 .fn-prose .n-children {
   padding-left: 1.6rem;
 }
+/* Its sprig is the site's (.sprig-quote, "A sprig in the margin of a quote") */
 .fn-prose .n-quote {
-  position: relative;
   margin: 2em 0;
-  padding: 0.15em 0 0.15em 3.2rem;
+  padding-block: 0.15em;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.3rem, 2.3vw, 1.6rem);
   line-height: 1.45;
   color: var(--color-ink);
-}
-.fn-prose .n-quote::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -0.3rem;
-  width: 2.4rem;
-  height: 4.5rem;
-  background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-sprig) center / contain no-repeat;
-  mask: var(--orn-sprig) center / contain no-repeat;
 }
 .fn-prose .n-quote .n-block {
   margin-bottom: 0.6em;

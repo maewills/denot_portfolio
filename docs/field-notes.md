@@ -111,7 +111,9 @@ ones:
   `world-zombie-day`, `fiction`, `youtube`, `music`, `etsy`): its **Desktop Image** and **Mobile Image**
   are the chapter's pictures, and its **Text** their words. **Published**
   unticked takes the chapter off the Art page; **Hidden** ticked keeps it,
-  with the code's pictures.
+  with the code's pictures. A ticked Work or Art row with a new Slug adds
+  work or a chapter, with no code
+  ([Adding work or a chapter from Notion](site-copy.md#adding-work-or-a-chapter-from-notion)).
 
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 - **Page**: one of the site's pages, by its **Slug** (`cv`, `about`,

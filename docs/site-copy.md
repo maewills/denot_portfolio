@@ -74,7 +74,9 @@ the fallback. See [CLAUDE.md](../CLAUDE.md).
 These slots can be emptied to remove a line:
 
 - `intro.builds.1` to `intro.builds.5`: the "Denot builds:" list.
-- `intro.card.2` to `intro.card.4`: the lines on the intro card after the first.
+- `intro.card.2` to `intro.card.4`: the lines on the intro card after the
+  first (the turn, then the lines that answer it; see
+  [Words to edit with care](#words-to-edit-with-care)).
 - `privacy.use.1` to `4` and `privacy.rights.1` to `5`: list items on the
   privacy page.
 - `terms.responsibilities.1` to `5`: list items on the terms page.
@@ -108,13 +110,13 @@ Titles are `area.name`, so rows sort into groups:
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
-| `profile.ui.` | The About page's own headings, buttons and fact labels |
-| `follow.` | The heading of the "Follow @maewills" block |
+| `profile.ui.` | The About page's own headings, buttons, and the label over her address in the box of ways to reach her (`facts.contact`) |
+| `follow.` | The heading of the "Follow @maewills" block under a field note |
 | `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop): `link.youtube`, `link.bandcamp` and `link.etsy`, the words on each chapter's button (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button; `section.music.track.1`…, the caption under each of Birdie Jung's tracks (the track itself in the row's Link), `track.from`, the words under whose it is on each track's frame, `track.play`, `{title}`: what a screen reader hears for its play button, and `track.open`, `{title}`: for its link when Bandcamp could not be asked for its player |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop): `link.youtube`, `link.bandcamp` and `link.etsy`, the words on each chapter's button, and `link.other`, `{site}`: the words on the button of a chapter added in Notion whose Link is anywhere else (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button; `section.music.track.1`…, the caption under each of Birdie Jung's tracks (the track itself in the row's Link), `track.from`, the words under whose it is on each track's frame, `track.play`, `{title}`: what a screen reader hears for its play button, and `track.open`, `{title}`: for its link when Bandcamp could not be asked for its player |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
@@ -199,7 +201,7 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
 | `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
 | `art.link.youtube` | "Watch on YouTube" | Optional: moves Midori Note's button from `https://www.youtube.com/@MidoriNoteDreamwave`, on YouTube only (`youtube.com` or `youtu.be`) |
-| `art.link.bandcamp` | "Listen on Bandcamp" | Optional: moves Birdie Jung's button from `https://jungrdryas.bandcamp.com`, on Bandcamp only (`bandcamp.com` or an artist's own `<name>.bandcamp.com`) |
+| `art.link.bandcamp` | "Listen on Bandcamp" | Optional: moves Birdie Jung's button from `https://jungrdryas.bandcamp.com`, on Bandcamp only (`bandcamp.com` or an artist's own `<name>.bandcamp.com`). The chapter's Art row's Link does the same, and wins |
 | `art.link.etsy` | "Shop on Etsy" | Optional: moves The Etsy shop's button from `https://www.etsy.com/shop/ilfuoco`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
 | `art.section.youtube.video` | "Serendipity Stream", the film's caption | Optional: changes the film in Midori Note's frame from `https://www.youtube.com/watch?v=UqOwXgdIz-o` to another YouTube or Vimeo film |
 | `art.section.music.track.1`, `.track.2`… | "1015 Con Science", "Tonight’s a drum": each track's caption | Optional: changes the track in that frame of Birdie Jung's to another track on Bandcamp (`https://<artist>.bandcamp.com/track/<name>`). Her Art row's page gives the whole list instead, when it links to any track |
@@ -225,8 +227,8 @@ ignored, so a slip never sends a supporter somewhere else.
   are in the code (`INVOLVED` in `src/lib/site/sponsor.ts`); a Link moves
   one, on the project's own site only.
 - **Her art elsewhere** (`art.link.*`): her YouTube channel, Midori Note,
-  her music on Bandcamp, Birdie Jung, and her Etsy shop, each a chapter of
-  the Art page (V, VI and VII, with every chapter on it) with a button
+  her music as Birdie Jung, on Bandcamp, and her Etsy shop, each a chapter
+  of the Art page (V, VI and VII) with a button
   under its paragraphs, given as the page's `relatedLink` in its structured
   data and listed in `llms.txt`. Their addresses are in the code
   (`ELSEWHERE` in `src/lib/site/art.ts`); a Link moves one, on that site
@@ -289,11 +291,20 @@ page on a phone and on a wide screen:
 
 - **`hero.title`** is animated letter by letter. A much longer word may wrap.
 - **`xd.before.1` to `6`** are sized to fill the slider exactly.
+- **The home Intro's card (`intro.card.1` to `4`)** is set as a pencil edit.
+  Words in quotation marks in `intro.card.1` (`"build the thing."`) are
+  struck through in pencil; with none, nothing is struck. `intro.card.2` is
+  the turn: set large in italic and underlined in pencil from its first
+  "the", "a" or "an" to its end (the whole line when it has none), so keep
+  it short, one line on a wide screen. `intro.card.3` and `4` answer it in
+  smaller words under it. Emptying `intro.card.2` leaves the card with no
+  turn (src/components/home/pencil-edit.ts).
 - **The book (`book.`, `book.project.`)** has fixed-size pages. On the book's
   pages a project shows its `name`, `tagline`, `year`, `role`, `hook`,
   `problem`, `proof.*` and `shotCaption`. Keep `name` under about 20
   characters and `problem` under about 300, or they can run past the page.
-  Everything else shows only in the case study, which grows to fit.
+  Everything else shows only in the case study, which grows to fit. The
+  proof is the book's alone: the case study leaves it out.
 - **Link words feed analytics.** The "Say hello!" and "Portfolio" links are
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
@@ -395,7 +406,7 @@ them out to the pixel as before.
 | `src/lib/pages/held-slots.ts` | Which slots a Work or Art row fills (`heldSlots`), so seeding gives none a Site Copy row |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows', Page rows' and Art rows' words laid over it), pictures |
 | `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; Art rows' Title and Description into `artWords`; each Page row by its Slug into `pageRows` |
-| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs and, in Birdie Jung's, its tracks (`readArtBody`), and laying the row's words over the chapter's slots (`artCopy`, `artTrackSlots`) |
+| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs, each a link where it is one, and, in Birdie Jung's, its tracks (`readArtPage`), and laying the row's words and links over the chapter's slots (`artCopy`, `artLinks`, `artTrackSlots`) |
 | `src/lib/media/bandcamp.ts`, `src/lib/content/bandcamp-tracks.ts`, `src/components/art/ArtTrack.tsx` | Knowing a track on Bandcamp and reading its page for its number, name and cover; fetching that page on the server, kept a day, and the cover passed through the media route; the track in its frame, its player loaded only when pressed |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
@@ -434,6 +445,49 @@ Notion off, and one reading every slot from the stand-in.
 | Text nodes | Every page | Identical |
 | `<head>` | Every page | Identical except one fix: `/privacy` and `/terms` now name themselves as canonical instead of the home page |
 | States reached by clicking | Case-study window, reopened cookie banner, phone menu, merge game in play | Identical |
+
+## Adding work or a chapter from Notion
+
+A new piece of work, or a new chapter of the Art page, needs no code. Add a
+row to the **🎃 Denot content** database, give it a **Title**, set its
+**Kind**, and tick **Published**: it is on the site within a minute or so.
+Untick Published (or tick **Hidden**) and it is a draft again, shown nowhere.
+
+**Slug** is the row's address (`tide-tables` is `/work/tide-tables`):
+lower-case letters, digits and hyphens. Leave it empty and the Title makes
+one ("Tide Tables" is `tide-tables`). Keep it once the row is live: changing
+it moves the page. A Slug the code already has (`starboard`, `dance`) is
+that work's or chapter's own row instead, as the next sections describe.
+
+**Kind = Work** adds a plate to the Work page and a case study at
+`/work/<slug>`, in the sitemap, the page's structured data and `llms.txt`:
+
+| The row | Shows as |
+|---|---|
+| **Title**, **Work Type**, **Description** | Its name, its kind and its line |
+| **Role**, **Client** | The facts on its card (each left out when empty) |
+| **Theme** | The chapter of the Work page it is under, by the chapter's name; with none, the first |
+| **Link** | Its "Visit" link; a `Link:` line in **Text** is that link's words, else the address's host |
+| **Desktop Image**, **Mobile Image** | Its pictures, in the computer and phone frames; **Text**'s `Alt:` lines describe them, and a `Credit:` line says whose they are |
+| The row's page | Its story: the opening paragraphs, then the lists under the headings **What I did** and **What came of it** (or **Outcomes**) |
+
+A part the row leaves empty is left out, never filled in. Until it has a
+picture its plate shows one of the site's drawings. It is not one of the
+book's Selected Work, which stays the code's.
+
+**Kind = Art** adds a chapter to the Art page, after the chapters the code
+has, in the rows' **Order**:
+
+| The row | Shows as |
+|---|---|
+| **Title** | The chapter's title |
+| **Description** | Its opening paragraph |
+| The row's page | The paragraphs after it; one that is a single link, as a track's name linked to the track, is a link on the page |
+| **Desktop Image**, **Mobile Image**, **Text** | Its pictures and their words, in the chapter's frame; until it has one, a drawn easel |
+| **Link** | A button under its words, in a new tab (https only): on YouTube, Bandcamp or Etsy it takes that place's mark and words, anywhere else it says "Visit <site>" (`art.link.other`) |
+
+A new row has no Site Copy slots: its words are in the row alone, and
+seeding adds none for it (`src/lib/pages/new-rows.ts`).
 
 ## A piece of work's own row
 
@@ -516,7 +570,7 @@ these headings, whatever their level or case (`src/lib/pages/work-body.ts`):
 | The problem | `.problem` | (not shown) |
 | What I did (or Approach) | `.approach` | `.did.1`, `.did.2`… |
 | Decisions | `.decision.1`… | (not shown) |
-| The proof | `.proof.figure` (its bold opening words) and `.proof.caption` | (not shown) |
+| The proof | `.proof.figure` (its bold opening words) and `.proof.caption`, shown in the book only, never on the case study's own page | (not shown) |
 | What came of it (or Outcomes) | `.outcome.1`… | `.outcome.1`… |
 | Field notes | `.note.1`… | (not shown) |
 | What's next (or What I'd do next) | `.next` | (not shown) |
@@ -716,9 +770,10 @@ If you're working on a digital product, learning experience, website, ...
 |---|---|---|
 | (the words before the first heading) | The title page: a `Job title:` line, a `Roles:` line (the roles under her name, commas between), and the line under them | `profile.jobTitle`, `profile.role.1`…, `profile.tagline` |
 | **In short** (or Bio, Short bio) | Her one-sentence bio, in the third person | `profile.description` |
+| **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer, `/links` and the Follow box under each field note). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **Elsewhere** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`. Matched by label; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
+| **Elsewhere** | A list item for Field Notes, `Field Notes: note`, matched by its name. Starboard Manifest, Dead Good Club and REPO THEM follow it on the page, each linking to its own site in its Work row's words (Title; Work Type as its line; Link and its `Link:` line as the address), so they are not written here. A body written before it had a Contact part may keep its profiles here, matched by label alone | `profile.ui.notes`, `.notesNote` |
 
 These words are who she is everywhere, not on the About page alone: her job
 title is in the CV's header, her roles and line on the Links page, and all of
@@ -736,6 +791,10 @@ Product, UX and web designer in London. Founder of Denot, Starboard Manifest and
 ## In short
 Megan Aileen Williams is a London-based product, UX and web designer, ...
 
+## Contact
+- GitHub (maewills): Code, experiments and things built in the open
+- LinkedIn (in/maewills): Career, recommendations and longer posts
+
 ## Founder, builder, designer, artist
 ### Founder
 Heading: Denot, Starboard Manifest and The Dead Good Club
@@ -748,8 +807,7 @@ Link: See the work
 Denot is Megan Aileen Williams's one-person design and development studio in London. ...
 
 ## Elsewhere
-- GitHub (maewills): Code, experiments and things built in the open
-- LinkedIn (in/maewills): Career, recommendations and longer posts
+- Field Notes: Her writing, on this site
 ```
 
 ### The Links page (`links`)
@@ -884,8 +942,9 @@ These terms of service are subject to change without notice. ...
 | **Dance**, **World Zombie Day: London**, **Fiction**, **Midori Note**, **Birdie Jung**, **The Etsy shop** (each its title) | The chapter's paragraphs: the whole list | `art.section.<id>.title`, `art.section.<id>.body.1`… |
 
 Keep `{name}` in the intro where her name, a link to the About page, goes.
-The drawings and chapters are the code's: adding one takes a change to the
-code (`src/lib/site/art.ts`). The pictures set on Art rows, and the words
+The drawings and these chapters are the code's (`src/lib/site/art.ts`); a
+new chapter is added with an Art row of its own
+([Adding work or a chapter from Notion](#adding-work-or-a-chapter-from-notion)). The pictures set on Art rows, and the words
 of the chapters' own pictures, stay with the Art rows and Site Copy.
 
 A chapter's own Art row is the one place for its words: where the row has a
@@ -1067,8 +1126,9 @@ each keeping its own frame, and the page's structured data and `/llms.txt`
 leave it out too. Unticking Image-making takes the drawings off. Tick
 **Hidden** instead to keep the chapter but have the site pass over the row,
 so the chapter shows the code's pictures (a row ticked Hidden is passed over
-whether Published is ticked or not). A chapter with no row at all stays. A
-chapter is added only in the code (`SECTIONS` in `src/lib/site/art.ts`).
+whether Published is ticked or not). A chapter with no row at all stays. To
+add a chapter, add a row with a new Slug
+([Adding work or a chapter from Notion](#adding-work-or-a-chapter-from-notion)).
 
 On a phone (a screen under 768 pixels wide), each picture's **Mobile Image**
 shows instead of its Desktop Image: crop a wide photograph tall for it, or
@@ -1096,8 +1156,13 @@ drawings have slots of their own.
 What the row says wins over the Art page's own row ([Art (`art`)](#art-art)),
 over the slots' Site Copy rows and over the code, so those slots need no Site
 Copy row, and seeding never adds one. What the row leaves empty stays as
-they have it. A row whose Slug names no chapter (a chapter is added only in
-the code) shows nowhere.
+they have it. The row's **Link** is where the chapter's button goes, for a
+chapter whose art is elsewhere, on that place's own site only; and a
+paragraph of its page that is a single link (a track's name linked to the
+track) is a link on the page, in a new tab, save in Birdie Jung's, where a
+link to a track on Bandcamp hangs that track in a frame instead. A row whose Slug names no
+chapter of the code's is a new chapter
+([Adding work or a chapter from Notion](#adding-work-or-a-chapter-from-notion)).
 
 **The pictures' words.** The row's **Text** gives the pictures' words, a paragraph each,
 in the same order as the files, with a blank line between (Shift+Enter in

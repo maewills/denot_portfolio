@@ -38,12 +38,13 @@ function Shout({ t }: { t: T }) {
 export function BeforeAfterSlider({ words }: { words: Words }) {
   const t = makeT(words);
   const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge();
+  const sectionRef = useRef<HTMLElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
-  useWordsEnd(afterRef, wordsRef);
+  useWordsEnd(afterRef, wordsRef, sectionRef);
   const line = `text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed ${styles.line}`;
 
   return (
-    <section id="experience-design" className={styles.section}>
+    <section ref={sectionRef} id="experience-design" className={styles.section}>
       <div className={styles.stage}>
         <div className={`before-after-outer ${styles.outer}`}>
           <div ref={wrapRef} className={`before-after-wrap ${styles.wrap}`}>
@@ -92,9 +93,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
               <span className={`orn-corner orn-corner-tl ${styles.corner}`} aria-hidden="true" />
 
-              {/* The words: where they end is measured (use-words-end.ts).
-                  Summer's glow over the foot keeps clear of them
-                  (GroundGlow.tsx). */}
+              {/* The words, centred above the ground: where they end and how
+                  tall they are is measured (use-words-end.ts). Summer's glow
+                  over the foot keeps clear of them (GroundGlow.tsx). */}
               <div ref={wordsRef} className={`xd-words ${styles.words}`} data-ground-clear="">
                 <div className={`text-left relative ${styles.column}`}>
                   <div className={styles.stack}>
@@ -122,10 +123,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                           ) : null,
                         )}
                       </div>
-                      <span className={`orn-flourish ${styles.flourish} ${styles.flourishBelow}`} aria-hidden="true" />
                     </div>
 
-                    <p className={`${line} ${styles.closing}`}>{t("xd.closing")}</p>
+                    <p className={line}>{t("xd.closing")}</p>
                   </div>
                 </div>
               </div>

@@ -25,6 +25,11 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       smoothWheel: true,
+      // A click on a link stops the glide first. Without it, a link to a
+      // part of the page (the Work page's contents, #mobilefreemondays)
+      // clicked while the wheel's glide was still running jumped there, and
+      // the glide's next frame pulled the page back: it took a second click.
+      stopInertiaOnNavigate: true,
     });
 
     // Keep GSAP ScrollTrigger in sync with Lenis

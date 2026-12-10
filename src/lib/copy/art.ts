@@ -37,7 +37,13 @@ export function drawingsWithWords(t: Read): Picture[] {
   return DRAWINGS.map((drawing, i) => ({ ...drawing, ...readWords(PICTURE_FIELDS, (field) => t(drawingKey(i + 1, field))) }));
 }
 
-export function artSectionsWithWords(t: Read): ArtSection[] {
+/** The chapters with their words from `t`, then those in Notion alone
+ *  (`extra`: src/lib/pages/new-rows.ts), whose words are their rows' own. */
+export function artSectionsWithWords(t: Read, extra: readonly ArtSection[] = []): ArtSection[] {
+  return [...codeSections(t), ...extra];
+}
+
+function codeSections(t: Read): ArtSection[] {
   return SECTIONS.map((section) => ({
     ...section,
     title: t(artSectionKey(section.id, "title")),
