@@ -170,7 +170,8 @@ test.describe("a returning visitor", () => {
         getComputedStyle(el).backgroundColor,
         getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
         getComputedStyle(el.querySelector(".xd-words p")!).color,
-        getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
+        // the label: the fleuron and its words
+        getComputedStyle(el.querySelector(".xd-words .orn-fleuron")!.parentElement!).color,
       ]);
       expect(fill).toBe(`rgba(${panelRgb}, 0.7)`);
       expect(veil).toContain(`rgba(${panelRgb}, 0.86)`); // the wash is the panel's own colour
