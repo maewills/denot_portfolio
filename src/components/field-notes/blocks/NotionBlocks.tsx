@@ -249,7 +249,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
 
     case "quote":
       return (
-        <blockquote className={cx("n-quote", color)}>
+        <blockquote className={cx("n-quote", "sprig-quote", color)}>
           <RichText runs={p.rich_text} ctx={ctx} />
           {block.children?.length ? <Blocks blocks={block.children} ctx={ctx} /> : null}
         </blockquote>

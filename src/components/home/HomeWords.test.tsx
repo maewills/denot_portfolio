@@ -44,6 +44,30 @@ describe("the home page with a Page row of its own", () => {
     expect(document.querySelector(".section-label")?.textContent).toBe(DEFAULT_COPY["intro.label"]);
   });
 
+  it("sets Intro's card as a pencil edit: the quoted words struck, the turn underlined from the thing it finds", () => {
+    draw(<Intro words={resolveCopy({}, HOME_SLOTS)} />);
+    // the set-up reads whole, its quoted words in a pencil stroke of their own
+    expect(document.querySelector(".intro-setup")?.textContent).toBe(DEFAULT_COPY["intro.card.1"]);
+    expect(texts(".intro-setup .intro-struck")).toEqual(['"build the thing."']);
+    // the turn reads whole, underlined from its first "the"
+    expect(document.querySelector(".intro-turn")?.textContent).toBe(DEFAULT_COPY["intro.card.2"]);
+    expect(texts(".intro-turn .pencil-underline")).toEqual(["the shape of it."]);
+    // the lines that answer it, in order
+    expect(texts(".intro-then")).toEqual([DEFAULT_COPY["intro.card.3"], DEFAULT_COPY["intro.card.4"]]);
+    expect(document.querySelectorAll(".content-block.intro-edit")).toHaveLength(1);
+  });
+
+  it("strikes nothing in a set-up with no quoted words, underlines a whole turn with no article, and leaves out an emptied turn", () => {
+    draw(<Intro words={words(h2("Intro"), h3("Cards"), p("We make things."), p("Finding answers."))} />);
+    expect(document.querySelector(".intro-setup")?.textContent).toBe("We make things.");
+    expect(document.querySelector(".intro-struck")).toBeNull();
+    expect(texts(".intro-turn .pencil-underline")).toEqual(["Finding answers."]);
+
+    draw(<Intro words={{ ...resolveCopy({}, HOME_SLOTS), "intro.card.2": "" }} />);
+    expect(document.querySelector(".intro-turn")).toBeNull();
+    expect(texts(".content-block p")).toEqual([DEFAULT_COPY["intro.card.1"], DEFAULT_COPY["intro.card.3"], DEFAULT_COPY["intro.card.4"]]);
+  });
+
   it("draws About's title, paragraphs and pull quote in their places", () => {
     draw(<HowWeWork words={words(h2("About"), p("Title: A studio of one"), p("A new first paragraph."), q("A new pull quote."))} />);
     expect(document.body.textContent).toContain("A studio of one");
@@ -54,26 +78,34 @@ describe("the home page with a Page row of its own", () => {
   });
 
   it("draws only the About paragraphs with words: a line merged into another and unticked leaves no gap", () => {
-    // all eight, as the design sets them: two groups, the pull quote, a third group and the last line
+    // all eight, side by side in one column, the pull quote after the fifth:
+    // each paragraph's space from the next is the stylesheet's (globals.css,
+    // .about-copy), never a line break drawn between them
     draw(<HowWeWork words={resolveCopy({}, HOME_SLOTS)} />);
     const all = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => DEFAULT_COPY[`about.body.${k}` as keyof typeof DEFAULT_COPY]);
     expect(texts("#about .text-body")).toEqual(all);
-    const breaks = document.querySelectorAll("#about .space-y-8 br").length;
+    expect(texts(".about-copy > .text-body")).toEqual(all);
+    expect([...document.querySelectorAll(".about-copy > *")].map((el) => el.className.split(" ")[0])).toEqual([
+      ...Array(5).fill("text-body"), "pull-quote", ...Array(3).fill("text-body"), "about-more", "about-card",
+    ]);
+    expect(document.querySelectorAll(".about-copy br")).toHaveLength(0);
+    // the link on carries its words in a pencil line of their own, line by line
+    expect(document.querySelector(".about-more a.pg-more-link > .pencil-underline")?.textContent).toBe(DEFAULT_COPY["about.more"]);
 
     // her Site Copy rows: the second, fourth and fifth merged into the third, and the seventh unticked
     const merged = "Megan designs digital experiences. With a steady pull toward the vintage and the uncanny.";
     draw(<HowWeWork words={resolveCopy({ "about.body.2": "", "about.body.3": merged, "about.body.4": "", "about.body.5": "", "about.body.7": "" }, HOME_SLOTS)} />);
     expect(texts("#about .text-body")).toEqual([all[0], merged, all[5], all[7]]);
-    // no paragraph left empty, and no line break left between paragraphs that are gone
+    // no paragraph left empty, and the lead still a paragraph's space from the next: siblings, as before
     expect([...document.querySelectorAll("#about p")].filter((el) => !el.textContent?.trim())).toEqual([]);
-    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(breaks - 2);
+    expect(document.querySelector(".about-copy > .text-body + .text-body")?.textContent).toBe(merged);
     expect(document.querySelector(".pull-quote")?.textContent).toBe(DEFAULT_COPY["about.pullquote"]);
 
     // every paragraph emptied: no group drawn at all
     const none = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((k) => [`about.body.${k}`, ""]));
     draw(<HowWeWork words={resolveCopy(none, HOME_SLOTS)} />);
     expect(texts("#about .text-body")).toEqual([]);
-    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(0);
+    expect(document.querySelectorAll(".about-copy br")).toHaveLength(0);
   });
 
   it("draws the Builds section's If lines the body gives, with no gap for the rest", () => {

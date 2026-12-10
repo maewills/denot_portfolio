@@ -120,6 +120,8 @@ describe("HomePage", () => {
     const all = section.querySelector<HTMLAnchorElement>("a.pg-more-link")!;
     expect(all.getAttribute("href")).toBe("/work");
     expect(all.textContent).toBe("All of it →");
+    // the words underlined in pencil, the arrow after them
+    expect(all.querySelector(".pencil-underline")?.textContent).toBe("All of it");
   });
 
   it("hands the book its works in order and their pictures", () => {

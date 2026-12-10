@@ -17,7 +17,7 @@ Notion's colours. What draws them is `src/components/field-notes`.
 | `analytics`, `bio-scene`, `browser`, `frames`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
 | `notion`, `motion`, `season` | `notion` is Notion as it is: the client, blocks and properties, and the database's rows read by their Kind (`rows.ts`), each Kind meaning what the database says it does (an unticked Art row takes its chapter off the Art page; a Page row's Slug names a page). It imports nothing of the site's: which pages there are, and how their words are laid out, are `pages`' and `site`'s to say. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
-| `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
+| `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`) and its order (`book.ts`: the book and each chapter's case studies, set in Notion; `reading-order.ts`: the Work page from top to bottom, which "Next study" walks), art, links, icons' names. |
 | `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), the reader a component uses (`words.ts`, `reader.ts`), and the seed that adds a Site Copy row for each slot Notion has none for (`seed.ts`). |
 | `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`). |
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
@@ -73,6 +73,29 @@ screenshot frame), keeps it in a `*.module.css` beside it. Everything else
 uses plain class names: a page's own layout (`pg-*`) in
 `src/app/site-pages.css`, and what the whole site or the seasons share in
 `src/app/globals.css` and `src/app/seasons.css`.
+
+A few marks are drawn one way everywhere, in `globals.css`; reach for them
+rather than drawing another:
+
+- **`.sprig-quote`**: a quote with a sprig in its margin, level with its first
+  line and clear of its words and of whatever is above it (the About band,
+  the About page, a case study's field notes, a quote in a Field Notes post).
+  Size it with `--sprig`.
+- **`.pencil-underline`**: words underlined in pencil, line by line and
+  under their descenders. A link whose words may wrap on a phone carries them
+  in one of these spans, so each line keeps its own stroke; a stroke drawn on
+  the link's own box runs under its last line only, or through the words.
+  The lines need a line-height of about 1.5 or more. `.pencil-arrow` puts the
+  pencil arrow after the words, riding in the link's right padding so it
+  never wraps onto a line alone. The home Intro's card strikes words through
+  with the same pencil (`.intro-struck`) and underlines its turn
+  (`src/components/home/pencil-edit.ts` finds which words).
+
+The reset at the top of `globals.css` (`margin: 0; padding: 0` on every
+element, outside any layer) outweighs Tailwind's spacing utilities, which
+sit in `@layer utilities`: `space-y-*`, `mt-*`, `mb-*`, `my-*`, `pt-*` and `pb-*`
+do nothing. Space things with `gap`, or with a rule of the component's own
+(`.about-copy` spaces the About band's paragraphs a line apart).
 
 `field-notes/blocks` draws a note's Notion blocks (the view side of
 `src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy

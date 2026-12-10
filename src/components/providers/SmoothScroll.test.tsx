@@ -6,13 +6,17 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const lenis = vi.hoisted(() => ({ made: [] as { raf: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn> }[] }));
+const lenis = vi.hoisted(() => ({
+  made: [] as { raf: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn>; options: Record<string, unknown> }[],
+}));
 vi.mock("lenis", () => ({
   default: class {
     raf = vi.fn();
     destroy = vi.fn();
     on = vi.fn();
-    constructor() {
+    options: Record<string, unknown>;
+    constructor(options: Record<string, unknown>) {
+      this.options = options;
       lenis.made.push(this);
     }
   },
@@ -58,6 +62,16 @@ describe("SmoothScroll", () => {
     expect(ticker.lagSmoothing).toHaveBeenLastCalledWith(500, 33);
     expect(setSmoothScroll).toHaveBeenLastCalledWith(null);
     expect(lenis.made[0].destroy).toHaveBeenCalled();
+  });
+
+  it("stops the glide when a link is clicked, so a link to a part of the page lands on the first click", () => {
+    pointer(false);
+    const unmount = mount();
+    expect(lenis.made[0].options).toMatchObject({ stopInertiaOnNavigate: true });
+    // Lenis's own anchor handling stays off: it would smooth-scroll from the
+    // glide's place after the browser had already jumped
+    expect(lenis.made[0].options.anchors).toBeFalsy();
+    unmount();
   });
 
   it("mounted twice, leaves one tick on the clock, never one for a destroyed Lenis", () => {

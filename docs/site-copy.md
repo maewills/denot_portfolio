@@ -74,7 +74,9 @@ the fallback. See [CLAUDE.md](../CLAUDE.md).
 These slots can be emptied to remove a line:
 
 - `intro.builds.1` to `intro.builds.5`: the "Denot builds:" list.
-- `intro.card.2` to `intro.card.4`: the lines on the intro card after the first.
+- `intro.card.2` to `intro.card.4`: the lines on the intro card after the
+  first (the turn, then the lines that answer it; see
+  [Words to edit with care](#words-to-edit-with-care)).
 - `privacy.use.1` to `4` and `privacy.rights.1` to `5`: list items on the
   privacy page.
 - `terms.responsibilities.1` to `5`: list items on the terms page.
@@ -265,11 +267,20 @@ page on a phone and on a wide screen:
 
 - **`hero.title`** is animated letter by letter. A much longer word may wrap.
 - **`xd.before.1` to `6`** are sized to fill the slider exactly.
+- **The home Intro's card (`intro.card.1` to `4`)** is set as a pencil edit.
+  Words in quotation marks in `intro.card.1` (`"build the thing."`) are
+  struck through in pencil; with none, nothing is struck. `intro.card.2` is
+  the turn: set large in italic and underlined in pencil from its first
+  "the", "a" or "an" to its end (the whole line when it has none), so keep
+  it short, one line on a wide screen. `intro.card.3` and `4` answer it in
+  smaller words under it. Emptying `intro.card.2` leaves the card with no
+  turn (src/components/home/pencil-edit.ts).
 - **The book (`book.`, `book.project.`)** has fixed-size pages. On the book's
   pages a project shows its `name`, `tagline`, `year`, `role`, `hook`,
   `problem`, `proof.*` and `shotCaption`. Keep `name` under about 20
   characters and `problem` under about 300, or they can run past the page.
-  Everything else shows only in the case study, which grows to fit.
+  Everything else shows only in the case study, which grows to fit. The
+  proof is the book's alone: the case study leaves it out.
 - **Link words feed analytics.** The "Say hello!" and "Portfolio" links are
   counted in PostHog and GA4 under their words (`hero.cta.hello`,
   `hero.cta.portfolio`, `footer.links.*`). Renaming one starts a new label in
@@ -491,7 +502,7 @@ these headings, whatever their level or case (`src/lib/pages/work-body.ts`):
 | The problem | `.problem` | (not shown) |
 | What I did (or Approach) | `.approach` | `.did.1`, `.did.2`… |
 | Decisions | `.decision.1`… | (not shown) |
-| The proof | `.proof.figure` (its bold opening words) and `.proof.caption` | (not shown) |
+| The proof | `.proof.figure` (its bold opening words) and `.proof.caption`, shown in the book only, never on the case study's own page | (not shown) |
 | What came of it (or Outcomes) | `.outcome.1`… | `.outcome.1`… |
 | Field notes | `.note.1`… | (not shown) |
 | What's next (or What I'd do next) | `.next` | (not shown) |

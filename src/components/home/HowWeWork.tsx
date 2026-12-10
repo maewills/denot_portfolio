@@ -50,7 +50,7 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("ex.stamp.3")}
           </p>
 
-          <div className="section-label mb-12">
+          <div className="section-label">
             {t("about.label")}
           </div>
 
@@ -58,71 +58,53 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("about.title")}
           </p>
 
-          {/* Main content: a paragraph with no words (an emptied or unticked
+          {/* The words: a paragraph with no words (an emptied or unticked
               Site Copy row, src/lib/copy/site-copy.ts HIDEABLE) is left out,
-              and so is a group with none, so nothing leaves a gap */}
-          <div className="space-y-8">
-            {(lead || aside) && (
-              <div className="space-y-6">
-                {lead && (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                    {lead}
-                  </p>
-                )}
-                {lead && aside && <br />}
-                {aside && (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed italic">
-                    {aside}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {traits.length > 0 && (
-              <div className="space-y-4">
-                {traits.map((line, i) => (
-                  <p key={i} className="text-body text-lg lg:text-xl leading-relaxed font-light">
-                    {line}
-                  </p>
-                ))}
-              </div>
-            )}
-
-            <div className="my-8" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
-              <p className="pull-quote" style={{ margin: 0 }}>
-                {t("about.pullquote")}
+              so nothing leaves a gap. Each paragraph stands a line's space
+              from the next, whichever are there (globals.css, .about-copy). */}
+          <div className="about-copy">
+            {lead && (
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                {lead}
               </p>
-            </div>
-
-            {(maker || craft) && (
-              <div className="space-y-6">
-                {maker && (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed">
-                    {maker}
-                  </p>
-                )}
-                {maker && craft && <br />}
-                {craft && (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
-                    {craft}
-                  </p>
-                )}
-                <br />
-              </div>
             )}
+            {aside && (
+              <p className="text-body text-lg lg:text-xl leading-relaxed italic">
+                {aside}
+              </p>
+            )}
+            {traits.map((line, i) => (
+              <p key={i} className="text-body text-lg lg:text-xl leading-relaxed font-light">
+                {line}
+              </p>
+            ))}
 
+            <p className="pull-quote sprig-quote">
+              {t("about.pullquote")}
+            </p>
+
+            {maker && (
+              <p className="text-body text-lg lg:text-xl leading-relaxed">
+                {maker}
+              </p>
+            )}
+            {craft && (
+              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+                {craft}
+              </p>
+            )}
             {closing && (
               <p className="text-body text-lg lg:text-xl leading-relaxed">
                 {closing}
               </p>
             )}
 
-            <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", paddingTop: "1rem" }}>
-              <Link href="/about" className="pg-more-link pencil-arrow">{t("about.more")}</Link>
+            <p className="about-more">
+              <Link href="/about" className="pg-more-link pencil-arrow"><span className="pencil-underline">{t("about.more")}</span></Link>
             </p>
 
             {/* The library card: where to write to */}
-            <div style={{ paddingTop: "3rem" }}>
+            <div className="about-card">
               <LibraryCard words={words} />
             </div>
           </div>

@@ -73,6 +73,8 @@ describe("the About page", () => {
     expect(texts(".pg-body", facets[3])).toEqual(["She draws."]);
     expect(facets[3].querySelector("a")?.getAttribute("href")).toBe(ART_PATH);
     expect(facets[3].querySelector("a")?.textContent).toBe("See the art");
+    // its words carry their own pencil line, so a line they wrap onto keeps one
+    expect(facets[3].querySelector("a > .pencil-underline")?.textContent).toBe("See the art");
     expect(facets[0].querySelector(".pg-facet-heading")?.textContent).toBe("Studios");
     expect(texts(".pg-body", facets[0])).toEqual(PERSON.facets[0].body);
     expect(texts(".pg-questions dt")).toEqual(["Who?"]);

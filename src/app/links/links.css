@@ -530,10 +530,19 @@
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 500;
-  line-height: 1.15;
-  /* underlined in pencil as the button lifts */
-  padding-bottom: 0.14em;
-  background: var(--orn-pencil-line) 0 100% / 0% 0.34em no-repeat;
+  /* room between the lines for the pencil stroke under each, when a name
+     wraps on a phone. The top margin gives the extra back, so the words sit
+     where they did at 1.15; the rest is room for the stroke above the note. */
+  line-height: 1.35;
+  margin-top: -0.1em;
+}
+/* Underlined in pencil as the button lifts: line by line, under the
+   descenders (as globals.css, .pencil-underline) and clear of the note */
+.bio-link-words {
+  padding-bottom: 0.26em;
+  background: var(--orn-pencil-line) 0 100% / 0% 0.28em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   transition: background-size 0.6s var(--ease-out-expo);
 }
 .bio-link-note {
@@ -578,8 +587,8 @@
   .bio-link:hover::after {
     opacity: 1;
   }
-  .bio-link:hover .bio-link-label {
-    background-size: 100% 0.34em;
+  .bio-link:hover .bio-link-words {
+    background-size: 100% 0.28em;
   }
   .bio-link:hover .bio-link-arrow {
     opacity: 0.9;
@@ -594,8 +603,8 @@
 .bio-link:focus-visible::before {
   animation: bio-sheen 1s var(--ease-out-expo);
 }
-.bio-link:focus-visible .bio-link-label {
-  background-size: 100% 0.34em;
+.bio-link:focus-visible .bio-link-words {
+  background-size: 100% 0.28em;
 }
 .bio-link:focus-visible .bio-link-arrow {
   opacity: 0.9;
@@ -722,7 +731,7 @@
     linear-gradient(var(--gold), var(--gold)) 100% 50% / 1px calc(100% - 13.3px) no-repeat;
   transition: opacity 0.4s;
 }
-.bio-link-featured .bio-link-label {
+.bio-link-featured .bio-link-words {
   background-image: var(--orn-pencil-line-light);
 }
 .bio-link-featured .bio-link-note {
