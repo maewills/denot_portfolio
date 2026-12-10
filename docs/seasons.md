@@ -246,6 +246,28 @@ is measured (`src/components/home/use-words-end.ts`): on a wide screen the words
 than their column may, and the letters come up right beside them. All of it
 is `.after` and `.ghost` in `src/components/home/BeforeAfterSlider.module.css`.
 
+**The page's words stand clear of the ground.** The season's ground rises
+over the foot of the panel, and its piles are drawn a share of the page wide,
+so it rises higher the wider the window: under the words, at most autumn's
+tallest pile, `15.8vw - 40px` on a desktop (but never less than 124 px, for
+autumn's loose leaves on a narrow one) and `31.6vw - 50px` on a phone
+(`--ground-rise`). The words are centred between the corner's flower (they
+start 16 px below it) and the ground (they end 16 px above it). Where a short
+window has no room for both, as a laptop's often has not (1280 x 720, 1440 x
+700), the panel grows past the window's height as far as the words need, and
+no further: how tall they are is measured (`use-words-end.ts`, which sets
+`--words-height` on the section), and in a window of usual height (1440 x
+900, 1920 x 1080) the panel is the window's height, as before. A unit test
+(`slider-ground.test.tsx`) works the ground's height out from the pictures'
+own pixels, as the footer draws them under the words, at every width from
+320 px to 2560 px; e2e tests compare a picture of every line of the words
+with one with the ground hidden, in every season, in eight windows short and
+tall. Until 10 December 2026 the words were simply centred in the window,
+lifted 40 px by a margin under the last line, with a second flourish under
+the "If you..." lines; in a laptop's window the ground covered the last
+line, "Denot is where that kind of work gets built." The second flourish is
+gone, and one stands between the lead and the "If you..." lines.
+
 Every word on it reads to WCAG AA (4.5:1) over the wash and over a ghost
 letter alike, the big title included. In spring and summer the words stay
 dark, as in autumn; the title keeps the season's dark brown and the small
@@ -465,9 +487,8 @@ and part vw (`CLOCK_HEIGHT` in `ground.ts`) to keep its head, the top quarter
 of the picture, at the grass's tips at every width.
 
 The closing words above the foot ("Denot is where that kind of work gets
-built.") are centred in a section as tall as the window, so how far down they
-come depends on the window's height as well as its width: in a 1024 x 600
-window they reach into the grass itself. Under them (the left 38 % to 44 % of
+built.") stand clear of the grass in every window (the slider's panel grows
+where it must, above). Under them (the left 38 % to 44 % of
 a desktop, 51 % to 66 % of a phone) a clock is `nestled`: never taller than
 the grass behind it, its head among the tips, so in any window it covers
 nothing of the words the grass does not already. Right of them, over the
@@ -868,7 +889,7 @@ whole table.
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
-| `src/components/home/BeforeAfterSlider.module.css`, `src/components/home/use-words-end.ts` | The slider's solid page, its wash and the ghost of the world's letters; where its words end, measured |
+| `src/components/home/BeforeAfterSlider.module.css`, `src/components/home/use-words-end.ts` | The slider's solid page, its wash and the ghost of the world's letters; where its words end and how tall they are, measured, so they stand clear of the ground |
 | `src/lib/season/tokens/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scene/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's trees in blossom, the trees its lanterns hang in, and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/scene/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
