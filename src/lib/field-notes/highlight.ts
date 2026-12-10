@@ -107,6 +107,18 @@ export const SEASONED_CODE: Record<string, string> = {
   "#6b4f2c": "var(--k-6b4f2c)",
 };
 
+/**
+ * How long shiki may take over one line before it gives up and leaves the
+ * rest of the line uncoloured, without a word. Its own default is half a
+ * second, which a busy build machine can spend on a block's first line alone
+ * (the grammar's patterns are compiled as it first meets them), so a note's
+ * code came out plain. Five seconds is far more than a real line needs, and
+ * still stops a grammar that never finishes.
+ */
+export const TOKENIZE_TIME_LIMIT = 5_000
+
+let highlighter: Promise<HighlighterCore> | null = null
+const loaded = new Set<string>()
 let highlighter: Promise<HighlighterCore> | null = null;
 const loaded = new Set<string>();
 
@@ -133,6 +145,11 @@ export async function highlight(code: string, language: string): Promise<Markup 
       await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0]);
       loaded.add(lang);
     }
+    return h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE, tokenizeTimeLimit: TOKENIZE_TIME_LIMIT })
+  } catch (error) {
+    console.warn(`[field-notes] could not highlight ${language}:`, error instanceof Error ? error.message : error)
+    return null
+  }
     // Shiki escapes the code it is given
     return madeHere(h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE }));
   };
