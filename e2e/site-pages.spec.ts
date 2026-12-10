@@ -281,7 +281,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   const BANDCAMP = "https://jungrdryas.bandcamp.com";
   /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
-  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", paragraph: "Recorded at home, at night." };
+  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", home: "https://denot-test.bandcamp.com", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
   test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
@@ -305,8 +305,8 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const watch = youtube.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
     const listen = music.getByRole("link", { name: "Listen on Bandcamp (opens in a new tab)" });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
-    // Birdie Jung's Art row has a track in its Link: the button goes there
-    await expect(listen).toHaveAttribute("href", MUSIC.link);
+    // Birdie Jung's Art row has a track in its Link: the button goes to that artist's home page on Bandcamp
+    await expect(listen).toHaveAttribute("href", MUSIC.home);
     // YouTube's row in the stand-in moves it, its share tag left off
     await expect(watch).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
     // Etsy's row points off Etsy, so the shop's own address stands
@@ -321,7 +321,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
     // and to the chapter that is in Notion alone (e2e/new-rows.spec.ts)
-    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.link, SHOP, "https://pots.denot-test.example/shop"]);
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.home, SHOP, "https://pots.denot-test.example/shop"]);
   });
 
   test("Midori Note's frame holds its film: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {

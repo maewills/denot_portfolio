@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
+import { AnalyticsRecorder, answerCookies } from "./support/analytics";
 
 /**
  * The home page's first scroll (src/components/home/TitleFlight.tsx): the hero
@@ -21,7 +21,7 @@ const scrollTo = (page: Page, share: number) =>
 
 async function home(page: Page) {
   await page.goto("/");
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+  await answerCookies(page);
   await expect.poll(() => state(page)).toBe("resting");
   // the intro has to have shown the whole title before it can fly
   await expect
@@ -182,7 +182,7 @@ test("the logo in the nav is out of reach of the keyboard until it has landed", 
 test("with reduced motion nothing flies: the logo is in the nav from the start", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
+  await answerCookies(page);
   await expect(logo(page)).toBeVisible();
   expect(await state(page)).toBeNull();
   await expect(copy(page)).toHaveCount(0);

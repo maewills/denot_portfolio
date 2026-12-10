@@ -54,6 +54,18 @@ export function bandcampTrackFor(raw: string | undefined): BandcampTrackAddress 
 /** Whether `raw` is the address of a Bandcamp track. */
 export const isBandcampTrack = (raw: string | undefined): boolean => bandcampTrackFor(raw) !== undefined;
 
+/**
+ * The artist's home page on Bandcamp (`https://<artist>.bandcamp.com`) for
+ * any https address of theirs there, a track, an album or their music page;
+ * undefined for anything else (`bandcamp.com` itself, another site).
+ */
+export function bandcampArtistHome(raw: string | undefined): string | undefined {
+  const url = parseUrl((raw ?? "").trim());
+  if (!url || url.protocol !== "https:" || url.username || url.password || url.port) return undefined;
+  const host = url.hostname.toLowerCase();
+  return ARTIST_HOST.test(host) && host !== "www.bandcamp.com" ? `https://${host}` : undefined;
+}
+
 /** A track's name in words, from its address alone: `tonights-a-drum`, "Tonights a drum". */
 export function slugWords(slug: string): string {
   const words = slug.replace(/-+/g, " ").trim();

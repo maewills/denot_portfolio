@@ -495,7 +495,7 @@ export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The s
 
 /**
  * Birdie Jung's chapter, as her Art row holds it: its Description, its Link
- * (a track, where the chapter's button goes) and a page that links to its
+ * (a track: the chapter's button goes to that artist's home page) and a page that links to its
  * tracks, in its own order (e2e/site-pages.spec.ts holds a copy). One is
  * pasted as a mention, which Notion titles as Bandcamp does, "<name>, by
  * <artist>", copied with Bandcamp's own tag; one as a link on words of her

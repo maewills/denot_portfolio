@@ -189,10 +189,10 @@ describe("Birdie Jung's chapter", () => {
     expect(music().querySelector(".pg-body a")).toBeNull();
   });
 
-  it("shows a paragraph with an address as a link in a new tab, over https only, and moves its button on Bandcamp only", async () => {
+  it("shows a paragraph with an address as a link in a new tab, over https only, and moves its button on Bandcamp only, to an artist's home page", async () => {
     await draw([], {
       copy: { "art.section.music.body.2": "Tonight's a drum, by Birdie Jung", "art.section.music.body.3": "A slip" },
-      links: { "art.section.music.body.2": TRACK, "art.section.music.body.3": "javascript:alert(1)", "art.link.bandcamp": TRACK },
+      links: { "art.section.music.body.2": TRACK, "art.section.music.body.3": "javascript:alert(1)", "art.link.bandcamp": "https://birdiejung.bandcamp.com/album/meditations" },
     });
     const [line, track, slip] = [...music().querySelectorAll(".pg-body")];
     expect(line.querySelector("a")).toBeNull();
@@ -204,7 +204,10 @@ describe("Birdie Jung's chapter", () => {
     expect(link.getAttribute("aria-label")).toBe("Tonight's a drum, by Birdie Jung (opens in a new tab)");
     expect(slip.textContent).toBe("A slip");
     expect(slip.querySelector("a")).toBeNull();
-    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe(TRACK);
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
+    // a Link to one of her tracks, as her row has, sends the button to her home page
+    await draw([], { links: { "art.link.bandcamp": TRACK } });
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
     await draw([], { links: { "art.link.bandcamp": "https://bandcamp.com.evil.example/x" } });
     expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
   });

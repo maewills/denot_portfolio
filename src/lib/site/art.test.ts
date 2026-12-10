@@ -188,10 +188,19 @@ describe("where the buttons go, as Notion moves them", () => {
     expect(moved("youtube", "https://youtu.be/abc")).toBe("https://youtu.be/abc");
     expect(moved("etsy", "https://www.etsy.com/uk/shop/ilfuoco")).toBe("https://www.etsy.com/uk/shop/ilfuoco");
     expect(moved("etsy", "https://ilfuoco.etsy.com")).toBe("https://ilfuoco.etsy.com/");
-    expect(moved("bandcamp", "https://jungrdryas.bandcamp.com/music")).toBe("https://jungrdryas.bandcamp.com/music");
+    expect(moved("bandcamp", "https://birdiejung.bandcamp.com")).toBe("https://birdiejung.bandcamp.com");
     expect(moved("bandcamp", "https://bandcamp.com/jungrdryas")).toBe("https://bandcamp.com/jungrdryas");
-    // a track of hers, on her own Bandcamp address
-    expect(moved("bandcamp", "https://jungrdryas.bandcamp.com/track/tonights-a-drum")).toBe("https://jungrdryas.bandcamp.com/track/tonights-a-drum");
+  });
+
+  it("lands Bandcamp's button on the artist's home page, whatever of theirs the Link names", () => {
+    // her tracks hang in frames of their own: the button is for the rest of her music
+    for (const link of [`${DRUM}?from=embed`, `${BANDCAMP}/album/meditations`, `${BANDCAMP}/music`, `${BANDCAMP}/`, " https://JungrDryas.bandcamp.com/track/x "]) {
+      expect(moved("bandcamp", link), link).toBe(BANDCAMP);
+    }
+    expect(moved("bandcamp", "https://birdiejung.bandcamp.com/track/static")).toBe("https://birdiejung.bandcamp.com");
+    // the code's own address, and what search engines and llms.txt are told, are the same home page
+    expect(elsewhereUrl("bandcamp", undefined)).toBe(BANDCAMP);
+    expect(placesOf(SECTIONS, { "art.link.bandcamp": DRUM })).toEqual([CHANNEL, BANDCAMP, SHOP]);
   });
 
   it("leaves YouTube's share tag off a link pasted into Notion, and keeps the rest of it", () => {
@@ -205,13 +214,10 @@ describe("where the buttons go, as Notion moves them", () => {
     for (const slip of ["https://etsy.com.evil.example/shop/x", "https://notetsy.com/shop/x", "http://ilfuoco.etsy.com", CHANNEL]) {
       expect(moved("etsy", slip), slip).toBe(SHOP);
     }
-    for (const slip of ["http://jungrdryas.bandcamp.com", "https://bandcamp.com.evil.example/x", "https://notbandcamp.com/x", SHOP]) {
+    for (const slip of ["http://jungrdryas.bandcamp.com", "https://bandcamp.com.evil.example/x", "https://bandcamp.com.evil.example/track/x", "https://notbandcamp.com/x", SHOP]) {
       expect(moved("bandcamp", slip), slip).toBe(BANDCAMP);
     }
     // one place's row never moves the other
-    for (const slip of ["https://bandcamp.com.evil.example/track/x", "http://jungrdryas.bandcamp.com", "https://notbandcamp.com/x", SHOP]) {
-      expect(moved("bandcamp", slip), slip).toBe(BANDCAMP);
-    }
     expect(elsewhereUrl("etsy", { "art.link.youtube": CHANNEL })).toBe(SHOP);
   });
 });

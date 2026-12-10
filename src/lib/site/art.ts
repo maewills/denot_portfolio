@@ -46,7 +46,7 @@
 import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
-import { bandcampTrackFor } from "@/lib/media/bandcamp";
+import { bandcampArtistHome, bandcampTrackFor } from "@/lib/media/bandcamp";
 
 export type Picture = {
   src: string;
@@ -211,7 +211,10 @@ export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 
 /** Where a place's button goes: its Site Copy row's Link when that is https
  *  on the place's own site, otherwise the address in ELSEWHERE. YouTube's
- *  share tag (`si`, which ties a click to whoever shared it) is left off. */
+ *  share tag (`si`, which ties a click to whoever shared it) is left off,
+ *  and Bandcamp's button always lands on the artist's home page there: a
+ *  Link to one of their tracks or albums goes to their home page (her
+ *  tracks hang in frames of their own, `chapterTracks`). */
 export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
@@ -219,6 +222,7 @@ export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | unde
   const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
   if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
   if (id === "youtube") url.searchParams.delete("si");
+  if (id === "bandcamp") return bandcampArtistHome(url.toString()) ?? url.toString();
   return url.toString();
 }
 
