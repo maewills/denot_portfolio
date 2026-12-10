@@ -218,8 +218,9 @@ test.describe("the sponsor page", () => {
     await page.goto("/sponsor");
     const button = page.getByRole("link", { name: "Ko-fi", exact: true });
     const [tab] = await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
-    await tab.waitForLoadState();
-    expect(tab.url()).toBe("https://ko-fi.com/denot-test");
+    // a tab opened with Cmd or Ctrl opens behind the page, and a browser may
+    // hold a tab behind back from finishing its load: where it goes is the point
+    await expect.poll(() => tab.url(), { message: "the new tab's address", timeout: 30_000 }).toBe("https://ko-fi.com/denot-test");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator("iframe")).toHaveCount(0);
   });
