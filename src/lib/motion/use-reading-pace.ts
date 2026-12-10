@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /** How long each line is read before the next, in milliseconds. */
 export const READING_PACE = 2400;
