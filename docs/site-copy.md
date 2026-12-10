@@ -436,7 +436,35 @@ and **Hidden** is not, and changes show within a minute, with no deploy.
 **Link** is the live work's address, `https://` or `http://` only, for work
 that has a "Visit …" link (client work behind a log-in has none). Moved to
 another site, the link is named by the new host (`zombieday.example`) unless
-its `.site` Site Copy row has been reworded.
+the row's Text names it (its `Link:` line, below) or its `.site` Site Copy row
+has been reworded.
+
+**Text** holds the words of the work's pictures and its link, written as an
+Art row's pictures are:
+
+```
+the home screen on web and phone
+Alt: Starboard Manifest: the home page, headed "Your vision board, replayed daily"
+
+Alt: Starboard Manifest: the home page on a phone
+
+Credit: Images: Google
+Link: starboardmanifest.com
+```
+
+| In Text | Shows as | A case study's slot | Other work's slot |
+|---|---|---|---|
+| The first paragraph's `Alt:` line | What the computer's picture shows, for people who can't see it | `book.project.<id>.shot.desktop` | `portfolio.entry.<slug>.shot.desktop` |
+| The second paragraph's `Alt:` line | The same for the phone's picture | `book.project.<id>.shot.phone` | `portfolio.entry.<slug>.shot.phone` |
+| The first paragraph's other words | The caption under a case study's pictures | `book.project.<id>.shotCaption` | (not shown) |
+| A line starting `Credit:` | Whose pictures they are | (not shown) | `portfolio.entry.<slug>.credit`, for work the code credits |
+| A line starting `Link:` | What the "Visit …" link calls the live work | `book.project.<id>.site` | `portfolio.entry.<slug>.site`, for work that links out |
+
+A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
+lines can stand anywhere. To describe the phone's picture alone, open with a
+bare `Alt:`. As with the fields, what Text says wins over the slot's Site
+Copy row and the code, what it leaves out stays as they have it, and seeding
+adds no Site Copy row for a slot it fills.
 
 **Theme** files the work under that chapter of the Work page, and of
 `llms.txt`, by the chapter's name in the code (Zero-to-one products) or as its
@@ -979,15 +1007,17 @@ the Work page. Each frame's picture is the first of these that has one
 A frame with none says "Coming soon"; a Work-page entry with no picture at
 all keeps its drawing.
 
-**Alt text.** Whichever picture shows, the frame's Site Copy row
-(`book.project.<id>.shot.desktop`, `portfolio.entry.<slug>.shot.phone`…)
-holds what it shows, for people who can't see it. Upload a new picture,
-reword its row. Every frame has a row, so a picture added from Notion alone
-has words; until they are written, they say "<name>, on a computer".
+**Alt text.** Whichever picture shows, the work's row says what it shows, for
+people who can't see it, in its **Text**
+([A piece of work's own row](#a-piece-of-works-own-row)): upload a new
+picture, reword its `Alt:` line. A frame its row does not describe takes
+its slot's words (`book.project.<id>.shot.desktop`,
+`portfolio.entry.<slug>.shot.phone`…): the slot's Site Copy row if it has one,
+else the code's, which until written say "<name>, on a computer".
 
-`portfolio.entry.<slug>.credit` names whose pictures they are when they are
-not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
-words of the link to the live work. `portfolio.ui.study` ("Read the case
+The row's Text also names whose pictures they are when they are not Megan's
+own (`Credit: Images: Waymo`) and gives the words of the link to the live
+work (`Link:`). `portfolio.ui.study` ("Read the case
 study") leads to its own short study at `/work/<slug>`. Crop anything personal (a learner's name,
 a debug line) out of a screenshot before it goes in. A frame is cut to fit
 from the top, so a screenshot of a page's top shows as it was taken.

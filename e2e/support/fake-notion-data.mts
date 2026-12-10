@@ -569,12 +569,19 @@ const WORK_NAMES: Record<string, string> = {
 
 /**
  * The Work rows' words, when the stand-in holds edits: a case study given a
- * new Work Type, Year and Role and filed under another chapter, and an entry
+ * new Work Type, Year and Role, the words of its pictures and its link, and filed under another chapter, and an entry
  * renamed, redescribed, relinked and moved (e2e/notion-work.spec.ts holds a
  * copy). Every other row's words are the site's own.
  */
 export const WORK_WORDS: Record<string, Partial<Row>> = {
-  mobilefreemondays: { workType: "A phone-free day, every week", year: "2025", role: "Campaign design and build", theme: "Small worlds and play" },
+  mobilefreemondays: {
+    workType: "A phone-free day, every week",
+    year: "2025",
+    role: "Campaign design and build",
+    theme: "Small worlds and play",
+    // its pictures' words and its link's, as a Work row's Text holds them
+    text: "the home page by lantern light\nAlt: Mobile Free Mondays, lit by a lantern\n\nAlt: Mobile Free Mondays on a phone, lit by a lantern\n\nLink: the Monday club",
+  },
   "world-zombie-day-london": {
     title: "Zombie Day London",
     workType: "Charity walk website",

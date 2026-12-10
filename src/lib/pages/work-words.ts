@@ -15,11 +15,21 @@
  *   Client       (not shown)                   portfolio.entry.<slug>.client, for client work
  *   Link         book.project.<id>.url         portfolio.entry.<slug>.url, for work that links out
  *
+ * and its Text, the words of its pictures and its link (src/lib/notion/rows.ts, `workText`):
+ *
+ *   In Text                   a case study's slot              other work's slot
+ *   first paragraph's Alt:    book.project.<id>.shot.desktop   portfolio.entry.<slug>.shot.desktop
+ *   second paragraph's Alt:   book.project.<id>.shot.phone     portfolio.entry.<slug>.shot.phone
+ *   first paragraph's words   book.project.<id>.shotCaption    (not shown)
+ *   Credit: line              (not shown)                      portfolio.entry.<slug>.credit, where the code has one
+ *   Link: line                book.project.<id>.site           portfolio.entry.<slug>.site, for work that links out
+ *
  * A filled field wins over the slot's own Site Copy row, which wins over the
  * code's words: the same order as the pictures. An empty field leaves the slot
  * as it was. A Link (http or https only) moves the "Visit" link of work that
  * has one; somewhere new, it brings its own words, the address's host
- * ("example.com"), unless the slot's `.site` row has been reworded in Notion.
+ * ("example.com"), unless the row's Text names it (its `Link:` line) or the
+ * slot's `.site` row has been reworded in Notion.
  *
  * The row's page body tells the work's story, part by part, and wins over
  * the slots it fills (`bodyCopy`, src/lib/pages/work-body.ts).
@@ -39,11 +49,15 @@ import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 import { nameKey } from "@/lib/text-key";
 
+/** What a Work row's Text fills, for either kind of work: a slot the work
+ *  does not have (other work's caption, a credit the code lacks) is passed over. */
+const TEXT_SLOTS: [keyof WorkWords, string][] = [["shotCaption", "shotCaption"], ["desktopAlt", "shot.desktop"], ["phoneAlt", "shot.phone"], ["credit", "credit"], ["siteLabel", "site"]];
+
 /** Each field of a Work row and the slot it fills, by the kind of work
  *  (pairs, so no field's name reads as words to the every-word scan). */
 const SLOTS: Record<"project" | "entry", [keyof WorkWords, string][]> = {
-  project: [["name", "name"], ["workType", "tagline"], ["description", "hook"], ["year", "year"], ["role", "role"], ["link", "url"]],
-  entry: [["name", "name"], ["workType", "kind"], ["description", "tagline"], ["role", "role"], ["client", "client"], ["link", "url"]],
+  project: [["name", "name"], ["workType", "tagline"], ["description", "hook"], ["year", "year"], ["role", "role"], ["link", "url"], ...TEXT_SLOTS],
+  entry: [["name", "name"], ["workType", "kind"], ["description", "tagline"], ["role", "role"], ["client", "client"], ["link", "url"], ...TEXT_SLOTS],
 };
 
 /** The work an id names, and where its slots are. */
@@ -80,7 +94,8 @@ export function workCopy(words: Record<string, WorkWords>, copy: SiteCopy = {}):
       const href = webAddress(value);
       if (!href) continue;
       out[key] = href;
-      // a link somewhere new is named by where it goes, unless its words were written in Notion
+      // a link somewhere new is named by where it goes, unless its words were written in Notion:
+      // in the row's own Text (laid over this below), or in the slot's Site Copy row
       const label = `${work.prefix}.site`;
       const written = copy[label];
       const reworded = written !== undefined && written.trim() !== "" && written !== defaultWords(label);
