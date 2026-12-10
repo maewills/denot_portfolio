@@ -95,6 +95,10 @@ describe("the About page", () => {
     const mark = ps.querySelector(".pg-ps-mark")!;
     expect(mark.getAttribute("aria-hidden")).toBe("true");
     expect(mark.querySelector(".handwritten.pg-ps-hand")?.textContent).toBe(DEFAULT_COPY["profile.ui.ps.mark"]);
+    // written slowly, once the flourish above has come in: four strokes would otherwise be done before they are seen
+    const hand = mark.querySelector<HTMLElement>(".pg-ps-hand")!;
+    expect(hand.style.getPropertyValue("--hw-wait")).toBe("400ms");
+    expect(hand.style.getPropertyValue("--hw-stroke")).toBe("450ms");
     expect(ps.querySelector(".pg-ps-note")?.textContent).toBe("Her intro, from Field Notes' row.");
     const links = [...ps.querySelectorAll("a")];
     expect(links).toHaveLength(1);

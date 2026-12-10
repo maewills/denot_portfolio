@@ -1193,7 +1193,7 @@ a:hover > .pencil-arrow::after,
 }
 .handwritten[data-write="written"] .hw-letter {
   clip-path: inset(-30% -15% -30% -15%);
-  transition: clip-path 0.15s linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
+  transition: clip-path var(--hw-stroke, 0.15s) linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
 }
 
 /* The name and price pencilled inside the cover */

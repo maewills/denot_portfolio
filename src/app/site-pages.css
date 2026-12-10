@@ -210,7 +210,8 @@
   text-align: center;
 }
 /* The postscript that ends the page: a flourish, "P.S." pencilled in her
-   hand, one line in italic, Field Notes' intro under it, and the way there */
+   hand (the pencil's own colour, which turns with the season), one line in
+   italic, Field Notes' intro under it, and the way there */
 .pg-ps {
   text-align: center;
 }
@@ -226,7 +227,7 @@
   font-family: var(--font-hand);
   font-size: 3.1rem;
   line-height: 0.8;
-  color: var(--color-pumpkin);
+  color: var(--color-ash);
   transform: rotate(-6deg);
 }
 .pg-ps-line {
