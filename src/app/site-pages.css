@@ -1531,6 +1531,149 @@ a.pg-folio-shots:hover {
     transform: none;
   }
 }
+/* Tracks, each hung in a frame of its own (src/components/art/ArtTrack.tsx): its
+   cover, a play mark on it and whose it is under it; then Bandcamp's player in
+   its place. Bandcamp's large player is its cover, as wide as the player, over
+   up to 120 pixels of words (src/lib/media/bandcamp.ts), so each frame holds a
+   square over a band that tall, and the player, once pressed, fills the same
+   box: nothing on the page moves. The pair hang side by side where there is
+   room, the second a little lower, as a pair of prints is hung by hand. A
+   player much under 250 pixels wide crowds Bandcamp's words, so the chapter
+   gives the pair most of its row only on a screen wide enough for each to be
+   near the width Bandcamp's own is shown at (350 pixels); narrower, its words
+   come first and the pair hang across the row beneath them. */
+.pg-tracks {
+  grid-template-columns: minmax(0, 26rem);
+  justify-content: center;
+  gap: clamp(1.75rem, 4vw, 2.5rem) clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+/* two to a row, never more, however many there are */
+@media (min-width: 700px) {
+  .pg-tracks {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
+  }
+  .pg-tracks figure:nth-child(even) {
+    margin-top: clamp(1.5rem, 5vw, 3.5rem);
+  }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .pg-art-row[data-tracks] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-art-row[data-tracks] > .pg-art-words {
+    order: 0;
+    max-width: 40rem;
+  }
+}
+@media (min-width: 1200px) {
+  .pg-art-row[data-tracks] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  }
+  .pg-art-row[data-tracks]:nth-of-type(even) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+  }
+}
+.pg-mount > .pg-track {
+  --band: 120px;
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgb(var(--k-26-15-2) / 0.22);
+}
+/* the box: a square, and the band under it */
+.pg-track::before {
+  content: "";
+  display: block;
+  padding-top: calc(100% + var(--band));
+}
+.pg-track iframe,
+.pg-track .pg-track-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pg-track .pg-track-play {
+  display: block;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pg-track .pg-track-play:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: -6px;
+}
+.pg-track-cover {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--k-f4e8cb) 0%, var(--k-ecd9a8) 100%);
+  box-shadow: 0 1px 0 rgb(var(--k-26-15-2) / 0.16);
+}
+.pg-track-cover > img,
+.pg-track-cover > .pg-track-disc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: none;
+  transition:
+    filter 0.5s var(--ease-smooth),
+    transform 0.9s var(--ease-smooth);
+}
+.pg-track-cover > .pg-track-disc {
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+.pg-track-play:hover .pg-track-cover > img,
+.pg-track-play:focus-visible .pg-track-cover > img {
+  filter: brightness(0.9) saturate(1.05);
+  transform: scale(1.015);
+}
+/* whose it is, and where it plays from, where Bandcamp's player puts its words */
+.pg-track-band {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-content: center;
+  gap: 0.55rem;
+  height: var(--band);
+  padding: 0 0.75rem;
+  text-align: center;
+}
+.pg-track-artist {
+  font: 600 0.7rem/1.2 var(--font-sans);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--k-8a3a05);
+}
+.pg-track-from {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--k-6b5030);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-track-cover > img {
+    transition: none;
+  }
+  .pg-track-play:hover .pg-track-cover > img,
+  .pg-track-play:focus-visible .pg-track-cover > img {
+    transform: none;
+  }
+}
 .pg-art-words .pg-h2 {
   margin-top: 0;
 }

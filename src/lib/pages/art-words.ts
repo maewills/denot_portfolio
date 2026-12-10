@@ -30,18 +30,28 @@
  * rows and over the code; what it leaves empty stays as they have it. Only
  * a ticked row that is not Hidden is read (src/lib/notion/rows.ts), and an
  * unticked one takes its chapter off the page, words and all.
+ *
+ * In a chapter with tracks (Birdie Jung's), the tracks its page links to
+ * (./art-body.ts) are the whole list of its tracks in the same way
+ * (`artTrackSlots`): each one's caption fills `art.section.<id>.track.<n>`
+ * and its address that slot's Link, and the code's past them are blanked.
+ * Such a link is a track, not a paragraph that is a link.
  */
-import { artSectionKey } from "@/lib/copy/art";
+import { artSectionKey, artTrackKey } from "@/lib/copy/art";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 import type { ArtWords } from "@/lib/notion/rows";
 import { DRAWINGS_CHAPTER, SECTIONS } from "@/lib/site/art";
 import { nameKey } from "@/lib/text-key";
-import type { ArtLine } from "./art-body";
+import type { ArtBodyTrack, ArtLine } from "./art-body";
 
 /** Whether a Slug names a chapter whose words are a list of paragraphs: an
  *  Art row with any other (Image-making's, or a chapter the page does not
  *  have) has no body to read (src/lib/content/store.ts). */
 export const hasArtBody = (id: string): boolean => SECTIONS.some((section) => section.id === id);
+
+/** Whether a chapter hangs tracks (Birdie Jung's), so its Art row's page is read for them too. */
+export const hasArtTracks = (id: string): boolean => SECTIONS.some((section) => section.id === id && (section.tracks?.length ?? 0) > 0);
 
 /** A chapter's paragraphs as its row gives them: the Description, then the
  *  page's, without the page's first when it only says the Description again. */
@@ -103,6 +113,46 @@ export function artLinks(words: Record<string, ArtWords>, lines: Record<string, 
     body.forEach((line, i) => {
       const at = before + i;
       if (line.href && at >= 0) out[`${artSectionKey(section.id, "body")}.${at + 1}`] = line.href;
+    });
+  }
+  return out;
+}
+
+/** A track's caption from the words its link was given: Bandcamp's own title
+ *  for a track ("<name>, by <artist>", which Notion gives a pasted link) says
+ *  its artist, and a chapter whose title is that artist says it once. */
+export function trackCaption(words: string, chapterTitle: string | undefined): string {
+  const by = words.lastIndexOf(", by ");
+  if (by <= 0 || !chapterTitle || nameKey(words.slice(by + 5)) !== nameKey(chapterTitle)) return words;
+  return words.slice(0, by).trim();
+}
+
+/**
+ * The slots an Art row's tracks fill, in a chapter with tracks: each one's
+ * caption (`art.section.<id>.track.<n>`) in `copy`, its address in that
+ * slot's Link (`links`), and every one past the row's last blanked in both,
+ * the code's and any a Site Copy row has, so the row's tracks are the whole
+ * list. `copy` is Site Copy with the Art rows' words laid over it, whose
+ * chapter title a caption need not say again (`trackCaption`). A row whose
+ * page links to no track leaves the list as Site Copy and the code have it.
+ */
+export function artTrackSlots(
+  tracks: Record<string, readonly ArtBodyTrack[]>,
+  { copy = {}, links = {} }: { copy?: SiteCopy; links?: Record<string, string> } = {},
+): { copy: Record<string, string>; links: Record<string, string> } {
+  const out = { copy: {} as Record<string, string>, links: {} as Record<string, string> };
+  const words: Record<string, string | undefined> = { ...DEFAULT_COPY, ...copy };
+  for (const [id, list] of Object.entries(tracks)) {
+    if (!hasArtTracks(id) || !list.length) continue;
+    const head = `${artSectionKey(id, "track")}.`;
+    const title = words[artSectionKey(id, "title")];
+    Object.assign(out.copy, blankListPast(artSectionKey(id, "track"), list.length, copy));
+    // every Link past the row's last, and every place the code has past it
+    const past = new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(links)].filter((key) => key.startsWith(head)));
+    for (const key of past) if (Number(key.slice(head.length)) > list.length) out.links[key] = "";
+    list.forEach((track, i) => {
+      out.copy[artTrackKey(id, i + 1)] = trackCaption(track.words, title);
+      out.links[artTrackKey(id, i + 1)] = track.url;
     });
   }
   return out;

@@ -67,7 +67,8 @@ written.
 
 On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
 of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang in
+a walnut oval. Midori Note's film and each of Birdie Jung's tracks hang in
+one too, played from YouTube or Bandcamp only when pressed. Pictures uploaded to a chapter's Art row in Notion hang in
 place of the code's drawings (Image-making) or a chapter's drawn plate, cut
 for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one

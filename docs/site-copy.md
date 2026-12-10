@@ -116,7 +116,7 @@ Titles are `area.name`, so rows sort into groups:
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop): `link.youtube`, `link.bandcamp` and `link.etsy`, the words on each chapter's button, and `link.other`, `{site}`: the words on the button of a chapter added in Notion whose Link is anywhere else (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop): `link.youtube`, `link.bandcamp` and `link.etsy`, the words on each chapter's button, and `link.other`, `{site}`: the words on the button of a chapter added in Notion whose Link is anywhere else (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button; `section.music.track.1`…, the caption under each of Birdie Jung's tracks (the track itself in the row's Link), `track.from`, the words under whose it is on each track's frame, `track.play`, `{title}`: what a screen reader hears for its play button, and `track.open`, `{title}`: for its link when Bandcamp could not be asked for its player |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
@@ -204,6 +204,7 @@ A few slots hold an address as well as words. The address goes in the row's
 | `art.link.bandcamp` | "Listen on Bandcamp" | Optional: moves Birdie Jung's button from `https://jungrdryas.bandcamp.com`, on Bandcamp only (`bandcamp.com` or an artist's own `<name>.bandcamp.com`). The chapter's Art row's Link does the same, and wins |
 | `art.link.etsy` | "Shop on Etsy" | Optional: moves The Etsy shop's button from `https://www.etsy.com/shop/ilfuoco`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
 | `art.section.youtube.video` | "Serendipity Stream", the film's caption | Optional: changes the film in Midori Note's frame from `https://www.youtube.com/watch?v=UqOwXgdIz-o` to another YouTube or Vimeo film |
+| `art.section.music.track.1`, `.track.2`… | "1015 Con Science", "Tonight’s a drum": each track's caption | Optional: changes the track in that frame of Birdie Jung's to another track on Bandcamp (`https://<artist>.bandcamp.com/track/<name>`). Her Art row's page gives the whole list instead, when it links to any track |
 
 Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
 Link is set, in the order above; with none set, the page offers sponsorship
@@ -242,6 +243,27 @@ ignored, so a slip never sends a supporter somewhere else.
   one instead, on the frame's paper until pressed, since its still would be
   YouTube's. Anything else in the Link is ignored. Pictures set on the
   chapter's Art row (Slug `youtube`) take the film's place.
+- **Birdie Jung's tracks** (`art.section.music.track.<n>`): each hangs in
+  a carved frame of its own, side by side on a wide screen, the next woods
+  on the wall after the film's. Each shows the track's cover with a play
+  button, whose it is and "Plays from Bandcamp" (`art.track.from`) until
+  pressed; nothing loads from Bandcamp in the visitor's browser until then,
+  and then Bandcamp's own player plays in the same frame. Bandcamp's player
+  needs the track's number, which only the track's page says, so the site
+  reads that page itself, on the server, at most once a day, and passes
+  the cover on through its own media route
+  (`src/lib/content/bandcamp-tracks.ts`). Nothing is looked up by hand: a
+  track put in Notion plays as soon as the page is next drawn. While
+  Bandcamp cannot be asked, the frame is a card with the track's name that
+  opens it on Bandcamp in a new tab. The easiest place for the tracks is
+  her Art row's page (Slug `music`): a line that is nothing but a link to a
+  track (pasted as a link or a mention, or as a bookmark) hangs that track,
+  in the page's order, and those are the whole list; its link's words are
+  the caption, less a closing ", by Birdie Jung" when the chapter's title
+  is her name, and a link with no words of its own is named by Bandcamp.
+  A Site Copy row's Link moves one track instead, and its Text renames it.
+  A Link to anything but a track (an album, another site) is ignored.
+  Pictures set on the Art row take the tracks' place.
 
 ## What stays in the code
 
@@ -384,7 +406,8 @@ them out to the pixel as before.
 | `src/lib/pages/held-slots.ts` | Which slots a Work or Art row fills (`heldSlots`), so seeding gives none a Site Copy row |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows', Page rows' and Art rows' words laid over it), pictures |
 | `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; Art rows' Title and Description into `artWords`; each Page row by its Slug into `pageRows` |
-| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs (`readArtBody`), and laying the row's words over the chapter's slots (`artCopy`) |
+| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs, each a link where it is one, and, in Birdie Jung's, its tracks (`readArtPage`), and laying the row's words and links over the chapter's slots (`artCopy`, `artLinks`, `artTrackSlots`) |
+| `src/lib/media/bandcamp.ts`, `src/lib/content/bandcamp-tracks.ts`, `src/components/art/ArtTrack.tsx` | Knowing a track on Bandcamp and reading its page for its number, name and cover; fetching that page on the server, kept a day, and the cover passed through the media route; the track in its frame, its player loaded only when pressed |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
 | `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest, and `page-lines.ts` holds what both kinds share (the body's lines and sections, the words a body fills, and the helpers that name a part and match its entries). Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings with one matcher (`matchByName`, `page-lines.ts`) by different rules (a heading neither knows, a part written twice, a divider, a bold label), each rule an option of the matcher's where it is a matching rule, which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
@@ -1119,6 +1142,7 @@ as a Work row is for its work's:
 | **Title** | The chapter's title | `art.section.<id>.title` (Image-making: `art.ui.drawings.heading`) |
 | **Description** | The chapter's opening paragraph | `art.section.<id>.body.1` (Image-making: `art.ui.drawings.intro`) |
 | The row's page | The paragraphs after it, in order | `art.section.<id>.body.2`… |
+| A line of Birdie Jung's page that is only a link to a track on Bandcamp | One of her tracks, in a frame of its own, in the page's order; the link's words its caption | `art.section.music.track.<n>`, its Link the track |
 
 On the page, each paragraph, list item, quote or callout is one paragraph of
 the chapter, and a blank line inside one block parts it in two. A heading is
@@ -1135,7 +1159,8 @@ Copy row, and seeding never adds one. What the row leaves empty stays as
 they have it. The row's **Link** is where the chapter's button goes, for a
 chapter whose art is elsewhere, on that place's own site only; and a
 paragraph of its page that is a single link (a track's name linked to the
-track) is a link on the page, in a new tab. A row whose Slug names no
+track) is a link on the page, in a new tab, save in Birdie Jung's, where a
+link to a track on Bandcamp hangs that track in a frame instead. A row whose Slug names no
 chapter of the code's is a new chapter
 ([Adding work or a chapter from Notion](#adding-work-or-a-chapter-from-notion)).
 
