@@ -29,7 +29,14 @@ const SETTLE_MS = 5_000;
 type Frame = { t: number; seen: Record<number, number> };
 type Watched = { frames: Frame[]; names: string[]; done: boolean };
 
-async function watch(page: Page, ms = WATCH_MS) {
+/**
+ * Records every frame for `ms`. With `settle`, it records on past `ms` until
+ * every fade that ends has ended (SETTLE_MS at most), for a test that reads
+ * where the pieces came to rest: `ms` counts from the page's start, the CSS
+ * clock from when its stylesheet came, and on a slow machine that is later.
+ * Without it, a recording never runs past `ms` into what the page does next.
+ */
+async function watch(page: Page, ms = WATCH_MS, { settle = false } = {}) {
   await page.addInitScript(
     ({ selector, ms, settle }) => {
       const keys = new Map<Element, number>();
@@ -61,10 +68,6 @@ async function watch(page: Page, ms = WATCH_MS) {
         });
         frames.push({ t: Math.round(performance.now() - start), seen });
         const ran = performance.now() - start;
-        // `ms` counts from the page's start, but the CSS clock from when its
-        // stylesheet came: on a slow machine that is later, and the last fade
-        // is still running. So it records on until every fade that ends has
-        // ended (SETTLE_MS at most), and the last frame is where they rest.
         const fading = () => document.getAnimations().some((run) => run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime ?? Infinity));
         if (ran < ms || (ran < ms + settle && fading())) requestAnimationFrame(tick);
         else watched.done = true;
@@ -73,7 +76,7 @@ async function watch(page: Page, ms = WATCH_MS) {
       requestAnimationFrame(tick);
       Object.assign(window, { __watched: watched });
     },
-    { selector: PIECES, ms, settle: SETTLE_MS },
+    { selector: PIECES, ms, settle: settle ? SETTLE_MS : 0 },
   );
 }
 
@@ -291,7 +294,7 @@ test.describe("when script is late or never comes", () => {
   test("never: once the clock runs out the opening's words and the nav come in, the night lifts, the moon sets", async ({ page }) => {
     await returning(page);
     await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
-    await watch(page);
+    await watch(page, WATCH_MS, { settle: true });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const words = page.locator("#hero h2[data-enter]");
     await expect(words).toHaveCSS("opacity", "0");

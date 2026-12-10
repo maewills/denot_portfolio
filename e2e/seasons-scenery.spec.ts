@@ -25,6 +25,20 @@ test.describe("the \"How we work\" band's picture", () => {
     for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 3) off++;
     return off / a.length;
   };
+  /** The screen rows, as y from the top, where `a` and `b` differ: a failure says where. */
+  const rowsThatDiffer = (a: Buffer, b: Buffer, clip: { y: number; width: number; height: number }) => {
+    const across = a.length / clip.height;
+    const rows: number[] = [];
+    for (let row = 0; row < clip.height; row++) {
+      for (let i = row * across; i < (row + 1) * across; i++) {
+        if (Math.abs(a[i] - b[i]) > 3) {
+          rows.push(clip.y + row);
+          break;
+        }
+      }
+    }
+    return rows.length ? `${rows[0]} to ${rows.at(-1)} (${rows.length})` : "none";
+  };
   /** Two frames, so the page has painted as it now is. */
   const frames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const scrollTo = async (page: Page, y: number) => {
@@ -113,6 +127,11 @@ test.describe("the \"How we work\" band's picture", () => {
     await returning(page, { "denot-season": "autumn" });
     await page.goto("/");
     await pictureOnly(page);
+    // and nothing else on the page: past the band's edge only the page's own
+    // paper shows, so a difference there is the picture. (The words above the
+    // band were drawn a shade differently as the picture came and went on CI,
+    // and read as a leak.)
+    await page.addStyleTag({ content: "body :not(#about, #about *, :has(#about)) { visibility: hidden !important; }" });
     await pictureReady(page);
     const band = page.locator("#about");
     const picture = band.locator(".season-band-bg");
@@ -133,9 +152,9 @@ test.describe("the \"How we work\" band's picture", () => {
         await picture.evaluate((el) => ((el as HTMLElement).style.visibility = ""));
         await frames(page);
         // drawn in the band...
-        expect(differ(shown.inside, hidden.inside)).toBeGreaterThan(0.2);
+        expect(differ(shown.inside, hidden.inside), `drawn inside the band's ${edge} edge`).toBeGreaterThan(0.2);
         // ...and nowhere past its edge (a leak would be a fifth or more)
-        expect(differ(shown.outside, hidden.outside)).toBeLessThan(0.001);
+        expect(differ(shown.outside, hidden.outside), `past the band's ${edge} edge, rows ${rowsThatDiffer(shown.outside, hidden.outside, outside)}`).toBeLessThan(0.001);
       }).toPass({ timeout: 30_000 });
     }
   });
