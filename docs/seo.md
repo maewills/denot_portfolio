@@ -15,7 +15,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 
 | Page | What it is for |
 | --- | --- |
-| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a box of ways to reach her (`hello@denot.app`, GitHub, LinkedIn, Threads), the four roles, plain questions and answers, and Elsewhere: Field Notes, then Starboard Manifest, The Dead Good Club and REPO THEM on their own sites (`ELSEWHERE_WORK` in `person.ts`). Every profile is in its footer, its `rel="me"` links and its structured data. Structured data points here as "the page about this person". |
+| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a box of ways to reach her (`hello@denot.app`, GitHub, LinkedIn, Threads), the four roles, plain questions and answers, and a postscript leading to Field Notes. Every profile is in its footer, its `rel="me"` links and its structured data. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, Birdie Jung, her music on Bandcamp, each of her tracks playing in a frame of its own, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
@@ -98,8 +98,7 @@ To add a profile (Instagram, say), add an entry to `PROFILES` in
 and as an icon in the footer (add its mark to
 `src/components/SocialIcon.tsx`). Give it `primary: true` to put it in the
 About page's box of ways to reach her and among the "Follow" buttons under
-each field note. To list another venture under the About page's Elsewhere,
-add its id to `ELSEWHERE_WORK` there; it needs a `site` in `projects.ts`.
+each field note.
 
 ## Adding pictures
 

@@ -110,7 +110,7 @@ Titles are `area.name`, so rows sort into groups:
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
-| `profile.ui.` | The About page's own headings, buttons, and the label over her address in the box of ways to reach her (`facts.contact`) |
+| `profile.ui.` | The About page's own headings, buttons, the label over her address in the box of ways to reach her (`facts.contact`), and the postscript that ends it (`ps.mark`, `ps.line`, `ps.link`) |
 | `follow.` | The heading of the "Follow @maewills" block under a field note |
 | `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
@@ -773,15 +773,17 @@ If you're working on a digital product, learning experience, website, ...
 | **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer, `/links` and the Follow box under each field note). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **Elsewhere** | A list item for Field Notes, `Field Notes: note`, matched by its name. Starboard Manifest, Dead Good Club and REPO THEM follow it on the page, each linking to its own site in its Work row's words (Title; Work Type as its line; Link and its `Link:` line as the address), so they are not written here. A body written before it had a Contact part may keep its profiles here, matched by label alone | `profile.ui.notes`, `.notesNote` |
+| **P.S.** (its mark; or PS, Postscript, Field Notes) | The postscript that ends the page, its one way on: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link to Field Notes. The note between them is Field Notes' own intro (`field-notes.intro`), so it is not written here. The mark is its Site Copy row's (`profile.ui.ps.mark`); the heading only names the part | `profile.ui.ps.line`, `.link` |
+| **Elsewhere** | No longer on the page. A body written before it had a Contact part may keep its profiles here, matched by label alone; nothing else here is read | |
 
 These words are who she is everywhere, not on the About page alone: her job
 title is in the CV's header, her roles and line on the Links page, and all of
 it in what search engines and `llms.txt` are told. Three things on the About
 page are not in its body: `profile.knowsAbout`, which no page shows, stays
 its Site Copy row; the quote under "In short" is the CV's opening paragraphs
-(the CV's row); and its Selected work list is each piece of work's own name
-and line (`book.project.*`, the Work rows').
+(the CV's row); its Selected work list is each piece of work's own name
+and line (`book.project.*`, the Work rows'); and the note in its postscript
+is Field Notes' intro (`field-notes.intro`).
 
 ```
 Job title: Product, UX and Web Designer
@@ -806,8 +808,9 @@ Link: See the work
 ### What is Denot?
 Denot is Megan Aileen Williams's one-person design and development studio in London. ...
 
-## Elsewhere
-- Field Notes: Her writing, on this site
+## P.S.
+The workings behind all of this live in the Field Notes.
+Link: Read the Field Notes
 ```
 
 ### The Links page (`links`)

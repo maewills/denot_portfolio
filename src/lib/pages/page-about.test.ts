@@ -73,24 +73,48 @@ describe("ABOUT_PAGE.words", () => {
     expect(slots["profile.social.bluesky.note"]).toBe("Open web");
   });
 
-  it("reads Elsewhere's Field Notes line, by its name, as Field Notes' words", () => {
-    const { slots } = ABOUT_PAGE.words(body([], section("Elsewhere", [line("FIELD NOTES: What I write here", true), line("Starboard Manifest: its row's words", true)])), {});
-    expect(slots["profile.ui.notes"]).toBe("FIELD NOTES");
-    expect(slots["profile.ui.notesNote"]).toBe("What I write here");
-    // a venture's words are its Work row's, never a profile's
-    expect(Object.keys(slots).filter((key) => key.startsWith("profile.social."))).toEqual([]);
+  it("reads the P.S. part: its lines as the postscript's line, its Link line as its link's words", () => {
+    const { slots } = ABOUT_PAGE.words(body([], section("Postscript", [line("The notes are where it all goes."), line("Link text: Read them")])), {});
+    expect(slots["profile.ui.ps.line"]).toBe("The notes are where it all goes.");
+    expect(slots["profile.ui.ps.link"]).toBe("Read them");
+    // the heading only names the part: the mark is its own Site Copy row's
+    expect(slots["profile.ui.ps.mark"]).toBeUndefined();
   });
 
-  it("still reads a body written before it had a Contact part: its profiles under Elsewhere, beside Field Notes", () => {
+  it("knows the P.S. part by the mark Site Copy gives it, and leaves it as it was when the body says nothing there", () => {
+    expect(ABOUT_PAGE.words(body([], section("N.B.", [line("Read on.")])), { "profile.ui.ps.mark": "N.B." }).slots["profile.ui.ps.line"]).toBe("Read on.");
+    expect(ABOUT_PAGE.words(body([], section("P.S.")), {}).slots).toEqual({});
+  });
+
+  it("still reads a body written before it had a Contact part: its profiles under Elsewhere, matched by label", () => {
     const { slots } = ABOUT_PAGE.words(
       body([], section("Elsewhere", [line("GitHub (maewills): Code", true), line("Field Notes: Writing", true), line("Threads (maewills): Thoughts", true)])),
       {},
     );
     expect(slots["profile.social.github.note"]).toBe("Code");
     expect(slots["profile.social.threads.handle"]).toBe("maewills");
-    expect(slots["profile.ui.notesNote"]).toBe("Writing");
-    // Field Notes' line is never taken for the profile in its place
+    // a line that names no profile is never taken for the profile in its place
     expect(slots["profile.social.linkedin.label"]).toBeUndefined();
+    expect(Object.keys(slots).every((key) => key.startsWith("profile.social."))).toBe(true);
+  });
+
+  it("reads her About body as Notion has it today: the profiles under Elsewhere fill the box", () => {
+    const { slots } = ABOUT_PAGE.words(
+      body(
+        [],
+        section("Questions", [], [entry("Who?", "Her.")]),
+        section("Elsewhere", [
+          line("GitHub (maewills): Code, experiments and things built in the open", true),
+          line("LinkedIn (in/maewills): Career, recommendations, and longer posts", true),
+          line("Threads (maewills): Work in progress and passing thoughts", true),
+          line("Bluesky (@maewills): Design, AI, and the open web", true),
+        ]),
+      ),
+      {},
+    );
+    expect(slots["profile.social.linkedin.note"]).toBe("Career, recommendations, and longer posts");
+    expect(slots["profile.social.bluesky.handle"]).toBe("@maewills");
+    expect(slots["profile.ui.ps.line"]).toBeUndefined();
   });
 
   it("renames a profile in its place under Contact, never under Elsewhere", () => {
@@ -101,7 +125,7 @@ describe("ABOUT_PAGE.words", () => {
 
   it("takes the profiles from Contact once there is one, leaving Elsewhere's other lines alone", () => {
     const { slots } = ABOUT_PAGE.words(
-      body([], section("Contact", [line("GitHub (octo): Code", true)]), section("Elsewhere", [line("Notes elsewhere: not Field Notes", true)])),
+      body([], section("Contact", [line("GitHub (octo): Code", true)]), section("Elsewhere", [line("LinkedIn (in/old): An old line", true)])),
       {},
     );
     expect(slots["profile.social.github.handle"]).toBe("octo");
@@ -124,17 +148,18 @@ describe("ABOUT_PAGE.blocks", () => {
   });
 
   it("names its parts as the page does, in order", () => {
-    expect(blocks.filter((b) => b.type === "heading_2").map(textOf)).toEqual(["In short", "Contact", code("profile.ui.facets"), "Questions", "Elsewhere"]);
+    expect(blocks.filter((b) => b.type === "heading_2").map(textOf)).toEqual(["In short", "Contact", code("profile.ui.facets"), "Questions", "P.S."]);
   });
 
-  it("writes a facet per role, a profile per bullet under Contact, and Field Notes under Elsewhere", () => {
+  it("writes a facet per role, a profile per bullet under Contact, and the postscript last", () => {
     expect(blocks.filter((b) => b.type === "heading_3").length).toBeGreaterThanOrEqual(PERSON.facets.length);
     expect(texts).toContain(`Heading: ${code("profile.facet.1.heading")}`);
     const contact = texts.indexOf("Contact");
     const bullets = blocks.map((b, i) => [b, i] as const).filter(([b]) => b.type === "bulleted_list_item");
     expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments and things built in the open");
     expect(bullets.slice(0, PROFILES.length).every(([, i]) => i > contact && i < texts.indexOf(code("profile.ui.facets")))).toBe(true);
-    expect(bullets.slice(PROFILES.length).map(([b]) => textOf(b))).toEqual([`Field Notes: ${code("profile.ui.notesNote")}`]);
+    expect(bullets).toHaveLength(PROFILES.length);
+    expect(texts.slice(-3)).toEqual(["P.S.", code("profile.ui.ps.line"), `Link: ${code("profile.ui.ps.link")}`]);
   });
 
   it("reads back to the same words", () => {
@@ -154,7 +179,7 @@ describe("ABOUT_PAGE.blocks", () => {
       }
     }
     const { slots } = ABOUT_PAGE.words({ opening: section("", opening), sections }, {});
-    for (const key of ["profile.jobTitle", "profile.tagline", "profile.facet.1.heading", "profile.question.1.a", "profile.social.threads.handle", "profile.ui.notesNote"])
+    for (const key of ["profile.jobTitle", "profile.tagline", "profile.facet.1.heading", "profile.question.1.a", "profile.social.threads.handle", "profile.ui.ps.line", "profile.ui.ps.link"])
       expect(slots[key], key).toBe(code(key));
   });
 });

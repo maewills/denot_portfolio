@@ -429,9 +429,12 @@ const WRITTEN = {
   "profile.ui.work.all": "All work",
   "profile.ui.work.allNote": "Case studies and more, by theme",
   "profile.ui.questions": "Questions",
-  "profile.ui.elsewhere": "Elsewhere",
-  "profile.ui.notes": "Field Notes",
-  "profile.ui.notesNote": "Her writing, on this site",
+  // The postscript that ends the page, the one way on: her hand's mark, a
+  // line, and the link to Field Notes. The note under the line is Field
+  // Notes' own intro (field-notes.intro), so the two never disagree.
+  "profile.ui.ps.mark": "P.S.",
+  "profile.ui.ps.line": "The workings behind all of this live in the Field Notes.",
+  "profile.ui.ps.link": "Read the Field Notes",
   "profile.ui.updated": "Last updated {date}",
   "profile.ui.portrait": "{name}, product designer and founder of Denot",
 

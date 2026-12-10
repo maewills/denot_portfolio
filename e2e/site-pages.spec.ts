@@ -17,6 +17,11 @@ const PAGES = [
   { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Links$/ },
 ];
 
+/** Field Notes' intro, as the stand-in Notion's Site Copy row has it
+ *  (FAKE_INTRO in e2e/support/fake-notion-data.mts, which runs as an ES
+ *  module of its own). */
+const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
+
 /** Every JSON-LD block in a page's HTML, parsed. */
 function jsonLd(html: string): unknown[] {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -84,7 +89,7 @@ test.describe("pages about Megan", () => {
       await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
     }
     await expect(box.locator(".pg-facts-note")).toHaveCount(3);
-    // the dark "Follow" box is gone, and Elsewhere lists no profile: each is linked once on the page
+    // the dark "Follow" box is gone, and nothing below lists a profile again: each is linked once on the page
     await expect(page.locator(".pg-follow")).toHaveCount(0);
     await expect(page.locator('main a[data-social="github"]')).toHaveCount(1);
     // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
@@ -99,17 +104,54 @@ test.describe("pages about Megan", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test("the about page's Elsewhere leads to her writing here, then to each venture's own site", async ({ page }) => {
+  test("the about page ends on one postscript, pencilled in as it comes into view, that leads to Field Notes", async ({ page }) => {
     await page.goto("/about");
-    const links = page.locator("#elsewhere ~ ul > li > a");
-    await expect(links.locator(".pg-list-name")).toHaveText(["Field Notes", "Starboard Manifest", "Dead Good Club", "REPO THEM"]);
-    await expect(links.first()).toHaveAttribute("href", "/field-notes");
-    const sites = ["https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://github.com/maewills/repo-them-cms"];
-    for (const [i, href] of sites.entries()) {
-      await expect(links.nth(i + 1)).toHaveAttribute("href", href);
-      await expect(links.nth(i + 1)).toHaveAttribute("target", "_blank");
-    }
-    await expect(links.nth(1).locator(".pg-list-note")).toHaveText("starboardmanifest.com · Daily Vision Board App");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    // the page's last part, in place of Elsewhere, which listed the work again
+    await expect(page.locator("main .pg-about > section").last()).toHaveClass(/pg-ps/);
+    await expect(page.locator("#elsewhere")).toHaveCount(0);
+    await expect(page.locator('main a[href="https://www.starboardmanifest.com/"]')).toHaveCount(0);
+    await expect(page.getByRole("region", { name: DEFAULT_COPY["profile.ui.ps.line"] })).toBeVisible();
+    // the note under its line is Field Notes' own intro (the stand-in's Site Copy row)
+    await expect(ps.locator(".pg-ps-note")).toHaveText(FAKE_INTRO);
+    // the mark waits, covered, until it is seen, then is written letter by letter
+    const mark = ps.locator(".pg-ps-hand");
+    await expect(mark).toHaveText(DEFAULT_COPY["profile.ui.ps.mark"]);
+    await expect(mark).toHaveAttribute("data-write", "waiting");
+    await mark.scrollIntoViewIfNeeded();
+    await expect(mark).toHaveAttribute("data-write", "written");
+    await expect.poll(() => mark.locator(".hw-letter").last().evaluate((el) => getComputedStyle(el).clipPath)).not.toContain("100%");
+    // set down the middle of the reading column
+    const middle = async (selector: string) => ps.locator(selector).evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return Math.round(box.left + box.width / 2);
+    });
+    const line = await middle(".pg-ps-line");
+    expect(Math.abs((await middle(".pg-ps-link")) - line)).toBeLessThanOrEqual(2);
+    expect(Math.abs((await middle(".orn-flourish")) - line)).toBeLessThanOrEqual(2);
+    // one way on, here on the site
+    const link = ps.getByRole("link", { name: DEFAULT_COPY["profile.ui.ps.link"] });
+    await expect(link).toHaveCount(1);
+    await expect(ps.locator("a")).toHaveCount(1);
+    await expect(link).not.toHaveAttribute("target");
+    await link.click();
+    await expect(page).toHaveURL(/\/field-notes$/);
+    await expect(page.locator("h1")).toHaveText("Field Notes");
+  });
+
+  test("the about page's postscript is simply there with motion reduced, and fits a phone", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/about");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    await ps.scrollIntoViewIfNeeded();
+    await expect(ps.locator(".pg-ps-hand")).toHaveAttribute("data-write", "plain");
+    await expect(ps.locator(".pg-ps-line")).toBeVisible();
+    expect(await wordsPastTheEdge(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await context.close();
   });
 
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
