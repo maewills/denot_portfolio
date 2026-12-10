@@ -161,6 +161,16 @@ export type WorkWords = {
   link?: string;
   /** Theme: the name of the Work page's chapter it is filed under */
   theme?: string;
+  /** from Text (`workText`): the words under the case study's pictures */
+  shotCaption?: string;
+  /** from Text: what the computer's picture shows */
+  desktopAlt?: string;
+  /** from Text: what the phone's picture shows */
+  phoneAlt?: string;
+  /** from Text, its `Credit:` line: whose pictures they are */
+  credit?: string;
+  /** from Text, its `Link:` line: what the link to the live work says */
+  siteLabel?: string;
 };
 
 /** What an Art row says about its chapter of the Art page, each field as
@@ -500,7 +510,47 @@ export function readWorkWords(row: NotionRow): WorkWords {
   const link = urlOf(row, PROPS.link);
   if (link) words.link = link;
   put("theme", selectOf(row, PROPS.theme)?.name);
+  for (const [field, value] of Object.entries(workText(propertyText(row, PROPS.text)))) put(field as keyof WorkWords, value);
   return words;
+}
+
+/** A line that starts "Credit:", and one that starts "Link:", in any case. */
+const CREDIT_LINE = /^credit\s*:/i;
+const LINK_LINE = /^link\s*:/i;
+
+/**
+ * A Work row's Text: the words of its pictures and its link, written as an
+ * Art row's pictures are (`pictureWords`). The first paragraph is the
+ * computer's picture and the second the phone's: an "Alt:" line says what
+ * the picture shows, and any other line of the first is the caption under
+ * a case study's pictures. A line starting "Credit:" says whose pictures
+ * they are, and one starting "Link:" what the link to the live work says,
+ * wherever they stand:
+ *
+ *   the home screen on web and phone
+ *   Alt: Starboard Manifest: the home page
+ *
+ *   Alt: Starboard Manifest: the home page on a phone
+ *
+ *   Credit: Images: Google
+ *   Link: starboardmanifest.com
+ *
+ * To describe the phone's picture alone, open with a bare "Alt:". What is
+ * left out, or left empty, is not returned, so the site's own shows.
+ */
+export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktopAlt" | "phoneAlt" | "credit" | "siteLabel"> {
+  const labelled = (line: string, label: RegExp) => (label.test(line.trim()) ? line.trim().replace(label, "").trim() : undefined);
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const rest = lines.filter((line) => labelled(line, CREDIT_LINE) === undefined && labelled(line, LINK_LINE) === undefined);
+  const [desktop, phone] = pictureWords(rest.join("\n"));
+  const first = (label: RegExp) => lines.map((line) => labelled(line, label)).find((value) => value !== undefined);
+  return {
+    shotCaption: desktop?.caption,
+    desktopAlt: desktop?.alt ?? undefined,
+    phoneAlt: phone?.alt ?? undefined,
+    credit: first(CREDIT_LINE),
+    siteLabel: first(LINK_LINE),
+  };
 }
 
 /** An Art row's words, trimmed and with no em dashes (./dashes.ts), as a
