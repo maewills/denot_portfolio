@@ -16,11 +16,11 @@ import { artSectionsWithWords } from "@/lib/copy/art";
 import { copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
-import { chaptersOn, chapterVideo, DRAWINGS_CHAPTER, ELSEWHERE, elsewhereUrl, isChapterOn, placesOf, SECTIONS } from "./art";
+import { chaptersOn, chapterVideo, DRAWINGS_CHAPTER, ELSEWHERE, elsewhereUrl, isChapterOn, placesOf, placeUrl, SECTIONS } from "./art";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { llmsText } from "@/lib/seo/llms";
 
-const CHANNEL = "https://www.youtube.com/@MidoriNoteDreamwave";
+const CHANNEL = "https://www.youtube.com/@hiraesu.cafe.dreamwave";
 const SHOP = "https://www.etsy.com/shop/ilfuoco";
 const FILM = "UqOwXgdIz-o";
 const NOCOOKIE = `https://www.youtube-nocookie.com/embed/${FILM}?autoplay=1&rel=0`;
@@ -106,7 +106,7 @@ describe("where the buttons go, as Notion moves them", () => {
   const moved = (id: "youtube" | "etsy", link: string) => elsewhereUrl(id, { [`art.link.${id}`]: link });
 
   it("goes where the slot's row in Notion moves it, on that place's own site", () => {
-    expect(moved("youtube", "https://www.youtube.com/@MidoriNoteDreamwave/videos")).toBe("https://www.youtube.com/@MidoriNoteDreamwave/videos");
+    expect(moved("youtube", "https://www.youtube.com/@hiraesu.cafe.dreamwave/videos")).toBe("https://www.youtube.com/@hiraesu.cafe.dreamwave/videos");
     expect(moved("youtube", " https://youtube.com/@other ")).toBe("https://youtube.com/@other");
     expect(moved("youtube", "https://m.youtube.com/@other")).toBe("https://m.youtube.com/@other");
     expect(moved("youtube", "https://youtu.be/abc")).toBe("https://youtu.be/abc");
@@ -117,6 +117,12 @@ describe("where the buttons go, as Notion moves them", () => {
   it("leaves YouTube's share tag off a link pasted into Notion, and keeps the rest of it", () => {
     expect(moved("youtube", `https://youtu.be/${FILM}?si=AbCdEf123456`)).toBe(`https://youtu.be/${FILM}`);
     expect(moved("youtube", `https://www.youtube.com/watch?v=${FILM}&si=x&t=42`)).toBe(`https://www.youtube.com/watch?v=${FILM}&t=42`);
+  });
+
+  it("reads an address typed in Notion the same way, whichever row it is in (placeUrl)", () => {
+    expect(placeUrl("youtube", ` ${CHANNEL}?si=AbCdEf `)).toBe(CHANNEL);
+    expect(placeUrl("etsy", "https://ilfuoco.etsy.com")).toBe("https://ilfuoco.etsy.com/");
+    for (const slip of [undefined, "", "http://www.youtube.com/@x", "https://youtube.com.evil.example/@x", SHOP]) expect(placeUrl("youtube", slip), String(slip)).toBeUndefined();
   });
 
   it("never sends anyone elsewhere on a slip: the address here stands instead", () => {
@@ -145,8 +151,8 @@ describe("what search engines and assistants are told", () => {
     expect(art).toContain("- [Dance](https://denot.app/art#dance): Megan trained as a dancer");
     expect(art).toContain(`- [Midori Note](${CHANNEL}): There is a meadow at the edge of sleep`);
     expect(art).toContain(`- [The Etsy shop](${SHOP}): Some of Megan’s art can be taken home`);
-    const fromNotion = llmsText({ copy: { "art.section.etsy.title": "Il Fuoco" }, links: { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" } });
-    expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@MidoriNoteDreamwave/videos): ");
+    const fromNotion = llmsText({ copy: { "art.section.etsy.title": "Il Fuoco" }, links: { "art.link.youtube": "https://www.youtube.com/@hiraesu.cafe.dreamwave/videos" } });
+    expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@hiraesu.cafe.dreamwave/videos): ");
     expect(fromNotion).toContain(`- [Il Fuoco](${SHOP}): `);
   });
 });

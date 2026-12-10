@@ -76,7 +76,7 @@ describe("the Art page's chapters", () => {
   it("tell search engines only what is on the page", async () => {
     await draw();
     const [whole] = structured();
-    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@MidoriNoteDreamwave", "https://www.etsy.com/shop/ilfuoco"]);
+    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@hiraesu.cafe.dreamwave", "https://www.etsy.com/shop/ilfuoco"]);
     expect((whole.hasPart as unknown[]).length).toBe(9);
     await draw(["drawings", "youtube"]);
     const [collection] = structured();

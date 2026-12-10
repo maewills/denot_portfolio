@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isHideable } from "@/lib/copy/slots";
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
-import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person, workText } from "./rows";
+import { artText, authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person, workText } from "./rows";
 import { everyRow } from "./client";
 import { isPageRow, noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
@@ -429,6 +429,34 @@ describe("readContent", () => {
     expect(content.artPages.youtube).toEqual({ id: "a1", lastEdited: expect.any(String) });
     // an Art row's words are never Site Copy
     expect(content.copy).toEqual({});
+  });
+
+  it("reads an Art row's Link as where its button goes, and its Text's Link: line as the button's words, never a picture's", () => {
+    const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: "", slug, ...more });
+    const content = readContent([
+      art("a1", "youtube", { link: " https://www.youtube.com/@hiraesu.cafe.dreamwave ", text: "Link:  Watch the films \u2014 all of them " }),
+      art("a2", "etsy", {
+        desktopImage: [upload("shirt.jpg"), upload("tote.jpg")],
+        // the Link: line inside a picture's paragraph, and between them: neither is a picture's words
+        text: "The shirt\nAlt: A black T-shirt\nlink: Visit the shop\n\nThe tote\nAlt: A canvas tote",
+      }),
+      art("a3", "music", { link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum" }),
+    ]);
+    expect(content.artWords).toEqual({
+      youtube: { link: "https://www.youtube.com/@hiraesu.cafe.dreamwave", linkLabel: "Watch the films, all of them" },
+      etsy: { linkLabel: "Visit the shop" },
+      // kept as typed: whether a button can take it is the site's to say (src/lib/site/art.ts, placeUrl)
+      music: { link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum" },
+    });
+    expect(content.artPictures.etsy.map(({ caption, alt }) => ({ caption, alt }))).toEqual([
+      { caption: "The shirt", alt: "A black T-shirt" },
+      { caption: "The tote", alt: "A canvas tote" },
+    ]);
+    // the first Link: line counts; a Text of pictures alone has none
+    expect(artText("Link: One\nLink: Two")).toEqual({ pictures: "", linkLabel: "One" });
+    expect(artText("The owl\nAlt: An owl")).toEqual({ pictures: "The owl\nAlt: An owl" });
+    // a bare Link: line says nothing, so the button keeps its words
+    expect(readContent([art("a1", "youtube", { text: "Link:" })]).artWords).toEqual({});
   });
 
   it("gives a chapter's first ticked row its pictures too, even when it has none and a later row does", () => {

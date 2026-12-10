@@ -114,7 +114,7 @@ Titles are `area.name`, so rows sort into groups:
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
-| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note) and `etsy` (The Etsy shop): `link.youtube` and `link.etsy`, the words on each chapter's button (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button |
+| `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note) and `etsy` (The Etsy shop): `link.youtube` and `link.etsy`, the words on each chapter's button (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button. A chapter's own Art row holds its title, paragraphs, button and film over all of these ([Art](#art)) |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
 | `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
@@ -198,9 +198,13 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.way.githubsponsors` | "GitHub Sponsors" | `https://github.com/sponsors/<you>` |
 | `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
 | `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
-| `art.link.youtube` | "Watch on YouTube" | Optional: moves Midori Note's button from `https://www.youtube.com/@MidoriNoteDreamwave`, on YouTube only (`youtube.com` or `youtu.be`) |
+| `art.link.youtube` | "Watch on YouTube" | Optional: moves Midori Note's button from `https://www.youtube.com/@hiraesu.cafe.dreamwave`, on YouTube only (`youtube.com` or `youtu.be`) |
 | `art.link.etsy` | "Shop on Etsy" | Optional: moves The Etsy shop's button from `https://www.etsy.com/shop/ilfuoco`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
 | `art.section.youtube.video` | "Serendipity Stream", the film's caption | Optional: changes the film in Midori Note's frame from `https://www.youtube.com/watch?v=UqOwXgdIz-o` to another YouTube or Vimeo film |
+
+The three `art.` rows are the fallback: the chapter's own Art row holds the
+same in one place (its **Link**, its Text's `Link:` line and a film on its
+page, [Art](#art)), and what it holds wins.
 
 Each tipping button shows on [/sponsor](https://denot.app/sponsor) once its
 Link is set, in the order above; with none set, the page offers sponsorship
@@ -227,8 +231,8 @@ ignored, so a slip never sends a supporter somewhere else.
   under its paragraphs, given as the page's `relatedLink` in its structured
   data and listed in `llms.txt`. Their addresses are in the code
   (`ELSEWHERE` in `src/lib/site/art.ts`); a Link moves one, on that site
-  only. YouTube's share tag (`?si=…`, on a link copied from its Share
-  button) is left off.
+  only: the chapter's Art row's Link first, then this row's. YouTube's share
+  tag (`?si=…`, on a link copied from its Share button) is left off.
 - **Midori Note's film** (`art.section.youtube.video`): it hangs in the
   chapter's frame, its still (`public/art/serendipity-stream.jpg`) and a
   play button until pressed; nothing loads from YouTube until then, and
@@ -236,8 +240,9 @@ ignored, so a slip never sends a supporter somewhere else.
   (`youtube-nocookie.com`). A Link with another film's address, YouTube or
   Vimeo (`youtu.be/…`, `youtube.com/watch?v=…`, `vimeo.com/…`), plays that
   one instead, on the frame's paper until pressed, since its still would be
-  YouTube's. Anything else in the Link is ignored. Pictures set on the
-  chapter's Art row (Slug `youtube`) take the film's place.
+  YouTube's. Anything else in the Link is ignored. A film on the chapter's
+  Art row's page wins over this row ([Art](#art)), and pictures set on that
+  row (Slug `youtube`) take the film's place.
 
 ## What stays in the code
 
@@ -370,8 +375,8 @@ them out to the pixel as before.
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
 | `src/lib/pages/held-slots.ts` | Which slots a Work or Art row fills (`heldSlots`), so seeding gives none a Site Copy row |
 | `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows', Page rows' and Art rows' words laid over it), pictures |
-| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; Art rows' Title and Description into `artWords`; each Page row by its Slug into `pageRows` |
-| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs (`readArtBody`), and laying the row's words over the chapter's slots (`artCopy`) |
+| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; Art rows' Title, Description, Link and Text's `Link:` line into `artWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs and film (`readArtBody`), laying the row's words over the chapter's slots (`artCopy`) and its button's address and film over the Site Copy rows' Links (`artLinks`), and which slots it holds whole (`artHeld`) |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
 | `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest, and `page-lines.ts` holds what both kinds share (the body's lines and sections, the words a body fills, and the helpers that name a part and match its entries). Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings with one matcher (`matchByName`, `page-lines.ts`) by different rules (a heading neither knows, a part written twice, a divider, a bold label), each rule an option of the matcher's where it is a matching rule, which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
@@ -1049,14 +1054,30 @@ On a phone (a screen under 768 pixels wide), each picture's **Mobile Image**
 shows instead of its Desktop Image: crop a wide photograph tall for it, or
 leave it out. Each is framed as a landscape or a portrait by its own shape.
 
-**The chapter's words.** The row is the one place for its chapter's words,
-as a Work row is for its work's:
+**The chapter's words.** The row is the one place for its chapter, as a
+Work row is for its work: its words, and for her art elsewhere its button
+and its film:
 
 | The row | Shows as | Slot |
 |---|---|---|
 | **Title** | The chapter's title | `art.section.<id>.title` (Image-making: `art.ui.drawings.heading`) |
 | **Description** | The chapter's opening paragraph | `art.section.<id>.body.1` (Image-making: `art.ui.drawings.intro`) |
 | The row's page | The paragraphs after it, in order | `art.section.<id>.body.2`… |
+| **Link** | Where the chapter's button goes (`youtube` and `etsy` only) | `art.link.<id>`'s address |
+| A `Link:` line in **Text** | The words on the button | `art.link.<id>` |
+| A film on the row's page | The film in Midori Note's frame, the video's caption under it | `art.section.youtube.video`, its address and its words |
+
+So for Midori Note, everything is on the row with Slug `youtube`: the
+channel's address in **Link**, `Link: Watch on YouTube` in **Text** (its
+pictures' words, if it has any, around it), and the film pasted onto its
+page. Paste a YouTube or Vimeo film's address and choose **Embed** (a video
+block, its caption the words under the frame), **Bookmark**, or leave it as
+a line of its own: the first film on the page plays, and it is never one of
+the chapter's paragraphs. A film with no caption keeps the caption its Site
+Copy row, or the code, gives. A Link off the place's own site (YouTube for
+`youtube`, Etsy for `etsy`) is passed over, so the Site Copy row's, or the
+code's, address stands; YouTube's share tag is left off. A chapter with no
+button or film (Dance, say) passes over a Link, a `Link:` line or a film.
 
 On the page, each paragraph, list item, quote or callout is one paragraph of
 the chapter, and a blank line inside one block parts it in two. A heading is
@@ -1069,8 +1090,10 @@ drawings have slots of their own.
 
 What the row says wins over the Art page's own row ([Art (`art`)](#art-art)),
 over the slots' Site Copy rows and over the code, so those slots need no Site
-Copy row, and seeding never adds one. What the row leaves empty stays as
-they have it. A row whose Slug names no chapter (a chapter is added only in
+Copy row, and seeding never adds one. A button or a film counts as held once
+the row gives both its words and its address: a row with the button's words
+but no Link leaves its Site Copy row to hold the address. What the row
+leaves empty stays as they have it. A row whose Slug names no chapter (a chapter is added only in
 the code) shows nowhere.
 
 **The pictures' words.** The row's **Text** gives the pictures' words, a paragraph each,
@@ -1088,6 +1111,7 @@ Alt: A dancer stretching at the barre
 
 A picture with no `Alt:` line is described by its caption, or with neither
 by `art.picture.alt` ("Dance: picture 2"). A bare `Alt:` marks it as
-decoration. The code's drawings keep their words in their slots
+decoration. A line starting `Link:` is the button's words, wherever it
+stands, and never a picture's. The code's drawings keep their words in their slots
 (`art.drawing.<n>.`), which show only while the Image-making row has no
 pictures.

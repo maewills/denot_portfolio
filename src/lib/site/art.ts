@@ -7,8 +7,8 @@
  * decoration, never a stand-in "photo" of something that happened.
  *
  * Two chapters are her art elsewhere, each with a button to it under its
- * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
- * holds one of its films (`video`, played from YouTube only when pressed:
+ * words (`place`, ELSEWHERE): her YouTube channel, whose frame holds one of
+ * its films (`video`, played from YouTube only when pressed:
  * src/components/art/ArtVideo.tsx), and her Etsy shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
@@ -23,9 +23,11 @@
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  *
- * The row also holds the chapter's words: its Title, its Description and
- * its page are the chapter's title and paragraphs, over the code's here
- * (src/lib/pages/art-words.ts).
+ * The row also holds the rest of the chapter: its Title, its Description
+ * and its page are the chapter's title and paragraphs, its Link where the
+ * button goes and its Text's `Link:` line what the button says, and a film
+ * on its page the film in the frame, its caption under it, each over the
+ * code's here (src/lib/pages/art-words.ts).
  *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
@@ -148,33 +150,41 @@ export const SECTIONS: ArtSection[] = [
 ];
 
 /**
- * Her art elsewhere: Midori Note, her YouTube channel, and her Etsy shop,
- * each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
- * under its id), its words the Site Copy slot `art.link.<id>`, and a click
- * on it is counted as social_clicked with its id as `network`.
+ * Her art elsewhere: her YouTube channel and her Etsy shop, each a chapter's
+ * `place`. Its button carries its mark (SocialIcon.tsx, under its id), its
+ * words the Site Copy slot `art.link.<id>`, and a click on it is counted as
+ * social_clicked with its id as `network`.
  *
- * The address is the one here until the slot's Site Copy row has one in its
- * Link: then that, if it is https on the place's own site (`hosts`, or a
- * subdomain of one, as an Etsy shop's own address is), so a slip in Notion
- * never sends anyone somewhere else.
+ * The address is the one here until Notion gives one: the Link of the
+ * chapter's own Art row, else the Link of the slot's Site Copy row
+ * (src/lib/pages/art-words.ts lays the first over the second). Either counts
+ * only if it is https on the place's own site (`hosts`, or a subdomain of
+ * one, as an Etsy shop's own address is), so a slip in Notion never sends
+ * anyone somewhere else.
  */
 export const ELSEWHERE = [
-  { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
+  { id: "youtube", url: "https://www.youtube.com/@hiraesu.cafe.dreamwave", hosts: ["youtube.com", "youtu.be"] },
   { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
 
-/** Where a place's button goes: its Site Copy row's Link when that is https
- *  on the place's own site, otherwise the address in ELSEWHERE. YouTube's
- *  share tag (`si`, which ties a click to whoever shared it) is left off. */
-export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
+/** An address typed in Notion for a place, ready for its button: when it is
+ *  https on the place's own site, with YouTube's share tag (`si`, which ties
+ *  a click to whoever shared it) left off; undefined for anything else. */
+export function placeUrl(id: Elsewhere, raw: string | undefined): string | undefined {
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const own = (host: string) => place.hosts.some((home) => host === home || host.endsWith(`.${home}`));
-  // no Link, or not an address: the address in ELSEWHERE
-  const url = parseUrl((links?.[`art.link.${id}`] ?? "").trim());
-  if (url?.protocol !== "https:" || !own(url.hostname)) return place.url;
+  const url = parseUrl((raw ?? "").trim());
+  if (url?.protocol !== "https:" || !own(url.hostname)) return undefined;
   if (id === "youtube") url.searchParams.delete("si");
   return url.toString();
+}
+
+/** Where a place's button goes: its Link from Notion (`links`, the Art
+ *  row's laid over the Site Copy row's) when `placeUrl` takes it, otherwise
+ *  the address in ELSEWHERE. */
+export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | undefined): string {
+  return placeUrl(id, links?.[`art.link.${id}`]) ?? ELSEWHERE.find((item) => item.id === id)!.url;
 }
 
 /** A film ready for its frame: where it plays from, and its still if this
@@ -188,11 +198,13 @@ export type FramedVideo = {
 };
 
 /**
- * The film in a chapter's frame: the one in the Link of its Site Copy row
- * `art.section.<id>.video` when that is a YouTube or Vimeo film's address,
- * otherwise the code's. The code's still goes with the code's film only: a
- * film set in Notion plays from a plain card, as a Field Note's does, since
- * fetching its still would contact YouTube before anyone pressed play.
+ * The film in a chapter's frame: the one Notion gives (`links`, at
+ * `art.section.<id>.video`: a film on the chapter's Art row's page, laid
+ * over the Link of that slot's Site Copy row, src/lib/pages/art-words.ts)
+ * when it is a YouTube or Vimeo film's address, otherwise the code's. The
+ * code's still goes with the code's film only: a film set in Notion plays
+ * from a plain card, as a Field Note's does, since fetching its still would
+ * contact YouTube before anyone pressed play.
  */
 export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: Record<string, string> | undefined): FramedVideo | undefined {
   if (!section.video) return undefined;

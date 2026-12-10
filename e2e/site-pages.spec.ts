@@ -198,9 +198,11 @@ test.describe("pages about Megan", () => {
 
 test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
+  /** The YouTube chapter's Art row, as ART_PLACE in e2e/support/fake-notion-data.mts holds it. */
+  const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+  test("Midori Note and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site, the Art row's first", async ({ page, request }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
@@ -215,10 +217,10 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // the Etsy shop's frame holds its drawn plate, a decoration
     await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
 
-    const watch = youtube.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
+    // YouTube's Art row words its button and moves it, over its Site Copy row, the share tag left off
+    const watch = youtube.getByRole("link", { name: `${ROW.label} (opens in a new tab)` });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
-    // YouTube's row in the stand-in moves it, its share tag left off
-    await expect(watch).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
+    await expect(watch).toHaveAttribute("href", ROW.channel);
     // Etsy's row points off Etsy, so the shop's own address stands
     await expect(shop).toHaveAttribute("href", SHOP);
     for (const [link, id] of [[watch, "youtube"], [shop, "etsy"]] as const) {
@@ -230,10 +232,14 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // and search engines are told the page links to them
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
-    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", SHOP]);
+    expect(collection.relatedLink).toEqual([ROW.channel, SHOP]);
+    // and so are assistants
+    const llms = await (await request.get("/llms.txt")).text();
+    expect(llms).toContain(`- [Midori Note](${ROW.channel}): `);
+    expect(llms).toContain(`- [The Etsy shop](${SHOP}): `);
   });
 
-  test("Midori Note's frame holds its film: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
+  test("Midori Note's frame holds the film on its Art row's page: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
     const youtube: string[] = [];
     await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com|ytimg\.com|youtu\.be|googlevideo\.com)\//, (route) => {
       youtube.push(route.request().url());
@@ -242,12 +248,13 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     await page.goto("/art");
     const frame = chapter(page, "youtube").locator(".pg-mount");
     await expect(frame).toHaveAttribute("data-frame", /\w+/);
-    const play = frame.getByRole("button", { name: "Play Serendipity Stream (plays from YouTube)" });
+    // the code's film, pasted onto the row's page with a caption of hers: its still stays
+    const play = frame.getByRole("button", { name: `Play ${ROW.caption} (plays from YouTube)` });
     await play.scrollIntoViewIfNeeded();
     const still = play.locator("img");
     await expect(still).toHaveAttribute("src", /%2Fart%2Fserendipity-stream\.jpg/);
     await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(chapter(page, "youtube").locator("figcaption")).toHaveText("Serendipity Stream");
+    await expect(chapter(page, "youtube").locator("figcaption")).toHaveText(ROW.caption);
     // hung at 16:9, and nothing asked of YouTube yet
     const box = (await frame.locator(".pg-video").boundingBox())!;
     expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
@@ -257,7 +264,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     await play.click();
     const player = frame.locator("iframe");
     await expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/UqOwXgdIz-o?autoplay=1&rel=0");
-    await expect(player).toHaveAttribute("title", "Serendipity Stream");
+    await expect(player).toHaveAttribute("title", ROW.caption);
     await expect(player).toBeFocused();
     await expect.poll(() => youtube.some((url) => url.startsWith("https://www.youtube-nocookie.com/embed/UqOwXgdIz-o"))).toBe(true);
     const playing = (await player.boundingBox())!;
