@@ -45,8 +45,10 @@ function newFetch() {
   });
 }
 
-/** Lets a dynamic import begin (the module loader works a few ticks later). */
-const begun = () => new Promise((resolve) => setTimeout(resolve, 0));
+/** Waits until posthog-js has been asked for `times` times: the module loader
+ *  starts a dynamic import some ticks later, more of them on a busy machine,
+ *  so this waits for the fetch itself, not for a guess at how many ticks. */
+const begun = (times = 1) => vi.waitFor(() => expect(sdk.fetched).toBe(times));
 
 import * as analytics from "./index";
 
@@ -133,7 +135,7 @@ describe("posthog-js, fetched on consent", () => {
 
     newFetch(); // the next start fetches it afresh, as a browser would
     analytics.startAnalytics();
-    await begun();
+    await begun(2);
     sdk.arrive();
     await analytics.postHogSettled();
     expect(sdk.fetched).toBe(2);
