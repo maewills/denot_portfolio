@@ -3,7 +3,8 @@ import { expect, type Page } from "@playwright/test";
 /**
  * A visitor who has answered the cookie banner (essential only) and the
  * season bookmark already, with anything in `stored` in their localStorage
- * too. Call before the first `goto`.
+ * too (a season in it chosen this month, unless `denot-season-month` says
+ * otherwise). Call before the first `goto`.
  */
 export async function returning(page: Page, stored: Record<string, string> = {}) {
   await page.addInitScript((entries) => {
@@ -15,6 +16,14 @@ export async function returning(page: Page, stored: Record<string, string> = {})
       window.localStorage.setItem("cookie-consent", "essential");
       window.localStorage.setItem("denot-season-asked", "1");
       for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
+      // A season seeded with no month was chosen this month, by the page's own
+      // clock: it holds, whatever the date the suite runs on. A choice made in
+      // an earlier season moves on with the calendar (docs/seasons.md); a test
+      // of that names the month itself.
+      if ("denot-season" in entries && !("denot-season-month" in entries)) {
+        const now = new Date();
+        window.localStorage.setItem("denot-season-month", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+      }
     } catch {}
   }, stored);
 }
