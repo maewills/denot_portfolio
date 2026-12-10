@@ -97,7 +97,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                   (GroundGlow.tsx). */}
               <div ref={wordsRef} className={`xd-words ${styles.words}`} data-ground-clear="">
                 <div className={`text-left relative ${styles.column}`}>
-                  <div className={`space-y-8 ${styles.stack}`}>
+                  <div className={styles.stack}>
                     <div className={styles.label}>
                       <span className="orn-fleuron" aria-hidden="true" />
                       <span>{t("xd.label")}</span>
@@ -110,9 +110,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
                     <p className={line}>{t("xd.lead")}</p>
 
-                    <div className={`my-8 ${styles.rules}`}>
+                    <div className={styles.rules}>
                       <span className={`orn-flourish ${styles.flourish} ${styles.flourishAbove}`} aria-hidden="true" />
-                      <div className={`space-y-4 ${styles.ifs}`}>
+                      <div className={styles.ifs}>
                         {/* as many of the three as have words (a Page row's body may give fewer) */}
                         {(["xd.if.1", "xd.if.2", "xd.if.3"] as const).map((k) =>
                           t(k) ? (

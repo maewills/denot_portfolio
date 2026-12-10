@@ -37,13 +37,15 @@ export function Intro({ words }: { words: Words }) {
     >
 
       <div ref={contentRef} className="container relative z-10 w-full">
-        <div className="space-y-12">
+        {/* The label stands off its title as Selected Works' does (globals.css,
+            .work-title): half a rem on a phone, a rem and a half from 768px */}
+        <div className="space-y-2 md:space-y-6">
           <div className="section-label intro-element" data-enter="">
             {t("intro.label")}
           </div>
 
           <div className="intro-element" data-enter="">
-            <div className="max-w-[100%] lg:max-w-[85%] pb-16">
+            <div className="max-w-[100%] lg:max-w-[85%]">
               <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
                 color: "var(--color-ink)",
                 fontWeight: 300,
@@ -54,7 +56,8 @@ export function Intro({ words }: { words: Words }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-              <div className="intro-element flex flex-col gap-5 pt-8" data-enter="">
+              {/* beside the card, stepped down to meet its first line */}
+              <div className="intro-element flex flex-col gap-5 md:pt-8" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
                 </p>

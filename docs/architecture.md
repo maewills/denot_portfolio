@@ -74,6 +74,18 @@ uses plain class names: a page's own layout (`pg-*`) in
 `src/app/site-pages.css`, and what the whole site or the seasons share in
 `src/app/globals.css` and `src/app/seasons.css`.
 
+Tailwind's utilities (`mt-4`, `space-y-6`, `md:pt-8`) sit in
+`@layer utilities`, and any rule outside a layer beats every layered one,
+whatever its specificity. So the plain class rules above win over a utility
+on the same element: that is how they are meant to work. But a rule outside
+a layer for every element or for a bare element type (`*`, `p`, `ul li`)
+would undo the utilities everywhere. The site's margin and padding reset sat
+there once, and every spacing utility measured 0px until it moved. A reset
+belongs in `@layer base`, beside Tailwind's preflight.
+`src/app/cascade.test.ts` holds the stylesheets to that, and
+`e2e/spacing.spec.ts` asks the browser, on one page of each kind, whether
+any spacing utility is beaten.
+
 `field-notes/blocks` draws a note's Notion blocks (the view side of
 `src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy
 button); the rest of `field-notes` is the notes' own cards, shelf, tag row,
