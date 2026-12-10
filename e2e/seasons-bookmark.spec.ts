@@ -477,9 +477,17 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     // must not put its answer back into the storage just emptied.
     await bookmarkOut(page);
     await page.clock.fastForward(READ_MS); // out long enough to be read: a reload alone would put it away for good
+    // The page learns of it from the storage event the browser then sends it,
+    // a moment later: a visitor reloads long after, so wait for it too, or
+    // the reload can beat it (one run in six on two cores).
+    await page.evaluate(() => {
+      const heard = new Promise<void>((done) => window.addEventListener("storage", () => done(), { once: true }));
+      Object.assign(window, { __storageHeard: heard });
+    });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Storage.clearDataForOrigin", { origin: new URL(page.url()).origin, storageTypes: "local_storage" });
     await expect.poll(() => page.evaluate(() => window.localStorage.length)).toBe(0);
+    await page.evaluate(() => (window as unknown as { __storageHeard: Promise<void> }).__storageHeard);
     await page.reload();
     expect(await asked(page)).toBeNull();
     // A first visit again: the cookie banner, and once it is answered, the bookmark.
