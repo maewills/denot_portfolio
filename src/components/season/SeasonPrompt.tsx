@@ -253,7 +253,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // (ROLL_UP_ON_ACTION): a scroll, a click anywhere else, Tab taking the
   // focus out of it. Actions before STAY_MS count; it waits for the next
   // one after it, so it never goes by itself while the visitor keeps still.
-  useEffect(() => {
+  // Listening from before the first paint, as the count starts (`reveal`):
+  // after it, a busy machine could show the bookmark a moment deaf, and a
+  // click in that moment went uncounted.
+  useLayoutEffect(() => {
     if (!open) return;
     const card = cardRef.current;
     // The picker is its clasp, not "elsewhere".
