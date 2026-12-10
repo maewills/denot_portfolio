@@ -1291,8 +1291,10 @@ a:hover > .pencil-arrow::after,
 .handwritten[data-write="waiting"] {
   --hw-line: 0%;
 }
+/* covered to its left edge and the overhang past it (the -15% it is
+   written out to), so no stroke shows before the pencil reaches it */
 .handwritten[data-write="waiting"] .hw-letter {
-  clip-path: inset(-30% 100% -30% -15%);
+  clip-path: inset(-30% 115% -30% -15%);
 }
 .handwritten[data-write="written"] {
   --hw-line: 100%;
@@ -1300,7 +1302,7 @@ a:hover > .pencil-arrow::after,
 }
 .handwritten[data-write="written"] .hw-letter {
   clip-path: inset(-30% -15% -30% -15%);
-  transition: clip-path 0.15s linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
+  transition: clip-path var(--hw-stroke, 0.15s) linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
 }
 
 /* The name and price pencilled inside the cover */

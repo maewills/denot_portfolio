@@ -115,13 +115,53 @@ test.describe("pages about Megan", () => {
     await expect(page.getByRole("region", { name: DEFAULT_COPY["profile.ui.ps.line"] })).toBeVisible();
     // the note under its line is Field Notes' own intro (the stand-in's Site Copy row)
     await expect(ps.locator(".pg-ps-note")).toHaveText(FAKE_INTRO);
-    // the mark waits, covered, until it is seen, then is written letter by letter
+    // the mark is in pencil, the season's own (never the pumpkin of the flourish above it)
     const mark = ps.locator(".pg-ps-hand");
+    const colours = await mark.evaluate((el) => {
+      const probe = (value: string) => {
+        const span = el.appendChild(document.createElement("span"));
+        span.style.color = value;
+        const colour = getComputedStyle(span).color;
+        span.remove();
+        return colour;
+      };
+      return { mark: getComputedStyle(el).color, pencil: probe("var(--color-ash)"), pumpkin: probe("var(--color-pumpkin)") };
+    });
+    expect(colours.mark).toBe(colours.pencil);
+    expect(colours.mark).not.toBe(colours.pumpkin);
+    // it waits, covered, until it is seen, then is written letter by letter,
+    // slowly enough to be watched: the last stroke is not down for a second
     await expect(mark).toHaveText(DEFAULT_COPY["profile.ui.ps.mark"]);
     await expect(mark).toHaveAttribute("data-write", "waiting");
+    // timed in the page, by the letters' own transitions: from the pencil's
+    // start, what the last letter is as the first begins to show, and when
+    // the last is down
+    const writing = mark.evaluate(
+      (el) =>
+        new Promise<{ lastAsFirstShows: string; ms: number }>((resolve) => {
+          const letters = [...el.querySelectorAll(".hw-letter")];
+          const last = letters.at(-1)!;
+          let start = 0;
+          let lastAsFirstShows = "";
+          const watch = new MutationObserver(() => {
+            if (!start && el.getAttribute("data-write") === "written") start = performance.now();
+          });
+          watch.observe(el, { attributes: true, attributeFilter: ["data-write"] });
+          letters[0].addEventListener("transitionstart", () => (lastAsFirstShows = getComputedStyle(last).clipPath), { once: true });
+          last.addEventListener(
+            "transitionend",
+            () => {
+              watch.disconnect();
+              resolve({ lastAsFirstShows, ms: performance.now() - start });
+            },
+            { once: true },
+          );
+        }),
+    );
     await mark.scrollIntoViewIfNeeded();
-    await expect(mark).toHaveAttribute("data-write", "written");
-    await expect.poll(() => mark.locator(".hw-letter").last().evaluate((el) => getComputedStyle(el).clipPath)).not.toContain("100%");
+    const { lastAsFirstShows, ms } = await writing;
+    expect(lastAsFirstShows).toContain("115%");
+    expect(ms).toBeGreaterThan(1_000);
     // set down the middle of the reading column
     const middle = async (selector: string) => ps.locator(selector).evaluate((el) => {
       const box = el.getBoundingClientRect();
