@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { AnalyticsRecorder, acceptAll, answerCookies } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll } from "./support/analytics";
+import { returning } from "./support/visitor";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
 import { animationsDone } from "./support/settle";
 
@@ -55,8 +56,8 @@ test.describe("Field Notes", () => {
   });
 
   test("a card opens its note, drawn from Notion's blocks", async ({ page }) => {
+    await returning(page);
     await page.goto("/field-notes");
-    await answerCookies(page);
     await page.getByRole("link", { name: /Haunting the grid/ }).click();
     await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
     await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
@@ -77,8 +78,8 @@ test.describe("Field Notes", () => {
       if (/youtube/.test(new URL(r.url()).hostname)) youtube.push(r.url());
     });
     await page.route(/youtube-nocookie\.com/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
+    await returning(page);
     await page.goto("/field-notes/haunting-the-grid");
-    await answerCookies(page);
     await page.getByText("The maths, if you want it").click();
     await expect(page.locator("details.n-toggle math").first()).toBeVisible();
     expect(youtube).toEqual([]);
@@ -164,8 +165,8 @@ test.describe("Field Notes", () => {
 
 test.describe("getting there", () => {
   test("the home page's nav and footer link to Field Notes", async ({ page }) => {
+    await returning(page);
     await page.goto("/");
-    await answerCookies(page);
     const nav = page.locator("nav").first();
     await expect(nav.getByRole("link", { name: "Intro" })).toHaveAttribute("href", "#intro");
     await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("href", "/field-notes");
@@ -176,8 +177,8 @@ test.describe("getting there", () => {
   });
 
   test("from a note, the nav leads back to the home page's sections", async ({ page }) => {
+    await returning(page);
     await page.goto("/field-notes/small-spells");
-    await answerCookies(page);
     const nav = page.locator("nav").first();
     await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("href", "/work");
@@ -190,8 +191,8 @@ test.describe("getting there", () => {
   test("the phone menu has Field Notes too", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
     const page = await context.newPage();
+    await returning(page);
     await page.goto("/field-notes");
-    await answerCookies(page);
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByRole("link", { name: "Field Notes" }).last()).toBeVisible();
     await context.close();

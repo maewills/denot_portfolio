@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { FLICK_WITHIN_MS } from "../src/components/folio/flip-math";
-import { AnalyticsRecorder, acceptAll, answerCookies } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll } from "./support/analytics";
 import { holdStill } from "./support/settle";
+import { returning } from "./support/visitor";
 
 /**
  * Selected Work: the book on the home page (src/components/folio) and the
@@ -54,9 +55,11 @@ async function centreBook(page: Page) {
 
 /** Open the home page with the book in the middle of the screen and nothing over it. */
 async function openBook(page: Page) {
+  // A visitor who has answered the cookie banner and the season bookmark: the
+  // banner would sit over the foot of the book, and the bookmark that comes
+  // once it is answered over its top.
+  await returning(page);
   await page.goto("/");
-  // The cookie banner sits over the foot of the book.
-  await answerCookies(page);
   await centreBook(page);
   await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
 }
@@ -326,6 +329,8 @@ test.describe("Selected Work on a wide screen", () => {
   });
 
   test("opened directly, a case study is a page of its own", async ({ page }) => {
+    // nothing hangs over Next study
+    await returning(page);
     const response = await page.goto("/work/deadgoodclub");
     expect(response!.status()).toBe(200);
     await expect(page).toHaveTitle("Dead Good Club: case study - Denot");
@@ -336,7 +341,6 @@ test.describe("Selected Work on a wide screen", () => {
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
     }
 
-    await answerCookies(page);
     // Next study reads on in the Work page's order, read here off its own
     // contents: the piece after The Dead Good Club, whether a Selected Work
     // study or other work in the same chapter

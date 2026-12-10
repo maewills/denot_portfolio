@@ -215,25 +215,6 @@ export async function essentialOnly(page: Page) {
   await expect(banner(page)).toBeHidden();
 }
 
-/**
- * Answers the cookie banner (essential only) if this visitor has yet to, so
- * it is out of the way; a visitor who has answered is left as they are. The
- * banner opens a second after an undecided visitor's page loads
- * (src/components/consent/CookieConsent.tsx), so this waits for it rather
- * than glancing: a glance taken in that second finds nothing, and the
- * banner then opens over whatever the test goes on to press.
- */
-export async function answerCookies(page: Page) {
-  const undecided = await page.evaluate(() => {
-    try {
-      return window.localStorage.getItem("analytics-consent") === null;
-    } catch {
-      return true;
-    }
-  });
-  if (undecided) await essentialOnly(page);
-}
-
 export async function analyticsCookies(page: Page) {
   const cookies = await page.context().cookies();
   return cookies
