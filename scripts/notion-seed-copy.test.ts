@@ -18,11 +18,14 @@ vi.mock("@/lib/notion/client", () => notion);
 const rows = vi.hoisted(() => ({ schemaOf: vi.fn(() => ({ titleProperty: "Title", hasKind: true })) }));
 vi.mock("@/lib/notion/rows", () => rows);
 
-type Options = { dryRun: boolean; dataSourceId: string; status?: string; onCreate?: (key: string, done: number, of: number) => void };
+const held = vi.hoisted(() => ({ heldSlots: vi.fn(async () => new Set(["art.section.etsy.title"])) }));
+vi.mock("@/lib/pages/held-slots", () => held);
+
+type Options = { held: Set<string>;  dryRun: boolean; dataSourceId: string; status?: string; onCreate?: (key: string, done: number, of: number) => void };
 const seed = vi.hoisted(() => ({ seedCopy: vi.fn() }));
 vi.mock("@/lib/copy/seed", async (original) => ({ ...(await original<object>()), seedCopy: seed.seedCopy }));
 
-const report = (extra: Record<string, unknown> = {}) => ({ missing: [], created: [], edited: [], unticked: [], pictures: [], unknown: [], duplicates: [], ...extra });
+const report = (extra: Record<string, unknown> = {}) => ({ missing: [], created: [], edited: [], unticked: [], pictures: [], unknown: [], duplicates: [], held: [], ...extra });
 
 let said: string[];
 
@@ -71,6 +74,9 @@ describe("npm run notion:seed-copy", () => {
     const [client, options] = seed.seedCopy.mock.calls[0] as [unknown, Options];
     expect(client).toEqual({ token: "seed-token" });
     expect(options).toMatchObject({ dataSourceId: "source-1", status: "Published", dryRun: false, schema: { titleProperty: "Title" } });
+    // the slots the Work and Art rows fill, read with the same client from the same data source
+    expect(held.heldSlots).toHaveBeenCalledWith({ token: "seed-token" }, "source-1", { titleProperty: "Title", hasKind: true });
+    expect(options.held).toEqual(new Set(["art.section.etsy.title"]));
     expect(out).toContain("Added 2 rows.");
     expect(out).toContain("Done.");
   });
@@ -126,6 +132,14 @@ describe("npm run notion:seed-copy", () => {
     expect(out).toContain("Slots with more than one row (1): the first ticked row wins; delete the others");
     expect(out).not.toContain("Unticked");
     expect(out).not.toContain("Share pictures set");
+    expect(out).not.toContain("stands over");
+  });
+
+  it("lists Site Copy rows on a slot a Work or Art row fills, as rows that show nowhere", async () => {
+    seed.seedCopy.mockResolvedValue(report({ held: ["art.section.etsy.title", "book.project.starboard.name"] }));
+    const out = await start();
+    expect(out).toContain("Rows a Work or Art row stands over (2): that row holds these words and the site shows its; these rows show nowhere and can be deleted");
+    expect(said).toContain("  art.section.etsy.title");
   });
 
   it("passes no status when the database has no Published option", async () => {

@@ -71,6 +71,55 @@ describe("a Work row's words", () => {
   });
 });
 
+describe("a Work row's Text", () => {
+  const text = { shotCaption: "the lantern-lit home screen", desktopAlt: "The home page by lantern light", phoneAlt: "The home page on a phone", credit: "Images: The Lantern Works", siteLabel: "the app" };
+
+  it("fills a case study's caption, its pictures' alt text and its link's words; it has no credit", () => {
+    expect(workCopy({ starboard: text })).toEqual({
+      "book.project.starboard.shotCaption": "the lantern-lit home screen",
+      "book.project.starboard.shot.desktop": "The home page by lantern light",
+      "book.project.starboard.shot.phone": "The home page on a phone",
+      "book.project.starboard.site": "the app",
+    });
+  });
+
+  it("fills other work's alt text, its credit where the code has one, and its link's words where it links out", () => {
+    // client work with a credit and no link
+    expect(workCopy({ "google-retail-training": text })).toEqual({
+      "portfolio.entry.google-retail-training.shot.desktop": "The home page by lantern light",
+      "portfolio.entry.google-retail-training.shot.phone": "The home page on a phone",
+      "portfolio.entry.google-retail-training.credit": "Images: The Lantern Works",
+    });
+    // her own work: a link, no credit
+    expect(workCopy({ "oracle-cards": text })).toEqual({
+      "portfolio.entry.oracle-cards.shot.desktop": "The home page by lantern light",
+      "portfolio.entry.oracle-cards.shot.phone": "The home page on a phone",
+      "portfolio.entry.oracle-cards.site": "the app",
+    });
+  });
+
+  it("wins over the slots' Site Copy rows, and reaches the page", () => {
+    const copy = withWorkRows(
+      { "book.project.starboard.shot.desktop": "A Site Copy alt", "book.project.starboard.shotCaption": "a Site Copy caption", "book.project.starboard.site": "a Site Copy label" },
+      { starboard: text },
+    );
+    const starboard = projectsWithWords(reader(copy)).find((p) => p.id === "starboard")!;
+    expect(starboard.shotCaption).toBe("the lantern-lit home screen");
+    expect(starboard.shots?.desktop?.alt).toBe("The home page by lantern light");
+    expect(starboard.shots?.phone?.alt).toBe("The home page on a phone");
+    expect(starboard.site?.label).toBe("the app");
+    const google = entriesWithWords(reader(withWorkRows({}, { "google-retail-training": text }))).find((e) => e.slug === "google-retail-training")!;
+    expect(google.credit).toBe("Images: The Lantern Works");
+  });
+
+  it("names a link moved somewhere new, over the new host", () => {
+    expect(workCopy({ starboard: { link: "https://starboard.example/", siteLabel: "the app" } })).toEqual({
+      "book.project.starboard.url": "https://starboard.example/",
+      "book.project.starboard.site": "the app",
+    });
+  });
+});
+
 describe("a Work row's Link", () => {
   it("moves the live work's link, named by its new host unless its words were written in Notion", () => {
     expect(workCopy({ starboard: { link: "https://www.starboard.example/app" } })).toEqual({
