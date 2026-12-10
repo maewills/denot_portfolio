@@ -17,11 +17,13 @@ test.describe("a first visit", () => {
     await expect(html(page)).toHaveAttribute("data-season", "autumn");
     await expect(html(page)).toHaveAttribute("data-deco", "off");
     // Autumn's own night sky, footer strip and slider colours, to the digit.
+    // a filter list is written with or without spaces between its functions,
+    // as the CSS minifier chooses: both are read as one
     const tokens = await page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
-      return ["--night-rgb", "--strip", "--slider-after-rgb", "--hero-grade", "--color-paper", "--color-ink"].map((name) => style.getPropertyValue(name).replace(/\s+/g, " ").trim());
+      return ["--night-rgb", "--strip", "--slider-after-rgb", "--hero-grade", "--color-paper", "--color-ink"].map((name) => style.getPropertyValue(name).replace(/\s+/g, " ").replace(/\)\s*(?=\w)/g, ") ").trim());
     });
-    expect(tokens).toEqual(["21 12 42", "#4a3b32", "255 146 69", "contrast(1.05)saturate(1.1)", "#f2e4c4", "#1a0f02"]);
+    expect(tokens).toEqual(["21 12 42", "#4a3b32", "255 146 69", "contrast(1.05) saturate(1.1)", "#f2e4c4", "#1a0f02"]);
     // the canvas is the paper, as the body's was; the slider's wash, autumn's orange
     const [canvas, veil] = await page.evaluate(() => [
       getComputedStyle(document.documentElement).backgroundColor,
