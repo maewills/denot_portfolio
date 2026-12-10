@@ -11,7 +11,7 @@
 
 import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
-import { DEFAULT_SEASON, THEME_COLOR, isSeason, seasonOrDefault, type Season } from "./season";
+import { DEFAULT_SEASON, THEME_COLOR, seasonOrDefault, type Season } from "./season";
 import { CHOSEN_IN_KEY, FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { session } from "@/lib/safe-storage";
