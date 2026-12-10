@@ -13,6 +13,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  GHOST_UNDER_WORDS,
   LABEL_ALPHA,
   PALETTES,
   contrast,
@@ -167,6 +168,7 @@ function slider(season: (typeof SEASONS)[number]) {
     return {
       panel: seasonValue(root, "--slider-after-rgb", season),
       veil: seasonValue(root, "--k-246-150-84", season),
+      paper: seasonValue(root, "--color-paper", season),
       words: [0, 0, 0] as Rgb,
       title: seasonValue(root, "--k-2c1810", season),
       label: seasonValue(root, "--slider-before-rgb", season),
@@ -175,6 +177,8 @@ function slider(season: (typeof SEASONS)[number]) {
   return {
     panel: seasonValue(root, "--slider-after-rgb", season),
     veil: seasonValue(root, "--slider-veil-rgb", season),
+    // the ghost of the world's letters on the panel is drawn in the paper's colour
+    paper: seasonValue(root, "--color-paper", season),
     words: seasonValue(root, "--slider-ink", season),
     title: seasonValue(root, "--slider-title", season),
     label: seasonValue(root, "--slider-label-rgb", season),
@@ -234,12 +238,13 @@ describe("a season's own colours", () => {
 describe("the slider's panel", () => {
   it("shows the owner's colour under the words, never a lighter, pinker wash", () => {
     for (const season of ["spring", "summer"] as const) {
-      const { panel, veil } = slider(season);
+      const { panel, veil, paper } = slider(season);
       expect(panel).toEqual(hexToRgb(PALETTES[season].sliderAfter));
+      // the panel is solid, so the wash under the words is the colour itself
       expect(veil, `${season} wash`).toEqual(panel);
-      // what the eye sees under the words, even over a white page: no
-      // visible difference (the old wash was 6 apart, lighter and pinker)
-      expect(oklabDistance(underWords(panel, veil), panel), `${season} seen`).toBeLessThan(1);
+      // and a ghost letter across it only just shows: the colour still
+      const [, ghosted] = underWords(veil, paper);
+      expect(oklabDistance(ghosted, panel), `${season} under a ghost letter`).toBeLessThan(5);
     }
     // winter's snow words need its red deepened: the same red, only deeper
     const { panel, veil } = slider("winter");
@@ -261,18 +266,28 @@ describe("the slider's panel", () => {
     }
   });
 
-  it("reads to AA in every season, every word of it, over any page", () => {
+  it("reads to AA in every season, every word of it, ghost letters and all", () => {
     for (const season of SEASONS) {
-      const { panel, veil, words, title, label } = slider(season);
-      expect(panelContrast(words, 1, panel, veil), `${season} words`).toBeGreaterThanOrEqual(4.5);
-      expect(panelContrast(title, 1, panel, veil), `${season} title`).toBeGreaterThanOrEqual(4.5);
-      expect(panelContrast(label, LABEL_ALPHA, panel, veil), `${season} label`).toBeGreaterThanOrEqual(4.5);
+      const { veil, paper, words, title, label } = slider(season);
+      expect(panelContrast(words, 1, veil, paper), `${season} words`).toBeGreaterThanOrEqual(4.5);
+      expect(panelContrast(title, 1, veil, paper), `${season} title`).toBeGreaterThanOrEqual(4.5);
+      expect(panelContrast(label, LABEL_ALPHA, veil, paper), `${season} label`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("weighs the ghost letters under the words at the strength the stylesheet draws them", () => {
+    const after = rule(stylesheet("src/components/home/BeforeAfterSlider.module.css"), ".after");
+    expect(Number(after["--ghost-under"])).toBe(GHOST_UNDER_WORDS);
+    // the lighter of the two is what a light word has to read on
+    const { veil, paper } = slider("winter");
+    const [plain, ghosted] = underWords(veil, paper);
+    expect(plain).toEqual(veil);
+    expect(luminance(ghosted)).toBeGreaterThan(luminance(plain));
   });
 
   it("keeps each word in its season's colour, darkened only as far as it needs", () => {
     for (const season of ["spring", "summer"] as const) {
-      const { panel, veil, title, label } = slider(season);
+      const { veil, paper, title, label } = slider(season);
       const cases = [
         { name: "title", got: title, from: mapColor([44, 24, 16], season), alpha: 1 },
         { name: "label", got: label, from: hexToRgb(PALETTES[season].sliderBefore), alpha: LABEL_ALPHA },
@@ -282,8 +297,8 @@ describe("the slider's panel", () => {
         expect(Math.abs(rgbToLch(got).h - rgbToLch(from).h), what).toBeLessThanOrEqual(6);
         expect(luminance(got), what).toBeLessThanOrEqual(luminance(from));
         // untouched when it read already; otherwise only just past AA
-        if (panelContrast(from, alpha, panel, veil) >= 4.55) expect(got, what).toEqual(from);
-        else expect(panelContrast(got, alpha, panel, veil), what).toBeLessThan(4.8);
+        if (panelContrast(from, alpha, veil, paper) >= 4.55) expect(got, what).toEqual(from);
+        else expect(panelContrast(got, alpha, veil, paper), what).toBeLessThan(4.8);
       }
     }
     // spring's label is its ink, darkened: #374636 alone would read 3.1:1

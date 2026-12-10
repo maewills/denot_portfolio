@@ -2,7 +2,7 @@
 /** The stylesheet reader the tests share (css.ts): it reads what CSS says, whatever its layout. */
 import { describe, expect, it } from "vitest";
 
-import { allRules, canonical, css, declared, keyframes, media, property, rule, rules, section, styleOf, stylesheet, uses } from "./css";
+import { allRules, canonical, css, declared, keyframes, layer, media, property, rule, rules, section, styleOf, stylesheet, unlayered, uses } from "./css";
 
 const sheet = css(`
   /* a comment */
@@ -95,6 +95,28 @@ describe("media", () => {
     expect(rule(phone, ".a, .b")).toEqual({ color: "green" });
     expect(rule(phone, ".d")).toEqual({ "font-family": "var(--font-hand)" });
     expect(() => media(sheet, "(min-width: 768px)")).toThrow("no @media (min-width: 768px)");
+  });
+});
+
+describe("layer and unlayered", () => {
+  const layered = css(`
+    @layer theme, base;
+    .a { color: red }
+    @layer base { .b { margin: 0 } }
+    @media (max-width: 767px) { .c { color: green } @layer base { .d { padding: 0 } } }
+    @layer   base { .e { margin: 1px } }
+    @layer utilities { .f { margin: 2px } }
+  `);
+
+  it("gathers every block of one layer, whatever its spacing, as one sheet", () => {
+    expect(rules(layer(layered, "base")).map(({ selector }) => selector)).toEqual([".b", ".d", ".e"]);
+    expect(rule(layer(layered, "utilities"), ".f")).toEqual({ margin: "2px" });
+    expect(() => layer(layered, "components")).toThrow("no @layer components");
+  });
+
+  it("keeps what lies outside every layer, conditioned or not, and leaves the sheet it reads as it was", () => {
+    expect(allRules(unlayered(layered)).map(({ selector }) => selector)).toEqual([".a", ".c"]);
+    expect(allRules(layered)).toHaveLength(6);
   });
 });
 

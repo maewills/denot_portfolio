@@ -1,14 +1,33 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import Image from "next/image";
-import { makeT, type Words } from "@/lib/copy/words";
+import { makeT, type T, type Words } from "@/lib/copy/words";
 import styles from "./BeforeAfterSlider.module.css";
 import { useSlideEdge } from "./use-slide-edge";
+import { useWordsEnd } from "./use-words-end";
 
 /** One of the great words shouted over the "before" world. */
 function BeforeWord({ className, children }: { className: string; children: ReactNode }) {
   return <p className={`text-display font-black leading-none ${styles.word} ${className}`}>{children}</p>;
+}
+
+/**
+ * The six words shouted over the "before" world. The page draws them a
+ * second time, as a ghost of themselves, in the same place: so the letters
+ * show through the page's paper while the page keeps its own colour.
+ */
+function Shout({ t }: { t: T }) {
+  return (
+    <div className={`text-left ${styles.shout}`}>
+      <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>
+      <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>
+      <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>
+      <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>
+      <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>
+      <BeforeWord className={styles.closingWord}>{t("xd.before.6")}</BeforeWord>
+    </div>
+  );
 }
 
 /**
@@ -19,6 +38,8 @@ function BeforeWord({ className, children }: { className: string; children: Reac
 export function BeforeAfterSlider({ words }: { words: Words }) {
   const t = makeT(words);
   const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge();
+  const wordsRef = useRef<HTMLDivElement>(null);
+  useWordsEnd(afterRef, wordsRef);
   const line = `text-display text-lg sm:text-2xl lg:text-3xl leading-relaxed ${styles.line}`;
 
   return (
@@ -51,14 +72,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
             {/* The world before */}
             <div className={`img-wrap is-before ${styles.before}`}>
-              <div className={`text-left ${styles.shout}`}>
-                <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>
-                <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>
-                <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>
-                <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>
-                <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>
-                <BeforeWord className={styles.closingWord}>{t("xd.before.6")}</BeforeWord>
-              </div>
+              <Shout t={t} />
             </div>
 
             {/* The cat, between the world and the page */}
@@ -66,17 +80,24 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               <Image src="/slider/cat.webp" alt={t("xd.cat.alt")} fill sizes="(max-width: 767px) 380px, 1152px" />
             </div>
 
-            {/* The page after, cut at its edge */}
+            {/* The page after, cut at its edge: the season's own colour, a
+                little brighter under the words and easing into the colour
+                towards the edge, the whole height of the page. */}
             <div ref={afterRef} className={`img-wrap is-after ${styles.after}`}>
+              {/* The world's words, seen through the page: faint under its
+                  words, stronger towards its edge */}
+              <div className={`xd-ghost ${styles.before} ${styles.ghost}`} aria-hidden="true">
+                <Shout t={t} />
+              </div>
+
               <span className={`orn-corner orn-corner-tl ${styles.corner}`} aria-hidden="true" />
 
-              {/* The words, over a veil of the page's own colour that fades out
-                  to the right (globals.css, .xd-veil). Summer's glow over the
-                  foot keeps clear of them (GroundGlow.tsx). */}
-              <div className={`xd-words ${styles.words}`} data-ground-clear="">
-                <span className="xd-veil" aria-hidden="true" />
+              {/* The words: where they end is measured (use-words-end.ts).
+                  Summer's glow over the foot keeps clear of them
+                  (GroundGlow.tsx). */}
+              <div ref={wordsRef} className={`xd-words ${styles.words}`} data-ground-clear="">
                 <div className={`text-left relative ${styles.column}`}>
-                  <div className={`space-y-8 ${styles.stack}`}>
+                  <div className={styles.stack}>
                     <div className={styles.label}>
                       <span className="orn-fleuron" aria-hidden="true" />
                       <span>{t("xd.label")}</span>
@@ -89,9 +110,9 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
 
                     <p className={line}>{t("xd.lead")}</p>
 
-                    <div className={`my-8 ${styles.rules}`}>
+                    <div className={styles.rules}>
                       <span className={`orn-flourish ${styles.flourish} ${styles.flourishAbove}`} aria-hidden="true" />
-                      <div className={`space-y-4 ${styles.ifs}`}>
+                      <div className={styles.ifs}>
                         {/* as many of the three as have words (a Page row's body may give fewer) */}
                         {(["xd.if.1", "xd.if.2", "xd.if.3"] as const).map((k) =>
                           t(k) ? (

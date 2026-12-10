@@ -145,12 +145,18 @@
 
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In @layer base, beside Tailwind's own preflight, never unlayered: a rule
+   outside every layer beats every layered one, so an unlayered `*` reset
+   zeroed every margin and padding utility on the site (mt-4, space-y-6, pt-8
+   all measured 0px). Held by src/app/cascade.test.ts. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -1925,27 +1931,6 @@ html[data-menu="open"] .cookie-pocket {
   color: var(--k-f2e4c4);
   transform: rotate(-4deg);
   background: var(--orn-pencil-line-light) left bottom / var(--hw-line, 100%) 0.6rem no-repeat;
-}
-
-/* Experience Design: a veil behind the words. A denser wash of the orange
-   page's own colour sits behind the text column and fades out to the right
-   and at top and bottom, so the letters of the world behind are faint under
-   the words and at full strength beside them. Tune it here. */
-.xd-veil {
-  position: absolute;
-  inset: -4.5rem -12.5rem -4.5rem -2rem;
-  pointer-events: none;
-  /* --slider-veil-rgb is autumn's #f69654; in every other season it is the
-     panel's own colour, deepened just enough where a season gives the panel
-     light words (sliderPanel in src/lib/season/tokens/palette.ts) */
-  background: linear-gradient(90deg, rgb(var(--slider-veil-rgb) / 0.86) 0%, rgb(var(--slider-veil-rgb) / 0.86) 62%, rgb(var(--slider-veil-rgb) / 0) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-}
-@media (max-width: 767px) {
-  .xd-veil {
-    inset: -3.5rem -5rem -3.5rem -1rem;
-  }
 }
 
 /* The Experience Design slider, when the keyboard is on it */

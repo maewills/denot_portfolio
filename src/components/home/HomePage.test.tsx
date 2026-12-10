@@ -28,6 +28,7 @@ vi.mock("next/link", () => ({
 vi.mock("@/lib/motion/use-scroll-entrance", () => ({ useScrollEntrance: () => {} }));
 vi.mock("@/lib/motion/use-seen", () => ({ useSeen: () => {} }));
 vi.mock("@/components/home/use-slide-edge", () => ({ useSlideEdge: () => ({ dragging: false }) }));
+vi.mock("@/components/home/use-words-end", () => ({ useWordsEnd: () => {} }));
 vi.mock("@/components/season/Decorations", () => ({ Decorations: () => null }));
 vi.mock("@/components/season/GroundGlow", () => ({ GroundGlow: () => null }));
 // each section stands in by name, showing one of the words it was handed
