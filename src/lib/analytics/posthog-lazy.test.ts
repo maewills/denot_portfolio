@@ -48,11 +48,10 @@ function newFetch() {
 /** Lets a dynamic import begin (the module loader works a few ticks later). */
 const begun = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-type Analytics = typeof import("./index");
-let analytics: Analytics;
+import * as analytics from "./index";
 
 beforeEach(async () => {
-  vi.resetModules();
+  analytics.resetForTests();
   sdk.fetched = 0;
   newFetch();
   ph.__loaded = false;
@@ -67,7 +66,6 @@ beforeEach(async () => {
   delete window.gtag;
   delete window.dataLayer;
   document.head.innerHTML = "";
-  analytics = await import("./index");
 });
 
 afterEach(() => {
@@ -133,8 +131,7 @@ describe("posthog-js, fetched on consent", () => {
     await analytics.postHogSettled();
     expect(ph.init).not.toHaveBeenCalled();
 
-    vi.resetModules(); // the next import fetches it afresh, as a browser would
-    newFetch();
+    newFetch(); // the next start fetches it afresh, as a browser would
     analytics.startAnalytics();
     await begun();
     sdk.arrive();

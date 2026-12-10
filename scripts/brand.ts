@@ -22,7 +22,7 @@ import { BRAND_FILES, type BrandFile } from "@/lib/brand/files";
 import { icoFrom } from "@/lib/brand/ico";
 import { MANIFEST_PATH, drawnFrom, type Manifest } from "@/lib/brand/manifest";
 
-import { fail, readJsonIfPresent, run } from "./run";
+import { fail, readJsonIfPresent } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -53,7 +53,7 @@ async function contents(page: Page, file: BrandFile): Promise<Buffer> {
   }
 }
 
-async function main() {
+export async function main() {
   const check = process.argv.includes("--check");
   const manifestFile = path.join(ROOT, MANIFEST_PATH);
   const manifest: Manifest = readJsonIfPresent<Manifest>(manifestFile, {});
@@ -86,5 +86,3 @@ async function main() {
   const kept = Object.fromEntries(BRAND_FILES.filter((f) => f.kind !== "svg").map((f) => [f.path, manifest[f.path]]));
   writeFileSync(manifestFile, JSON.stringify(kept, null, 2) + "\n");
 }
-
-run(main);

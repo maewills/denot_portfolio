@@ -139,6 +139,26 @@ async function readWhole(body: ReadableStream<Uint8Array>, max: number): Promise
   };
 }
 
+/**
+ * A picture at `width`: read whole (it said it was small enough) and made a
+ * WebP, or sent as it came when it cannot be. One that runs past
+ * MAX_RESIZE_BYTES after all comes back as `rest`, the whole file again, to be
+ * streamed on; one that stops arriving is a 502.
+ */
+async function resized(body: ReadableStream<Uint8Array>, width: number, type: string, filename: string): Promise<Response | { rest: ReadableStream<Uint8Array> }> {
+  const read = await readWhole(body, MAX_RESIZE_BYTES).catch((error: unknown) => {
+    log.warn(`a picture stopped arriving from its host: ${errorText(error)}`);
+    return null;
+  });
+  if (!read) return badGateway();
+  if ("rest" in read) return read;
+  const made = await resizeToWebp(read.whole, width);
+  const headers = made ? fileHeaders("image/webp", `${filename.replace(/\.[a-z0-9]+$/i, "")}.webp`) : fileHeaders(type, filename);
+  const bytes = made ?? read.whole;
+  headers.set("Content-Length", String(bytes.length));
+  return new Response(new Uint8Array(bytes), { status: 200, headers });
+}
+
 /** A file to send on: an answer that is ok, with a body. */
 type Sendable = Response & { body: ReadableStream<Uint8Array> };
 
@@ -245,20 +265,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
   // bounded size is read into memory; anything else is streamed as it is.
   let body: ReadableStream<Uint8Array> = upstream.body;
   if (width && !range && upstream.status === 200 && RESIZABLE.test(type) && length <= MAX_RESIZE_BYTES) {
-    const read = await readWhole(upstream.body, MAX_RESIZE_BYTES).catch((error: unknown) => {
-      log.warn(`a picture stopped arriving from its host: ${errorText(error)}`);
-      return null;
-    });
-    if (!read) return badGateway();
-    if ("whole" in read) {
-      const made = await resizeToWebp(read.whole, width);
-      const headers = made ? fileHeaders("image/webp", `${filename.replace(/\.[a-z0-9]+$/i, "")}.webp`) : fileHeaders(type, filename);
-      const bytes = made ?? read.whole;
-      headers.set("Content-Length", String(bytes.length));
-      return new Response(new Uint8Array(bytes), { status: 200, headers });
-    }
+    const made = await resized(upstream.body, width, type, filename);
+    if (made instanceof Response) return made;
     // larger than it said, or than it should be: sent on as it is
-    body = read.rest;
+    body = made.rest;
   }
 
   // fetch has already undone a host's compression, so the length it gave

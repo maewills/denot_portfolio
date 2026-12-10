@@ -18,7 +18,7 @@ import { notionDatabaseId, seedToken } from "@/lib/notion/config";
 import { schemaOf } from "@/lib/notion/rows";
 import { publishedStatus, seedCopy } from "@/lib/copy/seed";
 
-import { fail, run } from "./run";
+import { fail } from "./run";
 
 function list(title: string, keys: string[], hint: string) {
   if (!keys.length) return;
@@ -26,7 +26,7 @@ function list(title: string, keys: string[], hint: string) {
   for (const key of keys) console.log(`  ${key}`);
 }
 
-async function main() {
+export async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const token = seedToken();
   const databaseId = notionDatabaseId();
@@ -57,5 +57,3 @@ async function main() {
   list("Slots with more than one row", report.duplicates, "the first ticked row wins; delete the others");
   console.log(dryRun ? "\nDry run: nothing changed." : "\nDone.");
 }
-
-run(main);

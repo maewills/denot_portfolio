@@ -15,6 +15,10 @@ npm run links:scene  # cut the landscape behind /links into parallax layers (doc
 npm run build
 ```
 
+The TypeScript scripts (`frames`, `brand`, `season:*`, `notion:seed-copy`,
+`notion:page-body`) all start from `scripts/cli.ts`, which names the script
+to run; each script only exports its `main`, so a test can import it safely.
+
 Where the code lives, and which way its packages may import one another:
 **[docs/architecture.md](docs/architecture.md)**.
 

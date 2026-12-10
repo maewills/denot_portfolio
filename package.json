@@ -13,12 +13,12 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
-    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --",
-    "notion:page-body": "vite-node --config vitest.config.ts scripts/notion-page-body.ts --",
-    "frames": "vite-node --config vitest.config.ts scripts/frames.ts --",
-    "season:tokens": "vite-node --config vitest.config.ts scripts/season-tokens.ts",
-    "season:lights": "vite-node --config vitest.config.ts scripts/season-lights.ts",
-    "brand": "vite-node --config vitest.config.ts scripts/brand.ts --",
+    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-seed-copy",
+    "notion:page-body": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-page-body",
+    "frames": "vite-node --config vitest.config.ts scripts/cli.ts -- frames",
+    "season:tokens": "vite-node --config vitest.config.ts scripts/cli.ts -- season-tokens",
+    "season:lights": "vite-node --config vitest.config.ts scripts/cli.ts -- season-lights",
+    "brand": "vite-node --config vitest.config.ts scripts/cli.ts -- brand",
     "links:scene": "python3 scripts/links-scene.py"
   },
   "dependencies": {
