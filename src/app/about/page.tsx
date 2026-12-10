@@ -3,9 +3,10 @@ import Link from "next/link";
 
 import { roman } from "@/components/work-parts/roman";
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
-import { findProject, projects, workUrl } from "@/lib/site/projects";
+import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, introShown } from "@/lib/copy/cv";
@@ -13,11 +14,12 @@ import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { projectKey, projectsWithWords } from "@/lib/copy/projects";
+import { projectKey } from "@/lib/copy/projects";
 import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/seo/jsonld";
-import { ABOUT_PATH, ELSEWHERE_WORK, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+import { FIELD_NOTES_PATH } from "@/lib/field-notes/select";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -28,9 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The first four case studies, the ones with the most to show. */
 const FEATURED = projects.slice(0, 4);
-
-/** Her ventures with homes of their own, for Elsewhere. */
-const ELSEWHERE = ELSEWHERE_WORK.flatMap((id) => findProject(id) ?? []);
 
 const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -48,10 +47,6 @@ export default async function AboutPage() {
   // Where to find her, between the two botanical corners: her address, then
   // the profiles she posts on (the `primary` ones), each with what is there.
   const contacts = profilesWithWords(t).filter((profile) => profile.primary);
-  // Elsewhere: her writing here, then each venture on its own site
-  const ventures = projectsWithWords(t, { list: ELSEWHERE }).flatMap(({ id, name, tagline, site }) =>
-    site ? [{ id, name, href: site.url, note: `${site.label} · ${tagline}` }] : [],
-  );
   return (
     <PageFrame location="about">
       <div className="pg-about">
@@ -108,7 +103,7 @@ export default async function AboutPage() {
           <p className="pg-lede" data-enter="">
             {person.description}
           </p>
-          <blockquote className="pg-quote" data-enter="">
+          <blockquote className="pg-quote sprig-quote" data-enter="">
             {introShown(cvWithWords(t).intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -165,7 +160,7 @@ export default async function AboutPage() {
               ))}
               {facet.href ? (
                 <Link href={facet.href} className="pg-more-link pencil-arrow">
-                  {facet.more}
+                  <span className="pencil-underline">{facet.more}</span>
                 </Link>
               ) : null}
             </article>
@@ -209,26 +204,26 @@ export default async function AboutPage() {
         </dl>
       </section>
 
-      <section className="container pg-section" aria-labelledby="elsewhere">
-        <h2 id="elsewhere" className="pg-h2" data-enter="">
-          {t("profile.ui.elsewhere")}
+      {/* The postscript: the page's one way on, to her Field Notes. Its mark
+          is pencilled in as it scrolls into view; the note under its line is
+          Field Notes' own intro. */}
+      <section className="container pg-section pg-ps" aria-labelledby="postscript">
+        <span className="orn-flourish" aria-hidden="true" data-enter="" />
+        <p className="pg-ps-mark" aria-hidden="true">
+          <Handwritten text={t("profile.ui.ps.mark")} className="pg-ps-hand" />
+        </p>
+        <h2 id="postscript" className="pg-ps-line" data-enter="">
+          {t("profile.ui.ps.line")}
         </h2>
-        <ul className="pg-list" data-enter="">
-          <li>
-            <Link href="/field-notes">
-              <span className="pg-list-name">{t("profile.ui.notes")}</span>
-              <span className="pg-list-note">{t("profile.ui.notesNote")}</span>
-            </Link>
-          </li>
-          {ventures.map((venture) => (
-            <li key={venture.id}>
-              <a href={venture.href} rel="noopener" target="_blank">
-                <span className="pg-list-name">{venture.name}</span>
-                <span className="pg-list-note">{venture.note}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p className="pg-ps-note" data-enter="">
+          {t("field-notes.intro")}
+        </p>
+        <p data-enter="">
+          <Link href={FIELD_NOTES_PATH} className="pg-ps-link">
+            <span className="pencil-underline">{t("profile.ui.ps.link")}</span>
+            <span className="pencil-arrow" aria-hidden="true" />
+          </Link>
+        </p>
         <p className="pg-updated" data-enter="">
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>

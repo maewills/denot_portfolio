@@ -34,7 +34,7 @@ function SponsorCard({ project, more, children }: { project: Project; more: stri
       <p className="pg-sponsor-actions">
         {children}
         <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
-          {more}
+          <span className="pencil-underline">{more}</span>
         </Link>
       </p>
     </li>
@@ -141,7 +141,7 @@ export default async function SponsorPage() {
                 aria-label={fillIn(t("support.ui.newTab"), { label: fillIn(t("support.ui.sponsor.button"), { name: project.name }) })}
               >
                 <SocialIcon name="githubsponsors" />
-                <span>{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
+                <span className="pencil-underline">{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
               </a>
             </SponsorCard>
           ))}
@@ -168,7 +168,7 @@ export default async function SponsorPage() {
                   data-support-project={project.id}
                   aria-label={fillIn(t("support.ui.newTab"), { label: `${project.name}: ${label}` })}
                 >
-                  {label}
+                  <span className="pencil-underline">{label}</span>
                 </a>
               </SponsorCard>
             ))}

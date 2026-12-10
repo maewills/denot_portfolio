@@ -38,18 +38,28 @@
  * rows and over the code; what it leaves empty stays as they have it. Only
  * a ticked row that is not Hidden is read (src/lib/notion/rows.ts), and an
  * unticked one takes its chapter off the page, words and all.
+ *
+ * In a chapter with tracks (Birdie Jung's), the tracks its page links to
+ * (./art-body.ts) are the whole list of its tracks in the same way
+ * (`artTrackSlots`): each one's caption fills `art.section.<id>.track.<n>`
+ * and its address that slot's Link, and the code's past them are blanked.
+ * Such a link is a track, not a paragraph that is a link.
  */
-import { artSectionKey } from "@/lib/copy/art";
+import { artSectionKey, artTrackKey } from "@/lib/copy/art";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 import type { ArtWords } from "@/lib/notion/rows";
 import { DRAWINGS_CHAPTER, ELSEWHERE, placeUrl, SECTIONS, type Elsewhere } from "@/lib/site/art";
 import { nameKey } from "@/lib/text-key";
-import type { ArtBody } from "./art-body";
+import type { ArtBody, ArtBodyTrack } from "./art-body";
 
 /** Whether a Slug names a chapter whose words are a list of paragraphs: an
  *  Art row with any other (Image-making's, or a chapter the page does not
  *  have) has no body to read (src/lib/content/store.ts). */
 export const hasArtBody = (id: string): boolean => SECTIONS.some((section) => section.id === id);
+
+/** Whether a chapter hangs tracks (Birdie Jung's), so its Art row's page is read for them too. */
+export const hasArtTracks = (id: string): boolean => SECTIONS.some((section) => section.id === id && (section.tracks?.length ?? 0) > 0);
 
 /** Whether a chapter's frame holds a film, so a film on its row's page plays there. */
 const holdsFilm = (id: string): boolean => SECTIONS.some((section) => section.id === id && section.video);
@@ -75,15 +85,19 @@ export function chapterParagraphs(words: ArtWords | undefined, body: readonly st
   return [opening, ...(body.length && nameKey(body[0]) === nameKey(opening) ? body.slice(1) : body)];
 }
 
+/** What the words and the addresses read of an Art row's page: its
+ *  paragraphs and its film (its tracks are `artTrackSlots`'). */
+export type ArtPage = Pick<ArtBody, "lines" | "film">;
+
 /** A body's paragraphs, words alone. */
-const textOf = (body: ArtBody | undefined): string[] => body?.lines.map((line) => line.text) ?? [];
+const textOf = (body: ArtPage | undefined): string[] => body?.lines.map((line) => line.text) ?? [];
 
 /**
  * The Site Copy slots the Art rows fill with words (see above), read against
  * Site Copy as it is now (`copy`), ready to lay over it. A row for a chapter
  * the page does not have is passed over.
  */
-export function artCopy(words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}, copy: SiteCopy = {}): Record<string, string> {
+export function artCopy(words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}, copy: SiteCopy = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const id of new Set([...Object.keys(words), ...Object.keys(bodies)])) {
     const title = words[id]?.title;
@@ -116,7 +130,7 @@ export function artCopy(words: Record<string, ArtWords>, bodies: Record<string, 
  * frame holds one, and a paragraph of its page that is one link under that
  * paragraph's slot, counted as `chapterParagraphs` lays them out.
  */
-export function artLinks(words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}): Record<string, string> {
+export function artLinks(words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}): Record<string, string> {
   const out: Record<string, string> = {};
   // the code's chapters, then any chapter that is in Notion alone (./new-rows.ts): its paragraphs' links
   for (const id of new Set([...SECTIONS.map((section) => section.id), ...Object.keys(bodies)])) {
@@ -145,18 +159,58 @@ export function artLinks(words: Record<string, ArtWords>, bodies: Record<string,
  * once the row gives its address too. A button whose words are in the row
  * and its address in the Site Copy row still needs that row.
  */
-export function artHeld(words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}, copy: SiteCopy = {}): string[] {
+export function artHeld(words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}, copy: SiteCopy = {}): string[] {
   const addresses = artLinks(words, bodies);
   return Object.keys(artCopy(words, bodies, copy)).filter((key) => !ADDRESSED.has(key) || Object.hasOwn(addresses, key));
 }
 
 /** Site Copy with the Art rows laid over it: what every page reads. */
-export function withArtRows(copy: SiteCopy, words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}): SiteCopy {
+export function withArtRows(copy: SiteCopy, words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}): SiteCopy {
   return { ...copy, ...artCopy(words, bodies, copy) };
 }
 
 /** The Site Copy rows' Links with the Art rows' laid over them: where every
  *  page sends her buttons, which film plays, and where a linked paragraph goes. */
-export function withArtLinks(links: Record<string, string>, words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}): Record<string, string> {
+export function withArtLinks(links: Record<string, string>, words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}): Record<string, string> {
   return { ...links, ...artLinks(words, bodies) };
+}
+
+/** A track's caption from the words its link was given: Bandcamp's own title
+ *  for a track ("<name>, by <artist>", which Notion gives a pasted link) says
+ *  its artist, and a chapter whose title is that artist says it once. */
+export function trackCaption(words: string, chapterTitle: string | undefined): string {
+  const by = words.lastIndexOf(", by ");
+  if (by <= 0 || !chapterTitle || nameKey(words.slice(by + 5)) !== nameKey(chapterTitle)) return words;
+  return words.slice(0, by).trim();
+}
+
+/**
+ * The slots an Art row's tracks fill, in a chapter with tracks: each one's
+ * caption (`art.section.<id>.track.<n>`) in `copy`, its address in that
+ * slot's Link (`links`), and every one past the row's last blanked in both,
+ * the code's and any a Site Copy row has, so the row's tracks are the whole
+ * list. `copy` is Site Copy with the Art rows' words laid over it, whose
+ * chapter title a caption need not say again (`trackCaption`). A row whose
+ * page links to no track leaves the list as Site Copy and the code have it.
+ */
+export function artTrackSlots(
+  tracks: Record<string, readonly ArtBodyTrack[]>,
+  { copy = {}, links = {} }: { copy?: SiteCopy; links?: Record<string, string> } = {},
+): { copy: Record<string, string>; links: Record<string, string> } {
+  const out = { copy: {} as Record<string, string>, links: {} as Record<string, string> };
+  const words: Record<string, string | undefined> = { ...DEFAULT_COPY, ...copy };
+  for (const [id, list] of Object.entries(tracks)) {
+    if (!hasArtTracks(id) || !list.length) continue;
+    const head = `${artSectionKey(id, "track")}.`;
+    const title = words[artSectionKey(id, "title")];
+    Object.assign(out.copy, blankListPast(artSectionKey(id, "track"), list.length, copy));
+    // every Link past the row's last, and every place the code has past it
+    const past = new Set([...Object.keys(DEFAULT_COPY), ...Object.keys(links)].filter((key) => key.startsWith(head)));
+    for (const key of past) if (Number(key.slice(head.length)) > list.length) out.links[key] = "";
+    list.forEach((track, i) => {
+      out.copy[artTrackKey(id, i + 1)] = trackCaption(track.words, title);
+      out.links[artTrackKey(id, i + 1)] = track.url;
+    });
+  }
+  return out;
 }

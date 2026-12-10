@@ -429,9 +429,12 @@ const WRITTEN = {
   "profile.ui.work.all": "All work",
   "profile.ui.work.allNote": "Case studies and more, by theme",
   "profile.ui.questions": "Questions",
-  "profile.ui.elsewhere": "Elsewhere",
-  "profile.ui.notes": "Field Notes",
-  "profile.ui.notesNote": "Her writing, on this site",
+  // The postscript that ends the page, the one way on: her hand's mark, a
+  // line, and the link to Field Notes. The note under the line is Field
+  // Notes' own intro (field-notes.intro), so the two never disagree.
+  "profile.ui.ps.mark": "P.S.",
+  "profile.ui.ps.line": "The workings behind all of this live in the Field Notes.",
+  "profile.ui.ps.link": "Read the Field Notes",
   "profile.ui.updated": "Last updated {date}",
   "profile.ui.portrait": "{name}, product designer and founder of Denot",
 
@@ -476,6 +479,12 @@ const WRITTEN = {
   "art.link.other": "Visit {site}",
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
+  // A track in a frame of its own (src/components/art/ArtTrack.tsx): what its play
+  // button is called, the line under its cover until it plays, and, when Bandcamp
+  // could not be asked for its player, what the frame's link to it is called
+  "art.track.play": "Listen to {title} (plays from Bandcamp)",
+  "art.track.from": "Plays from Bandcamp",
+  "art.track.open": "Listen to {title} on Bandcamp",
 
   // Sponsor (src/app/sponsor, src/lib/site/sponsor.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
@@ -585,6 +594,11 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // items blanks the rest (src/lib/pages/page-words.ts), and so does a ticked
   // Site Copy row left blank
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.body\.\d+$/.test(key)),
+  // a chapter's tracks, which an Art row's page gives whole in the same way
+  // (src/lib/pages/art-words.ts, artTrackSlots). A track whose Link names
+  // one on Bandcamp, its words blank, is named by Bandcamp; one with no Link
+  // of its own, its words blank, is left out (src/lib/site/art.ts, chapterTracks)
+  ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.track\.\d+$/.test(key)),
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",

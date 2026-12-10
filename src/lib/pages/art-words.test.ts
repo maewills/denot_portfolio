@@ -1,18 +1,18 @@
 /**
  * An Art row's words laid over its chapter's slots (./art-words.ts): which
  * slot each field fills, how the Description and the page make one list,
- * and what a row leaves alone.
+ * and what a row leaves alone; and the tracks its page hangs in Birdie
+ * Jung's chapter.
  */
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { SECTIONS } from "@/lib/site/art";
-import type { ArtBody } from "./art-body";
-import { artCopy, artHeld, artLinks, chapterParagraphs, hasArtBody, withArtLinks, withArtRows } from "./art-words";
+import { artCopy, artHeld, artLinks, artTrackSlots, chapterParagraphs, hasArtBody, hasArtTracks, trackCaption, withArtLinks, withArtRows, type ArtPage } from "./art-words";
 
 const defaults = DEFAULT_COPY as Record<string, string>;
 /** A row's page of paragraphs, none of them a link. */
-const page = (...paragraphs: string[]): ArtBody => ({ lines: paragraphs.map((text) => ({ text })) });
+const page = (...paragraphs: string[]): ArtPage => ({ lines: paragraphs.map((text) => ({ text })) });
 /** How many paragraphs the code has for a chapter. */
 const codeHas = (id: string) => SECTIONS.find((section) => section.id === id)!.body.length;
 
@@ -22,6 +22,13 @@ describe("hasArtBody", () => {
     expect(hasArtBody("drawings")).toBe(false);
     expect(hasArtBody("music")).toBe(true);
     expect(hasArtBody("pottery")).toBe(false);
+    expect(hasArtBody("no-such-chapter")).toBe(false);
+  });
+});
+
+describe("hasArtTracks", () => {
+  it("is Birdie Jung's chapter alone", () => {
+    expect(["drawings", ...SECTIONS.map((section) => section.id), "pottery", "no-such-chapter"].filter(hasArtTracks)).toEqual(["music"]);
   });
 });
 
@@ -88,7 +95,14 @@ describe("artCopy", () => {
     expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: page("On a wheel.") })).toEqual({});
   });
 
-  it("fills Birdie Jung's chapter from her row: its title, its line and each track", () => {
+  it("gives Birdie Jung's row its chapter, as her Art row words it", () => {
+    expect(artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one and vaporwave meditations." } }, { music: page() })).toEqual({
+      "art.section.music.title": "Birdie Jung",
+      "art.section.music.body.1": "Sound baths for no one and vaporwave meditations.",
+    });
+  });
+
+  it("fills Birdie Jung's chapter from her row: its title, its line and each paragraph", () => {
     const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: page("1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung") });
     expect(copy).toEqual({
       "art.section.music.title": "Birdie Jung",
@@ -198,6 +212,70 @@ describe("artHeld", () => {
     expect(artHeld({ youtube: { linkLabel: "Watch", link: "https://vimeo.com/x" } })).not.toContain("art.link.youtube");
     // the address alone in the row: the Site Copy row still holds the words
     expect(artHeld({ youtube: { link: "https://www.youtube.com/@x" } })).toEqual([]);
+  });
+});
+
+describe("trackCaption", () => {
+  it("leaves off the artist Bandcamp's title gives a track when the chapter is hers", () => {
+    expect(trackCaption("Tonight\u2019s a drum, by Birdie Jung", "Birdie Jung")).toBe("Tonight\u2019s a drum");
+    expect(trackCaption("1015 Con Science, by  birdie jung ", "Birdie Jung")).toBe("1015 Con Science");
+    // only the last ", by": a name may have one of its own
+    expect(trackCaption("Made by hand, by the sea, by Birdie Jung", "Birdie Jung")).toBe("Made by hand, by the sea");
+  });
+
+  it("keeps the words whole when they name someone else, or nothing but the artist, or the chapter has no title", () => {
+    expect(trackCaption("A remix, by Someone Else", "Birdie Jung")).toBe("A remix, by Someone Else");
+    expect(trackCaption(", by Birdie Jung", "Birdie Jung")).toBe(", by Birdie Jung");
+    expect(trackCaption("Night bus", "Birdie Jung")).toBe("Night bus");
+    expect(trackCaption("Drum, by Birdie Jung", undefined)).toBe("Drum, by Birdie Jung");
+    expect(trackCaption("", "Birdie Jung")).toBe("");
+  });
+});
+
+describe("artTrackSlots", () => {
+  const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const BUS = "https://jungrdryas.bandcamp.com/track/night-bus";
+  const STATIC = "https://jungrdryas.bandcamp.com/track/static";
+
+  it("makes the row's tracks the chapter's whole list: each caption, each address, the code's past them blanked", () => {
+    const slots = artTrackSlots({ music: [{ url: DRUM, words: "Tonight\u2019s a drum, by Birdie Jung" }] });
+    expect(slots).toEqual({
+      copy: { "art.section.music.track.1": "Tonight\u2019s a drum", "art.section.music.track.2": "" },
+      links: { "art.section.music.track.1": DRUM, "art.section.music.track.2": "" },
+    });
+  });
+
+  it("hangs more tracks than the code has, a caption with no words left for Bandcamp to name", () => {
+    const slots = artTrackSlots({ music: [{ url: DRUM, words: "Drum" }, { url: BUS, words: "Night bus" }, { url: STATIC, words: "" }] });
+    expect(slots.copy).toEqual({ "art.section.music.track.1": "Drum", "art.section.music.track.2": "Night bus", "art.section.music.track.3": "" });
+    expect(slots.links).toEqual({ "art.section.music.track.1": DRUM, "art.section.music.track.2": BUS, "art.section.music.track.3": STATIC });
+  });
+
+  it("blanks a Site Copy row's track past the row's last too, words and Link", () => {
+    const slots = artTrackSlots(
+      { music: [{ url: DRUM, words: "Drum" }] },
+      { copy: { "art.section.music.track.4": "An old one" }, links: { "art.section.music.track.4": BUS, "art.section.music.title": "x" } },
+    );
+    expect(slots.copy["art.section.music.track.4"]).toBe("");
+    expect(slots.links["art.section.music.track.4"]).toBe("");
+    // a slot that is not a track's is never touched
+    expect(slots.links).not.toHaveProperty("art.section.music.title");
+  });
+
+  it("drops the artist by the chapter's title as Notion words it", () => {
+    const slots = artTrackSlots({ music: [{ url: DRUM, words: "Drum, by BJ" }] }, { copy: { "art.section.music.title": "BJ" } });
+    expect(slots.copy["art.section.music.track.1"]).toBe("Drum");
+  });
+
+  it("leaves the list as Site Copy and the code have it when the page links to no track, and any other chapter alone", () => {
+    expect(artTrackSlots({ music: [] })).toEqual({ copy: {}, links: {} });
+    expect(artTrackSlots({ etsy: [{ url: DRUM, words: "Drum" }], drawings: [{ url: DRUM, words: "Drum" }] })).toEqual({ copy: {}, links: {} });
+    expect(artTrackSlots({})).toEqual({ copy: {}, links: {} });
+  });
+
+  it("only ever fills a track's slots", () => {
+    const slots = artTrackSlots({ music: [{ url: DRUM, words: "Drum" }] }, { copy: defaults, links: {} });
+    for (const key of [...Object.keys(slots.copy), ...Object.keys(slots.links)]) expect(key).toMatch(/^art\.section\.music\.track\.\d+$/);
   });
 });
 

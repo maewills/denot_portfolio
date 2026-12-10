@@ -40,8 +40,7 @@ import { DRAWINGS_CHAPTER, placeOf, SECTIONS, type ArtSection } from "@/lib/site
 import { THEMES, type WorkEntry } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 import { parseUrl } from "@/lib/site-url";
-import type { ArtBody } from "./art-body";
-import { chapterParagraphs } from "./art-words";
+import { chapterParagraphs, type ArtPage } from "./art-words";
 import type { WorkBody } from "./work-body";
 import { isWorkId, themeNamed } from "./work-words";
 
@@ -102,7 +101,7 @@ function httpsAddress(raw: string | undefined): string | undefined {
  * after those with one, as the rows came), with its page's paragraphs
  * (`bodies`).
  */
-export function newChapters(words: Record<string, ArtWords>, bodies: Record<string, ArtBody> = {}, order: Record<string, number> = {}): ArtSection[] {
+export function newChapters(words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}, order: Record<string, number> = {}): ArtSection[] {
   const chapters = Object.entries(words).flatMap(([id, row]): ArtSection[] => {
     if (!isNewChapter(id) || !row.title) return [];
     const url = httpsAddress(row.link);

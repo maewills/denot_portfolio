@@ -17,6 +17,11 @@ const PAGES = [
   { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Links$/ },
 ];
 
+/** Field Notes' intro, as the stand-in Notion's Site Copy row has it
+ *  (FAKE_INTRO in e2e/support/fake-notion-data.mts, which runs as an ES
+ *  module of its own). */
+const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
+
 /** Every JSON-LD block in a page's HTML, parsed. */
 function jsonLd(html: string): unknown[] {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -84,7 +89,7 @@ test.describe("pages about Megan", () => {
       await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
     }
     await expect(box.locator(".pg-facts-note")).toHaveCount(3);
-    // the dark "Follow" box is gone, and Elsewhere lists no profile: each is linked once on the page
+    // the dark "Follow" box is gone, and nothing below lists a profile again: each is linked once on the page
     await expect(page.locator(".pg-follow")).toHaveCount(0);
     await expect(page.locator('main a[data-social="github"]')).toHaveCount(1);
     // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
@@ -99,17 +104,54 @@ test.describe("pages about Megan", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test("the about page's Elsewhere leads to her writing here, then to each venture's own site", async ({ page }) => {
+  test("the about page ends on one postscript, pencilled in as it comes into view, that leads to Field Notes", async ({ page }) => {
     await page.goto("/about");
-    const links = page.locator("#elsewhere ~ ul > li > a");
-    await expect(links.locator(".pg-list-name")).toHaveText(["Field Notes", "Starboard Manifest", "Dead Good Club", "REPO THEM"]);
-    await expect(links.first()).toHaveAttribute("href", "/field-notes");
-    const sites = ["https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://github.com/maewills/repo-them-cms"];
-    for (const [i, href] of sites.entries()) {
-      await expect(links.nth(i + 1)).toHaveAttribute("href", href);
-      await expect(links.nth(i + 1)).toHaveAttribute("target", "_blank");
-    }
-    await expect(links.nth(1).locator(".pg-list-note")).toHaveText("starboardmanifest.com · Daily Vision Board App");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    // the page's last part, in place of Elsewhere, which listed the work again
+    await expect(page.locator("main .pg-about > section").last()).toHaveClass(/pg-ps/);
+    await expect(page.locator("#elsewhere")).toHaveCount(0);
+    await expect(page.locator('main a[href="https://www.starboardmanifest.com/"]')).toHaveCount(0);
+    await expect(page.getByRole("region", { name: DEFAULT_COPY["profile.ui.ps.line"] })).toBeVisible();
+    // the note under its line is Field Notes' own intro (the stand-in's Site Copy row)
+    await expect(ps.locator(".pg-ps-note")).toHaveText(FAKE_INTRO);
+    // the mark waits, covered, until it is seen, then is written letter by letter
+    const mark = ps.locator(".pg-ps-hand");
+    await expect(mark).toHaveText(DEFAULT_COPY["profile.ui.ps.mark"]);
+    await expect(mark).toHaveAttribute("data-write", "waiting");
+    await mark.scrollIntoViewIfNeeded();
+    await expect(mark).toHaveAttribute("data-write", "written");
+    await expect.poll(() => mark.locator(".hw-letter").last().evaluate((el) => getComputedStyle(el).clipPath)).not.toContain("100%");
+    // set down the middle of the reading column
+    const middle = async (selector: string) => ps.locator(selector).evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return Math.round(box.left + box.width / 2);
+    });
+    const line = await middle(".pg-ps-line");
+    expect(Math.abs((await middle(".pg-ps-link")) - line)).toBeLessThanOrEqual(2);
+    expect(Math.abs((await middle(".orn-flourish")) - line)).toBeLessThanOrEqual(2);
+    // one way on, here on the site
+    const link = ps.getByRole("link", { name: DEFAULT_COPY["profile.ui.ps.link"] });
+    await expect(link).toHaveCount(1);
+    await expect(ps.locator("a")).toHaveCount(1);
+    await expect(link).not.toHaveAttribute("target");
+    await link.click();
+    await expect(page).toHaveURL(/\/field-notes$/);
+    await expect(page.locator("h1")).toHaveText("Field Notes");
+  });
+
+  test("the about page's postscript is simply there with motion reduced, and fits a phone", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/about");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    await ps.scrollIntoViewIfNeeded();
+    await expect(ps.locator(".pg-ps-hand")).toHaveAttribute("data-write", "plain");
+    await expect(ps.locator(".pg-ps-line")).toBeVisible();
+    expect(await wordsPastTheEdge(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await context.close();
   });
 
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
@@ -239,15 +281,9 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   /** The YouTube chapter's Art row, as ART_PLACE in e2e/support/fake-notion-data.mts holds it. */
   const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
-  /** Birdie Jung's chapter, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it. */
-  const MUSIC = {
-    description: "Sound baths for the stand-in.",
-    link: "https://denot-test.bandcamp.com/track/a-drum",
-    tracks: [
-      { name: "A Drum, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/a-drum" },
-      { name: "Con Science, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/con-science" },
-    ],
-  };
+  const BANDCAMP = "https://jungrdryas.bandcamp.com";
+  /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
+  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
   test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site, the Art row's first", async ({ page, request }) => {
@@ -261,12 +297,12 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // IV to VI: the stand-in's unticked Art row takes World Zombie Day: London off the page
     await expect(youtube.locator(".pg-facet-no")).toHaveText("IV");
     await expect(youtube).toContainText("a sanctuary of trippy 80s fantasy animation");
-    await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
     await expect(music.getByRole("heading", { level: 2 })).toHaveText("Birdie Jung");
     await expect(music.locator(".pg-facet-no")).toHaveText("V");
+    await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
     await expect(etsy.locator(".pg-facet-no")).toHaveText("VI");
-    // Birdie Jung's frame and the Etsy shop's each hold a drawn plate, a decoration
-    for (const drawn of [music, etsy]) await expect(drawn.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
+    // the Etsy shop's frame holds its drawn plate, a decoration
+    await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
 
     // YouTube's Art row words its button and moves it, over its Site Copy row, the share tag left off
     const watch = youtube.getByRole("link", { name: `${ROW.label} (opens in a new tab)` });
@@ -293,21 +329,6 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     expect(llms).toContain(`- [Midori Note](${ROW.channel}): `);
     expect(llms).toContain(`- [Birdie Jung](${MUSIC.link}): `);
     expect(llms).toContain(`- [The Etsy shop](${SHOP}): `);
-  });
-
-  test("Birdie Jung's chapter is her Art row's: its Description, then each track of its page, a link to the track in a new tab", async ({ page }) => {
-    await page.goto("/art");
-    const music = chapter(page, "music");
-    await expect(music.locator(".pg-art-words .pg-body")).toHaveText([MUSIC.description, ...MUSIC.tracks.map(({ name }) => name)]);
-    for (const { name, url } of MUSIC.tracks) {
-      const track = music.getByRole("link", { name: `${name} (opens in a new tab)` });
-      await expect(track).toHaveText(name);
-      await expect(track).toHaveAttribute("href", url);
-      await expect(track).toHaveAttribute("target", "_blank");
-      await expect(track).toHaveAttribute("rel", "noopener noreferrer");
-    }
-    // the Description is words alone, and so is every other chapter's paragraph
-    await expect(page.locator(".pg-art-words .pg-body a")).toHaveCount(MUSIC.tracks.length);
   });
 
   test("Midori Note's frame holds the film on its Art row's page: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
@@ -343,6 +364,97 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     expect(Math.abs(playing.height - box.height)).toBeLessThan(2);
   });
 
+  test("Birdie Jung's tracks hang in frames of their own, as her Art row's page lists them: each cover from this site, then Bandcamp's player once play is pressed", async ({ page }) => {
+    const bandcamp: string[] = [];
+    await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(bandcamp\.com|bcbits\.com)\//, (route) => {
+      bandcamp.push(route.request().url());
+      return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Player</title><p>Bandcamp player</p>" });
+    });
+    await page.goto("/art");
+    const music = chapter(page, "music");
+    // her row's Description, then her page's paragraph between its links, which are frames and not links in her words
+    await expect(music.locator(".pg-art-words .pg-body")).toHaveText([MUSIC.description, MUSIC.paragraph]);
+    await expect(music.locator(".pg-art-words .pg-body a")).toHaveCount(0);
+    // her page's tracks, in its order: a mention named as Bandcamp names it, less her name; her own words; a bookmark's caption
+    await expect(music.locator(".pg-tracks figcaption")).toHaveText(["Tonight\u2019s a drum", "Night bus", "Static"]);
+    const frames = music.locator(".pg-tracks .pg-mount");
+    const woods = await frames.evaluateAll((els) => els.map((el) => el.getAttribute("data-frame")));
+    expect(new Set(woods).size, woods.join()).toBe(3);
+    expect(woods).not.toContain("oval");
+    // no plate stands in for them
+    await expect(music.locator(".pg-plate")).toHaveCount(0);
+
+    // the two Bandcamp answered for: their covers from this site, and a play button each
+    for (const [n, title] of [[0, "Tonight\u2019s a drum"], [1, "Night bus"]] as const) {
+      const play = frames.nth(n).getByRole("button", { name: `Listen to ${title} (plays from Bandcamp)` });
+      await play.scrollIntoViewIfNeeded();
+      const cover = play.locator(".pg-track-cover img");
+      await expect(cover).toHaveAttribute("src", /^\/media\/[^/]+\/[a-z-]+\.jpg\?w=\d+$/);
+      await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), title).toBe(true);
+      await expect(play.locator(".pg-track-artist")).toHaveText("Birdie Jung");
+      await expect(play.locator(".pg-track-from")).toHaveText("Plays from Bandcamp");
+    }
+    // the one Bandcamp could not give: a card with a drawn record, to the track in a new tab
+    const card = frames.nth(2).getByRole("link", { name: "Listen to Static on Bandcamp (opens in a new tab)" });
+    await expect(card).toHaveAttribute("href", `${BANDCAMP}/track/static`);
+    await expect(card).toHaveAttribute("target", "_blank");
+    await expect(card.locator("svg.pg-track-disc")).toHaveCount(1);
+    // nothing asked of Bandcamp yet
+    await page.waitForLoadState("networkidle");
+    expect(bandcamp).toEqual([]);
+
+    const box = (await frames.nth(0).locator(".pg-track").boundingBox())!;
+    // its cover square, its words beneath on the frame's paper
+    expect(box.height - box.width).toBeGreaterThan(100);
+    await frames.nth(0).getByRole("button").click();
+    const player = frames.nth(0).locator("iframe");
+    await expect(player).toHaveAttribute("src", "https://bandcamp.com/EmbeddedPlayer/track=2024000002/size=large/bgcol=fbf3dc/linkcol=c4520a/tracklist=false/transparent=true/");
+    await expect(player).toHaveAttribute("title", "Tonight\u2019s a drum");
+    await expect(player).toBeFocused();
+    await expect.poll(() => bandcamp.some((url) => url.startsWith("https://bandcamp.com/EmbeddedPlayer/track=2024000002/"))).toBe(true);
+    // in the same box: nothing on the page moves
+    const playing = (await player.boundingBox())!;
+    expect(Math.abs(playing.width - box.width)).toBeLessThan(2);
+    expect(Math.abs(playing.height - box.height)).toBeLessThan(2);
+    // the others wait for their own press
+    await expect(music.locator("iframe")).toHaveCount(1);
+  });
+
+  test("Birdie Jung's frames sit side by side on a wide screen, one above the next on a phone, each a size a cover reads at, nothing spilling", async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [1200, 800], [1024, 768], [900, 700], [768, 1024], [700, 900], [650, 900], [375, 812], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/art");
+      const music = chapter(page, "music");
+      await music.scrollIntoViewIfNeeded();
+      const tracks = await music.locator(".pg-tracks .pg-track").evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect();
+          return { x: box.x, y: box.y, width: box.width, height: box.height, right: box.right };
+        }),
+      );
+      const mounts = await music.locator(".pg-tracks .pg-mount").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+      expect(tracks, `${width}`).toHaveLength(3);
+      for (const [i, track] of tracks.entries()) {
+        // a cover big enough to read and press, its words under it
+        expect(track.width, `${width}: track ${i + 1}`).toBeGreaterThanOrEqual(Math.min(240, width - 125));
+        expect(track.width, `${width}: track ${i + 1}`).toBeLessThanOrEqual(420);
+        expect(Math.abs(track.height - track.width - 120), `${width}: track ${i + 1}`).toBeLessThan(2);
+        expect(mounts[i], `${width}: frame ${i + 1}`).toBeLessThanOrEqual(width);
+      }
+      // two to a row from a tablet up, never three; one to a row on a phone
+      if (width >= 700) {
+        expect(Math.abs(tracks[0].y - tracks[1].y), `${width}`).toBeLessThan(120);
+        expect(tracks[2].y, `${width}`).toBeGreaterThan(tracks[0].y + tracks[0].height);
+      } else expect(tracks[1].y, `${width}`).toBeGreaterThan(tracks[0].y + tracks[0].height);
+      // beside the chapter's words where there is room for them at that size, under them where not
+      const words = (await music.locator(".pg-art-words").boundingBox())!;
+      if (width >= 1200) expect(Math.abs(words.y + words.height / 2 - (tracks[0].y + tracks[0].height / 2)), `${width}`).toBeLessThan(400);
+      else expect(tracks[0].y, `${width}`).toBeGreaterThan(words.y + words.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+      expect(await wordsPastTheEdge(page), `${width}`).toEqual([]);
+    }
+  });
+
   test("sit as the chapters before them do: words beside the frame on a wide screen, the button flush with the words, nothing spilling on a phone", async ({ page }) => {
     for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
       await page.setViewportSize({ width, height });
@@ -351,7 +463,8 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
         const section = chapter(page, id);
         await section.scrollIntoViewIfNeeded();
         const words = (await section.locator(".pg-art-words").boundingBox())!;
-        const mount = (await section.locator(".pg-mount").boundingBox())!;
+        // its frame, or its frames together
+        const mount = (await section.locator(":scope > :last-child").boundingBox())!;
         const button = (await section.locator(".pg-art-place").boundingBox())!;
         const paragraph = (await section.locator(".pg-art-words .pg-body").first().boundingBox())!;
         if (width >= 900) {

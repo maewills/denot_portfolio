@@ -9,9 +9,10 @@
  *    studies with a number in Order, in that order. A case study with no
  *    number is left out of the book, and keeps its own page (/work/<id>) and
  *    its plate on the Work page.
- *  - **The reading order.** "Next study" at the foot of a case study, and the
- *    case studies within each chapter of the Work page, follow the same
- *    numbers; those with none come after, in the data file's order.
+ *  - **The reading order.** The case studies within each chapter of the
+ *    Work page follow the same numbers; those with none come after, in the
+ *    data file's order. "Next study" at the foot of a case study walks the
+ *    Work page itself, chapter by chapter (src/lib/site/reading-order.ts).
  *
  * A number on work outside the Selected Work studies (Google Retail
  * Training, The Sailor's Oracle) changes nothing: the book holds only those.

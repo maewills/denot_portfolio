@@ -16,7 +16,7 @@ import { siteOf } from "@/lib/site/web-address";
 import { itemsOf, type Reader } from "./reader";
 import type { Project } from "@/lib/site/project-types";
 
-type ProjectKey = `book.project.${string}`;
+export type ProjectKey = `book.project.${string}`;
 
 /** A project's lists: each item is `<list>.<n>`, from 1. */
 export type ProjectList = "decision" | "outcome" | "note" | "stack";
