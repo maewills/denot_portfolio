@@ -5,7 +5,9 @@ import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
 /**
  * The Experience Design slider (src/components/home/BeforeAfterSlider.tsx): the
  * page's edge can be moved with a mouse, a finger, a trackpad's sideways
- * swipe and the keyboard, and a vertical swipe on a phone still scrolls.
+ * swipe and the keyboard, and a vertical swipe on a phone still scrolls. The
+ * page is its season's colour, solid, with the world's letters showing
+ * through it; the cat keeps its share of a wider screen.
  */
 
 // nothing reaches PostHog or GA from these checks
@@ -62,6 +64,62 @@ test("a trackpad's sideways swipe moves it; an up-and-down one is left to the pa
   expect(await value(page)).toBe(50);
 });
 
+test("the page is its season's colour, solid, with the world's letters seen through it, letter for letter", async ({ page }) => {
+  await open(page);
+  // nothing of the dark world under it can muddy it
+  const fill = await page.locator(".img-wrap.is-after").evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(fill).toMatch(/^linear-gradient\(/);
+  expect(fill).not.toContain("rgba(");
+  // the ghost is the world's six words again, hidden from a screen reader, in the same places
+  const ghost = page.locator(".xd-ghost");
+  await expect(ghost).toHaveAttribute("aria-hidden", "true");
+  const world = page.locator(".img-wrap.is-before p");
+  await expect(ghost.locator("p")).toHaveText(await world.allTextContents());
+  const boxes = async (selector: string) =>
+    page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as Record<string, number>));
+  const [seen, under] = [await boxes(".xd-ghost p"), await boxes(".img-wrap.is-before p")];
+  expect(seen).toHaveLength(6);
+  seen.forEach((box, i) => {
+    for (const side of ["x", "y", "width", "height"]) expect(Math.abs(box[side] - under[i][side]), `word ${i + 1} ${side}`).toBeLessThan(0.5);
+  });
+});
+
+test("the wash holds, and the ghost stays faint, as far as the words go and no further", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await open(page);
+  const [end, right] = await page.evaluate(() => {
+    const after = document.querySelector<HTMLElement>(".img-wrap.is-after")!;
+    const words = document.querySelector(".xd-words")!.getBoundingClientRect();
+    return [after.style.getPropertyValue("--words-end"), words.right - after.getBoundingClientRect().left];
+  });
+  // measured, not the column's widest (2rem + 40% = 1056px on this screen)
+  expect(end).toBe(`${Math.ceil(right)}px`);
+  expect(right).toBeLessThan(1056);
+});
+
+test.describe("the cat", () => {
+  const cat = (page: Page) => page.locator('#experience-design img[src*="cat.webp"]');
+
+  test("is drawn at its own size on a laptop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page);
+    const box = (await cat(page).boundingBox())!;
+    expect(Math.round(box.width)).toBe(1152);
+  });
+
+  test("grows with a wider screen, as far as its height allows, and keeps its place", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await open(page);
+    const wrap = (await page.locator(".before-after-wrap").boundingBox())!;
+    const box = (await cat(page).boundingBox())!;
+    // 80% of the width would be 1536px; 135% of the height, 1458px, is the less
+    expect(Math.round(box.width)).toBe(1458);
+    // the same place around it as at 1152px: 200px and 300px past the corner, scaled
+    expect(box.x + box.width - (wrap.x + wrap.width)).toBeCloseTo(1458 * (200 / 1152), 0);
+    expect(box.y + box.height - (wrap.y + wrap.height)).toBeCloseTo(1458 * (300 / 1152), 0);
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true });
 
@@ -93,6 +151,15 @@ test.describe("on a phone", () => {
     const box = (await slider(page).boundingBox())!;
     await swipe(page, [box.x + box.width * 0.25, box.y + 200], [box.x + box.width * 0.25, box.y + 200]);
     await expect.poll(() => value(page)).toBe(25);
+  });
+
+  test("the cat is drawn at its phone size, and the page's words read over its own colour", async ({ page }) => {
+    await open(page);
+    const box = (await page.locator('#experience-design img[src*="cat.webp"]').boundingBox())!;
+    expect(Math.round(box.width)).toBe(380);
+    // the wash holds under the words, which take more of a phone's width
+    const fill = await page.locator(".img-wrap.is-after").evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(fill).toContain("62%");
   });
 
   test("the area leaves vertical scrolling to the browser", async ({ page }) => {
