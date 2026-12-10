@@ -1,15 +1,16 @@
 /**
  * Structured data for the pages about Megan: each page says which person it
  * is about, in the words of its Site Copy slots. The person herself is
- * described once, in src/lib/seo/metadata.ts (personJsonLd).
+ * described once (personJsonLd), and every page's graph (structuredData,
+ * layout.tsx) names the site, Denot and Starboard around her.
  */
 import { projects, workUrl } from "@/lib/site/projects";
-import { personJsonLd } from "@/lib/seo/metadata";
+import { commaList } from "@/lib/seo/metadata";
 import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/profile";
 import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
-import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/display-widths";
 import { entryUrl } from "@/lib/site/portfolio";
@@ -184,4 +185,78 @@ export function artJsonLd(
     },
     breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.art"), path: ART_PATH }]),
   ];
+}
+
+/** Megan, as every page's structured data describes her. `extra` lets the CV
+ *  add employers and education, and the pages her portrait from Notion
+ *  (`image`, src/lib/site/author.ts). */
+export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}) {
+  const t = copyReader(copy);
+  const person = personWithWords(t);
+  return {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: t("meta.site.author"),
+    givenName: PERSON.givenName,
+    additionalName: PERSON.additionalName,
+    familyName: PERSON.familyName,
+    alternateName: commaList(t("jsonld.person.alternateNames")),
+    description: person.description,
+    jobTitle: person.jobTitle,
+    url: `${SITE_URL}${ABOUT_PATH}`,
+    mainEntityOfPage: `${SITE_URL}${ABOUT_PATH}`,
+    ...(PERSON.image ? { image: `${SITE_URL}${PERSON.image}` } : {}),
+    email: PERSON.email,
+    worksFor: { "@id": ORGANIZATION_ID },
+    homeLocation: { "@type": "City", name: t("jsonld.person.locality") },
+    address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
+    knowsAbout: commaList(person.knowsAbout),
+    sameAs: [...SAME_AS],
+    ...extra,
+  };
+}
+
+/** What search engines are told about Denot, Megan and Starboard (layout.tsx).
+ *  `portrait` is her picture's absolute address, when she has one. */
+export function structuredData(copy: SiteCopy, portrait?: string) {
+  const t = copyReader(copy);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: `${SITE_URL}/`,
+        name: t("meta.site.name"),
+        alternateName: t("meta.site.author"),
+        description: t("jsonld.website.description"),
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
+        about: { "@id": PERSON_ID },
+      },
+      {
+        "@type": "Organization",
+        "@id": ORGANIZATION_ID,
+        name: t("meta.site.name"),
+        legalName: t("jsonld.organization.legalName"),
+        description: t("jsonld.organization.description"),
+        url: `${SITE_URL}/`,
+        email: PERSON.email,
+        founder: { "@id": PERSON_ID },
+        address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
+        sameAs: ["https://github.com/maewills"],
+      },
+      personJsonLd(copy, portrait ? { image: portrait } : {}),
+      {
+        "@type": "SoftwareApplication",
+        "@id": STARBOARD_ID,
+        name: t("jsonld.app.name"),
+        url: "https://www.starboardmanifest.com",
+        applicationCategory: "LifestyleApplication",
+        operatingSystem: t("jsonld.app.os"),
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+    ],
+  };
 }

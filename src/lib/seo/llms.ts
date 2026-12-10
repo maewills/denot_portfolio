@@ -36,7 +36,7 @@ export function llmsText(
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const cv = cvWithWords(t);
-  const entries = entriesWithWords(t, {}, filed);
+  const entries = entriesWithWords(t, { filed });
   const lines = [
     `# ${name}`,
     "",

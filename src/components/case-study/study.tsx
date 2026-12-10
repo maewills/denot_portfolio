@@ -79,7 +79,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
     name: t(entryKey(entry.slug, "name")),
     t,
     listedAt: `/work#${entry.slug}`,
-    metadata: entryMetadata(content, entryWithWords(entry, t), entryUrl(entry)),
+    metadata: entryMetadata(content, entryWithWords(t, entry), entryUrl(entry)),
     content: (surface, titleId) => (
       <EntryStudyContent
         slug={entry.slug}

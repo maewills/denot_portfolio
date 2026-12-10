@@ -89,7 +89,7 @@ export function projectCopyDefaults(list: readonly Project[] = projects): Record
 /** The projects with their words from `t` and their pictures: those set in
  *  Notion (`shots`, src/lib/content/work-pictures.ts) before the data file's;
  *  everything else as the data file has it. */
-export function projectsWithWords(t: Reader<ProjectKey>, list: readonly Project[] = projects, shots: WorkShots = {}): Project[] {
+export function projectsWithWords(t: Reader<ProjectKey>, { list = projects, shots = {} }: { list?: readonly Project[]; shots?: WorkShots } = {}): Project[] {
   return list.map((p) => {
     const k = (field: ProjectField) => projectKey(p.id, field);
     const each = (items: readonly string[], list: ProjectList) => itemsOf(t, k(list), items.length);

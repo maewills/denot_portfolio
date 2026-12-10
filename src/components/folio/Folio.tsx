@@ -34,7 +34,7 @@ const WORK_PATH = /^\/work\/([^/]+)/;
  */
 export function Folio({ words, ids, shots }: { words: Words; ids?: readonly string[]; shots?: WorkShots }) {
   const t = useMemo(() => makeT(words), [words]);
-  const projects = useMemo(() => projectsWithWords(t, projectsById(ids), shots), [t, ids, shots]);
+  const projects = useMemo(() => projectsWithWords(t, { list: projectsById(ids), shots }), [t, ids, shots]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion();

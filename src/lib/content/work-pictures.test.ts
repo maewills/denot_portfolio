@@ -84,7 +84,7 @@ describe("the pictures set in Notion", () => {
 describe("the work, drawn with them", () => {
   it("gives a case study's frames Notion's pictures, described by its slots", () => {
     const shots = { starboard: { desktop: "/media/t.s/board.png" } };
-    const [starboard] = projectsWithWords(words({ "book.project.starboard.shot.desktop": "The new home page" }), projects.filter((p) => p.id === "starboard"), shots);
+    const [starboard] = projectsWithWords(words({ "book.project.starboard.shot.desktop": "The new home page" }), { list: projects.filter((p) => p.id === "starboard"), shots });
     expect(starboard.shots?.desktop).toEqual({ src: "/media/t.s/board.png", alt: "The new home page", remote: true });
     expect(starboard.shots?.phone?.src).toBe(projects.find((p) => p.id === "starboard")?.shots?.phone?.src);
   });
@@ -103,7 +103,7 @@ describe("the work, drawn with them", () => {
     const entry = ENTRIES.find((e) => e.slug === "world-zombie-day-london")!;
     const drawn = entriesWithWords(words()).find((e) => e.slug === entry.slug)!;
     expect(drawn.shots).toEqual(entry.shots && expect.objectContaining({ desktop: expect.objectContaining({ src: entry.shots.desktop?.src }) }));
-    const pictured = entriesWithWords(words(), { "world-zombie-day-london": { phone: "/media/t.s/donate.png" } }).find((e) => e.slug === entry.slug)!;
+    const pictured = entriesWithWords(words(), { shots: { "world-zombie-day-london": { phone: "/media/t.s/donate.png" } } }).find((e) => e.slug === entry.slug)!;
     expect(pictured.shots?.phone).toMatchObject({ src: "/media/t.s/donate.png", remote: true, alt: pagesCopyDefaults()["portfolio.entry.world-zombie-day-london.shot.phone"] });
   });
 });

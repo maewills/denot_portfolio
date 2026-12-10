@@ -44,7 +44,7 @@ export function entryOrder(entries: WorkEntry[], themes: { id: string }[]): Work
 export function EntryStudyContent({ slug, words, surface, titleId, shots, filed }: EntryStudyContentProps) {
   const t = makeT(words);
   const themes = themesWithWords(t, filed);
-  const order = entryOrder(entriesWithWords(t, shots, filed), themes);
+  const order = entryOrder(entriesWithWords(t, { shots, filed }), themes);
   const index = order.findIndex((entry) => entry.slug === slug);
   const entry = order[index];
   if (!entry) return null;

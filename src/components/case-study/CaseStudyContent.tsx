@@ -48,7 +48,7 @@ export function CaseStudyContent({
   involvedUrl,
 }: CaseStudyContentProps) {
   const t = makeT(words);
-  const projects = projectsWithWords(t, projectsById(sequence), shots);
+  const projects = projectsWithWords(t, { list: projectsById(sequence), shots });
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   if (!project) return null;

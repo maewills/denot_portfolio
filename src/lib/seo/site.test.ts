@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 
 import { hasIcon } from "@/lib/site/icons";
 import { projects } from "@/lib/site/projects";
-import { entryMetadata, personJsonLd, sitePageMetadata, structuredData } from "@/lib/seo/metadata";
+import { entryMetadata, sitePageMetadata } from "@/lib/seo/metadata";
 import {
   artSectionsWithWords,
   bioLinksWithWords,
@@ -32,7 +32,7 @@ import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { shotAlt } from "@/lib/site/shots";
 import { CV } from "@/lib/site/cv";
-import { artJsonLd, cvJsonLd, profilePageJsonLd, workIndexJsonLd } from "./jsonld";
+import { artJsonLd, cvJsonLd, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";

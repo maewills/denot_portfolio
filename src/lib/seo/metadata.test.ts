@@ -8,7 +8,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { drawnPicture, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, structuredData, workMetadata } from "./metadata";
+import { drawnPicture, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, workMetadata } from "./metadata";
+import { structuredData } from "./jsonld";
 
 const NONE = { copy: {}, pictures: {} };
 

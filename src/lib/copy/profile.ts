@@ -280,7 +280,7 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
 /** A piece of work on the Work page with its words from `t`, its pictures
  *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
  *  code's files) and its theme (a Work row's, `filed`, before the code's). */
-export function entryWithWords(entry: WorkEntry, t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry {
+export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = {} }: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry {
   const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
   return {
     ...entry,
@@ -295,8 +295,8 @@ export function entryWithWords(entry: WorkEntry, t: Read, shots: WorkShots = {},
 }
 
 /** The Work page's entries, each with its words (entryWithWords). */
-export function entriesWithWords(t: Read, shots: WorkShots = {}, filed: Filing = {}): WorkEntry[] {
-  return ENTRIES.map((entry) => entryWithWords(entry, t, shots, filed));
+export function entriesWithWords(t: Read, options: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry[] {
+  return ENTRIES.map((entry) => entryWithWords(t, entry, options));
 }
 
 /** The Art page's drawings and sections, with their words from `t`. */

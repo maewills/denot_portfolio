@@ -110,9 +110,9 @@ export default async function WorkPage() {
   const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  const entries = entriesWithWords(t, shots, filed);
+  const entries = entriesWithWords(t, { shots, filed });
   // the case studies in the order set in Notion (src/lib/site/book.ts)
-  const studies = projectsWithWords(t, studyOrder(workOrder), shots);
+  const studies = projectsWithWords(t, { list: studyOrder(workOrder), shots });
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     client: t("portfolio.ui.client"),

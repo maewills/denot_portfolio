@@ -7,13 +7,16 @@
  * `meta.<page>.image` for one page, `meta.site.image` for every page without
  * its own. The row's Text is the picture's alt text. With no picture, a page
  * shares as it did before: no image.
+ *
+ * The structured data (schema.org JSON-LD) is drawn from the same slots, in
+ * ./jsonld.ts.
  */
 import type { Metadata } from "next";
 
 import type { SiteContent } from "@/lib/content/store";
 import { mediaUrl } from "@/lib/media/media";
 import { SITE_URL } from "@/lib/site-url";
-import { ABOUT_PATH, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID } from "@/lib/site/person";
+import { ABOUT_PATH, PERSON } from "@/lib/site/person";
 import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
@@ -222,79 +225,5 @@ export function sitePageMetadata(
       ...picture,
     },
     twitter: { ...share.twitter, title, description, ...picture },
-  };
-}
-
-/** Megan, as every page's structured data describes her. `extra` lets the CV
- *  add employers and education, and the pages her portrait from Notion
- *  (`image`, src/lib/site/author.ts). */
-export function personJsonLd(copy: SiteCopy, extra: Record<string, unknown> = {}) {
-  const t = copyReader(copy);
-  const person = personWithWords(t);
-  return {
-    "@type": "Person",
-    "@id": PERSON_ID,
-    name: t("meta.site.author"),
-    givenName: PERSON.givenName,
-    additionalName: PERSON.additionalName,
-    familyName: PERSON.familyName,
-    alternateName: commaList(t("jsonld.person.alternateNames")),
-    description: person.description,
-    jobTitle: person.jobTitle,
-    url: `${SITE_URL}${ABOUT_PATH}`,
-    mainEntityOfPage: `${SITE_URL}${ABOUT_PATH}`,
-    ...(PERSON.image ? { image: `${SITE_URL}${PERSON.image}` } : {}),
-    email: PERSON.email,
-    worksFor: { "@id": ORGANIZATION_ID },
-    homeLocation: { "@type": "City", name: t("jsonld.person.locality") },
-    address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
-    knowsAbout: commaList(person.knowsAbout),
-    sameAs: [...SAME_AS],
-    ...extra,
-  };
-}
-
-/** What search engines are told about Denot, Megan and Starboard (layout.tsx).
- *  `portrait` is her picture's absolute address, when she has one. */
-export function structuredData(copy: SiteCopy, portrait?: string) {
-  const t = copyReader(copy);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": WEBSITE_ID,
-        url: `${SITE_URL}/`,
-        name: t("meta.site.name"),
-        alternateName: t("meta.site.author"),
-        description: t("jsonld.website.description"),
-        inLanguage: "en",
-        publisher: { "@id": ORGANIZATION_ID },
-        about: { "@id": PERSON_ID },
-      },
-      {
-        "@type": "Organization",
-        "@id": ORGANIZATION_ID,
-        name: t("meta.site.name"),
-        legalName: t("jsonld.organization.legalName"),
-        description: t("jsonld.organization.description"),
-        url: `${SITE_URL}/`,
-        email: PERSON.email,
-        founder: { "@id": PERSON_ID },
-        address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
-        sameAs: ["https://github.com/maewills"],
-      },
-      personJsonLd(copy, portrait ? { image: portrait } : {}),
-      {
-        "@type": "SoftwareApplication",
-        "@id": STARBOARD_ID,
-        name: t("jsonld.app.name"),
-        url: "https://www.starboardmanifest.com",
-        applicationCategory: "LifestyleApplication",
-        operatingSystem: t("jsonld.app.os"),
-        author: { "@id": PERSON_ID },
-        publisher: { "@id": ORGANIZATION_ID },
-      },
-    ],
   };
 }
