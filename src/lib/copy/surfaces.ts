@@ -9,11 +9,13 @@
 export const HOME_SLOTS = ["nav.", "hero.", "intro.", "work.", "book.", "about.", "xd.", "footer.", "ex.", "cookie.settings", "profile.social."] as const;
 
 /** A case study, as a panel over the book or on its own page: its own words,
- *  every project's, and the words of a project's "get involved" button. */
-export const STUDY_SLOTS = ["study.", "book.project.", "support.involved.", "support.ui.newTab"] as const;
+ *  every project's, the Work page's other work and chapters (its "Next
+ *  study" may lead there), and the words of a project's "get involved" button. */
+export const STUDY_SLOTS = ["study.", "book.project.", "portfolio.entry.", "portfolio.theme.", "support.involved.", "support.ui.newTab"] as const;
 
-/** Another piece of work's case study (EntryStudyContent): its words, and its chapter's. */
-export const ENTRY_STUDY_SLOTS = ["study.", "portfolio.entry.", "portfolio.theme."] as const;
+/** Another piece of work's case study (EntryStudyContent): its words, its
+ *  chapter's, and the case studies' (its "Next study" may lead to one). */
+export const ENTRY_STUDY_SLOTS = ["study.", "book.project.", "portfolio.entry.", "portfolio.theme."] as const;
 
 /** The nav and footer around Field Notes. */
 export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "profile.social."] as const;

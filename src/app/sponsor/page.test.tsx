@@ -88,13 +88,19 @@ describe("the Sponsor page", () => {
     ]);
     // each card leads on to its case study
     expect($("#deadgoodclub .pg-more-link")?.getAttribute("href")).toBe("/work/deadgoodclub");
+    // a slip is narrow on a phone: every link in it carries its words in a
+    // pencil line of their own, so a line they wrap onto is underlined too
+    for (const link of $$(".pg-sponsor-actions a")) {
+      expect(link.querySelectorAll(":scope > .pencil-underline"), link.outerHTML).toHaveLength(1);
+      expect(link.querySelector(".pencil-underline")?.textContent?.trim()).toBe(link.textContent?.trim());
+    }
   });
 
   it("speaks in Notion's words where it has them", async () => {
     given({}, { "support.ui.title": "Back the work", "support.ui.sponsor.button": "Fund {name}" });
     await draw();
     expect($("h1")?.textContent).toBe("Back the work");
-    expect($('.pg-sponsors [data-support="githubsponsors"] span:last-child')?.textContent).toMatch(/^Fund /);
+    expect($('.pg-sponsors [data-support="githubsponsors"] .pencil-underline')?.textContent).toMatch(/^Fund /);
   });
 
   it("tells search engines where the page sits", async () => {

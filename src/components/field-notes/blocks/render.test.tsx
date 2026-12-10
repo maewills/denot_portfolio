@@ -69,7 +69,8 @@ describe("NotionBody", () => {
     expect(html).toContain('data-checked="true" role="img" aria-label="Done"');
     expect(html).toContain('aria-label="Not done"');
     expect(html).toMatch(/<details class="n-toggle"><summary>/);
-    expect(html).toContain('<blockquote class="n-quote">Make the mark, then make it mean something.</blockquote>');
+    // a quote wears the site's sprig in its margin (globals.css, .sprig-quote)
+    expect(html).toContain('<blockquote class="n-quote sprig-quote">Make the mark, then make it mean something.</blockquote>');
     expect(html).toContain('<aside class="n-callout n-bg-yellow">');
     expect(html).toContain('<span class="n-callout-star">✦</span>');
     expect(html).toContain('class="n-divider divider-tarot" role="separator"');

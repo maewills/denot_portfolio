@@ -83,13 +83,18 @@ export function NextStudy({ href, surface, children }: { href: string; surface: 
   return surface === "panel" ? (
     // The next study replaces this one, so Back still closes the panel.
     <Link className={styles.next} href={href} replace scroll={false}>
-      {children}
+      <OnwardWords>{children}</OnwardWords>
     </Link>
   ) : (
     // A full page load on purpose: a link within the site would open the
     // next study as a panel over this page (src/app/@modal).
     <a className={styles.next} href={href}>
-      {children}
+      <OnwardWords>{children}</OnwardWords>
     </a>
   );
+}
+
+/** An onward link's words, underlined in pencil line by line, under their descenders (globals.css, .pencil-underline). */
+export function OnwardWords({ children }: { children: ReactNode }) {
+  return <span className="pencil-underline">{children}</span>;
 }

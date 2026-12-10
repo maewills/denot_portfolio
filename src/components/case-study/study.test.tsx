@@ -86,8 +86,8 @@ describe("loadStudy", () => {
     try {
       const study = (await loadStudy(second))!;
       expect((await loadStudy(first))!.name).toBe("Renamed in Notion");
-      // with the two swapped, the second is followed by the first
-      expect(renderToStaticMarkup(study.content("page"))).toContain("Renamed in Notion →");
+      // with the two swapped (both in the same chapter), the second is followed by the first
+      expect(renderToStaticMarkup(study.content("page"))).toContain("Next study: Renamed in Notion<");
     } finally {
       content.current = { ...content.current, copy: {}, workOrder: {} };
     }
@@ -129,11 +129,12 @@ describe("a study's shared pieces", () => {
   });
 
   it("goes on to the next study in the panel's place, or by a full load from a page", () => {
-    const panel = renderToStaticMarkup(<NextStudy href="/work/next" surface="panel">Next →</NextStudy>);
-    const page = renderToStaticMarkup(<NextStudy href="/work/next" surface="page">Next →</NextStudy>);
-    // Link, replacing the open study and keeping the page where it is scrolled to
-    expect(panel).toMatch(/^<a href="\/work\/next" class="[^"]*" data-link="" data-replace="" data-scroll="false">Next →<\/a>$/);
+    const panel = renderToStaticMarkup(<NextStudy href="/work/next" surface="panel">Next</NextStudy>);
+    const page = renderToStaticMarkup(<NextStudy href="/work/next" surface="page">Next</NextStudy>);
+    // Link, replacing the open study and keeping the page where it is scrolled to;
+    // the words in a span of their own, which wears the pencil line on every line they take
+    expect(panel).toMatch(/^<a href="\/work\/next" class="[^"]*" data-link="" data-replace="" data-scroll="false"><span class="pencil-underline">Next<\/span><\/a>$/);
     // a plain anchor, so the next study is its own page and not a panel over this one
-    expect(page).toMatch(/^<a class="[^"]*" href="\/work\/next">Next →<\/a>$/);
+    expect(page).toMatch(/^<a class="[^"]*" href="\/work\/next"><span class="pencil-underline">Next<\/span><\/a>$/);
   });
 });

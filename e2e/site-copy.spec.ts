@@ -84,6 +84,8 @@ test("the book and a case study say what Notion says", async ({ page }) => {
   await page.goto("/");
   const book = page.getByRole("region", { name: words("book.label") });
   await expect(book).toContainText(words("book.project.starboard.hook"));
+  // the proof, a figure and its line, is told in the book
+  await expect(book).toContainText(words("book.project.starboard.proof.caption"));
   await expect(book.getByRole("link", { name: "Read the Starboard Manifest case study" })).toHaveText(words("book.read"));
 
   // a case study, with the two rows an editor changed
@@ -96,5 +98,6 @@ test("the book and a case study say what Notion says", async ({ page }) => {
   await expect(body).not.toContainText(words("study.next"));
   // and the code's words where Notion agrees
   await expect(page.getByRole("heading", { level: 2, name: words("study.did") })).toBeVisible();
-  await expect(body).toContainText(words("book.project.repothem.proof.caption"));
+  // the proof is the book's alone, not the study's
+  await expect(body).not.toContainText(words("book.project.repothem.proof.caption"));
 });

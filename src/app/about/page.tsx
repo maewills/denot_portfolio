@@ -108,7 +108,7 @@ export default async function AboutPage() {
           <p className="pg-lede" data-enter="">
             {person.description}
           </p>
-          <blockquote className="pg-quote" data-enter="">
+          <blockquote className="pg-quote sprig-quote" data-enter="">
             {introShown(cvWithWords(t).intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -165,7 +165,7 @@ export default async function AboutPage() {
               ))}
               {facet.href ? (
                 <Link href={facet.href} className="pg-more-link pencil-arrow">
-                  {facet.more}
+                  <span className="pencil-underline">{facet.more}</span>
                 </Link>
               ) : null}
             </article>

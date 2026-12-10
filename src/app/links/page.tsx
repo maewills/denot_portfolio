@@ -111,7 +111,9 @@ export default async function LinksPage() {
                       <span className="bio-link-gilt" aria-hidden="true" />
                     </>
                   ) : null}
-                  <span className="bio-link-label">{link.label}</span>
+                  <span className="bio-link-label">
+                    <span className="bio-link-words">{link.label}</span>
+                  </span>
                   {link.note ? <span className="bio-link-note">{link.note}</span> : null}
                   <span className="bio-link-arrow" aria-hidden="true" />
                 </a>
