@@ -35,5 +35,5 @@ picture on the site. The code's words are only the fallback.
 - For a change to a page, its motion or how Notion is read, also run
   `npm run test:e2e -- --trace off` (it builds the site against stand-in
   Notion and PostHog; no account needed). CI (`.github/workflows/checks.yml`)
-  runs the first three on every push and the end-to-end suite on pull
-  requests and nightly.
+  runs the first three on every pull request and every push to main, and
+  the end-to-end suite on pull requests and nightly.

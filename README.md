@@ -348,7 +348,7 @@ The `script` rows, the reload key, the `top` pointer and an extension's backgrou
 
   By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
 
-- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every push, and the end-to-end suite on pull requests, every night and by hand. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
+- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every pull request and every push to main (a branch is checked through its pull request, so each check shows once), and the end-to-end suite on pull requests, every night and by hand. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
 
 ## Retired components
 
