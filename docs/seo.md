@@ -15,10 +15,10 @@ covers what the site does, how to change it, and the part only Megan can do.
 
 | Page | What it is for |
 | --- | --- |
-| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
+| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a box of ways to reach her (`hello@denot.app`, GitHub, LinkedIn, Threads), the four roles, plain questions and answers, and Elsewhere: Field Notes, then Starboard Manifest, The Dead Good Club and REPO THEM on their own sites (`ELSEWHERE_WORK` in `person.ts`). Every profile is in its footer, its `rel="me"` links and its structured data. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
-| [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
+| [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, Birdie Jung, her music on Bandcamp, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
 | [`/sponsor`](https://denot.app/sponsor) | Buy her a coffee (Ko-fi or GitHub Sponsors, each once its address is in Notion; Ko-fi's button opens Ko-fi's own panel in a popup), sponsor REPO THEM (on GitHub Sponsors; no button opens an email), or get involved with The Dead Good Club and Mobile Free Mondays on their own sites. REPO THEM's case study sends "Sponsor this project" to GitHub Sponsors; The Dead Good Club's and Mobile Free Mondays' studies say how to join in. Clicks are counted as `support_clicked`. It was `/support` until it was renamed, so it would not read as a helpdesk; `/support` still leads here. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
@@ -79,7 +79,14 @@ Six rows are no longer read and can be deleted: `meta.site.twitter`,
 `jsonld.person.jobTitle` (now `profile.jobTitle`),
 `nav.links.experienceDesign`, `footer.links.portfolio`,
 `footer.links.github` and `footer.links.linkedin` (the footer now takes each
-profile's name from `profile.social.*.label`).
+profile's name from `profile.social.*.label`). So are eight of the About
+page's old facts, since its box gives only the ways to reach her:
+`profile.ui.facts.name`, `.aka`, `.handle`, `.handleValue`, `.based`,
+`.work`, `.founder` and `.founderValue`. The facts are still told: her
+name, other names, job title and city reach search engines and `/llms.txt`
+from `meta.site.author`, `jsonld.person.alternateNames`, `profile.jobTitle`
+and `profile.ui.facts.basedValue` (also the title page's imprint), and what
+she founded is in her tagline and the Founder facet.
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on
@@ -87,10 +94,12 @@ GitHub, LinkedIn, Threads and Bluesky. Search engines trust facts that agree
 everywhere.
 
 To add a profile (Instagram, say), add an entry to `PROFILES` in
-`person.ts`. It then appears in structured data, `/about`, `/links` and
-`/llms.txt`, and as an icon in the footer (add its mark to
-`src/components/SocialIcon.tsx`). Give it `primary: true` to make it one of
-the three "Follow" buttons.
+`person.ts`. It then appears in structured data, `/links` and `/llms.txt`,
+and as an icon in the footer (add its mark to
+`src/components/SocialIcon.tsx`). Give it `primary: true` to put it in the
+About page's box of ways to reach her and among the "Follow" buttons under
+each field note. To list another venture under the About page's Elsewhere,
+add its id to `ELSEWHERE_WORK` there; it needs a `site` in `projects.ts`.
 
 ## Adding pictures
 
@@ -122,7 +131,7 @@ from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 `projects` there, and point its line in `CV_WORK` at the new id.
 
 **The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
-Slug `drawings`, `dance`, `world-zombie-day`, `fiction`, `youtube` or `etsy`): **Desktop Image**,
+Slug `drawings`, `dance`, `world-zombie-day`, `fiction`, `youtube`, `music` or `etsy`): **Desktop Image**,
 and **Mobile Image** for a phone's cut, with their captions and `Alt:` lines
 in its **Text**. In Image-making they take the drawings' place; in another
 chapter the drawn plate gives way. (Or put files in `public/art/` and add them

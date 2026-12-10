@@ -23,8 +23,8 @@ test.describe("every piece of work's case study", () => {
         href: article.querySelector<HTMLAnchorElement>("a.btn")?.getAttribute("href"),
       })),
     );
-    // six Selected Work studies and five more pieces of work
-    expect(plates).toHaveLength(11);
+    // six Selected Work studies, five more pieces of work, and the one that is in Notion alone (e2e/new-rows.spec.ts)
+    expect(plates).toHaveLength(12);
     for (const plate of plates) expect(plate.href, plate.id).toBe(`/work/${plate.id}`);
 
     for (const plate of plates) {

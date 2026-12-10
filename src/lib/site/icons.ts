@@ -3,7 +3,7 @@
  * holds their outlines), so the site's facts can name a mark without
  * importing a component.
  */
-export const ICON_NAMES = ["linkedin", "threads", "bluesky", "github", "githubsponsors", "kofi", "youtube", "etsy", "mail"] as const;
+export const ICON_NAMES = ["linkedin", "threads", "bluesky", "github", "githubsponsors", "kofi", "youtube", "bandcamp", "etsy", "mail"] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
 

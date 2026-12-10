@@ -12,8 +12,12 @@ type Props = { params: Promise<{ id: string }> };
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
 
-/** Every piece of work's case study is built ahead of time: the Selected
- *  Work's and the rest's. Any other id is a 404 (see notFound below). */
+/** Every piece of work the code has is built ahead of time: the Selected
+ *  Work's case studies and the rest's. Work that is in Notion alone
+ *  (src/lib/pages/new-rows.ts) is drawn when it is first asked for. Any
+ *  other id is a 404 (see notFound below). */
+export const dynamicParams = true;
+
 export function generateStaticParams() {
   return [...projects.map((project) => ({ id: project.id })), ...ENTRIES.map((entry) => ({ id: entry.slug }))];
 }

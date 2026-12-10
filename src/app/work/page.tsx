@@ -110,7 +110,7 @@ export default async function WorkPage() {
   const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  const entries = entriesWithWords(t, { shots, filed });
+  const entries = entriesWithWords(t, { shots, filed, extra: content.newWork });
   // the case studies in the order set in Notion (src/lib/site/book.ts)
   const studies = projectsWithWords(t, { list: studyOrder(workOrder), shots });
   const labels: Labels = {
@@ -194,7 +194,7 @@ export default async function WorkPage() {
         </section>
       ))}
 
-      <JsonLd data={workIndexJsonLd(copy)} />
+      <JsonLd data={workIndexJsonLd(copy, content.newWork)} />
     </PageFrame>
   );
 }

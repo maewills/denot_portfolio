@@ -58,6 +58,8 @@ export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
  *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
  *  code's files) and its theme (a Work row's, `filed`, before the code's). */
 export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = {} }: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry {
+  // work that is in Notion alone has no slots: its words are its row's (src/lib/pages/new-rows.ts)
+  if (entry.fromNotion) return { ...entry, shots: shotsFor(undefined, shots[entry.slug], (device) => entry.alts?.[device] ?? shotAlt(entry.name, device)) };
   const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
   return {
     ...entry,
@@ -71,7 +73,8 @@ export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = 
   };
 }
 
-/** The Work page's entries, each with its words (entryWithWords). */
-export function entriesWithWords(t: Read, options: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry[] {
-  return ENTRIES.map((entry) => entryWithWords(t, entry, options));
+/** The Work page's entries, each with its words (entryWithWords): the
+ *  code's, then those in Notion alone (`extra`). */
+export function entriesWithWords(t: Read, { extra = [], ...options }: { shots?: WorkShots; filed?: Filing; extra?: readonly WorkEntry[] } = {}): WorkEntry[] {
+  return [...ENTRIES, ...extra].map((entry) => entryWithWords(t, entry, options));
 }

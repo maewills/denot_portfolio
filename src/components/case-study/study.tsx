@@ -42,8 +42,10 @@ export type Study = {
 export async function loadStudy(id: string): Promise<Study | undefined> {
   const project = findProject(id);
   if (project) return projectStudy(project, await getSiteContent());
-  const entry = findEntry(id);
-  return entry && entryStudy(entry, await getSiteContent());
+  const content = await getSiteContent();
+  // the code's work, or work that is in Notion alone (src/lib/pages/new-rows.ts)
+  const entry = findEntry(id) ?? content.newWork?.find((work) => work.slug === id);
+  return entry && entryStudy(entry, content);
 }
 
 /** A Selected Work's study, followed by the next in the order set in Notion. */
@@ -76,7 +78,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
   const words = resolveCopy(content.copy, ENTRY_STUDY_SLOTS);
   const t = makeT(words);
   return {
-    name: t(entryKey(entry.slug, "name")),
+    name: entry.fromNotion ? entry.name : t(entryKey(entry.slug, "name")),
     t,
     listedAt: `/work#${entry.slug}`,
     metadata: entryMetadata(content, entryWithWords(t, entry), entryUrl(entry)),
@@ -88,6 +90,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
         titleId={titleId}
         shots={workShots(content)}
         filed={content.filed}
+        extra={content.newWork}
       />
     ),
   };

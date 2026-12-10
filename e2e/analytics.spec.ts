@@ -89,10 +89,10 @@ test("tracks Say hello and Portfolio clicks in both tools", async ({ page }) => 
   expect(rec.failures).toEqual([]);
 });
 
-test("counts a click to her YouTube or her Etsy shop on the Art page as social_clicked", async ({ page }) => {
+test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art page as social_clicked", async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
-  // the new tab a click opens is stood in for: nothing reaches YouTube or Etsy
-  await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|etsy\.com)\//, (route) =>
+  // the new tab a click opens is stood in for: nothing reaches YouTube, Bandcamp or Etsy
+  await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|bandcamp\.com|etsy\.com)\//, (route) =>
     route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Elsewhere</title>" }),
   );
   await page.goto("/art");
@@ -100,6 +100,7 @@ test("counts a click to her YouTube or her Etsy shop on the Art page as social_c
   for (const [id, name] of [
     // worded by the stand-in's YouTube Art row (ART_PLACE in e2e/support/fake-notion-data.mts)
     ["youtube", "Watch the films (opens in a new tab)"],
+    ["music", "Listen on Bandcamp (opens in a new tab)"],
     ["etsy", "Shop on Etsy (opens in a new tab)"],
   ]) {
     const tab = page.context().waitForEvent("page");
@@ -108,6 +109,7 @@ test("counts a click to her YouTube or her Etsy shop on the Art page as social_c
   }
   await expect.poll(() => rec.posthog.filter((e) => e.event === "social_clicked").map((e) => e.properties)).toMatchObject([
     { network: "youtube", location: "art" },
+    { network: "bandcamp", location: "art" },
     { network: "etsy", location: "art" },
   ]);
   await expect.poll(() => rec.gaEvent("social_clicked")?.params.get("ep.network")).toBe("youtube");

@@ -11,8 +11,8 @@ import type { ArtBody } from "./art-body";
 import { artCopy, artHeld, artLinks, chapterParagraphs, hasArtBody, withArtLinks, withArtRows } from "./art-words";
 
 const defaults = DEFAULT_COPY as Record<string, string>;
-/** A row's page of paragraphs. */
-const page = (...paragraphs: string[]): ArtBody => ({ paragraphs });
+/** A row's page of paragraphs, none of them a link. */
+const page = (...paragraphs: string[]): ArtBody => ({ lines: paragraphs.map((text) => ({ text })) });
 /** How many paragraphs the code has for a chapter. */
 const codeHas = (id: string) => SECTIONS.find((section) => section.id === id)!.body.length;
 
@@ -20,7 +20,8 @@ describe("hasArtBody", () => {
   it("is every chapter with paragraphs of its own: not Image-making, nor a chapter the page lacks", () => {
     expect(SECTIONS.map((section) => section.id).every(hasArtBody)).toBe(true);
     expect(hasArtBody("drawings")).toBe(false);
-    expect(hasArtBody("music")).toBe(false);
+    expect(hasArtBody("music")).toBe(true);
+    expect(hasArtBody("pottery")).toBe(false);
   });
 });
 
@@ -83,8 +84,18 @@ describe("artCopy", () => {
     expect(artCopy({ drawings: { title: "Image-making" } })).toEqual({ "art.ui.drawings.heading": "Image-making" });
   });
 
-  it("passes over a row for a chapter the page does not have, as Birdie Jung's is", () => {
-    expect(artCopy({ music: { title: "Birdie Jung", description: "Songs." } }, { music: page("On Bandcamp.") })).toEqual({});
+  it("passes over a row for a chapter the page does not have", () => {
+    expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: page("On a wheel.") })).toEqual({});
+  });
+
+  it("fills Birdie Jung's chapter from her row: its title, its line and each track", () => {
+    const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: page("1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung") });
+    expect(copy).toEqual({
+      "art.section.music.title": "Birdie Jung",
+      "art.section.music.body.1": "Sound baths for no one.",
+      "art.section.music.body.2": "1015 Con Science, by Birdie Jung",
+      "art.section.music.body.3": "Tonight's a drum, by Birdie Jung",
+    });
   });
 
   it("only ever fills slots the site has", () => {
@@ -134,28 +145,31 @@ describe("the button and the film, from the Art row", () => {
     expect(links["art.link.youtube"]).toBe(CHANNEL);
   });
 
-  it("gives a button only to a chapter that has one, Birdie Jung's Bandcamp included", () => {
-    const words = { dance: { link: "https://www.youtube.com/@dance", linkLabel: "Watch" }, music: { link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum", linkLabel: "Listen" }, drawings: { link: CHANNEL, linkLabel: "See" } };
-    expect(artLinks(words)).toEqual({});
-    expect(artCopy(words)).toEqual({});
+  it("gives a button only to a chapter that has one: Birdie Jung's Bandcamp, not Dance nor Image-making", () => {
+    const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const words = { dance: { link: "https://www.youtube.com/@dance", linkLabel: "Watch" }, music: { link: TRACK, linkLabel: "Listen on Bandcamp" }, drawings: { link: CHANNEL, linkLabel: "See" } };
+    expect(artLinks(words)).toEqual({ "art.link.bandcamp": TRACK });
+    expect(artCopy(words)).toEqual({ "art.link.bandcamp": "Listen on Bandcamp" });
+    // Bandcamp's button takes Bandcamp only
+    expect(artLinks({ music: { link: CHANNEL } })).toEqual({});
   });
 
   it("plays the film on the row's page in the chapter's frame, its caption under it", () => {
-    const bodies = { youtube: { paragraphs: [], film: { url: FILM, caption: "Serendipity Stream, 396 Hz" } } };
+    const bodies = { youtube: { lines: [], film: { url: FILM, caption: "Serendipity Stream, 396 Hz" } } };
     expect(artLinks({}, bodies)).toEqual({ "art.section.youtube.video": FILM });
     expect(artCopy({}, bodies)).toEqual({ "art.section.youtube.video": "Serendipity Stream, 396 Hz" });
     // no caption: the caption stays as Site Copy and the code have it
-    expect(artCopy({}, { youtube: { paragraphs: [], film: { url: FILM } } })).toEqual({});
+    expect(artCopy({}, { youtube: { lines: [], film: { url: FILM } } })).toEqual({});
     // a chapter whose frame holds no film passes it over
-    expect(artLinks({}, { etsy: { paragraphs: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
-    expect(artCopy({}, { etsy: { paragraphs: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
+    expect(artLinks({}, { etsy: { lines: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
+    expect(artCopy({}, { etsy: { lines: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
   });
 
   it("lays the row's addresses over the Site Copy rows' Links, keeping every other", () => {
     const links = withArtLinks(
       { "art.link.youtube": "https://www.youtube.com/@old", "art.section.youtube.video": "https://youtu.be/old", "support.way.kofi": "https://ko-fi.com/x" },
       { youtube: { link: CHANNEL } },
-      { youtube: { paragraphs: [], film: { url: FILM } } },
+      { youtube: { lines: [], film: { url: FILM } } },
     );
     expect(links).toEqual({ "art.link.youtube": CHANNEL, "art.section.youtube.video": FILM, "support.way.kofi": "https://ko-fi.com/x" });
     expect(withArtLinks({ "art.link.etsy": "https://www.etsy.com/shop/x" }, {})).toEqual({ "art.link.etsy": "https://www.etsy.com/shop/x" });
@@ -163,7 +177,7 @@ describe("the button and the film, from the Art row", () => {
 
   it("only ever fills slots the site has", () => {
     const words = Object.fromEntries(SECTIONS.map((section) => [section.id, { link: CHANNEL, linkLabel: "L" }]));
-    const bodies = Object.fromEntries(SECTIONS.map((section) => [section.id, { paragraphs: [], film: { url: FILM, caption: "C" } }]));
+    const bodies = Object.fromEntries(SECTIONS.map((section) => [section.id, { lines: [], film: { url: FILM, caption: "C" } }]));
     for (const key of [...Object.keys(artCopy(words, bodies)), ...Object.keys(artLinks(words, bodies))]) expect(defaults[key], key).toBeDefined();
   });
 });
@@ -172,7 +186,7 @@ describe("artHeld", () => {
   it("holds every slot the row fills with words, and a button or a film once the row gives its address too", () => {
     const whole = artHeld(
       { youtube: { title: "Hiraesu Café", description: "A meadow.", link: "https://www.youtube.com/@hiraesu.cafe.dreamwave", linkLabel: "Watch" } },
-      { youtube: { paragraphs: ["Films."], film: { url: "https://youtu.be/Ezxu8pwoMFk", caption: "Serendipity Stream" } } },
+      { youtube: { ...page("Films."), film: { url: "https://youtu.be/Ezxu8pwoMFk", caption: "Serendipity Stream" } } },
     );
     expect(whole).toEqual(expect.arrayContaining(["art.section.youtube.title", "art.section.youtube.body.1", "art.section.youtube.body.2", "art.link.youtube", "art.section.youtube.video"]));
   });
@@ -184,5 +198,34 @@ describe("artHeld", () => {
     expect(artHeld({ youtube: { linkLabel: "Watch", link: "https://vimeo.com/x" } })).not.toContain("art.link.youtube");
     // the address alone in the row: the Site Copy row still holds the words
     expect(artHeld({ youtube: { link: "https://www.youtube.com/@x" } })).toEqual([]);
+  });
+});
+
+describe("artLinks", () => {
+  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const OTHER = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+
+  it("puts a row's Link under its chapter's button, for a chapter whose art is elsewhere", () => {
+    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": TRACK });
+    // Dance has no button, and a chapter the page lacks has nothing at all
+    expect(artLinks({ dance: { link: TRACK }, pottery: { link: TRACK } })).toEqual({});
+    expect(artLinks({})).toEqual({});
+  });
+
+  it("puts a linked paragraph's address under its slot, counted after the Description", () => {
+    const lines = { music: { lines: [{ text: "1015 Con Science", href: OTHER }, { text: "A plain line." }, { text: "Tonight's a drum", href: TRACK }] } };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": OTHER, "art.section.music.body.4": TRACK });
+    // no Description: the page's first paragraph is the chapter's first
+    expect(artLinks({}, lines)).toEqual({ "art.section.music.body.1": OTHER, "art.section.music.body.3": TRACK });
+  });
+
+  it("counts a page that opens with the Description once, as the words are", () => {
+    const lines = { music: { lines: [{ text: "sound  baths." }, { text: "Tonight's a drum", href: TRACK }] } };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": TRACK });
+  });
+
+  it("only ever names slots the site has, or a paragraph past the code's last", () => {
+    const links = artLinks(Object.fromEntries(SECTIONS.map(({ id }) => [id, { link: TRACK }])));
+    for (const key of Object.keys(links)) expect(defaults[key], key).toBeDefined();
   });
 });

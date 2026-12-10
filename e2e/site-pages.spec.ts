@@ -66,11 +66,50 @@ test.describe("pages about Megan", () => {
     await page.goto("/about");
     await expect(page.getByText("Who is Megan Aileen Williams?")).toBeVisible();
     await expect(page.getByText("Mae Wills")).toHaveCount(0);
-    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills", "https://bsky.app/profile/maewills.bsky.social"]) {
-      const link = page.locator(`main a[href="${href}"]`).first();
-      await expect(link).toHaveAttribute("rel", /\bme\b/);
+    // the three she posts on in the box under In short; every profile in the footer
+    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills"]) {
+      await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute("rel", /\bme\b/);
     }
+    await expect(page.locator('a[href="https://bsky.app/profile/maewills.bsky.social"]').first()).toHaveAttribute("rel", /\bme\b/);
     await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
+  });
+
+  test("the about page says once how to reach her: her address and three profiles between the corners, two by two", async ({ page }) => {
+    await page.goto("/about");
+    const box = page.locator(".pg-bio dl.pg-facts");
+    await expect(box.locator("dt")).toHaveText(["Contact", "GitHub", "LinkedIn", "Threads"]);
+    await expect(box.locator("dd > a").first()).toHaveAttribute("href", "mailto:hello@denot.app");
+    for (const network of ["github", "linkedin", "threads"]) {
+      await expect(box.locator(`a[data-social="${network}"]`)).toHaveAttribute("target", "_blank");
+      await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
+    }
+    await expect(box.locator(".pg-facts-note")).toHaveCount(3);
+    // the dark "Follow" box is gone, and Elsewhere lists no profile: each is linked once on the page
+    await expect(page.locator(".pg-follow")).toHaveCount(0);
+    await expect(page.locator('main a[data-social="github"]')).toHaveCount(1);
+    // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
+    const tops = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBe(tops[3]);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+    // one column on a phone, nothing wider than the screen
+    await page.setViewportSize({ width: 390, height: 844 });
+    const lefts = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("the about page's Elsewhere leads to her writing here, then to each venture's own site", async ({ page }) => {
+    await page.goto("/about");
+    const links = page.locator("#elsewhere ~ ul > li > a");
+    await expect(links.locator(".pg-list-name")).toHaveText(["Field Notes", "Starboard Manifest", "Dead Good Club", "REPO THEM"]);
+    await expect(links.first()).toHaveAttribute("href", "/field-notes");
+    const sites = ["https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://github.com/maewills/repo-them-cms"];
+    for (const [i, href] of sites.entries()) {
+      await expect(links.nth(i + 1)).toHaveAttribute("href", href);
+      await expect(links.nth(i + 1)).toHaveAttribute("target", "_blank");
+    }
+    await expect(links.nth(1).locator(".pg-list-note")).toHaveText("starboardmanifest.com · Daily Vision Board App");
   });
 
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
@@ -200,30 +239,45 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   /** The YouTube chapter's Art row, as ART_PLACE in e2e/support/fake-notion-data.mts holds it. */
   const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
+  /** Birdie Jung's chapter, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it. */
+  const MUSIC = {
+    description: "Sound baths for the stand-in.",
+    link: "https://denot-test.bandcamp.com/track/a-drum",
+    tracks: [
+      { name: "A Drum, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/a-drum" },
+      { name: "Con Science, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/con-science" },
+    ],
+  };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site, the Art row's first", async ({ page, request }) => {
+  test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site, the Art row's first", async ({ page, request }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
     const youtube = chapter(page, "youtube");
+    const music = chapter(page, "music");
     const etsy = chapter(page, "etsy");
     await expect(youtube.getByRole("heading", { level: 2 })).toHaveText("Midori Note");
-    // IV and V: the stand-in's unticked Art row takes World Zombie Day: London off the page
+    // IV to VI: the stand-in's unticked Art row takes World Zombie Day: London off the page
     await expect(youtube.locator(".pg-facet-no")).toHaveText("IV");
     await expect(youtube).toContainText("a sanctuary of trippy 80s fantasy animation");
     await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
-    await expect(etsy.locator(".pg-facet-no")).toHaveText("V");
-    // the Etsy shop's frame holds its drawn plate, a decoration
-    await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
+    await expect(music.getByRole("heading", { level: 2 })).toHaveText("Birdie Jung");
+    await expect(music.locator(".pg-facet-no")).toHaveText("V");
+    await expect(etsy.locator(".pg-facet-no")).toHaveText("VI");
+    // Birdie Jung's frame and the Etsy shop's each hold a drawn plate, a decoration
+    for (const drawn of [music, etsy]) await expect(drawn.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
 
     // YouTube's Art row words its button and moves it, over its Site Copy row, the share tag left off
     const watch = youtube.getByRole("link", { name: `${ROW.label} (opens in a new tab)` });
+    const listen = music.getByRole("link", { name: "Listen on Bandcamp (opens in a new tab)" });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
     await expect(watch).toHaveAttribute("href", ROW.channel);
+    // Birdie Jung's Art row has a track in its Link: the button goes there
+    await expect(listen).toHaveAttribute("href", MUSIC.link);
     // Etsy's row points off Etsy, so the shop's own address stands
     await expect(shop).toHaveAttribute("href", SHOP);
-    for (const [link, id] of [[watch, "youtube"], [shop, "etsy"]] as const) {
+    for (const [link, id] of [[watch, "youtube"], [listen, "bandcamp"], [shop, "etsy"]] as const) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", "me noopener");
       await expect(link).toHaveAttribute("data-social", id);
@@ -232,11 +286,28 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // and search engines are told the page links to them
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
-    expect(collection.relatedLink).toEqual([ROW.channel, SHOP]);
+    // and to the chapter that is in Notion alone (e2e/new-rows.spec.ts)
+    expect(collection.relatedLink).toEqual([ROW.channel, MUSIC.link, SHOP, "https://pots.denot-test.example/shop"]);
     // and so are assistants
     const llms = await (await request.get("/llms.txt")).text();
     expect(llms).toContain(`- [Midori Note](${ROW.channel}): `);
+    expect(llms).toContain(`- [Birdie Jung](${MUSIC.link}): `);
     expect(llms).toContain(`- [The Etsy shop](${SHOP}): `);
+  });
+
+  test("Birdie Jung's chapter is her Art row's: its Description, then each track of its page, a link to the track in a new tab", async ({ page }) => {
+    await page.goto("/art");
+    const music = chapter(page, "music");
+    await expect(music.locator(".pg-art-words .pg-body")).toHaveText([MUSIC.description, ...MUSIC.tracks.map(({ name }) => name)]);
+    for (const { name, url } of MUSIC.tracks) {
+      const track = music.getByRole("link", { name: `${name} (opens in a new tab)` });
+      await expect(track).toHaveText(name);
+      await expect(track).toHaveAttribute("href", url);
+      await expect(track).toHaveAttribute("target", "_blank");
+      await expect(track).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    // the Description is words alone, and so is every other chapter's paragraph
+    await expect(page.locator(".pg-art-words .pg-body a")).toHaveCount(MUSIC.tracks.length);
   });
 
   test("Midori Note's frame holds the film on its Art row's page: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
@@ -276,7 +347,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/art");
-      for (const id of ["youtube", "etsy"]) {
+      for (const id of ["youtube", "music", "etsy"]) {
         const section = chapter(page, id);
         await section.scrollIntoViewIfNeeded();
         const words = (await section.locator(".pg-art-words").boundingBox())!;

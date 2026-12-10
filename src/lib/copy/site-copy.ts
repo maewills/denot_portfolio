@@ -391,7 +391,7 @@ const WRITTEN = {
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, the music of Birdie Jung, and her Etsy shop.",
   "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
@@ -411,7 +411,7 @@ const WRITTEN = {
   "jsonld.art.medium": "AI-assisted image-making",
   "jsonld.art.form": "Digital illustration",
 
-  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (profile.ts)
+  // "Follow @maewills" (FollowBlock.tsx), under a field note: each profile's words are profile.social.* (profile.ts)
   "follow.heading": "Follow {handle}",
 
   // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
@@ -420,15 +420,9 @@ const WRITTEN = {
   "profile.ui.quoteBy": "In her words",
   "profile.ui.cta.work": "See the work",
   "profile.ui.cta.hello": "Say hello",
-  "profile.ui.facts.name": "Full name",
-  "profile.ui.facts.aka": "Also known as",
-  "profile.ui.facts.handle": "Handle",
-  "profile.ui.facts.handleValue": "{handle} on GitHub, LinkedIn and Threads",
-  "profile.ui.facts.based": "Based in",
   "profile.ui.facts.basedValue": "London, United Kingdom",
-  "profile.ui.facts.work": "Work",
-  "profile.ui.facts.founder": "Founder of",
-  "profile.ui.facts.founderValue": "Denot, Starboard Manifest, The Dead Good Club CIC",
+  // The box of ways to reach her: this label over her address, then each
+  // primary profile under its own profile.social.*.label
   "profile.ui.facts.contact": "Contact",
   "profile.ui.facets": "Founder, builder, designer, artist",
   "profile.ui.work.heading": "Selected work",
@@ -476,7 +470,10 @@ const WRITTEN = {
   // art.link.<id> is its words, and the row's Link can move it, on that site only
   "art.ui.newTab": "{label} (opens in a new tab)",
   "art.link.youtube": "Watch on YouTube",
+  "art.link.bandcamp": "Listen on Bandcamp",
   "art.link.etsy": "Shop on Etsy",
+  // a chapter added in Notion whose Link is anywhere else: {site} is the address's host
+  "art.link.other": "Visit {site}",
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
 
