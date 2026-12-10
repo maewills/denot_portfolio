@@ -2,7 +2,7 @@ import { devices, expect, test, type Page } from "@playwright/test";
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner } from "./support/analytics";
-import { animationsDone, frames, hydrated, jumpBy, runPast, scrollRest } from "./support/settle";
+import { animationsDone, frames, hydrated, jumpBy, runClock, runPast, scrollRest } from "./support/settle";
 import { html, bookmark, navControls, pick, bulb, startsAgain, watchBookmark, noBookmark, bookmarkAnimated } from "./support/seasons";
 
 /**
@@ -206,7 +206,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
   }
 
   /** The pause, on the page's clock, that makes what comes next an action of its own. */
-  const pause = (page: Page) => page.clock.runFor(ACTION_GAP_MS + 200);
+  const pause = (page: Page) => runClock(page, ACTION_GAP_MS + 200);
 
   /** One turn of the wheel, left to come to rest (the page glides it for 1.4 s), so the next is an action of its own. */
   async function wheel(page: Page) {
@@ -302,21 +302,29 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
   test("put away while it is still unrolling (Escape), it turns round, with no flash of the whole sheet", async ({ page }) => {
     // Escape a moment after the sheet starts to unroll, and watch every frame
     // until it has gone. (Scrolling then leaves it out: STAY_MS.)
-    type Frame = { rate: number; rolled: number };
+    type Frame = { rolled: number };
     await page.addInitScript(() => {
+      // The turn, as it is made: on a busy machine the whole way back can
+      // pass between two frames, and a reversal shows in playbackRate only
+      // from the frame after.
+      const reverse = Animation.prototype.reverse;
+      Animation.prototype.reverse = function (this: Animation) {
+        if (this.effect instanceof KeyframeEffect && this.effect.target?.matches(".bm-body")) Object.assign(window, { __turned: true });
+        return reverse.call(this);
+      };
       const watch = new MutationObserver(() => {
         const card = document.querySelector(".season-bookmark");
         if (!card) return;
         watch.disconnect();
-        const frames: { rate: number; rolled: number }[] = [];
-        // Escape once the unroll has run 120 ms by its own clock: a timer
-        // fired late on a busy machine, the whole sheet out by then
+        const frames: { rolled: number }[] = [];
+        // Escape on the first frame the unroll is running: a timer, or a wait
+        // for 120 ms of it, fired with the whole sheet out on a busy machine
         let pressed = false;
         const sample = () => {
           if (!card.isConnected) return Object.assign(window, { __frames: frames });
           const run = card.querySelector(".bm-body")!.getAnimations()[0];
-          frames.push({ rate: run?.playbackRate ?? 0, rolled: (window as unknown as { __rolledUp: () => number }).__rolledUp() });
-          if (!pressed && Number(run?.currentTime ?? 0) >= 120) {
+          frames.push({ rolled: (window as unknown as { __rolledUp: () => number }).__rolledUp() });
+          if (!pressed && run?.playState === "running" && Number(run.currentTime ?? 0) > 0) {
             pressed = true;
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           }
@@ -327,6 +335,12 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       watch.observe(document, { childList: true, subtree: true });
     });
     const rec = await AnalyticsRecorder.attach(page);
+    // The page's animations run a tenth as fast, so a busy machine, drawing
+    // a frame now and then, still sees the unroll mid-way: run at its own
+    // speed, the whole 1.1 s of it could pass in two frames on CI.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
     await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
     await page.goto("/");
     await acceptAll(page);
@@ -335,7 +349,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       .not.toBeNull()
       .then(() => page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames));
     // It turned round mid-unroll, never having got far...
-    expect(frames.some((frame) => frame.rate < 0)).toBe(true);
+    expect(await page.evaluate(() => "__turned" in window)).toBe(true);
     expect(Math.min(...frames.map((frame) => frame.rolled))).toBeGreaterThan(0.3);
     // ...and once rolled back up it stayed rolled up until it went: no flash
     // of the whole sheet on the way out.
