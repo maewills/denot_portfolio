@@ -50,7 +50,8 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("ex.stamp.3")}
           </p>
 
-          <div className="section-label mb-12">
+          {/* The label stands off its title as Selected Works' does (globals.css, .work-title) */}
+          <div className="section-label mb-2 md:mb-6">
             {t("about.label")}
           </div>
 
@@ -60,10 +61,13 @@ export function HowWeWork({ words }: { words: Words }) {
 
           {/* Main content: a paragraph with no words (an emptied or unticked
               Site Copy row, src/lib/copy/site-copy.ts HIDEABLE) is left out,
-              and so is a group with none, so nothing leaves a gap */}
-          <div className="space-y-8">
+              and so is a group with none, so nothing leaves a gap. Between
+              paragraphs, a line break; round the pull quote, its padding.
+              The traits stand apart from what comes before them, a little
+              apart from each other. */}
+          <div>
             {(lead || aside) && (
-              <div className="space-y-6">
+              <div>
                 {lead && (
                   <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
                     {lead}
@@ -79,7 +83,7 @@ export function HowWeWork({ words }: { words: Words }) {
             )}
 
             {traits.length > 0 && (
-              <div className="space-y-4">
+              <div className="space-y-4 not-first:mt-8">
                 {traits.map((line, i) => (
                   <p key={i} className="text-body text-lg lg:text-xl leading-relaxed font-light">
                     {line}
@@ -88,14 +92,14 @@ export function HowWeWork({ words }: { words: Words }) {
               </div>
             )}
 
-            <div className="my-8" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+            <div style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
               <p className="pull-quote" style={{ margin: 0 }}>
                 {t("about.pullquote")}
               </p>
             </div>
 
             {(maker || craft) && (
-              <div className="space-y-6">
+              <div>
                 {maker && (
                   <p className="text-body text-lg lg:text-xl leading-relaxed">
                     {maker}

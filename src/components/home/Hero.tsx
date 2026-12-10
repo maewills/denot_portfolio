@@ -211,7 +211,7 @@ export function Hero({ words }: { words: Words }) {
       data-season-opening=""
       // Its words are unseen from the first paint until the opening brings them in
       data-entrance="motion"
-      className="relative min-h-screen flex flex-col justify-center pt-20 pb-28 overflow-hidden hero-section"
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden hero-section"
       style={{ backgroundColor: "var(--color-paper)" }}
     >
       {/* The landscape, graded for the season */}
@@ -284,12 +284,12 @@ export function Hero({ words }: { words: Words }) {
         <Handwritten text={t("ex.flyleaf.note")} className="hand" delay={FLYLEAF_AT + writingTimes(t("ex.flyleaf.name")).total + 250} />
       </div>
 
-      <div className="relative container w-full pl-8 lg:pl-16" style={{ zIndex: 20 }}>
+      <div className="relative container w-full" style={{ zIndex: 20 }}>
 
         <div
           ref={preheadRef}
           data-enter=""
-          className="flex items-center gap-4 mb-12 hero-prehead"
+          className="flex items-center gap-4 hero-prehead"
         >
           <span className="orn-fleuron" aria-hidden="true" />
           <p
@@ -319,29 +319,27 @@ export function Hero({ words }: { words: Words }) {
           </h1>
         </div>
 
-        <div className="mt-8 mb-16">
-          <h2
-            ref={subheadRef}
-            data-enter=""
-            className="text-display"
-            style={{
-              fontSize: "clamp(2rem, 4vw, 3.2rem)",
-              letterSpacing: "-0.03em",
-              lineHeight: 1,
-              fontWeight: 400,
-              color: "var(--color-charcoal)",
-            }}
-          >
-            {t("hero.subtitle")}
-          </h2>
-        </div>
+        <h2
+          ref={subheadRef}
+          data-enter=""
+          className="text-display"
+          style={{
+            fontSize: "clamp(2rem, 4vw, 3.2rem)",
+            letterSpacing: "-0.03em",
+            lineHeight: 1,
+            fontWeight: 400,
+            color: "var(--color-charcoal)",
+          }}
+        >
+          {t("hero.subtitle")}
+        </h2>
 
-        <div className="mt-14 flex items-start gap-12">
+        <div className="flex items-start gap-12">
           <div className="container-content">
             <p
               ref={bodyRef}
               data-enter=""
-              className="text-body text-lg lg:text-xl mb-12"
+              className="text-body text-lg lg:text-xl"
               style={{ lineHeight: "1.75" }}
             >
               {t("hero.body")}

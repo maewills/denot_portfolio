@@ -145,12 +145,18 @@
 
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In @layer base, beside Tailwind's own preflight, never unlayered: a rule
+   outside every layer beats every layered one, so an unlayered `*` reset
+   zeroed every margin and padding utility on the site (mt-4, space-y-6, pt-8
+   all measured 0px). Held by src/app/cascade.test.ts. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
