@@ -30,14 +30,23 @@ export async function hydrated(page: Page): Promise<void> {
   await frames(page);
 }
 
+/** How far `runPast` moves the page's clock at a time. */
+export const RUN_STEP_MS = 100;
+
 /**
  * Runs the page's clock (it must be installed, `page.clock.install`) `ms`
- * on from now, firing every timer due on the way, once the page has
- * hydrated and set them; then lets it draw what they did.
+ * on from now, once the page has hydrated and set its timers; then lets it
+ * draw what they did.
+ *
+ * It goes `RUN_STEP_MS` at a time, each step firing every timer then due, so
+ * a timer set by another still fires on the way. It does not use
+ * `clock.runFor`, which runs every 16 ms animation frame in between, one at
+ * a time: the seasons' scenery draws on each, and on a busy machine (CI's)
+ * eight seconds of them took half a minute and ran tests out of time.
  */
 export async function runPast(page: Page, ms: number): Promise<void> {
   await hydrated(page);
-  await page.clock.runFor(ms);
+  for (let left = ms; left > 0; left -= RUN_STEP_MS) await page.clock.fastForward(Math.min(RUN_STEP_MS, left));
   await frames(page);
 }
 
