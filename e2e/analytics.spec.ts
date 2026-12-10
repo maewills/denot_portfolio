@@ -11,6 +11,7 @@ import {
   gaDisabled,
   postHogStorage,
   stopLinkNavigation,
+  toGoogle,
 } from "./support/analytics";
 import { flushed, hydrated } from "./support/settle";
 
@@ -179,6 +180,36 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
   expect(rec.requests.slice(beforeReload).map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
   expect(await postHogStorage(page)).toEqual([]);
+});
+
+test("once consent is withdrawn the Google tag reaches Google no more, not even with reports on itself", async ({ page }) => {
+  // gtag.js reports on itself to googletagmanager.com (/a as it handles an
+  // event, /td on a timer and as the page goes), on one page load in two
+  // hundred, by its own draw: ga-disable, which stops GA4's hits, does not
+  // stop these. An address with gtm_latency in it makes gtag report every time.
+  const rec = await AnalyticsRecorder.attach(page);
+  await page.clock.install();
+  await page.goto("/?gtm_latency=1");
+  await acceptAll(page);
+  await expect.poll(() => rec.gaEvent("page_view")).toBeTruthy();
+  const tagReports = () => rec.requests.filter((url) => url.hostname.endsWith("googletagmanager.com") && /^\/(a|td)$/.test(url.pathname));
+  await expect.poll(() => tagReports().length).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await expect(banner(page)).toContainText("Analytics are currently on");
+  await essentialOnly(page);
+  const before = rec.requests.length;
+
+  // What set it reporting with consent: a link clicked, its timers run, the page going.
+  await stopLinkNavigation(page);
+  await page.locator('[data-track-location="hero"]').getByRole("link", { name: "Say hello!" }).click();
+  await flushed(page);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false })));
+  await flushed(page);
+
+  // PostHog's last batch can still leave, with what was recorded before
+  // "Essential Only" (that click among it): the site's own /ingest, not Google.
+  expect(rec.requests.slice(before).filter(toGoogle).map(String)).toEqual([]);
 });
 
 test("withdrawing consent in one tab stops analytics in other open tabs", async ({ page, context }) => {

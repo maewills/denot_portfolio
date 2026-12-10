@@ -53,14 +53,36 @@ async function centreBook(page: Page) {
   }
 }
 
-/** Open the home page with the book in the middle of the screen and nothing over it. */
+/**
+ * Open the home page with the book in the middle of the screen, nothing over
+ * it, at rest.
+ *
+ * About 0.7s after the book comes into view its first page lifts a corner, for
+ * about 1.5s (`peek`, src/components/folio/use-flip.ts). While a page is in
+ * the air the book's links are taken out, so a link found just before the
+ * lift is gone when it is used: its box is null. So this waits until the
+ * corner has lifted and fallen back. With reduced motion it never lifts.
+ */
 async function openBook(page: Page) {
   // A visitor who has answered the cookie banner and the season bookmark:
   // neither comes up over the book (e2e/support/visitor.ts).
   await returning(page);
+  // Noted from the first script on, as the lift can come and go before the
+  // test looks.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      if (!document.querySelector("[data-folio-index] [inert]")) return;
+      (window as Window & { bookLifted?: boolean }).bookLifted = true;
+      watch.disconnect();
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
   await page.goto("/");
   await centreBook(page);
-  await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
+  await page.waitForFunction(
+    () => (window as Window & { bookLifted?: boolean }).bookLifted || matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  await expectWork(page, 0);
 }
 
 /** A point on the book, as fractions of its width and height. */
