@@ -625,10 +625,12 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 .season-paper-bloom,
 .season-crown-glow,
+.season-soft-glow,
 .season-uplight {
   animation: season-paper-breathe 5.6s ease-in-out infinite;
 }
 .season-crown-glow,
+.season-soft-glow,
 .season-uplight { animation-duration: 7.5s; }
 .season-uplight { mix-blend-mode: soft-light; }
 @keyframes season-paper-breathe {
@@ -846,6 +848,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   .season-paper-sway,
   .season-paper-bloom,
   .season-crown-glow,
+  .season-soft-glow,
   .season-uplight,
   .season-lantern,
   .season-lantern-light,

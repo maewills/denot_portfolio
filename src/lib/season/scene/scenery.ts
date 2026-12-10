@@ -46,6 +46,10 @@ export interface Landscape {
   /** The trees spring's paper lanterns hang in, as boxes [x0, x1, y0, y1]:
    *  they hang at random from the foliage inside them, never over the wood. */
   lanternTrees: [number, number, number, number][];
+  /** Spring's soft light in the trees besides the trees in flower: an ellipse
+   *  [x, y, radius across, radius down] and how strong it is: 1 is a tree in
+   *  flower's, more is that light laid over itself. */
+  glows: [number, number, number, number, number][];
   /** A lantern's height, as a fraction of the picture's height. */
   lanternSize: number;
   /** Spring's dew in the grass, catching the low sun: most of it, with a
@@ -195,11 +199,13 @@ export const HERO_LANDSCAPE: Landscape = {
   blossomTree: [0.625, 0.205, 0.088, 0.115],
   blossomMore: [],
   blossomFoot: [0.628, 0.452],
-  // the trees right of the words (not the great leaves in the corner, which
-  // are too near to hang a lantern this size from), below the nav and clear
-  // of the signature in the top corner
-  lanternTrees: [[0.52, 0.87, 0.04, 0.34], [0.87, 1, 0.2, 0.34]],
-  lanternSize: 0.019,
+  // the middle and lower boughs of the trees right of the words, none in
+  // the tree tops (not the great leaves in the corner, which are too near
+  // to hang a lantern this size from), clear of the signature in the corner
+  lanternTrees: [[0.52, 0.87, 0.16, 0.34], [0.87, 1, 0.2, 0.34]],
+  lanternSize: 0.0152,
+  // a soft light in the trees under the signature
+  glows: [[0.9, 0.265, 0.045, 0.065, 0.9]],
   // most of the dew, in the grass: the meadow right of the path, under the
   // trees above the library stamp and beside it, the near grass right of the
   // path and below the stamp, and the foot of the picture under the words;
@@ -236,9 +242,14 @@ export const ABOUT_LANDSCAPE: Landscape = {
     [0.808, 0.503, 0.045, 0.086], [0.883, 0.503, 0.02, 0.06], [0.95, 0.42, 0.03, 0.083],
   ],
   blossomFoot: [0.726, 0.632],
-  // the trees of the right bank (the left bank's are behind the words)
-  lanternTrees: [[0.64, 0.99, 0.3, 0.62]],
-  lanternSize: 0.019,
+  // the middle and lower boughs of the right bank's trees, none in the tree
+  // tops (the left bank's are behind the words)
+  lanternTrees: [[0.64, 0.99, 0.45, 0.62]],
+  lanternSize: 0.0152,
+  // the two trees in flower on the left bank, behind the words: their pieces
+  // are dimmed to a quarter there, so their light is laid three times over
+  // to read softly
+  glows: [[0.235, 0.48, 0.05, 0.08, 3], [0.35, 0.488, 0.06, 0.078, 3]],
   // most of the dew, in the grass: the right bank, its tongue between the
   // bends, the far bank past the bridge and the near bank by the reeds
   // (further left is under the words)

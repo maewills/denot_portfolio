@@ -66,7 +66,8 @@ const QUALITY = 80;
 /** The formats that are decoded, as `sharp` names them: RESIZABLE's. */
 const FORMATS = new Set(["png", "jpeg", "webp", "avif", "heif", "tiff"]);
 
-type Sharp = typeof import("sharp");
+/** The `sharp` function: since 0.35 its types put it on the ES default. */
+type Sharp = typeof import("sharp").default;
 let loading: Promise<Sharp | null> | undefined;
 
 /** `sharp`, loaded once for every picture that needs it, or null on a host
