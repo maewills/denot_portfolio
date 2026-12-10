@@ -309,16 +309,20 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
         if (!card) return;
         watch.disconnect();
         const frames: { rate: number; rolled: number }[] = [];
+        // Escape once the unroll has run 120 ms by its own clock: a timer
+        // fired late on a busy machine, the whole sheet out by then
+        let pressed = false;
         const sample = () => {
           if (!card.isConnected) return Object.assign(window, { __frames: frames });
           const run = card.querySelector(".bm-body")!.getAnimations()[0];
           frames.push({ rate: run?.playbackRate ?? 0, rolled: (window as unknown as { __rolledUp: () => number }).__rolledUp() });
+          if (!pressed && Number(run?.currentTime ?? 0) >= 120) {
+            pressed = true;
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          }
           requestAnimationFrame(sample);
         };
-        requestAnimationFrame(() => {
-          window.setTimeout(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })), 120);
-          sample();
-        });
+        requestAnimationFrame(sample);
       });
       watch.observe(document, { childList: true, subtree: true });
     });
@@ -451,6 +455,8 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
   test("a reload the moment it drops, before it can be read: it drops again on the page that loads, and there it stays", async ({ page }) => {
     // As seen live: a first visit, "Accept All", the bookmark out, and the
     // page reloaded moments later by something outside it.
+    // Three loads, each waiting out the opening: over a minute on CI, so more time
+    test.slow();
     const rec = await bookmarkOut(page);
     await page.reload();
     expect(await asked(page)).toBe("glimpsed");

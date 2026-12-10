@@ -127,6 +127,11 @@ test.describe("the \"How we work\" band's picture", () => {
     await returning(page, { "denot-season": "autumn" });
     await page.goto("/");
     await pictureOnly(page);
+    // and nothing else on the page: past the band's edge only the page's own
+    // paper shows, so a difference there is the picture. (The words above the
+    // band were drawn a shade differently as the picture came and went on CI,
+    // and read as a leak.)
+    await page.addStyleTag({ content: "body :not(#about, #about *, :has(#about)) { visibility: hidden !important; }" });
     await pictureReady(page);
     const band = page.locator("#about");
     const picture = band.locator(".season-band-bg");
