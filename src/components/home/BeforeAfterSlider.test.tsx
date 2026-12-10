@@ -48,6 +48,23 @@ describe("the slider's page", () => {
     expect(document.querySelector(".xd-veil")).toBeNull();
   });
 
+  it("sets one flourish, between the lead and the ifs, and none under them: the closing line follows the last if", () => {
+    const words = document.querySelector(".xd-words")!;
+    const flourishes = words.querySelectorAll(".orn-flourish");
+    expect(flourishes).toHaveLength(1);
+    const paragraphs = [...words.querySelectorAll("p")];
+    const lead = paragraphs.find((p) => p.textContent === DEFAULT_COPY["xd.lead"])!;
+    const ifs = paragraphs.filter((p) => p.textContent!.startsWith("If you"));
+    expect(ifs).toHaveLength(3);
+    const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(lead, flourishes[0])).toBe(true);
+    expect(follows(flourishes[0], ifs[0])).toBe(true);
+    // nothing drawn after the ifs before the closing line
+    expect(ifs[2].parentElement!.nextElementSibling).toBeNull();
+    expect(paragraphs.map((p) => p.textContent).slice(-2)).toEqual([DEFAULT_COPY["xd.if.3"], DEFAULT_COPY["xd.closing"]]);
+    expect(() => rule(sheet, ".flourishBelow")).toThrow();
+  });
+
   it("is solid: the dark world under it never shows through its colour", () => {
     const after = rule(sheet, ".after");
     const fill = flat(after.background);
