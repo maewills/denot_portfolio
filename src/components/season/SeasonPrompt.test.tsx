@@ -196,6 +196,54 @@ describe("changing season while it is out answers it", () => {
   });
 });
 
+describe("where the keyboard is as it drops", () => {
+  it("takes the focus when nothing has it, so it is read out and Tab goes on into it", () => {
+    out();
+    expect(document.activeElement).toBe(bookmark());
+  });
+
+  it("leaves the focus where the visitor is", () => {
+    const field = document.body.appendChild(document.createElement("input"));
+    field.focus();
+    out();
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
+  it("takes it when where the visitor was leaves the page: the consent banner's button, pressed as it drops", async () => {
+    const banner = document.body.appendChild(document.createElement("div"));
+    const accept = banner.appendChild(document.createElement("button"));
+    accept.focus();
+    out();
+    expect(document.activeElement).toBe(accept);
+    await act(async () => banner.remove());
+    expect(document.activeElement).toBe(bookmark());
+  });
+
+  it("not once the visitor has gone on somewhere else themselves", async () => {
+    const banner = document.body.appendChild(document.createElement("div"));
+    const accept = banner.appendChild(document.createElement("button"));
+    const field = document.body.appendChild(document.createElement("input"));
+    accept.focus();
+    out();
+    act(() => field.focus());
+    await act(async () => banner.remove());
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
+  it("not once it is put away", async () => {
+    const banner = document.body.appendChild(document.createElement("div"));
+    const accept = banner.appendChild(document.createElement("button"));
+    accept.focus();
+    out();
+    escape();
+    expect(bookmark()).toBeNull();
+    await act(async () => banner.remove());
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe("the page going with the bookmark out", () => {
   it("a reload puts it away for good, so it does not drop again", () => {
     out();

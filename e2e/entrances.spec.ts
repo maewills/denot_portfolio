@@ -23,12 +23,15 @@ const PIECES = "[data-enter], #hero .split-char";
  *  waiting for script, so a flash then is caught too. */
 const WATCH_MS = ENTER_ANYWAY_MS + ENTER_ANYWAY_FADE_MS + 700;
 
+/** How much longer than its time a recording waits for fades still running to end (ms). */
+const SETTLE_MS = 5_000;
+
 type Frame = { t: number; seen: Record<number, number> };
 type Watched = { frames: Frame[]; names: string[]; done: boolean };
 
 async function watch(page: Page, ms = WATCH_MS) {
   await page.addInitScript(
-    ({ selector, ms }) => {
+    ({ selector, ms, settle }) => {
       const keys = new Map<Element, number>();
       const names: string[] = [];
       const frames: { t: number; seen: Record<number, number> }[] = [];
@@ -57,14 +60,20 @@ async function watch(page: Page, ms = WATCH_MS) {
           seen[keys.get(el)!] = visible(el);
         });
         frames.push({ t: Math.round(performance.now() - start), seen });
-        if (performance.now() - start < ms) requestAnimationFrame(tick);
+        const ran = performance.now() - start;
+        // `ms` counts from the page's start, but the CSS clock from when its
+        // stylesheet came: on a slow machine that is later, and the last fade
+        // is still running. So it records on until every fade that ends has
+        // ended (SETTLE_MS at most), and the last frame is where they rest.
+        const fading = () => document.getAnimations().some((run) => run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime ?? Infinity));
+        if (ran < ms || (ran < ms + settle && fading())) requestAnimationFrame(tick);
         else watched.done = true;
       };
       const watched = { frames, names, done: false };
       requestAnimationFrame(tick);
       Object.assign(window, { __watched: watched });
     },
-    { selector: PIECES, ms },
+    { selector: PIECES, ms, settle: SETTLE_MS },
   );
 }
 
