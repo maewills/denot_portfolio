@@ -536,7 +536,8 @@ export const NEW_CHAPTER = {
 };
 
 function newRows(base: string): Row[] {
-  const { slug: _filedByTitle, intro: _i, did: _d, outcomes: _o, ...work } = NEW_WORK;
+  // no Slug: the row is filed by its Title; its story is on its page (newBodies)
+  const work = { title: NEW_WORK.title, workType: NEW_WORK.workType, description: NEW_WORK.description, role: NEW_WORK.role, theme: NEW_WORK.theme, link: NEW_WORK.link, text: NEW_WORK.text };
   const created = "2026-09-05T09:00:00.000Z";
   return [
     { id: fakeId("work:new"), kind: "Work", published: true, ...work, desktopImage: uploaded(base, "dance-wide.jpg"), mobileImage: uploaded(base, "dance-tall.jpg"), created },

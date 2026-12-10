@@ -39,7 +39,8 @@ test.describe("a Work row the code does not have", () => {
     await expect(plate.locator(".pg-card-kind")).toHaveText(NEW_WORK.workType);
     await expect(plate.locator(".pg-card-tagline")).toHaveText(NEW_WORK.description);
     await expect(plate).toContainText(NEW_WORK.intro);
-    await expect(plate.getByRole("img", { name: NEW_WORK.alt.desktop })).toHaveCount(1);
+    // its picture from Notion (the plate's pictures are a second way in, hidden from screen readers)
+    await expect(plate.locator(`img[alt="${NEW_WORK.alt.desktop}"]`)).toHaveCount(1);
     // filed under the chapter its Theme names
     const chapter = page.locator("section", { has: page.getByRole("heading", { level: 2, name: NEW_WORK.theme }) }).last();
     await expect(chapter.locator(`article#${NEW_WORK.slug}`)).toHaveCount(1);

@@ -209,7 +209,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note, Birdie Jung and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+  test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
@@ -245,7 +245,8 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // and search engines are told the page links to them
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
-    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.link, SHOP]);
+    // and to the chapter that is in Notion alone (e2e/new-rows.spec.ts)
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.link, SHOP, "https://pots.denot-test.example/shop"]);
   });
 
   test("Birdie Jung's chapter is her Art row's: its Description, then each track of its page, a link to the track in a new tab", async ({ page }) => {
