@@ -9,15 +9,18 @@ const LETTER_MS = 85;
 const STROKE_MS = 150;
 const SPACE_MS = 120;
 
-/** When each letter starts, and when the last one is done. */
-export function writingTimes(text: string): { starts: number[]; total: number } {
+/** When each letter starts, how long its stroke takes, and when the last
+ *  one is done. `pace` slows the hand: 1 is its usual speed, 2 half as fast. */
+export function writingTimes(text: string, pace = 1): { starts: number[]; stroke: number; total: number } {
+  const letterMs = LETTER_MS * pace;
+  const stroke = STROKE_MS * pace;
   let at = 0;
   const starts = [...text].map((letter) => {
     const start = at;
-    at += letter === " " ? SPACE_MS : LETTER_MS;
+    at += letter === " " ? SPACE_MS * pace : letterMs;
     return start;
   });
-  return { starts, total: text ? at - LETTER_MS + STROKE_MS : 0 };
+  return { starts, stroke, total: text ? at - letterMs + stroke : 0 };
 }
 
 /**
@@ -28,9 +31,22 @@ export function writingTimes(text: string): { starts: number[]; total: number } 
  * The words are Site Copy, so this works on whatever they say. Until the
  * component has mounted, with scripting off, or with motion reduced, the
  * words are simply there. `delay` holds the pencil back (milliseconds), for
- * handwriting that follows something else.
+ * handwriting that follows something else; `pace` slows it, for a short mark
+ * that would otherwise be written before it is noticed.
  */
-export function Handwritten({ text, className = "", delay = 0, style }: { text: string; className?: string; delay?: number; style?: CSSProperties }) {
+export function Handwritten({
+  text,
+  className = "",
+  delay = 0,
+  pace = 1,
+  style,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+  pace?: number;
+  style?: CSSProperties;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<"plain" | "waiting" | "written">("plain");
 
@@ -55,13 +71,13 @@ export function Handwritten({ text, className = "", delay = 0, style }: { text: 
     };
   }, []);
 
-  const { starts, total } = writingTimes(text);
+  const { starts, stroke, total } = writingTimes(text, pace);
   return (
     <span
       ref={ref}
       className={`handwritten ${className}`.trim()}
       data-write={state}
-      style={{ ...style, "--hw-wait": `${delay}ms`, "--hw-total": `${total}ms` } as CSSProperties}
+      style={{ ...style, "--hw-wait": `${delay}ms`, "--hw-total": `${total}ms`, "--hw-stroke": `${stroke}ms` } as CSSProperties}
     >
       {[...text].map((letter, i) =>
         letter === " " ? (

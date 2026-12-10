@@ -31,6 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The first four case studies, the ones with the most to show. */
 const FEATURED = projects.slice(0, 4);
 
+/** The postscript's mark is only four strokes, so the pencil takes them
+ *  slowly enough to be seen, once the flourish above has come in. */
+const PS_PACE = 3;
+const PS_WAIT = 400;
+
 const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -205,12 +210,12 @@ export default async function AboutPage() {
       </section>
 
       {/* The postscript: the page's one way on, to her Field Notes. Its mark
-          is pencilled in as it scrolls into view; the note under its line is
-          Field Notes' own intro. */}
+          is pencilled in, letter by letter, as it scrolls into view; the note
+          under its line is Field Notes' own intro. */}
       <section className="container pg-section pg-ps" aria-labelledby="postscript">
         <span className="orn-flourish" aria-hidden="true" data-enter="" />
         <p className="pg-ps-mark" aria-hidden="true">
-          <Handwritten text={t("profile.ui.ps.mark")} className="pg-ps-hand" />
+          <Handwritten text={t("profile.ui.ps.mark")} className="pg-ps-hand" pace={PS_PACE} delay={PS_WAIT} />
         </p>
         <h2 id="postscript" className="pg-ps-line" data-enter="">
           {t("profile.ui.ps.line")}

@@ -20,7 +20,8 @@
  * to end keeps its address (`href`) and is a link on the page; a link
  * inside a longer line keeps its words and loses its address. The site lays
  * the paragraphs and the film over the chapter's Site Copy slots
- * (./art-words.ts).
+ * (./art-words.ts). A link pasted as a mention says the linked page's
+ * title, as Notion shows it, not the bare address the API gives as its text.
  *
  * In a chapter with tracks, a line that is nothing but a link to a track on
  * Bandcamp (pasted as a link or as a mention), or a bookmark or embed of
@@ -63,7 +64,7 @@ export type ArtBody = { lines: ArtLine[]; tracks: ArtBodyTrack[]; film?: ArtFilm
 /** Where a block's words go when every one of them is the same link to the
  *  web (https only): a line with any words outside the link has none. */
 function wholeLink(runs: readonly RichRun[]): string | undefined {
-  const said = runs.filter((run) => (run.plain_text ?? run.text?.content ?? "").trim());
+  const said = runs.filter((run) => wordsOfRun(run).trim());
   const first = said[0]?.href ?? said[0]?.text?.link?.url;
   if (!first || !said.every((run) => (run.href ?? run.text?.link?.url) === first)) return undefined;
   const href = safeHref(first);
@@ -132,7 +133,7 @@ export function readArtPage(blocks: readonly ReadBlock[], { tracks = false }: { 
     }
     if (!LINES.has(block.type)) return;
     const runs = richTextOf(block);
-    const paragraphs = paragraphsOf(plainText(runs));
+    const paragraphs = paragraphsOf(runs.map(wordsOfRun).join(""));
     const href = paragraphs.length === 1 ? wholeLink(runs) : undefined;
     out.lines.push(...paragraphs.map((text) => ({ text, ...(href ? { href } : {}) })));
   };
