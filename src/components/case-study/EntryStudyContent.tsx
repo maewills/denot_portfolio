@@ -25,6 +25,9 @@ type EntryStudyContentProps = {
   /** The chapter each Work row in Notion files its work under
    *  (src/lib/pages/work-words.ts): the kicker, and the reading order. */
   filed?: Filing;
+  /** The work that is in Notion alone (src/lib/pages/new-rows.ts): this one
+   *  may be among it, and so may the next. */
+  extra?: readonly WorkEntry[];
 };
 
 /**
@@ -41,10 +44,10 @@ export function entryOrder(entries: WorkEntry[], themes: { id: string }[]): Work
  * a Selected Work study (CaseStudyContent), and made only of what is known:
  * no figures for client work, nothing invented to fill a section.
  */
-export function EntryStudyContent({ slug, words, surface, titleId, shots, filed }: EntryStudyContentProps) {
+export function EntryStudyContent({ slug, words, surface, titleId, shots, filed, extra }: EntryStudyContentProps) {
   const t = makeT(words);
   const themes = themesWithWords(t, filed);
-  const order = entryOrder(entriesWithWords(t, { shots, filed }), themes);
+  const order = entryOrder(entriesWithWords(t, { shots, filed, extra }), themes);
   const index = order.findIndex((entry) => entry.slug === slug);
   const entry = order[index];
   if (!entry) return null;
@@ -68,8 +71,8 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
       <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card, as a Selected Work study has them */}
       <StudyCard name={entry.name}>
-        <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow>
-        <SlipRow term={t("study.role")}>{entry.role}</SlipRow>
+        {entry.kind ? <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow> : null}
+        {entry.role ? <SlipRow term={t("study.role")}>{entry.role}</SlipRow> : null}
         {entry.client ? <SlipRow term={t("study.client")}>{entry.client}</SlipRow> : null}
       </StudyCard>
 
@@ -78,25 +81,30 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 
-      <Paragraphs text={entry.summary} />
+      {entry.summary ? <Paragraphs text={entry.summary} /> : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.did")}</Heading>
-        <ul>
-          {entry.did.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      {/* a part with nothing in it (new work whose row's page does not have it yet) is left out */}
+      {entry.did.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.did")}</Heading>
+          <ul>
+            {entry.did.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.outcomes")}</Heading>
-        <ul>
-          {entry.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
-      </div>
+      {entry.outcomes.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.outcomes")}</Heading>
+          <ul>
+            {entry.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className={styles.ends}>
         <VisitLink t={t} site={site} visit={visit} />

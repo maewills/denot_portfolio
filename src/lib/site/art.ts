@@ -6,10 +6,11 @@
  * no real pictures yet, so each shows a drawn plate (ArtPlate.tsx): a
  * decoration, never a stand-in "photo" of something that happened.
  *
- * Two chapters are her art elsewhere, each with a button to it under its
+ * Three chapters are her art elsewhere, each with a button to it under its
  * words (`place`, ELSEWHERE): Midori Note, her YouTube channel, whose frame
  * holds one of its films (`video`, played from YouTube only when pressed:
- * src/components/art/ArtVideo.tsx), and her Etsy shop.
+ * src/components/art/ArtVideo.tsx), Birdie Jung, her music on Bandcamp, and
+ * her Etsy shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
  * src/lib/copy/art.ts): a ticked row in Notion replaces it.
@@ -17,15 +18,21 @@
  * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug
  * the chapter's id: `drawings`, `dance`, `world-zombie-day`, `fiction`,
- * `youtube`, `etsy`), with its words in the row's Text
+ * `youtube`, `music`, `etsy`), with its words in the row's Text
  * (src/lib/content/art-pictures.ts). In Image-making Notion's pictures take the
  * drawings' place; in another chapter the film or the plate gives way. Or,
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  *
  * The row also holds the chapter's words: its Title, its Description and
- * its page are the chapter's title and paragraphs, over the code's here
+ * its page are the chapter's title and paragraphs, over the code's here,
+ * and its Link is where the chapter's button goes
  * (src/lib/pages/art-words.ts).
+ *
+ * To add a chapter, add an Art row with a new Slug (or none: its Title
+ * makes one) and tick Published: it follows the chapters here, in its
+ * Order, with its words, its pictures and a button to its Link
+ * (src/lib/pages/new-rows.ts). Until it has a picture it shows an easel.
  *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
@@ -78,13 +85,19 @@ export type ArtSection = {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
-  plate: "stage" | "route" | "chart" | "screen" | "shop";
+  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop" | "easel";
   body: string[];
   pictures: Picture[];
   /** Where the chapter's art is, off this site: a button under its words (ELSEWHERE). */
   place?: Elsewhere;
   /** A film in the chapter's frame, in place of its plate (chapterVideo). */
   video?: ArtVideo;
+  /** Made from an Art row in Notion whose Slug the code does not have
+   *  (src/lib/pages/new-rows.ts): its words are the row's own, not slots. */
+  fromNotion?: true;
+  /** A row-made chapter's button: its row's Link, and the place whose site
+   *  that is, when it is one of ELSEWHERE's. */
+  visit?: { url: string; place?: Elsewhere };
 };
 
 export const SECTIONS: ArtSection[] = [
@@ -138,6 +151,15 @@ export const SECTIONS: ArtSection[] = [
     },
   },
   {
+    // her music, as Birdie Jung, on Bandcamp
+    id: "music",
+    title: "Birdie Jung",
+    plate: "record",
+    body: ["Sound baths for no one and vaporwave meditations."],
+    pictures: [],
+    place: "bandcamp",
+  },
+  {
     id: "etsy",
     title: "The Etsy shop",
     plate: "shop",
@@ -148,18 +170,20 @@ export const SECTIONS: ArtSection[] = [
 ];
 
 /**
- * Her art elsewhere: Midori Note, her YouTube channel, and her Etsy shop,
- * each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
+ * Her art elsewhere: Midori Note, her YouTube channel, Birdie Jung, her
+ * music on Bandcamp, and her Etsy shop, each a chapter's `place`. Its button carries its mark (SocialIcon.tsx,
  * under its id), its words the Site Copy slot `art.link.<id>`, and a click
  * on it is counted as social_clicked with its id as `network`.
  *
- * The address is the one here until the slot's Site Copy row has one in its
- * Link: then that, if it is https on the place's own site (`hosts`, or a
- * subdomain of one, as an Etsy shop's own address is), so a slip in Notion
- * never sends anyone somewhere else.
+ * The address is the one here until the chapter's Art row has one in its
+ * Link, or else the slot's Site Copy row (src/lib/pages/art-words.ts,
+ * artLinks): then that, if it is https on the place's own site (`hosts`, or
+ * a subdomain of one, as an Etsy shop's own address is, and every Bandcamp
+ * artist's), so a slip in Notion never sends anyone somewhere else.
  */
 export const ELSEWHERE = [
   { id: "youtube", url: "https://www.youtube.com/@MidoriNoteDreamwave", hosts: ["youtube.com", "youtu.be"] },
+  { id: "bandcamp", url: "https://jungrdryas.bandcamp.com", hosts: ["bandcamp.com"] },
   { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];
@@ -211,8 +235,15 @@ export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: R
 
 /** Each chapter's place off this site, in the page's order, at its address
  *  (elsewhereUrl): what search engines and llms.txt are told of. */
-export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: Record<string, string> | undefined): string[] {
-  return sections.flatMap((section) => (section.place ? [elsewhereUrl(section.place, links)] : []));
+export function placesOf(sections: readonly Pick<ArtSection, "place" | "visit">[], links: Record<string, string> | undefined): string[] {
+  return sections.flatMap((section) => (section.visit ? [section.visit.url] : section.place ? [elsewhereUrl(section.place, links)] : []));
+}
+
+/** Which of ELSEWHERE's places an https address is on, if any. */
+export function placeOf(address: string): Elsewhere | undefined {
+  const url = parseUrl(address.trim());
+  if (url?.protocol !== "https:") return undefined;
+  return ELSEWHERE.find((place) => place.hosts.some((home) => url.hostname === home || url.hostname.endsWith(`.${home}`)))?.id;
 }
 
 /** Image-making's id: the drawings' chapter, the page's first. */

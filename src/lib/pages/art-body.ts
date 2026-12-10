@@ -9,14 +9,18 @@
  * A heading is hers, to find her way round the page: it is not shown, and
  * neither is anything that is not words (a picture, a divider, an embed).
  * Lines are plain text with no em dashes (src/lib/notion/dashes.ts), as
- * every Notion word on the site is; a link keeps its words and loses its
- * address. The site lays the paragraphs over the chapter's Site Copy slots
- * (./art-words.ts).
+ * every Notion word on the site is. A paragraph that is one link from end
+ * to end, as a track's name linked to the track, keeps its address (`href`)
+ * and is a link on the page; a link inside a longer line keeps its words
+ * and loses its address. The site lays the paragraphs over the chapter's
+ * Site Copy slots (./art-words.ts).
  */
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
+import { safeHref } from "@/lib/notion/href";
 import { richTextOf } from "@/lib/notion/payloads";
 import { plainText } from "@/lib/notion/properties";
+import type { RichRun } from "@/lib/notion/types";
 import { headingLevel, LINES, type BodyBlock } from "./body-blocks";
 
 /** Words as paragraphs: parted at a blank line, spaces collapsed, no em dashes. */
@@ -28,23 +32,45 @@ export function paragraphsOf(text: string): string[] {
     .filter(Boolean);
 }
 
+/** One paragraph of a chapter: its words, and where they go when the whole
+ *  paragraph is one link. */
+export type ArtLine = { text: string; href?: string };
+
+/** Where a block's words go when every one of them is the same link to the
+ *  web (https only): a line with any words outside the link has none. */
+function wholeLink(runs: readonly RichRun[]): string | undefined {
+  const said = runs.filter((run) => (run.plain_text ?? run.text?.content ?? "").trim());
+  const first = said[0]?.href ?? said[0]?.text?.link?.url;
+  if (!first || !said.every((run) => (run.href ?? run.text?.link?.url) === first)) return undefined;
+  const href = safeHref(first);
+  return href && /^https:\/\//i.test(href) ? href : undefined;
+}
+
 /**
  * An Art row's body (its blocks, as src/lib/notion/blocks.ts fetches them)
- * as its chapter's paragraphs. A toggle heading's own children are read, the
- * heading's words are not.
+ * as its chapter's paragraphs, each with its address when it is one link. A
+ * toggle heading's own children are read, the heading's words are not. A
+ * block parted into paragraphs by a blank line is words alone.
  */
-export function readArtBody(blocks: readonly ReadBlock[]): string[] {
-  const out: string[] = [];
+export function readArtLines(blocks: readonly ReadBlock[]): ArtLine[] {
+  const out: ArtLine[] = [];
   const take = (block: BodyBlock) => {
     if (headingLevel(block)) {
       for (const child of block.children ?? []) take(child);
       return;
     }
-    if (LINES.has(block.type)) out.push(...paragraphsOf(plainText(richTextOf(block))));
+    if (!LINES.has(block.type)) return;
+    const runs = richTextOf(block);
+    const paragraphs = paragraphsOf(plainText(runs));
+    const href = paragraphs.length === 1 ? wholeLink(runs) : undefined;
+    out.push(...paragraphs.map((text) => ({ text, ...(href ? { href } : {}) })));
   };
   for (const block of blocks) take(block);
   return out;
 }
 
+/** An Art row's body as its chapter's paragraphs, words alone. */
+export const readArtBody = (blocks: readonly ReadBlock[]): string[] => readArtLines(blocks).map((line) => line.text);
+
 /** Whether a body says anything the site shows. */
-export const artSaysAnything = (body: readonly string[]) => body.length > 0;
+export const artSaysAnything = (body: readonly unknown[]) => body.length > 0;

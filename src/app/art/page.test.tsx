@@ -1,6 +1,6 @@
 /**
  * The Art page's chapters as Notion leaves them (./page.tsx): every one with
- * no Notion, numbered I to VI; an unticked Art row takes its chapter off, the
+ * no Notion, numbered I to VII; an unticked Art row takes its chapter off, the
  * rest closing up and renumbering, each keeping its own frame; and what the
  * page tells search engines follows.
  */
@@ -21,8 +21,8 @@ vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { ch
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 
-async function draw(artOff: string[] = []) {
-  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff };
+async function draw(artOff: string[] = [], more: Partial<SiteContent> = {}) {
+  content.current = { notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff, ...more };
   const { default: ArtPage } = await import("./page");
   document.body.innerHTML = renderToStaticMarkup(await ArtPage());
 }
@@ -48,7 +48,8 @@ describe("the Art page's chapters", () => {
       ["world-zombie-day", "III"],
       ["fiction", "IV"],
       ["youtube", "V"],
-      ["etsy", "VI"],
+      ["music", "VI"],
+      ["etsy", "VII"],
     ]);
   });
 
@@ -61,7 +62,8 @@ describe("the Art page's chapters", () => {
       ["dance", "I"],
       ["fiction", "II"],
       ["youtube", "III"],
-      ["etsy", "IV"],
+      ["music", "IV"],
+      ["etsy", "V"],
     ]);
     for (const { id, frame } of left) {
       expect(frame, id!).toBeTruthy();
@@ -76,11 +78,86 @@ describe("the Art page's chapters", () => {
   it("tell search engines only what is on the page", async () => {
     await draw();
     const [whole] = structured();
-    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@MidoriNoteDreamwave", "https://www.etsy.com/shop/ilfuoco"]);
+    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@MidoriNoteDreamwave", "https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
     expect((whole.hasPart as unknown[]).length).toBe(9);
     await draw(["drawings", "youtube"]);
     const [collection] = structured();
-    expect(collection.relatedLink).toEqual(["https://www.etsy.com/shop/ilfuoco"]);
+    expect(collection.relatedLink).toEqual(["https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
     expect(collection).not.toHaveProperty("hasPart");
+  });
+});
+
+describe("Birdie Jung's chapter", () => {
+  const music = () => document.querySelector<HTMLElement>('section[aria-labelledby="music"]')!;
+  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+
+  it("has its title, its line, a drawn plate and a button to her Bandcamp, with no Notion", async () => {
+    await draw();
+    expect(music().querySelector("h2")!.textContent).toBe("Birdie Jung");
+    expect([...music().querySelectorAll(".pg-body")].map((p) => p.textContent)).toEqual(["Sound baths for no one and vaporwave meditations."]);
+    expect(music().querySelector(".pg-plate svg")).not.toBeNull();
+    const button = music().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(button.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+    expect(button.getAttribute("data-social")).toBe("bandcamp");
+    expect(button.getAttribute("aria-label")).toBe("Listen on Bandcamp (opens in a new tab)");
+    expect(button.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
+    // no paragraph is a link until Notion makes one
+    expect(music().querySelector(".pg-body a")).toBeNull();
+  });
+
+  it("shows a paragraph with an address as a link in a new tab, over https only, and moves its button on Bandcamp only", async () => {
+    await draw([], {
+      copy: { "art.section.music.body.2": "Tonight's a drum, by Birdie Jung", "art.section.music.body.3": "A slip" },
+      links: { "art.section.music.body.2": TRACK, "art.section.music.body.3": "javascript:alert(1)", "art.link.bandcamp": TRACK },
+    });
+    const [line, track, slip] = [...music().querySelectorAll(".pg-body")];
+    expect(line.querySelector("a")).toBeNull();
+    const link = track.querySelector("a")!;
+    expect(link.textContent).toBe("Tonight's a drum, by Birdie Jung");
+    expect(link.getAttribute("href")).toBe(TRACK);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("aria-label")).toBe("Tonight's a drum, by Birdie Jung (opens in a new tab)");
+    expect(slip.textContent).toBe("A slip");
+    expect(slip.querySelector("a")).toBeNull();
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe(TRACK);
+    await draw([], { links: { "art.link.bandcamp": "https://bandcamp.com.evil.example/x" } });
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+  });
+});
+
+describe("a chapter that is in Notion alone", () => {
+  const pots = () => document.querySelector<HTMLElement>('section[aria-labelledby="pottery"]')!;
+  const chapter = (more: object = {}) => ({ fromNotion: true as const, id: "pottery", title: "Pots", plate: "easel" as const, body: ["Thrown on a wheel.", "A pot"], pictures: [], ...more });
+
+  it("follows the code's chapters, numbered on, in a frame of its own, with an easel until it has a picture", async () => {
+    await draw([], { newArt: [chapter()] });
+    expect(chapters().at(-1)).toMatchObject({ id: "pottery", no: "VIII" });
+    expect(chapters().at(-1)!.frame).toBeTruthy();
+    expect(pots().querySelector("h2")!.textContent).toBe("Pots");
+    expect([...pots().querySelectorAll(".pg-body")].map((p) => p.textContent)).toEqual(["Thrown on a wheel.", "A pot"]);
+    expect(pots().querySelector(".pg-plate svg")).not.toBeNull();
+    // no Link on its row: no button
+    expect(pots().querySelector("a.pg-art-place")).toBeNull();
+  });
+
+  it("has a button to its row's Link: Visit, and the site, or the place's own mark and words", async () => {
+    await draw([], { newArt: [chapter({ visit: { url: "https://pots.example.com/shop" } })], links: { "art.section.pottery.body.2": "https://pots.example.com/pot" } });
+    const button = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(button.getAttribute("href")).toBe("https://pots.example.com/shop");
+    expect(button.textContent).toBe("Visit pots.example.com");
+    expect(button.getAttribute("aria-label")).toBe("Visit pots.example.com (opens in a new tab)");
+    expect(button.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(button.getAttribute("data-social")).toBe("pots.example.com");
+    expect(button.querySelector("svg")).toBeNull();
+    // its linked paragraph is a link, and search engines are told of its place
+    expect(pots().querySelector(".pg-body a")!.getAttribute("href")).toBe("https://pots.example.com/pot");
+    expect(structured()[0].relatedLink).toContain("https://pots.example.com/shop");
+    await draw([], { newArt: [chapter({ visit: { url: "https://someone.bandcamp.com/album/x", place: "bandcamp" } })] });
+    const listen = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(listen.textContent).toBe("Listen on Bandcamp");
+    expect(listen.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
+    // Birdie Jung's own button is still hers
+    expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
   });
 });
