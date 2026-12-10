@@ -98,7 +98,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
     await page.goto("/");
     await expect(page.locator("#hero .season-paper-lantern").first()).toBeAttached({ timeout: 15_000 });
-    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-uplight"]) {
+    for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-soft-glow", ".season-uplight"]) {
       const first = page.locator(`#hero ${piece}`).first();
       await expect(first).toHaveCSS("animation-name", "none");
       await expect(first).toHaveCSS("opacity", "1");

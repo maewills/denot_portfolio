@@ -805,7 +805,7 @@ export function picture(name: string): Promise<{ bytes: Buffer; type: string } |
       if (key === "grid-template.pdf") return { bytes: Buffer.from("%PDF-1.4\n% stand-in\n"), type: "application/pdf" };
       const scene = SCENES[key];
       if (!scene) return null;
-      const sharp = require("sharp") as typeof import("sharp");
+      const sharp = require("sharp") as typeof import("sharp").default;
       const bytes = await sharp(Buffer.from(scene.svg(scene.w, scene.h))).jpeg({ quality: 88 }).toBuffer();
       return { bytes, type: "image/jpeg" };
     })();

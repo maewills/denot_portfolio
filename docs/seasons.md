@@ -572,19 +572,27 @@ as by lamps on the ground, with a fainter light round each other tree in
 flower; and that light pools on the grass at its foot (`blossomFoot`),
 with the two small lamps that throw it. The light breathes slowly. It is
 all pale and warm, never more than half opaque over the trees, and fades
-to nothing, so the picture stays a daytime one.
+to nothing, so the picture stays a daytime one. A soft light also lies
+where the landscape's `glows` say (`[x, y, radius across, radius down,
+strength]`): in the hero's trees under the signature, and on the band's
+two trees in flower behind the words. Strength 1 is a tree in flower's
+light; more lays it over itself, which the band's two need, for every
+piece behind the words is dimmed to a quarter so the words read.
 
 **Paper lanterns** hang in the trees, small, each on its own short cord
 from a leafy bough, here and there at random: never on a line, and never
 on a trunk. `lanternTrees` in `scenery.ts` says which trees (boxes
-`[x0, x1, y0, y1]`, as fractions of the picture): in the hero, the trees
-right of the words, below the nav and above the library stamp; in the
-band, the trees of the right bank. Within them a lantern hangs only where
+`[x0, x1, y0, y1]`, as fractions of the picture): in the hero, the middle
+and lower boughs of the trees right of the words, above the library stamp;
+in the band, those of the right bank's trees. None hang in the tree tops:
+the top quarter of the tree in flower's crown, and all above it, is left
+to the blossom. Within them a lantern hangs only where
 the whole of it, cord to foot, is over foliage (the tree-top mask) and
 clear of the wood (the trunk mask, below), and no two hang nearer than
-`LANTERN_GAP` tree-top cells, so there are about nine in each picture on a
-laptop. `lanternSize` is a lantern's height as a fraction of the picture's
-(0.019: about 17 px on a laptop, twice that with its strip of paper); each
+`LANTERN_GAP` tree-top cells, so there are four to six in each picture on
+a laptop. `lanternSize` is a lantern's height as a fraction of the
+picture's (0.0152: about 14 px on a laptop, twice that with its strip of
+paper); each
 is a little larger or smaller than the next. Each is the lantern of a
 cherry blossom festival: pink paper on a frame wider at the top than the
 foot, three faces showing, a rim top and bottom, a strip of paper hanging
@@ -802,7 +810,9 @@ whole table.
   more trees in flower; spring's lanterns, small, scattered at many
   heights with no line between them, each wholly among the leaves and clear
   of the wood at four screen sizes, lit, swaying in its own time, clear of
-  the hero's words and stamp, with no writing on them; the trees' glow behind the blossom, on foliage only,
+  the hero's words and stamp, none in the tree tops, with no writing on
+  them; the soft light under the hero's signature and on the band's two
+  trees behind the words; the trees' glow behind the blossom, on foliage only,
   brighter near the tree, pale, warm and fading to nothing; autumn's one
   pair of eyes on screen at every size; winter's bulbs wired to their
   circuits left to right, each circuit across the trees), the lights'

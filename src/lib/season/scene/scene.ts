@@ -403,6 +403,13 @@ function paperLanterns(stage: Stage, random: () => number): string {
  *  it, in the tree's own widths. */
 export const GLOW_REACH = 5;
 
+/**
+ * The trees glowing, as blossom lit after dark does. Behind the blossom:
+ * pink light in the tree tops round the tree in flower, soft, brighter
+ * nearer it; the light of its own crown, a fainter one for each other tree
+ * in flower, and a soft light where the landscape's `glows` say; and a pool
+ * of it on the grass at its foot, with the two small lamps that throw it.
+ */
 function treeGlow(stage: Stage, random: () => number): string {
   const { id, land, map, w, h } = stage;
   const cell = (land.width / MASK_COLS) * map.scale;
@@ -435,6 +442,14 @@ function treeGlow(stage: Stage, random: () => number): string {
     `<ellipse class="season-crown-glow" cx="${n(map.x(tx))}" cy="${n(map.y(ty))}" rx="${n(across * rx * 1.45)}" ry="${n(down * ry * 1.45)}" fill="url(#${id}-crown)"/>` +
     land.blossomMore
       .map(([x, y, mx, my]) => `<ellipse class="season-crown-glow" cx="${n(map.x(x))}" cy="${n(map.y(y))}" rx="${n(across * mx * 1.5)}" ry="${n(down * my * 1.5)}" fill="url(#${id}-crown)" fill-opacity=".7"/>`)
+      .join("") +
+    land.glows
+      .map(([x, y, mx, my, strength]) => {
+        // stronger than 1 is the light laid twice or more, each layer a share of it
+        const layers = Math.ceil(strength);
+        const glow = `<ellipse cx="${n(map.x(x))}" cy="${n(map.y(y))}" rx="${n(across * mx * 1.5)}" ry="${n(down * my * 1.5)}" fill="url(#${id}-crown)" fill-opacity="${n((strength / layers) * 100) / 100}"/>`;
+        return `<g class="season-soft-glow">${glow.repeat(layers)}</g>`;
+      })
       .join("") +
     `<ellipse class="season-ground-pool" cx="${n(px)}" cy="${n(py)}" rx="${n(pool * 1.7)}" ry="${n(pool * 0.42)}" fill="url(#${id}-pool)"/>` +
     `${lamp(-1)}${lamp(1)}</g>`
