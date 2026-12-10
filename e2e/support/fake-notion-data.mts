@@ -582,6 +582,8 @@ export const WORK_WORDS: Record<string, Partial<Row>> = {
     // its pictures' words and its link's, as a Work row's Text holds them
     text: "the home page by lantern light\nAlt: Mobile Free Mondays, lit by a lantern\n\nAlt: Mobile Free Mondays on a phone, lit by a lantern\n\nLink: the Monday club",
   },
+  // a caption alone, for a case study in the book, where captions show: its pictures keep the code's alt text
+  repothem: { text: "the demo by lantern light" },
   "world-zombie-day-london": {
     title: "Zombie Day London",
     workType: "Charity walk website",

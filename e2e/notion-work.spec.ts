@@ -24,11 +24,13 @@ const MONDAYS = {
   tagline: "A phone-free day, every week",
   year: "2025",
   role: "Campaign design and build",
-  caption: "the home page by lantern light",
   desktopAlt: "Mobile Free Mondays, lit by a lantern",
   phoneAlt: "Mobile Free Mondays on a phone, lit by a lantern",
   site: "the Monday club",
 };
+
+/** REPO THEM's caption, as its row's Text holds it in the same file. */
+const REPO_THEM_CAPTION = "the demo by lantern light";
 
 /** The Work page's chapter with this title. */
 const chapter = (page: import("@playwright/test").Page, title: string) =>
@@ -82,11 +84,17 @@ test.describe("a Work row's words set in Notion", () => {
     const study = page.locator("main");
     await expect(study.locator(`[data-device="desktop"] img[alt="${MONDAYS.desktopAlt}"]`).first()).toBeAttached();
     await expect(study.locator(`[data-device="phone"] img[alt="${MONDAYS.phoneAlt}"]`).first()).toBeAttached();
-    await expect(study).toContainText(MONDAYS.caption);
     await expect(study.getByRole("link", { name: `Visit ${MONDAYS.site} (opens in a new tab)` }).first()).toBeVisible();
-    // work whose row has no Text keeps the code's words
-    await page.goto("/work/sea-buddies");
-    await expect(page.locator('main [data-device="desktop"] img').first()).toHaveAttribute("alt", /^Sea-Buddies: a side-on tank/);
+    // a Text with a caption alone leaves the pictures the code's alt text
+    await page.goto("/work/repothem");
+    await expect(page.locator('main [data-device="desktop"] img').first()).toHaveAttribute("alt", /^REPO THEM: the live demo/);
+    // and its caption shows where captions do: under the work's pictures in the book
+    await page.goto("/");
+    const folio = page.getByRole("region", { name: "Selected work" });
+    await folio.scrollIntoViewIfNeeded();
+    await folio.getByRole("button", { name: "REPO THEM", exact: true }).click();
+    await expect(folio).toHaveAttribute("data-folio-index", "1");
+    await expect(folio).toContainText(REPO_THEM_CAPTION);
   });
 
   test("are what llms.txt tells machines, under the new chapter", async ({ request }) => {
