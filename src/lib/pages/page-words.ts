@@ -34,7 +34,7 @@
  * name and never blanked: an entry the body leaves out keeps its words.
  */
 import { isPageSlug, pageWords } from "./page-body";
-import type { PageBody } from "./page-outline";
+import type { PageBody } from "./page-lines";
 import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 
 /**

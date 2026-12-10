@@ -20,9 +20,10 @@ import {
 
 // ---------------------------------------------------------------- text
 
-/** The runs as plain text. */
-export function plainText(runs: RichRun[] | undefined): string {
-  return (runs ?? []).map((run) => run.plain_text ?? "").join("");
+/** Runs' text, joined. Notion gives a run read from it its `plain_text`; a
+ *  run written to be sent has only its `text`. */
+export function plainText(runs: readonly RichRun[] | undefined): string {
+  return (runs ?? []).map((run) => run.plain_text ?? run.text?.content ?? "").join("");
 }
 
 /** Text cut to `max` characters at a word, with an ellipsis. */
@@ -48,7 +49,7 @@ export function rowTitle(row: NotionRow): string {
 }
 
 /** A rich-text property as plain words. */
-export const textOf = (row: NotionRow, name: string): string => plainText(prop(row, name)?.rich_text).trim();
+export const propertyText = (row: NotionRow, name: string): string => plainText(prop(row, name)?.rich_text).trim();
 
 /** A URL property's address, trimmed ("" when empty). */
 export const urlOf = (row: NotionRow, name: string): string => (prop(row, name)?.url ?? "").trim();

@@ -49,7 +49,7 @@ import {
   rowProperty,
   rowTitle,
   selectOf,
-  textOf,
+  propertyText,
   urlOf,
 } from "./properties";
 import type { DataSourceProperties } from "./client";
@@ -259,7 +259,7 @@ export function readNote(row: NotionRow): FieldNote | null {
   if (kind !== undefined && kind !== KINDS.post) return null;
   const title = rowTitle(row);
   if (!title) return null;
-  const slug = noteSlug(textOf(row, PROPS.slug), title);
+  const slug = noteSlug(propertyText(row, PROPS.slug), title);
   if (!slug) return null;
   const cover = pageCoverOf(row) ?? filesOf(row, PROPS.image)[0];
   const coverAt = coverAtOf(row);
@@ -267,12 +267,12 @@ export function readNote(row: NotionRow): FieldNote | null {
   const date = dateOf(row, PROPS.date);
   const category = selectOf(row, PROPS.category);
   const featureBlock = numberOf(row, PROPS.featureBlock);
-  const author = textOf(row, PROPS.author);
+  const author = propertyText(row, PROPS.author);
   return {
     id: row.id,
     title,
     slug,
-    description: textOf(row, PROPS.description),
+    description: propertyText(row, PROPS.description),
     ...(date ? { date } : {}),
     created: row.created_time ?? "",
     lastEdited: lastEditedOf(row),
@@ -299,8 +299,8 @@ export function readPerson(row: NotionRow): Person | null {
   const link = safeLink(urlOf(row, PROPS.link));
   return {
     name,
-    role: textOf(row, PROPS.description),
-    bio: textOf(row, PROPS.authorBio) || textOf(row, PROPS.text),
+    role: propertyText(row, PROPS.description),
+    bio: propertyText(row, PROPS.authorBio) || propertyText(row, PROPS.text),
     ...(image ? { image } : {}),
     ...(imageAt !== undefined ? { imageAt } : {}),
     ...(link ? { link } : {}),
@@ -377,7 +377,7 @@ export function readContent(
     // page (unless a ticked row for it says otherwise); a Hidden row, ticked
     // or not, is passed over, so its chapter shows the code's pictures.
     if (checkboxOf(row, PROPS.hidden)) continue;
-    const slug = textOf(row, PROPS.slug).trim();
+    const slug = propertyText(row, PROPS.slug).trim();
     if (!slug) continue;
     if (!ticked) {
       if (kind === KINDS.art) artUnticked.add(slug);
@@ -421,11 +421,11 @@ export function readWorkWords(row: NotionRow): WorkWords {
     if (calm) words[field] = calm;
   };
   put("name", rowTitle(row));
-  put("workType", textOf(row, PROPS.workType));
-  put("description", textOf(row, PROPS.description));
-  put("year", textOf(row, PROPS.year));
-  put("role", textOf(row, PROPS.role));
-  put("client", textOf(row, PROPS.client));
+  put("workType", propertyText(row, PROPS.workType));
+  put("description", propertyText(row, PROPS.description));
+  put("year", propertyText(row, PROPS.year));
+  put("role", propertyText(row, PROPS.role));
+  put("client", propertyText(row, PROPS.client));
   const link = urlOf(row, PROPS.link);
   if (link) words.link = link;
   put("theme", selectOf(row, PROPS.theme)?.name);

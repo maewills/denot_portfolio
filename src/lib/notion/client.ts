@@ -25,7 +25,7 @@ import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/
 
 import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config";
 import { limiter } from "./limit";
-import { again, SERVER } from "./retry";
+import { SERVER, withRetry } from "./retry";
 import { everyRow } from "./properties";
 import type { BlockLike } from "./payloads";
 import type { NotionRow, Paginated, RichRun } from "./types";
@@ -170,11 +170,11 @@ const limit = limiter(3);
 /** The site's way to Notion: every request through the rate limiter, each
  *  read asked again after a timeout or a passing gateway failure, giving its
  *  place in the limiter back while it waits (./retry.ts). */
-const limited: Call = (request) => again(() => limit(request));
+const limited: Call = (request) => withRetry(() => limit(request));
 
 /** As `limited`, for a query: a POST, which the client never retries after a
  *  500 or 503, so those are asked again too. */
-const limitedQuery: Call = (request) => again(() => limit(request), { also: SERVER });
+const limitedQuery: Call = (request) => withRetry(() => limit(request), { also: SERVER });
 
 let client: NotionClient | null = null;
 let clientKey = "";

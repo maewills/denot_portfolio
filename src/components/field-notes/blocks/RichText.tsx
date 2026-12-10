@@ -83,5 +83,3 @@ export function RichText({ runs, ctx }: { runs: RichRun[] | undefined; ctx: Rend
   );
 }
 
-/** The words of some rich text, for alt text and titles. */
-export const runsPlain = (runs: RichRun[] | undefined): string => (runs ?? []).map((r) => r.plain_text ?? "").join("");

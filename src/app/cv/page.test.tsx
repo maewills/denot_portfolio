@@ -11,7 +11,7 @@ import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { CV_WORK } from "@/lib/site/portfolio";
 

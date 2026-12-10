@@ -23,7 +23,7 @@
  */
 import { foldText, headingKey } from "@/lib/text-key";
 import { p, type NewBlock } from "./body-blocks";
-import type { PageLine } from "./page-outline";
+import type { PageLine } from "./page-lines";
 
 // ---------------------------------------------------------------- reading
 

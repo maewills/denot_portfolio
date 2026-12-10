@@ -13,7 +13,7 @@ import { copyText, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { CV } from "@/lib/site/cv";
 import { cvJsonLd } from "@/lib/seo/jsonld";
 import { BIO_LINKS } from "@/lib/site/links";

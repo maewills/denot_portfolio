@@ -29,7 +29,7 @@
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import type { NewBlock } from "./body-blocks";
-import { namesOf, type PageBody, type PageSection, type PageWords } from "./page-outline";
+import { namesOf, type PageBody, type PageSection, type PageWords } from "./page-lines";
 import { headingKey } from "@/lib/text-key";
 
 /**

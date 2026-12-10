@@ -16,7 +16,8 @@ import { withPageBodies } from "@/lib/pages/page-words";
 import { THEMES } from "@/lib/site/portfolio";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, pageSlots, pageWords, readPageBody, type PageSlug } from "./page-body";
-import { field, gather, labelled, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
+import { field, labelled, list, quote, readOutline, seq, text, type Outline } from "./page-outline";
+import { pageWordsCollector } from "./page-lines";
 import { OUTLINED_SLUGS } from "./outlined-pages";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
@@ -277,7 +278,7 @@ describe("a list", () => {
 
 describe("what a body fills, gathered", () => {
   it("puts only words, sets a slot even to nothing, and counts a list only when it has entries", () => {
-    const { words, put, set, count, list: whole } = gather();
+    const { words, put, set, count, list: whole } = pageWordsCollector();
     put("cv.range", "");
     put("cv.earlier", "Before that.");
     set("cv.job.1.client", "");

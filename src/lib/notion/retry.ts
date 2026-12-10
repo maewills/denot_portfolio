@@ -23,14 +23,14 @@ const GATEWAY = [502, 504];
 export const SERVER = [500, 503];
 
 /** Whether `error` is a passing failure worth asking again for: a timeout, or one of `statuses`. */
-export function passing(error: unknown, statuses: readonly number[] = GATEWAY): boolean {
+export function isTransientFailure(error: unknown, statuses: readonly number[] = GATEWAY): boolean {
   const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
   return code === TIMEOUT || statuses.includes(Number(status));
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export type Again = {
+export type RetryOptions = {
   /** how many times to ask in all */
   tries?: number;
   /** the first wait between them, doubled each time */
@@ -47,13 +47,13 @@ export type Again = {
  * Anything else (a bad token, a missing page, a throttle the client has
  * already waited out) is thrown at once, as is the last failure.
  */
-export async function again<T>(request: () => Promise<T>, { tries = 3, wait = 500, also = [], sleep = pause }: Again = {}): Promise<T> {
+export async function withRetry<T>(request: () => Promise<T>, { tries = 3, wait = 500, also = [], sleep = pause }: RetryOptions = {}): Promise<T> {
   const statuses = [...GATEWAY, ...also];
   for (let attempt = 1; ; attempt++) {
     try {
       return await request();
     } catch (error) {
-      if (attempt >= tries || !passing(error, statuses)) throw error;
+      if (attempt >= tries || !isTransientFailure(error, statuses)) throw error;
       const why = (error as { code?: string; status?: number }).code === TIMEOUT ? "Notion did not answer in time" : `Notion answered ${(error as { status?: number }).status}`;
       log.warn(`${why}; asking again (${attempt + 1} of ${tries})`);
       await sleep(wait * 2 ** (attempt - 1));

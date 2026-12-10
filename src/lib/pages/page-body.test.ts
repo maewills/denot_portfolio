@@ -12,7 +12,7 @@ import { makeT } from "@/lib/copy/words";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { PAGE_SLUGS, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 import { datesOf } from "./page-cv";
-import { matchByName } from "./page-outline";
+import { matchByName } from "./page-lines";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 

@@ -11,6 +11,7 @@
 import { richTextOf } from "@/lib/notion/payloads";
 import { calmDashes } from "@/lib/notion/dashes";
 import type { RichRun } from "@/lib/notion/types";
+import { plainText } from "@/lib/notion/properties";
 
 // ---------------------------------------------------------------- reading
 
@@ -30,18 +31,11 @@ export const LINES: ReadonlySet<string> = new Set(["paragraph", "bulleted_list_i
 /** Lines that are list items. */
 export const ITEMS: ReadonlySet<string> = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
 
-/** A block's rich text: the runs under its own type's payload. */
-export const runsOf = (block: BodyBlock): RichRun[] => richTextOf(block);
-
-/** Runs' text as written, joined. Notion gives a run's `plain_text`; a block
- *  written to be sent has only its `text`. */
-export const textOf = (runs: readonly RichRun[]) => runs.map((run) => run.plain_text ?? run.text?.content ?? "").join("");
-
 /** Runs' words: plain, spaces collapsed, no em dashes. */
-export const plainOf = (runs: readonly RichRun[]) => calmDashes(textOf(runs).replace(/\s+/g, " ").trim());
+export const plainOf = (runs: readonly RichRun[]) => calmDashes(plainText(runs).replace(/\s+/g, " ").trim());
 
 /** A block's words, as `plainOf` reads its runs. */
-export const wordsOf = (block: BodyBlock) => plainOf(runsOf(block));
+export const wordsOf = (block: BodyBlock) => plainOf(richTextOf(block));
 
 /** Runs split where their opening bold ends: the bold runs a line opens with
  *  (all of them, on a line bold all through), and the rest. */

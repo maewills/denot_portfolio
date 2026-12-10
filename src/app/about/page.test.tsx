@@ -10,7 +10,7 @@ import type { SiteContent } from "@/lib/content/store";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { ART_PATH, PERSON, PROFILES } from "@/lib/site/person";
 
