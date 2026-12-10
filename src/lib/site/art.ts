@@ -29,6 +29,11 @@
  * and its Link is where the chapter's button goes
  * (src/lib/pages/art-words.ts).
  *
+ * To add a chapter, add an Art row with a new Slug (or none: its Title
+ * makes one) and tick Published: it follows the chapters here, in its
+ * Order, with its words, its pictures and a button to its Link
+ * (src/lib/pages/new-rows.ts). Until it has a picture it shows an easel.
+ *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
  * renumber; each keeps its own frame.
@@ -80,13 +85,19 @@ export type ArtSection = {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
-  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop";
+  plate: "stage" | "route" | "chart" | "screen" | "record" | "shop" | "easel";
   body: string[];
   pictures: Picture[];
   /** Where the chapter's art is, off this site: a button under its words (ELSEWHERE). */
   place?: Elsewhere;
   /** A film in the chapter's frame, in place of its plate (chapterVideo). */
   video?: ArtVideo;
+  /** Made from an Art row in Notion whose Slug the code does not have
+   *  (src/lib/pages/new-rows.ts): its words are the row's own, not slots. */
+  fromNotion?: true;
+  /** A row-made chapter's button: its row's Link, and the place whose site
+   *  that is, when it is one of ELSEWHERE's. */
+  visit?: { url: string; place?: Elsewhere };
 };
 
 export const SECTIONS: ArtSection[] = [
@@ -224,8 +235,15 @@ export function chapterVideo(section: Pick<ArtSection, "id" | "video">, links: R
 
 /** Each chapter's place off this site, in the page's order, at its address
  *  (elsewhereUrl): what search engines and llms.txt are told of. */
-export function placesOf(sections: readonly Pick<ArtSection, "place">[], links: Record<string, string> | undefined): string[] {
-  return sections.flatMap((section) => (section.place ? [elsewhereUrl(section.place, links)] : []));
+export function placesOf(sections: readonly Pick<ArtSection, "place" | "visit">[], links: Record<string, string> | undefined): string[] {
+  return sections.flatMap((section) => (section.visit ? [section.visit.url] : section.place ? [elsewhereUrl(section.place, links)] : []));
+}
+
+/** Which of ELSEWHERE's places an https address is on, if any. */
+export function placeOf(address: string): Elsewhere | undefined {
+  const url = parseUrl(address.trim());
+  if (url?.protocol !== "https:") return undefined;
+  return ELSEWHERE.find((place) => place.hosts.some((home) => url.hostname === home || url.hostname.endsWith(`.${home}`)))?.id;
 }
 
 /** Image-making's id: the drawings' chapter, the page's first. */

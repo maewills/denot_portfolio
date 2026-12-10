@@ -378,6 +378,7 @@ function rows(base: string): Row[] {
     { id: fakeId("copy:unknown"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not a slot the site has", created: "2026-09-01T09:00:00.000Z" },
     ...workRows(base),
     ...(editsOn() ? artRows(base) : []),
+    ...(editsOn() ? newRows(base) : []),
     ...copyRows(base),
   ];
 }
@@ -505,6 +506,54 @@ export const ART_MUSIC = {
     { name: "Con Science, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/con-science" },
   ],
 };
+
+/**
+ * Rows for work and a chapter the code does not have (src/lib/pages/new-rows.ts;
+ * e2e/new-rows.spec.ts holds a copy): a Work row with no Slug, so filed by
+ * its Title, with its pictures, its link and its story on its page; an Art
+ * row with its paragraph and a Link that is on none of her places; and a
+ * draft of each, which shows nowhere.
+ */
+export const NEW_WORK = {
+  slug: "tide-tables",
+  title: "Tide Tables",
+  workType: "A pocket almanac",
+  description: "The sea, by the hour.",
+  role: "Design + build",
+  theme: "Small worlds and play",
+  link: "https://tides.denot-test.example/",
+  text: "The almanac's first page\nAlt: A tide table drawn as a wave\n\nAlt: The same table, cut for a phone\n\nLink: tides.denot-test.example",
+  intro: "A table of tides for one small harbour.",
+  did: ["Drew every hour of the tide by hand."],
+  outcomes: ["Pinned up in the harbour office."],
+};
+export const NEW_CHAPTER = {
+  slug: "pottery",
+  title: "Pots",
+  description: "Thrown on a wheel, then fired twice.",
+  link: "https://pots.denot-test.example/shop",
+  next: "Each one is signed underneath.",
+};
+
+function newRows(base: string): Row[] {
+  const { slug: _filedByTitle, intro: _i, did: _d, outcomes: _o, ...work } = NEW_WORK;
+  const created = "2026-09-05T09:00:00.000Z";
+  return [
+    { id: fakeId("work:new"), kind: "Work", published: true, ...work, desktopImage: uploaded(base, "dance-wide.jpg"), mobileImage: uploaded(base, "dance-tall.jpg"), created },
+    { id: fakeId("work:new-draft"), kind: "Work", title: "A Draft Of Work", published: false, created },
+    { id: fakeId("art:new"), kind: "Art", title: NEW_CHAPTER.title, slug: NEW_CHAPTER.slug, published: true, description: NEW_CHAPTER.description, link: NEW_CHAPTER.link, order: 9, created },
+    { id: fakeId("art:new-draft"), kind: "Art", title: "A Draft Chapter", slug: "a-draft-chapter", published: false, created },
+  ];
+}
+
+/** The new rows' bodies. */
+function newBodies(): Record<string, Spec[]> {
+  if (!editsOn()) return {};
+  return {
+    [fakeId("work:new")]: [p(t(NEW_WORK.intro)), h(2, "What I did"), ...NEW_WORK.did.map((line) => li(line)), h(2, "Outcomes"), ...NEW_WORK.outcomes.map((line) => li(line))],
+    [fakeId("art:new")]: [p(t(NEW_CHAPTER.next))],
+  };
+}
 
 /** The Art rows' bodies. */
 function artBodies(): Record<string, Spec[]> {
@@ -739,6 +788,7 @@ export function fixture(base: string) {
   for (const [id, specs] of Object.entries(bodies(base, { spells: NOTE_SPELLS }))) add(id, specs, id);
   for (const [id, specs] of Object.entries(pageBodies())) add(id, specs, id);
   for (const [id, specs] of Object.entries(artBodies())) add(id, specs, id);
+  for (const [id, specs] of Object.entries(newBodies())) add(id, specs, id);
   for (const page of pages) children[bare(page.id)] ??= [];
   const schema = Object.fromEntries(Object.entries(SCHEMA).map(([name, type]) => [name, { id: name, name, type, [type]: {} }]));
   return { pages, blocks, children, schema };

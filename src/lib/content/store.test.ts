@@ -265,13 +265,18 @@ describe("getSiteContent", () => {
             ? [child("b4", "heading_2", "The Etsy shop"), child("b5", "paragraph", "From the Art page's body.")]
             : id === "a3"
               ? [linked]
-              : [],
+              : id === "a4"
+                ? [child("b7", "paragraph", "Thrown on a wheel."), linked]
+                : [],
       has_more: false,
       next_cursor: null,
     }));
     const { getSiteContent } = store;
-    const { copy, links } = await getSiteContent();
+    const { copy, links, newArt } = await getSiteContent();
     expect(copy["art.section.etsy.title"]).toBe("Il Fuoco Designs");
+    // a row whose Slug the code does not have is a new chapter, as the row says it, its linked paragraph a link
+    expect(newArt).toEqual([{ fromNotion: true, id: "pottery", title: "Pots", plate: "easel", body: ["Thrown on a wheel.", "Tonight's a drum, by Birdie Jung"], pictures: [] }]);
+    expect(links["art.section.pottery.body.2"]).toBe(TRACK);
     // Birdie Jung's row: its title, its track as the chapter's one paragraph, a link, and its Link for the button
     expect(copy["art.section.music.title"]).toBe("Birdie Jung");
     expect(copy["art.section.music.body.1"]).toBe("Tonight's a drum, by Birdie Jung");
@@ -283,8 +288,8 @@ describe("getSiteContent", () => {
     expect(copy["art.ui.drawings.heading"]).toBe("Image-making");
     // a chapter with no Art row keeps its Site Copy row's words
     expect(copy["art.section.youtube.title"]).toBe("Midori, from Site Copy");
-    // Image-making's page, and a row for a chapter the page lacks, are never read
-    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "a3", "p1"]);
+    // Image-making's page is never read
+    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "a3", "a4", "p1"]);
   });
 
   it("keeps the rows when an Art row's body cannot be read, and says so", async () => {
@@ -298,12 +303,29 @@ describe("getSiteContent", () => {
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "dance" could not be read: body down'));
   });
 
-  it("never reads the body of a Work row for work the site does not have", async () => {
-    client.queryRows.mockResolvedValue([row("w1", "Work", "Starboard", "", "starboard"), row("w2", "Work", "Elsewhere", "", "no-such-work")]);
-    client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
+  it("makes new work of a Work row whose Slug the code does not have, from its fields and its page", async () => {
+    client.queryRows.mockResolvedValue([
+      row("w1", "Work", "Starboard", "", "starboard"),
+      row("w2", "Work", "Tide Tables", "Alt: A tide table on a computer", "tide-tables"),
+      row("w3", "Work", "No Slug Given"), // filed by its Title
+      row("w4", "Work", "A draft", "", "a-draft", { published: false }),
+      row("w5", "Work", "Not an address", "", "Not An Address!"),
+    ]);
+    client.listChildren.mockImplementation(async (id: string) => ({
+      results: id === "w2" ? [child("b1", "paragraph", "A table of tides."), child("b2", "heading_2", "What I did"), child("b3", "bulleted_list_item", "Drew every hour.")] : [],
+      has_more: false,
+      next_cursor: null,
+    }));
     const { getSiteContent } = store;
-    await getSiteContent();
-    expect(client.listChildren.mock.calls.map(([id]) => id)).toEqual(["w1"]);
+    const { newWork, copy } = await getSiteContent();
+    expect(newWork).toEqual([
+      expect.objectContaining({ fromNotion: true, slug: "tide-tables", name: "Tide Tables", summary: "A table of tides.", did: ["Drew every hour."], outcomes: [], theme: "zero-to-one", alts: { desktop: "A tide table on a computer" } }),
+      expect.objectContaining({ fromNotion: true, slug: "no-slug-given", name: "No Slug Given", summary: "" }),
+    ]);
+    // new work has no Site Copy slots
+    expect(Object.keys(copy).filter((key) => key.includes("tide-tables"))).toEqual([]);
+    // a row whose Slug is no address is never read
+    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["w1", "w2", "w3"]);
   });
 });
 

@@ -125,3 +125,39 @@ describe("Birdie Jung's chapter", () => {
     expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
   });
 });
+
+describe("a chapter that is in Notion alone", () => {
+  const pots = () => document.querySelector<HTMLElement>('section[aria-labelledby="pottery"]')!;
+  const chapter = (more: object = {}) => ({ fromNotion: true as const, id: "pottery", title: "Pots", plate: "easel" as const, body: ["Thrown on a wheel.", "A pot"], pictures: [], ...more });
+
+  it("follows the code's chapters, numbered on, in a frame of its own, with an easel until it has a picture", async () => {
+    await draw([], { newArt: [chapter()] });
+    expect(chapters().at(-1)).toMatchObject({ id: "pottery", no: "VIII" });
+    expect(chapters().at(-1)!.frame).toBeTruthy();
+    expect(pots().querySelector("h2")!.textContent).toBe("Pots");
+    expect([...pots().querySelectorAll(".pg-body")].map((p) => p.textContent)).toEqual(["Thrown on a wheel.", "A pot"]);
+    expect(pots().querySelector(".pg-plate svg")).not.toBeNull();
+    // no Link on its row: no button
+    expect(pots().querySelector("a.pg-art-place")).toBeNull();
+  });
+
+  it("has a button to its row's Link: Visit, and the site, or the place's own mark and words", async () => {
+    await draw([], { newArt: [chapter({ visit: { url: "https://pots.example.com/shop" } })], links: { "art.section.pottery.body.2": "https://pots.example.com/pot" } });
+    const button = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(button.getAttribute("href")).toBe("https://pots.example.com/shop");
+    expect(button.textContent).toBe("Visit pots.example.com");
+    expect(button.getAttribute("aria-label")).toBe("Visit pots.example.com (opens in a new tab)");
+    expect(button.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(button.getAttribute("data-social")).toBe("pots.example.com");
+    expect(button.querySelector("svg")).toBeNull();
+    // its linked paragraph is a link, and search engines are told of its place
+    expect(pots().querySelector(".pg-body a")!.getAttribute("href")).toBe("https://pots.example.com/pot");
+    expect(structured()[0].relatedLink).toContain("https://pots.example.com/shop");
+    await draw([], { newArt: [chapter({ visit: { url: "https://someone.bandcamp.com/album/x", place: "bandcamp" } })] });
+    const listen = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(listen.textContent).toBe("Listen on Bandcamp");
+    expect(listen.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
+    // Birdie Jung's own button is still hers
+    expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+  });
+});

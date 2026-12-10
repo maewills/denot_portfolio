@@ -11,7 +11,8 @@ export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://denot.app";
-  const notes = liveNotes((await getSiteContent()).notes);
+  const content = await getSiteContent();
+  const notes = liveNotes(content.notes);
   return [
     {
       url: `${base}/`,
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     // the other work's case studies; client work's is left out of search (src/lib/seo/metadata.ts)
-    ...ENTRIES.filter((entry) => !entry.clientWork).map((entry) => ({
+    ...[...ENTRIES, ...(content.newWork ?? [])].filter((entry) => !entry.clientWork).map((entry) => ({
       url: `${base}${entryUrl(entry)}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,

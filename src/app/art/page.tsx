@@ -18,7 +18,9 @@ import { wordsFor } from "@/lib/copy/slots";
 import { ART_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
-import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, placesOf } from "@/lib/site/art";
+import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, placesOf, type ArtSection } from "@/lib/site/art";
+import { hostOf } from "@/lib/site/web-address";
+import type { SlotKey } from "@/lib/copy/slots";
 import { chapterPictures } from "@/lib/content/art-pictures";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
@@ -43,8 +45,24 @@ const webAddress = (raw: string | undefined): string | undefined => {
   return url?.protocol === "https:" ? url.toString() : undefined;
 };
 
+/**
+ * The button under a chapter's words: the code's place (ELSEWHERE), at the
+ * address Notion moves it to; or, for a chapter that is in Notion alone,
+ * its row's Link, with the place's mark and words when it is on one of
+ * those sites and "Visit <site>" when it is anywhere else.
+ */
+function placeButton(section: Pick<ArtSection, "place" | "visit">, links: Record<string, string> | undefined, t: (key: SlotKey) => string) {
+  if (section.visit) {
+    const { url, place } = section.visit;
+    const site = hostOf(url);
+    return { id: place ?? site, icon: place, url, label: place ? t(`art.link.${place}`) : fillIn(t("art.link.other"), { site }) };
+  }
+  if (!section.place) return undefined;
+  return { id: section.place, icon: section.place, url: elsewhereUrl(section.place, links), label: t(`art.link.${section.place}`) };
+}
+
 export default async function ArtPage() {
-  const { copy, links, artPictures, artOff } = await getSiteContent();
+  const { copy, links, artPictures, artOff, newArt } = await getSiteContent();
   const t = wordsFor(copy, ART_SLOTS);
   // the pictures set in Notion, each chapter's from its row (src/lib/content/art-pictures.ts)
   const described = (chapter: string) => (n: number) => fillIn(t("art.picture.alt"), { chapter, n });
@@ -55,14 +73,14 @@ export default async function ArtPage() {
   const drawings = drawingsWithWords(t);
   const hung = showDrawings ? await chapterPictures(artPictures, DRAWINGS_CHAPTER, described(t("art.ui.drawings.heading"))) : [];
   const sections = await Promise.all(
-    chaptersOn(artSectionsWithWords(t), artOff).map(async (section) => ({
+    chaptersOn(artSectionsWithWords(t, newArt), artOff).map(async (section) => ({
       ...section,
       uploaded: await chapterPictures(artPictures, section.id, described(section.title)),
       // a film in its frame, and where its art is off this site, each as Notion moves it (src/lib/site/art.ts)
       film: chapterVideo(section, links),
       // a paragraph that is one link in Notion, as a track's name is: where it goes (https only)
       lines: section.body.map((text, n) => ({ text, href: webAddress(links?.[`${artSectionKey(section.id, "body")}.${n + 1}`]) })),
-      elsewhere: section.place ? { id: section.place, url: elsewhereUrl(section.place, links), label: t(`art.link.${section.place}`) } : undefined,
+      elsewhere: placeButton(section, links, t),
     })),
   );
   return (
@@ -154,12 +172,12 @@ export default async function ArtPage() {
                   <a
                     href={section.elsewhere.url}
                     target="_blank"
-                    rel="me noopener"
+                    rel={section.elsewhere.icon ? "me noopener" : "noopener noreferrer"}
                     data-social={section.elsewhere.id}
                     className="btn btn-secondary pg-art-place"
                     aria-label={fillIn(t("art.ui.newTab"), { label: section.elsewhere.label })}
                   >
-                    <SocialIcon name={section.elsewhere.id} />
+                    {section.elsewhere.icon ? <SocialIcon name={section.elsewhere.icon} /> : null}
                     <span>{section.elsewhere.label}</span>
                   </a>
                 </p>

@@ -89,7 +89,11 @@ export function withArtRows(copy: SiteCopy, words: Record<string, ArtWords>, bod
  */
 export function artLinks(words: Record<string, ArtWords>, lines: Record<string, readonly ArtLine[]> = {}): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const section of SECTIONS) {
+  const places = new Map(SECTIONS.map((section) => [section.id, section.place]));
+  // the code's chapters, then any chapter that is in Notion alone (./new-rows.ts): its paragraphs' links
+  for (const id of new Set([...places.keys(), ...Object.keys(lines)])) {
+    if (id === DRAWINGS_CHAPTER) continue;
+    const section = { id, place: places.get(id) };
     const row = words[section.id];
     if (section.place && row?.link) out[`art.link.${section.place}`] = row.link;
     const body = lines[section.id] ?? [];

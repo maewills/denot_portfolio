@@ -478,6 +478,8 @@ const WRITTEN = {
   "art.link.youtube": "Watch on YouTube",
   "art.link.bandcamp": "Listen on Bandcamp",
   "art.link.etsy": "Shop on Etsy",
+  // a chapter added in Notion whose Link is anywhere else: {site} is the address's host
+  "art.link.other": "Visit {site}",
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
 

@@ -2,7 +2,7 @@ import type { ArtSection } from "@/lib/site/art";
 
 /**
  * Drawn plates for the Art page's sections that have no real pictures yet: a
- * stage, a route map, a sea chart, an old television set, a record player and a little shop,
+ * stage, a route map, a sea chart, an old television set, a record player, a little shop and an easel,
  * in the site's ink-and-paper line. They are ornament, hidden from screen
  * readers, and are replaced as soon as a section has `pictures` or a `video`
  * (src/lib/site/art.ts).
@@ -140,6 +140,35 @@ function Turntable() {
   );
 }
 
+/** An easel with a canvas on it, a first few strokes and a pot of brushes:
+ *  a chapter added in Notion, until a picture is set on its row. */
+function Easel() {
+  return (
+    <>
+      <path d="M40 250 L360 250" stroke={RULE} strokeWidth="1" />
+      {/* the easel: two legs in front, one behind, and the shelf */}
+      <path d="M150 56 L112 250 M250 56 L288 250 M200 48 L200 240" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <path d="M118 196 L282 196" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+      {/* the canvas */}
+      <rect x="128" y="70" width="144" height="124" fill="none" stroke={INK} strokeWidth="1.5" />
+      {/* the first strokes: a hill, a moon and a path */}
+      <path d="M140 168 Q176 126 212 160 T260 150" fill="none" stroke={PUMPKIN} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="238" cy="100" r="11" fill="none" stroke={PUMPKIN} strokeWidth="1.5" />
+      <path d="M146 182 C170 176 190 184 214 178" fill="none" stroke={RULE} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M150 98 L186 98 M150 110 L172 110" stroke={RULE} strokeWidth="1.5" strokeLinecap="round" />
+      {/* a pot of brushes on the floor */}
+      <path d="M312 250 L308 218 L340 218 L336 250 Z" fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M316 218 L310 186 M324 218 L326 180 M332 218 L342 190" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M308 180 L312 188 M324 174 L328 182 M341 184 L345 192" stroke={PUMPKIN} strokeWidth="3" strokeLinecap="round" />
+      {/* a palette, leaning */}
+      <path d="M60 250 C52 226 70 210 92 216 C108 220 110 240 98 250 Z" fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="72" cy="232" r="3" fill={PUMPKIN} />
+      <circle cx="84" cy="226" r="3" fill="none" stroke={RULE} strokeWidth="1.5" />
+      <circle cx="92" cy="238" r="3" fill="none" stroke={INK} strokeWidth="1.5" />
+    </>
+  );
+}
+
 /** A little shop under a striped awning, art in its window and a parcel at
  *  the door: the Etsy shop's, until a picture of it is set in Notion. */
 function Shop() {
@@ -188,7 +217,7 @@ function Shop() {
   );
 }
 
-const PLATES = { stage: Stage, route: Route, chart: Chart, screen: Screen, record: Turntable, shop: Shop } as const;
+const PLATES = { stage: Stage, route: Route, chart: Chart, screen: Screen, record: Turntable, shop: Shop, easel: Easel } as const;
 
 export function ArtPlate({ plate }: { plate: ArtSection["plate"] }) {
   const Drawing = PLATES[plate];
