@@ -108,8 +108,8 @@ Titles are `area.name`, so rows sort into groups:
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
-| `profile.ui.` | The About page's own headings, buttons and fact labels |
-| `follow.` | The heading of the "Follow @maewills" block |
+| `profile.ui.` | The About page's own headings, buttons, and the label over her address in the box of ways to reach her (`facts.contact`) |
+| `follow.` | The heading of the "Follow @maewills" block under a field note |
 | `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
@@ -736,9 +736,10 @@ If you're working on a digital product, learning experience, website, ...
 |---|---|---|
 | (the words before the first heading) | The title page: a `Job title:` line, a `Roles:` line (the roles under her name, commas between), and the line under them | `profile.jobTitle`, `profile.role.1`…, `profile.tagline` |
 | **In short** (or Bio, Short bio) | Her one-sentence bio, in the third person | `profile.description` |
+| **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer, `/links` and the Follow box under each field note). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **Elsewhere** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`. Matched by label; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
+| **Elsewhere** | A list item for Field Notes, `Field Notes: note`, matched by its name. Starboard Manifest, Dead Good Club and REPO THEM follow it on the page, each linking to its own site in its Work row's words (Title; Work Type as its line; Link and its `Link:` line as the address), so they are not written here. A body written before it had a Contact part may keep its profiles here, matched by label alone | `profile.ui.notes`, `.notesNote` |
 
 These words are who she is everywhere, not on the About page alone: her job
 title is in the CV's header, her roles and line on the Links page, and all of
@@ -756,6 +757,10 @@ Product, UX and web designer in London. Founder of Denot, Starboard Manifest and
 ## In short
 Megan Aileen Williams is a London-based product, UX and web designer, ...
 
+## Contact
+- GitHub (maewills): Code, experiments and things built in the open
+- LinkedIn (in/maewills): Career, recommendations and longer posts
+
 ## Founder, builder, designer, artist
 ### Founder
 Heading: Denot, Starboard Manifest and The Dead Good Club
@@ -768,8 +773,7 @@ Link: See the work
 Denot is Megan Aileen Williams's one-person design and development studio in London. ...
 
 ## Elsewhere
-- GitHub (maewills): Code, experiments and things built in the open
-- LinkedIn (in/maewills): Career, recommendations and longer posts
+- Field Notes: Her writing, on this site
 ```
 
 ### The Links page (`links`)

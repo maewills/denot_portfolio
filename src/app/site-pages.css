@@ -344,6 +344,27 @@
   line-height: 1.3;
   color: var(--color-ink);
 }
+/* On the About page the facts are the ways to reach her: each address with
+   its mark, and under a profile what she posts there */
+.pg-facts dd a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.pg-facts-icon {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+}
+.pg-facts-note {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--k-6b5030);
+  text-wrap: pretty;
+}
 .pg-meta {
   display: flex;
   flex-wrap: wrap;

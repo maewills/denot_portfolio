@@ -411,7 +411,7 @@ const WRITTEN = {
   "jsonld.art.medium": "AI-assisted image-making",
   "jsonld.art.form": "Digital illustration",
 
-  // "Follow @maewills" (FollowBlock.tsx): each profile's words are profile.social.* (profile.ts)
+  // "Follow @maewills" (FollowBlock.tsx), under a field note: each profile's words are profile.social.* (profile.ts)
   "follow.heading": "Follow {handle}",
 
   // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
@@ -420,15 +420,9 @@ const WRITTEN = {
   "profile.ui.quoteBy": "In her words",
   "profile.ui.cta.work": "See the work",
   "profile.ui.cta.hello": "Say hello",
-  "profile.ui.facts.name": "Full name",
-  "profile.ui.facts.aka": "Also known as",
-  "profile.ui.facts.handle": "Handle",
-  "profile.ui.facts.handleValue": "{handle} on GitHub, LinkedIn and Threads",
-  "profile.ui.facts.based": "Based in",
   "profile.ui.facts.basedValue": "London, United Kingdom",
-  "profile.ui.facts.work": "Work",
-  "profile.ui.facts.founder": "Founder of",
-  "profile.ui.facts.founderValue": "Denot, Starboard Manifest, The Dead Good Club CIC",
+  // The box of ways to reach her: this label over her address, then each
+  // primary profile under its own profile.social.*.label
   "profile.ui.facts.contact": "Contact",
   "profile.ui.facets": "Founder, builder, designer, artist",
   "profile.ui.work.heading": "Selected work",
