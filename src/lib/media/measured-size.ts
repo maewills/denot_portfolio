@@ -28,7 +28,9 @@ import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config";
 import { orElse } from "@/lib/notion/next-signal";
 import type { MediaRef } from "@/lib/notion/types";
 import { currentUpstream } from "./media-upstream";
-import { logFor } from "@/lib/log/log";
+import { errorText, logFor } from "@/lib/log/log";
+
+const log = logFor("media");
 
 export type PixelSize = { width: number; height: number };
 
@@ -43,7 +45,10 @@ async function sizeOf(bytes: Buffer): Promise<PixelSize | null> {
     const { width, height, orientation } = await sharp(bytes, { failOn: "none" }).metadata();
     if (!width || !height) return null;
     return orientation && orientation >= 5 ? { width: height, height: width } : { width, height };
-  } catch {
+  } catch (error) {
+    // bytes sharp cannot read: no size, kept as none (the file is the same
+    // file next time), with the cause left in the log
+    log.warn(`A picture's size could not be read from its file: ${errorText(error)}`);
     return null;
   }
 }
@@ -104,5 +109,5 @@ export async function measurePixelSize(ref: MediaRef): Promise<PixelSize | null>
 export async function cachedPixelSize(ref: MediaRef): Promise<PixelSize | null> {
   if (!ref.external && !notionConfigured()) return null;
   const key = ["picture-size-v1", ref.owner, ref.id, ref.field, ref.prop ?? "", String(ref.index ?? 0), ref.v, ref.external ?? ""];
-  return orElse(unstable_cache(() => measurePixelSize(ref), key, { revalidate: false }), null, logFor("media"), "a picture's size could not be read");
+  return orElse(unstable_cache(() => measurePixelSize(ref), key, { revalidate: false }), null, log, "a picture's size could not be read");
 }

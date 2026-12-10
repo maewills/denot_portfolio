@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { PageBody, PageLine, PageSection } from "./page-outline";
+import type { PageBody, PageLine, PageSection } from "./page-lines";
 import { sortSections, type OwnPart } from "./page-own";
 
 const line = (text: string, item = false): PageLine => ({ text, item });

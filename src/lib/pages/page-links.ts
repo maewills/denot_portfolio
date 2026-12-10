@@ -4,11 +4,11 @@
  * every Page row's body reads.
  */
 import { BIO_LINKS } from "@/lib/site/links";
-import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
+import { bioLinksWithWords, linkKey } from "@/lib/copy/links";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { li, type NewBlock } from "./body-blocks";
-import { gather, linesOf, matchByName, namesOf, type PageBody, type PageWords } from "./page-outline";
+import { pageWordsCollector, linesOf, matchByName, namesOf, type PageBody, type PageWords } from "./page-lines";
 import { labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
@@ -19,7 +19,7 @@ const LINKS_PARTS: OwnPart<"links">[] = [{ part: "links", slot: "links.ui.nav", 
  * opening words or under a Links heading. Paragraphs are notes to herself.
  */
 function linksWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put } = gather();
+  const { words, put } = pageWordsCollector();
   const { known } = sortSections(body, LINKS_PARTS, copy);
   const buttons = [...linesOf(body.opening), ...linesOf(known.links)].filter((line) => line.item);
   const said = buttons.map((line) => splitLabel(line.text));

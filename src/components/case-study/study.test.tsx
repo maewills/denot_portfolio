@@ -24,7 +24,7 @@ import { projects } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
-import { entriesWithWords } from "@/lib/copy/profile";
+import { entriesWithWords } from "@/lib/copy/portfolio";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";

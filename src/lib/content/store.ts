@@ -13,14 +13,14 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
-import type { Filing } from "@/lib/copy/profile";
+import type { Filing } from "@/lib/copy/portfolio";
 import { isHideable, type SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";
 import { notionConfigured, notionErrorText, notionSetupProblem, undashedId } from "@/lib/notion/config";
 import { rethrowNextSignal } from "@/lib/notion/next-signal";
 import { isPageSlug, pageSaysAnything, readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
@@ -52,7 +52,7 @@ export type SiteContent = {
   copy: SiteCopy;
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>;
-  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/support.ts) */
+  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/sponsor.ts) */
   links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>;
@@ -232,8 +232,6 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   }
 });
 
-/** Site Copy as Notion has it, for a page to resolve its slots (src/lib/copy/slots.ts). */
-export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent()).copy;
 
 /**
  * A note's body, cached by its last edit. The key carries the row's

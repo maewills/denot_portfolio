@@ -24,12 +24,12 @@ const CX = OVAL_W / 2;
 const CY = OVAL_H / 2;
 
 /** A place on the ring: `d` in from the outer edge, at angle `a` round it. */
-interface Spot {
+type Spot = {
   x: number;
   y: number;
   /** The direction along the ring, in degrees. */
   along: number;
-}
+};
 
 function at(d: number, a: number): Spot {
   const rx = CX - d;

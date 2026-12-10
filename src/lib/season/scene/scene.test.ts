@@ -1011,7 +1011,7 @@ describe("ground artwork", () => {
     const aspect = thick.info.height / thick.info.width;
     const [tips, mass] = [filledFrom(0.05), filledFrom(0.15)];
     // the words reach 38 % to 44 % across a desktop and 51 % to 66 % across a
-    // phone (e2e/seasons.spec.ts measures them on the page)
+    // phone (e2e/seasons-picker.spec.ts measures them on the page)
     for (const [kind, strip, reach, widths] of [
       ["desktop", 160, 0.44, [768, 1024, 1280, 1440, 1920, 2560]],
       ["mobile", 100, 0.66, [320, 360, 390, 430, 600, 767]],

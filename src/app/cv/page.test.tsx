@@ -11,14 +11,14 @@ import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { CV_WORK } from "@/lib/site/portfolio";
 
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 // the frame (nav, footer) is drawn and tested on its own
-vi.mock("@/components/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
+vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
 
 let n = 0;
 const block = (type: string, text: string): ReadBlock => ({ id: `b${++n}`, type, [type]: { rich_text: [{ plain_text: text }] } }) as unknown as ReadBlock;

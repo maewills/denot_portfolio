@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageFrame } from "@/components/PageFrame";
+import { PageFrame } from "@/components/chrome/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
 import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { cvWithWords, cvWorkWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/profile";
+import { cvWithWords, cvWorkWithWords, introShown } from "@/lib/copy/cv";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { CV_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";

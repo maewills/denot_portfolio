@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { runsOf, textOf } from "./body-blocks";
 import { boldLabel, fieldLine, fieldSet, labelColon, labelLine, splitLabel, startsWithLabel } from "./field-lines";
+import { richTextOf } from "@/lib/notion/payloads";
+import { plainText } from "@/lib/notion/properties";
 
 describe("labelColon", () => {
   it("splits a line at its first colon, the value trimmed", () => {
@@ -90,8 +91,8 @@ describe("fieldSet", () => {
 
   it("writes a field with its first label, which it reads back", () => {
     const line = JOB.line("org", "Denot");
-    expect(textOf(runsOf(line))).toBe("Organisation: Denot");
-    expect(JOB.read(textOf(runsOf(line)))).toEqual(["org", "Denot"]);
+    expect(plainText(richTextOf(line))).toBe("Organisation: Denot");
+    expect(JOB.read(plainText(richTextOf(line)))).toEqual(["org", "Denot"]);
   });
 
 });

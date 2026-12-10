@@ -1,7 +1,7 @@
 import type React from "react";
 
-import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/chrome/Footer";
+import { Nav } from "@/components/chrome/Nav";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { Postmark } from "@/components/ornaments/Ornaments";
 import { Reveal } from "@/components/Reveal";

@@ -10,7 +10,7 @@ import type { SiteContent } from "@/lib/content/store";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { BIO_LINKS } from "@/lib/site/links";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { CV_PATH } from "@/lib/site/person";
@@ -18,7 +18,7 @@ import { CV_PATH } from "@/lib/site/person";
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 // the frame (nav, footer) and the moving landscape are drawn and tested on their own
-vi.mock("@/components/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
+vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/links/BioScene", () => ({ BioScene: () => null }));
 vi.mock("@/components/links/BioMotion", () => ({ BioMotion: () => null }));
 

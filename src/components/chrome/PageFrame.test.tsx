@@ -15,8 +15,8 @@ const content = vi.hoisted(() => ({ copy: {} as Record<string, string> }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ copy: content.copy }) }));
 // the frame's pieces stand in by name, showing the words they are handed
 const said = (words: Words) => `stamp:${words["ex.stamp.1"]}`;
-vi.mock("@/components/Nav", () => ({ Nav: ({ words }: { words: Words }) => <nav data-words={said(words)} /> }));
-vi.mock("@/components/Footer", () => ({ Footer: () => <footer /> }));
+vi.mock("@/components/chrome/Nav", () => ({ Nav: ({ words }: { words: Words }) => <nav data-words={said(words)} /> }));
+vi.mock("@/components/chrome/Footer", () => ({ Footer: () => <footer /> }));
 vi.mock("@/components/UnderLeafSection", () => ({ UnderLeafSection: ({ words }: { words: Words }) => <section data-words={said(words)} /> }));
 vi.mock("@/components/Reveal", () => ({ Reveal: ({ children }: { children: ReactNode }) => <div data-reveal="">{children}</div> }));
 

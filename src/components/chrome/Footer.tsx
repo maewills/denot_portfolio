@@ -20,7 +20,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 import type { CSSProperties } from "react";
-import { useIsMobile } from "@/lib/hooks/use-is-mobile";
+import { useIsMobile } from "@/lib/browser/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
 import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/scene/ground";

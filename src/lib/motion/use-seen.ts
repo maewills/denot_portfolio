@@ -3,7 +3,7 @@
 import { useEffect, type RefObject } from "react";
 
 import { onceInView } from "./once-in-view";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /**
  * Marks an element for a CSS entrance that plays once, as it comes into view:

@@ -6,9 +6,10 @@ favicon, the home-screen icon, and a set of logo files anyone can download
 from `denot.app/brand/`.
 
 Every file is drawn from the stamp on the site, so the logo and the site
-never drift apart: the lines are the `Bookplate`'s own
-(`src/components/ornaments/Ornaments.tsx`), rendered by
-`src/lib/brand/stamp.ts`, and so is the rubber-stamp ink (`orn-ink`). Only
+never drift apart: its lines and the rubber-stamp ink (`orn-ink`) are kept
+once, as data (`src/lib/brand/bookplate.ts`), which the site's `Bookplate`
+(`src/components/ornaments/Ornaments.tsx`) draws and
+`src/lib/brand/stamp.ts` writes into the files. Only
 the words are different. The site sets them in live text, and a logo file
 can't rely on having the font, so they are drawn as outlines, letter by
 letter along the same two arcs, in the same Ysabeau Office Bold, size and

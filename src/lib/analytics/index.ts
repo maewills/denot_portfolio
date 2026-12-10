@@ -85,39 +85,50 @@ export function canTrack(): boolean {
   );
 }
 
-/** posthog-js, once fetched (the first time analytics start, with consent). */
-let posthog: PostHog | null = null;
-/** posthog-js on its way, from the first start until it has arrived and been started. */
-let loading: Promise<void> | null = null;
 /**
- * What was asked of PostHog while posthog-js was on its way: run in order
- * once it arrives, if consent still holds then, and dropped if it no longer
- * does, or the SDK cannot be fetched. An event tracked as the page goes, by
- * beacon, before the SDK has arrived goes with the page.
+ * This page's PostHog, in one object so the tests can start each from a
+ * fresh page (`resetForTests`).
+ * - `posthog`: posthog-js, once fetched (the first time analytics start, with consent).
+ * - `loading`: posthog-js on its way, from the first start until it has arrived and been started.
+ * - `waiting`: what was asked of PostHog while posthog-js was on its way: run
+ *   in order once it arrives, if consent still holds then, and dropped if it
+ *   no longer does, or the SDK cannot be fetched. An event tracked as the
+ *   page goes, by beacon, before the SDK has arrived goes with the page.
  */
-let waiting: ((ph: PostHog) => void)[] = [];
+const state: { posthog: PostHog | null; loading: Promise<void> | null; waiting: ((ph: PostHog) => void)[] } = {
+  posthog: null,
+  loading: null,
+  waiting: [],
+};
+
+/** Tests only: forgets posthog-js and what waited for it, as a fresh page would. */
+export function resetForTests(): void {
+  state.posthog = null;
+  state.loading = null;
+  state.waiting = [];
+}
 /** So a page whose SDK never arrives does not keep every event it tracks. */
 const MAX_WAITING = 50;
 
 /** Runs `run` with PostHog now, or once posthog-js has arrived (fetching it the first time). */
 function withPostHog(run: (ph: PostHog) => void): void {
-  if (posthog) {
-    run(posthog);
+  if (state.posthog) {
+    run(state.posthog);
     return;
   }
-  if (waiting.length < MAX_WAITING) waiting.push(run);
-  loading ??= import("posthog-js").then(
+  if (state.waiting.length < MAX_WAITING) state.waiting.push(run);
+  state.loading ??= import("posthog-js").then(
     ({ default: ph }) => {
-      posthog = ph;
-      const ready = waiting;
-      waiting = [];
+      state.posthog = ph;
+      const ready = state.waiting;
+      state.waiting = [];
       // "Essential Only" while it came: start nothing, send nothing.
       if (canTrack()) ready.forEach((next) => next(ph));
     },
     () => {
       // Not fetched (offline, or blocked): what waited goes; a later start tries again.
-      waiting = [];
-      loading = null;
+      state.waiting = [];
+      state.loading = null;
     },
   );
 }
@@ -127,7 +138,7 @@ function withPostHog(run: (ph: PostHog) => void): void {
  * it has run. For tests, and for anything that must know PostHog is there.
  */
 export function postHogSettled(): Promise<void> {
-  return loading ?? Promise.resolve();
+  return state.loading ?? Promise.resolve();
 }
 
 /** Starts PostHog, opted in. Safe to call repeatedly. */
@@ -174,16 +185,16 @@ export function startAnalytics(): void {
 /** Stop both providers and remove their identifiers from this browser. */
 export function stopAnalytics(): void {
   // Nothing asked of a PostHog still on its way is sent.
-  waiting = [];
-  if (posthog?.__loaded) {
+  state.waiting = [];
+  if (state.posthog?.__loaded) {
     // Forget this visitor: new anonymous id, no flags, no session.
-    posthog.reset();
+    state.posthog.reset();
     // Switches PostHog's persistence off, which deletes its cookie and storage
     // and stops it writing them again.
-    posthog.opt_out_capturing();
+    state.posthog.opt_out_capturing();
     // opt_out_capturing() leaves session replay running; this stops it (the
     // same call opt_in_capturing() makes to start it again).
-    posthog.sessionRecording?.startIfEnabledOrStop();
+    state.posthog.sessionRecording?.startIfEnabledOrStop();
   }
   // Sweep whatever is left, including PostHog's own opt-out flag: opted out
   // is PostHog's configured default, so it stays opted out without the flag.
@@ -226,7 +237,7 @@ export type TrackOptions = {
  */
 export function track(event: EventName, properties: EventProperties = {}, { beforeUnload = false }: TrackOptions = {}): void {
   if (!canTrack()) return;
-  if (!posthog?.__loaded) startAnalytics();
+  if (!state.posthog?.__loaded) startAnalytics();
   withPostHog((ph) => {
     if (!ph.__loaded) return;
     if (beforeUnload) ph.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });

@@ -5,7 +5,10 @@
  */
 import { projects, workUrl } from "@/lib/site/projects";
 import { commaList } from "@/lib/seo/metadata";
-import { artSectionsWithWords, cvWithWords, entriesWithWords, personWithWords, profilesWithWords, themesWithWords } from "@/lib/copy/profile";
+import { artSectionsWithWords } from "@/lib/copy/art";
+import { cvWithWords } from "@/lib/copy/cv";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import type { SiteContent } from "@/lib/content/store";
 import { copyReader } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
@@ -36,7 +39,7 @@ export function llmsText(
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const cv = cvWithWords(t);
-  const entries = entriesWithWords(t, {}, filed);
+  const entries = entriesWithWords(t, { filed });
   const lines = [
     `# ${name}`,
     "",

@@ -15,7 +15,7 @@ const motion = vi.hoisted(() => ({ reduced: false, dropRipple: vi.fn() }));
 vi.mock("@/lib/motion/use-scroll-entrance", () => ({ useScrollEntrance: () => {} }));
 vi.mock("@/lib/motion/use-seen", () => ({ useSeen: () => {} }));
 vi.mock("@/lib/motion/ripple", () => ({ dropRipple: (...args: unknown[]) => motion.dropRipple(...args) }));
-vi.mock("@/lib/hooks/reduced-motion", () => ({ prefersReducedMotion: () => motion.reduced }));
+vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => motion.reduced }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
 
 import { UnderLeafSection } from "./UnderLeafSection";

@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { PageFrame } from "@/components/PageFrame";
+import { PageFrame } from "@/components/chrome/PageFrame";
 
 /**
  * The frame every Field Notes page sits in: the site's own (PageFrame), so a

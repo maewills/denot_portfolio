@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ProductShot } from "@/components/work/ProductShot";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 import { fillIn } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { ProjectShot } from "@/lib/site/project-types";

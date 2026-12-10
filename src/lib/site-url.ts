@@ -21,6 +21,17 @@ export function parseUrl(text: string, base?: string | URL): URL | null {
   }
 }
 
+/** Percent-encoded words (a path segment, a file name) decoded, or kept as
+ *  they came when they are not valid percent-encoding (a "%" that escapes
+ *  nothing): the one way the site decodes them. */
+export function decodedOrRaw(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 /** An address's host as a link names it: "www.example.com" is "example.com". */
 export const bareHost = (url: URL): string => url.hostname.replace(/^www\./, "");
 

@@ -9,10 +9,11 @@ import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { entryUrl, findEntry, type WorkEntry } from "@/lib/site/portfolio";
-import { entryWithWords } from "@/lib/copy/profile";
+import { entryKey } from "@/lib/copy/portfolio";
+import { entryWithWords } from "@/lib/copy/portfolio";
 import { projectKey } from "@/lib/copy/projects";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
-import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
+import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/sponsor";
 import { workShots } from "@/lib/content/work-pictures";
 import { CaseStudyContent } from "./CaseStudyContent";
 import { EntryStudyContent } from "./EntryStudyContent";
@@ -75,10 +76,10 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
   const words = resolveCopy(content.copy, ENTRY_STUDY_SLOTS);
   const t = makeT(words);
   return {
-    name: t(`portfolio.entry.${entry.slug}.name`),
+    name: t(entryKey(entry.slug, "name")),
     t,
     listedAt: `/work#${entry.slug}`,
-    metadata: entryMetadata(content, entryWithWords(entry, t), entryUrl(entry)),
+    metadata: entryMetadata(content, entryWithWords(t, entry), entryUrl(entry)),
     content: (surface, titleId) => (
       <EntryStudyContent
         slug={entry.slug}

@@ -1,0 +1,77 @@
+/**
+ * The Work page as Site Copy slots (`portfolio.*`): its themes, and the
+ * work outside Selected Work. The data file is src/lib/site/portfolio.ts.
+ */
+import { ENTRIES, THEMES, type WorkEntry, type WorkTheme } from "@/lib/site/portfolio";
+import { DEVICES, shotAlt, shotsFor, type Device, type WorkShots } from "@/lib/site/shots";
+import { siteOf } from "@/lib/site/web-address";
+import { slotPath } from "./reader";
+import { each, fields, readWords, writeList, writeWords, type FieldOf, type PageWordsOut, type Read } from "./entry-words";
+
+const THEME_FIELDS = fields(["title", "intro"]);
+const ENTRY_FIELDS = fields(["name", "tagline", "kind", "role", "client", "summary", "credit"], ["client", "credit"]);
+
+/* Each entry's slot keys, spelled once (./entry-words.ts). */
+export const themeKey = (id: string, field: FieldOf<typeof THEME_FIELDS>) => slotPath("portfolio", "theme", id, field);
+/** Where a work entry's slots are: `entryPrefix("ledger")` is `portfolio.entry.ledger`. */
+export const entryPrefix = (slug: string) => slotPath("portfolio", "entry", slug);
+export const entryKey = (slug: string, field: FieldOf<typeof ENTRY_FIELDS> | "url" | "site" | "did" | "outcome" | `shot.${Device}`) =>
+  slotPath("portfolio", "entry", slug, field);
+
+/** The Work page (src/lib/site/portfolio.ts), the code's words, into `out`. */
+export function writePortfolioDefaults(out: PageWordsOut): void {
+  for (const theme of THEMES) writeWords(out, THEME_FIELDS, (field) => themeKey(theme.id, field), theme);
+  for (const entry of ENTRIES) {
+    const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
+    writeWords(out, ENTRY_FIELDS, k, entry);
+    // Each screen's picture: its alt text, and a row a picture can be
+    // uploaded to (src/lib/site/shots.ts). Work with no file of its own
+    // still gets both rows, so a picture added from Notion alone has words.
+    for (const device of DEVICES) out[k(`shot.${device}`)] = entry.shots?.[device]?.alt ?? shotAlt(entry.name, device);
+    if (entry.site) {
+      out[k("url")] = entry.site.url;
+      out[k("site")] = entry.site.label;
+    }
+    writeList(out, k("did"), entry.did);
+    writeList(out, k("outcome"), entry.outcomes);
+  }
+}
+
+/** Which chapter each piece of work is filed under, by its id, when a Work
+ *  row in Notion moves it. src/lib/pages/work-words.ts, `filedUnder`, makes
+ *  one from the Work rows; it is declared here, below it, for the readers. */
+export type Filing = Record<string, string>;
+
+/** The Work page's themes, with their words from `t`; each case study under
+ *  the theme a Work row files it under (`filed`), else the code's. */
+export function themesWithWords(t: Read, filed: Filing = {}): WorkTheme[] {
+  const ids = THEMES.flatMap((theme) => theme.projects);
+  const home = (id: string) => filed[id] ?? THEMES.find((theme) => theme.projects.includes(id))?.id;
+  return THEMES.map((theme) => ({
+    ...theme,
+    ...readWords(THEME_FIELDS, (field) => t(themeKey(theme.id, field))),
+    projects: ids.filter((id) => home(id) === theme.id),
+  }));
+}
+
+/** A piece of work on the Work page with its words from `t`, its pictures
+ *  (those set in Notion, `shots`, src/lib/content/work-pictures.ts, before the
+ *  code's files) and its theme (a Work row's, `filed`, before the code's). */
+export function entryWithWords(t: Read, entry: WorkEntry, { shots = {}, filed = {} }: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry {
+  const k = (field: Parameters<typeof entryKey>[1]) => entryKey(entry.slug, field);
+  return {
+    ...entry,
+    theme: filed[entry.slug] ?? entry.theme,
+    // a client or a credit only where the code's entry has one
+    ...readWords(ENTRY_FIELDS, (field) => t(k(field)), (field) => Boolean(entry[field])),
+    shots: shotsFor(entry.shots, shots[entry.slug], (device) => t(k(`shot.${device}`))),
+    site: entry.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
+    did: each(t, k("did"), entry.did),
+    outcomes: each(t, k("outcome"), entry.outcomes),
+  };
+}
+
+/** The Work page's entries, each with its words (entryWithWords). */
+export function entriesWithWords(t: Read, options: { shots?: WorkShots; filed?: Filing } = {}): WorkEntry[] {
+  return ENTRIES.map((entry) => entryWithWords(t, entry, options));
+}

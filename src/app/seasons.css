@@ -439,7 +439,7 @@
 }
 /* The question, centred like the motto above it, and its switch centred
    below it: the sheet's last line, standing between the corner sprigs as
-   the motto's first line does between the top ones (e2e/seasons.spec.ts). */
+   the motto's first line does between the top ones (e2e/seasons-bookmark.spec.ts). */
 .season-bookmark .bm-row {
   display: flex;
   flex-direction: column;

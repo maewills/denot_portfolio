@@ -10,7 +10,7 @@
  */
 import { el } from "./svg";
 
-export interface Wood {
+export type Wood = {
   /** The colour of the wood in daylight. */
   base: string;
   /** The second wood, for a slip (green in the height map). */
@@ -23,7 +23,7 @@ export interface Wood {
   sheen: [color: string, strength: number, tightness: number];
   /** How deep the carving looks (the height of 1 in the map, in pixels at REFERENCE_SCALE). */
   relief: number;
-}
+};
 
 /**
  * The pixels to one unit of carving that the woods were judged at. The light

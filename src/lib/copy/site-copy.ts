@@ -11,7 +11,8 @@
  * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { pagesCopyDefaults, type PageKey } from "./profile";
+import { type PageKey } from "./entry-words";
+import { pagesCopyDefaults } from "./pages-copy";
 import { projectCopyDefaults } from "./projects";
 
 const WRITTEN = {
@@ -479,7 +480,7 @@ const WRITTEN = {
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
 
-  // Sponsor (src/app/sponsor, src/lib/site/support.ts): a coffee, or a sponsor
+  // Sponsor (src/app/sponsor, src/lib/site/sponsor.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)
   // is offered once its row's Link holds its address, an https link to that
   // site; with no Link it is not.
@@ -505,7 +506,7 @@ const WRITTEN = {
   "support.ui.sponsor.more": "About {name}",
   // Get involved: the projects that run on people joining in. Each button's
   // words are support.involved.<id>; its row's Link can move where it goes,
-  // on the project's own site (src/lib/site/support.ts)
+  // on the project's own site (src/lib/site/sponsor.ts)
   "support.ui.involved.heading": "Get involved",
   "support.ui.involved.intro": "Two of the free projects grow by people joining in, not only by money.",
   "support.involved.deadgoodclub": "Become a member, or donate",

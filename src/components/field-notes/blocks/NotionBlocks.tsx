@@ -19,7 +19,7 @@ import { splitCaption } from "@/lib/notion/alt-text";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { undashedId } from "@/lib/notion/config";
 import { outsideLink } from "@/lib/notion/href";
-import { fileVersion, iconFileUrl, iconFrom } from "@/lib/notion/properties";
+import { fileVersion, iconFileUrl, iconFrom, plainText } from "@/lib/notion/properties";
 import { payloadOf } from "@/lib/notion/payloads";
 import type { RichRun } from "@/lib/notion/types";
 import { colorClass } from "@/lib/field-notes/notion-colors";
@@ -27,12 +27,10 @@ import { CodeBlock } from "./CodeBlock";
 import type { RenderContext } from "./context";
 import { BlockEquation } from "./Equation";
 import { NotionIcon } from "./NotionIcon";
-import { Anchor, resolveHref, RichText, runsPlain } from "./RichText";
+import { Anchor, resolveHref, RichText } from "./RichText";
 import { VideoEmbed } from "./VideoEmbed";
 import { logFor } from "@/lib/log/log";
 
-/** A block's payload, whatever its type (src/lib/notion/payloads.ts). */
-const payload = (block: ReadBlock) => payloadOf(block);
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -46,8 +44,9 @@ function Children({ blocks, ctx }: { blocks?: ReadBlock[]; ctx: RenderContext })
   );
 }
 
-const LIST_TYPES = new Set(["bulleted_list_item", "numbered_list_item"]);
-type ListKind = "bulleted_list_item" | "numbered_list_item";
+const LIST_TYPES = ["bulleted_list_item", "numbered_list_item"] as const;
+type ListKind = (typeof LIST_TYPES)[number];
+const isListKind = (type: string): type is ListKind => (LIST_TYPES as readonly string[]).includes(type);
 
 /** Consecutive list items of one kind, as one list. */
 type Group = { list: ListKind; items: ReadBlock[] } | { block: ReadBlock };
@@ -56,9 +55,10 @@ function group(blocks: ReadBlock[]): Group[] {
   const out: Group[] = [];
   for (const block of blocks) {
     const last = out[out.length - 1];
-    if (LIST_TYPES.has(block.type)) {
-      if (last && "list" in last && last.list === block.type) last.items.push(block);
-      else out.push({ list: block.type as ListKind, items: [block] });
+    const type = block.type;
+    if (isListKind(type)) {
+      if (last && "list" in last && last.list === type) last.items.push(block);
+      else out.push({ list: type, items: [block] });
     } else out.push({ block });
   }
   return out;
@@ -77,11 +77,11 @@ export function Blocks({ blocks, ctx }: { blocks: ReadBlock[]; ctx: RenderContex
 
 function List({ kind, items, ctx }: { kind: ListKind; items: ReadBlock[]; ctx: RenderContext }) {
   const Tag = kind === "numbered_list_item" ? "ol" : "ul";
-  const start = kind === "numbered_list_item" ? payload(items[0]).list_start_index : undefined;
+  const start = kind === "numbered_list_item" ? payloadOf(items[0]).list_start_index : undefined;
   return (
     <Tag className={kind === "numbered_list_item" ? "n-ol" : "n-ul"} {...(start && start > 1 ? { start } : {})}>
       {items.map((item) => {
-        const p = payload(item);
+        const p = payloadOf(item);
         return (
           <li key={item.id} className={colorClass(p.color) || undefined}>
             <RichText runs={p.rich_text} ctx={ctx} />
@@ -95,7 +95,7 @@ function List({ kind, items, ctx }: { kind: ListKind; items: ReadBlock[]; ctx: R
 
 /** A callout's icon as Notion gives it; the site's star when it has none. */
 function CalloutIcon({ block }: { block: ReadBlock }) {
-  const raw = payload(block).icon;
+  const raw = payloadOf(block).icon;
   const icon = iconFrom(raw, (external) => ({
     owner: "block",
     id: block.id,
@@ -124,7 +124,7 @@ function Figure({
   className?: string;
   children: React.ReactNode;
 }) {
-  const runs = caption ?? payload(block).caption;
+  const runs = caption ?? payloadOf(block).caption;
   return (
     <figure className={cx("n-figure", className)}>
       {children}
@@ -159,17 +159,17 @@ function VideoFigure({ block, ctx, video }: { block: ReadBlock; ctx: RenderConte
   const words = videoLabels(ctx.labels, video.provider);
   return (
     <Figure block={block} ctx={ctx}>
-      <VideoEmbed embedUrl={video.embedUrl} watchUrl={video.watchUrl} title={runsPlain(payload(block).caption) || words.title} labels={words} />
+      <VideoEmbed embedUrl={video.embedUrl} watchUrl={video.watchUrl} title={plainText(payloadOf(block).caption) || words.title} labels={words} />
     </Figure>
   );
 }
 
 /** A file to open or download, served from this site. */
 function FileCard({ block, verb, ctx }: { block: ReadBlock; verb: string; ctx: RenderContext }) {
-  const p = payload(block);
+  const p = payloadOf(block);
   if (!p.media) return null;
   const href = mediaUrl(p.media, block.type === "pdf" ? "document.pdf" : "file");
-  const name = p.name || runsPlain(p.caption) || (block.type === "pdf" ? ctx.labels.pdf : ctx.labels.file);
+  const name = p.name || plainText(p.caption) || (block.type === "pdf" ? ctx.labels.pdf : ctx.labels.file);
   return (
     <a href={href} className="n-file">
       <span aria-hidden="true" className="n-file-mark">
@@ -182,7 +182,7 @@ function FileCard({ block, verb, ctx }: { block: ReadBlock; verb: string; ctx: R
 }
 
 function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.ReactNode {
-  const p = payload(block);
+  const p = payloadOf(block);
   const color = colorClass(p.color);
   switch (block.type) {
     case "paragraph":
@@ -282,9 +282,9 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
     case "code":
       return (
         <CodeBlock
-          code={runsPlain(p.rich_text)}
+          code={plainText(p.rich_text)}
           language={p.language ?? "plain text"}
-          caption={p.caption?.length ? runsPlain(p.caption) : undefined}
+          caption={p.caption?.length ? plainText(p.caption) : undefined}
           labels={{ copy: ctx.labels.copy, copied: ctx.labels.copied, failed: ctx.labels.copyFailed }}
         />
       );
@@ -346,7 +346,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
       if (video) return <VideoFigure block={block} ctx={ctx} video={video} />;
       const href = resolveHref(url, ctx);
       if (!href) return null;
-      return <LinkCard href={href} caption={runsPlain(p.caption)} />;
+      return <LinkCard href={href} caption={plainText(p.caption)} />;
     }
 
     case "table": {
@@ -356,7 +356,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
       const header = p.has_column_header;
       const rowHeader = p.has_row_header;
       const cells = (row: ReadBlock, isHead: boolean) =>
-        (payload(row).cells ?? []).map((cell, i) => {
+        (payloadOf(row).cells ?? []).map((cell, i) => {
           const content = <RichText runs={cell} ctx={ctx} />;
           if (isHead)
             return (
@@ -396,7 +396,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
         <div className="n-columns">
           {columns.map((column) => {
             // a number, as Notion sends it: anything else in a style is CSS of its own
-            const ratio = Number(payload(column).width_ratio);
+            const ratio = Number(payloadOf(column).width_ratio);
             return (
               <div key={column.id} className="n-column" style={{ flex: Number.isFinite(ratio) && ratio > 0 ? `${ratio} 1 0%` : "1 1 0%" }}>
                 <Blocks blocks={column.children ?? []} ctx={ctx} />

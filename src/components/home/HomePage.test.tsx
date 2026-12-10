@@ -17,7 +17,7 @@ import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import type { Words } from "@/lib/copy/words";
 
 const screen = vi.hoisted(() => ({ mobile: false }));
-vi.mock("@/lib/hooks/use-is-mobile", () => ({ useIsMobile: () => screen.mobile }));
+vi.mock("@/lib/browser/use-is-mobile", () => ({ useIsMobile: () => screen.mobile }));
 vi.mock("next/link", () => ({
   default: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} className={className}>
@@ -35,7 +35,7 @@ vi.mock("@/components/season/GroundGlow", () => ({ GroundGlow: () => null }));
 const piece = vi.hoisted(() => (name: string) => function Piece({ words }: { words?: Record<string, string> }) {
   return <i data-piece={name} data-said={words?.["work.title"]} />;
 });
-vi.mock("@/components/Nav", () => ({ Nav: ({ words, home }: { words: Words; home?: boolean }) => <i data-piece="Nav" data-home={String(home)} data-said={words["work.title"]} /> }));
+vi.mock("@/components/chrome/Nav", () => ({ Nav: ({ words, home }: { words: Words; home?: boolean }) => <i data-piece="Nav" data-home={String(home)} data-said={words["work.title"]} /> }));
 vi.mock("@/components/home/Hero", () => ({ Hero: piece("Hero") }));
 vi.mock("@/components/season/FestiveBat", () => ({ FestiveBat: piece("FestiveBat") }));
 vi.mock("@/components/home/TwinklingStars", () => ({ TwinklingStars: piece("TwinklingStars") }));

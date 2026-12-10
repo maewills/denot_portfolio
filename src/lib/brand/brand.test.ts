@@ -14,7 +14,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { declared, rule, stylesheet } from "@/test/css";
-import { Bookplate } from "@/components/ornaments/Ornaments";
+import { Bookplate, OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 import { BRAND_FILES, brandFile, servedAt } from "./files";
@@ -114,6 +114,14 @@ describe("the logo", () => {
     expect(stamp).toContain(rings.replaceAll("currentColor", INK) + words + art.replaceAll("currentColor", INK));
     expect(stamp).not.toMatch(/<text|currentColor|class=|font-family/);
     expect(stamp).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 200 200" role="img"><title>From the library of Denot · London<\/title>/);
+  });
+
+  it("draws the lines the site's Bookplate and ink draw, element for element", () => {
+    const site = renderToStaticMarkup(createElement(Bookplate, { top: "", bottom: "" }));
+    expect(site).toContain(rings);
+    expect(site).toContain(art);
+    const ink = renderToStaticMarkup(createElement(OrnamentDefs));
+    expect(ink).toContain(inkFilter("orn-ink"));
   });
 
   it("keeps the stamp's two rings, the book and its three flowers", () => {

@@ -16,7 +16,7 @@ vi.mock("next/image", () => ({
 }));
 
 // the page's own frame (nav, footer, motion) is not what is tested here
-vi.mock("@/components/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
+vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => children }));
 
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));

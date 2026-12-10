@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { KofiPopup } from "@/components/KofiPopup";
-import { PageFrame } from "@/components/PageFrame";
+import { PageFrame } from "@/components/chrome/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { workUrl } from "@/lib/site/projects";
@@ -15,7 +15,7 @@ import { SUPPORT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { Project } from "@/lib/site/project-types";
-import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/support";
+import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/sponsor";
 
 /** The words, and the tipping pages' addresses, come from Notion, read at most once a minute. */
 export const revalidate = 60;
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A project to back: what it is, the button handed in, and the way to its case study. */
-function SupportCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
+function SponsorCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
   return (
     <li id={project.id} className="pg-sponsor" data-enter="">
       <p className="pg-card-kind">{project.tagline}</p>
@@ -45,7 +45,7 @@ function SupportCard({ project, more, children }: { project: Project; more: stri
  * Sponsor the work: a coffee through whichever tipping pages are set up in
  * Notion (Ko-fi's button opening Ko-fi's own panel in a popup); REPO THEM,
  * sponsored through GitHub Sponsors; and the projects to get involved with,
- * each on its own site. No button opens an email (src/lib/site/support.ts). Clicks are counted
+ * each on its own site. No button opens an email (src/lib/site/sponsor.ts). Clicks are counted
  * as support_clicked.
  */
 export default async function SponsorPage() {
@@ -88,9 +88,9 @@ export default async function SponsorPage() {
           <p className="pg-body" data-enter="">
             {t("support.ui.coffee.intro")}
           </p>
-          <ul className="pg-support-ways" aria-label={t("support.ui.ways")} data-enter="">
+          <ul className="pg-sponsor-ways" aria-label={t("support.ui.ways")} data-enter="">
             {ways.map(({ way, url, label }, i) => {
-              const className = i === 0 ? "btn btn-primary pg-support-way" : "btn btn-secondary pg-support-way";
+              const className = i === 0 ? "btn btn-primary pg-sponsor-way" : "btn btn-secondary pg-sponsor-way";
               return (
                 <li key={way}>
                   {way === "kofi" && kofi ? (
@@ -130,7 +130,7 @@ export default async function SponsorPage() {
         </p>
         <ul className="pg-sponsors">
           {sponsored.map((project) => (
-            <SupportCard key={project.id} project={project} more={more(project)}>
+            <SponsorCard key={project.id} project={project} more={more(project)}>
               <a
                 href={github}
                 target="_blank"
@@ -143,7 +143,7 @@ export default async function SponsorPage() {
                 <SocialIcon name="githubsponsors" />
                 <span>{fillIn(t("support.ui.sponsor.button"), { name: project.name })}</span>
               </a>
-            </SupportCard>
+            </SponsorCard>
           ))}
         </ul>
       </section>
@@ -158,7 +158,7 @@ export default async function SponsorPage() {
           </p>
           <ul className="pg-sponsors">
             {involved.map(({ project, url, label }) => (
-              <SupportCard key={project.id} project={project} more={more(project)}>
+              <SponsorCard key={project.id} project={project} more={more(project)}>
                 <a
                   href={url}
                   target="_blank"
@@ -170,7 +170,7 @@ export default async function SponsorPage() {
                 >
                   {label}
                 </a>
-              </SupportCard>
+              </SponsorCard>
             ))}
           </ul>
         </section>
@@ -178,7 +178,7 @@ export default async function SponsorPage() {
 
       <section className="container pg-section">
         <span className="orn-flourish" aria-hidden="true" />
-        <p className="pg-support-thanks" data-enter="">
+        <p className="pg-sponsor-thanks" data-enter="">
           {t("support.ui.thanks")}
         </p>
       </section>

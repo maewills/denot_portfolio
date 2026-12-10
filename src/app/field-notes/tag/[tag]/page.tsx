@@ -10,20 +10,14 @@ import { getSiteContent } from "@/lib/content/store";
 import { ownXCard, pagePicture } from "@/lib/seo/metadata";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
+import { decodedOrRaw } from "@/lib/site-url";
 
 export const revalidate = 60;
 export const dynamicParams = true;
 
 type Props = { params: Promise<{ tag: string }> };
 
-const tagOf = async ({ params }: Props) => {
-  const { tag } = await params;
-  try {
-    return decodeURIComponent(tag);
-  } catch {
-    return tag;
-  }
-};
+const tagOf = async ({ params }: Props) => decodedOrRaw((await params).tag);
 
 export async function generateStaticParams() {
   const { notes } = await getSiteContent();

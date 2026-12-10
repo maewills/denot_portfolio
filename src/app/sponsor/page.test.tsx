@@ -12,7 +12,7 @@ import type { SiteContent } from "@/lib/content/store";
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
 // the page's own frame (nav, footer, motion) is not what is tested here
-vi.mock("@/components/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
+vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 vi.mock("@/components/KofiPopup", () => ({
   KofiPopup: ({ href, panel, label, className }: { href: string; panel: string; label: string; className: string }) => (
     <button type="button" data-kofi={href} data-panel={panel} className={className}>
@@ -22,7 +22,7 @@ vi.mock("@/components/KofiPopup", () => ({
 }));
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { GITHUB_SPONSORS, INVOLVED } from "@/lib/site/support";
+import { GITHUB_SPONSORS, INVOLVED } from "@/lib/site/sponsor";
 import SponsorPage, { generateMetadata } from "./page";
 
 function given(links: Record<string, string> = {}, copy: Record<string, string> = {}) {
@@ -41,7 +41,7 @@ describe("the Sponsor page", () => {
     given();
     await draw();
     expect($("#coffee")).toBeNull();
-    expect($(".pg-support-ways")).toBeNull();
+    expect($(".pg-sponsor-ways")).toBeNull();
     const sponsor = $('[data-support="githubsponsors"]') as HTMLAnchorElement;
     expect(sponsor.getAttribute("href")).toBe(GITHUB_SPONSORS);
     expect(sponsor.getAttribute("data-support-project")).toBe("repothem");
@@ -54,7 +54,7 @@ describe("the Sponsor page", () => {
     expect(kofi.getAttribute("data-kofi")).toBe("https://ko-fi.com/megan");
     expect(kofi.getAttribute("data-panel")).toBe("https://ko-fi.com/megan/?hidefeed=true&widget=true&embed=true&preview=true");
     expect(kofi.className).toContain("btn-primary");
-    const github = $('.pg-support-ways [data-support="githubsponsors"]') as HTMLAnchorElement;
+    const github = $('.pg-sponsor-ways [data-support="githubsponsors"]') as HTMLAnchorElement;
     expect(github.getAttribute("href")).toBe("https://github.com/sponsors/someone");
     expect(github.getAttribute("target")).toBe("_blank");
     expect(github.className).toContain("btn-secondary");
@@ -74,8 +74,8 @@ describe("the Sponsor page", () => {
     given({ "support.way.githubsponsors": "https://github.com/sponsors/someone" });
     await draw();
     expect($("[data-kofi]")).toBeNull();
-    expect($$(".pg-support-way")).toHaveLength(1);
-    expect($(".pg-support-way")?.className).toContain("btn-primary");
+    expect($$(".pg-sponsor-way")).toHaveLength(1);
+    expect($(".pg-sponsor-way")?.className).toContain("btn-primary");
   });
 
   it("lists each project to get involved with, linking its own page, or the Link Notion moves it to on the same site", async () => {

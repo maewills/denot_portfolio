@@ -34,7 +34,7 @@
  * name and never blanked: an entry the body leaves out keeps its words.
  */
 import { isPageSlug, pageWords } from "./page-body";
-import type { PageBody } from "./page-outline";
+import type { PageBody } from "./page-lines";
 import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 
 /**
@@ -45,7 +45,7 @@ import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
  * for it (`rows`, by slot; for a blanked item, after the list's newest line)
  * is left out: the row's words stand.
  */
-export function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}, rows: Record<string, string> = {}): Record<string, string> {
+function pageCopy(bodies: Record<string, PageBody>, copy: SiteCopy = {}, rows: Record<string, string> = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [slug, body] of Object.entries(bodies)) {
     if (!isPageSlug(slug)) continue;

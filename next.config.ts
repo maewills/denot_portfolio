@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
       // A short address for the link-in-bio page, matching the @maewills handle.
       { source: "/maewills", destination: "/links", permanent: false },
       // The sponsor page was /support until it was renamed, so it would not
-      // read as a helpdesk (src/lib/site/support.ts). Old links still land.
+      // read as a helpdesk (src/lib/site/sponsor.ts). Old links still land.
       { source: "/support", destination: "/sponsor", permanent: false },
       ...MOVED_FILES.map(([from, to]) => ({ source: encodeURI(`/${from}`), destination: `/${to}`, permanent: true })),
     ];

@@ -21,7 +21,9 @@
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { calmDashes } from "@/lib/notion/dashes";
 import { headingKey } from "@/lib/text-key";
-import { headingLevel, LINES, plainOf, runsOf, splitBold, textOf, wordsOf } from "./body-blocks";
+import { headingLevel, LINES, plainOf, splitBold, wordsOf } from "./body-blocks";
+import { richTextOf } from "@/lib/notion/payloads";
+import { plainText } from "@/lib/notion/properties";
 
 /** The parts of a work's story a body can tell. */
 export const BODY_PARTS = ["problem", "did", "decisions", "proof", "outcomes", "notes", "next", "stack"] as const;
@@ -61,8 +63,8 @@ const HEADINGS: Record<string, BodyPart> = {
 
 /** The proof's line as figure and caption: the bold runs it opens with, then the rest. */
 function proofOf(block: ReadBlock): WorkBody["proof"] {
-  const { bold, rest } = splitBold(runsOf(block));
-  const figure = calmDashes(textOf(bold).trim());
+  const { bold, rest } = splitBold(richTextOf(block));
+  const figure = calmDashes(plainText(bold).trim());
   const caption = plainOf(rest);
   if (!figure) return caption ? { caption } : undefined;
   return { figure, caption };
@@ -86,7 +88,7 @@ export function readWorkBody(blocks: ReadBlock[]): WorkBody {
   };
   for (const block of blocks) {
     if (headingLevel(block)) {
-      part = HEADINGS[headingKey(textOf(runsOf(block)))];
+      part = HEADINGS[headingKey(plainText(richTextOf(block)))];
       into = part ? (body.parts[part] ??= []) : null;
       for (const child of block.children ?? []) take(child);
       continue;

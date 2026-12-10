@@ -17,11 +17,11 @@ import sharp from "sharp";
 import { FRAME_NAMES, FRAMES_DIR, frameSize, frameSvg, type FrameName } from "@/lib/frames";
 import { averageColour, MANIFEST_PATH, svgHash, type Manifest } from "@/lib/frames/manifest";
 
-import { fail, readJsonIfPresent, run } from "./run";
+import { fail, readJsonIfPresent } from "./run";
 
 const ROOT = path.resolve(__dirname, "..");
 
-async function main() {
+export async function main() {
   const args = process.argv.slice(2);
   const check = args.includes("--check");
   const keepSvg = args.includes("--svg");
@@ -67,5 +67,3 @@ async function main() {
   writeFileSync(manifestFile, JSON.stringify(sorted, null, 2) + "\n");
   if (changedWood.length) console.log(`\nA frame's colour has moved: set it in site-pages.css ("The frames"), under the carving:\n  ${changedWood.join("\n  ")}`);
 }
-
-run(main);

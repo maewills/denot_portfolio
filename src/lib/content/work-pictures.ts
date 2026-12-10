@@ -19,9 +19,22 @@ import type { SiteContent } from "@/lib/content/store";
 import { mediaUrl } from "@/lib/media/media";
 import type { MediaRef } from "@/lib/notion/types";
 import { DEVICES, type Device, type WorkShots } from "@/lib/site/shots";
+import { entryPrefix } from "@/lib/copy/portfolio";
+import { projectPrefix } from "@/lib/copy/projects";
 
-/** A frame's Site Copy row: a case study's or other work's, its id and screen. */
-const SHOT_SLOT = /^(?:book\.project|portfolio\.entry)\.([^.]+)\.shot\.(desktop|phone)$/;
+/** A frame's Site Copy row, as projectKey and entryKey write it (a case
+ *  study's `book.project.<id>.shot.<device>`, other work's
+ *  `portfolio.entry.<slug>.shot.<device>`): the work's id and screen. */
+function shotSlotOf(key: string): { id: string; device: Device } | undefined {
+  const device = DEVICES.find((each) => key.endsWith(`.shot.${each}`));
+  if (!device) return undefined;
+  const work = key.slice(0, -`.shot.${device}`.length);
+  for (const prefix of [projectPrefix(""), entryPrefix("")]) {
+    const id = work.startsWith(prefix) ? work.slice(prefix.length) : "";
+    if (id && !id.includes(".")) return { id, device };
+  }
+  return undefined;
+}
 
 /** Every picture of the work set in Notion, by the work's id and screen. */
 export function workShots({ workPictures, pictures }: Pick<SiteContent, "workPictures" | "pictures">): WorkShots {
@@ -35,8 +48,8 @@ export function workShots({ workPictures, pictures }: Pick<SiteContent, "workPic
   };
   for (const [id, row] of Object.entries(workPictures)) for (const device of DEVICES) put(id, device, row[device]);
   for (const [key, ref] of Object.entries(pictures)) {
-    const slot = SHOT_SLOT.exec(key);
-    if (slot) put(slot[1], slot[2] as Device, ref);
+    const slot = shotSlotOf(key);
+    if (slot) put(slot.id, slot.device, ref);
   }
   const out: WorkShots = {};
   for (const [id, frames] of found) {

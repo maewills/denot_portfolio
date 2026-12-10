@@ -1,12 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** `run` hands back the script's main to call; `fail` throws where the script would stop. */
-const runner = vi.hoisted(() => ({ main: undefined as undefined | (() => Promise<void>) }));
+/** `fail` throws where the script would stop. */
 vi.mock("./run", () => ({
-  run: (main: () => Promise<void>) => {
-    runner.main = main;
-  },
   fail: (message: string) => {
     throw new Error(`fail: ${message}`);
   },
@@ -30,11 +26,10 @@ const report = (extra: Record<string, unknown> = {}) => ({ missing: [], created:
 
 let said: string[];
 
-/** Load the script with `args`, then run its main. */
+/** Load the script, then run it with `args`. */
 async function start(...args: string[]) {
   process.argv = ["node", "notion-seed-copy.ts", ...args];
-  await import("./notion-seed-copy");
-  await runner.main!();
+  await (await import("./notion-seed-copy")).main();
   return said.join("\n");
 }
 
@@ -43,7 +38,6 @@ const DB = "1f16c0de-0000-4000-8000-00000000abcd";
 const argv = process.argv;
 beforeEach(() => {
   vi.resetModules();
-  runner.main = undefined;
   seed.seedCopy.mockReset();
   notion.notionWith.mockClear();
   said = [];

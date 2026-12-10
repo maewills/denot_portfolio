@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 // the site's frame reads Notion: stood in for by one that shows what it was given
-vi.mock("@/components/PageFrame", () => ({
+vi.mock("@/components/chrome/PageFrame", () => ({
   PageFrame: ({ location, postmark, children }: { location: string; postmark?: { top: string; date?: string }; children: React.ReactNode }) => (
     <main data-location={location} data-top={postmark?.top} data-date={postmark?.date}>
       {children}

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { dropRipple } from "@/lib/motion/ripple";
 import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import { useSeen } from "@/lib/motion/use-seen";
-import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 type FooterLink = { slot: SlotKey; href: string };
 

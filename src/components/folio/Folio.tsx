@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/lib/browser/use-reduced-motion";
 
 import { illustrationFor } from "@/lib/site/illustrations";
 import { EVENTS, track } from "@/lib/analytics";
@@ -16,7 +16,7 @@ import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { onceInView } from "@/lib/motion/once-in-view";
 import { PageLeaf } from "./PageLeaf";
 import { type TurnMethod } from "./flip-math";
-import { roman } from "@/components/work/roman";
+import { roman } from "@/components/work-parts/roman";
 import { useFlip } from "./use-flip";
 import styles from "./Folio.module.css";
 
@@ -34,7 +34,7 @@ const WORK_PATH = /^\/work\/([^/]+)/;
  */
 export function Folio({ words, ids, shots }: { words: Words; ids?: readonly string[]; shots?: WorkShots }) {
   const t = useMemo(() => makeT(words), [words]);
-  const projects = useMemo(() => projectsWithWords(t, projectsById(ids), shots), [t, ids, shots]);
+  const projects = useMemo(() => projectsWithWords(t, { list: projectsById(ids), shots }), [t, ids, shots]);
   const count = projects.length;
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion();

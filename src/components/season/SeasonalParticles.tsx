@@ -6,7 +6,7 @@ import { DRIFT_LASTS_MS, WAVES, advance, driftOpacity } from "@/lib/season/scene
 import { FALLING_ART } from "@/lib/season/scene/sprites";
 import { useSeason } from "@/lib/season/store";
 import type { NonAutumnSeason } from "@/lib/season/season";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /**
  * What drifts across the home page.

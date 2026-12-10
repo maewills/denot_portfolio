@@ -22,7 +22,7 @@ import { describe, expect, it } from "vitest";
 
 import { projects } from "@/lib/site/projects";
 import { blockLabels } from "@/components/field-notes/blocks/context";
-import { pagesCopyDefaults } from "./profile";
+import { pagesCopyDefaults } from "./pages-copy";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";

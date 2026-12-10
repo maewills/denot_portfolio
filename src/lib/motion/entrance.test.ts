@@ -110,7 +110,7 @@ describe("the markup", () => {
     const SECTION_HOOK = "src/lib/motion/use-scroll-entrance.ts";
     for (const { file, kind } of entrances) {
       // the lightbulb's entrance is played by the nav, which renders it
-      const named = path.basename(file) === "FestiveButton.tsx" ? "src/components/Nav.tsx" : file;
+      const named = path.basename(file) === "FestiveButton.tsx" ? "src/components/chrome/Nav.tsx" : file;
       const owner = kind === "desktop" && read(named).includes("useScrollEntrance(") ? SECTION_HOOK : named;
       expect(read(owner), file).toContain(`entrancePlays("${kind}"`);
     }

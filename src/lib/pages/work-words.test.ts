@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { copyText, resolveCopy, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
@@ -157,7 +157,7 @@ describe("a Work row's Theme", () => {
     const chapter = (id: string) => themes.find((theme) => theme.id === id)!;
     expect(chapter("public").projects).toEqual(["mobilefreemondays"]);
     expect(chapter("zero-to-one").projects).toEqual(["starboard", "deadgoodclub", "repothem"]);
-    expect(entriesWithWords(t, {}, filed).find((e) => e.slug === "world-zombie-day-london")?.theme).toBe("small-worlds");
+    expect(entriesWithWords(t, { filed }).find((e) => e.slug === "world-zombie-day-london")?.theme).toBe("small-worlds");
     // with nothing filed, as the code has them
     expect(themesWithWords(t).find((theme) => theme.id === "zero-to-one")!.projects).toEqual(["starboard", "deadgoodclub", "mobilefreemondays", "repothem"]);
     expect(entriesWithWords(t).find((e) => e.slug === "world-zombie-day-london")?.theme).toBe("public");

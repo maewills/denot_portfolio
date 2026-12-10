@@ -4,7 +4,8 @@ import { isHideable } from "@/lib/copy/slots";
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
 import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person } from "./rows";
-import { everyRow, isPageRow, noteSlug, offsetIn, slugify, zonedTime } from "./properties";
+import { everyRow } from "./client";
+import { isPageRow, noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
 
 const text = (s: string): RichRun[] => (s ? [{ type: "text", plain_text: s, text: { content: s } }] : []);

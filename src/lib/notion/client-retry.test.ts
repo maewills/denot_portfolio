@@ -22,7 +22,7 @@ vi.mock("@notionhq/client", () => {
 // the waits between tries, run at once
 vi.mock("./retry", async (actual) => {
   const real = await actual<typeof import("./retry")>();
-  return { ...real, again: <T>(request: () => Promise<T>, options: object = {}) => real.again(request, { ...options, sleep: async () => {} }) };
+  return { ...real, withRetry: <T>(request: () => Promise<T>, options: object = {}) => real.withRetry(request, { ...options, sleep: async () => {} }) };
 });
 
 const timeout = () => Object.assign(new Error("Request to Notion API has timed out"), { code: "notionhq_client_request_timeout" });

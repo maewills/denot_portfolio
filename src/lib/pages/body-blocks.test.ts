@@ -6,17 +6,19 @@ import { describe, expect, it } from "vitest";
 
 import type { ReadBlock } from "@/lib/notion/blocks";
 import type { RichRun } from "@/lib/notion/types";
-import { block, headingLevel, ITEMS, LINES, p, plainOf, runsOf, splitBold, textOf, wordsOf } from "./body-blocks";
+import { block, headingLevel, ITEMS, LINES, p, plainOf, splitBold, wordsOf } from "./body-blocks";
 import { readPageBody } from "./page-body";
 import { readWorkBody } from "./work-body";
+import { richTextOf } from "@/lib/notion/payloads";
+import { plainText } from "@/lib/notion/properties";
 
 const run = (text: string, bold = false): RichRun => ({ type: "text", plain_text: text, ...(bold ? { annotations: { bold: true } } : {}) }) as RichRun;
 const read = (type: string, ...runs: RichRun[]): ReadBlock => ({ id: type, type, [type]: { rich_text: runs } });
 
 describe("a block's words", () => {
   it("are its runs joined: Notion's plain_text, or a written block's text", () => {
-    expect(textOf([run("One "), run(" two")])).toBe("One  two");
-    expect(textOf(runsOf(p("Written to be sent")))).toBe("Written to be sent");
+    expect(plainText([run("One "), run(" two")])).toBe("One  two");
+    expect(plainText(richTextOf(p("Written to be sent")))).toBe("Written to be sent");
   });
 
   it("are plain: spaces collapsed, ends trimmed, no em dashes", () => {
@@ -25,7 +27,7 @@ describe("a block's words", () => {
   });
 
   it("are none for a block with no rich text", () => {
-    expect(runsOf({ type: "divider", divider: {} })).toEqual([]);
+    expect(richTextOf({ type: "divider", divider: {} })).toEqual([]);
     expect(wordsOf({ type: "image" })).toBe("");
   });
 });

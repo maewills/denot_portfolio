@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/seo/metadata";

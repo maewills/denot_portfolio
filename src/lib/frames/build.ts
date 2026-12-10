@@ -22,7 +22,7 @@ import type { Carver } from "./carving";
 import { el, hp, n, pts } from "./svg";
 import { woodFilter, type Wood } from "./woods";
 
-export interface Moulding {
+export type Moulding = {
   /** The width of the moulding (the slice). */
   T: number;
   /** One repeat of its ornament. */
@@ -33,7 +33,7 @@ export interface Moulding {
   grain: (c: Carver) => string;
   /** An ornament for the top-left corner, if the design has one; it is turned for the other three. */
   corner?: (c: Carver) => string;
-}
+};
 
 /** The four sides, as turns of the top length: top, right, bottom, left. */
 function turns(S: number) {

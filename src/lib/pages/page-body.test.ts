@@ -12,7 +12,7 @@ import { makeT } from "@/lib/copy/words";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { PAGE_SLUGS, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 import { datesOf } from "./page-cv";
-import { matchByName } from "./page-outline";
+import { matchByName } from "./page-lines";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -201,6 +201,18 @@ describe("matchByName", () => {
 
   it("matches by name whatever the case, as the code or Site Copy has it, wherever it is moved", () => {
     expect(matchByName(["gamma", "ALPHA, RENAMED", "Beta"], names)).toEqual([2, 0, 1]);
+  });
+
+  it("as the pages with readers of their own sort a body: own names first, no renaming in place, a repeat merged", () => {
+    const own = { also: [["Beta"], [], []], byPlace: false, repeats: "merge" } as const;
+    // "Beta" is Beta's own name, though Alpha lists it as another: its own wins
+    expect(matchByName(["Beta"], names, own)).toEqual([1]);
+    // another name, once no own name matches
+    expect(matchByName(["beta"], [["Alpha"], ["Gamma"]], { also: [["Beta"], []] })).toEqual([0]);
+    // nothing is renamed in place, and a part written twice is the same part
+    expect(matchByName(["Alpha", "Something else", "alpha"], names, own)).toEqual([0, undefined, 0]);
+    // by default the repeat is matched as if the first had taken its name, and falls to its place
+    expect(matchByName(["Alpha", "Something else", "alpha"], names)).toEqual([0, 1, 2]);
   });
 
   it("takes an entry no name matches for the one at its place, unless that one is named elsewhere", () => {
