@@ -130,6 +130,10 @@ test.describe("the picker", () => {
     for (const [width, height] of windows) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
+      // below 768 px the footer swaps to the phone's arrangement once script
+      // has run, which moves the ground: brought into view after that, or a
+      // slow runner measured clocks that had since gone off the screen
+      await hydrated(page);
       const ground = page.locator('[data-ground="summer"]');
       await ground.scrollIntoViewIfNeeded();
       await expect(ground.locator("img.season-ground-standing").first()).toBeVisible();
@@ -182,6 +186,10 @@ test.describe("the picker", () => {
     for (const width of [390, 600, 767, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
+      // below 768 px the footer swaps to the phone's arrangement once script
+      // has run, which moves the ground: brought into view after that, or a
+      // slow runner measured clocks that had since gone off the screen
+      await hydrated(page);
       const ground = page.locator('[data-ground="summer"]');
       await ground.scrollIntoViewIfNeeded();
       await expect
