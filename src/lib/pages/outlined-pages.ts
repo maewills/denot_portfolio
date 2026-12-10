@@ -11,7 +11,8 @@
  * outline too.
  */
 import type { SlotKey } from "@/lib/copy/slots";
-import { artSectionKey, drawingKey, themeKey } from "@/lib/copy/profile";
+import { artSectionKey, drawingKey } from "@/lib/copy/art";
+import { themeKey } from "@/lib/copy/portfolio";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { THEMES } from "@/lib/site/portfolio";
 import { field, labelled, list, quote, seq, text, type Outline, type Part, type Piece } from "./page-outline";

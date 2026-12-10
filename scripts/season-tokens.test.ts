@@ -4,18 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const fs = vi.hoisted(() => ({ writeFileSync: vi.fn() }));
 vi.mock("node:fs", async (original) => ({ ...(await original<object>()), writeFileSync: fs.writeFileSync }));
 
-/** `run` hands back the script's main to call. */
-const runner = vi.hoisted(() => ({ main: undefined as undefined | (() => void) }));
-vi.mock("./run", () => ({
-  run: (main: () => void) => {
-    runner.main = main;
-  },
-}));
-
-/** Load the script, then run its main. */
+/** Load the script, then run it. */
 async function start() {
-  await import("./season-tokens");
-  runner.main!();
+  await (await import("./season-tokens")).main();
 }
 
 const tokens = vi.hoisted(() => ({
@@ -27,7 +18,6 @@ vi.mock("../src/lib/season/tokens/tokens-css", () => tokens);
 
 beforeEach(() => {
   vi.resetModules();
-  runner.main = undefined;
   fs.writeFileSync.mockReset();
   vi.spyOn(process, "cwd").mockReturnValue("/repo");
 });

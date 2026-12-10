@@ -57,13 +57,15 @@
  */
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
-import { headingLevel, ITEMS, LINES, plainOf, runsOf, splitBold, wordsOf, type BodyBlock, type NewBlock } from "./body-blocks";
-import { foldRules, outlineSlots, readOutline, writeOutline, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-outline";
+import { headingLevel, ITEMS, LINES, plainOf, splitBold, wordsOf, type BodyBlock, type NewBlock } from "./body-blocks";
+import { outlineSlots, readOutline, writeOutline } from "./page-outline";
+import { foldRules, type PageBody, type PageEntry, type PageSection, type PageWords } from "./page-lines";
 import { OUTLINED_SLUGS, OUTLINES } from "./outlined-pages";
 import { ABOUT_PAGE } from "./page-about";
 import { CV_PAGE } from "./page-cv";
 import { LINKS_PAGE } from "./page-links";
 import type { OwnPage } from "./page-own";
+import { richTextOf } from "@/lib/notion/payloads";
 
 /** The pages with readers of their own, by Slug. */
 const OWN_PAGES = { cv: CV_PAGE, about: ABOUT_PAGE, links: LINKS_PAGE } as const satisfies Record<string, OwnPage>;
@@ -80,7 +82,7 @@ export type PageSlug = (typeof PAGE_SLUGS)[number];
 export const isPageSlug = (slug: string): slug is PageSlug => (PAGE_SLUGS as readonly string[]).includes(slug);
 
 /** The bold words a block's text opens with: its leading bold runs. */
-const leadOf = (block: BodyBlock) => plainOf(splitBold(runsOf(block)).bold);
+const leadOf = (block: BodyBlock) => plainOf(splitBold(richTextOf(block)).bold);
 
 /** A block's last edit, as a line, an entry or a part carries it: Notion's
  *  `last_edited_time`, kept by src/lib/notion/blocks.ts as `edited`. A block

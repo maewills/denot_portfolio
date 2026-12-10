@@ -13,7 +13,7 @@ import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, seasonOrDefault, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { session } from "@/lib/safe-storage";
 
 /** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */

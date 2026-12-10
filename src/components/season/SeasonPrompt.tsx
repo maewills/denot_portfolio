@@ -11,7 +11,7 @@ import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
 import { ASKED_KEY, READ_MS, markAsked, markGlimpsed } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { canAnimate, rollUp, unroll } from "./bookmark-motion";
 import { useLeafArrival, type Clasp } from "./use-leaf-arrival";
 

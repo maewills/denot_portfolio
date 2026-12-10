@@ -6,7 +6,7 @@
  * through this, so they stay on the tree tops at every screen size.
  */
 
-export interface CoverMap {
+export type CoverMap = {
   /** Illustration pixels to box pixels. */
   scale: number;
   /** Fraction (0..1) of the illustration to box x / y. */
@@ -14,7 +14,7 @@ export interface CoverMap {
   y: (fy: number) => number;
   /** Size multiplier for drawn pieces, held between 0.7 and 1.3. */
   unit: number;
-}
+};
 
 export function coverMap(
   boxW: number,

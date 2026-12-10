@@ -6,7 +6,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { again, passing, SERVER, TIMEOUT } from "./retry";
+import { isTransientFailure, SERVER, TIMEOUT, withRetry } from "./retry";
 
 const timeout = () => Object.assign(new Error("Request to Notion API has timed out"), { code: TIMEOUT });
 const status = (n: number) => Object.assign(new Error(`status ${n}`), { status: n });
@@ -29,26 +29,26 @@ function clock() {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("passing", () => {
+describe("isTransientFailure", () => {
   it("is a timeout or a gateway's failure, and a server's only when asked for", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(passing(timeout())).toBe(true);
-    expect(passing(status(502))).toBe(true);
-    expect(passing(status(504))).toBe(true);
-    expect(passing(status(500))).toBe(false);
-    expect(passing(status(500), [...SERVER])).toBe(true);
-    for (const n of [400, 401, 403, 404, 409, 429]) expect(passing(status(n), [502, 504, ...SERVER])).toBe(false);
-    expect(passing(undefined)).toBe(false);
-    expect(passing("a string")).toBe(false);
+    expect(isTransientFailure(timeout())).toBe(true);
+    expect(isTransientFailure(status(502))).toBe(true);
+    expect(isTransientFailure(status(504))).toBe(true);
+    expect(isTransientFailure(status(500))).toBe(false);
+    expect(isTransientFailure(status(500), [...SERVER])).toBe(true);
+    for (const n of [400, 401, 403, 404, 409, 429]) expect(isTransientFailure(status(n), [502, 504, ...SERVER])).toBe(false);
+    expect(isTransientFailure(undefined)).toBe(false);
+    expect(isTransientFailure("a string")).toBe(false);
   });
 });
 
-describe("again", () => {
+describe("withRetry", () => {
   it("asks again after a timeout, waiting longer each time, and answers with the first answer", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const request = flaky(timeout(), status(504));
     const { waits, sleep } = clock();
-    expect(await again(request, { sleep })).toBe("the rows");
+    expect(await withRetry(request, { sleep })).toBe("the rows");
     expect(request).toHaveBeenCalledTimes(3);
     expect(waits).toEqual([500, 1000]);
     expect(warn.mock.calls.map(([line]) => line)).toEqual([
@@ -61,28 +61,28 @@ describe("again", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const last = timeout();
     const request = flaky(timeout(), timeout(), last);
-    await expect(again(request, clock())).rejects.toBe(last);
+    await expect(withRetry(request, clock())).rejects.toBe(last);
     expect(request).toHaveBeenCalledTimes(3);
   });
 
   it("throws anything else at once: a bad token, a missing page, a throttle already waited out", async () => {
     for (const n of [401, 404, 429]) {
       const request = flaky(status(n));
-      await expect(again(request, clock())).rejects.toMatchObject({ status: n });
+      await expect(withRetry(request, clock())).rejects.toMatchObject({ status: n });
       expect(request).toHaveBeenCalledTimes(1);
     }
   });
 
   it("asks again after a server's failure only where the client does not (a query)", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    await expect(again(flaky(status(503)), clock())).rejects.toMatchObject({ status: 503 });
-    expect(await again(flaky(status(503), status(500)), { ...clock(), also: SERVER })).toBe("the rows");
+    await expect(withRetry(flaky(status(503)), clock())).rejects.toMatchObject({ status: 503 });
+    expect(await withRetry(flaky(status(503), status(500)), { ...clock(), also: SERVER })).toBe("the rows");
   });
 
   it("waits on the real clock by default", async () => {
     vi.useFakeTimers();
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const answer = again(flaky(timeout()), { wait: 10 });
+    const answer = withRetry(flaky(timeout()), { wait: 10 });
     await vi.advanceTimersByTimeAsync(10);
     expect(await answer).toBe("the rows");
     vi.useRealTimers();

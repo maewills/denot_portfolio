@@ -10,7 +10,8 @@ import type { RichRun } from "@/lib/notion/types";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { makeT } from "@/lib/copy/words";
 import { blockLabels, makeContext } from "./context";
-import { Anchor, RichText, resolveHref, runsPlain } from "./RichText";
+import { Anchor, RichText, resolveHref } from "./RichText";
+import { plainText } from "@/lib/notion/properties";
 
 const LIVE_ID = "0123456789abcdef0123456789abcdef";
 const DASHED = "01234567-89ab-cdef-0123-456789abcdef";
@@ -122,9 +123,10 @@ describe("Anchor", () => {
   });
 });
 
-describe("runsPlain", () => {
-  it("joins the runs' plain words, missing ones as nothing", () => {
-    expect(runsPlain([{ plain_text: "a " }, {}, { plain_text: "b" }])).toBe("a b");
-    expect(runsPlain(undefined)).toBe("");
+describe("plainText", () => {
+  it("joins the runs' words, a written run's by its text, missing ones as nothing", () => {
+    expect(plainText([{ plain_text: "a " }, {}, { plain_text: "b" }])).toBe("a b");
+    expect(plainText([{ text: { content: "written" } }])).toBe("written");
+    expect(plainText(undefined)).toBe("");
   });
 });

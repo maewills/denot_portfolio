@@ -50,5 +50,4 @@ export const reenieBeanie = Reenie_Beanie({
   variable: "--font-reenie-beanie",
 });
 
-/** The classes that define the three variables, for <html>. */
 export const fontVariables = [fraunces.variable, ysabeauOffice.variable, reenieBeanie.variable].join(" ");

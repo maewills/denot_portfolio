@@ -19,7 +19,7 @@ vi.mock("@/lib/gsap", () => ({
     killTweensOf: (el: Element) => g.killed.push(el),
   },
 }));
-vi.mock("@/lib/hooks/reduced-motion", () => ({ prefersReducedMotion: () => g.reduced }));
+vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => g.reduced }));
 
 import { FallingLeaves } from "./FallingLeaves";
 

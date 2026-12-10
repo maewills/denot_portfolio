@@ -4,12 +4,12 @@
  * every Page row's body reads.
  */
 import { CV_WORK } from "@/lib/site/portfolio";
-import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/profile";
+import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/cv";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
-import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-outline";
+import { pageWordsCollector, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-lines";
 import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "@/lib/text-key";
@@ -74,7 +74,7 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    closing's words.
  */
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, set, count, list } = gather();
+  const { words, put, set, count, list } = pageWordsCollector();
   const { known, closing } = sortSections(body, CV_PARTS, copy);
 
   list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)]);

@@ -1,11 +1,11 @@
 import type { Project } from "@/lib/site/project-types";
 import type { Season } from "@/lib/season/season";
 
-export interface Illustration {
+export type Illustration = {
   src: string;
   width: number;
   height: number;
-}
+};
 
 /**
  * The character drawn for each project, from /public. The same in every

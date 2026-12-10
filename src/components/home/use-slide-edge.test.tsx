@@ -22,7 +22,7 @@ vi.mock("@/lib/gsap", () => ({
   },
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { sliderDragged: "slider_dragged" }, track: (...args: unknown[]) => g.track(...args) }));
-vi.mock("@/lib/hooks/reduced-motion", () => ({ prefersReducedMotion: () => g.reduced }));
+vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => g.reduced }));
 
 import { useSlideEdge } from "./use-slide-edge";
 

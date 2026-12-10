@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { CONSENT_CLOSED_EVENT, readConsent } from "@/lib/analytics";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { AFTER_BANNER_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
 import { wasAsked } from "@/lib/season/storage";
 import { canAnimate, flyLeaf } from "./bookmark-motion";

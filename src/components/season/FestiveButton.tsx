@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /** The lightbulb: an Edison bulb, its filament alight. Replace the file to
  *  change the drawing; nothing else needs to change. */

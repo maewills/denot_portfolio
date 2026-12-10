@@ -20,7 +20,7 @@ vi.mock("@/components/providers/SmoothScroll", () => ({ SmoothScroll: ({ childre
 vi.mock("@/components/providers/ErrorWords", () => ({
   ErrorWords: ({ words, children }: { words: Words; children: ReactNode }) => <div data-error-words={JSON.stringify(words)}>{children}</div>,
 }));
-vi.mock("@/components/CookieConsent", () => ({ CookieConsent: ({ words }: { words: Words }) => <div data-cookie-words={JSON.stringify(words)} /> }));
+vi.mock("@/components/consent/CookieConsent", () => ({ CookieConsent: ({ words }: { words: Words }) => <div data-cookie-words={JSON.stringify(words)} /> }));
 vi.mock("@/components/providers/AnalyticsProvider", () => ({ AnalyticsProvider: () => <i data-analytics="" /> }));
 vi.mock("@/components/season/SeasonNight", () => ({ SeasonNight: () => null }));
 vi.mock("@/components/season/SeasonKeeper", () => ({ SeasonKeeper: () => <i data-keeper="" /> }));

@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/profile";
+import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/portfolio";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "@/components/work/Paragraphs";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
 import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
@@ -44,7 +44,7 @@ export function entryOrder(entries: WorkEntry[], themes: { id: string }[]): Work
 export function EntryStudyContent({ slug, words, surface, titleId, shots, filed }: EntryStudyContentProps) {
   const t = makeT(words);
   const themes = themesWithWords(t, filed);
-  const order = entryOrder(entriesWithWords(t, shots, filed), themes);
+  const order = entryOrder(entriesWithWords(t, { shots, filed }), themes);
   const index = order.findIndex((entry) => entry.slug === slug);
   const entry = order[index];
   if (!entry) return null;

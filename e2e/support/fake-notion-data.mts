@@ -77,7 +77,7 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean; edi
 
 /**
  * The Link of a Site Copy row: where a tipping page's button goes
- * (src/lib/site/support.ts), and where her art elsewhere is
+ * (src/lib/site/sponsor.ts), and where her art elsewhere is
  * (src/lib/site/art.ts). e2e/support-page.spec.ts and e2e/site-pages.spec.ts
  * check each.
  */

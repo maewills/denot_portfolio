@@ -13,26 +13,20 @@ import { describe, expect, it } from "vitest";
 
 import { hasIcon } from "@/lib/site/icons";
 import { projects } from "@/lib/site/projects";
-import { entryMetadata, personJsonLd, sitePageMetadata, structuredData } from "@/lib/seo/metadata";
-import {
-  artSectionsWithWords,
-  bioLinksWithWords,
-  cvWithWords,
-  cvWorkWithWords,
-  drawingsWithWords,
-  entriesWithWords,
-  pagesCopyDefaults,
-  personWithWords,
-  profilesWithWords,
-  themesWithWords,
-  type PageKey,
-} from "@/lib/copy/profile";
+import { entryMetadata, sitePageMetadata } from "@/lib/seo/metadata";
+import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/art";
+import { cvWithWords, cvWorkWithWords } from "@/lib/copy/cv";
+import { type PageKey } from "@/lib/copy/entry-words";
+import { bioLinksWithWords } from "@/lib/copy/links";
+import { pagesCopyDefaults } from "@/lib/copy/pages-copy";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { shotAlt } from "@/lib/site/shots";
 import { CV } from "@/lib/site/cv";
-import { artJsonLd, cvJsonLd, profilePageJsonLd, workIndexJsonLd } from "./jsonld";
+import { artJsonLd, cvJsonLd, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";

@@ -15,7 +15,7 @@ import {
   translate,
 } from "@/lib/bio-scene/parallax";
 import { dropRipple } from "@/lib/motion/ripple";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /** The share of the gap to the pointer closed each 60th of a second: slow
  *  enough to feel like weight, quick enough to follow. */

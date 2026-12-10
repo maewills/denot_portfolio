@@ -77,15 +77,15 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
 
 | File | What |
 |---|---|
-| `src/components/Nav.tsx` | The bar, the desktop links, the phone menu and its button |
-| `src/components/nav-links.ts` | The links, where each points from the page it is on, and which is current |
+| `src/components/chrome/Nav.tsx` | The bar, the desktop links, the phone menu and its button |
+| `src/components/chrome/nav-links.ts` | The links, where each points from the page it is on, and which is current |
 | `src/lib/motion/page-hold.ts` | Holding the page still and out of reach under the sheet |
 | `src/app/globals.css`, "The phone menu" | The sheet, the contents page, and what `data-menu` changes |
 | `src/components/season/SeasonControls.tsx` | The season picker, in the bar at every width |
 
 ## Tests
 
-- `npm test`: `src/components/Nav.test.tsx` (the links as served on every
+- `npm test`: `src/components/chrome/Nav.test.tsx` (the links as served on every
   page, whatever path the server is given; the menu's chapters and corners,
   the one picker in the bar and none on the sheet, the page it holds and
   lets go, Escape and focus), `src/lib/motion/page-hold.test.ts`.

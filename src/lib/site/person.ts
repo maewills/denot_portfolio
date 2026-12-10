@@ -30,7 +30,7 @@ export const WORK_PATH = "/work";
 export const ART_PATH = "/art";
 export const LINKS_PATH = "/links";
 
-export interface Facet {
+export type Facet = {
   role: string;
   heading: string;
   body: string[];
@@ -39,12 +39,12 @@ export interface Facet {
    *  CV is linked from the footer alone. */
   href?: string;
   more: string;
-}
+};
 
-export interface Question {
+export type Question = {
   q: string;
   a: string;
-}
+};
 
 /**
  * A portrait, as a path under /public (for example "/megan-aileen-williams.jpg",
@@ -151,7 +151,7 @@ export const PERSON = {
 
 export type PersonWords = Pick<typeof PERSON, "roles" | "jobTitle" | "description" | "tagline" | "knowsAbout" | "facets" | "questions">;
 
-export interface Profile {
+export type Profile = {
   /** A short key, sent with social_clicked as `network`, and the name of
    *  its mark (src/components/SocialIcon.tsx). */
   id: IconName;
@@ -161,7 +161,7 @@ export interface Profile {
   label: string;
   handle: string;
   note: string;
-}
+};
 
 /**
  * Her official profiles, most important first. Every one should name her the

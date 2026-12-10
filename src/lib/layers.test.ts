@@ -15,7 +15,7 @@ const LIB = join(SRC, "lib");
 /** Lowest first. A package may import from any package on an earlier line, never a later one. */
 const LAYERS: string[][] = [
   // on their own: they import no other package of src/lib
-  ["analytics", "bio-scene", "frames", "hooks", "html", "http", "log"],
+  ["analytics", "bio-scene", "browser", "frames", "html", "http", "log"],
   // Notion as it is (the client, rows, blocks and properties); the seasons, which report a change
   ["notion", "motion", "season"],
   // files and pictures kept in Notion, served from this site
@@ -95,13 +95,12 @@ describe("src/lib's layers", () => {
     expect(reaching).toEqual([]);
   });
 
-  it("never import a component, but for the one stamp drawn at build time", () => {
+  it("never import a component", () => {
     const up = SOURCES.flatMap((path) =>
       imports(path)
         .filter((target) => relative(SRC, target).startsWith("components/"))
         .map((target) => `${relative(SRC, path)} imports ${relative(SRC, target)}`),
     );
-    // scripts/brand.ts draws the bookplate into the brand's files (lib/brand/stamp.ts)
-    expect(up).toEqual(["lib/brand/stamp.ts imports components/ornaments/Ornaments"]);
+    expect(up).toEqual([]);
   });
 });

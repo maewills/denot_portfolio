@@ -12,7 +12,7 @@ Everything it uses is read from the site, so the outlines match the stamp:
   the type       `.bookplate text` in src/app/globals.css (size, tracking, weight)
   the font       Ysabeau Office at that weight, fetched from Google Fonts
 
-  pip install fonttools uharfbuzz
+  pip install -r scripts/requirements.txt   (fonttools and uharfbuzz, pinned)
   python3 scripts/brand-lettering.py [--font path/to/YsabeauOffice-Bold.ttf]
   npm run brand
 

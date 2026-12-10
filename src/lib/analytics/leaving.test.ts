@@ -61,7 +61,7 @@ describe("how the page went", () => {
     const leaving = watch.read("page");
     expect(leaving).toMatchObject({ left_by: "script", left_as: "reload", pulled_down: false });
     // Its calls, compacted (jsdom's own dispatch comes first here; Chromium
-    // has none, so e2e/seasons.spec.ts sees the page's own code).
+    // has none, so e2e/seasons-bookmark.spec.ts sees the page's own code).
     expect(leaving.left_from).toMatch(/^\S+ \S+\.js:\d+:\d+( < \S+ \S+:\d+:\d+){3}$/);
   });
 

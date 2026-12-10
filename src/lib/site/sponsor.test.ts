@@ -4,7 +4,7 @@ import { findProject } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 import { BIO_LINKS } from "./links";
-import { GITHUB_SPONSORS, INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, isInvolved, isSponsored, kofiPanelUrl, wayUrl } from "./support";
+import { GITHUB_SPONSORS, INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, isInvolved, isSponsored, kofiPanelUrl, wayUrl } from "./sponsor";
 
 describe("supporting the work", () => {
   it("offers a tipping page only at a real https address on that page's own site", () => {

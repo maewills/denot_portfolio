@@ -19,7 +19,6 @@ export type SafeStorage = {
   get(key: string): string | null;
   /** Keeps `value` under `key`. Blocked (or full), it is held in memory for this page view only. */
   set(key: string, value: string): void;
-  /** Removes `key`, kept or held. */
   remove(key: string): void;
   /** Every key kept there or held, or only those held where storage is blocked. */
   keys(): string[];

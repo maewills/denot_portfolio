@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { isMobileWidth } from "@/lib/hooks/use-is-mobile";
+import { isMobileWidth } from "@/lib/browser/use-is-mobile";
 import type { Night } from "./haunted-night";
 
 const COARSE_POINTER = "(pointer: coarse)";

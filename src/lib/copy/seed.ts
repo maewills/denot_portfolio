@@ -13,8 +13,8 @@
  * show, or nothing for a line that can go), rows that name no slot (a typo in a key, or a slot the site no
  * longer has), and slots with two rows (the first ticked one wins).
  */
-import { createRow, queryDataSource, type NotionClient } from "@/lib/notion/client";
-import { checkboxOf, everyRow, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties";
+import { createRow, everyRow, queryDataSource, type NotionClient } from "@/lib/notion/client";
+import { checkboxOf, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties";
 import { KINDS, PROPS, type Schema } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 

@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { PageFrame } from "@/components/PageFrame";
-import { roman } from "@/components/work/roman";
-import { Paragraphs } from "@/components/work/Paragraphs";
+import { PageFrame } from "@/components/chrome/PageFrame";
+import { roman } from "@/components/work-parts/roman";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
-import { ProductShot } from "@/components/work/ProductShot";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
 import { wordsFor } from "@/lib/copy/slots";
@@ -110,9 +110,9 @@ export default async function WorkPage() {
   const t = wordsFor(copy, WORK_SLOTS);
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
-  const entries = entriesWithWords(t, shots, filed);
+  const entries = entriesWithWords(t, { shots, filed });
   // the case studies in the order set in Notion (src/lib/site/book.ts)
-  const studies = projectsWithWords(t, studyOrder(workOrder), shots);
+  const studies = projectsWithWords(t, { list: studyOrder(workOrder), shots });
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     client: t("portfolio.ui.client"),

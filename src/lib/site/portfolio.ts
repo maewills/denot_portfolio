@@ -10,7 +10,7 @@
  *    at /work#<slug>, that leads to its case study.
  *
  * Every word is the fallback for a Site Copy slot (`portfolio.*`,
- * src/lib/copy/profile.ts): a ticked row in Notion replaces it. A work's own
+ * src/lib/copy/portfolio.ts): a ticked row in Notion replaces it. A work's own
  * Work row in Notion can set its name, kind, line, role, client, link and
  * theme too, over both (src/lib/pages/work-words.ts).
  *
@@ -20,25 +20,25 @@
  * client, and search engines are asked to leave it out of their results
  * (src/lib/seo/metadata.ts). (Checked by site.test.ts.)
  */
-export interface WorkTheme {
+export type WorkTheme = {
   id: string;
   title: string;
   intro: string;
   /** The Selected Work case studies filed under this theme, by project id. */
   projects: string[];
-}
+};
 
 import type { ProjectShot } from "@/lib/site/project-types";
 import type { Device } from "./shots";
 
 /** Where a piece of work lives, when it can be visited. */
-export interface WorkSite {
+export type WorkSite = {
   url: string;
   /** How the link names it, after "Visit". */
   label: string;
-}
+};
 
-export interface WorkEntry {
+export type WorkEntry = {
   /** Its lasting id: in the page's address and in its Site Copy slots, so it
    *  stays put when the work is renamed ("learn-chromebook" is now Compute
    *  with Google). */
@@ -73,7 +73,7 @@ export interface WorkEntry {
   did: string[];
   /** What came of it, in words. */
   outcomes: string[];
-}
+};
 
 export const THEMES: WorkTheme[] = [
   {

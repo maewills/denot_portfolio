@@ -15,7 +15,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ copy: { "terms.title": "Terms, from Notion" } }) }));
-vi.mock("@/components/CookieSettingsButton", () => ({ CookieSettingsButton: ({ children }: { children: ReactNode }) => <button>{children}</button> }));
+vi.mock("@/components/consent/CookieSettingsButton", () => ({ CookieSettingsButton: ({ children }: { children: ReactNode }) => <button>{children}</button> }));
 
 import PrivacyPolicy from "@/app/privacy/page";
 import TermsOfService from "@/app/terms/page";

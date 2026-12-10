@@ -1,16 +1,16 @@
 import Link from "next/link";
 
-import { roman } from "@/components/work/roman";
+import { roman } from "@/components/work-parts/roman";
 import { workUrl } from "@/lib/site/projects";
 import { SocialIcon } from "@/components/SocialIcon";
 import { projectsWithWords } from "@/lib/copy/projects";
-import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/support";
+import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/sponsor";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT, type Words } from "@/lib/copy/words";
 import { projectsById } from "@/lib/site/book";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "@/components/work/Paragraphs";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
 import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
@@ -48,7 +48,7 @@ export function CaseStudyContent({
   involvedUrl,
 }: CaseStudyContentProps) {
   const t = makeT(words);
-  const projects = projectsWithWords(t, projectsById(sequence), shots);
+  const projects = projectsWithWords(t, { list: projectsById(sequence), shots });
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   if (!project) return null;

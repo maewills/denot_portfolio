@@ -9,7 +9,7 @@ import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
 import { h2, h3, li, p, type NewBlock } from "./body-blocks";
-import { gather, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-outline";
+import { pageWordsCollector, linesOf, matchByName, namesOf, paragraphs, type PageBody, type PageLine, type PageWords, type Said } from "./page-lines";
 import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
@@ -53,7 +53,7 @@ function profileLine(text: string) {
  *  - Elsewhere: each list item a profile, "Label (handle): note".
  */
 function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
-  const { words, put, count, list } = gather();
+  const { words, put, count, list } = pageWordsCollector();
   const { known } = sortSections(body, ABOUT_PARTS, copy);
 
   const tagline: PageLine[] = [];

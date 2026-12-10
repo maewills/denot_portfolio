@@ -7,19 +7,22 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords, type PageKey } from "@/lib/copy/profile";
+import { cvWithWords, cvWorkWithWords } from "@/lib/copy/cv";
+import { type PageKey } from "@/lib/copy/entry-words";
+import { bioLinksWithWords } from "@/lib/copy/links";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";
 import type { ReadBlock } from "@/lib/notion/blocks";
 import { pageBodyBlocks, readPageBody } from "@/lib/pages/page-body";
-import type { PageBody } from "@/lib/pages/page-outline";
+import type { PageBody } from "@/lib/pages/page-lines";
 import { CV } from "@/lib/site/cv";
 import { cvJsonLd } from "@/lib/seo/jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "@/lib/seo/llms";
 import { drawnPicture } from "@/lib/seo/metadata";
-import { pageCopy, withPageBodies } from "./page-words";
+import { withPageBodies } from "./page-words";
 import { ART_PATH, PERSON, PROFILES } from "@/lib/site/person";
 import { CV_WORK } from "@/lib/site/portfolio";
 
@@ -78,7 +81,7 @@ describe("a Page row's body", () => {
       links: body(li("Say hello: Write to me")),
       about: body(h2("Elsewhere"), li("Bluesky (@someone): Short notes"), h2("Founder, builder, designer, artist"), h3("Artist"), p("Heading: Moving pictures")),
     };
-    expect(Object.values(pageCopy(bodies))).not.toContain("");
+    expect(Object.values(withPageBodies({}, bodies))).not.toContain("");
     const t = reader(withPageBodies({}, bodies));
     const works = cvWorkWithWords(t);
     expect(works.find((work) => work.ref === "sea-buddies")?.summary).toBe("Only this one.");
@@ -136,6 +139,6 @@ describe("a Page row's body", () => {
   });
 
   it("passes over a row for a page the site does not have", () => {
-    expect(pageCopy({ pricing: body(p("Words for a page with no row of its own")) })).toEqual({});
+    expect(withPageBodies({}, { pricing: body(p("Words for a page with no row of its own")) })).toEqual({});
   });
 });

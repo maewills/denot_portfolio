@@ -7,9 +7,10 @@
  * label it is read back by. docs/site-copy.md, "A page's own row", says what
  * each body holds.
  *
- * The outline (./page-outline.ts) knows a part by the same names and the same
- * key (`headingKey`), but sorts a body's headings by other rules, and these
- * pages keep theirs, since the outline's would change what they show:
+ * The outline (./page-outline.ts) knows a part by the same names, with the
+ * same matcher (`matchByName`, ./page-lines.ts), but sorts a body's headings
+ * by other rules, and these pages keep theirs (the matcher's options), since
+ * the outline's would change what they show:
  *
  *  - a heading no name matches is left off the page here (on the CV, the
  *    last one is its closing); the outline takes it for the part at its own
@@ -29,8 +30,7 @@
 import type { SiteCopy, SlotKey } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import type { NewBlock } from "./body-blocks";
-import { namesOf, type PageBody, type PageSection, type PageWords } from "./page-outline";
-import { headingKey } from "@/lib/text-key";
+import { matchByName, namesOf, type PageBody, type PageSection, type PageWords } from "./page-lines";
 
 /**
  * A page read by a reader of its own: what its body says, by slot
@@ -57,13 +57,11 @@ export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[]
  */
 export function sortSections<P extends string>(body: PageBody, parts: OwnPart<P>[], copy: SiteCopy) {
   const sections = body.sections.filter((section) => !section.rule);
-  const which = (section: PageSection): P | undefined => {
-    const name = headingKey(section.name);
-    if (!name) return undefined;
-    const own = parts.find(({ slot }) => namesOf(copy, slot).map(headingKey).includes(name));
-    return (own ?? parts.find(({ also }) => also.map(headingKey).includes(name)))?.part;
-  };
-  const at = sections.map(which);
+  const at = matchByName(
+    sections.map((section) => section.name),
+    parts.map(({ slot }) => namesOf(copy, slot)),
+    { also: parts.map(({ also }) => also), byPlace: false, repeats: "merge" },
+  ).map((i) => (i === undefined ? undefined : parts[i].part));
   const known: Partial<Record<P, PageSection>> = {};
   sections.forEach((section, i) => {
     const part = at[i];
