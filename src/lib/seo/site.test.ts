@@ -14,19 +14,13 @@ import { describe, expect, it } from "vitest";
 import { hasIcon } from "@/lib/site/icons";
 import { projects } from "@/lib/site/projects";
 import { entryMetadata, sitePageMetadata } from "@/lib/seo/metadata";
-import {
-  artSectionsWithWords,
-  bioLinksWithWords,
-  cvWithWords,
-  cvWorkWithWords,
-  drawingsWithWords,
-  entriesWithWords,
-  pagesCopyDefaults,
-  personWithWords,
-  profilesWithWords,
-  themesWithWords,
-  type PageKey,
-} from "@/lib/copy/profile";
+import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/art";
+import { cvWithWords, cvWorkWithWords } from "@/lib/copy/cv";
+import { type PageKey } from "@/lib/copy/entry-words";
+import { bioLinksWithWords } from "@/lib/copy/links";
+import { pagesCopyDefaults } from "@/lib/copy/pages-copy";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";

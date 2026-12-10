@@ -19,7 +19,7 @@ import type { SiteContent } from "@/lib/content/store";
 import { mediaUrl } from "@/lib/media/media";
 import type { MediaRef } from "@/lib/notion/types";
 import { DEVICES, type Device, type WorkShots } from "@/lib/site/shots";
-import { entryPrefix } from "@/lib/copy/profile";
+import { entryPrefix } from "@/lib/copy/portfolio";
 import { projectPrefix } from "@/lib/copy/projects";
 
 /** A frame's Site Copy row, as projectKey and entryKey write it (a case

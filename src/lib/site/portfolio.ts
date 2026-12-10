@@ -10,7 +10,7 @@
  *    at /work#<slug>, that leads to its case study.
  *
  * Every word is the fallback for a Site Copy slot (`portfolio.*`,
- * src/lib/copy/profile.ts): a ticked row in Notion replaces it. A work's own
+ * src/lib/copy/portfolio.ts): a ticked row in Notion replaces it. A work's own
  * Work row in Notion can set its name, kind, line, role, client, link and
  * theme too, over both (src/lib/pages/work-words.ts).
  *

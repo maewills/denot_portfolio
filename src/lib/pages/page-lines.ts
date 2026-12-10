@@ -58,17 +58,34 @@ export const paragraphs = (lines: readonly Said[]) => lines.map((line) => line.t
  * in place), unless that one is matched by name; past the site's last entry,
  * or with its place taken, it is left out, its words having nowhere to go.
  * The site's entries the body does not name keep their words.
+ *
+ * The pages with readers of their own (./page-own.ts) sort a body's parts
+ * with the same matcher, by other rules, each an option here:
+ *  - `also`: other names for each entry, tried only once no entry's own name
+ *    (`names`) matches;
+ *  - `byPlace: false`: an entry no name matches is left out, never renamed in place;
+ *  - `repeats: "merge"`: an entry written twice is the same entry both times,
+ *    where by default the second is matched as if the first had taken its name.
  */
-export function matchByName(written: readonly string[], names: readonly (readonly string[])[]): (number | undefined)[] {
+export function matchByName(
+  written: readonly string[],
+  names: readonly (readonly string[])[],
+  { also = [], byPlace = true, repeats = "once" }: { also?: readonly (readonly string[])[]; byPlace?: boolean; repeats?: "once" | "merge" } = {},
+): (number | undefined)[] {
   const keys = names.map((list) => new Set(list.map(headingKey)));
+  const alsoKeys = also.map((list) => new Set(list.map(headingKey)));
   const taken = new Set<number>();
+  const free = (i: number) => repeats === "merge" || !taken.has(i);
   const byName = written.map((name) => {
     const key = headingKey(name);
-    const at = key ? keys.findIndex((set, i) => !taken.has(i) && set.has(key)) : -1;
+    if (!key) return undefined;
+    let at = keys.findIndex((set, i) => free(i) && set.has(key));
+    if (at < 0) at = alsoKeys.findIndex((set, i) => free(i) && set.has(key));
     if (at < 0) return undefined;
     taken.add(at);
     return at;
   });
+  if (!byPlace) return byName;
   return byName.map((at, i) => {
     if (at !== undefined || i >= names.length || taken.has(i)) return at;
     taken.add(i);

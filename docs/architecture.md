@@ -29,7 +29,7 @@ Four packages carry a word from the code and Notion to a page, each one
 step on. Their names alone do not say which step, so, in order:
 
 - `site`: the code's facts and fallback words, in data files (`person.ts`, `projects.ts`, `portfolio.ts`). Imports `notion`, `media`, the seasons and the standalone packages; no words by slot.
-- `copy`: every word by its Site Copy slot, the code's with Notion's rows over them (`site-copy.ts`, `slots.ts`, `profile.ts`, `projects.ts`). Imports `site` and below.
+- `copy`: every word by its Site Copy slot, the code's with Notion's rows over them (`site-copy.ts`, `slots.ts`, `projects.ts`; the pages about Megan one family of slots a module, `profile.ts`, `cv.ts`, `portfolio.ts`, `art.ts`, `links.ts`, sharing `entry-words.ts`). Imports `site` and below.
 - `pages`: the bodies of Notion's Page and Work rows, read and laid over their page's or work's slots. Not the routes: those are `src/app`. Imports `copy` and below.
 - `content`: the one read of Notion (`store.ts`), with `pages` and `copy` applied, cached for every route. Imports `pages` and below.
 

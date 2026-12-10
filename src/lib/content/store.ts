@@ -13,7 +13,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
-import type { Filing } from "@/lib/copy/profile";
+import type { Filing } from "@/lib/copy/portfolio";
 import { isHideable, type SiteCopy } from "@/lib/copy/slots";
 import { fetchBlockTree, type ReadBlock } from "@/lib/notion/blocks";
 import { listChildren, queryRows, retrieveDataSource } from "@/lib/notion/client";

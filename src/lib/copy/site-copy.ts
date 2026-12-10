@@ -11,7 +11,8 @@
  * from their data file and are added below. docs/site-copy.md explains the
  * keys to an editor.
  */
-import { pagesCopyDefaults, type PageKey } from "./profile";
+import { type PageKey } from "./entry-words";
+import { pagesCopyDefaults } from "./pages-copy";
 import { projectCopyDefaults } from "./projects";
 
 const WRITTEN = {

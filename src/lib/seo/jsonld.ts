@@ -6,7 +6,10 @@
  */
 import { projects, workUrl } from "@/lib/site/projects";
 import { commaList } from "@/lib/seo/metadata";
-import { cvWithWords, drawingsWithWords, entriesWithWords, personWithWords } from "@/lib/copy/profile";
+import { drawingsWithWords } from "@/lib/copy/art";
+import { cvWithWords } from "@/lib/copy/cv";
+import { entriesWithWords } from "@/lib/copy/portfolio";
+import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";

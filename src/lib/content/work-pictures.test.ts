@@ -7,7 +7,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { projects } from "@/lib/site/projects";
-import { entriesWithWords, pagesCopyDefaults } from "@/lib/copy/profile";
+import { pagesCopyDefaults } from "@/lib/copy/pages-copy";
+import { entriesWithWords } from "@/lib/copy/portfolio";
 import { projectCopyDefaults, projectsWithWords } from "@/lib/copy/projects";
 import { verifyMedia } from "@/lib/media/media";
 import type { MediaRef } from "@/lib/notion/types";

@@ -33,7 +33,7 @@ import type { WorkWords } from "@/lib/notion/rows";
 import type { BodyPart, WorkBody } from "@/lib/pages/work-body";
 import { blankListPast, copyText, type SiteCopy } from "@/lib/copy/slots";
 import { defaultWords } from "@/lib/copy/site-copy";
-import { entryPrefix, themeKey, type Filing } from "@/lib/copy/profile";
+import { entryPrefix, themeKey, type Filing } from "@/lib/copy/portfolio";
 import { projectPrefix } from "@/lib/copy/projects";
 import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";

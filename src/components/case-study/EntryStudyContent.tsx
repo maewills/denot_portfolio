@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/profile";
+import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/portfolio";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT, type Words } from "@/lib/copy/words";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";

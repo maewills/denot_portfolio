@@ -7,7 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { bioLinksWithWords, cvWithWords, cvWorkWithWords, personWithWords, profilesWithWords, type PageKey } from "@/lib/copy/profile";
+import { cvWithWords, cvWorkWithWords } from "@/lib/copy/cv";
+import { type PageKey } from "@/lib/copy/entry-words";
+import { bioLinksWithWords } from "@/lib/copy/links";
+import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { copyText, resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { makeT } from "@/lib/copy/words";

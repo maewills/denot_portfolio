@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
-import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/profile";
+import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/art";
 import { wordsFor } from "@/lib/copy/slots";
 import { ART_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";

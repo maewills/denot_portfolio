@@ -12,7 +12,7 @@
  * src/components/art/ArtVideo.tsx), and her Etsy shop.
  *
  * Every word is the fallback for a Site Copy slot (`art.*`,
- * src/lib/copy/profile.ts): a ticked row in Notion replaces it.
+ * src/lib/copy/art.ts): a ticked row in Notion replaces it.
  *
  * To add a real picture, upload it in Notion, to the Desktop Image (and, cut
  * for a phone, the Mobile Image) of the chapter's row (Kind = Art, its Slug

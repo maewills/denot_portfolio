@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { BIO_LINKS } from "@/lib/site/links";
-import { bioLinksWithWords, linkKey } from "@/lib/copy/profile";
+import { bioLinksWithWords, linkKey } from "@/lib/copy/links";
 import type { SiteCopy } from "@/lib/copy/slots";
 import type { T } from "@/lib/copy/words";
 import { li, type NewBlock } from "./body-blocks";

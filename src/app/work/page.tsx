@@ -10,7 +10,7 @@ import { ProductShot } from "@/components/work-parts/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
-import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { studyOrder } from "@/lib/site/book";
 import { wordsFor } from "@/lib/copy/slots";
