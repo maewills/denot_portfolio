@@ -91,7 +91,7 @@ test.describe("the home Intro's card", () => {
 });
 
 test.describe("the About band on the home page", () => {
-  test("keeps a line's space between each of its paragraphs", async ({ page }) => {
+  test("keeps a line's space between each of its paragraphs, its traits a rem apart", async ({ page }) => {
     await returning(page);
     await page.goto("/");
     const copy = page.locator(".about-copy");
@@ -104,11 +104,19 @@ test.describe("the About band on the home page", () => {
       [...el.querySelectorAll<HTMLElement>(":scope > .text-body + .text-body")].map((p) => {
         const before = p.previousElementSibling as HTMLElement;
         const line = parseFloat(getComputedStyle(p).lineHeight);
-        return { gap: p.offsetTop - (before.offsetTop + before.offsetHeight), line };
+        const trait = (el: Element) => el.classList.contains("font-light");
+        const kind = trait(p) ? (trait(before) ? "between traits" : "into the traits") : "paragraph";
+        return { gap: p.offsetTop - (before.offsetTop + before.offsetHeight), line, kind };
       }),
     );
     expect(gaps.length).toBeGreaterThan(3);
-    for (const { gap, line } of gaps) expect(gap).toBeGreaterThanOrEqual(line - 1);
+    expect(gaps.map(({ kind }) => kind)).toContain("between traits");
+    for (const { gap, line, kind } of gaps) {
+      // the traits (light lines): two rem from what is before them, a rem from each other
+      if (kind === "between traits") expect(gap).toBe(16);
+      else if (kind === "into the traits") expect(gap).toBe(32);
+      else expect(gap).toBeGreaterThanOrEqual(line - 1);
+    }
   });
 });
 

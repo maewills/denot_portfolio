@@ -62,8 +62,9 @@ export function Intro({ words }: { words: Words }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-              {/* beside the card, stepped down to meet its first line */}
-              <div className="intro-element flex flex-col gap-5 md:pt-8" data-enter="">
+              {/* level with the card's top: the card is as tall as this
+                  column, its words in its middle (globals.css, .intro-edit) */}
+              <div className="intro-element flex flex-col gap-5" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
                 </p>
