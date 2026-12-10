@@ -5,6 +5,7 @@ import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
 import { useReadingPace } from "@/lib/motion/use-reading-pace";
 import { useSeen } from "@/lib/motion/use-seen";
 import { makeT, type Words } from "@/lib/copy/words";
+import { crossedOut, underlined, type Marked } from "./pencil-edit";
 
 const BUILDS = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5"] as const;
 
@@ -23,6 +24,11 @@ export function Intro({ words }: { words: Words }) {
 
   // a line with no words is left out, and the rest are numbered as shown
   const builds = BUILDS.map((slot) => t(slot)).filter(Boolean);
+  // the card's lines: the set-up, the turn, and those that answer it; an
+  // emptied line is left out
+  const setup = t("intro.card.1");
+  const turn = t("intro.card.2");
+  const answers = [t("intro.card.3"), t("intro.card.4")].filter(Boolean);
 
   return (
     <section
@@ -56,8 +62,9 @@ export function Intro({ words }: { words: Words }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-              {/* beside the card, stepped down to meet its first line */}
-              <div className="intro-element flex flex-col gap-5 md:pt-8" data-enter="">
+              {/* level with the card's top: the card is as tall as this
+                  column, its words in its middle (globals.css, .intro-edit) */}
+              <div className="intro-element flex flex-col gap-5" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
                 </p>
@@ -78,30 +85,45 @@ export function Intro({ words }: { words: Words }) {
                 </ul>
               </div>
 
-              <div className="content-block intro-element" data-enter="" style={{ marginTop: "0" }}>
-                <p className="text-body text-lg lg:text-xl leading-relaxed">
-                  {t("intro.card.1")}
+              {/* The card, set as a pencil edit: the set-up line with the
+                  words it quotes crossed out in pencil, the turn set large
+                  and underlined in pencil from the thing it finds
+                  (pencil-edit.ts), and the lines that answer it. Its
+                  florals frame it, as tall as the list beside it
+                  (globals.css, .intro-edit). */}
+              <div className="content-block intro-edit intro-element" data-enter="">
+                <p className="intro-setup">
+                  <PencilMark line={setup} mark={crossedOut(setup)} className="intro-struck" />
                 </p>
-                {t("intro.card.2") ? (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                    {t("intro.card.2")}
+                {turn ? (
+                  <p className="intro-turn">
+                    <PencilMark line={turn} mark={underlined(turn)} className="pencil-underline" />
                   </p>
                 ) : null}
-                {t("intro.card.3") ? (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                    {t("intro.card.3")}
+                {answers.map((line) => (
+                  <p key={line} className="intro-then">
+                    {line}
                   </p>
-                ) : null}
-                {t("intro.card.4") ? (
-                  <p className="text-body text-lg lg:text-xl leading-relaxed mt-4">
-                    {t("intro.card.4")}
-                  </p>
-                ) : null}
+                ))}
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** A line with its marked words in a span of their own (a pencil stroke
+ *  through or under them); the line as it is when nothing is marked. The
+ *  words read the same either way: the stroke is drawn, not said. */
+function PencilMark({ line, mark, className }: { line: string; mark: Marked | null; className: string }) {
+  if (!mark) return <>{line}</>;
+  return (
+    <>
+      {mark.before}
+      <span className={className}>{mark.marked}</span>
+      {mark.after}
+    </>
   );
 }

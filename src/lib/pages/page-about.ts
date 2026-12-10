@@ -13,7 +13,7 @@ import { pageWordsCollector, linesOf, matchByName, namesOf, paragraphs, type Pag
 import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 
-type AboutPart = "short" | "contact" | "facets" | "questions" | "elsewhere";
+type AboutPart = "short" | "contact" | "facets" | "questions" | "ps" | "elsewhere";
 
 const ABOUT_PARTS: OwnPart<AboutPart>[] = [
   { part: "short", slot: "profile.ui.short", also: ["In short", "Bio", "Short bio"] },
@@ -21,7 +21,10 @@ const ABOUT_PARTS: OwnPart<AboutPart>[] = [
   { part: "contact", slot: "profile.ui.facts.contact", also: ["Contact", "Profiles", "Find me"] },
   { part: "facets", slot: "profile.ui.facets", also: ["Facets", "Four roles", "The four roles"] },
   { part: "questions", slot: "profile.ui.questions", also: ["Questions", "Questions and answers", "FAQ"] },
-  { part: "elsewhere", slot: "profile.ui.elsewhere", also: ["Elsewhere"] },
+  // the postscript that ends the page, named by her hand's mark
+  { part: "ps", slot: "profile.ui.ps.mark", also: ["P.S.", "PS", "Postscript", "Field Notes"] },
+  // no longer on the page: a body written before Contact keeps its profiles here
+  { part: "elsewhere", also: ["Elsewhere"] },
 ];
 
 /** The title page's fields, in the opening words. */
@@ -30,11 +33,11 @@ const OPENING_FIELDS = fieldSet({ jobTitle: ["Job title"], roles: ["Roles"] });
 /** A facet's fields: its heading, and the words of its link. */
 const FACET_FIELDS = fieldSet({ heading: ["Heading"], more: ["Link", "Link text"] });
 
+/** The postscript's field: the words of its link to Field Notes. */
+const PS_FIELDS = fieldSet({ link: ["Link", "Link text"] });
+
 /** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
 const profileText = (profile: { label: string; handle: string; note: string }) => labelLine(`${profile.label} (${profile.handle})`, profile.note);
-
-/** Field Notes' line under Elsewhere: "Field Notes: Her writing, on this site". */
-const notesText = (t: T) => labelLine(t("profile.ui.notes"), t("profile.ui.notesNote"));
 
 /** A profile's line read back: its label, its handle and its note (`profileText`). */
 function profileLine(text: string) {
@@ -57,9 +60,11 @@ function profileLine(text: string) {
  *  - Questions: each Heading 3 a question, its lines the answer; the whole list;
  *  - Contact: each list item a profile, "Label (handle): note" (the box
  *    under In short, beside her address);
- *  - Elsewhere: a list item for Field Notes, "Field Notes: note". Her
- *    ventures listed there take their words from their own Work rows. A
- *    body written before it had a Contact part gives its profiles here.
+ *  - P.S.: the postscript that ends the page, its line (`profile.ui.ps.line`)
+ *    and a `Link:` line, the words of its link to Field Notes. The note under
+ *    the line is Field Notes' own intro, not written here;
+ *  - Elsewhere, no longer on the page: a body written before it had a
+ *    Contact part gives its profiles here, matched by label alone.
  */
 function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put, count, list } = pageWordsCollector();
@@ -104,29 +109,23 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   });
   count(slotPath("profile", "question"), questions.length, questions.flatMap((question) => [question, ...question.lines]));
 
+  // the postscript: its line, and its link's words
+  const said: PageLine[] = [];
+  for (const line of linesOf(known.ps)) {
+    const field = PS_FIELDS.read(line.text);
+    if (field) put("profile.ui.ps.link", field[1], line);
+    else said.push(line);
+  }
+  put("profile.ui.ps.line", paragraphs(said), said);
+
   // list items only: a paragraph there is a note to herself, never a link
   const items = (part?: PageSection) => linesOf(part).filter((line) => line.item);
 
-  // Elsewhere: Field Notes, by its name (every line that names it, the first
-  // giving its words); her ventures' lines there are their Work rows'
-  const elsewhere = items(known.elsewhere);
-  const naming = matchByName(
-    elsewhere.map((line) => splitLabel(line.text)[0]),
-    [namesOf(copy, "profile.ui.notes")],
-    { byPlace: false, repeats: "merge" },
-  );
-  const notes = elsewhere.find((_, j) => naming[j] === 0);
-  if (notes) {
-    const [name, note] = splitLabel(notes.text);
-    put("profile.ui.notes", name, notes);
-    put("profile.ui.notesNote", note, notes);
-  }
-
   // the profiles: the Contact part's, where one renamed in its place is
   // still that profile; or, in a body that has no Contact part yet,
-  // Elsewhere's lines that name one (where they were written first), so a
-  // venture listed there is never taken for the profile in its place
-  const profiles = (known.contact ? items(known.contact) : elsewhere.filter((_, j) => naming[j] === undefined)).map((line) => ({
+  // Elsewhere's lines that name one (where they were written first), so
+  // another line there is never taken for the profile in its place
+  const profiles = (known.contact ? items(known.contact) : items(known.elsewhere)).map((line) => ({
     ...profileLine(line.text),
     edited: line.edited,
   }));
@@ -160,8 +159,9 @@ function aboutBlocks(t: T): NewBlock[] {
     ...person.facets.flatMap((facet) => [h3(facet.role), FACET_FIELDS.line("heading", facet.heading), ...facet.body.map(p), FACET_FIELDS.line("more", facet.more)]),
     h2(t("profile.ui.questions")),
     ...person.questions.flatMap(({ q, a }) => [h3(q), p(a)]),
-    h2(t("profile.ui.elsewhere")),
-    li(notesText(t)),
+    h2(t("profile.ui.ps.mark")),
+    p(t("profile.ui.ps.line")),
+    PS_FIELDS.line("link", t("profile.ui.ps.link")),
   ];
 }
 

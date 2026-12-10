@@ -436,7 +436,8 @@ button.catch:hover {
   text-decoration: none;
   white-space: nowrap;
   color: var(--color-charcoal);
-  background: var(--orn-pencil-line) left 0.15em bottom calc(50% - 0.95em) / calc(100% - 2.6em) 0.42em no-repeat;
+  /* under the descenders, as the site's pencilled buttons (globals.css, .btn-secondary) */
+  background: var(--orn-pencil-line) left 0.15em bottom calc(50% - 1.1em) / calc(100% - 2.6em) 0.42em no-repeat;
   cursor: pointer;
 }
 

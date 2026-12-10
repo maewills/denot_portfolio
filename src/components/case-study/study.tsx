@@ -48,10 +48,14 @@ export async function loadStudy(id: string): Promise<Study | undefined> {
   return entry && entryStudy(entry, content);
 }
 
-/** A Selected Work's study, followed by the next in the order set in Notion. */
+/** The case studies' ids in the order set in Notion: with the chapters a
+ *  Work row files work under, the Work page's order, which Next follows. */
+const sequenceOf = (content: SiteContent) => studyOrder(content.workOrder).map((study) => study.id);
+
+/** A Selected Work's study, followed by the next piece in the Work page's order. */
 function projectStudy(project: Project, content: SiteContent): Study {
   const words = resolveCopy(content.copy, STUDY_SLOTS);
-  const sequence = studyOrder(content.workOrder).map((study) => study.id);
+  const sequence = sequenceOf(content);
   const t = makeT(words);
   return {
     name: t(projectKey(project.id, "name")),
@@ -65,6 +69,8 @@ function projectStudy(project: Project, content: SiteContent): Study {
         surface={surface}
         titleId={titleId}
         sequence={sequence}
+        filed={content.filed}
+        extra={content.newWork}
         shots={workShots(content)}
         sponsorUrl={githubSponsorsUrl(content.links)}
         involvedUrl={isInvolved(project.id) ? involvedUrl(project.id, content.links) : undefined}
@@ -90,6 +96,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
         titleId={titleId}
         shots={workShots(content)}
         filed={content.filed}
+        sequence={sequenceOf(content)}
         extra={content.newWork}
       />
     ),

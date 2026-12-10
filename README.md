@@ -67,7 +67,8 @@ written.
 
 On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
 of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang in
+a walnut oval. Midori Note's film and each of Birdie Jung's tracks hang in
+one too, played from YouTube or Bandcamp only when pressed. Pictures uploaded to a chapter's Art row in Notion hang in
 place of the code's drawings (Image-making) or a chapter's drawn plate, cut
 for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
@@ -148,8 +149,11 @@ directly, so every study can be shared and found by search.
 - **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
   and its id in **Slug**. Give a case study a number in **Order** to put it in
   the book, at that place; leave Order empty to leave it out. Either way it
-  keeps its `/work/<id>` page and its plate on the Work page. "Next study"
-  and each Work-page chapter follow the same numbers, the unnumbered after.
+  keeps its `/work/<id>` page and its plate on the Work page. Each Work-page
+  chapter's case studies follow the same numbers, the unnumbered after, and
+  "Next study" reads the Work page from top to bottom: chapter by chapter,
+  each chapter's case studies and then its other work, so it follows a piece
+  you move to another chapter with its Theme (`src/lib/site/reading-order.ts`).
   An unticked or **Hidden** row counts as no number, and a number on work
   outside the six Selected Work studies (Google Retail Training, The
   Sailor's Oracle) does nothing: the book holds only those six. That work

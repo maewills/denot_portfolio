@@ -44,8 +44,13 @@ export type OwnPage = {
   slots: readonly string[];
 };
 
-/** A part of a page a body can tell: the slot the page names it by, and other names for it. */
-export type OwnPart<P extends string> = { part: P; slot: SlotKey; also: string[] };
+/**
+ * A part of a page a body can tell: the slot the page names it by, and other
+ * names for it. A part with no slot is one the page no longer shows, known by
+ * its other names alone, so a body written before it went still reads (the
+ * About page's Elsewhere, which once held her profiles).
+ */
+export type OwnPart<P extends string> = { part: P; slot?: SlotKey; also: string[] };
 
 /**
  * The body's parts, sorted into the page's by name: first by the name the
@@ -59,7 +64,7 @@ export function sortSections<P extends string>(body: PageBody, parts: OwnPart<P>
   const sections = body.sections.filter((section) => !section.rule);
   const at = matchByName(
     sections.map((section) => section.name),
-    parts.map(({ slot }) => namesOf(copy, slot)),
+    parts.map(({ slot }) => (slot ? namesOf(copy, slot) : [])),
     { also: parts.map(({ also }) => also), byPlace: false, repeats: "merge" },
   ).map((i) => (i === undefined ? undefined : parts[i].part));
   const known: Partial<Record<P, PageSection>> = {};

@@ -29,7 +29,7 @@ import { CV } from "@/lib/site/cv";
 import { artJsonLd, cvJsonLd, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "./llms";
-import { ELSEWHERE_WORK, ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";
+import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";
 import { CV_WORK, ENTRIES, THEMES, entryUrl } from "@/lib/site/portfolio";
 
 const root = process.cwd();
@@ -79,10 +79,6 @@ describe("who the site says Megan is", () => {
       "https://bsky.app/profile/maewills.bsky.social",
     ]);
     expect(SAME_AS.every((url) => url.startsWith("https://"))).toBe(true);
-  });
-
-  it("sends Elsewhere on the About page to ventures that each have a home of their own", () => {
-    for (const id of ELSEWHERE_WORK) expect(projects.find((project) => project.id === id)?.site?.url, id).toMatch(/^https:\/\//);
   });
 
   it("has a mark for every profile, for the footer and the link-in-bio page", () => {

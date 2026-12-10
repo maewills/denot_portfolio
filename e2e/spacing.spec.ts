@@ -116,18 +116,19 @@ test.describe("the home page's spacing", () => {
       await page.goto("/");
       await hydrated(page);
 
-      // Intro's card: each line a rem below the one before (mt-4)
-      const card = await page.locator("#intro .content-block > p").evaluateAll((lines) =>
-        lines.slice(1).map((line) => getComputedStyle(line).marginTop),
+      // Intro's card, a pencil edit (globals.css, .intro-edit): the turn
+      // close under its set-up, the lines that answer it further off
+      const [turn, answer] = await page.locator("#intro .content-block > p").evaluateAll((lines) =>
+        lines.slice(1, 3).map((line) => parseFloat(getComputedStyle(line).marginTop)),
       );
-      expect(card.length).toBeGreaterThan(0);
-      expect(new Set(card)).toEqual(new Set(["16px"]));
+      expect(turn).toBeGreaterThan(0);
+      expect(answer).toBeGreaterThan(turn);
       // Intro's column: its words, the heading over the list and the list, a rem and a quarter apart (gap-5),
-      // stepped down two rem beside the card from 768px and flush under the title on a phone (md:pt-8)
+      // level with the card's top, as the card is as tall as the column and its words in its middle
       const column = "#intro .intro-element.flex-col";
       expect(await gap(page, `${column} > p:first-child`, `${column} > p:nth-child(2)`)).toBe(20);
       expect(await gap(page, `${column} > p:nth-child(2)`, `${column} > .builds`)).toBe(20);
-      expect(await page.locator(column).evaluate((el) => getComputedStyle(el).paddingTop)).toBe(viewport === PHONE ? "0px" : "32px");
+      expect(await page.locator(column).evaluate((el) => getComputedStyle(el).paddingTop)).toBe("0px");
 
       // About's traits: apart from what comes before them, a little apart from each other
       const traits = page.locator("#about .font-light");

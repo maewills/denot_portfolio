@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArtPicture } from "@/components/art/ArtPicture";
 import { roman } from "@/components/work-parts/roman";
 import { ArtPlate } from "@/components/art/ArtPlate";
+import { ArtTrack } from "@/components/art/ArtTrack";
 import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -18,17 +19,19 @@ import { wordsFor } from "@/lib/copy/slots";
 import { ART_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
 import { CHAPTER_OFFSET, frameFor, PLATE_FRAMES } from "@/lib/frames/wall";
-import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, placesOf, type ArtSection } from "@/lib/site/art";
+import { chapterTracks, chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, placesOf, type ArtSection } from "@/lib/site/art";
 import { hostOf } from "@/lib/site/web-address";
 import type { SlotKey } from "@/lib/copy/slots";
 import { chapterPictures } from "@/lib/content/art-pictures";
+import { framedTracks } from "@/lib/content/bandcamp-tracks";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
 import { NEW_TAB } from "@/lib/notion/href";
 
-/** The words, the pictures, the addresses of her art elsewhere, and which
- *  chapters are on the page come from Notion, read at most once a minute
- *  (src/lib/content/store.ts). */
+/** The words, the pictures, the addresses of her art elsewhere, the tracks,
+ *  and which chapters are on the page come from Notion, read at most once a
+ *  minute (src/lib/content/store.ts); a track's player, from Bandcamp, at
+ *  most once a day (src/lib/content/bandcamp-tracks.ts). */
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** How wide a drawing hangs, and a chapter's picture. */
 const GALLERY_SIZES = "(min-width: 900px) 30vw, 46vw";
 const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
+/** A track's cover: one of a pair across the chapter's frames from a tablet up, alone across a phone. */
+const TRACK_SIZES = "(min-width: 700px) 22rem, 80vw";
 
 /** An https address, or none: all a paragraph's link may be. */
 const webAddress = (raw: string | undefined): string | undefined => {
@@ -76,8 +81,9 @@ export default async function ArtPage() {
     chaptersOn(artSectionsWithWords(t, newArt), artOff).map(async (section) => ({
       ...section,
       uploaded: await chapterPictures(artPictures, section.id, described(section.title)),
-      // a film in its frame, and where its art is off this site, each as Notion moves it (src/lib/site/art.ts)
+      // a film in its frame, its tracks in theirs, and where its art is off this site, each as Notion moves it (src/lib/site/art.ts)
       film: chapterVideo(section, links),
+      tracks: section.tracks ? await framedTracks(chapterTracks(section, links)) : [],
       // a paragraph that is one link in Notion, as a track's name is: where it goes (https only)
       lines: section.body.map((text, n) => ({ text, href: webAddress(links?.[`${artSectionKey(section.id, "body")}.${n + 1}`]) })),
       elsewhere: placeButton(section, links, t),
@@ -146,7 +152,12 @@ export default async function ArtPage() {
         ) : null}
 
         {sections.map((section, i) => (
-          <section key={section.id} className="container pg-section pg-chapter pg-art-row" aria-labelledby={section.id}>
+          <section
+            key={section.id}
+            className="container pg-section pg-chapter pg-art-row"
+            aria-labelledby={section.id}
+            data-tracks={!section.uploaded.length && !section.film && section.tracks.length ? "" : undefined}
+          >
             <span className="orn-flourish" aria-hidden="true" />
             <div className="pg-art-words" data-enter="">
               <p className="pg-facet-no" aria-hidden="true">
@@ -211,6 +222,28 @@ export default async function ArtPage() {
                     </div>
                     <figcaption>{section.film.caption}</figcaption>
                   </figure>
+                </div>
+              ) : section.tracks.length ? (
+                // its tracks, each in a frame of its own, played from Bandcamp only when pressed
+                <div className="pg-media pg-tracks">
+                  {section.tracks.map((track, n) => (
+                    <figure key={`${n}-${track.url}`}>
+                      <div className="pg-mount" data-frame={frameFor(section.at + CHAPTER_OFFSET + n, true)}>
+                        <ArtTrack
+                          track={track}
+                          artist={section.title}
+                          from={t("art.track.from")}
+                          label={
+                            track.player
+                              ? fillIn(t("art.track.play"), { title: track.caption })
+                              : fillIn(t("art.ui.newTab"), { label: fillIn(t("art.track.open"), { title: track.caption }) })
+                          }
+                          sizes={TRACK_SIZES}
+                        />
+                      </div>
+                      <figcaption>{track.caption}</figcaption>
+                    </figure>
+                  ))}
                 </div>
               ) : section.pictures.length ? (
                 <div className="pg-media">

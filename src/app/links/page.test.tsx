@@ -54,6 +54,8 @@ describe("the Links page", () => {
     expect(document.body.textContent).not.toContain("A new button");
     // the rest as the code has them
     expect(texts(".bio-link-label")).toEqual(BIO_LINKS.map((link) => (link.href === CV_PATH ? "my cv" : link.label)));
+    // each label's words underlined in pencil line by line, as the button lifts
+    expect(texts(".bio-link-label > .bio-link-words")).toEqual(texts(".bio-link-label"));
     // and the roles under her name are the About row's
     expect(document.querySelector(".bio-roles")?.textContent).toBe("Maker · Writer");
   });

@@ -6,10 +6,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import type { ArtSection } from "@/lib/site/art";
+import { SECTIONS, type ArtSection } from "@/lib/site/art";
 import { ArtPlate } from "./ArtPlate";
 
-const PLATES: ArtSection["plate"][] = ["stage", "route", "chart", "screen", "shop"];
+const PLATES: ArtSection["plate"][] = ["stage", "route", "chart", "screen", "record", "shop", "easel"];
 
 function draw(plate: ArtSection["plate"]) {
   const host = document.createElement("div");
@@ -44,6 +44,10 @@ describe("ArtPlate", () => {
       expect(html).not.toMatch(/#[0-9a-f]{3,6}\b/i);
       expect(html).toContain("var(--k-");
     }
+  });
+
+  it("draws a plate for every chapter's own", () => {
+    for (const { id, plate } of SECTIONS) expect(PLATES, id).toContain(plate);
   });
 
   it("draws each plate's details: the route's footprints, the aerial's tips, the shop's striped awning", () => {
