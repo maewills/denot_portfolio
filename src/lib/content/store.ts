@@ -151,7 +151,7 @@ const workBodies = (pages: Record<string, RowPage>) =>
 /** An Art row's body, read as its chapter's paragraphs (each with its
  *  address when it is one link), cached as a Work row's is. */
 function getArtBody(page: RowPage): Promise<ArtLine[]> {
-  return unstable_cache(async () => readArtLines(await fetchBlockTree(page.id, listChildren)), ["art-body-v2", page.id, page.lastEdited], {
+  return unstable_cache(async () => readArtLines(await fetchBlockTree(page.id, listChildren)), ["art-body-v3", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
   })();
