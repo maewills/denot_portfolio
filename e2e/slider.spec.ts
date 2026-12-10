@@ -157,9 +157,14 @@ test.describe("on a phone", () => {
     await open(page);
     const box = (await page.locator('#experience-design img[src*="cat.webp"]').boundingBox())!;
     expect(Math.round(box.width)).toBe(380);
-    // the wash holds under the words, which take more of a phone's width
-    const fill = await page.locator(".img-wrap.is-after").evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(fill).toContain("62%");
+    // the wash holds under the words, which take more of a phone's width,
+    // as far as they go, and eases into the panel's colour only at the edge
+    const after = page.locator(".img-wrap.is-after");
+    const [pageBox, wordsBox] = await Promise.all([after.boundingBox(), page.locator(".xd-words").boundingBox()]);
+    const end = Math.ceil(wordsBox!.x + wordsBox!.width - pageBox!.x);
+    expect(end / pageBox!.width).toBeGreaterThan(0.6);
+    const fill = await after.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(fill).toMatch(new RegExp(`\\) ${end}px, rgb\\([^)]+\\) 100%\\)$`));
   });
 
   test("the area leaves vertical scrolling to the browser", async ({ page }) => {
