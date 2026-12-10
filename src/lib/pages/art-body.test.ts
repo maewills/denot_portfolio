@@ -81,6 +81,14 @@ describe("readArtLines", () => {
     expect(readArtLines([runs({ plain_text: "A drum", text: { content: "A drum", link: { url: TRACK } } })])).toEqual([{ text: "A drum", href: TRACK }]);
   });
 
+  it("says a link pasted as a mention by the linked page's title, as Notion shows it, and keeps its address", () => {
+    const mention = { type: "mention", plain_text: TRACK, href: TRACK, mention: { type: "link_mention", link_mention: { href: TRACK, title: "Tonight's a drum, by Birdie Jung" } } };
+    expect(readArtLines([{ id: "m1", type: "paragraph", paragraph: { rich_text: [mention] } } as unknown as ReadBlock])).toEqual([{ text: "Tonight's a drum, by Birdie Jung", href: TRACK }]);
+    // a mention with no title keeps the address as its words
+    const bare = { ...mention, mention: { type: "link_mention", link_mention: { href: TRACK } } };
+    expect(readArtLines([{ id: "m2", type: "paragraph", paragraph: { rich_text: [bare] } } as unknown as ReadBlock])).toEqual([{ text: TRACK, href: TRACK }]);
+  });
+
   it("gives a line with words outside the link, or with two links, its words alone", () => {
     expect(readArtLines([runs({ plain_text: "Listen to " }, { plain_text: "Tonight's a drum", href: TRACK })])).toEqual([{ text: "Listen to Tonight's a drum" }]);
     expect(readArtLines([runs({ plain_text: "One", href: TRACK }, { plain_text: " two", href: "https://example.com/two" })])).toEqual([{ text: "One two" }]);
