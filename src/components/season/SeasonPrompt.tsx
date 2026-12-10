@@ -83,6 +83,34 @@ function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: 
  * as night falls, and the page that starts again (store.ts) does not bring
  * it back. It drops once.
  */
+/**
+ * `card` takes the focus now if nothing has it, or later if what has it
+ * leaves the page while it is still out and the focus falls to nowhere.
+ * Browsers say nothing as a focused element is removed (no blur), so the
+ * page is watched until the focus goes anywhere, or the card goes. Returns
+ * the call that stops watching.
+ */
+export function keepFocusFrom(card: HTMLElement): () => void {
+  const take = () => card.focus({ preventScroll: true });
+  const holder = document.activeElement;
+  if (!holder || holder === document.body) {
+    take();
+    return () => {};
+  }
+  const stop = () => {
+    watch.disconnect();
+    document.removeEventListener("focusin", stop, true);
+  };
+  const watch = new MutationObserver(() => {
+    if (holder.isConnected) return;
+    stop();
+    if (card.isConnected && (!document.activeElement || document.activeElement === document.body)) take();
+  });
+  watch.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("focusin", stop, true);
+  return stop;
+}
+
 export function SeasonPrompt({ words }: { words: Words }) {
   const t = makeT(words);
   const season = useSeason();
@@ -203,11 +231,16 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // Take focus only if the visitor is not already somewhere else. The
     // bookmark itself takes it, so a screen reader reads it out and Tab goes
     // on to its first switch, with no ring drawn round a switch nobody chose.
-    if (document.activeElement === document.body) card.focus({ preventScroll: true });
-    if (prefersReducedMotion() || !canAnimate(card)) return;
+    // Where the visitor is can go away under them: the consent banner's
+    // button, pressed as the bookmark drops, leaves with its banner. The
+    // focus then falls to the page, which is nowhere, and the bookmark takes
+    // it as though it had been there all along.
+    const stopWatching = keepFocusFrom(card);
+    if (prefersReducedMotion() || !canAnimate(card)) return stopWatching;
     const runs = unroll(card, body, roll);
     unrollRef.current = runs;
     return () => {
+      stopWatching();
       unrollRef.current = [];
       runs.forEach((run) => run.cancel());
     };
