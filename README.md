@@ -269,6 +269,7 @@ Everything lives in `src/lib/analytics/`:
 - `config.ts`: the IDs, PostHog hosts and the list of production hostnames. The IDs are public by design, so they're in code, not in Vercel env vars, and every build gets them.
 - `consent.ts`: stores the visitor's choice in `localStorage` (`analytics-consent`).
 - `ga.ts`: loads gtag.js with Consent Mode v2. Analytics storage is granted on accept; ad storage, ad user data and ad personalisation are always denied.
+- `google-guard.ts`: closes the page to Google's tag the moment consent is withdrawn. gtag.js keeps sending without asking the `dataLayer` (its reports on itself, `/a` and `/td`, about one load in two hundred, and a last one as the page goes), and `ga-disable` stops only GA4's own hits, so the guard drops every request for Google's tag hosts at the browser's ways of sending (`sendBeacon`, `fetch`, and an image, script or frame's `src`) until the visitor accepts again. The site's own requests and its films (YouTube) pass.
 - `posthog-storage.ts`: `isPostHogStorageKey`, which recognises every cookie and storage key posthog-js writes, so withdrawal can remove them all.
 - `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `syncConsentFromStorage` (cross-tab sync).
 - `leaving.ts`: how a page went, as far as the page itself can tell: who took it away (the Navigation API's `navigate` event, with the calls that asked when it was code in the page) and what the visitor's own hands were doing (a reload key, the pointer gone up to the browser's buttons).
@@ -278,7 +279,7 @@ Everything lives in `src/lib/analytics/`:
 
 - **Production only.** Data is sent only from `denot.app` / `www.denot.app`, so local dev and Vercel preview deployments never skew the numbers. If the site gets a new domain, add it to `TRACKED_HOSTNAMES`.
 - **Ad-blocker resistant.** PostHog traffic goes through `/ingest/*` on our own domain (rewrites in `next.config.ts`, handled at Vercel's edge) instead of `*.posthog.com`.
-- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, stops its session replay, disables GA4, and deletes the `ph_<key>_posthog`, `_ga` and `_ga_*` cookies straight away. It also deletes everything PostHog keeps in localStorage and sessionStorage, including its own opt-out flag. Only the visitor's choice (`analytics-consent`, `cookie-consent`) stays. Nothing is set again on later visits.
+- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, stops its session replay, disables GA4, and deletes the `ph_<key>_posthog`, `_ga` and `_ga_*` cookies straight away. It also deletes everything PostHog keeps in localStorage and sessionStorage, including its own opt-out flag. Only the visitor's choice (`analytics-consent`, `cookie-consent`) stays. Nothing is set again on later visits. From that moment nothing more reaches Google from the page, not even what gtag.js had queued or its reports on itself (`google-guard.ts`). PostHog's last batch can still leave, through `/ingest`, with what it recorded while consent stood (the click on "Cookie settings" among it).
 - **Every open tab.** A choice made in one tab applies to the site's other open tabs too (`storage` event in `AnalyticsProvider`), so a forgotten tab can't keep tracking or recreate the cookies.
 - **PostHog starts opted out.** It's initialised with `opt_out_capturing_by_default` and `opt_out_persistence_by_default`, then opted in explicitly once the visitor has accepted. While it is opted out, PostHog's persistence is switched off: it deletes its cookie and storage, and every later write does nothing. **Keep both flags.** Without them, session replay keeps running after opt-out and rewrites the `ph_<key>_posthog` cookie (a fresh session id) on the next change to the page, right after it was deleted. Upgrading posthog-js doesn't change this; it behaves the same in current releases.
 - **SPA page views.** PostHog records route changes itself (`defaults: "2026-01-30"`). GA4 relies on enhanced measurement's *page changes based on browser history events*, which is on for this property. Keep it on.
@@ -336,7 +337,8 @@ The `script` rows, the reload key, the `top` pointer and an extension's backgrou
 ### Tests
 
 - `npm test` runs the unit tests:
-  - `src/lib/analytics/analytics.test.ts` (posthog-js mocked): consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and storage cleanup, cross-tab sync, event sanitising and link tracking.
+  - `src/lib/analytics/analytics.test.ts` (posthog-js mocked): consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and storage cleanup, cross-tab sync, event sanitising and link tracking, and that withdrawing closes the page to Google before gtag.js hears of it.
+  - `src/lib/analytics/google-guard.test.ts`: which addresses are Google's tag (and which are not: the site, its films, Google Fonts, look-alike hosts), and that each way of sending drops them while closed and lets everything else through.
   - `src/lib/analytics/posthog-consent.test.ts` (the **real** posthog-js in jsdom, network stubbed): Accept → Essential Only → Accept again. It checks what PostHog itself leaves in cookies, localStorage and sessionStorage, including after it tries to write again (session-id updates the way replay makes them).
   - `src/lib/analytics/leaving.test.ts` and `reloads.test.ts`: how a page went (who took it, where its code asked, the visitor's hands), and what a reloaded page says of the page before it: once, only after a reload of the same page moments ago, only with analytics accepted.
 - `npm run test:e2e` builds the site with `NEXT_PUBLIC_ANALYTICS_FORCE=true` (so tracking runs on localhost), serves it on port 3100 and checks real browser behaviour:
@@ -347,6 +349,7 @@ The `script` rows, the reload key, the `top` pointer and an extension's backgrou
   - Essential Only sends nothing;
   - withdrawing consent removes the cookies and PostHog's storage, and they stay gone (also after a reload);
   - withdrawing in one tab stops analytics in the site's other open tabs;
+  - once consent is withdrawn nothing more reaches Google from that page, gtag.js's reports on itself included (`?gtm_latency=1` has it send them on every load, not one in two hundred);
   - accepting again works;
   - what a page sends as it goes (a reload, a link out) reaches neither PostHog nor GA4;
   - a page that was reloaded says how it came about (`page_reloaded`): the browser's reload, the page's own code with where it asked, a reload key; nothing after a link or Back, and nothing kept or said without analytics accepted;
