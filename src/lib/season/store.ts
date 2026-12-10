@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, isSeason, seasonOrDefault, type Season } from "./season";
-import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
+import { CHOSEN_IN_KEY, FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { session } from "@/lib/safe-storage";
 
@@ -104,9 +104,15 @@ function emit(): void {
  */
 export function subscribeToSeason(listener: () => void): () => void {
   listeners.add(listener);
-  // Another tab changed its mind: follow it.
+  // Another tab changed its mind: follow it. A season chosen there is stored
+  // with its month, and choosing again the season already stored changes only
+  // the month (winter in December, winter again in March), so either key
+  // can be the news: the season to show is read afresh.
   const onStorage = (event: StorageEvent) => {
-    if (event.key === SEASON_KEY && isSeason(event.newValue)) applySeason(event.newValue);
+    if (event.key === SEASON_KEY || event.key === CHOSEN_IN_KEY) {
+      const season = readStoredSeason();
+      if (season) applySeason(season);
+    }
     if (event.key === FESTIVE_KEY) applyFestive(event.newValue === "on");
   };
   window.addEventListener("storage", onStorage);
@@ -154,10 +160,17 @@ function applyFestive(on: boolean): void {
  * React owns <html>: whenever it has to draw the page again in the browser
  * (a hydration that fails), it writes back the server's autumn and Festive
  * off. SeasonKeeper calls this on mounting, before the browser paints, so a
- * visitor never loses their season, or sees it flicker. Returns whether
+ * visitor never loses their season, or sees it flicker.
+ *
+ * It also moves the page on to a new season: a choice holds for the season
+ * it was made in (readStoredSeason), so a page left open as the season turns
+ * shows the new one when the visitor comes back to it (SeasonKeeper calls
+ * this again then). Never while a change of season is on its way (dusk, or
+ * the page starting again): that change is the visitor's. Returns whether
  * anything had to be put back.
  */
 export function restoreStoredSeason(): boolean {
+  if (pending !== null) return false;
   const season = readStoredSeason() ?? DEFAULT_SEASON;
   const festive = readFestive();
   const root = document.documentElement;

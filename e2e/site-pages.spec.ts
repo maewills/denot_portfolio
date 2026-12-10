@@ -969,6 +969,9 @@ test.describe("background pictures on a phone", () => {
           window.localStorage.setItem("cookie-consent", "essential");
           window.localStorage.setItem("denot-season-asked", "1");
           window.localStorage.setItem("denot-season", chosen);
+          // chosen this month: it holds (docs/seasons.md)
+          const now = new Date();
+          window.localStorage.setItem("denot-season-month", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
           window.localStorage.setItem("denot-decorations", "on");
         } catch {}
       }, season);

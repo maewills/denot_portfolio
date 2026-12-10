@@ -6,10 +6,17 @@
 
 import { local } from "@/lib/safe-storage";
 
-import { isSeason, type Season } from "./season";
+import { isSeason, monthOf, seasonToShow, visitorHemisphere, type Season } from "./season";
 
 /** The chosen season: "autumn" | "winter" | "spring" | "summer". */
 export const SEASON_KEY = "denot-season";
+/**
+ * The month it was chosen in, on the visitor's own clock: "2026-12". The
+ * choice holds for the rest of that season; after it, the site follows the
+ * calendar (seasonToShow in season.ts). Absent on a choice made before
+ * months were stored, in December 2026.
+ */
+export const CHOSEN_IN_KEY = "denot-season-month";
 /** "on" while Festive decorations are switched on; absent otherwise. */
 export const FESTIVE_KEY = "denot-decorations";
 /**
@@ -36,12 +43,19 @@ function write(key: string, value: string | null): void {
   else local.set(key, value);
 }
 
-export function readStoredSeason(): Season | null {
-  const value = read(SEASON_KEY);
-  return isSeason(value) ? value : null;
+/**
+ * The season to show a visitor who has chosen one, at `now`: their choice
+ * for the rest of the season they made it in, the season outside their window
+ * after that (seasonToShow). Null for a visitor who never chose: autumn.
+ */
+export function readStoredSeason(now: Date = new Date()): Season | null {
+  const choice = read(SEASON_KEY);
+  return isSeason(choice) ? seasonToShow(choice, read(CHOSEN_IN_KEY), now, visitorHemisphere()) : null;
 }
 
-export function writeStoredSeason(season: Season): void {
+/** Remembers a choice of season, and the month it was made in. */
+export function writeStoredSeason(season: Season, now: Date = new Date()): void {
+  write(CHOSEN_IN_KEY, monthOf(now));
   write(SEASON_KEY, season);
 }
 
