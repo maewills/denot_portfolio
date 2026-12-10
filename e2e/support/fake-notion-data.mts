@@ -20,7 +20,8 @@
  *   home page's words (PAGE_BODIES): a shorter What I do, a job added to the
  *   code's, a new closing, a new bio, a button's new note, a privacy
  *   section renamed with a bold label of its own, a whole list and a new
- *   footnote, and the home page's subtitle and About's first paragraph; an
+ *   footnote, and the home page's subtitle and About's first paragraph and
+ *   title (its Site Copy row edited since, so the row's words show); an
  *   unticked CV row and a row for a page the site does not have, which it
  *   must never read;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
@@ -52,15 +53,19 @@ export const FAKE_INTRO = "Field-tested notes from the Denot workshop, written i
  * What an editor changed in the stand-in's Site Copy, to show each rule
  * (src/lib/copy/slots.ts). e2e/site-copy.spec.ts checks each one.
  */
-export const COPY_EDITS: Record<string, { text: string; published?: boolean }> = {
+export const COPY_EDITS: Record<string, { text: string; published?: boolean; edited?: string }> = {
   // a ticked row's words replace the code's
   "about.pullquote": { text: "Every word on this page is a row in Notion." },
   // a ticked row left blank hides a list item…
   "privacy.use.4": { text: "" },
   // …but never a heading: it keeps the code's words
   "privacy.use.title": { text: "" },
-  // an unticked row is never read: the code's words show
+  // an unticked row is never read: the code's words show…
   "terms.title": { text: "Words nobody published", published: false },
+  // …but a line that can go comes off its page: About's fourth paragraph on the home page
+  "about.body.4": { text: "Merged into the paragraph before, so unticked", published: false },
+  // edited after the home page's body was written: the newest edit wins over the body's line
+  "about.title": { text: "A studio of one, by lantern light", edited: "2026-12-05T18:01:00.000Z" },
   // a project's words, and a case study's own, are rows like any other
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
@@ -95,7 +100,7 @@ const EM = "\u2014";
 /** The share pictures the stand-in's Site Copy rows hold, by slot. */
 export const SHARE_PICTURES: Record<string, string> = {
   "meta.site.image": "share-site.jpg",
-  "meta.merge.image": "share-merge.jpg",
+  "meta.terms.image": "share-terms.jpg",
 };
 
 /** Pictures uploaded to a frame's Site Copy row, by slot: the way pictures of
@@ -288,6 +293,8 @@ type Row = {
   client?: string;
   theme?: string;
   created: string;
+  /** when the row was last edited; every other row, and every block, at EDITED */
+  edited?: string;
 };
 
 function rows(base: string): Row[] {
@@ -379,7 +386,7 @@ function rows(base: string): Row[] {
 
 /** Page rows beside the About row: the CV's, the Links page's, Privacy's
  *  and the home page's, whose bodies are those pages' words
- *  (src/lib/notion/page-body.ts); an unticked CV row, never fetched; and a
+ *  (src/lib/pages/page-body.ts); an unticked CV row, never fetched; and a
  *  row for a page the site does not have, never read. */
 const PAGE_ROWS: Row[] = [
   { id: fakeId("page:cv"), kind: "Page", title: "CV", published: true, slug: "cv", created: "2026-11-05T09:00:00.000Z" },
@@ -435,11 +442,13 @@ function pageBodies(): Record<string, Spec[]> {
       b("divider"),
       p(t("Written by lantern light, and read again each autumn.")),
     ],
-    // the hero's subtitle, as a field; About's first paragraph, the rest kept
+    // the hero's subtitle, as a field; About's first paragraph, the rest
+    // kept; and About's title, written before its Site Copy row was edited
     [fakeId("page:home")]: [
       h(2, "Hero"),
       p(t("Subtitle: Lanterns for the strange.")),
       h(2, "About"),
+      p(t("Title: A title written before her row was edited")),
       p(t("Led by Megan Aileen Williams, who still trims every wick herself.")),
     ],
     [fakeId("page:cv-draft")]: [h(2, "What I do"), li("Never shown")],
@@ -529,7 +538,7 @@ function artRows(base: string): Row[] {
 export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
 
 /** Each Work row's Title: the work's name, as the site already has it, so a
- *  row that changes nothing else changes nothing (src/lib/site/work-words.ts). */
+ *  row that changes nothing else changes nothing (src/lib/pages/work-words.ts). */
 const WORK_NAMES: Record<string, string> = {
   starboard: "Starboard Manifest",
   repothem: "REPO THEM",
@@ -580,6 +589,7 @@ function copyRows(base: string): Row[] {
       title: key,
       published: edit?.published ?? true,
       text: edit ? edit.text : words,
+      ...(edit?.edited ? { edited: edit.edited } : {}),
       ...(COPY_LINKS[key] ? { link: COPY_LINKS[key] } : {}),
       ...(picture ? { image: [{ name: picture, ...hosted(base, picture) }] } : {}),
       created: "2026-09-02T09:00:00.000Z",
@@ -620,7 +630,7 @@ function pageOf(row: Row): FakePage {
     object: "page",
     id: row.id,
     created_time: row.created,
-    last_edited_time: EDITED,
+    last_edited_time: row.edited ?? EDITED,
     in_trash: false,
     archived: false,
     icon: row.icon ?? null,
@@ -730,7 +740,7 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#150c2a"/><circle cx="${w * 0.7}" cy="${h * 0.42}" r="${h * 0.22}" fill="#d4b860"/><circle cx="${w * 0.74}" cy="${h * 0.38}" r="${h * 0.2}" fill="#150c2a"/></svg>`,
   },
-  "share-merge.jpg": {
+  "share-terms.jpg": {
     w: 1200,
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${150 + i * 240}" y="${h / 2 - 80}" width="160" height="160" rx="24" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515"][i]}"/>`).join("")}</svg>`,
@@ -795,7 +805,7 @@ export function picture(name: string): Promise<{ bytes: Buffer; type: string } |
       if (key === "grid-template.pdf") return { bytes: Buffer.from("%PDF-1.4\n% stand-in\n"), type: "application/pdf" };
       const scene = SCENES[key];
       if (!scene) return null;
-      const sharp = require("sharp") as typeof import("sharp").default;
+      const sharp = require("sharp") as typeof import("sharp");
       const bytes = await sharp(Buffer.from(scene.svg(scene.w, scene.h))).jpeg({ quality: 88 }).toBuffer();
       return { bytes, type: "image/jpeg" };
     })();

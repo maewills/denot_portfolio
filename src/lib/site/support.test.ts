@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findProject } from "@/data/projects";
+import { findProject } from "@/lib/site/projects";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 import { BIO_LINKS } from "./links";

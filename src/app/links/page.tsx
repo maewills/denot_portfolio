@@ -5,16 +5,18 @@ import Link from "next/link";
 import "./links.css";
 import { BioMotion } from "@/components/links/BioMotion";
 import { BioScene } from "@/components/links/BioScene";
-import { SocialIcon, type IconName } from "@/components/SocialIcon";
-import { JsonLd } from "@/components/field-notes/JsonLd";
+import { SocialIcon } from "@/components/SocialIcon";
+import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
-import { sitePageMetadata } from "@/lib/copy/metadata";
-import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
+import { sitePageMetadata } from "@/lib/seo/metadata";
+import { bioLinksWithWords, personWithWords, profilesWithWords } from "@/lib/copy/profile";
+import { wordsFor } from "@/lib/copy/slots";
+import { LINKS_SLOTS } from "@/lib/copy/surfaces";
+import { fillIn } from "@/lib/copy/reader";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
-import { breadcrumbJsonLd } from "@/lib/site/jsonld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";
 import { LINKS_PATH, PERSON } from "@/lib/site/person";
 
@@ -42,9 +44,7 @@ const RING_PATH = `M100 ${100 - RING_RADIUS}a${RING_RADIUS} ${RING_RADIUS} 0 1 1
 export default async function LinksPage() {
   const { copy, notes, people } = await getSiteContent();
   const portrait = portraitOf(people);
-  const t = makeT(
-    resolveCopy(copy, ["links.", "profile.", "ex.bookplate.", "meta.site.author", "footer.legal.privacy", "jsonld.crumb.links"]),
-  );
+  const t = wordsFor(copy, LINKS_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const links: BioLink[] = bioLinksWithWords(t);
@@ -73,7 +73,7 @@ export default async function LinksPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 className="bio-avatar"
-                {...picture(portrait.src, 96, { eager: true })}
+                {...pictureProps(portrait.src, 96, { eager: true })}
                 alt={name}
                 width={96}
                 height={96}
@@ -130,7 +130,7 @@ export default async function LinksPage() {
                   data-social={profile.id}
                   aria-label={fillIn(t("links.ui.profile"), { label: profile.label, handle: profile.handle })}
                 >
-                  <SocialIcon name={profile.id as IconName} />
+                  <SocialIcon name={profile.id} />
                 </a>
               </li>
             ))}

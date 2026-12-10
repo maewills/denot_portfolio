@@ -8,13 +8,13 @@
  * 1 is the page turned over to the left.
  */
 
+import { clamp } from "@/lib/clamp";
+
 export type FolioMode = "spread" | "leaf";
 export type TurnMethod = "click" | "drag" | "key" | "nav" | "catchword";
 
 /** Below this width the book is one page at a time. Mirrors Folio.module.css. */
 export const SPREAD_MIN_WIDTH = 900;
-
-export const clamp = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value));
 
 export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOut = (t: number): number => 1 - Math.pow(1 - t, 3);
@@ -142,25 +142,4 @@ export function turnTarget(index: number, dir: 1 | -1, count: number): number | 
 
 export function modeForWidth(width: number): FolioMode {
   return width >= SPREAD_MIN_WIDTH ? "spread" : "leaf";
-}
-
-const NUMERALS: [number, string][] = [
-  [10, "X"],
-  [9, "IX"],
-  [5, "V"],
-  [4, "IV"],
-  [1, "I"],
-];
-
-/** Plate numbers are set in roman numerals. */
-export function roman(value: number): string {
-  let rest = Math.max(0, Math.floor(value));
-  let out = "";
-  for (const [amount, numeral] of NUMERALS) {
-    while (rest >= amount) {
-      out += numeral;
-      rest -= amount;
-    }
-  }
-  return out;
 }

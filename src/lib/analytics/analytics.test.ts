@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // posthog-js stand-in: records calls and mimics __loaded / consent state.
-// (posthog-consent.test.ts runs the same flows against the real SDK.)
+// (posthog-consent.test.ts runs the same flows against the real SDK, and
+// posthog-lazy.test.ts what happens while posthog-js is on its way.)
 const ph = vi.hoisted(() => ({
   __loaded: false,
   config: {} as { opt_out_capturing_by_default?: boolean },
@@ -19,9 +20,10 @@ vi.mock("posthog-js", () => ({ default: ph }));
 import {
   EVENTS,
   canTrack,
-  handleConsentStorageChange,
-  handleLinkClick,
+  syncConsentFromStorage,
+  trackLinkClick,
   isPostHogStorageKey,
+  postHogSettled,
   setAnalyticsConsent,
   startAnalytics,
   stopAnalytics,
@@ -38,6 +40,8 @@ import {
   writeConsent,
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
+import { WORK_PATH } from "@/lib/site/person";
+import { forgetHeldForTests } from "@/lib/safe-storage";
 
 const PH_OPT_OUT_FLAG = `__ph_opt_in_out_${POSTHOG_KEY}`;
 const PH_PERSISTENCE = `ph_${POSTHOG_KEY}_posthog`;
@@ -86,9 +90,33 @@ beforeEach(() => {
   history.replaceState(null, "", "/");
 });
 
+// posthog-js is fetched the first time analytics start: fetch it once here,
+// so every test below sees PostHog as a page does once it has arrived.
+beforeAll(async () => {
+  writeConsent(true);
+  startAnalytics();
+  await postHogSettled();
+});
+
 afterEach(() => {
   vi.unstubAllEnvs();
+  forgetHeldForTests();
 });
+
+/** Storage as private browsing or switched-off cookies leave it: every use throws. */
+function blockStorage() {
+  for (const method of ["getItem", "setItem", "removeItem", "key"] as const) {
+    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+  }
+  // The stand-in keeps its own consent flag in storage; blocked, it keeps it here.
+  let phFlag: boolean | null = null;
+  ph.opt_in_capturing.mockImplementation(() => void (phFlag = true));
+  ph.opt_out_capturing.mockImplementation(() => void (phFlag = false));
+  ph.reset.mockImplementation(() => void (phFlag = null));
+  ph.has_opted_out_capturing.mockImplementation(() => phFlag !== true);
+}
 
 describe("consent storage", () => {
   it("is unset until the visitor chooses", () => {
@@ -121,6 +149,15 @@ describe("consent storage", () => {
     });
     expect(readConsent()).toBe("unset");
     expect(() => writeConsent(true)).not.toThrow();
+  });
+
+  it("holds the choice for this page view where storage is blocked", () => {
+    blockStorage();
+    expect(readConsent()).toBe("unset");
+    writeConsent(true);
+    expect(readConsent()).toBe("granted");
+    writeConsent(false);
+    expect(readConsent()).toBe("denied");
   });
 
   it("reopens the banner via a window event", () => {
@@ -321,6 +358,36 @@ describe("stopAnalytics", () => {
   });
 });
 
+describe("with storage blocked (private browsing, cookies switched off)", () => {
+  it("Accept All still starts both tools for this page view", () => {
+    blockStorage();
+    setAnalyticsConsent(true);
+    expect(canTrack()).toBe(true);
+    expect(ph.init).toHaveBeenCalledOnce();
+    expect(ph.opt_in_capturing).toHaveBeenCalledOnce();
+    expect(gtagScripts()).toHaveLength(1);
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(false);
+    track(EVENTS.contactClicked, { method: "email" });
+    expect(ph.capture).toHaveBeenCalledWith("contact_clicked", { method: "email" });
+  });
+
+  it("Essential Only still starts nothing, and stops what Accept All started", () => {
+    blockStorage();
+    setAnalyticsConsent(false);
+    expect(canTrack()).toBe(false);
+    expect(ph.init).not.toHaveBeenCalled();
+    expect(gtagScripts()).toHaveLength(0);
+
+    setAnalyticsConsent(true);
+    setAnalyticsConsent(false);
+    expect(canTrack()).toBe(false);
+    expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
+    expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+    track(EVENTS.contactClicked, { method: "email" });
+    expect(ph.capture).not.toHaveBeenCalled();
+  });
+});
+
 describe("isPostHogStorageKey", () => {
   it("matches every key posthog-js writes", () => {
     for (const key of [
@@ -354,7 +421,7 @@ describe("consent changes from other tabs", () => {
   it("stops both tools when another tab withdraws consent", () => {
     setAnalyticsConsent(true);
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "false"); // written by the other tab
-    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "false"));
+    syncConsentFromStorage(storageEvent(ANALYTICS_CONSENT_KEY, "false"));
 
     expect(ph.reset).toHaveBeenCalledOnce();
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
@@ -363,7 +430,7 @@ describe("consent changes from other tabs", () => {
 
   it("starts both tools when another tab accepts", () => {
     localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
-    handleConsentStorageChange(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
+    syncConsentFromStorage(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
 
     expect(ph.init).toHaveBeenCalledOnce();
     expect(ph.has_opted_out_capturing()).toBe(false);
@@ -373,7 +440,7 @@ describe("consent changes from other tabs", () => {
   it("stops both tools when another tab clears all storage", () => {
     setAnalyticsConsent(true);
     localStorage.clear();
-    handleConsentStorageChange(storageEvent(null, null));
+    syncConsentFromStorage(storageEvent(null, null));
 
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
@@ -381,7 +448,7 @@ describe("consent changes from other tabs", () => {
 
   it("ignores unrelated storage changes", () => {
     setAnalyticsConsent(true);
-    handleConsentStorageChange(storageEvent("something-else", "1"));
+    syncConsentFromStorage(storageEvent("something-else", "1"));
 
     expect(ph.reset).not.toHaveBeenCalled();
     expect(ph.opt_out_capturing).not.toHaveBeenCalled();
@@ -409,6 +476,17 @@ describe("track", () => {
     track(EVENTS.caseStudyOpened, { project: "Starboard", project_index: 0 });
     expect(ph.capture).toHaveBeenCalledWith("case_study_opened", { project: "Starboard", project_index: 0 });
     expect(dataLayer().at(-1)).toEqual(["event", "case_study_opened", { project: "Starboard", project_index: 0 }]);
+  });
+
+  it("sent with consent before analytics has started, starts it and is sent", () => {
+    writeConsent(true);
+    expect(ph.init).not.toHaveBeenCalled();
+    track(EVENTS.caseStudyOpened, { project: "Starboard", project_index: 0 });
+    expect(ph.init).toHaveBeenCalledOnce();
+    expect(ph.capture).toHaveBeenCalledWith("case_study_opened", { project: "Starboard", project_index: 0 });
+    expect(dataLayer().at(-1)).toEqual(["event", "case_study_opened", { project: "Starboard", project_index: 0 }]);
+    track(EVENTS.contactClicked, { location: "hero" });
+    expect(ph.init).toHaveBeenCalledOnce();
   });
 
   it("sends an event at once, by beacon, when the page is about to go", () => {
@@ -458,13 +536,13 @@ describe("conversion link tracking", () => {
   const stopNavigation = (e: Event) => e.preventDefault();
 
   beforeEach(() => {
-    document.addEventListener("click", handleLinkClick, true);
+    document.addEventListener("click", trackLinkClick, true);
     document.addEventListener("click", stopNavigation);
     setAnalyticsConsent(true);
   });
 
   afterEach(() => {
-    document.removeEventListener("click", handleLinkClick, true);
+    document.removeEventListener("click", trackLinkClick, true);
     document.removeEventListener("click", stopNavigation);
   });
 
@@ -536,10 +614,25 @@ describe("conversion link tracking", () => {
   });
 
   it("tracks portfolio clicks, falling back to the page path", () => {
-    history.replaceState(null, "", "/merge");
+    history.replaceState(null, "", "/cv");
     document.body.innerHTML = `<a href="/portfolio" target="_blank">Portfolio</a>`;
     click(document.querySelector("a")!);
-    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "/merge", label: "Portfolio" });
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "/cv", label: "Portfolio" });
+  });
+
+  it("tracks the Work page's own links as portfolio clicks too, but not a piece of work's page", () => {
+    document.body.innerHTML = `
+      <nav data-track-location="nav"><a href="${WORK_PATH}">Work</a></nav>
+      <footer data-track-location="footer"><a href="${WORK_PATH}#plates">All the work</a></footer>
+      <a href="${WORK_PATH}/starboard">Starboard</a>`;
+    const [nav, footer, piece] = [...document.querySelectorAll("a")];
+    click(nav);
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "nav", label: "Work" });
+    click(footer);
+    expect(ph.capture).toHaveBeenCalledWith("portfolio_opened", { location: "footer", label: "All the work" });
+    ph.capture.mockClear();
+    click(piece);
+    expect(ph.capture).not.toHaveBeenCalled();
   });
 
   it("ignores other links", () => {

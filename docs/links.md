@@ -71,7 +71,7 @@ where CSS can; nothing follows the mouse. Every button and profile works.
 ## The layers
 
 `scripts/links-scene.py` cuts the hero painting
-(`public/denot background transparent bottonm.png`, the one the home page
+(`public/scenes/hero-landscape.png`, the one the home page
 opens on) into five layers in `public/links`, back to front:
 
 | Layer | What is in it | Depth |
@@ -135,8 +135,10 @@ When the painting is replaced, or a seam shows:
 npm run links:scene
 ```
 
-It needs Python 3 with Pillow, NumPy and SciPy (`pip install pillow numpy
-scipy`). Give it a folder to see what it did:
+It needs Python 3 with Pillow, NumPy and SciPy, at the versions in
+`scripts/requirements.txt` (`pip install -r scripts/requirements.txt`): with
+those it cuts the committed layers byte for byte. Give it a folder to see
+what it did:
 
 ```bash
 python3 scripts/links-scene.py /tmp/links-preview
@@ -146,9 +148,9 @@ That writes each layer over a checkerboard, the layers stacked at rest
 (which must match the painting), and the scene pulled apart both ways, to
 check for ghosts by eye. The zones in `covers()` are fractions of the
 painting: a new painting may need them moved. Copy the fade stops it prints
-into the mask on `.bio-scene-frame`. Depths live in two places, the script's
-`DEPTH` and `SCENE_LAYERS` in `src/lib/links/parallax.ts`; a test fails if
-they differ.
+into the mask on `.bio-scene-frame`. The layers' depths and the drifting
+leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
+`src/lib/bio-scene/parallax.ts` both read.
 
 ## Where the code is
 
@@ -158,13 +160,13 @@ they differ.
 | `src/app/links/links.css` | Every style on the page: the landscape, the card, the buttons, the drift, reduced motion |
 | `src/components/links/BioScene.tsx` | The landscape's markup, and the drift's pieces (`DRIFT`, the same on every render) |
 | `src/components/links/BioMotion.tsx` | What follows the mouse and the tilt, the scroll fallback, the buttons' lean and the ring of ink |
-| `src/lib/links/parallax.ts` | The layers, their depths, and the sums |
+| `src/lib/bio-scene/parallax.ts` | The layers, their depths, and the sums |
 | `scripts/links-scene.py` | Cuts the layers and the leaf sprites |
 | `public/links/` | The layers and the leaves it writes |
 
 ## Tests
 
-- `src/lib/links/parallax.test.ts`: the sums (easing that is the same at any
+- `src/lib/bio-scene/parallax.test.ts`: the sums (easing that is the same at any
   frame rate, scroll progress, pointer and tilt, each layer's shift, the
   button's lean), and that the script, the stylesheet and the code agree on
   the depths, the order, the scroll travel and the fade, and that every

@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { studyOrder } from "@/lib/site/book";

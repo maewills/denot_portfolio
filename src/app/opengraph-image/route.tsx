@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
 
 import { getSiteContent } from "@/lib/content/store";
-import { personWithWords } from "@/lib/copy/pages";
-import { copyText, type SlotKey } from "@/lib/copy/slots";
+import { personWithWords } from "@/lib/copy/profile";
+import { copyReader } from "@/lib/copy/slots";
 
 /**
  * The share card a page uses when Notion has no picture for it
- * (drawnPicture, src/lib/copy/metadata.ts): her name, the four roles and the
+ * (drawnPicture, src/lib/seo/metadata.ts): her name, the four roles and the
  * studio, on the site's paper. Its words are Site Copy slots.
  *
  * A route of its own, not Next's `opengraph-image` file: that file would be
@@ -18,7 +18,7 @@ export const revalidate = 60;
 
 export async function GET() {
   const { copy } = await getSiteContent();
-  const t = (key: SlotKey) => copyText(copy, key);
+  const t = copyReader(copy);
   const person = personWithWords(t);
   return new ImageResponse(
     (

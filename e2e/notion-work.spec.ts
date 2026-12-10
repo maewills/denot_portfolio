@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * A Work row's words set in Notion (src/lib/site/work-words.ts): its Title,
+ * A Work row's words set in Notion (src/lib/pages/work-words.ts): its Title,
  * Work Type, Description, Year, Role and Link fill its work's slots wherever
  * they show, and its Theme files the work under another chapter of the Work
  * page. The stand-in's rows (WORK_WORDS in e2e/support/fake-notion-data.mts)

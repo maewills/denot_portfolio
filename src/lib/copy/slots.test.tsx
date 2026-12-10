@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { fillNodes } from "./nodes";
-import { DEFAULT_COPY, HIDEABLE } from "./site-copy";
-import { copyText, fillIn, isHideable, makeT, resolveCopy, type SiteCopy } from "./slots";
-import { COOKIE_SLOTS, FRAME_SLOTS, FOLLOW_SLOTS, HOME_SLOTS, MERGE_SLOTS, STUDY_SLOTS } from "./surfaces";
+import { DEFAULT_COPY, HIDEABLE, defaultWords, type SlotKey } from "./site-copy";
+import { copyReader, copyText, hasDefault, isHideable, resolveCopy, wordsFor, type SiteCopy } from "./slots";
+import { fillIn } from "./reader";
+import { makeT } from "./words";
+import * as SURFACES from "./surfaces";
 
 describe("a slot's words", () => {
   it("are a ticked row's words", () => {
@@ -34,7 +36,13 @@ describe("a slot's words", () => {
 
   it("are the code's words for a slot made from a data file, too", () => {
     expect(copyText({}, "book.project.starboard.name")).toBe(DEFAULT_COPY["book.project.starboard.name"]);
-    expect(copyText({ "merge.title": "Merge, from Notion" }, "merge.title")).toBe("Merge, from Notion");
+    expect(copyText({ "book.project.starboard.name": "Starboard, from Notion" }, "book.project.starboard.name")).toBe("Starboard, from Notion");
+  });
+
+  it("are read the same through a copy reader", () => {
+    const copy = { "hero.title": "Denot, from Notion", "privacy.use.4": "" };
+    const t = copyReader(copy);
+    for (const key of ["hero.title", "privacy.use.4", "meta.site.title"] as const) expect(t(key)).toBe(copyText(copy, key));
   });
 });
 
@@ -59,10 +67,27 @@ describe("resolveCopy", () => {
     expect(resolveCopy(copy, ["nav."])["nav.links.work"]).toBe(DEFAULT_COPY["nav.links.work"]);
   });
 
-  it("gives each surface its slots, and every slot is drawn by some surface or page", () => {
-    const surfaces = [...HOME_SLOTS, ...STUDY_SLOTS, ...FRAME_SLOTS, ...COOKIE_SLOTS, ...MERGE_SLOTS, "legal.", "privacy.", "terms.", "meta.", "jsonld.", "field-notes.", ...FOLLOW_SLOTS, "profile.", "cv.", "portfolio.", "art.", "links.", "support."];
-    const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => (p.endsWith(".") ? k.startsWith(p) : k === p)));
+  /** Read outside the surfaces' lists, slot by slot: by the metadata and the structured data. */
+  const READ_ELSEWHERE = ["meta.", "jsonld."];
+  const claims = (key: string, prefix: string) => (prefix.endsWith(".") ? key.startsWith(prefix) : key === prefix);
+
+  it("every slot is drawn by some surface or page", () => {
+    const surfaces = [...Object.values(SURFACES).flat(), ...READ_ELSEWHERE];
+    const unclaimed = Object.keys(DEFAULT_COPY).filter((k) => !surfaces.some((p) => claims(k, p)));
     expect(unclaimed).toEqual([]);
+  });
+
+  it("every surface's list names only slots there are: no prefix or key in it matches none", () => {
+    const keys = Object.keys(DEFAULT_COPY);
+    const dead = Object.entries(SURFACES).flatMap(([name, slots]) => slots.filter((p) => !keys.some((k) => claims(k, p))).map((p) => `${name}: ${p}`));
+    expect(dead).toEqual([]);
+  });
+
+  it("wordsFor reads a page's slots, Notion's words before the code's, and only those", () => {
+    const t = wordsFor({ "terms.title": "Notion's terms" }, SURFACES.TERMS_SLOTS);
+    expect(t("terms.title")).toBe("Notion's terms");
+    expect(t("legal.back")).toBe(DEFAULT_COPY["legal.back"]);
+    expect(() => t("nav.links.work")).toThrow();
   });
 });
 
@@ -70,7 +95,7 @@ describe("the registry", () => {
   it("holds every slot's words, trimmed, never blank", () => {
     const entries = Object.entries(DEFAULT_COPY);
     expect(entries.length).toBeGreaterThan(450);
-    for (const [key, value] of entries) {
+    for (const [key, value = ""] of entries) {
       expect(key, key).toMatch(/^[a-z][a-zA-Z0-9-]*(\.[a-zA-Z0-9-]+)+$/);
       expect(value.trim(), key).toBe(value);
       expect(value, key).not.toBe("");
@@ -105,8 +130,8 @@ describe("fillNodes", () => {
   });
 
   it("keeps each piece of the sentence its own text node, as the JSX it replaced", () => {
-    const pieces = fillNodes("Healed in {merges} merges · ✦ {clarity} clarity", { merges: 12, clarity: 40 }) as unknown[];
-    expect(pieces.filter((p) => typeof p === "string")).toEqual(["Healed in ", " merges · ✦ ", " clarity"]);
+    const pieces = fillNodes("Kept for {months} months · up to {years} years", { months: 12, years: 2 }) as unknown[];
+    expect(pieces.filter((p) => typeof p === "string")).toEqual(["Kept for ", " months · up to ", " years"]);
     // JSX's `{" "}` before a button: the space is a node of its own
     const apart = fillNodes("At any time: {button}.", { button: <button>Settings</button> }, { spaceApart: ["button"] }) as unknown[];
     expect(apart.filter((p) => typeof p === "string")).toEqual(["At any time:", " ", "."]);
@@ -115,5 +140,26 @@ describe("fillNodes", () => {
 
   it("leaves a blank it has no element for as written", () => {
     expect(renderToStaticMarkup(<p>{fillNodes("At {place}.", {})}</p>)).toBe("<p>At {place}.</p>");
+  });
+});
+
+describe("the slot keys", () => {
+  it("are the written keys, the keys made from data, and the items of the written lists, and no others", () => {
+    const written: SlotKey = "privacy.use.title";
+    const item: SlotKey = "privacy.use.7";
+    const made: SlotKey = "cv.job.3.title";
+    // @ts-expect-error a list the code never wrote
+    const misspelt: SlotKey = "privacy.uses.3";
+    // @ts-expect-error a key nothing makes
+    const unknown: SlotKey = "hero.nothing";
+    expect([written, item, made, misspelt, unknown]).toHaveLength(5);
+  });
+
+  it("read as text, find the code's words only for a slot it has", () => {
+    expect(hasDefault("hero.title")).toBe(true);
+    expect(hasDefault("privacy.use.99")).toBe(false);
+    expect(hasDefault("toString")).toBe(false);
+    expect(defaultWords("hero.title")).toBe(DEFAULT_COPY["hero.title"]);
+    expect(defaultWords("constructor")).toBeUndefined();
   });
 });

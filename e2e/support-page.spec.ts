@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
+import { frames, scrollRest } from "./support/settle";
 
 /**
  * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
@@ -179,8 +180,8 @@ test.describe("the sponsor page", () => {
     const before = await page.evaluate(() => window.scrollY);
     await page.mouse.move(20, viewport.height / 2);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await frames(page, 3);
+    expect(await scrollRest(page)).toBe(before);
 
     await page.keyboard.press("Tab");
     await expect(panel).toBeFocused();
@@ -326,7 +327,9 @@ test.describe("the ways to it", () => {
     await expect(icons).toHaveCount(5);
     for (const icon of await icons.all()) {
       await expect(icon).toHaveAttribute("aria-label", /\S/);
-      await expect(icon).toHaveAttribute("title", /\S/);
+      // named on a slip above it, not by the browser's own tooltip as well
+      await expect(icon).not.toHaveAttribute("title");
+      await expect(icon.locator("xpath=..")).toHaveAttribute("data-tip", (await icon.getAttribute("aria-label"))!);
       await expect(icon.locator("svg[data-icon]")).toHaveCount(1);
       const box = await icon.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -368,7 +371,6 @@ test.describe("no em dashes in the site's own words", () => {
     "/field-notes/notes-on-the-merge-game",
     "/privacy",
     "/terms",
-    "/merge",
   ];
 
   test("in any page's title, words, share card or structured data", async ({ page }) => {

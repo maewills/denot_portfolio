@@ -58,7 +58,7 @@ While it is open:
 
 - **The page holds still beneath it.** It does not scroll, and everything
   outside the nav is inert: no finger, wheel or Tab key reaches it
-  (`holdPage()` in `src/lib/page-hold.ts`, which also stops the desktop's
+  (`holdPage()` in `src/lib/motion/page-hold.ts`, which also stops the desktop's
   smooth scroller). Closing it gives the page back where it was.
 - **Escape closes it** and hands the keyboard back to the menu button. So
   does choosing a chapter, and the window growing wide enough for the
@@ -79,7 +79,7 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
 |---|---|
 | `src/components/Nav.tsx` | The bar, the desktop links, the phone menu and its button |
 | `src/components/nav-links.ts` | The links, where each points from the page it is on, and which is current |
-| `src/lib/page-hold.ts` | Holding the page still and out of reach under the sheet |
+| `src/lib/motion/page-hold.ts` | Holding the page still and out of reach under the sheet |
 | `src/app/globals.css`, "The phone menu" | The sheet, the contents page, and what `data-menu` changes |
 | `src/components/season/SeasonControls.tsx` | The season picker, in the bar at every width |
 
@@ -88,7 +88,7 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
 - `npm test`: `src/components/Nav.test.tsx` (the links as served on every
   page, whatever path the server is given; the menu's chapters and corners,
   the one picker in the bar and none on the sheet, the page it holds and
-  lets go, Escape and focus), `src/lib/page-hold.test.ts`.
+  lets go, Escape and focus), `src/lib/motion/page-hold.test.ts`.
 - `npm run test:e2e`: `e2e/site-pages.spec.ts`, "the nav" (the links at the
   centre from 1024 to 1920 px, nothing overlapping at 768 px) and "the
   phone menu" (one sheet with the bar, to the foot of the screen; the

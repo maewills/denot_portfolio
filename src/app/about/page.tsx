@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
+import { roman } from "@/components/work/roman";
 import { PageFrame } from "@/components/PageFrame";
-import { JsonLd } from "@/components/field-notes/JsonLd";
-import { projects, workUrl } from "@/data/projects";
+import { JsonLd } from "@/components/JsonLd";
+import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { listOf, sitePageMetadata } from "@/lib/copy/metadata";
-import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/pages";
-import { fillIn, makeT, resolveCopy } from "@/lib/copy/slots";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { commaList, sitePageMetadata } from "@/lib/seo/metadata";
+import { cvWithWords, introShown, personWithWords, profilesWithWords } from "@/lib/copy/profile";
+import { wordsFor } from "@/lib/copy/slots";
+import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
+import { fillIn } from "@/lib/copy/reader";
+import { projectKey } from "@/lib/copy/projects";
+import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
-import { profilePageJsonLd } from "@/lib/site/jsonld";
-import { ABOUT_PATH, CV_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+import { profilePageJsonLd } from "@/lib/seo/jsonld";
+import { ABOUT_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -31,18 +35,15 @@ const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB
   timeZone: "UTC",
 });
 
-/** Chapter numbers, as a book sets them. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
-
 export default async function AboutPage() {
   const { copy, people } = await getSiteContent();
   const portrait = portraitOf(people);
-  const t = makeT(resolveCopy(copy, ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."]));
+  const t = wordsFor(copy, ABOUT_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const facts = [
     { term: t("profile.ui.facts.name"), detail: name },
-    { term: t("profile.ui.facts.aka"), detail: listOf(t("jsonld.person.alternateNames")).join(", ") },
+    { term: t("profile.ui.facts.aka"), detail: commaList(t("jsonld.person.alternateNames")).join(", ") },
     { term: t("profile.ui.facts.handle"), detail: fillIn(t("profile.ui.facts.handleValue"), { handle: PERSON.handle }) },
     { term: t("profile.ui.facts.based"), detail: t("profile.ui.facts.basedValue") },
     { term: t("profile.ui.facts.work"), detail: person.jobTitle },
@@ -55,17 +56,17 @@ export default async function AboutPage() {
           and an imprint at the foot, as the first page of a book is set. */}
       <header className="container pg-title-page">
         <div className="pg-title-head">
-          <p className="pg-title-label" data-fn-reveal="">
+          <p className="pg-title-label" data-enter="">
             {t("profile.ui.label")}
           </p>
-          <h1 className="text-display fn-title pg-title-name" data-fn-reveal="">
+          <h1 className="text-display page-title pg-title-name" data-enter="">
             {name}
           </h1>
-          <span className="orn-flourish" aria-hidden="true" data-fn-reveal="" />
-          <p className="pg-title-sub" data-fn-reveal="">
+          <span className="orn-flourish" aria-hidden="true" data-enter="" />
+          <p className="pg-title-sub" data-enter="">
             {person.jobTitle}
           </p>
-          <p className="pg-roles" data-fn-reveal="">
+          <p className="pg-roles" data-enter="">
             {person.roles.map((role) => (
               <span key={role}>{role}</span>
             ))}
@@ -74,11 +75,11 @@ export default async function AboutPage() {
         {/* Her portrait, from her Person row in Notion (src/lib/site/author.ts).
             Until there is one the title page goes without. */}
         {portrait ? (
-          <div className="pg-title-seal" data-fn-reveal="">
+          <div className="pg-title-seal" data-enter="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="pg-portrait"
-              {...picture(portrait.src, 208, { eager: true })}
+              {...pictureProps(portrait.src, 208, { eager: true })}
               alt={fillIn(t("profile.ui.portrait"), { name })}
               width={208}
               height={208}
@@ -87,10 +88,10 @@ export default async function AboutPage() {
           </div>
         ) : null}
         <div className="pg-title-foot">
-          <p className="fn-intro" data-fn-reveal="">
+          <p className="page-intro" data-enter="">
             {person.tagline}
           </p>
-          <p className="pg-title-imprint" data-fn-reveal="">
+          <p className="pg-title-imprint" data-enter="">
             {t("profile.ui.facts.basedValue")}
           </p>
         </div>
@@ -98,31 +99,28 @@ export default async function AboutPage() {
 
       <section className="container pg-section pg-bio" aria-labelledby="bio">
         <div>
-          <h2 id="bio" className="pg-h2" data-fn-reveal="">
+          <h2 id="bio" className="pg-h2" data-enter="">
             {t("profile.ui.short")}
           </h2>
-          <p className="pg-lede" data-fn-reveal="">
+          <p className="pg-lede" data-enter="">
             {person.description}
           </p>
-          <blockquote className="pg-quote" data-fn-reveal="">
+          <blockquote className="pg-quote" data-enter="">
             {introShown(cvWithWords(t).intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
             <footer>{t("profile.ui.quoteBy")}</footer>
           </blockquote>
-          <p className="pg-actions" data-fn-reveal="">
+          <p className="pg-actions" data-enter="">
             <Link href={WORK_PATH} className="btn btn-primary">
               {t("profile.ui.cta.work")}
-            </Link>
-            <Link href={CV_PATH} className="btn btn-secondary">
-              {t("profile.ui.cta.cv")}
             </Link>
             <a href={`mailto:${PERSON.email}`} className="btn btn-secondary btn-arrow">
               {t("profile.ui.cta.hello")}
             </a>
           </p>
         </div>
-        <dl className="pg-facts" data-fn-reveal="">
+        <dl className="pg-facts" data-enter="">
           {facts.map((fact) => (
             <div key={fact.term}>
               <dt>{fact.term}</dt>
@@ -145,10 +143,10 @@ export default async function AboutPage() {
       <section className="container pg-section" aria-label={t("profile.ui.facets")}>
         <div className="pg-facets">
           {person.facets.map((facet, i) => (
-            <article key={facet.role} className="pg-facet" data-fn-reveal="">
+            <article key={facet.role} className="pg-facet" data-enter="">
               {i > 0 ? <span className="orn-flourish" aria-hidden="true" /> : null}
               <p className="pg-facet-no" aria-hidden="true">
-                {ROMAN[i]}
+                {roman(i + 1)}
               </p>
               <h2 className="pg-facet-role">{facet.role}</h2>
               <h3 className="pg-facet-heading">{facet.heading}</h3>
@@ -157,24 +155,26 @@ export default async function AboutPage() {
                   {paragraph}
                 </p>
               ))}
-              <Link href={facet.href} className="pg-more-link pencil-arrow">
-                {facet.more}
-              </Link>
+              {facet.href ? (
+                <Link href={facet.href} className="pg-more-link pencil-arrow">
+                  {facet.more}
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>
       </section>
 
       <section className="container pg-section" aria-labelledby="selected-work">
-        <h2 id="selected-work" className="pg-h2" data-fn-reveal="">
+        <h2 id="selected-work" className="pg-h2" data-enter="">
           {t("profile.ui.work.heading")}
         </h2>
-        <ul className="pg-list" data-fn-reveal="">
+        <ul className="pg-list" data-enter="">
           {FEATURED.map((project) => (
             <li key={project.id}>
               <Link href={workUrl(project)}>
-                <span className="pg-list-name">{t(`book.project.${project.id}.name`)}</span>
-                <span className="pg-list-note">{t(`book.project.${project.id}.tagline`)}</span>
+                <span className="pg-list-name">{t(projectKey(project.id, "name"))}</span>
+                <span className="pg-list-note">{t(projectKey(project.id, "tagline"))}</span>
               </Link>
             </li>
           ))}
@@ -188,12 +188,12 @@ export default async function AboutPage() {
       </section>
 
       <section className="container pg-section" aria-labelledby="questions">
-        <h2 id="questions" className="pg-h2" data-fn-reveal="">
+        <h2 id="questions" className="pg-h2" data-enter="">
           {t("profile.ui.questions")}
         </h2>
         <dl className="pg-questions">
           {person.questions.map(({ q, a }) => (
-            <div key={q} data-fn-reveal="">
+            <div key={q} data-enter="">
               <dt>{q}</dt>
               <dd>{a}</dd>
             </div>
@@ -202,10 +202,10 @@ export default async function AboutPage() {
       </section>
 
       <section className="container pg-section" aria-labelledby="elsewhere">
-        <h2 id="elsewhere" className="pg-h2" data-fn-reveal="">
+        <h2 id="elsewhere" className="pg-h2" data-enter="">
           {t("profile.ui.elsewhere")}
         </h2>
-        <ul className="pg-list" data-fn-reveal="">
+        <ul className="pg-list" data-enter="">
           {profilesWithWords(t).map((profile) => (
             <li key={profile.href}>
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
@@ -221,7 +221,7 @@ export default async function AboutPage() {
             </Link>
           </li>
         </ul>
-        <p className="pg-updated" data-fn-reveal="">
+        <p className="pg-updated" data-enter="">
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>
       </section>

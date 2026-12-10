@@ -6,7 +6,7 @@
  * sections are linked by their hash (#intro), which only
  * finds them on the home page. Drawn on any other page (Field Notes), the
  * same links lead back to the home page's sections (/#intro). On the home
- * page they stay exactly the bare hashes they always were.
+ * page they are bare hashes.
  */
 import type { SlotKey } from "@/lib/copy/words";
 

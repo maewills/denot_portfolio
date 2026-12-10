@@ -60,8 +60,8 @@ its kind, which says when its pieces wait:
 | `motion` | wherever motion is welcome | the hero, the nav, the lightbulb |
 | `desktop` | with motion welcome, and a mouse or trackpad (not a touch screen) | `Reveal`, `Intro`, `HowWeWork`, `UnderLeafSection` |
 
-Each piece inside it carries `data-enter` (inside `Reveal`, its
-`data-fn-reveal` elements are the pieces). The home page's nav logo is
+Each piece inside it carries `data-enter`, inside `Reveal` as on the home
+page: the one marker for every entrance. The home page's nav logo is
 `data-enter="flight"`: it waits until the title's flight has begun.
 
 **CSS hides** (`src/app/globals.css`, "Entrances"). Every piece is drawn at
@@ -117,6 +117,26 @@ steps 3 and 4 with one line: `useScrollEntrance(sectionRef, contentRef, RISE)`
 and `e2e/entrances.spec.ts` checks that no piece is still waiting for the
 clock a second before it runs out.
 
+## Small pieces set as they are reached
+
+Below the fold, a small piece can have a CSS entrance of its own, played once
+as it comes into view, on touch screens too: `useSeen(ref)`
+(`src/lib/motion/use-seen.ts`) sets `data-seen="wait"` on the element when
+script runs and `data-seen="in"` when it is reached; CSS hides its pieces
+under `wait` and animates them in under `in`. With reduced motion or no script
+the attribute is never set, so the piece is simply there: it needs no clock.
+The home page's "Denot builds" list (`Intro.tsx`; globals.css, "What Denot
+builds") and the footer's marks (`UnderLeafSection.tsx`) are set this way.
+Both it and the book's corner lift (`Folio.tsx`) wait with `onceInView`
+(`src/lib/motion/once-in-view.ts`), which reads every entry an observer hands
+over: reading only the first misses a piece scrolled to as the page loads.
+Not for what can be on screen at the first paint: that would show, go and
+come back.
+
+The footer's marks move as the link-in-bio page's do ([links.md](links.md)):
+a press drops a ring of ink with the same `dropRipple`
+(`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces.
+
 ## Where the code is
 
 | | |
@@ -127,7 +147,7 @@ clock a second before it runs out.
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
 | `src/components/season/SeasonNight.tsx` | `data-night="restart"` and `data-restart` |
-| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `field-notes/Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
+| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
 
 ## Tests
 

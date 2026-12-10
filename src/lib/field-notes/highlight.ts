@@ -1,14 +1,17 @@
-import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationRaw } from "shiki/core"
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
+import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationRaw } from "shiki/core";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+
+import { orElse } from "@/lib/notion/next-signal";
+import { madeHere, type Markup } from "@/lib/html/markup";
+import { logFor } from "@/lib/log/log";
 
 /**
  * Code in a note, highlighted on the server by shiki for the Notion code
- * block (src/components/field-notes/CodeBlock.tsx): the colours arrive as
+ * block (src/components/field-notes/blocks/CodeBlock.tsx): the colours arrive as
  * inline styles in the HTML, so no script and no stylesheet reach the reader.
  * Grammars load only when a note uses one, and the regular expressions run on
  * shiki's JavaScript engine, so nothing needs WebAssembly.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/highlight.ts),
- * with one theme in the site's own inks instead of four looks.
+ * One theme, in the site's own inks.
  */
 
 /** Notion's language names → shiki's, for the languages bundled. */
@@ -21,7 +24,7 @@ const ALIASES: Record<string, string> = {
   "java/c/c++/c#": "java",
   js: "javascript",
   ts: "typescript",
-}
+};
 
 const LANGS: Record<string, () => Promise<unknown>> = {
   bash: () => import("shiki/langs/bash.mjs"),
@@ -53,13 +56,13 @@ const LANGS: Record<string, () => Promise<unknown>> = {
   typescript: () => import("shiki/langs/typescript.mjs"),
   xml: () => import("shiki/langs/xml.mjs"),
   yaml: () => import("shiki/langs/yaml.mjs"),
-}
+};
 
 /** The languages highlighted; any other is shown as plain code. */
-export const BUNDLED_LANGUAGES = Object.keys(LANGS)
+export const BUNDLED_LANGUAGES = Object.keys(LANGS);
 
 /** The code block's ground: `.fn-code` in globals.css. */
-export const CODE_GROUND = "#efe0bb"
+export const CODE_GROUND = "#efe0bb";
 
 /**
  * The site's inks on the code block's ground, each at least 5:1 (AA for body
@@ -88,7 +91,7 @@ export const FIELD_NOTES_CODE: ThemeRegistrationRaw = {
     { scope: ["markup.bold"], settings: { fontStyle: "bold" } },
     { scope: ["markup.italic"], settings: { fontStyle: "italic" } },
   ],
-}
+};
 
 /**
  * The code block's paper, its ink and its comments as their season tokens
@@ -102,33 +105,32 @@ export const SEASONED_CODE: Record<string, string> = {
   "#efe0bb": "var(--k-efe0bb)",
   "#1a0f02": "var(--k-1a0f02)",
   "#6b4f2c": "var(--k-6b4f2c)",
-}
+};
 
-let highlighter: Promise<HighlighterCore> | null = null
-const loaded = new Set<string>()
+let highlighter: Promise<HighlighterCore> | null = null;
+const loaded = new Set<string>();
 
 function getHighlighter(): Promise<HighlighterCore> {
-  highlighter ??= createHighlighterCore({ themes: [FIELD_NOTES_CODE], langs: [], engine: createJavaScriptRegexEngine() })
-  return highlighter
+  highlighter ??= createHighlighterCore({ themes: [FIELD_NOTES_CODE], langs: [], engine: createJavaScriptRegexEngine() });
+  return highlighter;
 }
 
 /** shiki's name for one of Notion's languages. */
-export const languageFor = (language: string): string => ALIASES[language.toLowerCase()] ?? language.toLowerCase()
+export const languageFor = (language: string): string => ALIASES[language.toLowerCase()] ?? language.toLowerCase();
 
 /** The code as highlighted HTML, or null to fall back to plain text. */
-export async function highlight(code: string, language: string): Promise<string | null> {
-  const lang = languageFor(language)
-  const load = LANGS[lang]
-  if (!load) return null
-  try {
-    const h = await getHighlighter()
+export async function highlight(code: string, language: string): Promise<Markup | null> {
+  const lang = languageFor(language);
+  const load = LANGS[lang];
+  if (!load) return null;
+  const draw = async () => {
+    const h = await getHighlighter();
     if (!loaded.has(lang)) {
-      await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0])
-      loaded.add(lang)
+      await h.loadLanguage((await load()) as Parameters<HighlighterCore["loadLanguage"]>[0]);
+      loaded.add(lang);
     }
-    return h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE })
-  } catch (error) {
-    console.warn(`[field-notes] could not highlight ${language}:`, error instanceof Error ? error.message : error)
-    return null
-  }
+    // Shiki escapes the code it is given
+    return madeHere(h.codeToHtml(code, { lang, theme: "field-notes", colorReplacements: SEASONED_CODE }));
+  };
+  return orElse<Markup | null>(draw, null, logFor("field-notes"), `could not highlight ${language}`);
 }

@@ -1,5 +1,5 @@
 import type { T } from "@/lib/copy/words";
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 import { FieldNoteCard } from "./FieldNoteCard";
 
 /**
@@ -10,7 +10,7 @@ import { FieldNoteCard } from "./FieldNoteCard";
 export function NoteShelf({ notes, empty, featureFirst = true, t }: { notes: FieldNote[]; empty: string; featureFirst?: boolean; t: T }) {
   if (!notes.length) {
     return (
-      <div className="fn-empty" data-fn-reveal="">
+      <div className="fn-empty" data-enter="">
         <span className="fn-empty-mark" aria-hidden="true">
           ✦
         </span>

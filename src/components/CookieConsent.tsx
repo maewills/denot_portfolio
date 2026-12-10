@@ -4,13 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
 import { makeT, type Words } from "@/lib/copy/words";
-import {
-  OPEN_CONSENT_EVENT,
-  readConsent,
-  setAnalyticsConsent,
-  type ConsentState,
-} from "@/lib/analytics";
-import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
+import { CONSENT_CLOSED_EVENT, OPEN_CONSENT_EVENT, readConsent, setAnalyticsConsent, type ConsentState } from "@/lib/analytics";
 
 /**
  * Cookie banner. Shows once for undecided visitors; "Cookie settings" links
@@ -21,7 +15,12 @@ export function CookieConsent({ words }: { words: Words }) {
   // null = hidden; otherwise the consent state when the banner was opened.
   const [openedWith, setOpenedWith] = useState<ConsentState | null>(null);
   const [isReopen, setIsReopen] = useState(false);
+  // Each opening slides the banner in afresh, even one asked for as it slides out.
+  const [openings, setOpenings] = useState(0);
   const consentRef = useRef<HTMLDivElement>(null);
+  // The slide out under way, so a reopening (or leaving the page) stops it
+  // before it hides the banner.
+  const exitRef = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     // Undecided visitors get the banner after a short pause.
@@ -32,13 +31,17 @@ export function CookieConsent({ words }: { words: Words }) {
 
     const reopen = () => {
       window.clearTimeout(timer);
+      exitRef.current?.kill();
+      exitRef.current = null;
       setIsReopen(true);
       setOpenedWith(readConsent());
+      setOpenings((n) => n + 1);
     };
     window.addEventListener(OPEN_CONSENT_EVENT, reopen);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
+      exitRef.current?.kill();
     };
   }, []);
 
@@ -53,7 +56,7 @@ export function CookieConsent({ words }: { words: Words }) {
     return () => {
       tween.kill();
     };
-  }, [openedWith]);
+  }, [openedWith, openings]);
 
   const choose = (granted: boolean) => {
     setAnalyticsConsent(granted);
@@ -63,12 +66,16 @@ export function CookieConsent({ words }: { words: Words }) {
       setOpenedWith(null);
       return;
     }
-    gsap.to(consentRef.current, {
+    exitRef.current?.kill();
+    exitRef.current = gsap.to(consentRef.current, {
       y: 100,
       opacity: 0,
       duration: 0.6,
       ease: "power3.in",
-      onComplete: () => setOpenedWith(null),
+      onComplete: () => {
+        exitRef.current = null;
+        setOpenedWith(null);
+      },
     });
   };
 

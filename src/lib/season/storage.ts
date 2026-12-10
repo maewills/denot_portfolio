@@ -4,6 +4,8 @@
  * (src/lib/analytics/posthog-storage.ts).
  */
 
+import { local } from "@/lib/safe-storage";
+
 import { isSeason, type Season } from "./season";
 
 /** The chosen season: "autumn" | "winter" | "spring" | "summer". */
@@ -25,21 +27,13 @@ export const GLIMPSED = "glimpsed";
  */
 export const READ_MS = 5000;
 
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null; // storage blocked: behave as a first visit
-  }
-}
+// Storage blocked, a read finds nothing (a first visit), and a choice still
+// holds for this page view (src/lib/safe-storage.ts).
+const read = local.get;
 
 function write(key: string, value: string | null): void {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // storage blocked: the choice still holds for this page view
-  }
+  if (value === null) local.remove(key);
+  else local.set(key, value);
 }
 
 export function readStoredSeason(): Season | null {

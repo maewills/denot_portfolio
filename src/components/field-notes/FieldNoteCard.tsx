@@ -1,18 +1,18 @@
 import Link from "next/link";
 
-import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/display-widths";
 import { formatDate, isoDate, noteDate, noteUrl } from "@/lib/field-notes/select";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import type { T } from "@/lib/copy/words";
-import type { FieldNote } from "@/lib/notion/posts";
+import type { FieldNote } from "@/lib/notion/rows";
 
 /**
  * A note on the Field Notes shelf, drawn as one of the site's book pages
  * (the Selected Work book's parchment, ruled lines and corner ticks): its
  * cover if it has one, the date between diamonds, the title in the display
  * face, its line, its tags. The whole card is the link. `lead` is the card a
- * page opens on: its picture is fetched first (media-sizes.ts, `picture`).
+ * page opens on: its picture is fetched first (display-widths.ts, `picture`).
  */
 export function FieldNoteCard({
   note,
@@ -30,13 +30,13 @@ export function FieldNoteCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const date = noteDate(note);
   return (
-    <article className={feature ? "fn-card fn-card-feature" : "fn-card"} data-fn-reveal="">
+    <article className={feature ? "fn-card fn-card-feature" : "fn-card"} data-enter="">
       <Link href={noteUrl(note)} className="fn-card-link">
         {note.cover ? (
           <span className="fn-card-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...picture(mediaUrl(note.cover, "cover"), feature ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw", {
+              {...pictureProps(mediaUrl(note.cover, "cover"), feature ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw", {
                 eager: lead,
               })}
               alt=""

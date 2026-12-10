@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { EVENTS, readConsent, track } from "@/lib/analytics";
-import { CONSENT_CLOSED_EVENT } from "@/lib/analytics/consent";
+import { EVENTS, track } from "@/lib/analytics";
 import { watchLeaving, type Going, type LeavingWatch } from "@/lib/analytics/leaving";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
 import { seasonOutside, type Season } from "@/lib/season/season";
 import { SEASON_CHOSEN_EVENT, setSeason, useSeason, type ChosenDetail } from "@/lib/season/store";
 import { ACTION_GAP_MS, ROLL_UP_ON_ACTION, SCROLL_AWAY_PX, STAY_MS } from "@/lib/season/bookmark-stay";
-import { ASKED_KEY, READ_MS, markAsked, markGlimpsed, wasAsked } from "@/lib/season/storage";
+import { ASKED_KEY, READ_MS, markAsked, markGlimpsed } from "@/lib/season/storage";
 import { Switch } from "./SeasonControls";
-
-/** The hero's night-to-day opening has finished by now (Hero.tsx: 5.5 s). */
-export const PROMPT_AFTER_MS = 5600;
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { canAnimate, rollUp, unroll } from "./bookmark-motion";
+import { useLeafArrival, type Clasp } from "./use-leaf-arrival";
 
 const PICKER = '[data-season-controls="nav"] .season-picker';
 
@@ -25,14 +25,15 @@ const PICKER = '[data-season-controls="nav"] .season-picker';
  */
 export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
 
+/**
+ * One time out, from the moment it is shown until it is put away: how the
+ * page might go, when it came out (Date.now()), and the visitor's actions on
+ * the page since.
+ */
+type Outing = { watch: LeavingWatch; shownAt: number; actions: number };
+
 /** Answered: the keyboard goes back to the picker. */
 const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
-
-/** Rolling the sheet back up into the top of the page. */
-const ROLL_UP_MS = 900;
-const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Left behind with its page: put away for good, with nothing to roll up,
@@ -46,11 +47,10 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * there. The visitor is to be asked afresh, so nothing is written back into
  * the storage they have just emptied, and it drops again on the next load.
  */
-function leftBehind(going: Going, watch: LeavingWatch | null, shownAt: number, actions: number, cleared: boolean): void {
-  watch?.stop();
+function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: boolean): void {
   const out_ms = Date.now() - shownAt;
   const drops_again = cleared || (out_ms < READ_MS ? markGlimpsed() : (markAsked(), false));
-  const leaving = watch?.read(going) ?? { left_by: "unknown", pulled_down: false };
+  const leaving = watch.read(going);
   track(
     EVENTS.seasonPromptClosed,
     { how: "left_page" satisfies PutAway, ...leaving, out_ms, actions, drops_again },
@@ -99,23 +99,27 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const leafRef = useRef<HTMLImageElement>(null);
   /** The unrolling (sheet, roll, swing), so rolling up can turn it round. */
   const unrollRef = useRef<Animation[]>([]);
-  const leavingRef = useRef(false);
-  /** Out, and not yet put away: shown, and not answered, rolled up or left behind. */
-  const outRef = useRef(false);
-  /** While it is out: how the page might go, when it came out (Date.now()), and the visitor's actions on the page since. */
-  const watchRef = useRef<LeavingWatch | null>(null);
-  const shownAtRef = useRef(0);
-  const actionsRef = useRef(0);
+  /** While it is out (shown, and not yet answered, rolled up or left behind): this time out. Else null. */
+  const outingRef = useRef<Outing | null>(null);
   /** The site's storage was emptied under the page: by the browser's own "Delete browsing data", its developer tools, or another tab. */
   const clearedRef = useRef(false);
-  /** Its page went with it out: put away for good, said with how the page went. */
-  const leaveBehind = useCallback((going: Going) => {
-    if (!outRef.current) return;
-    outRef.current = false;
-    const watch = watchRef.current;
-    watchRef.current = null;
-    leftBehind(going, watch, shownAtRef.current, actionsRef.current, clearedRef.current);
+
+  /** Ends this time out, however it ends: the one place it is let go. Returns it, or null if it was not out. */
+  const putAway = useCallback((): Outing | null => {
+    const outing = outingRef.current;
+    outingRef.current = null;
+    outing?.watch.stop();
+    return outing;
   }, []);
+
+  /** Its page went with it out: put away for good, said with how the page went. */
+  const leaveBehind = useCallback(
+    (going: Going) => {
+      const outing = putAway();
+      if (outing) leftBehind(going, outing, clearedRef.current);
+    },
+    [putAway],
+  );
 
   // Emptied storage tells every open page of the site, with no key (all of
   // it went) or with this one's key and no value. A page that then went on to
@@ -131,94 +135,37 @@ export function SeasonPrompt({ words }: { words: Words }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  // Wait for the opening, then for the cookie banner, then send the leaf.
-  useEffect(() => {
-    if (wasAsked()) return;
-    const reduced = reducedMotion();
-    let cancelled = false;
-    const timers: number[] = [];
-    const cleanups: (() => void)[] = [];
-    const stop = () => {
-      cancelled = true;
-      timers.forEach((timer) => window.clearTimeout(timer));
-      cleanups.forEach((cleanup) => cleanup());
-    };
-
-    /** Hangs it under the picker, in the bar at every width; were the picker ever hidden, under the nav's right edge. */
-    const place = () => {
-      const picker = document.querySelector<HTMLElement>(PICKER);
-      const rect = picker?.getBoundingClientRect();
-      const visible = !!rect && rect.width > 0;
-      setRight(visible ? Math.max(8, window.innerWidth - (rect.left + rect.width / 2) - 118) : 12);
-      // The ribbon is sewn in at the top of the page; the sheet hangs just below the nav bar.
-      setDrop(document.querySelector("nav")?.offsetHeight ?? 64);
-      setOutside(seasonOutside());
-      return visible ? { picker, rect } : null;
-    };
-
-    const show = () => {
-      if (cancelled || wasAsked()) return;
-      const at = place();
-      const reveal = () => {
-        if (cancelled) return;
-        outRef.current = true;
-        watchRef.current = watchLeaving();
-        shownAtRef.current = Date.now();
-        actionsRef.current = 0;
-        setOpen(true);
-        track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
-      };
-      const leaf = leafRef.current;
-      if (reduced || !at || !leaf || typeof leaf.animate !== "function") return reveal();
-
-      const { picker, rect } = at;
-      const endX = rect.left + rect.width / 2 - 23;
-      const endY = rect.top + rect.height / 2 - 23;
-      const startX = window.innerWidth * 0.22;
-      const startY = window.innerHeight * 0.78;
-      const flight = leaf.animate(
-        [
-          { transform: `translate(${startX}px,${startY}px) rotate(0deg) scale(1.3)`, opacity: 0 },
-          { transform: `translate(${startX + (endX - startX) * 0.35}px,${startY - 60}px) rotate(140deg) scale(1.3)`, opacity: 1, offset: 0.25 },
-          { transform: `translate(${startX + (endX - startX) * 0.7}px,${endY + 190}px) rotate(300deg) scale(1.1)`, opacity: 1, offset: 0.65 },
-          { transform: `translate(${endX}px,${endY}px) rotate(520deg) scale(.5)`, opacity: 0 },
-        ],
-        { duration: 1900, easing: "cubic-bezier(.45,.05,.3,1)" },
-      );
-      cleanups.push(() => {
-        flight.cancel();
-        picker?.classList.remove("season-ping");
-      });
-      flight.onfinish = () => {
-        picker?.classList.add("season-ping");
-        timers.push(window.setTimeout(reveal, 450));
-        timers.push(window.setTimeout(() => picker?.classList.remove("season-ping"), 2400));
-      };
-    };
-
-    const afterOpening = () => {
-      if (readConsent() !== "unset") return show();
-      // The cookie banner is up: wait until it has been answered.
-      const onClosed = () => timers.push(window.setTimeout(show, 900));
-      window.addEventListener(CONSENT_CLOSED_EVENT, onClosed, { once: true });
-      cleanups.push(() => window.removeEventListener(CONSENT_CLOSED_EVENT, onClosed));
-    };
-    timers.push(window.setTimeout(afterOpening, reduced ? 1200 : PROMPT_AFTER_MS));
-
-    return stop;
+  /** Hangs it under the picker, in the bar at every width; were the picker ever hidden, under the nav's right edge. */
+  const place = useCallback((): Clasp => {
+    const picker = document.querySelector<HTMLElement>(PICKER);
+    const rect = picker?.getBoundingClientRect();
+    const visible = !!picker && !!rect && rect.width > 0;
+    setRight(visible ? Math.max(8, window.innerWidth - (rect.left + rect.width / 2) - 118) : 12);
+    // The ribbon is sewn in at the top of the page; the sheet hangs just below the nav bar.
+    setDrop(document.querySelector("nav")?.offsetHeight ?? 64);
+    setOutside(seasonOutside());
+    return visible ? { picker, rect } : null;
   }, []);
+
+  const reveal = useCallback(() => {
+    outingRef.current = { watch: watchLeaving(), shownAt: Date.now(), actions: 0 };
+    setOpen(true);
+    track(EVENTS.seasonPromptShown, { outside: seasonOutside() });
+  }, []);
+
+  // Wait for the opening, then for the cookie banner, then send the leaf.
+  useLeafArrival(leafRef, place, reveal);
 
   /** Puts the bookmark away for good, rolling it back up unless motion is reduced. */
   const close = useCallback((how: PutAway) => {
-    if (!outRef.current || leavingRef.current) return;
-    outRef.current = false;
-    watchRef.current?.stop();
-    watchRef.current = null;
+    // Not out: never shown, or already put away (rolling up, or gone).
+    const outing = putAway();
+    if (!outing) return;
     markAsked();
     // Answered by changing season, the home page starts again straight after.
     track(
       EVENTS.seasonPromptClosed,
-      { how, out_ms: Date.now() - shownAtRef.current, actions: actionsRef.current },
+      { how, out_ms: Date.now() - outing.shownAt, actions: outing.actions },
       { beforeUnload: how === "switched" },
     );
     const card = cardRef.current;
@@ -235,45 +182,15 @@ export function SeasonPrompt({ words }: { words: Words }) {
     }
     const body = bodyRef.current;
     const roll = rollRef.current;
-    if (!card || !body || !roll || reducedMotion() || typeof card.animate !== "function") return setOpen(false);
+    if (!card || !body || !roll || prefersReducedMotion() || !canAnimate(card)) return setOpen(false);
 
-    leavingRef.current = true;
     setLeaving(true);
-    const gone = () => {
+    rollUp(card, body, roll, unrollRef.current, () => {
       card.style.visibility = "hidden"; // no flash of the whole sheet before it unmounts
-      leavingRef.current = false;
       setLeaving(false);
       setOpen(false);
-    };
-    const [sheet, sheetRoll] = unrollRef.current;
-    if (sheet?.playState === "running" && sheetRoll) {
-      // Still unrolling: turn round and roll back up from where it has got to.
-      for (const run of [sheet, sheetRoll]) {
-        run.effect?.updateTiming({ fill: "both" }); // hold rolled up at the end
-        run.playbackRate = 1.4;
-        run.reverse();
-      }
-      sheet.onfinish = gone;
-      return;
-    }
-    const height = card.offsetHeight;
-    const timing = { duration: ROLL_UP_MS, easing: ROLL_UP_EASE, fill: "forwards" as const };
-    body.animate(
-      [{ clipPath: "inset(0 -40px -40px -40px)" }, { clipPath: "inset(0 -40px 100% -40px)", offset: 0.9 }, { clipPath: "inset(0 -40px 100% -40px)" }],
-      timing,
-    );
-    roll
-      .animate(
-        [
-          { transform: `translateY(${height}px) scaleY(.2)`, opacity: 0 },
-          { opacity: 1, offset: 0.12 },
-          { transform: "translateY(0) scaleY(1.5)", opacity: 1, offset: 0.9 },
-          { transform: "translateY(0) scaleY(.6)", opacity: 0 },
-        ],
-        timing,
-      )
-      .finished.then(gone, gone);
-  }, []);
+    });
+  }, [putAway]);
 
   // Unroll behind a paper roll, then settle with a small swing. Started
   // before the first paint, so the whole sheet never shows for a frame.
@@ -287,24 +204,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // bookmark itself takes it, so a screen reader reads it out and Tab goes
     // on to its first switch, with no ring drawn round a switch nobody chose.
     if (document.activeElement === document.body) card.focus({ preventScroll: true });
-    if (reducedMotion() || typeof card.animate !== "function") return;
-    const ease = "cubic-bezier(.33,.7,.25,1)";
-    const height = card.offsetHeight;
-    const runs = [
-      body.animate([{ clipPath: "inset(0 -40px 100% -40px)" }, { clipPath: "inset(0 -40px -40px -40px)" }], { duration: 1100, easing: ease }),
-      roll.animate(
-        [
-          { transform: "translateY(0) scaleY(1.5)", opacity: 1 },
-          { opacity: 1, offset: 0.85 },
-          { transform: `translateY(${height}px) scaleY(.2)`, opacity: 0 },
-        ],
-        { duration: 1100, easing: ease },
-      ),
-      card.animate(
-        [{ transform: "rotate(0)" }, { transform: "rotate(2.2deg)" }, { transform: "rotate(-1.4deg)" }, { transform: "rotate(.6deg)" }, { transform: "rotate(0)" }],
-        { duration: 1600, delay: 1050, easing: "ease-in-out" },
-      ),
-    ];
+    if (prefersReducedMotion() || !canAnimate(card)) return;
+    const runs = unroll(card, body, roll);
     unrollRef.current = runs;
     return () => {
       unrollRef.current = [];
@@ -328,10 +229,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
     /** When the last action went on; what runs on from it within ACTION_GAP_MS is the same action. */
     let actedAt = -Infinity;
     const acted = (how: PutAway) => {
+      const outing = outingRef.current;
+      if (!outing) return;
       const now = Date.now();
-      if (now - actedAt > ACTION_GAP_MS) actionsRef.current += 1;
+      if (now - actedAt > ACTION_GAP_MS) outing.actions += 1;
       actedAt = now;
-      if (actionsRef.current >= ROLL_UP_ON_ACTION && now - shownAtRef.current >= STAY_MS) close(how);
+      if (outing.actions >= ROLL_UP_ON_ACTION && now - outing.shownAt >= STAY_MS) close(how);
     };
     /** A scroll starts where the page last came to rest, and is an action once it has gone SCROLL_AWAY_PX from there. */
     let y = window.scrollY;
@@ -344,8 +247,8 @@ export function SeasonPrompt({ words }: { words: Words }) {
       y = window.scrollY;
       if (Math.abs(y - from) > SCROLL_AWAY_PX) acted("scrolled");
     };
-    const onChosen = (event: Event) => {
-      setChosen((event as CustomEvent<ChosenDetail>).detail.season);
+    const onChosen = (event: CustomEvent<ChosenDetail>) => {
+      setChosen(event.detail.season);
       close("switched");
     };
     const onKey = (event: KeyboardEvent) => {
@@ -392,7 +295,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   // without it, the next load flew the leaf in and dropped it all over again.
   useEffect(() => {
     const onHide = (event: PageTransitionEvent) => {
-      if (!outRef.current) return;
+      if (!outingRef.current) return;
       leaveBehind("page");
       // Back from the back/forward cache, it is not still hanging there.
       if (event.persisted) flushSync(() => setOpen(false));
@@ -406,7 +309,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- one of the falling leaves, already loaded */}
-      <img ref={leafRef} className="season-guide" src="/leaf 3.png" alt="" aria-hidden="true" loading="lazy" />
+      <img ref={leafRef} className="season-guide" src="/seasons/autumn/leaf-3.png" alt="" aria-hidden="true" loading="lazy" />
       {open && (
         <div
           ref={cardRef}

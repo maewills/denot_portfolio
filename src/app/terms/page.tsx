@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Labelled, LegalContact, LegalHeading, LegalItem, LegalList, LegalPage, LegalText } from "@/components/LegalPage";
 import { getSiteContent } from "@/lib/content/store";
-import { pageMetadata } from "@/lib/copy/metadata";
-import { makeT, resolveCopy } from "@/lib/copy/slots";
-import { listOf } from "@/lib/copy/words";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { wordsFor } from "@/lib/copy/slots";
+import { TERMS_SLOTS } from "@/lib/copy/surfaces";
+import { itemsOf } from "@/lib/copy/reader";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TermsOfService() {
   const { copy } = await getSiteContent();
-  const t = makeT(resolveCopy(copy, ["legal.", "terms."]));
+  const t = wordsFor(copy, TERMS_SLOTS);
   return (
     <LegalPage back={t("legal.back")} title={t("terms.title")} footnote={t("terms.footnote")}>
       <LegalText>
@@ -38,7 +39,7 @@ export default async function TermsOfService() {
       </LegalText>
 
       <LegalList>
-        {listOf(t, (n) => `terms.responsibilities.${n}`).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
+        {itemsOf(t, "terms.responsibilities", 0).map((item, i) => <LegalItem key={i}>{item}</LegalItem>)}
       </LegalList>
 
       <LegalHeading>{t("terms.ip.title")}</LegalHeading>

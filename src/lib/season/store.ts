@@ -11,19 +11,19 @@
 
 import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
-import { DEFAULT_SEASON, THEME_COLOR, isSeason, type Season } from "./season";
+import { DEFAULT_SEASON, THEME_COLOR, isSeason, seasonOrDefault, type Season } from "./season";
 import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
+import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { session } from "@/lib/safe-storage";
 
-/** Fired on window after the season (the picker, or the bookmark's switch) or Festive (the lightbulb in the corner) changes. */
-export const SEASON_CHANGE_EVENT = "denot:season-change";
 /** Fired on window to ask SeasonNight to run dusk; detail: NightDetail. */
-export const SEASON_NIGHT_EVENT = "denot:season-night";
+export const SEASON_NIGHT_EVENT = "denot:season-night" as const;
 /**
  * Fired on window the moment a season is chosen, before dusk falls or the
  * page starts again; detail: ChosenDetail. The opening bookmark takes it as
  * its answer (SeasonPrompt.tsx).
  */
-export const SEASON_CHOSEN_EVENT = "denot:season-chosen";
+export const SEASON_CHOSEN_EVENT = "denot:season-chosen" as const;
 
 export type ChosenDetail = { season: Season; source: SeasonSource };
 
@@ -36,6 +36,15 @@ export type NightDetail = {
   restart: boolean;
 };
 
+// The window's own list of its events, so a listener for either of these is
+// handed its detail already typed, and casts nothing.
+declare global {
+  interface WindowEventMap {
+    [SEASON_NIGHT_EVENT]: CustomEvent<NightDetail>;
+    [SEASON_CHOSEN_EVENT]: CustomEvent<ChosenDetail>;
+  }
+}
+
 /**
  * A page that opens on its own night (the home page's hero, Hero.tsx) carries
  * this. There a change of season starts the page again from the very top, so
@@ -47,32 +56,29 @@ export const OPENING_SELECTOR = "[data-season-opening]";
  *  season changes in place after all, and day breaks (ms). */
 export const RESTART_GRACE_MS = 5000;
 
+/** The night's dusk, then dawn (SeasonNight, seasons.css), in milliseconds. */
+export const DUSK_MS = 500;
+export const DAWN_MS = 2600;
+
 /** In sessionStorage while a page that started again is loading. */
 export const STARTED_AGAIN_KEY = "denot-started-again";
 
 /** How a page starts again. An object, so the tests can stand in for it. */
-export const page = {
+export const pageReload = {
   hasOpening: (): boolean => document.querySelector(OPENING_SELECTOR) !== null,
   /** Reload, at the very top: the browser is told not to put back the scroll
    *  it leaves the page at (smooth scrolling may still be moving it). */
   startAgain: (): void => {
-    try {
-      window.sessionStorage.setItem(STARTED_AGAIN_KEY, "1");
-    } catch {
-      // storage blocked: the page still starts at the top
-    }
+    // storage blocked, the page still starts at the top
+    session.set(STARTED_AGAIN_KEY, "1");
     window.history.scrollRestoration = "manual";
     window.location.reload();
   },
   /** On the page that started again, once it has loaded at the top: going
    *  back to it later puts the scroll back, as usual. SeasonNight calls this. */
   settle: (): void => {
-    try {
-      if (window.sessionStorage.getItem(STARTED_AGAIN_KEY) !== "1") return;
-      window.sessionStorage.removeItem(STARTED_AGAIN_KEY);
-    } catch {
-      return;
-    }
+    if (session.get(STARTED_AGAIN_KEY) !== "1") return;
+    session.remove(STARTED_AGAIN_KEY);
     const restore = () => window.setTimeout(() => (window.history.scrollRestoration = "auto"), 0);
     if (document.readyState === "complete") restore();
     else window.addEventListener("load", restore, { once: true });
@@ -88,10 +94,15 @@ const listeners = new Set<() => void>();
 
 function emit(): void {
   listeners.forEach((listener) => listener());
-  window.dispatchEvent(new Event(SEASON_CHANGE_EVENT));
 }
 
-function subscribe(listener: () => void): () => void {
+/**
+ * Calls `listener` after the season (the picker, or the bookmark's switch)
+ * or Festive (the lightbulb in the corner) changes, and follows a change
+ * made in another tab. Returns how to stop. useSeason and useFestive are
+ * how React listens; the tests listen here as React does.
+ */
+export function subscribeToSeason(listener: () => void): () => void {
   listeners.add(listener);
   // Another tab changed its mind: follow it.
   const onStorage = (event: StorageEvent) => {
@@ -106,8 +117,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function readSeason(): Season {
-  const value = document.documentElement.getAttribute("data-season");
-  return isSeason(value) ? value : DEFAULT_SEASON;
+  return seasonOrDefault(document.documentElement.getAttribute("data-season"));
 }
 
 function readFestiveAttr(): boolean {
@@ -162,7 +172,7 @@ export function restoreStoredSeason(): boolean {
 
 function motionAllowed(): boolean {
   try {
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return !prefersReducedMotion();
   } catch {
     return false;
   }
@@ -170,12 +180,12 @@ function motionAllowed(): boolean {
 
 /** The season being shown. Autumn on the server and until hydration. */
 export function useSeason(): Season {
-  return useSyncExternalStore(subscribe, readSeason, () => DEFAULT_SEASON);
+  return useSyncExternalStore(subscribeToSeason, readSeason, () => DEFAULT_SEASON);
 }
 
 /** Whether Festive decorations are on. Off on the server. */
 export function useFestive(): boolean {
-  return useSyncExternalStore(subscribe, readFestiveAttr, () => false);
+  return useSyncExternalStore(subscribeToSeason, readFestiveAttr, () => false);
 }
 
 /**
@@ -192,7 +202,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
   if (from === next) return;
   pending = next;
   writeStoredSeason(next);
-  const restart = page.hasOpening();
+  const restart = pageReload.hasOpening();
   // Starting again, the event must leave before the page does.
   track(EVENTS.seasonChanged, { season: next, from, source }, { beforeUnload: restart });
   window.dispatchEvent(new CustomEvent<ChosenDetail>(SEASON_CHOSEN_EVENT, { detail: { season: next, source } }));
@@ -206,7 +216,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
       applySeason(next);
       return;
     }
-    page.startAgain();
+    pageReload.startAgain();
     window.setTimeout(() => {
       if (pending !== next) return;
       pending = null;
@@ -215,7 +225,7 @@ export function setSeason(next: Season, source: SeasonSource = "picker"): void {
   };
   if (motionAllowed()) {
     const detail: NightDetail = { swap, season: next, restart };
-    const event = new CustomEvent(SEASON_NIGHT_EVENT, { detail, cancelable: true });
+    const event = new CustomEvent<NightDetail>(SEASON_NIGHT_EVENT, { detail, cancelable: true });
     // SeasonNight calls preventDefault() when it takes the change on.
     if (!window.dispatchEvent(event)) return;
   }

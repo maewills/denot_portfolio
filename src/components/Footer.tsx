@@ -2,9 +2,11 @@
 
 /* ── Footer: leaf pile anchor ────────────────────────────────────────────────
    The pile renders inside this zero-height footer rather than inside the
-   BeforeAfterSlider section so it lives at z:200 in the root stacking context
-   (> slider section's z:1) and can therefore overlay the slider images on both
-   mobile and desktop without fighting the section's own stacking context.
+   BeforeAfterSlider section so it lives at GROUND_LAYER in the root stacking
+   context (> slider section's z:1) and can therefore overlay the slider images
+   on both mobile and desktop without fighting the section's own stacking
+   context. GROUND_LAYER keeps it under everything that floats over the page:
+   the nav with its phone menu and bookmark, the Festive bulb and bat.
 
    The pile container uses a negative top to reach upward into the section
    above (pileH pixels), so the pile straddles the section/footer boundary:
@@ -21,40 +23,40 @@ import type { CSSProperties } from "react";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
 import { SeasonGround } from "@/components/season/SeasonGround";
-import { GROUND_ART, PILE_STRIP, groundArtSrc } from "@/lib/season/ground";
+import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/scene/ground";
 
 /* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
    the dip between its neighbours; none sits high enough to show the edge of
    the panel beneath it. */
 const DESKTOP_PILES = [
-  { src: "/pile of leaves 3.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
-  { src: "/pile of leaves 3.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/pile of leaves 2.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/pile of leaves 3.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
+  { src: "/seasons/autumn/pile-main.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-alt.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
 /* Mobile: 5 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
-  { src: "/pile of leaves 3.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
-  { src: "/pile of leaves 3.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/pile of leaves 3.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
 /* Scattered leaves: desktop only, they become invisible slivers on mobile */
 const SCATTERED_LEAVES = [
-  { src: "/leaf 1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
-  { src: "/leaf 7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
-  { src: "/leaf 4.png",  left: "40%", bottom: 78,  rot: -23, size: 40 },
-  { src: "/leaf 9.png",  left: "57%", bottom: 65,  rot: 134, size: 34 },
-  { src: "/leaf 6.png",  left: "74%", bottom: 90,  rot:  45, size: 38 },
-  { src: "/leaf 11.png", left: "90%", bottom: 112, rot: -67, size: 36 },
+  { src: "/seasons/autumn/leaf-1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
+  { src: "/seasons/autumn/leaf-7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
+  { src: "/seasons/autumn/leaf-4.png",  left: "40%", bottom: 78,  rot: -23, size: 40 },
+  { src: "/seasons/autumn/leaf-9.png",  left: "57%", bottom: 65,  rot: 134, size: 34 },
+  { src: "/seasons/autumn/leaf-6.png",  left: "74%", bottom: 90,  rot:  45, size: 38 },
+  { src: "/seasons/autumn/leaf-11.png", left: "90%", bottom: 112, rot: -67, size: 36 },
 ] as const;
 
 export function Footer() {
@@ -76,7 +78,7 @@ export function Footer() {
         height:          0,
         backgroundColor: "transparent",
         position:        "relative",
-        zIndex:          200,
+        zIndex:          GROUND_LAYER,
         overflow:        "visible",
       }}
     >
@@ -183,9 +185,9 @@ export function Footer() {
         </div>
 
         {/* Other seasons: illustrated piles when the owner has supplied them
-            (GROUND_ART), in the same places as autumn's; else the drawn stand-in. */}
-        {(Object.keys(GROUND_ART) as (keyof typeof GROUND_ART)[]).map((season) => {
-          const glow = GROUND_ART[season]!.glow?.[isMobile ? "mobile" : "desktop"];
+            (GROUND_ART_SEASONS), in the same places as autumn's; else the drawn stand-in. */}
+        {GROUND_ART_SEASONS.map(([season, art]) => {
+          const glow = art.glow?.[isMobile ? "mobile" : "desktop"];
           return (
           <div
             key={season}
@@ -197,7 +199,7 @@ export function Footer() {
                 the words above it, which also gives each standing piece after
                 it its halo (seasons.css). */}
             {glow && <GroundGlow bottom={strip.overFooter} height={glow.height} />}
-            {(GROUND_ART[season]!.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.standing?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-standing-${i}`}
@@ -219,7 +221,7 @@ export function Footer() {
               />
             ))}
             {/* Over the standing clocks' feet, under the piles (which stack at 2). */}
-            {(GROUND_ART[season]!.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.behind?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-behind-${i}`}
@@ -240,7 +242,7 @@ export function Footer() {
             ))}
             <div className="season-ground-piles">
             {/* A season with no pile pictures (summer) has its tufts for ground. */}
-            {GROUND_ART[season]!.main && piles.map((pile, i) => (
+            {art.main && piles.map((pile, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-${i}`}
@@ -253,14 +255,14 @@ export function Footer() {
                   left: pile.left,
                   width: pile.w,
                   height: "auto",
-                  opacity: GROUND_ART[season]!.solid ? 1 : pile.op * 0.85,
+                  opacity: art.solid ? 1 : pile.op * 0.85,
                   transform: pile.flip ? "scaleX(-1)" : undefined,
                   zIndex: 2 + (i % 2),
                 }}
               />
             ))}
             </div>
-            {(GROUND_ART[season]!.front?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
+            {(art.front?.[isMobile ? "mobile" : "desktop"] ?? []).map((piece, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={`${season}-front-${i}`}

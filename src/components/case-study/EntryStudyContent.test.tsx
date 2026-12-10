@@ -17,7 +17,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 
-import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { entriesWithWords, themesWithWords } from "@/lib/copy/profile";
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT } from "@/lib/copy/words";

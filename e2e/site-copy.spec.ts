@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
+import { DEFAULT_COPY, type SlotKey } from "../src/lib/copy/site-copy";
 import { AnalyticsRecorder } from "./support/analytics";
 
 /**
@@ -12,7 +12,12 @@ import { AnalyticsRecorder } from "./support/analytics";
 const EDITED_PULLQUOTE = "Every word on this page is a row in Notion.";
 const UNPUBLISHED_TERMS_TITLE = "Words nobody published";
 
-const words = (key: keyof typeof DEFAULT_COPY) => DEFAULT_COPY[key];
+/** The code's words for a slot; a slot the code has no words for is a mistake in the test. */
+const words = (key: SlotKey): string => {
+  const written = DEFAULT_COPY[key];
+  if (written === undefined) throw new Error(`the code has no words for "${key}"`);
+  return written;
+};
 
 // nothing reaches PostHog or GA from these checks
 test.beforeEach(async ({ page }) => {
@@ -28,7 +33,8 @@ test("the home page says what Notion says, and the code's words where Notion agr
   // a row for a slot the site doesn't have changes nothing
   await expect(body).not.toContainText("Not a slot the site has");
   // every other slot, ticked with the code's words, reads as it always has
-  for (const key of ["hero.title", "intro.title", "work.title", "about.title", "xd.title", "footer.copyright", "nav.links.work"] as const) {
+  // (About's title is edited in the stand-in: e2e/notion-pages.spec.ts)
+  for (const key of ["hero.title", "intro.title", "work.title", "about.more", "xd.title", "footer.copyright", "nav.links.work"] as const) {
     await expect(body, key).toContainText(words(key));
   }
   await expect(page.locator('[data-track-location="hero"]').getByRole("link", { name: words("hero.cta.hello") })).toBeVisible();
@@ -50,11 +56,11 @@ test("a share picture set in Notion is every page's share image, and the media r
 });
 
 test("a page with its own share picture shares that one", async ({ page }) => {
-  await page.goto("/merge");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/share-merge\.jpg$/);
+  await page.goto("/terms");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/share-terms\.jpg$/);
   // X too: without its own card, X would keep the layout's, with the site's picture
-  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/share-merge\.jpg$/);
-  await expect(page).toHaveTitle(words("meta.merge.title"));
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/share-terms\.jpg$/);
+  await expect(page).toHaveTitle(words("meta.terms.title"));
 });
 
 test("a ticked row left blank hides a list item, never a heading", async ({ page }) => {
@@ -91,11 +97,4 @@ test("the book and a case study say what Notion says", async ({ page }) => {
   // and the code's words where Notion agrees
   await expect(page.getByRole("heading", { level: 2, name: words("study.did") })).toBeVisible();
   await expect(body).toContainText(words("book.project.repothem.proof.caption"));
-});
-
-test("the merge game's words come from slots, its cards and map included", async ({ page }) => {
-  await page.goto("/merge");
-  const body = page.locator("body");
-  await expect(body).toContainText(words("merge.title"));
-  await expect(body).toContainText(words("merge.region.1.name"));
 });

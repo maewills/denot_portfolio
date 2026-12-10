@@ -5,12 +5,29 @@
  * catch returns, baked into a static page: an empty blog over posts that are
  * sitting in Notion.
  *
- * Call it first in any catch on a render path. No imports, so tests load it.
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, lib/next-signal.ts).
+ * Call it first in any catch on a render path, or let `orElse` make the
+ * call.
  */
+import { errorText, type Log } from "@/lib/log/log";
+
 export function rethrowNextSignal(error: unknown): void {
-  const digest = (error as { digest?: unknown } | null)?.digest
+  const digest = (error as { digest?: unknown } | null)?.digest;
   if (typeof digest === "string" && (digest === "DYNAMIC_SERVER_USAGE" || digest.startsWith("NEXT_"))) {
-    throw error
+    throw error;
+  }
+}
+
+/**
+ * `work`'s answer, or `fallback` when it fails: a catch on a render path in
+ * one call. Next's signals pass through; any other failure is logged under
+ * `log`, saying `what` could not be done, and answered with the fallback.
+ */
+export async function orElse<T>(work: () => Promise<T>, fallback: T, log: Log, what: string): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    rethrowNextSignal(error);
+    log.warn(`${what}: ${errorText(error)}`);
+    return fallback;
   }
 }

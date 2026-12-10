@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { Carver, cove, flat, ogee, ramp, torus } from "./carving";
 import { FRAME_NAMES, frameSize, frameSvg } from "./index";
-import { hp, n, seeded } from "./svg";
+import { hp, n, carvingRandom } from "./svg";
 
 describe("each frame's drawing", () => {
   it.each(FRAME_NAMES)("%s is a well-formed SVG of its picture's size", (name) => {
@@ -68,9 +68,9 @@ describe("the carver", () => {
   });
 
   it("draws the same chance every time from the same seed", () => {
-    const a = seeded(5);
-    const b = seeded(5);
-    const c = seeded(6);
+    const a = carvingRandom(5);
+    const b = carvingRandom(5);
+    const c = carvingRandom(6);
     const first = [a(), a(), a()];
     expect(first).toEqual([b(), b(), b()]);
     expect(first).not.toEqual([c(), c(), c()]);

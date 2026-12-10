@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { blocksExcerpt, blocksText, fetchBlockTree, MAX_BLOCKS, type ChildrenPage } from "./blocks";
+import { blocksExcerpt, blocksText, fetchBlockTree, MAX_BLOCKS, MAX_DEPTH } from "./blocks";
+import type { Paginated } from "./types";
 import { limiter } from "./limit";
 
 type Raw = Record<string, unknown> & { id: string; type: string; has_children?: boolean };
@@ -17,7 +18,7 @@ const para = (id: string, text: string, extra: Partial<Raw> = {}): Raw => ({
 /** A list function over a tree, a page of `size` at a time, recording each call. */
 function lister(tree: Record<string, Raw[]>, size = 100) {
   const calls: string[] = [];
-  const list = async (blockId: string, cursor?: string): Promise<ChildrenPage> => {
+  const list = async (blockId: string, cursor?: string): Promise<Paginated> => {
     calls.push(`${blockId}@${cursor ?? 0}`);
     const all = tree[blockId] ?? [];
     const start = Number(cursor ?? 0);
@@ -53,6 +54,18 @@ describe("fetchBlockTree", () => {
     const blocks = await fetchBlockTree("root", list);
     expect(blocks.map((b) => b.type)).toEqual(["child_page", "child_database"]);
     expect(calls).toEqual(["root@0"]);
+  });
+
+  it("keeps when each block was last edited, so a Page row's line can be weighed against a Site Copy row", async () => {
+    const tree = {
+      root: [para("a", "edited", { last_edited_time: "2026-12-05T18:01:00.000Z" }), { ...para("b", "a toggle"), has_children: true }],
+      b: [para("b1", "inside", { last_edited_time: "2026-12-04T10:00:00.000Z" })],
+    };
+    const blocks = await fetchBlockTree("root", lister(tree).list);
+    expect(blocks[0].edited).toBe("2026-12-05T18:01:00.000Z");
+    expect(blocks[1].children?.[0].edited).toBe("2026-12-04T10:00:00.000Z");
+    // a block Notion gives no time to has none
+    expect(blocks[1]).not.toHaveProperty("edited");
   });
 
   it("reads a synced block's words from the original", async () => {
@@ -109,6 +122,23 @@ describe("fetchBlockTree", () => {
     expect(blocks).toHaveLength(MAX_BLOCKS);
     expect(blocks[0].id).toBe("p1");
     expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it("stops past the depth limit, and says so once", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // two branches, each nested two levels past the limit
+    const tree: Record<string, Raw[]> = { root: [para("a0", "a", { has_children: true }), para("b0", "b", { has_children: true })] };
+    for (const branch of ["a", "b"]) {
+      for (let level = 0; level < MAX_DEPTH + 2; level++) tree[`${branch}${level}`] = [para(`${branch}${level + 1}`, `${branch}${level + 1}`, { has_children: true })];
+    }
+    const blocks = await fetchBlockTree("root", lister(tree).list);
+    let depth = 0;
+    for (let at = blocks[0]; at.children?.length; at = at.children[0]) depth++;
+    expect(depth).toBe(MAX_DEPTH);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain(`deeper than ${MAX_DEPTH}`);
+    warn.mockRestore();
   });
 });
 

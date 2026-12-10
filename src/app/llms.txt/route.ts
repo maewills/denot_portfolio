@@ -1,17 +1,16 @@
 import { getSiteContent } from "@/lib/content/store";
 import { liveNotes, noteUrl } from "@/lib/field-notes/select";
-import { llmsText } from "@/lib/site/llms";
-import { filedUnder } from "@/lib/site/work-words";
+import { llmsText } from "@/lib/seo/llms";
 
 /** The words and the notes change from Notion, so the file is drawn again within the minute. */
 export const revalidate = 60;
 
 export async function GET() {
-  const { copy, notes, workWords, links, artOff } = await getSiteContent();
-  const listed = liveNotes(notes)
+  const content = await getSiteContent();
+  const listed = liveNotes(content.notes)
     .slice(0, 20)
     .map((note) => ({ title: note.title, path: noteUrl(note), description: note.description || undefined }));
-  return new Response(llmsText(copy, listed, filedUnder(workWords, copy), links, artOff), {
+  return new Response(llmsText(content, listed), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

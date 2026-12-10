@@ -1,6 +1,6 @@
 "use client";
 
-import { BAT_ART } from "@/lib/season/scenery";
+import { BAT_ART } from "@/lib/season/scene/scenery";
 import { useFestive, useSeason } from "@/lib/season/store";
 
 /**
