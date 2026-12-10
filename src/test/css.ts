@@ -186,6 +186,25 @@ export function media(scope: Container, condition: string): Root {
   return postcss.root({ nodes: blocks.flatMap((block) => block.nodes?.map((node) => node.clone()) ?? []) });
 }
 
+/** All of every `@layer <name> { }` block in `scope`, as one sheet. Throws if there is none. */
+export function layer(scope: Container, name: string): Root {
+  const blocks = atRules(scope, "layer", name).filter((block) => block.nodes);
+  if (!blocks.length) throw new Error(`no @layer ${name}`);
+  return postcss.root({ nodes: blocks.flatMap((block) => block.nodes?.map((node) => node.clone()) ?? []) });
+}
+
+/**
+ * What of `scope` lies outside every @layer: what beats every layered rule
+ * (Tailwind's base and utilities among them), whatever its specificity.
+ */
+export function unlayered(scope: Container): Root {
+  const copy = postcss.root({ nodes: scope.nodes?.map((node) => node.clone()) ?? [] });
+  copy.walkAtRules("layer", (block) => {
+    if (block.nodes) block.remove();
+  });
+  return copy;
+}
+
 /** `@keyframes <name>`: each step, as written ("to", "0%, 50%"), with its declarations. Throws if there is none. */
 export function keyframes(scope: Container, name: string): { at: string; declarations: Declarations }[] {
   const [frames] = atRules(scope, "keyframes", name);

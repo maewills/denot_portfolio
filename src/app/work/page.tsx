@@ -111,10 +111,11 @@ export default async function WorkPage() {
   // the pictures set in Notion, before the code's files (src/lib/site/shots.ts)
   const shots = workShots(content);
   // the case studies in the order set in Notion (src/lib/site/book.ts), and
-  // the rest of the work, each in its chapter (src/lib/site/reading-order.ts:
-  // a case study's "Next study" walks the page in this same order)
+  // the rest of the work (the code's, then that in Notion alone), each in its
+  // chapter (src/lib/site/reading-order.ts: a case study's "Next study" walks
+  // the page in this same order)
   const sequence = studyOrder(workOrder).map((study) => study.id);
-  const { themes, studies, entries } = workWithWords(t, { sequence, shots, filed });
+  const { themes, studies, entries } = workWithWords(t, { sequence, shots, filed, extra: content.newWork });
   const labels: Labels = {
     study: t("portfolio.ui.study"),
     client: t("portfolio.ui.client"),
@@ -197,7 +198,7 @@ export default async function WorkPage() {
         </section>
       ))}
 
-      <JsonLd data={workIndexJsonLd(copy)} />
+      <JsonLd data={workIndexJsonLd(copy, content.newWork)} />
     </PageFrame>
   );
 }

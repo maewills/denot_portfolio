@@ -16,7 +16,7 @@ import { projectKey } from "@/lib/copy/projects";
 import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/display-widths";
-import { entryUrl } from "@/lib/site/portfolio";
+import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 
 /** The trail from the home page down to a page. */
 export function breadcrumbJsonLd(copy: SiteCopy, trail: { name: string; path: string }[]) {
@@ -113,11 +113,11 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
 }
 
 /** The Work page: the case studies and the other work, as one list by her. */
-export function workIndexJsonLd(copy: SiteCopy) {
+export function workIndexJsonLd(copy: SiteCopy, extra: readonly WorkEntry[] = []) {
   const t = copyReader(copy);
   const items = [
     ...projects.map((project) => ({ name: t(projectKey(project.id, "name")), url: `${SITE_URL}${workUrl(project)}` })),
-    ...entriesWithWords(t).map((entry) => ({ name: entry.name, url: `${SITE_URL}${entryUrl(entry)}` })),
+    ...entriesWithWords(t, { extra }).map((entry) => ({ name: entry.name, url: `${SITE_URL}${entryUrl(entry)}` })),
   ];
   return [
     {

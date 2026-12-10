@@ -33,6 +33,9 @@ const draw = (node: React.ReactElement) => {
   document.body.innerHTML = renderToStaticMarkup(node);
 };
 const texts = (selector: string) => [...document.querySelectorAll(selector)].map((el) => el.textContent);
+/** Line breaks in About (the stamp's own lines aside): none, as its
+ *  paragraphs are spaced by the stylesheet (globals.css, .about-copy). */
+const BREAKS = "#about :not(.stamp) > br";
 
 describe("the home page with a Page row of its own", () => {
   it("draws Intro's title, its builds whole and its card's lines in their places", () => {
@@ -88,7 +91,7 @@ describe("the home page with a Page row of its own", () => {
     expect([...document.querySelectorAll(".about-copy > *")].map((el) => el.className.split(" ")[0])).toEqual([
       ...Array(5).fill("text-body"), "pull-quote", ...Array(3).fill("text-body"), "about-more", "about-card",
     ]);
-    expect(document.querySelectorAll(".about-copy br")).toHaveLength(0);
+    expect(document.querySelectorAll(BREAKS)).toHaveLength(0);
     // the link on carries its words in a pencil line of their own, line by line
     expect(document.querySelector(".about-more a.pg-more-link > .pencil-underline")?.textContent).toBe(DEFAULT_COPY["about.more"]);
 
@@ -105,7 +108,7 @@ describe("the home page with a Page row of its own", () => {
     const none = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((k) => [`about.body.${k}`, ""]));
     draw(<HowWeWork words={resolveCopy(none, HOME_SLOTS)} />);
     expect(texts("#about .text-body")).toEqual([]);
-    expect(document.querySelectorAll(".about-copy br")).toHaveLength(0);
+    expect(document.querySelectorAll(BREAKS)).toHaveLength(0);
   });
 
   it("draws the Builds section's If lines the body gives, with no gap for the rest", () => {

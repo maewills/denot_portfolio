@@ -145,12 +145,18 @@
 
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In @layer base, beside Tailwind's own preflight, never unlayered: a rule
+   outside every layer beats every layered one, so an unlayered `*` reset
+   zeroed every margin and padding utility on the site (mt-4, space-y-6, pt-8
+   all measured 0px). Held by src/app/cascade.test.ts. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -1604,11 +1610,10 @@ html[data-menu="open"] .cookie-pocket {
   top: 2.75rem;
   left: calc(100% + 2rem);
 }
-/* The About band's words (HowWeWork.tsx): each paragraph a line's space from
-   the next, as a line break leaves it, whichever paragraphs are there. Set
-   here because the reset at the top of this file outweighs Tailwind's
-   spacing classes (space-y-*, mt-*), which drew no space at all: a lead and
-   the paragraph after it ran on as one. */
+/* The About band's words (HowWeWork.tsx), side by side in one column: each
+   paragraph a line's space from the next, as a line break leaves it,
+   whichever paragraphs are there (an emptied one leaves no gap), the pull
+   quote standing off them, then the link on and the library card. */
 .about-copy > .text-body + .text-body {
   margin-top: 1.7em;
   margin-top: 1lh;

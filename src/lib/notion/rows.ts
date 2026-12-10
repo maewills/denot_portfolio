@@ -180,6 +180,8 @@ export type ArtWords = {
   title?: string;
   /** Description: the chapter's opening paragraph */
   description?: string;
+  /** Link: where the chapter's button goes, as typed (checked where it is used) */
+  link?: string;
 };
 
 /** A row's own page: where its body is, and when it last changed. */
@@ -244,6 +246,9 @@ export type DatabaseContent = {
   /** Art rows themselves: the chapter's Slug → the row's page and its last
    *  edit, to read its body by (src/lib/pages/art-body.ts) */
   artPages: Record<string, RowPage>;
+  /** Art rows' Order: the chapter's Slug → its number, which places a
+   *  chapter the code does not have among the new ones (src/lib/pages/new-rows.ts) */
+  artOrder: Record<string, number>;
 };
 
 /** The row's Kind, or undefined in a database without one. */
@@ -385,7 +390,7 @@ function workCollector(): Collector<Pick<DatabaseContent, "workOrder" | "workPic
   const workPages: Record<string, RowPage> = {};
   return {
     add(row, ticked) {
-      const slug = slugOf(row);
+      const slug = slugOrTitle(row);
       if (!slug || !ticked) return;
       firstWins(workOrder, slug, numberOf(row, PROPS.order));
       const desktop = filesOf(row, PROPS.desktopImage)[0];
@@ -404,15 +409,16 @@ function workCollector(): Collector<Pick<DatabaseContent, "workOrder" | "workPic
  * the rest of its words); a chapter whose rows are all unticked is off the
  * Art page (`artOff`).
  */
-function artCollector(): Collector<Pick<DatabaseContent, "artPictures" | "artOff" | "artWords" | "artPages">> {
+function artCollector(): Collector<Pick<DatabaseContent, "artPictures" | "artOff" | "artWords" | "artPages" | "artOrder">> {
   const artPictures: Record<string, ArtPicture[]> = {};
   const artWords: Record<string, ArtWords> = {};
   const artPages: Record<string, RowPage> = {};
+  const artOrder: Record<string, number> = {};
   const on = new Set<string>();
   const unticked = new Set<string>();
   return {
     add(row, ticked) {
-      const slug = slugOf(row);
+      const slug = slugOrTitle(row);
       if (!slug) return;
       if (!ticked) {
         unticked.add(slug);
@@ -426,8 +432,9 @@ function artCollector(): Collector<Pick<DatabaseContent, "artPictures" | "artOff
       const words = readArtWords(row);
       firstWins(artWords, slug, Object.keys(words).length ? words : undefined);
       firstWins(artPages, slug, { id: row.id, lastEdited: lastEditedOf(row) });
+      firstWins(artOrder, slug, numberOf(row, PROPS.order));
     },
-    result: () => ({ artPictures, artOff: [...unticked].filter((slug) => !on.has(slug)), artWords, artPages }),
+    result: () => ({ artPictures, artOff: [...unticked].filter((slug) => !on.has(slug)), artWords, artPages, artOrder }),
   };
 }
 
@@ -445,6 +452,20 @@ function pageCollector(): Collector<Pick<DatabaseContent, "pageRows">> {
 
 /** A Work, Art or Page row's Slug, trimmed. */
 const slugOf = (row: NotionRow): string => propertyText(row, PROPS.slug).trim();
+
+/** A Title as a Slug: lower case, its accents off, a hyphen between words
+ *  ("Hiraesu Caf\u00e9" is `hiraesu-cafe`). */
+export const slugFrom = (title: string): string =>
+  title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** A Work or Art row's Slug, or one made from its Title when it has none:
+ *  a new row is on the site with a Title alone. */
+const slugOrTitle = (row: NotionRow): string => slugOf(row) || slugFrom(rowTitle(row));
 
 /**
  * Every row a query returned, read by its Kind as the database says (see
@@ -561,6 +582,8 @@ export function readArtWords(row: NotionRow): ArtWords {
   if (title) words.title = title;
   const description = calmDashes(propertyText(row, PROPS.description).trim());
   if (description) words.description = description;
+  const link = urlOf(row, PROPS.link);
+  if (link) words.link = link;
   return words;
 }
 

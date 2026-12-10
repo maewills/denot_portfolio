@@ -24,7 +24,7 @@ export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "
 export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const;
 
 /** The About page: her profile, her CV's words, and the book's work she names. */
-export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "jsonld.person.alternateNames", "book.project."] as const;
+export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "book.project."] as const;
 
 /** The CV page. */
 export const CV_SLOTS = ["cv.", "profile.", "meta.site.author"] as const;

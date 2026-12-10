@@ -97,9 +97,9 @@ test.describe("the About band on the home page", () => {
     const copy = page.locator(".about-copy");
     await copy.scrollIntoViewIfNeeded();
     await rested(copy);
-    // Tailwind's spacing classes are outweighed by the reset (globals.css),
-    // so the gap is the band's own rule: a paragraph after a paragraph
-    // (by layout, so an entrance still moving the paragraphs changes nothing)
+    // the band's own rule (globals.css, .about-copy): a paragraph after a
+    // paragraph, a line apart (by layout, so an entrance still moving the
+    // paragraphs changes nothing)
     const gaps = await copy.evaluate((el) =>
       [...el.querySelectorAll<HTMLElement>(":scope > .text-body + .text-body")].map((p) => {
         const before = p.previousElementSibling as HTMLElement;

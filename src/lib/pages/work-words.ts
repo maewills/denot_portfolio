@@ -188,10 +188,14 @@ export function filedUnder(words: Record<string, WorkWords>, copy: SiteCopy = {}
   const out: Filing = {};
   for (const [id, row] of Object.entries(words)) {
     if (!row.theme || !workAt(id)) continue;
-    const theme = THEMES.find(
-      (theme) => nameKey(theme.title) === nameKey(row.theme!) || nameKey(copyText(copy, themeKey(theme.id, "title"))) === nameKey(row.theme!),
-    );
-    if (theme) out[id] = theme.id;
+    const theme = themeNamed(row.theme, copy);
+    if (theme) out[id] = theme;
   }
   return out;
+}
+
+/** The chapter of the Work page a Theme names: by the chapter's name in the
+ *  code, or as Notion renames it. */
+export function themeNamed(name: string, copy: SiteCopy = {}): string | undefined {
+  return THEMES.find((theme) => nameKey(theme.title) === nameKey(name) || nameKey(copyText(copy, themeKey(theme.id, "title"))) === nameKey(name))?.id;
 }

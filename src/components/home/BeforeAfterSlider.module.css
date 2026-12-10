@@ -6,12 +6,31 @@
    globals.css (the keyboard focus ring, the sign). */
 
 .section {
+  /* How high the season's ground (Footer.tsx) rises over the foot of the
+     panel under the words, at most: autumn's tallest pile, its highest leaf
+     0.358 of its width up and the pile drawn 44% of the page wide, less the
+     40px the ground's foot reaches below the footer's top (PILE_STRIP in
+     src/lib/season/scene/ground.ts); on a narrow desktop, autumn's loose
+     leaves, a fixed size, reach higher. slider-ground.test.tsx works it out
+     from the pictures themselves, at every width. */
+  --ground-rise: max(calc(15.8vw - 40px), 124px);
+  /* the room kept above the words, clear of the corner's flower (.corner,
+     8px in and 3.4rem square, globals.css .orn-corner), and between them
+     and the ground */
+  --words-top: calc(16px + 3.4rem);
+  --words-room: 16px;
+  /* The panel: as tall as the window, or taller where the words, the room
+     round them and the ground need more (a short laptop window), so the
+     ground never covers a word. How tall the words are is measured
+     (use-words-end.ts); until then, and without script, the window's
+     height stands. */
+  --panel: max(100vh, calc(var(--words-height, 0px) + var(--words-top) + var(--words-room) + var(--ground-rise)));
   position: relative;
   /* A stacking context of its own: the area (10) and sign (11) stay local to
      it, and at 1 it stays under the footer (20), the leaf pile (GROUND_LAYER)
      and the falling leaves (12), so the slider hides none of them. */
   z-index: 1;
-  min-height: 100vh;
+  min-height: var(--panel);
   padding-bottom: 40px;
   background-color: var(--color-paper);
 }
@@ -28,7 +47,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  height: var(--panel);
 }
 
 .wrap {
@@ -219,10 +238,10 @@
   background: rgb(var(--slider-mark-rgb) / 0.55);
 }
 
-/* The page's words, over the veil (globals.css, .xd-veil) */
+/* The page's words, centred between the corner's flower and the ground */
 .words {
   position: absolute;
-  top: 50%;
+  top: calc((var(--words-top) + 100% - var(--words-room) - var(--ground-rise)) / 2);
   left: 2rem;
   z-index: 10;
   max-width: 40%;
@@ -271,10 +290,6 @@
 .line {
   color: var(--slider-ink);
 }
-.closing {
-  margin-bottom: 80px;
-}
-
 .rules {
   padding-block: 1.5rem;
 }
@@ -283,11 +298,10 @@
   margin-inline: 0;
   color: rgb(var(--slider-mark-rgb) / 0.8);
 }
+/* one flourish, between the lead and the ifs; none under them, so the
+   closing line stands higher, clear of the season's piles at the foot */
 .flourishAbove {
   margin-bottom: 2rem;
-}
-.flourishBelow {
-  margin-top: 2rem;
 }
 .ifs {
   margin-top: 1rem;
@@ -295,14 +309,14 @@
 
 @media (max-width: 767px) {
   .section {
-    min-height: 70vh;
+    /* a phone's piles are drawn 88% of the page wide, their foot 50px
+       below the footer's top */
+    --ground-rise: calc(31.6vw - 50px);
+    --panel: max(70vh, calc(var(--words-height, 0px) + var(--words-top) + var(--words-room) + var(--ground-rise)));
     padding-bottom: 0;
   }
   .stage {
     height: 65vh;
-  }
-  .outer {
-    height: 70vh;
   }
   .area {
     bottom: 0;
@@ -339,8 +353,5 @@
   }
   .line {
     font-size: 1rem;
-  }
-  .closing {
-    margin-bottom: 0;
   }
 }

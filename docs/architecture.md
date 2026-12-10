@@ -91,11 +91,18 @@ rather than drawing another:
   with the same pencil (`.intro-struck`) and underlines its turn
   (`src/components/home/pencil-edit.ts` finds which words).
 
-The reset at the top of `globals.css` (`margin: 0; padding: 0` on every
-element, outside any layer) outweighs Tailwind's spacing utilities, which
-sit in `@layer utilities`: `space-y-*`, `mt-*`, `mb-*`, `my-*`, `pt-*` and `pb-*`
-do nothing. Space things with `gap`, or with a rule of the component's own
-(`.about-copy` spaces the About band's paragraphs a line apart).
+
+Tailwind's utilities (`mt-4`, `space-y-6`, `md:pt-8`) sit in
+`@layer utilities`, and any rule outside a layer beats every layered one,
+whatever its specificity. So the plain class rules above win over a utility
+on the same element: that is how they are meant to work. But a rule outside
+a layer for every element or for a bare element type (`*`, `p`, `ul li`)
+would undo the utilities everywhere. The site's margin and padding reset sat
+there once, and every spacing utility measured 0px until it moved. A reset
+belongs in `@layer base`, beside Tailwind's preflight.
+`src/app/cascade.test.ts` holds the stylesheets to that, and
+`e2e/spacing.spec.ts` asks the browser, on one page of each kind, whether
+any spacing utility is beaten.
 
 `field-notes/blocks` draws a note's Notion blocks (the view side of
 `src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy

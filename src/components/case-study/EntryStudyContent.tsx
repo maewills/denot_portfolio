@@ -3,6 +3,7 @@ import Link from "next/link";
 import { workWithWords, type Filing } from "@/lib/copy/portfolio";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT, type Words } from "@/lib/copy/words";
+import type { WorkEntry } from "@/lib/site/portfolio";
 import { itemUrl, nextAfter } from "@/lib/site/reading-order";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
@@ -31,6 +32,9 @@ type EntryStudyContentProps = {
    *  which "Next study" follows, on to a Selected Work study as readily as
    *  to other work. */
   sequence?: readonly string[];
+  /** The work that is in Notion alone (src/lib/pages/new-rows.ts): this one
+   *  may be among it, and so may the next. */
+  extra?: readonly WorkEntry[];
 };
 
 /**
@@ -39,12 +43,12 @@ type EntryStudyContentProps = {
  * a Selected Work study (CaseStudyContent), and made only of what is known:
  * no figures for client work, nothing invented to fill a section.
  */
-export function EntryStudyContent({ slug, words, surface, titleId, shots, filed, sequence }: EntryStudyContentProps) {
+export function EntryStudyContent({ slug, words, surface, titleId, shots, filed, sequence, extra }: EntryStudyContentProps) {
   const t = makeT(words);
-  const { themes, order } = workWithWords(t, { sequence, shots, filed });
+  const { themes, order } = workWithWords(t, { sequence, shots, filed, extra });
   // its place among the other work, as the Work page reads it
   const entries = order.flatMap((item) => (item.kind === "entry" ? [item.entry] : []));
-  const index = entries.findIndex((entry) => entry.slug === slug);
+  const index = entries.findIndex((item) => item.slug === slug);
   const entry = entries[index];
   if (!entry) return null;
   const next = nextAfter(order, slug);
@@ -68,8 +72,8 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed,
       <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card, as a Selected Work study has them */}
       <StudyCard name={entry.name}>
-        <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow>
-        <SlipRow term={t("study.role")}>{entry.role}</SlipRow>
+        {entry.kind ? <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow> : null}
+        {entry.role ? <SlipRow term={t("study.role")}>{entry.role}</SlipRow> : null}
         {entry.client ? <SlipRow term={t("study.client")}>{entry.client}</SlipRow> : null}
       </StudyCard>
 
@@ -78,25 +82,30 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed,
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 
-      <Paragraphs text={entry.summary} />
+      {entry.summary ? <Paragraphs text={entry.summary} /> : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.did")}</Heading>
-        <ul>
-          {entry.did.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      {/* a part with nothing in it (new work whose row's page does not have it yet) is left out */}
+      {entry.did.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.did")}</Heading>
+          <ul>
+            {entry.did.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.outcomes")}</Heading>
-        <ul>
-          {entry.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
-      </div>
+      {entry.outcomes.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.outcomes")}</Heading>
+          <ul>
+            {entry.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className={styles.ends}>
         <VisitLink t={t} site={site} visit={visit} />

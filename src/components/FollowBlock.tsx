@@ -7,8 +7,9 @@ import { FOLLOW_SLOTS } from "@/lib/copy/surfaces";
 import { PERSON } from "@/lib/site/person";
 
 /**
- * "Follow @maewills": the three profiles marked `primary` (GitHub, LinkedIn
- * and Threads), as buttons, each with its mark. The links are
+ * "Follow @maewills", under a field note: the three profiles marked `primary`
+ * (GitHub, LinkedIn and Threads), as buttons, each with its mark. (The About
+ * page gives the same three in its own box, beside her address.) The links are
  * marked rel="me" (they are hers, and say so to search engines), and
  * data-social names the network for the social_clicked event
  * (src/lib/analytics). Its words are Site Copy slots like any other.

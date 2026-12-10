@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { SECTIONS } from "@/lib/site/art";
-import { artCopy, chapterParagraphs, hasArtBody, withArtRows } from "./art-words";
+import { artCopy, artLinks, chapterParagraphs, hasArtBody, withArtRows } from "./art-words";
 
 const defaults = DEFAULT_COPY as Record<string, string>;
 /** How many paragraphs the code has for a chapter. */
@@ -17,7 +17,8 @@ describe("hasArtBody", () => {
   it("is every chapter with paragraphs of its own: not Image-making, nor a chapter the page lacks", () => {
     expect(SECTIONS.map((section) => section.id).every(hasArtBody)).toBe(true);
     expect(hasArtBody("drawings")).toBe(false);
-    expect(hasArtBody("music")).toBe(false);
+    expect(hasArtBody("music")).toBe(true);
+    expect(hasArtBody("pottery")).toBe(false);
   });
 });
 
@@ -80,8 +81,18 @@ describe("artCopy", () => {
     expect(artCopy({ drawings: { title: "Image-making" } })).toEqual({ "art.ui.drawings.heading": "Image-making" });
   });
 
-  it("passes over a row for a chapter the page does not have, as Birdie Jung's is", () => {
-    expect(artCopy({ music: { title: "Birdie Jung", description: "Songs." } }, { music: ["On Bandcamp."] })).toEqual({});
+  it("passes over a row for a chapter the page does not have", () => {
+    expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: ["On a wheel."] })).toEqual({});
+  });
+
+  it("fills Birdie Jung's chapter from her row: its title, its line and each track", () => {
+    const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: ["1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung"] });
+    expect(copy).toEqual({
+      "art.section.music.title": "Birdie Jung",
+      "art.section.music.body.1": "Sound baths for no one.",
+      "art.section.music.body.2": "1015 Con Science, by Birdie Jung",
+      "art.section.music.body.3": "Tonight's a drum, by Birdie Jung",
+    });
   });
 
   it("only ever fills slots the site has", () => {
@@ -106,5 +117,34 @@ describe("withArtRows", () => {
   it("changes nothing with no rows", () => {
     const copy = { "art.section.etsy.title": "A Site Copy title" };
     expect(withArtRows(copy, {})).toEqual(copy);
+  });
+});
+
+describe("artLinks", () => {
+  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const OTHER = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+
+  it("puts a row's Link under its chapter's button, for a chapter whose art is elsewhere", () => {
+    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": TRACK });
+    // Dance has no button, and a chapter the page lacks has nothing at all
+    expect(artLinks({ dance: { link: TRACK }, pottery: { link: TRACK } })).toEqual({});
+    expect(artLinks({})).toEqual({});
+  });
+
+  it("puts a linked paragraph's address under its slot, counted after the Description", () => {
+    const lines = { music: [{ text: "1015 Con Science", href: OTHER }, { text: "A plain line." }, { text: "Tonight's a drum", href: TRACK }] };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": OTHER, "art.section.music.body.4": TRACK });
+    // no Description: the page's first paragraph is the chapter's first
+    expect(artLinks({}, lines)).toEqual({ "art.section.music.body.1": OTHER, "art.section.music.body.3": TRACK });
+  });
+
+  it("counts a page that opens with the Description once, as the words are", () => {
+    const lines = { music: [{ text: "sound  baths." }, { text: "Tonight's a drum", href: TRACK }] };
+    expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": TRACK });
+  });
+
+  it("only ever names slots the site has, or a paragraph past the code's last", () => {
+    const links = artLinks(Object.fromEntries(SECTIONS.map(({ id }) => [id, { link: TRACK }])));
+    for (const key of Object.keys(links)) expect(defaults[key], key).toBeDefined();
   });
 });

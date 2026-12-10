@@ -50,7 +50,8 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("ex.stamp.3")}
           </p>
 
-          <div className="section-label">
+          {/* The label stands off its title as Selected Works' does (globals.css, .work-title) */}
+          <div className="section-label mb-2 md:mb-6">
             {t("about.label")}
           </div>
 

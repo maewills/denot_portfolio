@@ -6,6 +6,7 @@ import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/sponsor";
 import { fillIn } from "@/lib/copy/reader";
 import { makeT, type Words } from "@/lib/copy/words";
 import { workWithWords, type Filing } from "@/lib/copy/portfolio";
+import type { WorkEntry } from "@/lib/site/portfolio";
 import { itemUrl, nextAfter, studiesInOrder } from "@/lib/site/reading-order";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
@@ -32,6 +33,9 @@ type CaseStudyContentProps = {
    *  (src/lib/site/reading-order.ts): its place ("II of VI") and what
    *  "Next study" leads on to, which may be other work. */
   filed?: Filing;
+  /** The work that is in Notion alone (src/lib/pages/new-rows.ts): it has
+   *  its place in the Work page's order, so Next may lead on to it. */
+  extra?: readonly WorkEntry[];
   /** The pictures of the work set in Notion (src/lib/site/shots.ts). */
   shots?: WorkShots;
   /** The GitHub Sponsors page (githubSponsorsUrl): where "Sponsor this
@@ -50,13 +54,14 @@ export function CaseStudyContent({
   titleId,
   sequence,
   filed,
+  extra,
   shots,
   sponsorUrl = GITHUB_SPONSORS,
   involvedUrl,
 }: CaseStudyContentProps) {
   const t = makeT(words);
   // the Work page's order: the studies' numbers count through it, and Next walks it
-  const { order } = workWithWords(t, { sequence, shots, filed });
+  const { order } = workWithWords(t, { sequence, shots, filed, extra });
   const projects = studiesInOrder(order);
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
