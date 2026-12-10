@@ -3,9 +3,13 @@
 **denot.app always opens in autumn.** That is the site as it was drawn: its
 colours, its night-to-day opening, its moon and its falling leaves. A visitor
 can then switch to winter, spring or summer, and turn on Festive decorations,
-from the nav. Their choice is remembered in their browser.
+from the nav. Their choice is remembered in their browser for the rest of
+that season; once it turns, the site follows the calendar for them, season
+after season, until they choose again
+([A choice follows the seasons](#a-choice-follows-the-seasons)).
 
 - [What a visitor sees](#what-a-visitor-sees)
+- [A choice follows the seasons](#a-choice-follows-the-seasons)
 - [The rule: autumn never changes](#the-rule-autumn-never-changes)
 - [What each season changes](#what-each-season-changes)
 - [Change a season's colours](#change-a-seasons-colours)
@@ -98,6 +102,51 @@ from the nav. Their choice is remembered in their browser.
    Everywhere else the season
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
+
+## A choice follows the seasons
+
+A visitor who has chosen a season (with the bookmark's **Update season?**
+switch, or the picker) is never left in it once it is over. **Their choice
+holds for the rest of the season they made it in, and after that they see
+the season outside their window, turning as the seasons do**, until they
+choose again (`seasonToShow()` in `season.ts`):
+
+| Chose | Comes back | Sees |
+|---|---|---|
+| winter, 10 December | 20 February | winter: their choice, the same season |
+| winter, 10 December | 1 March | spring, then summer from June, autumn from September, winter again from December |
+| summer (for fun), 10 December | 20 February | summer: a choice holds, whatever it is |
+| summer (for fun), 10 December | 1 March | spring |
+| summer, 10 December, in Sydney | 1 March | autumn: their own hemisphere's season |
+| nothing (the bookmark put away, or never seen) | any day | autumn, the site as drawn |
+
+- **Seasons are by the month**, the meteorological ones the bookmark already
+  names (December to February is winter in the north and summer in the
+  south), on the visitor's own clock, with their hemisphere from their time
+  zone.
+- **"The season they made it in" is that season and no other.** Summer
+  chosen in December is not summer again next December: the next December is
+  another winter, so it is winter.
+- **Choosing again starts it over**: the new choice holds for the rest of
+  the season it is made in, and the site's other open tabs follow it at
+  once, even when only the month has changed (winter chosen in December,
+  winter again in March). Choosing the season already shown changes
+  nothing.
+- **Festive is unchanged**: on stays on, and shows what the new season
+  brings out.
+- **A page left open as the season turns** (a tab kept for days, or one the
+  browser brings back from its back/forward cache) moves on when the visitor
+  comes back to it, quietly, with no night (`SeasonKeeper`). Every page that
+  loads is right from its first paint (the boot script).
+- **What it remembers is the month**, next to the season
+  (`denot-season-month`, `2026-12`), never the day, and never sent anywhere.
+  The site's own record of the choice is left as it was made: moving on with
+  the calendar writes nothing, and reports no `season_changed`, because the
+  visitor changed nothing.
+- **Choices made before the month was stored** (3 to 10 December 2026, when
+  seasons were new) have no month, and count as made in December 2026, which
+  every one of them was (`SEASONS_BEGAN`). From March 2027 they follow the
+  calendar like any other.
 
 ### Why 8 seconds and three actions
 
@@ -682,13 +731,19 @@ bookmark's motto, questions and button. `{season}` in
   data-deco="off">`). Every page is static, so the season is worked out in
   the browser.
 - **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
-  the remembered choice and sets `data-season` / `data-deco` before the first
-  paint, so a returning visitor never sees a flash of autumn.
+  the remembered choice and the month it was made in, and sets `data-season` /
+  `data-deco` before the first paint, so a returning visitor never sees a
+  flash of autumn, nor of last season. It is built from `season.ts`'s own
+  tables (the months, the southern time zones) and a test runs it against
+  `seasonToShow()` for every month, hemisphere and stored value.
 - **`SeasonKeeper` keeps it there.** React owns `<html>`. If a page ever
   fails to hydrate, React draws it again in the browser and writes the
   server's autumn and Festive-off back over the visitor's choice.
   `SeasonKeeper` (first in `<body>`) puts the stored choice back as it mounts,
-  before the browser paints (`restoreStoredSeason()` in `store.ts`).
+  before the browser paints (`restoreStoredSeason()` in `store.ts`). It runs
+  it again whenever the page comes back into view (`visibilitychange`,
+  `pageshow`), so a page left open as the season turns moves on; never while
+  a change of season is on its way.
   Hydration should not fail in the first place. A part of a page that reads
   where it is should be told by the page rather than ask `usePathname()`:
   behind the site's rewrites, the server can be given another path for a
@@ -738,6 +793,7 @@ bookmark's motto, questions and button. `{season}` in
 | Key | Value |
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
+| `denot-season-month` | the month that season was chosen in, on the visitor's clock: `2026-12`. It holds until that season is over ([A choice follows the seasons](#a-choice-follows-the-seasons)) |
 | `denot-decorations` | `on` while Festive is on |
 | `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
 
@@ -781,8 +837,8 @@ whole table.
 
 | | |
 |---|---|
-| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
-| `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a choice holds for its season, then the calendar), `seasonNumber()`, `SEASONS_BEGAN`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
+| `src/lib/season/storage.ts` | The four `localStorage` keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the choice and its month); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
@@ -803,7 +859,15 @@ whole table.
 
 ## Tests
 
-- `npm test`: dates and hemispheres, the boot script against `seasonOrDefault()`,
+- `npm test`: dates and hemispheres; a choice holding for the rest of its
+  season and the calendar after it (`seasonToShow()`, `storage.test.ts`,
+  north and south, across the new year, a year on, a month it cannot read,
+  a choice with no month); the boot script against `seasonToShow()` in every
+  month from November 2026 to December 2028 and seven time zones, for every
+  stored choice and month (45,864 cases), and against `seasonOrDefault()`; a
+  page left open as the season turns moving on as the visitor comes back
+  (`SeasonKeeper.test.tsx`, `store.test.ts`), but never over a change on its
+  way;
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files; the band's six
@@ -883,7 +947,13 @@ whole table.
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
   be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
-  analytics only after consent. `e2e/site-pages.spec.ts`, "background
+  analytics only after consent. "A season chosen, as the seasons turn"
+  (`e2e/seasons-visit.spec.ts`): winter chosen in December is spring in
+  March before any of the site's script runs, summer in July, autumn in
+  October; in Sydney, autumn in March; any choice holds to the end of its
+  season; a choice with no month counts as December 2026's; the picker stores
+  the month and the page moves on at the turn; and a tab left open overnight
+  into March is spring when the visitor comes back to it. `e2e/site-pages.spec.ts`, "background
   pictures on a phone": on every page, in all four seasons with Festive on,
   no background picture is drawn bigger than it is (more than one CSS pixel
   for each of its pixels); run against the code before, it names the band's
@@ -999,5 +1069,10 @@ one taken after by about 4 in 255 all over. Wait for them first:
 `e2e/seasons-picker.spec.ts` does. Before it did, "summer's glow keeps clear of
 words" failed 6 runs in 12; since, none in 12.
 
-**A visitor is stuck on a season.** Clearing the site's data resets it; so
-does picking autumn.
+**A visitor is stuck on a season.** A choice holds only until its season
+is over; after that the site follows the calendar. Check `denot-season-month`
+in the site's local storage: the season shown is the choice while that month
+is in the season outside, and the season outside after it. To see a choice
+move on without waiting, set `denot-season-month` to an earlier season's
+month (`2026-09`) and reload. Clearing the site's data makes it a first visit
+again: autumn.
