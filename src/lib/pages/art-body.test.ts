@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ReadBlock } from "@/lib/notion/blocks";
-import { artSaysAnything, paragraphsOf, readArtBody } from "./art-body";
+import { artSaysAnything, paragraphsOf, readArtBody, readArtLines } from "./art-body";
 
 let n = 0;
 const block = (type: string, text: string, children?: ReadBlock[]): ReadBlock =>
@@ -64,5 +64,40 @@ describe("readArtBody", () => {
     expect(artSaysAnything(readArtBody([]))).toBe(false);
     expect(artSaysAnything(readArtBody([block("heading_2", "Notes")]))).toBe(false);
     expect(artSaysAnything(readArtBody([p("Words.")]))).toBe(true);
+  });
+});
+
+describe("readArtLines", () => {
+  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const runs = (...parts: { plain_text: string; href?: string | null; text?: { content?: string; link?: { url?: string } | null } }[]): ReadBlock =>
+    ({ id: `r${++n}`, type: "paragraph", paragraph: { rich_text: parts } }) as unknown as ReadBlock;
+
+  it("keeps the address of a paragraph that is one link from end to end, as a track's name is", () => {
+    expect(readArtLines([runs({ plain_text: "Tonight's a drum, by Birdie Jung", href: TRACK })])).toEqual([{ text: "Tonight's a drum, by Birdie Jung", href: TRACK }]);
+    // the link in runs of different weight, with a space after it, is still one link
+    expect(readArtLines([runs({ plain_text: "Tonight's ", href: TRACK }, { plain_text: "a drum", href: TRACK }, { plain_text: " " })])).toEqual([{ text: "Tonight's a drum", href: TRACK }]);
+    // as the API gives a link when it has no href beside it
+    expect(readArtLines([runs({ plain_text: "A drum", text: { content: "A drum", link: { url: TRACK } } })])).toEqual([{ text: "A drum", href: TRACK }]);
+  });
+
+  it("gives a line with words outside the link, or with two links, its words alone", () => {
+    expect(readArtLines([runs({ plain_text: "Listen to " }, { plain_text: "Tonight's a drum", href: TRACK })])).toEqual([{ text: "Listen to Tonight's a drum" }]);
+    expect(readArtLines([runs({ plain_text: "One", href: TRACK }, { plain_text: " two", href: "https://example.com/two" })])).toEqual([{ text: "One two" }]);
+    expect(readArtLines([p("No link at all.")])).toEqual([{ text: "No link at all." }]);
+  });
+
+  it("takes a link to the web over https only", () => {
+    for (const slip of ["http://jungrdryas.bandcamp.com/track/x", "javascript:alert(1)", "mailto:someone@example.com", "/about", "#top", ""]) {
+      expect(readArtLines([runs({ plain_text: "A track", href: slip })]), slip).toEqual([{ text: "A track" }]);
+    }
+  });
+
+  it("gives a block parted into two paragraphs their words alone", () => {
+    expect(readArtLines([runs({ plain_text: "One.\n\nTwo.", href: TRACK })])).toEqual([{ text: "One." }, { text: "Two." }]);
+  });
+
+  it("says what readArtBody says, word for word", () => {
+    const blocks = [block("heading_2", "Tracks"), runs({ plain_text: "A drum", href: TRACK }), p("And a line.")];
+    expect(readArtLines(blocks).map((line) => line.text)).toEqual(readArtBody(blocks));
   });
 });

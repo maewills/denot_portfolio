@@ -492,18 +492,36 @@ export const ART_WORDS = {
  */
 export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
 
+/**
+ * Birdie Jung's chapter, as its Art row holds it: its Description, its Link
+ * (a track, where the chapter's button goes) and its page, each paragraph a
+ * track's name linked to the track (e2e/site-pages.spec.ts holds a copy).
+ */
+export const ART_MUSIC = {
+  description: "Sound baths for the stand-in.",
+  link: "https://denot-test.bandcamp.com/track/a-drum",
+  tracks: [
+    { name: "A Drum, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/a-drum" },
+    { name: "Con Science, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/con-science" },
+  ],
+};
+
 /** The Art rows' bodies. */
 function artBodies(): Record<string, Spec[]> {
   const [opening, next] = ART_CHAPTER.dance;
-  return { [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))] };
+  return {
+    [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))],
+    [fakeId("art:music")]: ART_MUSIC.tracks.map(({ name, url }) => p(t(name, { link: url }))),
+  };
 }
 
 /**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
  * for a phone, with its words, and the chapter's own words (ART_CHAPTER); three pictures for Image-making, which take
  * the drawings' place (two portraits around a landscape); a hidden row's
- * picture, which no page shows; and World Zombie Day: London's row,
- * unticked, which takes that chapter off the Art page, picture and all.
+ * picture, which no page shows; World Zombie Day: London's row,
+ * unticked, which takes that chapter off the Art page, picture and all; and
+ * Birdie Jung's, with its Link and its tracks (ART_MUSIC).
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -542,6 +560,7 @@ function artRows(base: string): Row[] {
       desktopImage: uploaded(base, "dance-wide.jpg"),
       created: "2026-09-04T09:00:00.000Z",
     },
+    { id: fakeId("art:music"), kind: "Art", title: "Birdie Jung", slug: "music", published: true, description: ART_MUSIC.description, link: ART_MUSIC.link, created: "2026-09-04T09:00:00.000Z" },
   ];
 }
 

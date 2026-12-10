@@ -180,6 +180,8 @@ export type ArtWords = {
   title?: string;
   /** Description: the chapter's opening paragraph */
   description?: string;
+  /** Link: where the chapter's button goes, as typed (checked where it is used) */
+  link?: string;
 };
 
 /** A row's own page: where its body is, and when it last changed. */
@@ -561,6 +563,8 @@ export function readArtWords(row: NotionRow): ArtWords {
   if (title) words.title = title;
   const description = calmDashes(propertyText(row, PROPS.description).trim());
   if (description) words.description = description;
+  const link = urlOf(row, PROPS.link);
+  if (link) words.link = link;
   return words;
 }
 

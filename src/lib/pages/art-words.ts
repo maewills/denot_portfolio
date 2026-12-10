@@ -9,6 +9,7 @@
  *   Title                      art.section.<id>.title        art.ui.drawings.heading
  *   Description                art.section.<id>.body.1       art.ui.drawings.intro
  *   each paragraph of its page art.section.<id>.body.2…      (not read)
+ *   Link                       the Link of art.link.<place>  (not read)
  *
  * The Description is the chapter's opening paragraph and the page carries
  * on from it (./art-body.ts); a page that opens with the Description's own
@@ -17,6 +18,12 @@
  * so hidden. Image-making's line is its Description alone: its page is
  * not read, since its credit and its drawings' words have slots of their
  * own (`art.credit`, `art.drawing.<n>.`; the row's Text for its pictures).
+ *
+ * The row's Link is where the chapter's button goes, for a chapter whose art
+ * is elsewhere (`place`: ELSEWHERE in src/lib/site/art.ts), on that place's
+ * own site only (elsewhereUrl). A paragraph of its page that is one link
+ * from end to end (./art-body.ts) is a link on the page: its address is the
+ * Link of its slot (`artLinks`).
  *
  * The row is the chapter's one place for its words. What it says wins over
  * the Art page's own row (Kind = Page, `art`), over the slots' Site Copy
@@ -29,6 +36,7 @@ import { blankListPast, type SiteCopy } from "@/lib/copy/slots";
 import type { ArtWords } from "@/lib/notion/rows";
 import { DRAWINGS_CHAPTER, SECTIONS } from "@/lib/site/art";
 import { nameKey } from "@/lib/text-key";
+import type { ArtLine } from "./art-body";
 
 /** Whether a Slug names a chapter whose words are a list of paragraphs: an
  *  Art row with any other (Image-making's, or a chapter the page does not
@@ -71,4 +79,27 @@ export function artCopy(words: Record<string, ArtWords>, bodies: Record<string, 
 /** Site Copy with the Art rows laid over it: what every page reads. */
 export function withArtRows(copy: SiteCopy, words: Record<string, ArtWords>, bodies: Record<string, readonly string[]> = {}): SiteCopy {
   return { ...copy, ...artCopy(words, bodies, copy) };
+}
+
+/**
+ * The addresses the Art rows give, by the slot each belongs to, as Site Copy
+ * rows' Links are kept: a row's Link under its chapter's button
+ * (`art.link.<place>`), and a paragraph of its page that is one link under
+ * that paragraph's slot, counted as `chapterParagraphs` lays them out.
+ */
+export function artLinks(words: Record<string, ArtWords>, lines: Record<string, readonly ArtLine[]> = {}): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const section of SECTIONS) {
+    const row = words[section.id];
+    if (section.place && row?.link) out[`art.link.${section.place}`] = row.link;
+    const body = lines[section.id] ?? [];
+    const paragraphs = chapterParagraphs(row, body.map((line) => line.text));
+    // the Description is the first when the row has one; the page's lines are the last of them
+    const before = paragraphs.length - body.length;
+    body.forEach((line, i) => {
+      const at = before + i;
+      if (line.href && at >= 0) out[`${artSectionKey(section.id, "body")}.${at + 1}`] = line.href;
+    });
+  }
+  return out;
 }

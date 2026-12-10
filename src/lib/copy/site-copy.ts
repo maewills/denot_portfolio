@@ -391,7 +391,7 @@ const WRITTEN = {
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, and her Etsy shop.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, the music of Birdie Jung, and her Etsy shop.",
   "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
@@ -476,6 +476,7 @@ const WRITTEN = {
   // art.link.<id> is its words, and the row's Link can move it, on that site only
   "art.ui.newTab": "{label} (opens in a new tab)",
   "art.link.youtube": "Watch on YouTube",
+  "art.link.bandcamp": "Listen on Bandcamp",
   "art.link.etsy": "Shop on Etsy",
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",

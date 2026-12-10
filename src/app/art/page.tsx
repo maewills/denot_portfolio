@@ -9,10 +9,11 @@ import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
+import { parseUrl } from "@/lib/site-url";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { fillNodes } from "@/lib/copy/nodes";
-import { artSectionsWithWords, drawingsWithWords } from "@/lib/copy/art";
+import { artSectionKey, artSectionsWithWords, drawingsWithWords } from "@/lib/copy/art";
 import { wordsFor } from "@/lib/copy/slots";
 import { ART_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
@@ -21,6 +22,7 @@ import { chapterVideo, chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn, 
 import { chapterPictures } from "@/lib/content/art-pictures";
 import { artJsonLd } from "@/lib/seo/jsonld";
 import { ABOUT_PATH, ART_PATH } from "@/lib/site/person";
+import { NEW_TAB } from "@/lib/notion/href";
 
 /** The words, the pictures, the addresses of her art elsewhere, and which
  *  chapters are on the page come from Notion, read at most once a minute
@@ -34,6 +36,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** How wide a drawing hangs, and a chapter's picture. */
 const GALLERY_SIZES = "(min-width: 900px) 30vw, 46vw";
 const CHAPTER_SIZES = "(min-width: 900px) 34rem, 92vw";
+
+/** An https address, or none: all a paragraph's link may be. */
+const webAddress = (raw: string | undefined): string | undefined => {
+  const url = parseUrl((raw ?? "").trim());
+  return url?.protocol === "https:" ? url.toString() : undefined;
+};
 
 export default async function ArtPage() {
   const { copy, links, artPictures, artOff } = await getSiteContent();
@@ -52,6 +60,8 @@ export default async function ArtPage() {
       uploaded: await chapterPictures(artPictures, section.id, described(section.title)),
       // a film in its frame, and where its art is off this site, each as Notion moves it (src/lib/site/art.ts)
       film: chapterVideo(section, links),
+      // a paragraph that is one link in Notion, as a track's name is: where it goes (https only)
+      lines: section.body.map((text, n) => ({ text, href: webAddress(links?.[`${artSectionKey(section.id, "body")}.${n + 1}`]) })),
       elsewhere: section.place ? { id: section.place, url: elsewhereUrl(section.place, links), label: t(`art.link.${section.place}`) } : undefined,
     })),
   );
@@ -127,9 +137,15 @@ export default async function ArtPage() {
               <h2 id={section.id} className="pg-h2">
                 {section.title}
               </h2>
-              {section.body.map((paragraph) => (
-                <p key={paragraph} className="pg-body">
-                  {paragraph}
+              {section.lines.map(({ text, href }) => (
+                <p key={text} className="pg-body">
+                  {href ? (
+                    <a href={href} {...NEW_TAB} aria-label={fillIn(t("art.ui.newTab"), { label: text })}>
+                      {text}
+                    </a>
+                  ) : (
+                    text
+                  )}
                 </p>
               ))}
               {section.elsewhere ? (

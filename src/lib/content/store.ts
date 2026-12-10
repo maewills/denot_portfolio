@@ -24,8 +24,8 @@ import type { PageBody } from "@/lib/pages/page-lines";
 import { contentQuery, readContent, schemaOf, type ArtPicture, type FieldNote, type Person, type RowPage, type WorkPictures } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { readWorkBody, workSaysAnything, type WorkBody } from "@/lib/pages/work-body";
-import { artSaysAnything, readArtBody } from "@/lib/pages/art-body";
-import { hasArtBody, withArtRows } from "@/lib/pages/art-words";
+import { artSaysAnything, readArtLines, type ArtLine } from "@/lib/pages/art-body";
+import { artLinks, hasArtBody, withArtRows } from "@/lib/pages/art-words";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { filedUnder, isWorkId, withWorkRows } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
@@ -138,9 +138,10 @@ const workBodies = (pages: Record<string, RowPage>) =>
     workSaysAnything,
   );
 
-/** An Art row's body, read as its chapter's paragraphs, cached as a Work row's is. */
-function getArtBody(page: RowPage): Promise<string[]> {
-  return unstable_cache(async () => readArtBody(await fetchBlockTree(page.id, listChildren)), ["art-body-v1", page.id, page.lastEdited], {
+/** An Art row's body, read as its chapter's paragraphs (each with its
+ *  address when it is one link), cached as a Work row's is. */
+function getArtBody(page: RowPage): Promise<ArtLine[]> {
+  return unstable_cache(async () => readArtLines(await fetchBlockTree(page.id, listChildren)), ["art-body-v2", page.id, page.lastEdited], {
     revalidate: 600,
     tags: [SITE_TAG],
   })();
@@ -200,9 +201,12 @@ async function fetchSiteContent(): Promise<SiteContent> {
   // a Page row's body fills its page's, line by line, unless the line's Site
   // Copy row was edited since: the newest edit wins; an Art row's words fill
   // its chapter's over them all, the Art page's own row included
-  const copy = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, arts.read);
+  const artParagraphs = Object.fromEntries(Object.entries(arts.read).map(([id, lines]) => [id, lines.map((line) => line.text)]));
+  const copy = withArtRows(withPageBodies(withWorkRows(content.copy, workWords, works.read), pages.read, copyEdited), artWords, artParagraphs);
+  // an Art row's Link, and a paragraph of its page that is one link, over the slots' Site Copy rows' Links
+  const links = { ...content.links, ...artLinks(artWords, arts.read) };
   // its Theme names a chapter as the page now words it, a Page row's renaming included
-  const read: SiteContent = { ...content, copy, filed: filedUnder(workWords, copy) };
+  const read: SiteContent = { ...content, copy, links, filed: filedUnder(workWords, copy) };
   if (works.unread.length || pages.unread.length || arts.unread.length) throw new BodiesUnread(read);
   return read;
 }

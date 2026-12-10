@@ -22,6 +22,7 @@ import { llmsText } from "@/lib/seo/llms";
 
 const CHANNEL = "https://www.youtube.com/@MidoriNoteDreamwave";
 const SHOP = "https://www.etsy.com/shop/ilfuoco";
+const MUSIC = "https://jungrdryas.bandcamp.com";
 const FILM = "UqOwXgdIz-o";
 const NOCOOKIE = `https://www.youtube-nocookie.com/embed/${FILM}?autoplay=1&rel=0`;
 
@@ -29,24 +30,27 @@ const chapter = (id: string) => SECTIONS.find((section) => section.id === id)!;
 const words = (copy: SiteCopy = {}) => (key: SlotKey) => copyText(copy, key);
 
 describe("her art elsewhere, as chapters of the Art page", () => {
-  it("adds Midori Note and the Etsy shop after the chapters before them, each with its place", () => {
-    expect(SECTIONS.map((section) => section.id)).toEqual(["dance", "world-zombie-day", "fiction", "youtube", "etsy"]);
+  it("adds Midori Note, Birdie Jung and the Etsy shop after the chapters before them, each with its place", () => {
+    expect(SECTIONS.map((section) => section.id)).toEqual(["dance", "world-zombie-day", "fiction", "youtube", "music", "etsy"]);
     expect(chapter("youtube")).toMatchObject({ title: "Midori Note", plate: "screen", place: "youtube" });
+    expect(chapter("music")).toMatchObject({ title: "Birdie Jung", plate: "record", place: "bandcamp", body: ["Sound baths for no one and vaporwave meditations."] });
     expect(chapter("etsy")).toMatchObject({ title: "The Etsy shop", plate: "shop", place: "etsy" });
     // every place is one chapter's, and the chapters before them have none
     expect(SECTIONS.flatMap((section) => (section.place ? [section.place] : []))).toEqual(ELSEWHERE.map(({ id }) => id));
   });
 
-  it("goes to her channel and her shop, each with its mark and its words", () => {
+  it("goes to her channel, her music and her shop, each with its mark and its words", () => {
     expect(elsewhereUrl("youtube", undefined)).toBe(CHANNEL);
+    expect(elsewhereUrl("bandcamp", undefined)).toBe(MUSIC);
     expect(elsewhereUrl("etsy", {})).toBe(SHOP);
     for (const { id } of ELSEWHERE) {
       expect(hasIcon(id), id).toBe(true);
       expect(DEFAULT_COPY[`art.link.${id}`], id).toBeTruthy();
     }
     expect(DEFAULT_COPY["art.link.youtube"]).toBe("Watch on YouTube");
+    expect(DEFAULT_COPY["art.link.bandcamp"]).toBe("Listen on Bandcamp");
     expect(DEFAULT_COPY["art.link.etsy"]).toBe("Shop on Etsy");
-    expect(placesOf(SECTIONS, undefined)).toEqual([CHANNEL, SHOP]);
+    expect(placesOf(SECTIONS, undefined)).toEqual([CHANNEL, MUSIC, SHOP]);
   });
 
   it("says what Midori Note is in the channel's own words, its chapter's slots read like any other's", () => {
@@ -98,12 +102,12 @@ describe("the film in Midori Note's frame", () => {
     for (const slip of ["", "https://www.etsy.com/shop/ilfuoco", "javascript:alert(1)", "not an address"]) {
       expect(chapterVideo(chapter("youtube"), { "art.section.youtube.video": slip })?.embedUrl, slip).toBe(NOCOOKIE);
     }
-    for (const id of ["dance", "world-zombie-day", "fiction", "etsy"]) expect(chapterVideo(chapter(id), {}), id).toBeUndefined();
+    for (const id of ["dance", "world-zombie-day", "fiction", "music", "etsy"]) expect(chapterVideo(chapter(id), {}), id).toBeUndefined();
   });
 });
 
 describe("where the buttons go, as Notion moves them", () => {
-  const moved = (id: "youtube" | "etsy", link: string) => elsewhereUrl(id, { [`art.link.${id}`]: link });
+  const moved = (id: "youtube" | "bandcamp" | "etsy", link: string) => elsewhereUrl(id, { [`art.link.${id}`]: link });
 
   it("goes where the slot's row in Notion moves it, on that place's own site", () => {
     expect(moved("youtube", "https://www.youtube.com/@MidoriNoteDreamwave/videos")).toBe("https://www.youtube.com/@MidoriNoteDreamwave/videos");
@@ -112,6 +116,8 @@ describe("where the buttons go, as Notion moves them", () => {
     expect(moved("youtube", "https://youtu.be/abc")).toBe("https://youtu.be/abc");
     expect(moved("etsy", "https://www.etsy.com/uk/shop/ilfuoco")).toBe("https://www.etsy.com/uk/shop/ilfuoco");
     expect(moved("etsy", "https://ilfuoco.etsy.com")).toBe("https://ilfuoco.etsy.com/");
+    // a track of hers, on her own Bandcamp address
+    expect(moved("bandcamp", "https://jungrdryas.bandcamp.com/track/tonights-a-drum")).toBe("https://jungrdryas.bandcamp.com/track/tonights-a-drum");
   });
 
   it("leaves YouTube's share tag off a link pasted into Notion, and keeps the rest of it", () => {
@@ -126,6 +132,9 @@ describe("where the buttons go, as Notion moves them", () => {
       expect(moved("etsy", slip), slip).toBe(SHOP);
     }
     // one place's row never moves the other
+    for (const slip of ["https://bandcamp.com.evil.example/track/x", "http://jungrdryas.bandcamp.com", "https://notbandcamp.com/x", SHOP]) {
+      expect(moved("bandcamp", slip), slip).toBe(MUSIC);
+    }
     expect(elsewhereUrl("etsy", { "art.link.youtube": CHANNEL })).toBe(SHOP);
   });
 });
@@ -133,7 +142,7 @@ describe("where the buttons go, as Notion moves them", () => {
 describe("what search engines and assistants are told", () => {
   it("gives the Art page's places as its related links, and nothing when it is given none", () => {
     const [collection] = artJsonLd({}, { elsewhere: placesOf(SECTIONS, undefined) }) as Record<string, unknown>[];
-    expect(collection.relatedLink).toEqual([CHANNEL, SHOP]);
+    expect(collection.relatedLink).toEqual([CHANNEL, MUSIC, SHOP]);
     const [bare] = artJsonLd({}) as Record<string, unknown>[];
     expect(bare).not.toHaveProperty("relatedLink");
   });
@@ -144,6 +153,7 @@ describe("what search engines and assistants are told", () => {
     expect(art).toContain("- [Image-making](https://denot.app/art#drawings): The creatures and autumn scenes");
     expect(art).toContain("- [Dance](https://denot.app/art#dance): Megan trained as a dancer");
     expect(art).toContain(`- [Midori Note](${CHANNEL}): There is a meadow at the edge of sleep`);
+    expect(art).toContain(`- [Birdie Jung](${MUSIC}): Sound baths for no one and vaporwave meditations.`);
     expect(art).toContain(`- [The Etsy shop](${SHOP}): Some of Megan’s art can be taken home`);
     const fromNotion = llmsText({ copy: { "art.section.etsy.title": "Il Fuoco" }, links: { "art.link.youtube": "https://www.youtube.com/@MidoriNoteDreamwave/videos" } });
     expect(fromNotion).toContain("- [Midori Note](https://www.youtube.com/@MidoriNoteDreamwave/videos): ");
@@ -159,6 +169,7 @@ describe("a chapter Notion takes off the page", () => {
       ["dance", 0],
       ["fiction", 2],
       ["youtube", 3],
+      ["music", 4],
     ]);
     expect(isChapterOn(DRAWINGS_CHAPTER, [])).toBe(true);
     expect(isChapterOn(DRAWINGS_CHAPTER, ["drawings"])).toBe(false);
@@ -166,7 +177,7 @@ describe("a chapter Notion takes off the page", () => {
   });
 
   it("leaves its place off the page's related links, and Image-making's artworks off its structured data", () => {
-    const [collection] = artJsonLd({}, { elsewhere: placesOf(chaptersOn(SECTIONS, ["youtube"]), undefined), withDrawings: false }) as Record<string, unknown>[];
+    const [collection] = artJsonLd({}, { elsewhere: placesOf(chaptersOn(SECTIONS, ["youtube", "music"]), undefined), withDrawings: false }) as Record<string, unknown>[];
     expect(collection.relatedLink).toEqual([SHOP]);
     expect(collection).not.toHaveProperty("hasPart");
     const [whole] = artJsonLd({}) as Record<string, unknown>[];

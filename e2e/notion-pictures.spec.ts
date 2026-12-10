@@ -147,7 +147,7 @@ test.describe("a chapter Notion takes off the Art page", () => {
     await expect(page.locator("#world-zombie-day")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 2, name: "World Zombie Day: London" })).toHaveCount(0);
     const chapters = page.locator("section.pg-chapter");
-    await expect(chapters.getByRole("heading", { level: 2 })).toHaveText(["Image-making", "Dance", "Fiction", "Midori Note", "The Etsy shop"]);
+    await expect(chapters.getByRole("heading", { level: 2 })).toHaveText(["Image-making", "Dance", "Fiction", "Midori Note", "Birdie Jung", "The Etsy shop"]);
     await expect(chapters.locator(".pg-facet-no")).toHaveText(["I", "II", "III", "IV", "V"]);
     const art = await (await request.get("/llms.txt")).text();
     expect(art).not.toContain("(https://denot.app/art#world-zombie-day)");

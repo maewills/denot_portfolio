@@ -198,30 +198,45 @@ test.describe("pages about Megan", () => {
 
 test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
+  /** Birdie Jung's chapter, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it. */
+  const MUSIC = {
+    description: "Sound baths for the stand-in.",
+    link: "https://denot-test.bandcamp.com/track/a-drum",
+    tracks: [
+      { name: "A Drum, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/a-drum" },
+      { name: "Con Science, by Birdie Jung", url: "https://denot-test.bandcamp.com/track/con-science" },
+    ],
+  };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
-  test("Midori Note and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
+  test("Midori Note, Birdie Jung and the Etsy shop are the last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site", async ({ page }) => {
     await page.goto("/art");
     // nothing under the title now: the places are chapters
     await expect(page.locator("header.pg-art-title a[data-social]")).toHaveCount(0);
     const youtube = chapter(page, "youtube");
+    const music = chapter(page, "music");
     const etsy = chapter(page, "etsy");
     await expect(youtube.getByRole("heading", { level: 2 })).toHaveText("Midori Note");
-    // IV and V: the stand-in's unticked Art row takes World Zombie Day: London off the page
+    // IV to VI: the stand-in's unticked Art row takes World Zombie Day: London off the page
     await expect(youtube.locator(".pg-facet-no")).toHaveText("IV");
     await expect(youtube).toContainText("a sanctuary of trippy 80s fantasy animation");
     await expect(etsy.getByRole("heading", { level: 2 })).toHaveText("The Etsy shop");
-    await expect(etsy.locator(".pg-facet-no")).toHaveText("V");
-    // the Etsy shop's frame holds its drawn plate, a decoration
-    await expect(etsy.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
+    await expect(music.getByRole("heading", { level: 2 })).toHaveText("Birdie Jung");
+    await expect(music.locator(".pg-facet-no")).toHaveText("V");
+    await expect(etsy.locator(".pg-facet-no")).toHaveText("VI");
+    // Birdie Jung's frame and the Etsy shop's each hold a drawn plate, a decoration
+    for (const drawn of [music, etsy]) await expect(drawn.locator(".pg-mount .pg-plate[aria-hidden='true'] svg")).toHaveCount(1);
 
     const watch = youtube.getByRole("link", { name: "Watch on YouTube (opens in a new tab)" });
+    const listen = music.getByRole("link", { name: "Listen on Bandcamp (opens in a new tab)" });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
+    // Birdie Jung's Art row has a track in its Link: the button goes there
+    await expect(listen).toHaveAttribute("href", MUSIC.link);
     // YouTube's row in the stand-in moves it, its share tag left off
     await expect(watch).toHaveAttribute("href", "https://www.youtube.com/@denot-test");
     // Etsy's row points off Etsy, so the shop's own address stands
     await expect(shop).toHaveAttribute("href", SHOP);
-    for (const [link, id] of [[watch, "youtube"], [shop, "etsy"]] as const) {
+    for (const [link, id] of [[watch, "youtube"], [listen, "bandcamp"], [shop, "etsy"]] as const) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", "me noopener");
       await expect(link).toHaveAttribute("data-social", id);
@@ -230,7 +245,22 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     // and search engines are told the page links to them
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
-    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", SHOP]);
+    expect(collection.relatedLink).toEqual(["https://www.youtube.com/@denot-test", MUSIC.link, SHOP]);
+  });
+
+  test("Birdie Jung's chapter is her Art row's: its Description, then each track of its page, a link to the track in a new tab", async ({ page }) => {
+    await page.goto("/art");
+    const music = chapter(page, "music");
+    await expect(music.locator(".pg-art-words .pg-body")).toHaveText([MUSIC.description, ...MUSIC.tracks.map(({ name }) => name)]);
+    for (const { name, url } of MUSIC.tracks) {
+      const track = music.getByRole("link", { name: `${name} (opens in a new tab)` });
+      await expect(track).toHaveText(name);
+      await expect(track).toHaveAttribute("href", url);
+      await expect(track).toHaveAttribute("target", "_blank");
+      await expect(track).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    // the Description is words alone, and so is every other chapter's paragraph
+    await expect(page.locator(".pg-art-words .pg-body a")).toHaveCount(MUSIC.tracks.length);
   });
 
   test("Midori Note's frame holds its film: the still from this site, then YouTube's privacy-enhanced player once play is pressed", async ({ page }) => {
@@ -269,7 +299,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/art");
-      for (const id of ["youtube", "etsy"]) {
+      for (const id of ["youtube", "music", "etsy"]) {
         const section = chapter(page, id);
         await section.scrollIntoViewIfNeeded();
         const words = (await section.locator(".pg-art-words").boundingBox())!;

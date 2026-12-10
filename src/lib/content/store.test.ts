@@ -243,6 +243,9 @@ describe("getSiteContent", () => {
   it("lays an Art row's words over its chapter's slots, over their Site Copy rows and the Art page's own row", async () => {
     const plain = row("a1", "Art", "Il Fuoco Designs", "", "etsy");
     const etsy = { ...plain, properties: { ...plain.properties, Description: { type: "rich_text", rich_text: [{ plain_text: "Hand-drawn patterns." }] } } };
+    const music = row("a3", "Art", "Birdie Jung", "", "music");
+    const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const linked = { ...child("b6", "paragraph", "Tonight's a drum, by Birdie Jung"), paragraph: { rich_text: [{ plain_text: "Tonight's a drum, by Birdie Jung", href: TRACK }] } };
     client.queryRows.mockResolvedValue([
       row("c1", "Site Copy", "art.section.etsy.title", "A Site Copy title", "", { edited: "2026-12-09T10:00:00.000Z" }),
       row("c2", "Site Copy", "art.section.etsy.body.1", "A Site Copy paragraph.", "", { edited: "2026-12-09T10:00:00.000Z" }),
@@ -251,7 +254,8 @@ describe("getSiteContent", () => {
       etsy,
       row("p1", "Page", "Art", "", "art"),
       row("a2", "Art", "Image-making", "", "drawings"),
-      row("a3", "Art", "Birdie Jung", "", "music"),
+      { ...music, properties: { ...music.properties, Link: { type: "url", url: TRACK } } },
+      row("a4", "Art", "Pots", "", "pottery"),
     ]);
     client.listChildren.mockImplementation(async (id: string) => ({
       results:
@@ -259,13 +263,19 @@ describe("getSiteContent", () => {
           ? [child("b1", "paragraph", "Hand-drawn patterns."), child("b2", "heading_2", "Notes"), child("b3", "paragraph", "Made to order.")]
           : id === "p1"
             ? [child("b4", "heading_2", "The Etsy shop"), child("b5", "paragraph", "From the Art page's body.")]
-            : [],
+            : id === "a3"
+              ? [linked]
+              : [],
       has_more: false,
       next_cursor: null,
     }));
     const { getSiteContent } = store;
-    const { copy } = await getSiteContent();
+    const { copy, links } = await getSiteContent();
     expect(copy["art.section.etsy.title"]).toBe("Il Fuoco Designs");
+    // Birdie Jung's row: its title, its track as the chapter's one paragraph, a link, and its Link for the button
+    expect(copy["art.section.music.title"]).toBe("Birdie Jung");
+    expect(copy["art.section.music.body.1"]).toBe("Tonight's a drum, by Birdie Jung");
+    expect(links).toMatchObject({ "art.section.music.body.1": TRACK, "art.link.bandcamp": TRACK });
     // the Description, said once, then the page's next paragraph; a Site Copy row past them is blanked
     expect(copy["art.section.etsy.body.1"]).toBe("Hand-drawn patterns.");
     expect(copy["art.section.etsy.body.2"]).toBe("Made to order.");
@@ -274,7 +284,7 @@ describe("getSiteContent", () => {
     // a chapter with no Art row keeps its Site Copy row's words
     expect(copy["art.section.youtube.title"]).toBe("Midori, from Site Copy");
     // Image-making's page, and a row for a chapter the page lacks, are never read
-    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "p1"]);
+    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "a3", "p1"]);
   });
 
   it("keeps the rows when an Art row's body cannot be read, and says so", async () => {
