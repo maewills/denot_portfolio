@@ -66,10 +66,11 @@ test.describe("pages about Megan", () => {
     await page.goto("/about");
     await expect(page.getByText("Who is Megan Aileen Williams?")).toBeVisible();
     await expect(page.getByText("Mae Wills")).toHaveCount(0);
-    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills", "https://bsky.app/profile/maewills.bsky.social"]) {
-      const link = page.locator(`main a[href="${href}"]`).first();
-      await expect(link).toHaveAttribute("rel", /\bme\b/);
+    // the three she posts on in the box under In short; every profile in the footer
+    for (const href of ["https://www.linkedin.com/in/maewills/", "https://www.threads.com/@maewills"]) {
+      await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute("rel", /\bme\b/);
     }
+    await expect(page.locator('a[href="https://bsky.app/profile/maewills.bsky.social"]').first()).toHaveAttribute("rel", /\bme\b/);
     await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
   });
 
@@ -83,9 +84,9 @@ test.describe("pages about Megan", () => {
       await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
     }
     await expect(box.locator(".pg-facts-note")).toHaveCount(3);
-    // the dark "Follow" box is gone: each profile is linked once above the questions
+    // the dark "Follow" box is gone, and Elsewhere lists no profile: each is linked once on the page
     await expect(page.locator(".pg-follow")).toHaveCount(0);
-    await expect(page.locator('main a[data-social="github"]')).toHaveCount(2); // the box, and Elsewhere's full list
+    await expect(page.locator('main a[data-social="github"]')).toHaveCount(1);
     // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
     const tops = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);
@@ -96,6 +97,19 @@ test.describe("pages about Megan", () => {
     const lefts = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
     expect(new Set(lefts).size).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("the about page's Elsewhere leads to her writing here, then to each venture's own site", async ({ page }) => {
+    await page.goto("/about");
+    const links = page.locator("#elsewhere ~ ul > li > a");
+    await expect(links.locator(".pg-list-name")).toHaveText(["Field Notes", "Starboard Manifest", "Dead Good Club", "REPO THEM"]);
+    await expect(links.first()).toHaveAttribute("href", "/field-notes");
+    const sites = ["https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://github.com/maewills/repo-them-cms"];
+    for (const [i, href] of sites.entries()) {
+      await expect(links.nth(i + 1)).toHaveAttribute("href", href);
+      await expect(links.nth(i + 1)).toHaveAttribute("target", "_blank");
+    }
+    await expect(links.nth(1).locator(".pg-list-note")).toHaveText("starboardmanifest.com · Daily Vision Board App");
   });
 
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {

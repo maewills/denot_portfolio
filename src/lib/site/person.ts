@@ -191,7 +191,8 @@ export const PROFILES: readonly Profile[] = [
     href: "https://www.threads.com/@maewills",
     primary: true,
     label: "Threads",
-    handle: "@maewills",
+    // no "@": Threads' mark beside it is one already
+    handle: "maewills",
     note: "Work in progress and passing thoughts",
   },
   {
@@ -202,6 +203,13 @@ export const PROFILES: readonly Profile[] = [
     note: "Design, AI and the open web",
   },
 ];
+
+/**
+ * The work with a home of its own, by its id in src/lib/site/projects.ts:
+ * listed on the About page under Elsewhere, after Field Notes, each linking
+ * to its own site. Its name, line and address are its Work row's.
+ */
+export const ELSEWHERE_WORK = ["starboard", "deadgoodclub", "repothem"] as const;
 
 /** Everything that is officially hers, for structured data. */
 export const SAME_AS: readonly string[] = [...PROFILES.map((p) => p.href), "https://www.starboardmanifest.com"];

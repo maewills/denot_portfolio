@@ -77,9 +77,28 @@ describe("the About page", () => {
     expect(texts(".pg-body", facets[0])).toEqual(PERSON.facets[0].body);
     expect(texts(".pg-questions dt")).toEqual(["Who?"]);
     expect(texts(".pg-questions dd")).toEqual(["Her."]);
-    const github = document.querySelector('#elsewhere ~ ul a[data-social="github"]');
+    // Elsewhere's profile line, from a body written before it had a Contact part, names the profile in the box
+    const github = document.querySelector('.pg-facts a[data-social="github"]');
     expect(github?.getAttribute("href")).toBe(PROFILES[0].href);
-    expect(texts(".pg-list-note", github!)).toEqual(["octo · Code"]);
+    expect(github?.textContent).toBe("octo");
+    expect(github?.nextElementSibling?.textContent).toBe("Code");
+  });
+
+  it("lists under Elsewhere her writing here, then each venture on its own site, in its Work row's words", async () => {
+    await draw({}, { "book.project.deadgoodclub.name": "The Dead Good Club", "book.project.repothem.url": "https://example.com/repo", "book.project.repothem.site": "the repo" });
+    const list = document.querySelector("#elsewhere ~ ul")!;
+    const items = [...list.querySelectorAll("li > a")];
+    expect(items.map((a) => a.querySelector(".pg-list-name")?.textContent)).toEqual([DEFAULT_COPY["profile.ui.notes"], "Starboard Manifest", "The Dead Good Club", "REPO THEM"]);
+    expect(items.map((a) => a.getAttribute("href"))).toEqual(["/field-notes", "https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://example.com/repo"]);
+    expect(items[0].getAttribute("target")).toBeNull();
+    for (const venture of items.slice(1)) {
+      expect(venture.getAttribute("target")).toBe("_blank");
+      expect(venture.getAttribute("rel")).toBe("noopener");
+    }
+    expect(items[1].querySelector(".pg-list-note")?.textContent).toBe("starboardmanifest.com · Daily Vision Board App");
+    expect(items[3].querySelector(".pg-list-note")?.textContent).toBe("the repo · A Notion-powered CMS");
+    // no profile here: they are in the box under In short, and the footer
+    expect(list.querySelector("[data-social]")).toBeNull();
   });
 
   it("gives the ways to reach her between the corners: her address, then each profile she posts on, and nothing else", async () => {
@@ -110,9 +129,9 @@ describe("the About page", () => {
     for (const gone of ["Full name", "Also known as", "Handle", "Based in", "Founder of"]) expect(texts("dt", box)).not.toContain(gone);
   });
 
-  it("names each profile in the box as Notion does, from Site Copy or the body's Elsewhere", async () => {
+  it("names each profile in the box as Notion does, from Site Copy or the body's Contact", async () => {
     await draw(
-      { about: body(h2("Elsewhere"), li("Code shelf (octo): Things I make")) },
+      { about: body(h2("Contact"), li("Code shelf (octo): Things I make")) },
       { "profile.ui.facts.contact": "Write to me", "profile.social.threads.note": "Sketches" },
     );
     const box = document.querySelector(".pg-facts")!;

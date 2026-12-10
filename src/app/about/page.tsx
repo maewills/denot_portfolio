@@ -5,7 +5,7 @@ import { roman } from "@/components/work-parts/roman";
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
-import { projects, workUrl } from "@/lib/site/projects";
+import { findProject, projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, introShown } from "@/lib/copy/cv";
@@ -13,11 +13,11 @@ import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
-import { projectKey } from "@/lib/copy/projects";
+import { projectKey, projectsWithWords } from "@/lib/copy/projects";
 import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
 import { profilePageJsonLd } from "@/lib/seo/jsonld";
-import { ABOUT_PATH, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, ELSEWHERE_WORK, FACTS_UPDATED, PERSON, WORK_PATH } from "@/lib/site/person";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -28,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The first four case studies, the ones with the most to show. */
 const FEATURED = projects.slice(0, 4);
+
+/** Her ventures with homes of their own, for Elsewhere. */
+const ELSEWHERE = ELSEWHERE_WORK.flatMap((id) => findProject(id) ?? []);
 
 const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -42,10 +45,13 @@ export default async function AboutPage() {
   const t = wordsFor(copy, ABOUT_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
-  const profiles = profilesWithWords(t);
   // Where to find her, between the two botanical corners: her address, then
   // the profiles she posts on (the `primary` ones), each with what is there.
-  const contacts = profiles.filter((profile) => profile.primary);
+  const contacts = profilesWithWords(t).filter((profile) => profile.primary);
+  // Elsewhere: her writing here, then each venture on its own site
+  const ventures = projectsWithWords(t, { list: ELSEWHERE }).flatMap(({ id, name, tagline, site }) =>
+    site ? [{ id, name, href: site.url, note: `${site.label} · ${tagline}` }] : [],
+  );
   return (
     <PageFrame location="about">
       <div className="pg-about">
@@ -208,20 +214,20 @@ export default async function AboutPage() {
           {t("profile.ui.elsewhere")}
         </h2>
         <ul className="pg-list" data-enter="">
-          {profiles.map((profile) => (
-            <li key={profile.href}>
-              <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
-                <span className="pg-list-name">{profile.label}</span>
-                <span className="pg-list-note">{`${profile.handle} · ${profile.note}`}</span>
-              </a>
-            </li>
-          ))}
           <li>
             <Link href="/field-notes">
               <span className="pg-list-name">{t("profile.ui.notes")}</span>
               <span className="pg-list-note">{t("profile.ui.notesNote")}</span>
             </Link>
           </li>
+          {ventures.map((venture) => (
+            <li key={venture.id}>
+              <a href={venture.href} rel="noopener" target="_blank">
+                <span className="pg-list-name">{venture.name}</span>
+                <span className="pg-list-note">{venture.note}</span>
+              </a>
+            </li>
+          ))}
         </ul>
         <p className="pg-updated" data-enter="">
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
