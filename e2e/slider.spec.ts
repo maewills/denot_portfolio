@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
+import { AnalyticsRecorder } from "./support/analytics";
 import { frames, hydrated } from "./support/settle";
 import { returning, starsGone } from "./support/visitor";
 
@@ -24,8 +24,8 @@ const slider = (page: Page) => page.getByRole("slider");
 const value = async (page: Page) => Number(await slider(page).getAttribute("aria-valuenow"));
 
 async function open(page: Page) {
+  await returning(page);
   await page.goto("/");
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
   await page.locator("#experience-design").scrollIntoViewIfNeeded();
   await page.evaluate(() => document.getElementById("experience-design")!.scrollIntoView({ block: "start" }));
   await expect(slider(page)).toHaveAttribute("aria-valuenow", "70");
