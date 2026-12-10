@@ -485,8 +485,22 @@ export const ART_WORDS = {
 };
 
 /**
+ * The Dance chapter's words, as its Art row holds them: its Description,
+ * then its page, which says the Description again, carries on under a
+ * heading of her own and stops a paragraph short of the code's three
+ * (e2e/notion-pictures.spec.ts holds a copy).
+ */
+export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
+
+/** The Art rows' bodies. */
+function artBodies(): Record<string, Spec[]> {
+  const [opening, next] = ART_CHAPTER.dance;
+  return { [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))] };
+}
+
+/**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
- * for a phone, with its words; three pictures for Image-making, which take
+ * for a phone, with its words, and the chapter's own words (ART_CHAPTER); three pictures for Image-making, which take
  * the drawings' place (two portraits around a landscape); a hidden row's
  * picture, which no page shows; and World Zombie Day: London's row,
  * unticked, which takes that chapter off the Art page, picture and all.
@@ -503,6 +517,7 @@ function artRows(base: string): Row[] {
       desktopImage: uploaded(base, "dance-wide.jpg"),
       mobileImage: uploaded(base, "dance-tall.jpg"),
       text: words(ART_WORDS.dance),
+      description: ART_CHAPTER.dance[0],
       created: "2026-09-04T09:00:00.000Z",
     },
     {
@@ -523,6 +538,7 @@ function artRows(base: string): Row[] {
       title: "World Zombie Day: London",
       slug: "world-zombie-day",
       published: false,
+      description: "A draft, kept in its row until the chapter is back.",
       desktopImage: uploaded(base, "dance-wide.jpg"),
       created: "2026-09-04T09:00:00.000Z",
     },
@@ -696,6 +712,7 @@ export function fixture(base: string) {
   };
   for (const [id, specs] of Object.entries(bodies(base, { spells: NOTE_SPELLS }))) add(id, specs, id);
   for (const [id, specs] of Object.entries(pageBodies())) add(id, specs, id);
+  for (const [id, specs] of Object.entries(artBodies())) add(id, specs, id);
   for (const page of pages) children[bare(page.id)] ??= [];
   const schema = Object.fromEntries(Object.entries(SCHEMA).map(([name, type]) => [name, { id: name, name, type, [type]: {} }]));
   return { pages, blocks, children, schema };

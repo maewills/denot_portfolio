@@ -8,10 +8,16 @@
  * touched, whatever it says: those are the editor's words. Run it again after
  * the code gains a slot and only the new slot is added.
  *
+ * A slot a Work or Art row fills (`held`: src/lib/pages/held-slots.ts) is never given a row: that
+ * row is the one place for those words, and a Site Copy row beside it would
+ * say them twice and show nowhere.
+ *
  * The report also says what an editor may want to know: rows whose words
  * differ from the code's (edited in Notion), unticked rows (the code's words
  * show, or nothing for a line that can go), rows that name no slot (a typo in a key, or a slot the site no
- * longer has), and slots with two rows (the first ticked one wins).
+ * longer has), slots with two rows (the first ticked one wins), and Site
+ * Copy rows on a slot a Work or Art row fills (the site shows that row's
+ * words, never theirs).
  */
 import { createRow, everyRow, queryDataSource, type NotionClient } from "@/lib/notion/client";
 import { checkboxOf, filesOf, plainText, rowProperty, rowTitle } from "@/lib/notion/properties";
@@ -47,15 +53,21 @@ export type SeedPlan = {
   duplicates: string[];
   /** share-picture slots (`meta.*.image`) whose row has a picture */
   pictures: string[];
+  /** rows on a slot a Work or Art row fills: the site shows that row's words */
+  held: string[];
 };
 
-/** What seeding would do, and what the database holds against the code. */
-export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, string>> = DEFAULT_COPY): SeedPlan {
+/**
+ * What seeding would do, and what the database holds against the code.
+ * `held` is every slot a Work or Art row fills (src/lib/pages/held-slots.ts): none is given
+ * a row, and a row one has is named in `held` and nowhere else.
+ */
+export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, string>> = DEFAULT_COPY, held: ReadonlySet<string> = new Set()): SeedPlan {
   const byKey = new Map<string, CopyRow[]>();
   for (const row of rows.filter((r) => r.key)) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row]);
-  const plan: SeedPlan = { missing: [], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [] };
+  const plan: SeedPlan = { missing: [], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [], held: [] };
   for (const [key, words] of Object.entries(defaults)) {
-    if (words === undefined) continue;
+    if (words === undefined || held.has(key)) continue;
     const found = byKey.get(key);
     if (!found) {
       plan.missing.push([key, words]);
@@ -67,7 +79,10 @@ export function planSeed(rows: CopyRow[], defaults: Partial<Record<string, strin
     else if (ticked.text !== words) plan.edited.push(key);
     if (ticked?.picture) plan.pictures.push(key);
   }
-  for (const key of byKey.keys()) if (!Object.hasOwn(defaults, key)) plan.unknown.push(key);
+  for (const key of byKey.keys()) {
+    if (held.has(key)) plan.held.push(key);
+    else if (!Object.hasOwn(defaults, key)) plan.unknown.push(key);
+  }
   return plan;
 }
 
@@ -108,7 +123,8 @@ export function publishedStatus(properties: Record<string, { type?: string; stat
 export type SeedReport = SeedPlan & { created: string[] };
 
 /**
- * Adds a row for every slot that has none, unless `dryRun`. Rows are made one
+ * Adds a row for every slot that has none and that no Work or Art row
+ * fills, unless `dryRun`. Rows are made one
  * after another, in the registry's order, so the table reads in the order of
  * the site; the client retries when Notion asks it to slow down.
  */
@@ -117,13 +133,23 @@ export async function seedCopy(
   {
     dataSourceId,
     schema,
+    held,
     status,
     dryRun = false,
     onCreate,
-  }: { dataSourceId: string; schema: Schema; status?: string; dryRun?: boolean; onCreate?: (key: string, done: number, of: number) => void },
+  }: {
+    dataSourceId: string;
+    schema: Schema;
+    /** every slot a Work or Art row fills (src/lib/pages/held-slots.ts): asked
+     *  for outright, so no caller seeds a second home for those words unawares */
+    held: ReadonlySet<string>;
+    status?: string;
+    dryRun?: boolean;
+    onCreate?: (key: string, done: number, of: number) => void;
+  },
 ): Promise<SeedReport> {
   if (!schema.hasKind) throw new Error(`The database has no "${PROPS.kind}" select property, so it can't hold Site Copy rows (docs/site-copy.md).`);
-  const plan = planSeed(await readSiteCopyRows(client, dataSourceId));
+  const plan = planSeed(await readSiteCopyRows(client, dataSourceId), DEFAULT_COPY, held);
   const created: string[] = [];
   if (!dryRun) {
     for (const [key, words] of plan.missing) {

@@ -23,6 +23,10 @@
  * in the code: put the file in public/art/ and add it to the section's
  * `pictures` with alt text and a caption.
  *
+ * The row also holds the chapter's words: its Title, its Description and
+ * its page are the chapter's title and paragraphs, over the code's here
+ * (src/lib/pages/art-words.ts).
+ *
  * To take a chapter off the page, untick Published on its Art row; tick it
  * to put the chapter back (`chaptersOn`). The chapters after it close up and
  * renumber; each keeps its own frame.

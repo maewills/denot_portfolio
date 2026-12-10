@@ -19,6 +19,9 @@ const ART_WORDS = {
   ],
 };
 
+/** The Dance chapter's words, as ART_CHAPTER in the same file holds them. */
+const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
+
 /** Where an image came from, once it has loaded: its address and its size. */
 async function loaded(img: Locator) {
   await img.scrollIntoViewIfNeeded();
@@ -92,6 +95,17 @@ test.describe("pictures of the art set in Notion", () => {
     // a chapter with nothing in Notion keeps its plate, and a hidden row's picture shows nowhere
     await expect(page.locator('section[aria-labelledby="etsy"] .pg-plate')).toHaveCount(1);
     await expect(page.locator('section[aria-labelledby="fiction"] .pg-plate')).toHaveCount(1);
+  });
+
+  test("a chapter's words are its Art row's: its Description, then its page, and nothing after", async ({ page }) => {
+    await page.goto("/art");
+    // the row's Title, the Description once though the page opens with it, the
+    // page's next paragraph, her heading left out, and the code's third gone
+    await expect(dance(page).getByRole("heading", { level: 2 })).toHaveText("Dance");
+    await expect(dance(page).locator(".pg-art-words .pg-body")).toHaveText(ART_CHAPTER.dance);
+    await expect(page.getByText("After the stage")).toHaveCount(0);
+    // a chapter whose row says nothing keeps the code's words
+    await expect(page.locator('section[aria-labelledby="etsy"] .pg-art-words .pg-body')).toHaveText(["Some of Megan\u2019s art can be taken home, from her shop on Etsy."]);
   });
 
   test("and its Mobile Image on a phone", async ({ page }) => {

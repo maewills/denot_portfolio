@@ -1,0 +1,110 @@
+/**
+ * An Art row's words laid over its chapter's slots (./art-words.ts): which
+ * slot each field fills, how the Description and the page make one list,
+ * and what a row leaves alone.
+ */
+import { describe, expect, it } from "vitest";
+
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { SECTIONS } from "@/lib/site/art";
+import { artCopy, chapterParagraphs, hasArtBody, withArtRows } from "./art-words";
+
+const defaults = DEFAULT_COPY as Record<string, string>;
+/** How many paragraphs the code has for a chapter. */
+const codeHas = (id: string) => SECTIONS.find((section) => section.id === id)!.body.length;
+
+describe("hasArtBody", () => {
+  it("is every chapter with paragraphs of its own: not Image-making, nor a chapter the page lacks", () => {
+    expect(SECTIONS.map((section) => section.id).every(hasArtBody)).toBe(true);
+    expect(hasArtBody("drawings")).toBe(false);
+    expect(hasArtBody("music")).toBe(false);
+  });
+});
+
+describe("chapterParagraphs", () => {
+  it("opens with the Description and carries on with the page", () => {
+    expect(chapterParagraphs({ description: "There is a meadow." }, ["It plays lo-fi.", "Come and sit."])).toEqual(["There is a meadow.", "It plays lo-fi.", "Come and sit."]);
+  });
+
+  it("says the Description once when the page opens with it, however it is cased or spaced", () => {
+    expect(chapterParagraphs({ description: "Megan trained as a dancer." }, ["megan  trained as a dancer.", "She taught."])).toEqual(["Megan trained as a dancer.", "She taught."]);
+    // only the first paragraph is checked: the same words later are hers to repeat
+    expect(chapterParagraphs({ description: "Again." }, ["First.", "Again."])).toEqual(["Again.", "First.", "Again."]);
+  });
+
+  it("is the page alone with no Description, and the Description alone with no page", () => {
+    expect(chapterParagraphs({ title: "Dance" }, ["One.", "Two."])).toEqual(["One.", "Two."]);
+    expect(chapterParagraphs(undefined, ["One."])).toEqual(["One."]);
+    expect(chapterParagraphs({ description: "Only this." })).toEqual(["Only this."]);
+    expect(chapterParagraphs({})).toEqual([]);
+  });
+});
+
+describe("artCopy", () => {
+  it("fills a chapter's title and paragraphs, as her Hiraesu Café row does Midori Note's", () => {
+    const copy = artCopy({ youtube: { title: "Hiraesu Café // Dreamwave LoFi", description: "There is a meadow at the edge of the map." } }, { youtube: ["It plays lo-fi.", "Come and sit."] });
+    expect(copy).toMatchObject({
+      "art.section.youtube.title": "Hiraesu Café // Dreamwave LoFi",
+      "art.section.youtube.body.1": "There is a meadow at the edge of the map.",
+      "art.section.youtube.body.2": "It plays lo-fi.",
+      "art.section.youtube.body.3": "Come and sit.",
+    });
+  });
+
+  it("is the whole list: more paragraphs than the code has are added, and every one past the last is blanked", () => {
+    const more = Array.from({ length: codeHas("etsy") + 2 }, (_, i) => `Paragraph ${i + 1}.`);
+    const long = artCopy({}, { etsy: more });
+    expect(Object.keys(long)).toEqual(more.map((_, i) => `art.section.etsy.body.${i + 1}`));
+    // one paragraph where the code has three, and a Site Copy row holds a fourth
+    expect(codeHas("dance")).toBe(3);
+    const short = artCopy({ dance: { description: "Only this." } }, {}, { "art.section.dance.body.4": "A row's fourth." });
+    expect(short).toEqual({
+      "art.section.dance.body.1": "Only this.",
+      "art.section.dance.body.2": "",
+      "art.section.dance.body.3": "",
+      "art.section.dance.body.4": "",
+    });
+  });
+
+  it("leaves alone what a row leaves empty", () => {
+    // a Title alone: the paragraphs stay as Site Copy and the code have them
+    expect(artCopy({ fiction: { title: "Stories" } })).toEqual({ "art.section.fiction.title": "Stories" });
+    // paragraphs alone: the title stays
+    expect(artCopy({}, { fiction: ["One."] })).not.toHaveProperty("art.section.fiction.title");
+    expect(artCopy({})).toEqual({});
+  });
+
+  it("gives Image-making its heading and its line, and never reads its page", () => {
+    const copy = artCopy({ drawings: { title: "Image-making", description: "Drawn by hand, then by machine." } }, { drawings: ["Images by Megan.", "The black cat"] });
+    expect(copy).toEqual({ "art.ui.drawings.heading": "Image-making", "art.ui.drawings.intro": "Drawn by hand, then by machine." });
+    expect(artCopy({ drawings: { title: "Image-making" } })).toEqual({ "art.ui.drawings.heading": "Image-making" });
+  });
+
+  it("passes over a row for a chapter the page does not have, as Birdie Jung's is", () => {
+    expect(artCopy({ music: { title: "Birdie Jung", description: "Songs." } }, { music: ["On Bandcamp."] })).toEqual({});
+  });
+
+  it("only ever fills slots the site has", () => {
+    const words = Object.fromEntries([...SECTIONS.map((section) => section.id), "drawings"].map((id) => [id, { title: "T", description: "D" }]));
+    for (const key of Object.keys(artCopy(words))) expect(defaults[key], key).toBeDefined();
+  });
+});
+
+describe("withArtRows", () => {
+  it("lays the rows over Site Copy, keeping every other slot", () => {
+    const copy = withArtRows(
+      { "art.section.etsy.title": "A Site Copy title", "art.section.etsy.body.1": "A Site Copy paragraph.", "art.title": "Art" },
+      { etsy: { title: "Il Fuoco Designs", description: "Hand-drawn patterns." } },
+      { etsy: ["Made to order."] },
+    );
+    expect(copy["art.section.etsy.title"]).toBe("Il Fuoco Designs");
+    expect(copy["art.section.etsy.body.1"]).toBe("Hand-drawn patterns.");
+    expect(copy["art.section.etsy.body.2"]).toBe("Made to order.");
+    expect(copy["art.title"]).toBe("Art");
+  });
+
+  it("changes nothing with no rows", () => {
+    const copy = { "art.section.etsy.title": "A Site Copy title" };
+    expect(withArtRows(copy, {})).toEqual(copy);
+  });
+});
