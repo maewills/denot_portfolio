@@ -133,28 +133,34 @@ test.describe("pages about Megan", () => {
     // slowly enough to be watched: the last stroke is not down for a second
     await expect(mark).toHaveText(DEFAULT_COPY["profile.ui.ps.mark"]);
     await expect(mark).toHaveAttribute("data-write", "waiting");
-    // timed in the page, frame by frame: from the pencil's start, when the
-    // first letter begins to show, and when the last is down
+    // timed in the page, by the letters' own transitions: from the pencil's
+    // start, what the last letter is as the first begins to show, and when
+    // the last is down
     const writing = mark.evaluate(
       (el) =>
         new Promise<{ lastAsFirstShows: string; ms: number }>((resolve) => {
           const letters = [...el.querySelectorAll(".hw-letter")];
-          const clip = (letter: Element) => getComputedStyle(letter).clipPath;
-          const done = clip(letters[0]).replace("100%", "-15%");
+          const last = letters.at(-1)!;
           let start = 0;
           let lastAsFirstShows = "";
-          const frame = () => {
+          const watch = new MutationObserver(() => {
             if (!start && el.getAttribute("data-write") === "written") start = performance.now();
-            if (start && !lastAsFirstShows && !clip(letters[0]).includes("100%")) lastAsFirstShows = clip(letters.at(-1)!);
-            if (lastAsFirstShows && clip(letters.at(-1)!) === done) resolve({ lastAsFirstShows, ms: performance.now() - start });
-            else requestAnimationFrame(frame);
-          };
-          frame();
+          });
+          watch.observe(el, { attributes: true, attributeFilter: ["data-write"] });
+          letters[0].addEventListener("transitionstart", () => (lastAsFirstShows = getComputedStyle(last).clipPath), { once: true });
+          last.addEventListener(
+            "transitionend",
+            () => {
+              watch.disconnect();
+              resolve({ lastAsFirstShows, ms: performance.now() - start });
+            },
+            { once: true },
+          );
         }),
     );
     await mark.scrollIntoViewIfNeeded();
     const { lastAsFirstShows, ms } = await writing;
-    expect(lastAsFirstShows).toContain("100%");
+    expect(lastAsFirstShows).toContain("115%");
     expect(ms).toBeGreaterThan(1_000);
     // set down the middle of the reading column
     const middle = async (selector: string) => ps.locator(selector).evaluate((el) => {
