@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
+import { animationsDone } from "./support/settle";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
  *  e2e/support/fake-notion-data.mts, which runs as an ES module of its own). */
@@ -37,14 +38,21 @@ test.describe("Field Notes", () => {
   test("the index's tags sit in one row beside the RSS link, not a column", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/field-notes");
+    // measured in the site's own type, once the header has come in: it
+    // slides up as the page opens, and both are read in the same moment
+    await page.evaluate(() => document.fonts.ready);
+    await animationsDone(page.locator(".fn-header-foot"));
     const tags = page.locator(".fn-tag-row .fn-tag-link");
     const tops = await tags.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(tops.length).toBeGreaterThan(1);
     expect(new Set(tops).size, "lines of tags").toBe(1);
     // no rule under them (the byline's, once caught by a broken selector)
     await expect(page.locator(".fn-tag-row ul")).toHaveCSS("border-bottom-width", "0px");
-    const [rss, first] = [(await page.locator(".fn-rss").boundingBox())!, (await tags.first().boundingBox())!];
-    expect(Math.abs(rss.y + rss.height / 2 - (first.y + first.height / 2))).toBeLessThan(6);
+    const off = await page.evaluate(() => {
+      const [rss, first] = [".fn-rss", ".fn-tag-row .fn-tag-link"].map((at) => document.querySelector(at)!.getBoundingClientRect());
+      return rss.y + rss.height / 2 - (first.y + first.height / 2);
+    });
+    expect(Math.abs(off), "the RSS link's middle from the first tag's").toBeLessThan(6);
     // pointed at, a tag takes the pumpkin of the site's links, not a dark pill
     const ink = await tags.first().evaluate((el) => getComputedStyle(el).backgroundColor);
     await tags.first().hover();

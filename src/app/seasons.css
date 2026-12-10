@@ -773,7 +773,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 :root[data-season="summer"] .season-autumn-ground {
   display: none;
 }
-.season-ground,
 .season-ground-art {
   display: none;
   position: absolute;
@@ -787,12 +786,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   position: absolute;
   inset: 0;
   z-index: 2;
-}
-.season-ground svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 /* A soft light behind the ground (summer's evening light; GROUND_ART.glow
    places it): warm, brightest down among the blades, fading out a little

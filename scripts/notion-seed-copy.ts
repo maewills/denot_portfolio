@@ -10,13 +10,15 @@
  * (src/lib/notion/config.ts), so they may be pasted as the site's may.
  * Adding rows needs an integration with "Insert content"; the site's own
  * integration only needs "Read content", so a separate token for seeding
- * keeps the site's read-only. Rows that exist are never changed.
+ * keeps the site's read-only. Rows that exist are never changed, and a slot
+ * a Work or Art row fills is never given a row: that row is its one place.
  * docs/site-copy.md has the whole story.
  */
 import { describeDataSource, findDataSource, notionWith } from "@/lib/notion/client";
 import { notionDatabaseId, seedToken } from "@/lib/notion/config";
 import { schemaOf } from "@/lib/notion/rows";
 import { publishedStatus, seedCopy } from "@/lib/copy/seed";
+import { heldSlots } from "@/lib/pages/held-slots";
 
 import { fail } from "./run";
 
@@ -43,6 +45,7 @@ export async function main() {
   const report = await seedCopy(client, {
     dataSourceId: source.id,
     schema,
+    held: await heldSlots(client, source.id, schema),
     status: publishedStatus(properties),
     dryRun,
     onCreate: (key, done, of) => console.log(`  + ${key}  (${done}/${of})`),
@@ -55,5 +58,6 @@ export async function main() {
   list("Share pictures set", report.pictures, "");
   list("Rows that name no slot", report.unknown, "a typo in the Title, or a slot the site no longer has; the site ignores them");
   list("Slots with more than one row", report.duplicates, "the first ticked row wins; delete the others");
+  list("Rows a Work or Art row stands over", report.held, "that row holds these words and the site shows its; these rows show nowhere and can be deleted");
   console.log(dryRun ? "\nDry run: nothing changed." : "\nDone.");
 }

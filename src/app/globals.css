@@ -1111,13 +1111,10 @@ h2.text-display,
   -webkit-mask: var(--orn-flourish) center / contain no-repeat;
   mask: var(--orn-flourish) center / contain no-repeat;
 }
-.orn-fleuron,
-.orn-bullet {
+.orn-fleuron {
   display: inline-block;
   flex: none;
   background: var(--color-pumpkin);
-}
-.orn-fleuron {
   width: 0.95em;
   height: 0.95em;
   vertical-align: -0.12em;
@@ -1126,12 +1123,6 @@ h2.text-display,
 }
 .orn-fleuron-flip {
   transform: scaleX(-1);
-}
-.orn-bullet {
-  width: 0.85rem;
-  height: 0.85rem;
-  -webkit-mask: var(--orn-bullet) center / contain no-repeat;
-  mask: var(--orn-bullet) center / contain no-repeat;
 }
 .orn-corner {
   position: absolute;
@@ -1801,127 +1792,105 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ── What Denot builds ───────────────────────────────────────────────────
-   The home page's list (Intro.tsx), set as a book's list of plates: each line
-   numbered, in the display face, ruled in pencil, a fleuron at its end.
-   Reached, its lines are set one after another (use-seen.ts sets data-seen):
-   the number fades up, the words rise, the rule is drawn from the left and
-   the fleuron spins into place. Under the mouse a line steps in and its
-   fleuron turns. With reduced motion, or no script, it is simply there. */
+   The home page's list (Intro.tsx), read to the visitor at a reading pace
+   (use-reading-pace.ts): each line numbered in roman, in the display face;
+   one line at a time in full ink, its number stepped in, the rest faint; and
+   down the margin a fine line, with a pumpkin thread drawn over it from the
+   top to the foot of the line being read. Reached, its lines rise one after
+   another and the margin line is drawn down (use-seen.ts sets data-seen).
+   With reduced motion, or no script, every line is in full ink with the
+   whole thread beside it. */
 .builds {
+  --read-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 1.5rem;
   list-style: none;
-  border-top: 1px solid rgb(var(--k-26-15-2) / 0.14);
   counter-reset: builds;
+}
+/* the margin line, and the thread over it */
+.builds::before,
+.builds::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  transform-origin: 50% 0;
+}
+.builds::before {
+  width: 1px;
+  background: rgb(var(--k-26-15-2) / 0.15);
+  transition: transform 1.1s var(--ease-out-expo);
+}
+.builds::after {
+  left: -0.25px;
+  width: 1.5px;
+  background: var(--color-pumpkin);
+  transform: scaleY(var(--thread, 1));
+  transition: transform 0.65s var(--read-ease);
 }
 .builds-item {
   --at: calc(0.15s + var(--i, 0) * 0.12s);
   counter-increment: builds;
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.4rem 1fr auto;
+  display: flex;
   align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.95rem 0.15rem 1.15rem;
-}
-/* the pencil rule under each line */
-.builds-item::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0.36em;
-  background: var(--orn-pencil-line) left center / 100% 100% no-repeat;
-  opacity: 0.55;
-  transform-origin: 0 50%;
-  transition: opacity 0.35s;
+  gap: 1rem;
 }
 .builds-item::before {
-  content: counter(builds, decimal-leading-zero);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  font-variant-numeric: tabular-nums;
+  content: counter(builds, upper-roman) ".";
+  flex: none;
+  width: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-style: italic;
   color: var(--color-pumpkin);
+  transition: opacity 0.6s ease, translate 0.6s var(--read-ease);
 }
 .builds-words {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem);
+  /* sized to the column, so a line fits on one line where there is room */
+  font-size: clamp(1.3rem, 4.6cqi, 1.65rem);
   font-weight: 300;
-  line-height: 1.25;
+  line-height: 1.24;
   color: var(--color-ink);
-  transition: translate 0.5s var(--ease-out-expo);
+  transition: color 0.6s var(--read-ease);
 }
-.builds-mark {
-  align-self: center;
-  width: 1rem;
-  height: 1rem;
-  transition: rotate 0.7s var(--ease-spring), scale 0.5s var(--ease-spring);
+.builds[data-pace] .builds-item:not([data-read="now"]) .builds-words {
+  color: rgb(var(--k-26-15-2) / 0.42);
 }
-@media (hover: hover) {
-  .builds-item:hover .builds-words {
-    translate: 0.5rem 0;
-  }
-  .builds-item:hover .builds-mark {
-    rotate: 90deg;
-    scale: 1.25;
-  }
-  .builds-item:hover::after {
-    opacity: 1;
-  }
+.builds[data-pace] .builds-item:not([data-read="now"])::before {
+  opacity: 0.3;
 }
-.builds[data-seen="wait"] .builds-item > *,
-.builds[data-seen="wait"] .builds-item::before,
-.builds[data-seen="wait"] .builds-item::after {
+.builds-item[data-read="now"]::before {
+  translate: 2px 0;
+}
+.builds[data-seen="wait"]::before,
+.builds[data-seen="wait"]::after {
+  transform: scaleY(0);
+  transition: none;
+}
+.builds[data-seen="wait"] .builds-item {
   opacity: 0;
 }
-.builds[data-seen="wait"] .builds-item::after {
-  transform: scaleX(0);
-}
-.builds[data-seen="in"] .builds-item::before {
-  animation: builds-fade 0.6s ease-out var(--at) both;
-}
-.builds[data-seen="in"] .builds-words {
-  animation: builds-rise 0.9s var(--ease-out-expo) var(--at) both;
-}
-.builds[data-seen="in"] .builds-item::after {
-  animation: builds-rule 1.1s var(--ease-out-expo) calc(var(--at) + 0.1s) both;
-}
-.builds[data-seen="in"] .builds-mark {
-  animation: builds-mark 0.9s var(--ease-spring) calc(var(--at) + 0.45s) both;
-}
-@keyframes builds-fade {
-  from { opacity: 0; }
+.builds[data-seen="in"] .builds-item {
+  animation: builds-rise 0.9s var(--ease-out-expo) var(--at) backwards;
 }
 @keyframes builds-rise {
   from {
     opacity: 0;
-    transform: translateY(0.9em);
-  }
-}
-@keyframes builds-rule {
-  from {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-}
-@keyframes builds-mark {
-  from {
-    opacity: 0;
-    transform: rotate(-200deg) scale(0);
+    transform: translateY(0.6em);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .builds-words,
-  .builds-mark {
+  .builds::before,
+  .builds::after,
+  .builds-item::before,
+  .builds-words {
     transition: none;
-  }
-  .builds-item:hover .builds-words,
-  .builds-item:hover .builds-mark {
-    translate: none;
-    rotate: none;
-    scale: none;
   }
 }
 

@@ -2,6 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { useScrollEntrance, type Rise } from "@/lib/motion/use-scroll-entrance";
+import { useReadingPace } from "@/lib/motion/use-reading-pace";
 import { useSeen } from "@/lib/motion/use-seen";
 import { makeT, type Words } from "@/lib/copy/words";
 
@@ -18,6 +19,7 @@ export function Intro({ words }: { words: Words }) {
 
   useScrollEntrance(sectionRef, contentRef, RISE);
   useSeen(buildsRef);
+  useReadingPace(buildsRef);
 
   // a line with no words is left out, and the rest are numbered as shown
   const builds = BUILDS.map((slot) => t(slot)).filter(Boolean);
@@ -55,24 +57,22 @@ export function Intro({ words }: { words: Words }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
               {/* beside the card, stepped down to meet its first line */}
-              <div className="intro-element space-y-6 md:pt-8" data-enter="">
+              <div className="intro-element flex flex-col gap-5 md:pt-8" data-enter="">
                 <p className="text-body text-lg lg:text-xl leading-relaxed">
                   {t("intro.body")}
                 </p>
                 <p className="text-body text-lg lg:text-xl leading-relaxed font-medium" style={{ color: "var(--color-ink)" }}>
                   {t("intro.builds.heading")}
                 </p>
-                {/* What Denot builds, as a book's list of plates: each line
-                    numbered, ruled in pencil, a fleuron at its end. As the
-                    list is reached its lines are set one after another: its
-                    number (drawn by CSS, so the words are the list's only text), the words rising, the rule drawn under them and
-                    the fleuron spun into place (globals.css, "What Denot
-                    builds"). */}
+                {/* What Denot builds, read at a reading pace: each line
+                    numbered in roman (drawn by CSS, so the words are the
+                    list's only text), one line in full ink at a time and a
+                    thread down the margin to it (use-reading-pace.ts;
+                    globals.css, "What Denot builds"). */}
                 <ul ref={buildsRef} className="builds">
                   {builds.map((words, i) => (
                     <li key={words} className="builds-item" style={{ "--i": i } as CSSProperties}>
                       <span className="builds-words">{words}</span>
-                      <span className="orn-bullet builds-mark" aria-hidden="true" />
                     </li>
                   ))}
                 </ul>

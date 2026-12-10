@@ -193,8 +193,11 @@ under the picker and offers today's season, once: changing season answers it,
 and a reload puts it away (unless the page went within 5 s of it coming out,
 before it could be read: then it drops once more). Festive is not asked there;
 it is the lightbulb in the home page's corner. The choice is kept in the visitor's browser
-(`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
-and never sent anywhere.
+(`denot-season`, `denot-season-month`, `denot-decorations`, `denot-season-asked` in
+`localStorage`) and never sent anywhere. It holds for the rest of the season
+it was made in; after that the site follows the calendar for that visitor,
+season after season, until they choose again
+([docs/seasons.md](docs/seasons.md#a-choice-follows-the-seasons)).
 
 - **Autumn never changes.** Every colour is a token whose autumn value is the
   literal it replaced; other seasons override tokens. Tests hold this.

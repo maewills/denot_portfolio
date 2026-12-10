@@ -240,6 +240,54 @@ describe("getSiteContent", () => {
     expect((await getSiteContent()).copy["cv.range"]).toBe("Edited.");
   });
 
+  it("lays an Art row's words over its chapter's slots, over their Site Copy rows and the Art page's own row", async () => {
+    const plain = row("a1", "Art", "Il Fuoco Designs", "", "etsy");
+    const etsy = { ...plain, properties: { ...plain.properties, Description: { type: "rich_text", rich_text: [{ plain_text: "Hand-drawn patterns." }] } } };
+    client.queryRows.mockResolvedValue([
+      row("c1", "Site Copy", "art.section.etsy.title", "A Site Copy title", "", { edited: "2026-12-09T10:00:00.000Z" }),
+      row("c2", "Site Copy", "art.section.etsy.body.1", "A Site Copy paragraph.", "", { edited: "2026-12-09T10:00:00.000Z" }),
+      row("c3", "Site Copy", "art.section.etsy.body.3", "A Site Copy third."),
+      row("c4", "Site Copy", "art.section.youtube.title", "Midori, from Site Copy"),
+      etsy,
+      row("p1", "Page", "Art", "", "art"),
+      row("a2", "Art", "Image-making", "", "drawings"),
+      row("a3", "Art", "Birdie Jung", "", "music"),
+    ]);
+    client.listChildren.mockImplementation(async (id: string) => ({
+      results:
+        id === "a1"
+          ? [child("b1", "paragraph", "Hand-drawn patterns."), child("b2", "heading_2", "Notes"), child("b3", "paragraph", "Made to order.")]
+          : id === "p1"
+            ? [child("b4", "heading_2", "The Etsy shop"), child("b5", "paragraph", "From the Art page's body.")]
+            : [],
+      has_more: false,
+      next_cursor: null,
+    }));
+    const { getSiteContent } = store;
+    const { copy } = await getSiteContent();
+    expect(copy["art.section.etsy.title"]).toBe("Il Fuoco Designs");
+    // the Description, said once, then the page's next paragraph; a Site Copy row past them is blanked
+    expect(copy["art.section.etsy.body.1"]).toBe("Hand-drawn patterns.");
+    expect(copy["art.section.etsy.body.2"]).toBe("Made to order.");
+    expect(copy["art.section.etsy.body.3"]).toBe("");
+    expect(copy["art.ui.drawings.heading"]).toBe("Image-making");
+    // a chapter with no Art row keeps its Site Copy row's words
+    expect(copy["art.section.youtube.title"]).toBe("Midori, from Site Copy");
+    // Image-making's page, and a row for a chapter the page lacks, are never read
+    expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "p1"]);
+  });
+
+  it("keeps the rows when an Art row's body cannot be read, and says so", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("a1", "Art", "Dance, renamed", "", "dance")]);
+    client.listChildren.mockRejectedValue(new Error("body down"));
+    const { getSiteContent } = store;
+    const content = await getSiteContent();
+    expect(content.notes.map((n) => n.title)).toEqual(["A note"]);
+    expect(content.copy["art.section.dance.title"]).toBe("Dance, renamed");
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The page body of "dance" could not be read: body down'));
+  });
+
   it("never reads the body of a Work row for work the site does not have", async () => {
     client.queryRows.mockResolvedValue([row("w1", "Work", "Starboard", "", "starboard"), row("w2", "Work", "Elsewhere", "", "no-such-work")]);
     client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });

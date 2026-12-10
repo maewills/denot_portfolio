@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isHideable } from "@/lib/copy/slots";
 import { splitCaption } from "./alt-text";
 import { collectHeadings } from "./headings";
-import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person } from "./rows";
+import { authorOf, contentQuery, personNamed, pictureWords, readContent, readPerson, readNote, schemaOf, type Person, workText } from "./rows";
 import { everyRow } from "./client";
 import { isPageRow, noteSlug, offsetIn, slugify, zonedTime } from "./properties";
 import type { NotionRow, RichRun } from "./types";
@@ -346,6 +346,41 @@ describe("readContent", () => {
     expect(readContent([row({ kind: null, title: "A note", slug: "cv" })]).pageRows).toEqual({});
   });
 
+  it("reads a Work row's Text as the words of its pictures and its link", () => {
+    const text = [
+      "the home screen on web and phone",
+      "Alt: Starboard Manifest: the home page, headed \"Your vision board\"",
+      "",
+      "alt text: Starboard Manifest \u2014 on a phone",
+      "",
+      "Credit: Images: Google",
+      " link:  starboardmanifest.com ",
+    ].join("\n");
+    expect(workText(text)).toEqual({
+      shotCaption: "the home screen on web and phone",
+      // the words after the label, colons and all
+      desktopAlt: 'Starboard Manifest: the home page, headed "Your vision board"',
+      phoneAlt: "Starboard Manifest, on a phone",
+      credit: "Images: Google",
+      siteLabel: "starboardmanifest.com",
+    });
+    const content = readContent([row({ id: "w1", kind: "Work", title: "Starboard Manifest", slug: "starboard", text })]);
+    expect(content.workWords.starboard).toMatchObject({ name: "Starboard Manifest", shotCaption: "the home screen on web and phone", phoneAlt: "Starboard Manifest, on a phone", credit: "Images: Google" });
+  });
+
+  it("reads what a Work row's Text has and no more", () => {
+    // labelled lines wherever they stand, alone or inside a paragraph
+    expect(workText("Credit: Images: Waymo")).toMatchObject({ credit: "Images: Waymo", shotCaption: undefined, desktopAlt: undefined, phoneAlt: undefined, siteLabel: undefined });
+    expect(workText("Link: the repo on GitHub\nthe live demo\nAlt: REPO THEM: the live demo")).toMatchObject({ siteLabel: "the repo on GitHub", shotCaption: "the live demo", desktopAlt: "REPO THEM: the live demo" });
+    // the phone's picture alone: a bare Alt: stands for the computer's, and fills nothing
+    const phoneOnly = readContent([row({ id: "w1", kind: "Work", title: "", slug: "starboard", text: "Alt:\n\nAlt: On a phone" })]).workWords.starboard;
+    expect(phoneOnly).toEqual({ phoneAlt: "On a phone" });
+    // other work has no caption: its first paragraph is its Alt: line alone
+    expect(workText("Alt: A white car\r\n\r\nAlt: On a phone")).toMatchObject({ shotCaption: "", desktopAlt: "A white car", phoneAlt: "On a phone" });
+    // an empty Text says nothing, so the row's other words stand alone
+    expect(readContent([row({ id: "w1", kind: "Work", title: "Starboard", slug: "starboard", text: "  " })]).workWords.starboard).toEqual({ name: "Starboard" });
+  });
+
   it("reads an Art row's pictures in order, each with its phone version and its words", () => {
     const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: slug, slug, ...more });
     const content = readContent([
@@ -371,6 +406,36 @@ describe("readContent", () => {
     expect(bow).toMatchObject({ caption: "", alt: "" });
     // a Mobile Image alone is shown on every screen
     expect(content.artPictures.fiction).toEqual([{ desktop: expect.objectContaining({ prop: "Mobile Image", index: 0 }), caption: "", alt: null }]);
+  });
+
+  it("reads an Art row's Title and Description as its chapter's words, and keeps the row to read its page by", () => {
+    const art = (id: string, slug: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", slug, ...more });
+    const content = readContent([
+      art("a1", "youtube", { title: " Hiraesu Caf\u00e9 // Dreamwave LoFi ", description: " A meadow \u2014 at the edge of the map. " }),
+      art("a2", "etsy", { title: "Il Fuoco Designs" }), // no Description: the title alone
+      art("a3", "dance", { title: "", description: "" }), // says nothing: left out, its row still kept
+      art("a4", "youtube", { title: "A second row", description: "Never read." }), // the first ticked row wins
+      art("a5", "fiction", { title: "Unticked", published: false }),
+      art("a6", "world-zombie-day", { title: "Hidden", hidden: true }),
+      art("a7", "music", { title: "Birdie Jung" }), // a chapter the page lacks: read here, passed over by the site
+    ]);
+    expect(content.artWords).toEqual({
+      // trimmed, and no em dash in the site's words
+      youtube: { title: "Hiraesu Caf\u00e9 // Dreamwave LoFi", description: "A meadow, at the edge of the map." },
+      etsy: { title: "Il Fuoco Designs" },
+      music: { title: "Birdie Jung" },
+    });
+    expect(Object.keys(content.artPages)).toEqual(["youtube", "etsy", "dance", "music"]);
+    expect(content.artPages.youtube).toEqual({ id: "a1", lastEdited: expect.any(String) });
+    // an Art row's words are never Site Copy
+    expect(content.copy).toEqual({});
+  });
+
+  it("gives a chapter's first ticked row its pictures too, even when it has none and a later row does", () => {
+    const art = (id: string, more: Parameters<typeof row>[0] = {}) => row({ id, kind: "Art", title: "Dance", slug: "dance", ...more });
+    const content = readContent([art("a1"), art("a2", { desktopImage: [upload("late.jpg")] })]);
+    expect(content.artPictures).toEqual({});
+    expect(content.artPages.dance.id).toBe("a1");
   });
 
   it("takes a chapter off the Art page when its Art row is unticked, and never otherwise", () => {

@@ -20,7 +20,14 @@ const ZOMBIES = {
   host: "london.zombieday.example",
   link: "https://london.zombieday.example/walk",
 };
-const MONDAYS = { tagline: "A phone-free day, every week", year: "2025", role: "Campaign design and build" };
+const MONDAYS = {
+  tagline: "A phone-free day, every week",
+  year: "2025",
+  role: "Campaign design and build",
+  desktopAlt: "Mobile Free Mondays, lit by a lantern",
+  phoneAlt: "Mobile Free Mondays on a phone, lit by a lantern",
+  site: "the Monday club",
+};
 
 /** The Work page's chapter with this title. */
 const chapter = (page: import("@playwright/test").Page, title: string) =>
@@ -67,6 +74,21 @@ test.describe("a Work row's words set in Notion", () => {
     await expect(study).toContainText(MONDAYS.tagline);
     await expect(study).toContainText(MONDAYS.role);
     await expect(study.locator(".stamp-date").first()).toHaveText(MONDAYS.year);
+  });
+
+  test("a Work row's Text gives its pictures their alt text, and its link its words", async ({ page }) => {
+    await page.goto("/work/mobilefreemondays");
+    const study = page.locator("main");
+    await expect(study.locator(`[data-device="desktop"] img[alt="${MONDAYS.desktopAlt}"]`).first()).toBeAttached();
+    await expect(study.locator(`[data-device="phone"] img[alt="${MONDAYS.phoneAlt}"]`).first()).toBeAttached();
+    // Its caption (the Text's first words) names the screen only as a figure
+    // in the home page's book (FolioPages.tsx), which holds the five works
+    // before this one; a case study's own page has none. That the caption
+    // reaches its slot is src/lib/pages/work-words.test.ts's to say.
+    await expect(study.getByRole("link", { name: `Visit ${MONDAYS.site} (opens in a new tab)` }).first()).toBeVisible();
+    // work whose row has no Text keeps the code's words
+    await page.goto("/work/sea-buddies");
+    await expect(page.locator('main [data-device="desktop"] img').first()).toHaveAttribute("alt", /^Sea-Buddies: a side-on tank/);
   });
 
   test("are what llms.txt tells machines, under the new chapter", async ({ request }) => {

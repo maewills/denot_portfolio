@@ -8,7 +8,7 @@
  *
  * Two groups, kept apart below:
  * - **With a client you hold** (`notionWith` makes one; `queryDataSource`,
- *   `createRow`, `describeDataSource`, `findDataSource` ask it): each takes
+ *   `childrenOf`, `createRow`, `describeDataSource`, `findDataSource` ask it): each takes
  *   the client it asks first and, last, an optional `call` that every
  *   request goes through (the site hands in its limiter); without one, each
  *   request goes at once. The scripts and the tests use these, with a client
@@ -89,6 +89,12 @@ export async function everyRow<B>(query: (body: B) => Promise<Paginated>, body: 
 /** One page of a data source's rows, as Notion gives them. */
 export async function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery, call: Call = immediately): Promise<Paginated> {
   return readAs<Paginated>(await call(() => client.dataSources.query({ data_source_id: dataSourceId, ...query })));
+}
+
+/** One page of a block's children, as written, asked of a client you hold:
+ *  a `ListChildren` for it is `(id, cursor) => childrenOf(client, id, cursor)`. */
+export async function childrenOf(client: NotionClient, blockId: string, cursor?: string, call: Call = immediately): Promise<Paginated> {
+  return readAs<Paginated>(await call(() => client.blocks.children.list({ block_id: blockId, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) })));
 }
 
 /** A new row in a data source: the page Notion made, as a query gives its rows. */

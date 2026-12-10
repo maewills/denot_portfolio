@@ -13,7 +13,6 @@ vi.mock("@/lib/browser/use-is-mobile", () => ({ useIsMobile: () => screen.mobile
 vi.mock("@/components/season/GroundGlow", () => ({
   GroundGlow: ({ bottom, height }: { bottom: number; height: string }) => <i data-glow={`${bottom} ${height}`} />,
 }));
-vi.mock("@/components/season/SeasonGround", () => ({ SeasonGround: () => <i data-season-ground="" /> }));
 
 import { Footer } from "./Footer";
 
@@ -62,7 +61,6 @@ describe("Footer", () => {
   it("draws each illustrated season's ground, in the seasons' order", () => {
     const footer = draw(false);
     expect([...footer.querySelectorAll<HTMLElement>(".season-ground-art")].map((g) => g.dataset.ground)).toEqual(GROUND_ART_SEASONS.map(([s]) => s));
-    expect(footer.querySelector("[data-season-ground]")).not.toBeNull();
   });
 
   it("puts a season's own piles where autumn's are, solid where its art says so", () => {

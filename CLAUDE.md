@@ -16,6 +16,12 @@ picture on the site. The code's words are only the fallback.
   not "fix" Notion.
 - A Work row's page body is her story for that work and wins over its fields,
   its Site Copy rows and the code (docs/site-copy.md, "A piece of work's own row").
+  Its Text holds its pictures' alt text and caption, its credit and its
+  link's words, and wins over their Site Copy rows and the code.
+- An Art row's Title, Description and page body are its chapter's words and
+  win over the Art page's row, its Site Copy rows and the code
+  (docs/site-copy.md, "Art"). Seeding never adds a Site Copy row for a slot a
+  Work or Art row fills.
 - A Page row's page body and a slot's Site Copy row: the newest edit wins,
   line by line (docs/site-copy.md, "A page's own row").
 - Never create a row or start a page body (`npm run notion:page-body`) unless

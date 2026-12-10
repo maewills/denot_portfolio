@@ -133,9 +133,21 @@ over: reading only the first misses a piece scrolled to as the page loads.
 Not for what can be on screen at the first paint: that would show, go and
 come back.
 
+Once in, the "Denot builds" list is read to the visitor a line at a time:
+`useReadingPace(ref)` (`src/lib/motion/use-reading-pace.ts`) puts one line in
+full ink and the rest faint, and runs a pumpkin thread down the margin to the
+foot of that line, moving on every 2.4 seconds while the list is on screen
+and the tab is open, from the last line back to the first. A line under the
+mouse (or tapped) is read at once and held until the pointer leaves the list.
+It sets `data-pace` and `--thread` on the list and `data-read` ("past",
+"now", "next") on each line; CSS does the rest. With reduced motion, no
+script or a single line it sets nothing: every line is in full ink, with the
+whole thread.
+
 The footer's marks move as the link-in-bio page's do ([links.md](links.md)):
 a press drops a ring of ink with the same `dropRipple`
-(`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces.
+(`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces,
+and `use-reading-pace.test.tsx` the reading pace's every turn.
 
 ## Where the code is
 
@@ -143,6 +155,8 @@ a press drops a ring of ink with the same `dropRipple`
 |---|---|
 | `src/lib/motion/entrance.ts` | The kinds and their conditions, `entrancePlays`, the clock's timings, `NO_SCRIPT_CSS` |
 | `src/lib/motion/use-scroll-entrance.ts` | The home page's sections rising into view: one hook, which asks `entrancePlays("desktop")` |
+| `src/lib/motion/use-seen.ts`, `once-in-view.ts` | Small pieces set once as they are reached |
+| `src/lib/motion/use-reading-pace.ts` | The "Denot builds" list read a line at a time, with its thread |
 | `src/app/globals.css`, "Entrances" | `--enter`, the clock, the rules that hide each kind's pieces; the hero's night and moon with reduced motion |
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |

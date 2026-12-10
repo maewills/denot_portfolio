@@ -79,7 +79,8 @@ These slots can be emptied to remove a line:
   privacy page.
 - `terms.responsibilities.1` to `5`: list items on the terms page.
 - `xd.if.1` to `xd.if.3`: the "If..." lines in the home page's Builds section.
-- On the Art page: each chapter's paragraphs (`art.section.*.body.*`).
+- On the Art page: each chapter's paragraphs (`art.section.*.body.*`), unless
+  the chapter's Art row holds them ([Art](#art)).
 - On the CV: the opening paragraphs (`cv.intro.*`), what she does
   (`cv.do.*`), a job's lines (`cv.job.*.summary.*`), and a job's client and a
   qualification's place. Emptying a job's title, a skill's area or a
@@ -298,13 +299,18 @@ page on a phone and on a wide screen:
 
 `npm run notion:seed-copy` adds a row for every slot that has none, with the
 code's words, ticked. It never changes or deletes a row that exists: those are
-your words. It also reports:
+your words. A slot a Work or Art row fills (its fields or its page:
+[A piece of work's own row](#a-piece-of-works-own-row), [Art](#art)) is never
+given a row: that row is the one place for those words. That holds for a
+chapter whose Art row is unticked too: its words wait in its row. It also reports:
 
 - rows whose words differ from the code's (edited in Notion);
 - unticked rows;
 - share pictures that are set;
 - rows whose Title names no slot (a typo, or a slot the site no longer has);
-- slots with more than one row.
+- slots with more than one row;
+- Site Copy rows on a slot a Work or Art row fills: the site shows that row's
+  words, so these show nowhere and can be deleted.
 
 ```bash
 NOTION_SEED_TOKEN=ntn_… NOTION_DATABASE_ID=… npm run notion:seed-copy -- --dry-run
@@ -362,8 +368,10 @@ them out to the pixel as before.
 | `src/lib/seo/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |
-| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows' and Page rows' words laid over it), pictures |
-| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/pages/held-slots.ts` | Which slots a Work or Art row fills (`heldSlots`), so seeding gives none a Site Copy row |
+| `src/lib/content/store.ts` | One cached Notion query for everything: notes, people, copy (with the Work rows', Page rows' and Art rows' words laid over it), pictures |
+| `src/lib/notion/rows.ts` | Reading Site Copy rows (`readContent`): Text into `copy`, Image into `pictures`, Link into `links`; Work and Art rows' Desktop Image and Mobile Image into `workPictures` and `artPictures`; Work rows' words into `workWords`; Art rows' Title and Description into `artWords`; each Page row by its Slug into `pageRows` |
+| `src/lib/pages/art-body.ts`, `src/lib/pages/art-words.ts` | Reading an Art row's page as its chapter's paragraphs (`readArtBody`), and laying the row's words over the chapter's slots (`artCopy`) |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
 | `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest, and `page-lines.ts` holds what both kinds share (the body's lines and sections, the words a body fills, and the helpers that name a part and match its entries). Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings with one matcher (`matchByName`, `page-lines.ts`) by different rules (a heading neither knows, a part written twice, a divider, a bold label), each rule an option of the matcher's where it is a matching rule, which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
@@ -428,7 +436,35 @@ and **Hidden** is not, and changes show within a minute, with no deploy.
 **Link** is the live work's address, `https://` or `http://` only, for work
 that has a "Visit …" link (client work behind a log-in has none). Moved to
 another site, the link is named by the new host (`zombieday.example`) unless
-its `.site` Site Copy row has been reworded.
+the row's Text names it (its `Link:` line, below) or its `.site` Site Copy row
+has been reworded.
+
+**Text** holds the words of the work's pictures and its link, written as an
+Art row's pictures are:
+
+```
+the home screen on web and phone
+Alt: Starboard Manifest: the home page, headed "Your vision board, replayed daily"
+
+Alt: Starboard Manifest: the home page on a phone
+
+Credit: Images: Google
+Link: starboardmanifest.com
+```
+
+| In Text | Shows as | A case study's slot | Other work's slot |
+|---|---|---|---|
+| The first paragraph's `Alt:` line | What the computer's picture shows, for people who can't see it | `book.project.<id>.shot.desktop` | `portfolio.entry.<slug>.shot.desktop` |
+| The second paragraph's `Alt:` line | The same for the phone's picture | `book.project.<id>.shot.phone` | `portfolio.entry.<slug>.shot.phone` |
+| The first paragraph's other words | The caption under a case study's pictures | `book.project.<id>.shotCaption` | (not shown) |
+| A line starting `Credit:` | Whose pictures they are | (not shown) | `portfolio.entry.<slug>.credit`, for work the code credits |
+| A line starting `Link:` | What the "Visit …" link calls the live work | `book.project.<id>.site` | `portfolio.entry.<slug>.site`, for work that links out |
+
+A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
+lines can stand anywhere. To describe the phone's picture alone, open with a
+bare `Alt:`. As with the fields, what Text says wins over the slot's Site
+Copy row and the code, what it leaves out stays as they have it, and seeding
+adds no Site Copy row for a slot it fills.
 
 **Theme** files the work under that chapter of the Work page, and of
 `llms.txt`, by the chapter's name in the code (Zero-to-one products) or as its
@@ -827,6 +863,10 @@ The drawings and chapters are the code's: adding one takes a change to the
 code (`src/lib/site/art.ts`). The pictures set on Art rows, and the words
 of the chapters' own pictures, stay with the Art rows and Site Copy.
 
+A chapter's own Art row is the one place for its words: where the row has a
+Title, a Description or a page, those show, whatever this page's body says
+under the chapter's heading ([Art](#art)).
+
 ```
 {name} was a dancer before she was a designer. ...
 
@@ -967,15 +1007,17 @@ the Work page. Each frame's picture is the first of these that has one
 A frame with none says "Coming soon"; a Work-page entry with no picture at
 all keeps its drawing.
 
-**Alt text.** Whichever picture shows, the frame's Site Copy row
-(`book.project.<id>.shot.desktop`, `portfolio.entry.<slug>.shot.phone`…)
-holds what it shows, for people who can't see it. Upload a new picture,
-reword its row. Every frame has a row, so a picture added from Notion alone
-has words; until they are written, they say "<name>, on a computer".
+**Alt text.** Whichever picture shows, the work's row says what it shows, for
+people who can't see it, in its **Text**
+([A piece of work's own row](#a-piece-of-works-own-row)): upload a new
+picture, reword its `Alt:` line. A frame its row does not describe takes
+its slot's words (`book.project.<id>.shot.desktop`,
+`portfolio.entry.<slug>.shot.phone`…): the slot's Site Copy row if it has one,
+else the code's, which until written say "<name>, on a computer".
 
-`portfolio.entry.<slug>.credit` names whose pictures they are when they are
-not Megan's own ("Images: Waymo"), and `portfolio.entry.<slug>.site` is the
-words of the link to the live work. `portfolio.ui.study` ("Read the case
+The row's Text also names whose pictures they are when they are not Megan's
+own (`Credit: Images: Waymo`) and gives the words of the link to the live
+work (`Link:`). `portfolio.ui.study` ("Read the case
 study") leads to its own short study at `/work/<slug>`. Crop anything personal (a learner's name,
 a debug line) out of a screenshot before it goes in. A frame is cut to fit
 from the top, so a screenshot of a page's top shows as it was taken.
@@ -1007,7 +1049,31 @@ On a phone (a screen under 768 pixels wide), each picture's **Mobile Image**
 shows instead of its Desktop Image: crop a wide photograph tall for it, or
 leave it out. Each is framed as a landscape or a portrait by its own shape.
 
-**Words.** The row's **Text** gives the pictures' words, a paragraph each,
+**The chapter's words.** The row is the one place for its chapter's words,
+as a Work row is for its work's:
+
+| The row | Shows as | Slot |
+|---|---|---|
+| **Title** | The chapter's title | `art.section.<id>.title` (Image-making: `art.ui.drawings.heading`) |
+| **Description** | The chapter's opening paragraph | `art.section.<id>.body.1` (Image-making: `art.ui.drawings.intro`) |
+| The row's page | The paragraphs after it, in order | `art.section.<id>.body.2`… |
+
+On the page, each paragraph, list item, quote or callout is one paragraph of
+the chapter, and a blank line inside one block parts it in two. A heading is
+yours, to find your way round: it is not shown, and neither is a picture or
+a divider. A page that opens with the Description's own words says them
+once. Together the Description and the page are the whole list: write more
+paragraphs than the code has and they are added; write fewer and the rest
+go. Image-making takes its Title and Description only: its credit and its
+drawings have slots of their own.
+
+What the row says wins over the Art page's own row ([Art (`art`)](#art-art)),
+over the slots' Site Copy rows and over the code, so those slots need no Site
+Copy row, and seeding never adds one. What the row leaves empty stays as
+they have it. A row whose Slug names no chapter (a chapter is added only in
+the code) shows nowhere.
+
+**The pictures' words.** The row's **Text** gives the pictures' words, a paragraph each,
 in the same order as the files, with a blank line between (Shift+Enter in
 Notion). Its lines are the caption; a line starting `Alt:` is what the
 picture shows, read to screen readers and not shown, as in a note's caption:

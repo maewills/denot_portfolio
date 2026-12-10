@@ -122,9 +122,12 @@ test.describe("the home page's spacing", () => {
       );
       expect(card.length).toBeGreaterThan(0);
       expect(new Set(card)).toEqual(new Set(["16px"]));
-      // Intro's column: its words, the heading over the list and the list, a rem and a half apart (space-y-6)
-      expect(await gap(page, "#intro .space-y-6 > p:first-child", "#intro .space-y-6 > p:nth-child(2)")).toBe(24);
-      expect(await gap(page, "#intro .space-y-6 > p:nth-child(2)", "#intro .builds")).toBe(24);
+      // Intro's column: its words, the heading over the list and the list, a rem and a quarter apart (gap-5),
+      // stepped down two rem beside the card from 768px and flush under the title on a phone (md:pt-8)
+      const column = "#intro .intro-element.flex-col";
+      expect(await gap(page, `${column} > p:first-child`, `${column} > p:nth-child(2)`)).toBe(20);
+      expect(await gap(page, `${column} > p:nth-child(2)`, `${column} > .builds`)).toBe(20);
+      expect(await page.locator(column).evaluate((el) => getComputedStyle(el).paddingTop)).toBe(viewport === PHONE ? "0px" : "32px");
 
       // About's traits: apart from what comes before them, a little apart from each other
       const traits = page.locator("#about .font-light");

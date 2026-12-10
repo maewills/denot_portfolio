@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
-import { frames, scrollRest } from "./support/settle";
+import { frames, hydrated, scrollRest } from "./support/settle";
 
 /**
  * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
@@ -217,9 +217,19 @@ test.describe("the sponsor page", () => {
     await standInForKofi(page);
     await page.goto("/sponsor");
     const button = page.getByRole("link", { name: "Ko-fi", exact: true });
-    const [tab] = await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
-    await tab.waitForLoadState();
-    expect(tab.url()).toBe("https://ko-fi.com/denot-test");
+    await expect(button).toHaveAttribute("href", "https://ko-fi.com/denot-test");
+    await expect(button).toHaveAttribute("target", "_blank");
+    // whether the page kept the click for its popup, read once React has had
+    // it: hydrated first, or there would be no handler to keep it
+    await hydrated(page);
+    await page.evaluate(() =>
+      window.addEventListener("click", (event) => Object.assign(window, { __kept: event.defaultPrevented }), { once: true }),
+    );
+    // The page lets the browser have it, and the browser opens a new tab. What
+    // the browser loads into a tab opened behind the page is its own affair:
+    // on CI's headless Chromium it stayed blank, never asked for its address.
+    await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
+    expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(false);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator("iframe")).toHaveCount(0);
   });

@@ -23,12 +23,22 @@ const PIECES = "[data-enter], #hero .split-char";
  *  waiting for script, so a flash then is caught too. */
 const WATCH_MS = ENTER_ANYWAY_MS + ENTER_ANYWAY_FADE_MS + 700;
 
+/** How much longer than its time a recording waits for fades still running to end (ms). */
+const SETTLE_MS = 5_000;
+
 type Frame = { t: number; seen: Record<number, number> };
 type Watched = { frames: Frame[]; names: string[]; done: boolean };
 
-async function watch(page: Page, ms = WATCH_MS) {
+/**
+ * Records every frame for `ms`. With `settle`, it records on past `ms` until
+ * every fade that ends has ended (SETTLE_MS at most), for a test that reads
+ * where the pieces came to rest: `ms` counts from the page's start, the CSS
+ * clock from when its stylesheet came, and on a slow machine that is later.
+ * Without it, a recording never runs past `ms` into what the page does next.
+ */
+async function watch(page: Page, ms = WATCH_MS, { settle = false } = {}) {
   await page.addInitScript(
-    ({ selector, ms }) => {
+    ({ selector, ms, settle }) => {
       const keys = new Map<Element, number>();
       const names: string[] = [];
       const frames: { t: number; seen: Record<number, number> }[] = [];
@@ -57,14 +67,16 @@ async function watch(page: Page, ms = WATCH_MS) {
           seen[keys.get(el)!] = visible(el);
         });
         frames.push({ t: Math.round(performance.now() - start), seen });
-        if (performance.now() - start < ms) requestAnimationFrame(tick);
+        const ran = performance.now() - start;
+        const fading = () => document.getAnimations().some((run) => run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime ?? Infinity));
+        if (ran < ms || (ran < ms + settle && fading())) requestAnimationFrame(tick);
         else watched.done = true;
       };
       const watched = { frames, names, done: false };
       requestAnimationFrame(tick);
       Object.assign(window, { __watched: watched });
     },
-    { selector: PIECES, ms },
+    { selector: PIECES, ms, settle: settle ? SETTLE_MS : 0 },
   );
 }
 
@@ -282,7 +294,7 @@ test.describe("when script is late or never comes", () => {
   test("never: once the clock runs out the opening's words and the nav come in, the night lifts, the moon sets", async ({ page }) => {
     await returning(page);
     await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
-    await watch(page);
+    await watch(page, WATCH_MS, { settle: true });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const words = page.locator("#hero h2[data-enter]");
     await expect(words).toHaveCSS("opacity", "0");
