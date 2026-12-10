@@ -63,7 +63,10 @@ from the nav. Their choice is remembered in their browser.
    (`READ_MS`), before it can have been read, whatever took the page, it
    drops again on the next page load, once; taken away unread a second
    time, it is put away for good, so nothing can keep bringing it back. It takes the keyboard's focus itself (so
-   a screen reader reads it out); Tab then goes to its switch, whose focus
+   a screen reader reads it out), unless the visitor is already somewhere
+   else; if that somewhere leaves the page while it is out (the consent
+   banner's button, pressed as it drops), the focus comes to it rather
+   than to nowhere; Tab then goes to its switch, whose focus
    ring is the site's pumpkin ring drawn round the switch's track; Tab on
    out of it is an action like any other.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
