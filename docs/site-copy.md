@@ -219,7 +219,7 @@ ignored, so a slip never sends a supporter somewhere else.
   (`GITHUB_SPONSORS`), so they always work. No button opens an email.
 - **Get involved** (`support.involved.*`): The Dead Good Club and Mobile
   Free Mondays, on the Sponsor page and on their case studies. Their pages
-  are in the code (`INVOLVED` in `src/lib/site/support.ts`); a Link moves
+  are in the code (`INVOLVED` in `src/lib/site/sponsor.ts`); a Link moves
   one, on the project's own site only.
 - **Her art elsewhere** (`art.link.*`): her YouTube channel, Midori Note,
   and her Etsy shop, each a chapter of the Art page (V and VI) with a button

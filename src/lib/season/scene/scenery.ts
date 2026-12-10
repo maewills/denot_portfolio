@@ -14,7 +14,7 @@ import { ABOUT_TRUNKS, HERO_TRUNKS } from "./trunks";
 export const MASK_COLS = 64;
 export const MASK_ROWS = 43;
 
-export interface Landscape {
+export type Landscape = {
   /** The picture, for the record: the mask and the positions below belong to it. */
   image: string;
   width: number;
@@ -52,7 +52,7 @@ export interface Landscape {
    *  little on the leaves besides. Boxes [x0, x1, y0, y1] and how many drops
    *  each holds. */
   dew: [number, number, number, number, number][];
-}
+};
 
 /** Autumn's Festive artwork (scripts/festive-sprites.py). */
 export const PUMPKIN_ART = { src: "/seasons/autumn/pumpkin.webp", width: 310, height: 320 };

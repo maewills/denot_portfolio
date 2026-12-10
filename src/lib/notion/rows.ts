@@ -307,6 +307,113 @@ export function readPerson(row: NotionRow): Person | null {
   };
 }
 
+/** What one Kind's rows come to, gathered a row at a time. */
+type Collector<T> = { add: (row: NotionRow, ticked: boolean) => void; result: () => T };
+
+/**
+ * Site Copy rows: a ticked row's words, picture and link for its slot (the
+ * first such row wins); a line that can go (`hideable`) whose rows are all
+ * unticked, and none Hidden, comes off its page as "". The site's own words
+ * have no em dashes (./dashes.ts).
+ */
+function copyCollector(hideable: (key: string) => boolean): Collector<Pick<DatabaseContent, "copy" | "copyEdited" | "pictures" | "links">> {
+  const copy: Record<string, string> = {};
+  const copyEdited: Record<string, string> = {};
+  const pictures: Record<string, MediaRef> = {};
+  const links: Record<string, string> = {};
+  // lines that can go whose rows are unticked: slot → the latest such row's edit
+  const off: Record<string, string> = {};
+  return {
+    add(row, ticked) {
+      const key = rowTitle(row);
+      if (!key) return;
+      const edited = lastEditedOf(row);
+      if (!ticked) {
+        // unticked: a line that can go comes off its page, unless a ticked
+        // row says otherwise (below); a Hidden row is put away, and says nothing;
+        // any other unticked row leaves its slot to the code's words
+        if (hideable(key) && !checkboxOf(row, PROPS.hidden) && edited >= (off[key] ?? "")) off[key] = edited;
+        return;
+      }
+      if (Object.hasOwn(copy, key)) return;
+      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim());
+      if (edited) copyEdited[key] = edited;
+      firstWins(pictures, key, filesOf(row, PROPS.image)[0]);
+      firstWins(links, key, urlOf(row, PROPS.link) || undefined);
+    },
+    result() {
+      for (const [key, edited] of Object.entries(off)) {
+        if (Object.hasOwn(copy, key)) continue;
+        copy[key] = "";
+        if (edited) copyEdited[key] = edited;
+      }
+      return { copy, copyEdited, pictures, links };
+    },
+  };
+}
+
+/** Work rows, by Slug: each work's place, pictures, words and row (for its story). */
+function workCollector(): Collector<Pick<DatabaseContent, "workOrder" | "workPictures" | "workWords" | "workPages">> {
+  const workOrder: Record<string, number> = {};
+  const workPictures: Record<string, WorkPictures> = {};
+  const workWords: Record<string, WorkWords> = {};
+  const workPages: Record<string, RowPage> = {};
+  return {
+    add(row, ticked) {
+      const slug = slugOf(row);
+      if (!slug || !ticked) return;
+      firstWins(workOrder, slug, numberOf(row, PROPS.order));
+      const desktop = filesOf(row, PROPS.desktopImage)[0];
+      const phone = filesOf(row, PROPS.mobileImage)[0];
+      firstWins(workPictures, slug, desktop || phone ? { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) } : undefined);
+      const words = readWorkWords(row);
+      firstWins(workWords, slug, Object.keys(words).length ? words : undefined);
+      firstWins(workPages, slug, { id: row.id, lastEdited: lastEditedOf(row) });
+    },
+    result: () => ({ workOrder, workPictures, workWords, workPages }),
+  };
+}
+
+/**
+ * Art rows, by chapter (Slug): a ticked row's pictures; a chapter whose rows
+ * are all unticked is off the Art page (`artOff`).
+ */
+function artCollector(): Collector<Pick<DatabaseContent, "artPictures" | "artOff">> {
+  const artPictures: Record<string, ArtPicture[]> = {};
+  const on = new Set<string>();
+  const unticked = new Set<string>();
+  return {
+    add(row, ticked) {
+      const slug = slugOf(row);
+      if (!slug) return;
+      if (!ticked) {
+        unticked.add(slug);
+        return;
+      }
+      on.add(slug);
+      if (Object.hasOwn(artPictures, slug)) return;
+      const art = readArtPictures(row);
+      firstWins(artPictures, slug, art.length ? art : undefined);
+    },
+    result: () => ({ artPictures, artOff: [...unticked].filter((slug) => !on.has(slug)) }),
+  };
+}
+
+/** Page rows, by Slug: the row whose body is that page's words. */
+function pageCollector(): Collector<Pick<DatabaseContent, "pageRows">> {
+  const pageRows: Record<string, RowPage> = {};
+  return {
+    add(row, ticked) {
+      const slug = slugOf(row);
+      if (slug && ticked) firstWins(pageRows, slug, { id: row.id, lastEdited: lastEditedOf(row) });
+    },
+    result: () => ({ pageRows }),
+  };
+}
+
+/** A Work, Art or Page row's Slug, trimmed. */
+const slugOf = (row: NotionRow): string => propertyText(row, PROPS.slug).trim();
+
 /**
  * Every row a query returned, read by its Kind as the database says (see
  * above). `database` is the data source itself: a notes-only database has
@@ -314,6 +421,11 @@ export function readPerson(row: NotionRow): Person | null {
  * so it loses its em dashes as a Site Copy row's words do. `hideable` says
  * which slots are lines that can go (src/lib/copy/slots.ts isHideable): the
  * copy layer's to say, above this one.
+ *
+ * Work, Art and Page rows are tied to their work, chapter or page by their
+ * Slug, and a Hidden row of theirs, ticked or not, is passed over (so a
+ * chapter shows the code's pictures); for each, the first ticked row wins,
+ * as for Site Copy.
  */
 export function readContent(
   rows: NotionRow[],
@@ -321,22 +433,11 @@ export function readContent(
 ): DatabaseContent {
   const notes: FieldNote[] = [];
   const people: Person[] = [];
-  const copy: Record<string, string> = {};
-  const copyEdited: Record<string, string> = {};
-  // lines that can go whose rows are unticked: slot → the latest such row's edit
-  const copyOff: Record<string, string> = {};
-  const hideable = database?.hideable ?? (() => false);
-  const pictures: Record<string, MediaRef> = {};
-  const links: Record<string, string> = {};
-  const workOrder: Record<string, number> = {};
-  const workPictures: Record<string, WorkPictures> = {};
-  const workWords: Record<string, WorkWords> = {};
-  const workPages: Record<string, RowPage> = {};
-  const pageRows: Record<string, RowPage> = {};
-  const artPictures: Record<string, ArtPicture[]> = {};
-  // the Art rows' chapters, ticked and unticked: an unticked one is off the page
-  const artOn = new Set<string>();
-  const artUnticked = new Set<string>();
+  const copy = copyCollector(database?.hideable ?? (() => false));
+  const work = workCollector();
+  const art = artCollector();
+  const page = pageCollector();
+  const bySlug: Partial<Record<string, Collector<unknown>>> = { [KINDS.work]: work, [KINDS.art]: art, [KINDS.page]: page };
   for (const row of rows) {
     if (!usable(row)) continue;
     // what the row is, and whether it is ticked, asked once
@@ -345,71 +446,19 @@ export function readContent(
     if (kind === undefined || kind === KINDS.post) {
       const note = readNote(row);
       if (note) notes.push(note);
-      continue;
-    }
-    if (kind === KINDS.person) {
+    } else if (kind === KINDS.person) {
       const person = readPerson(row);
       if (person) people.push(person);
-      continue;
-    }
-    if (kind === KINDS.copy) {
-      const key = rowTitle(row);
-      if (!key) continue;
-      const edited = lastEditedOf(row);
-      if (!ticked) {
-        // unticked: a line that can go comes off its page, unless a ticked
-        // row says otherwise (below); a Hidden row is put away, and says nothing;
-        // any other unticked row leaves its slot to the code's words
-        if (hideable(key) && !checkboxOf(row, PROPS.hidden) && edited >= (copyOff[key] ?? "")) copyOff[key] = edited;
-        continue;
-      }
-      if (Object.hasOwn(copy, key)) continue;
-      // the site's own words: no em dashes (./dashes.ts)
-      copy[key] = calmDashes(plainText(rowProperty(row, PROPS.text)?.rich_text).trim());
-      if (edited) copyEdited[key] = edited;
-      firstWins(pictures, key, filesOf(row, PROPS.image)[0]);
-      firstWins(links, key, urlOf(row, PROPS.link) || undefined);
-      continue;
-    }
-    // Work, Art and Page: a ticked row that is not Hidden, tied to its work,
-    // chapter or page by its Slug; the first such row wins, as for Site Copy.
-    // An unticked Art row that is not Hidden takes its chapter off the Art
-    // page (unless a ticked row for it says otherwise); a Hidden row, ticked
-    // or not, is passed over, so its chapter shows the code's pictures.
-    if (checkboxOf(row, PROPS.hidden)) continue;
-    const slug = propertyText(row, PROPS.slug).trim();
-    if (!slug) continue;
-    if (!ticked) {
-      if (kind === KINDS.art) artUnticked.add(slug);
-      continue;
-    }
-    if (kind === KINDS.work) {
-      firstWins(workOrder, slug, numberOf(row, PROPS.order));
-      const desktop = filesOf(row, PROPS.desktopImage)[0];
-      const phone = filesOf(row, PROPS.mobileImage)[0];
-      firstWins(workPictures, slug, desktop || phone ? { ...(desktop ? { desktop } : {}), ...(phone ? { phone } : {}) } : undefined);
-      const words = readWorkWords(row);
-      firstWins(workWords, slug, Object.keys(words).length ? words : undefined);
-      firstWins(workPages, slug, { id: row.id, lastEdited: lastEditedOf(row) });
-    } else if (kind === KINDS.art) {
-      artOn.add(slug);
-      if (!Object.hasOwn(artPictures, slug)) {
-        const art = readArtPictures(row);
-        firstWins(artPictures, slug, art.length ? art : undefined);
-      }
-    } else if (kind === KINDS.page) {
-      firstWins(pageRows, slug, { id: row.id, lastEdited: lastEditedOf(row) });
+    } else if (kind === KINDS.copy) {
+      copy.add(row, ticked);
+    } else if (!checkboxOf(row, PROPS.hidden)) {
+      bySlug[kind]?.add(row, ticked);
     }
   }
-  for (const [key, edited] of Object.entries(copyOff)) {
-    if (Object.hasOwn(copy, key)) continue;
-    copy[key] = "";
-    if (edited) copyEdited[key] = edited;
-  }
-  const artOff = [...artUnticked].filter((slug) => !artOn.has(slug));
+  const words = copy.result();
   const intro = database && !database.hasKind ? calmDashes(database.description ?? "") : "";
-  if (intro && copy["field-notes.intro"] === undefined) copy["field-notes.intro"] = intro;
-  return { notes, people, copy, copyEdited, pictures, links, workOrder, workPictures, workWords, workPages, pageRows, artPictures, artOff };
+  if (intro && words.copy["field-notes.intro"] === undefined) words.copy["field-notes.intro"] = intro;
+  return { notes, people, ...words, ...work.result(), ...page.result(), ...art.result() };
 }
 
 /** A Work row's words, trimmed and with no em dashes (./dashes.ts), as

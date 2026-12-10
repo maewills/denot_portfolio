@@ -27,18 +27,18 @@ export const FRAMES_URL = "/frames";
 /** Every carving starts from the same seed, so the same code always draws the same frame. */
 const SEED = 7;
 
-interface Rectangular {
+type Rectangular = {
   kind: "moulding";
   moulding: Moulding;
   wood: Wood;
   /** One line on what it is, for docs and tests. */
   about: string;
-}
-interface Oval {
+};
+type Oval = {
   kind: "oval";
   wood: Wood;
   about: string;
-}
+};
 export type Frame = Rectangular | Oval;
 
 export const FRAMES = {

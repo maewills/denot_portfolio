@@ -20,7 +20,7 @@ const s = vi.hoisted(() => ({
   flown: [] as { leaf: HTMLElement; to: DOMRect }[],
 }));
 vi.mock("@/lib/season/storage", () => ({ wasAsked: () => s.asked }));
-vi.mock("@/lib/hooks/reduced-motion", () => ({ prefersReducedMotion: () => s.reduced }));
+vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => s.reduced }));
 vi.mock("@/lib/analytics", () => ({ CONSENT_CLOSED_EVENT: "consent-closed", readConsent: () => s.consent }));
 vi.mock("./bookmark-motion", () => ({
   canAnimate: () => s.animates,

@@ -13,7 +13,7 @@ import { entryKey } from "@/lib/copy/profile";
 import { entryWithWords } from "@/lib/copy/profile";
 import { projectKey } from "@/lib/copy/projects";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
-import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/support";
+import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/sponsor";
 import { workShots } from "@/lib/content/work-pictures";
 import { CaseStudyContent } from "./CaseStudyContent";
 import { EntryStudyContent } from "./EntryStudyContent";

@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArtPicture } from "@/components/art/ArtPicture";
-import { roman } from "@/components/work/roman";
+import { roman } from "@/components/work-parts/roman";
 import { ArtPlate } from "@/components/art/ArtPlate";
 import { ArtVideo } from "@/components/art/ArtVideo";
-import { PageFrame } from "@/components/PageFrame";
+import { PageFrame } from "@/components/chrome/PageFrame";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";

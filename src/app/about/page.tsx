@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FollowBlock } from "@/components/FollowBlock";
-import { roman } from "@/components/work/roman";
-import { PageFrame } from "@/components/PageFrame";
+import { roman } from "@/components/work-parts/roman";
+import { PageFrame } from "@/components/chrome/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";

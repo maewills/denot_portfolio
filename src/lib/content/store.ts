@@ -52,7 +52,7 @@ export type SiteContent = {
   copy: SiteCopy;
   /** Site Copy rows' pictures by slot: the share pictures */
   pictures: Record<string, MediaRef>;
-  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/support.ts) */
+  /** Site Copy rows' Link by slot: the tipping pages' addresses (src/lib/site/sponsor.ts) */
   links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>;

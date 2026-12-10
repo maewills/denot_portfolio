@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { PageFrame } from "@/components/PageFrame";
-import { roman } from "@/components/work/roman";
-import { Paragraphs } from "@/components/work/Paragraphs";
+import { PageFrame } from "@/components/chrome/PageFrame";
+import { roman } from "@/components/work-parts/roman";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
-import { ProductShot } from "@/components/work/ProductShot";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 import { workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";

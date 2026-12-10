@@ -1534,7 +1534,7 @@ a.pg-folio-shots:hover {
 /* The link-in-bio page (/links) has a stylesheet of its own: src/app/links/links.css */
 
 /* ─── Sponsor: a coffee, or a sponsor for one project ─────────────────── */
-.pg-support-ways {
+.pg-sponsor-ways {
   display: flex;
   flex-wrap: wrap;
   gap: 0.9rem;
@@ -1542,10 +1542,10 @@ a.pg-folio-shots:hover {
   padding: 0;
   list-style: none;
 }
-.pg-support-way {
+.pg-sponsor-way {
   gap: 0.65rem;
 }
-.pg-support-way svg {
+.pg-sponsor-way svg {
   flex: none;
   width: 1.15rem;
   height: 1.15rem;
@@ -1745,7 +1745,7 @@ a.pg-folio-shots:hover {
   white-space: normal;
   text-align: left;
 }
-.pg-support-thanks {
+.pg-sponsor-thanks {
   max-width: 34rem;
   margin: 1.5rem auto 0;
   font-family: var(--font-display);

@@ -2038,7 +2038,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ─── Page frame ──────────────────────────────────────────────────────────── */
-/* What every page but the home page sits in (src/components/PageFrame.tsx):
+/* What every page but the home page sits in (src/components/chrome/PageFrame.tsx):
    the paper, the postmark in the margin, and a page's title and intro under
    it. Born in Field Notes, now every inner page's. */
 

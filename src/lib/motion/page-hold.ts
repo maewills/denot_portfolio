@@ -2,7 +2,7 @@ import type Lenis from "lenis";
 
 /**
  * Holding the page still under a sheet laid over it, as the phone menu is
- * (src/components/Nav.tsx): the page stops scrolling, and everything outside
+ * (src/components/chrome/Nav.tsx): the page stops scrolling, and everything outside
  * the sheet is put out of reach (inert), so neither a finger, a mouse wheel
  * nor the Tab key gets behind it. Letting go puts everything back as it was.
  */

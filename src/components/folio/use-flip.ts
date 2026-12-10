@@ -86,9 +86,9 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   const [staged, setStaged] = useState<StagedTurn | null>(null);
   const leaf = useRef<LeafHandle>(null);
   const at = useRef(index);
-  const busy = useRef(false);
   const raf = useRef(0);
   const progress = useRef(0);
+  /** The turn under way, if any: while there is one, the book is busy. */
   const plan = useRef<Plan | null>(null);
   const queued = useRef<number | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -97,8 +97,26 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   const turnRef = useRef<(dir: 1 | -1, method: TurnMethod, riffle?: boolean) => boolean>(() => false);
 
   useEffect(() => {
-    if (!busy.current) at.current = index;
+    if (!plan.current) at.current = index;
   }, [index]);
+
+  /** Stop whatever is moving: no frame is drawn after this, and no turn is under way. */
+  const halt = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+    plan.current = null;
+  }, []);
+
+  /**
+   * Begin `next`: the page between work `a` and `a + 1` goes into the air,
+   * posed at `start`, measured as `measured`. It moves once it is rendered
+   * (the layout effect below).
+   */
+  const stage = useCallback((next: Plan, a: number, start: number, { mode, width }: ReturnType<typeof measureBook>) => {
+    plan.current = next;
+    progress.current = start;
+    setStaged({ a, mode, width, start });
+  }, []);
 
   /**
    * The drag is over, however it ended (let go, turned at once for reduced
@@ -142,24 +160,18 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
    * so the reader's own turn cuts it short; any other turn runs to its end.
    */
   const free = useCallback((): boolean => {
-    if (!busy.current) return true;
-    if (plan.current?.kind !== "peek") return false;
-    cancelAnimationFrame(raf.current);
-    raf.current = 0;
-    plan.current = null;
-    busy.current = false;
+    if (!plan.current) return true;
+    if (plan.current.kind !== "peek") return false;
+    halt();
     return true;
-  }, []);
+  }, [halt]);
 
   /** Land on `target`: the page in the air is put away and the book rests there. */
   const finish = useCallback(
     (target: number, method?: TurnMethod) => {
-      cancelAnimationFrame(raf.current);
-      raf.current = 0;
+      halt();
       const moved = target !== at.current;
       at.current = target;
-      plan.current = null;
-      busy.current = false;
       setStaged(null);
       setIndex(target);
       if (moved && method) onTurned?.(target, method);
@@ -171,7 +183,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       // Still pages to go on a jump: turn the next one once this has been drawn.
       requestAnimationFrame(() => turnRef.current(next > target ? 1 : -1, "nav", true));
     },
-    [onTurned, setIndex]
+    [halt, onTurned, setIndex]
   );
 
   const turn = useCallback(
@@ -186,23 +198,13 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
         finish(target, method);
         return true;
       }
-      const { mode, width } = measureBook(book.current);
+      const measured = measureBook(book.current);
       const from = dir > 0 ? 0 : 1;
-      busy.current = true;
-      progress.current = from;
-      plan.current = {
-        kind: "play",
-        from,
-        to: 1 - from,
-        duration: riffle ? RIFFLE_MS : turnDuration(mode),
-        ease: riffle ? linear : easeInOut,
-        target,
-        method,
-      };
-      setStaged({ a: Math.min(at.current, target), mode, width, start: from });
+      const duration = riffle ? RIFFLE_MS : turnDuration(measured.mode);
+      stage({ kind: "play", from, to: 1 - from, duration, ease: riffle ? linear : easeInOut, target, method }, Math.min(at.current, target), from, measured);
       return true;
     },
-    [count, finish, free, reducedMotion]
+    [count, finish, free, reducedMotion, stage]
   );
 
   useEffect(() => {
@@ -228,13 +230,9 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
 
   /** Lift the corner of the first page once, to show that it turns. */
   const peek = useCallback(() => {
-    if (busy.current || reducedMotion || at.current !== 0 || count < 2) return;
-    const { mode, width } = measureBook(book.current);
-    busy.current = true;
-    progress.current = 0;
-    plan.current = { kind: "peek" };
-    setStaged({ a: 0, mode, width, start: 0 });
-  }, [count, reducedMotion]);
+    if (plan.current || reducedMotion || at.current !== 0 || count < 2) return;
+    stage({ kind: "peek" }, 0, 0, measureBook(book.current));
+  }, [count, reducedMotion, stage]);
 
   // The page in the air exists in the DOM only after `staged` is rendered, so
   // the motion starts here, before the browser paints it.
@@ -259,11 +257,11 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
     const observer = new ResizeObserver(() => {
       if (el.clientWidth === width) return;
       width = el.clientWidth;
-      if (!busy.current) return;
       const current = plan.current;
+      if (!current) return;
       queued.current = null;
       endDrag();
-      finish(current?.kind === "play" ? current.target : at.current);
+      finish(current.kind === "play" ? current.target : at.current);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -278,7 +276,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   );
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
-    if (event.button > 0 || (busy.current && plan.current?.kind !== "peek")) return;
+    if (event.button > 0 || (plan.current && plan.current.kind !== "peek")) return;
     // A press on a link or button is that control's. A turn begun there would
     // end with the control firing too: the page turns and its link opens.
     if ((event.target as Element).closest("a, button")) return;
@@ -323,13 +321,10 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
           finish(target, "drag");
           return;
         }
-        const { mode, width } = measureBook(book.current);
+        const measured = measureBook(book.current);
         const from = dir > 0 ? 0 : 1;
-        Object.assign(d, { locked: true, dir, target, mode, span: dragSpan(width, mode) });
-        busy.current = true;
-        progress.current = from;
-        plan.current = { kind: "drag" };
-        setStaged({ a: Math.min(at.current, target), mode, width, start: from });
+        Object.assign(d, { locked: true, dir, target, mode: measured.mode, span: dragSpan(measured.width, measured.mode) });
+        stage({ kind: "drag" }, Math.min(at.current, target), from, measured);
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
         } catch {
@@ -342,7 +337,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       d.lastT = event.timeStamp;
       pose(dragProgress(dx, d.dir, d.span));
     },
-    [count, endDrag, finish, free, pose, reducedMotion]
+    [count, endDrag, finish, free, pose, reducedMotion, stage]
   );
 
   const onPointerEnd = useCallback(

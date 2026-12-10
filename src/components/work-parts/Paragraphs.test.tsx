@@ -1,5 +1,5 @@
 /**
- * Words that may run to several paragraphs (src/components/work/Paragraphs.tsx):
+ * Words that may run to several paragraphs (src/components/work-parts/Paragraphs.tsx):
  * one <p> for each, split at blank lines.
  */
 import { renderToStaticMarkup } from "react-dom/server";

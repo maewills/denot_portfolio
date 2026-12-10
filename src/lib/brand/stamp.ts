@@ -3,25 +3,22 @@
  * as logo files and as the site's icons (docs/brand.md).
  *
  * Every file is drawn from the stamp on the site itself: the Bookplate's own
- * lines (src/components/ornaments/Ornaments.tsx), rendered here, and its ink
- * filter. Only its words change: the site sets them in live text, and a logo
+ * lines and its ink filter (./bookplate.ts, which the site's Bookplate draws
+ * too). Only its words change: the site sets them in live text, and a logo
  * cannot count on the font being there, so they are outlines
  * (lettering.json, from scripts/brand-lettering.py). `npm run brand` writes
  * the files; brand.test.ts fails when one no longer matches the stamp.
  */
 import { createHash } from "node:crypto";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 
-import { Bookplate, OrnamentDefs } from "@/components/ornaments/Ornaments";
-
+import { BOOKPLATE_ART, BOOKPLATE_RINGS, BOOKPLATE_VIEW, INK_FILTER, shapeMarkup } from "./bookplate";
 import { INK, PAPER } from "./icons";
 import lettering from "./lettering.json";
 
 export { INK, PAPER };
 
 /** The stamp's own square, as the Bookplate draws it. */
-const VIEW = 200;
+const VIEW = BOOKPLATE_VIEW;
 const CENTRE = VIEW / 2;
 
 /** What the stamp says, in a line: its two arcs of words. */
@@ -29,26 +26,16 @@ export const STAMP_WORDS = `${lettering.top.words} ${lettering.bottom.words}`;
 
 /**
  * The Bookplate's drawing, without its words: its rings, the open book and
- * the flowers growing from it, in `currentColor`. Rendered from the
- * component, so the logo is the stamp on the site, line for line.
+ * the flowers growing from it, in `currentColor`. The same shapes the site's
+ * Bookplate draws, so the logo is the stamp on the site, line for line.
  */
 export function stampDrawing(): { rings: string; art: string } {
-  const svg = renderToStaticMarkup(createElement(Bookplate, { top: "", bottom: "" }));
-  const inner = svg.match(/^<svg[^>]*viewBox="0 0 200 200"[^>]*>([\s\S]*)<\/svg>$/)?.[1];
-  if (!inner) throw new Error("The Bookplate is no longer a 200 by 200 drawing; teach src/lib/brand/stamp.ts its new shape");
-  const words = inner.match(/<g[^>]*text-anchor="middle"[^>]*>(?:<text>[\s\S]*?<\/text>)+<\/g>/)?.[0];
-  if (!words) throw new Error("The Bookplate's words are no longer one group of text paths; teach src/lib/brand/stamp.ts where they went");
-  const drawing = inner.replace(/<defs>[\s\S]*?<\/defs>/, "").replace(words, "");
-  const rings = drawing.match(/^(?:<circle cx="100" cy="100"[^>]*><\/circle>)+/)?.[0];
-  if (!rings) throw new Error("The Bookplate no longer starts with its rings; teach src/lib/brand/stamp.ts where they went");
-  return { rings, art: drawing.slice(rings.length) };
+  return { rings: shapeMarkup(BOOKPLATE_RINGS), art: shapeMarkup(BOOKPLATE_ART) };
 }
 
 /** The rubber-stamp ink filter the site presses its stamps through (`orn-ink`), as `id`. */
 export function inkFilter(id = "ink"): string {
-  const filter = renderToStaticMarkup(createElement(OrnamentDefs)).match(/<filter id="orn-ink"[\s\S]*?<\/filter>/)?.[0];
-  if (!filter) throw new Error("No orn-ink filter in OrnamentDefs");
-  return filter.replace('id="orn-ink"', `id="${id}"`);
+  return shapeMarkup([{ ...INK_FILTER, attrs: { ...INK_FILTER.attrs, id } }]);
 }
 
 /** The lettering round the stamp, as outlines: one path for each arc. */

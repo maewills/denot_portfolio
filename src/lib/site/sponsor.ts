@@ -3,8 +3,11 @@
  * sum, a sponsor for REPO THEM, or joining in with The Dead Good Club and
  * Mobile Free Mondays. The page was /support until it was
  * renamed, so it would not read as a helpdesk; /support still leads here
- * (next.config.ts). Its slots, `data-support` and the support_clicked event
- * keep their first name, so Notion's rows and the reports carry on.
+ * (next.config.ts). What others keep is still called "support": its Site
+ * Copy slots (`support.*`, Notion's rows), `data-support`, the
+ * support_clicked event and the page's analytics location (the reports).
+ * Everything named only in this code (this module, SponsorCard, the
+ * `pg-sponsor-*` classes) says sponsor.
  *
  * - The ways to give are links to a tipping page: Ko-fi and GitHub Sponsors
  *   (Buy Me a Coffee was dropped: Ko-fi covers a coffee). Each is offered

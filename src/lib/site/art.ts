@@ -31,13 +31,13 @@ import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
 
-export interface Picture {
+export type Picture = {
   src: string;
   alt: string;
   caption: string;
   width: number;
   height: number;
-}
+};
 
 /** What a picture set in Notion shows, when its row gives it no words:
  *  `{chapter}`, the chapter's title, and `{n}`, its place in the chapter. */
@@ -60,7 +60,7 @@ export const DRAWINGS: Picture[] = [
 ];
 
 /** A film that plays in a chapter's frame. */
-export interface ArtVideo {
+export type ArtVideo = {
   /** Its address on YouTube. */
   url: string;
   /** Its caption, the film's name: the Site Copy slot `art.section.<id>.video`. */
@@ -68,9 +68,9 @@ export interface ArtVideo {
   /** The film's own still, kept on this site, so the visitor's browser
    *  contacts YouTube only once play is pressed. */
   poster: { src: string; width: number; height: number };
-}
+};
 
-export interface ArtSection {
+export type ArtSection = {
   id: string;
   title: string;
   /** Which drawn plate to show while there are no pictures: see ArtPlate.tsx. */
@@ -81,7 +81,7 @@ export interface ArtSection {
   place?: Elsewhere;
   /** A film in the chapter's frame, in place of its plate (chapterVideo). */
   video?: ArtVideo;
-}
+};
 
 export const SECTIONS: ArtSection[] = [
   {
@@ -175,13 +175,13 @@ export function elsewhereUrl(id: Elsewhere, links: Record<string, string> | unde
 
 /** A film ready for its frame: where it plays from, and its still if this
  *  site keeps one. */
-export interface FramedVideo {
+export type FramedVideo = {
   provider: "YouTube" | "Vimeo";
   embedUrl: string;
   watchUrl: string;
   caption: string;
   poster?: ArtVideo["poster"];
-}
+};
 
 /**
  * The film in a chapter's frame: the one in the Link of its Site Copy row

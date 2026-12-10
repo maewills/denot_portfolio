@@ -1,19 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Nav } from "@/components/Nav";
+import { Nav } from "@/components/chrome/Nav";
 import { Hero } from "@/components/home/Hero";
 import { Folio } from "@/components/folio/Folio";
 import { Intro } from "@/components/home/Intro";
 import { HowWeWork } from "@/components/home/HowWeWork";
 import { BeforeAfterSlider } from "@/components/home/BeforeAfterSlider";
-import { Footer } from "@/components/Footer";
+import { Footer } from "@/components/chrome/Footer";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { FestiveBat } from "@/components/season/FestiveBat";
 import { SeasonalParticles } from "@/components/season/SeasonalParticles";
 import { TwinklingStars } from "@/components/home/TwinklingStars";
 import { makeT, type Words } from "@/lib/copy/words";
-import { useIsMobile } from "@/lib/hooks/use-is-mobile";
+import { useIsMobile } from "@/lib/browser/use-is-mobile";
 import type { WorkShots } from "@/lib/site/shots";
 
 /** The home page, as it was drawn before its words came from Notion: every

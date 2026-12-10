@@ -7,9 +7,9 @@
  * src/lib/copy/profile.ts): a ticked row in Notion replaces them.
  */
 import { ABOUT_PATH, CV_PATH, PERSON, WORK_PATH } from "./person";
-import { SPONSOR_PATH } from "./support";
+import { SPONSOR_PATH } from "./sponsor";
 
-export interface BioLink {
+export type BioLink = {
   href: string;
   /** The first button is drawn filled. */
   featured?: boolean;
@@ -17,7 +17,7 @@ export interface BioLink {
   latest?: boolean;
   label: string;
   note: string;
-}
+};
 
 export const BIO_LINKS: BioLink[] = [
   { href: WORK_PATH, featured: true, label: "See my work", note: "Case studies, and the stories behind them" },

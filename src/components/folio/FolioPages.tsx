@@ -7,9 +7,9 @@ import { workUrl } from "@/lib/site/projects";
 import { fillIn } from "@/lib/copy/reader";
 import { type T } from "@/lib/copy/words";
 import type { Project } from "@/lib/site/project-types";
-import { roman } from "@/components/work/roman";
-import { Paragraphs } from "@/components/work/Paragraphs";
-import { ProductShot } from "@/components/work/ProductShot";
+import { roman } from "@/components/work-parts/roman";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 import styles from "./Folio.module.css";
 
 export type PageProps = {

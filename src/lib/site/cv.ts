@@ -10,7 +10,7 @@
  *    percentages, scores, head-counts or reach. (Checked by site.test.ts.)
  *  - Education carries no years.
  */
-export interface Job {
+export type Job = {
   title: string;
   organisation: string;
   /** Who the work was for, when it was done through someone else. */
@@ -21,18 +21,18 @@ export interface Job {
   summary: string[];
   /** Her own venture: not an employer or a client. */
   founded?: boolean;
-}
+};
 
-export interface Skill {
+export type Skill = {
   area: string;
   detail: string;
-}
+};
 
-export interface Qualification {
+export type Qualification = {
   award: string;
   school: string;
   place?: string;
-}
+};
 
 export const CV = {
   intro: [

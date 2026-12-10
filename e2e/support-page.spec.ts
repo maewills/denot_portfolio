@@ -123,11 +123,11 @@ test.describe("the sponsor page", () => {
     await page.goto("/sponsor");
     expect(await noSidewaysScroll(page)).toBe(true);
     // the page clips what spills sideways, so check each slip and its words fit
-    const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-support-way").evaluateAll((els) =>
+    const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-sponsor-way").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth).map((el) => el.textContent?.slice(0, 40)),
     );
     expect(spill).toEqual([]);
-    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+    for (const box of await page.locator(".pg-sponsor-actions a, .pg-sponsor-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
   });

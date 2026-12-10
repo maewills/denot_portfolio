@@ -37,16 +37,16 @@ export const GROUND_HEIGHT = 190;
  *  it with the tufts, which are sized by the page's width, a part in px keeps
  *  it from shrinking to nothing); whether it is mirrored; and how far it
  *  leans, in degrees, about its foot. */
-export interface Standing { src: string; left: string; bottom: string; height: string; flip?: boolean; tilt?: number }
+export type Standing = { src: string; left: string; bottom: string; height: string; flip?: boolean; tilt?: number };
 
 /** A piece placed by hand behind or in front of the piles (a tuft of grass):
  *  where its left edge is and how wide it is, as fractions of the page, and
  *  how far its foot is above the bottom of the pile strip, in px (negative
  *  reaches further down over the footer). */
-export interface Tuft { src: string; left: string; width: string; bottom: number; flip?: boolean }
+export type Tuft = { src: string; left: string; width: string; bottom: number; flip?: boolean };
 
 /** One row of pieces for a desktop, one for a phone. */
-export interface Tufts { desktop: Tuft[]; mobile: Tuft[] }
+export type Tufts = { desktop: Tuft[]; mobile: Tuft[] };
 
 /** Where the ground sits in the page's stack: over the page's sections and
  *  the footer strip it spills onto (20, UnderLeafSection.tsx), under all that
@@ -69,9 +69,9 @@ export const PILE_STRIP = {
  *  PILE_STRIP.overFooter above the pile strip's, so nothing glows on the
  *  footer. Brightest at its foot, it fades to nothing at its top
  *  (seasons.css, .season-ground-glow). */
-export interface Glow { height: string; halo: string }
+export type Glow = { height: string; halo: string };
 
-interface GroundArt {
+type GroundArt = {
   main?: string | string[];
   second?: string;
   solid?: boolean;
@@ -79,7 +79,7 @@ interface GroundArt {
   behind?: Tufts;
   front?: Tufts;
   glow?: { desktop: Glow; mobile: Glow };
-}
+};
 
 const THICK = "/seasons/summer/front-thick.webp";
 const SPARSE = "/seasons/summer/front-sparse.webp";
@@ -246,7 +246,7 @@ export const GROUND_ART_SEASONS: readonly (readonly [NonAutumnSeason, GroundArt]
 });
 
 /** A box on screen, in px. */
-export interface Box { left: number; right: number; top: number; bottom: number }
+export type Box = { left: number; right: number; top: number; bottom: number };
 
 /**
  * The glow lies in front of the page above the foot, so it would lie over any

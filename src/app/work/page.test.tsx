@@ -12,7 +12,7 @@ import { EMPTY, type SiteContent } from "@/lib/content/store";
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", async (actual) => ({ ...(await actual<object>()), getSiteContent: async () => content.current }));
 // the page's own frame (nav, footer, motion) is not what is tested here
-vi.mock("@/components/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
+vi.mock("@/components/chrome/PageFrame", () => ({ PageFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 
 import { WORK_PATH } from "@/lib/site/person";
 import WorkPage, { generateMetadata } from "./page";

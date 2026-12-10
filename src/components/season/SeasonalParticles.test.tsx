@@ -12,7 +12,7 @@ import type { Season } from "@/lib/season/season";
 
 const state = vi.hoisted(() => ({ season: "winter" as Season, reduced: false }));
 vi.mock("@/lib/season/store", () => ({ useSeason: () => state.season }));
-vi.mock("@/lib/hooks/reduced-motion", () => ({ prefersReducedMotion: () => state.reduced }));
+vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => state.reduced }));
 vi.mock("@/components/season/FallingLeaves", () => ({
   FallingLeaves: (props: Record<string, unknown>) => <i data-leaves={JSON.stringify(props)} />,
 }));

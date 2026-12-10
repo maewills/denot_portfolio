@@ -6,7 +6,7 @@ import "./seasons.css";
 import "./season-lights.css";
 import { fontVariables } from "./fonts";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
-import { CookieConsent } from "@/components/CookieConsent";
+import { CookieConsent } from "@/components/consent/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { ErrorWords } from "@/components/providers/ErrorWords";

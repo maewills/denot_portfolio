@@ -33,7 +33,7 @@ import { orElse } from "@/lib/notion/next-signal";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
-import { SPONSOR_PATH } from "@/lib/site/support";
+import { SPONSOR_PATH } from "@/lib/site/sponsor";
 import { logFor } from "@/lib/log/log";
 import { decodedOrRaw } from "@/lib/site-url";
 

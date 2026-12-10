@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { clamp } from "@/lib/clamp";
 import { EVENTS, track } from "@/lib/analytics";
-import { prefersReducedMotion } from "@/lib/hooks/reduced-motion";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /**
  * The Experience Design slider's page edge (BeforeAfterSlider.tsx): where it

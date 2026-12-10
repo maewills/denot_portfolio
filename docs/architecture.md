@@ -14,7 +14,7 @@ Notion's colours. What draws them is `src/components/field-notes`.
 
 | Package | What it holds |
 | --- | --- |
-| `analytics`, `bio-scene`, `frames`, `hooks`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
+| `analytics`, `bio-scene`, `browser`, `frames`, `html`, `http`, `log` | Stand on their own. `bio-scene` is the link-in-bio page's landscape and its parallax sums. `log` is the one way the site writes to the server log (`logFor`). `html` is the `Markup` type, the only markup written into a page unescaped (`<Markup>`, src/components/Markup.tsx). `http` is the guarded fetch (`outbound.ts`) and the rate limit the routes share. |
 | `notion`, `motion`, `season` | `notion` is Notion as it is: the client, blocks and properties, and the database's rows read by their Kind (`rows.ts`), each Kind meaning what the database says it does (an unticked Art row takes its chapter off the Art page; a Page row's Slug names a page). It imports nothing of the site's: which pages there are, and how their words are laid out, are `pages`' and `site`'s to say. |
 | `media` | Files and pictures kept in Notion, served from `/media`: addresses, sizes, resizing, video embeds. |
 | `site` | The site's facts as the code has them: the person, the CV, the work (`projects.ts`, `portfolio.ts`), art, links, icons' names. |
@@ -33,10 +33,11 @@ step on. Their names alone do not say which step, so, in order:
 - `pages`: the bodies of Notion's Page and Work rows, read and laid over their page's or work's slots. Not the routes: those are `src/app`. Imports `copy` and below.
 - `content`: the one read of Notion (`store.ts`), with `pages` and `copy` applied, cached for every route. Imports `pages` and below.
 
-`hooks` only asks about the visitor's browser (the ask for less motion, a
-phone's width); what moves something, brings it in or takes it away, or
-holds the page still under a sheet (`page-hold.ts`), is `motion`'s, and may
-lean on `hooks` to ask.
+`browser` only asks about the visitor's browser (the ask for less motion, a
+phone's width), read now or kept up as a hook; what moves something, brings
+it in or takes it away, or holds the page still under a sheet
+(`page-hold.ts`), is `motion`'s, and may lean on `browser` to ask. A hook
+that serves one component lives beside it (`components/season/use-leaf-arrival.ts`).
 
 `season` keeps the season as the visitor has it at its root (`season.ts`,
 `store.ts`, `storage.ts`, `boot.ts`); `season/scene` draws its scenes and
@@ -56,13 +57,22 @@ draws the bookplate into the brand's files at build time.
 
 ## `src/components`
 
-Shared pieces of every page sit at the root (the nav, the footer, the page
-frame and its entrance, `Reveal`, the cookie banner). Each part of the site
-has a folder: `home`, `folio` and `case-study` (the work), `art`,
-`field-notes`, `links`, `season`, `ornaments`. `work` holds the pieces the
-book, the studies and the Work page all draw (the screenshot frames, the
-paragraphs, roman numbers), so `folio` and `case-study` lean on it and never
-on each other.
+The page's chrome is in `chrome` (the nav and its links, the footer, the page
+frame), and the cookie banner and its settings button in `consent`. Small
+pieces any page may use sit at the root (`Reveal`, `Markup`, `JsonLd`,
+`SocialIcon`, the Ko-fi popup, the legal page). Each part of the site has a
+folder: `home`, `folio` and `case-study` (the work), `art`, `field-notes`,
+`links`, `season`, `ornaments`. `work-parts` holds the pieces the book, the
+studies and the Work page all draw (the screenshot frames, the paragraphs,
+roman numbers), so `folio` and `case-study` lean on it and never on each
+other.
+
+Styles: a component with an intricate layout of its own, drawn the same
+wherever it is (the book, a case study, the before-and-after slider, a
+screenshot frame), keeps it in a `*.module.css` beside it. Everything else
+uses plain class names: a page's own layout (`pg-*`) in
+`src/app/site-pages.css`, and what the whole site or the seasons share in
+`src/app/globals.css` and `src/app/seasons.css`.
 
 `field-notes/blocks` draws a note's Notion blocks (the view side of
 `src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy

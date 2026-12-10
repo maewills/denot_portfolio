@@ -18,7 +18,7 @@ import type { NonAutumnSeason, Season } from "../season";
 export type Rgb = [number, number, number];
 type Lch = { l: number; c: number; h: number };
 
-export interface SeasonPalette {
+export type SeasonPalette = {
   paper: string;
   accent: string;
   deep: string;
@@ -42,7 +42,7 @@ export interface SeasonPalette {
   sliderInk?: string;
   /** How the autumn illustrations are graded until seasonal ones are drawn. */
   grade: string;
-}
+};
 
 /** Autumn's anchors: today's site. Used only as the "from" side of the mapping. */
 export const AUTUMN = { paper: "#f2e4c4", accent: "#f07820", deep: "#3d1d5c", ink: "#1a0f02" };
@@ -302,7 +302,7 @@ const AUTUMN_TITLE: Rgb = [44, 24, 16];
 const AUTUMN_MARK: Rgb = [26, 15, 2];
 
 /** Everything on the slider's panel in a season, as the stylesheet sets it. */
-export interface SliderPanel {
+export type SliderPanel = {
   /** The wash behind the words. */
   veil: Rgb;
   /** The words. */
@@ -313,7 +313,7 @@ export interface SliderPanel {
   label: Rgb;
   /** The flourishes and corner. */
   mark: Rgb;
-}
+};
 
 /**
  * The slider's panel in a season other than autumn. The panel is the
