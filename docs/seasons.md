@@ -217,7 +217,7 @@ every page, old build against new; they should not differ at all.
 | Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#AB2F2B` under them | dark, on `#E57A6D` itself; its title `#273423`, its small label `#192719` | dark, on `#E47E2C` itself; its small label `#152917` |
 | The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
@@ -232,20 +232,40 @@ the page take the nav bar's colour, so on a phone the browser's toolbar, the
 nav bar and the system bar at the foot of the screen (which Chrome on Android
 paints from the canvas) are one colour.
 
-**The slider is the owner's colour.** Its panel is the season's
-`sliderAfter` exactly, and so is the wash behind its words (the veil that
-keeps the big letters behind faint), so the panel shows as that colour. Every
-word on it reads to WCAG AA (4.5:1) over any page, the big title included.
-In spring and summer the words stay dark, as in autumn; the title keeps the
-season's dark brown and the small label the slider's other colour, each
-darkened only as far as it needs (spring's label, its ink `#374636`, would
-read 3.1:1 on its coral). Winter's red is too dark for dark words (about
-3.5:1), so its slider sets every word and ornament in snow white
-(`sliderInk`), and its wash is the same red deepened just far enough for
-them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
-wash was autumn's light orange taken to the season's hue, a lighter cousin
-that turned winter's panel pink and spring's and summer's pale. All of it is
-`sliderPanel` in `src/lib/season/tokens/palette.ts`; autumn is as it always was.
+**The slider is the owner's colour.** Its page (the panel on top, left of
+the edge) is solid: the season's `sliderAfter` exactly, so the dark world
+under it never shows through to muddy it. Under the page's words, the whole
+height of the page, lies the wash (the colour itself; autumn's `#F69654`;
+or, for light words, the colour deepened), and it eases into the panel's
+colour towards the edge. The world's great letters ("Building worlds to
+lose yourself in") show through the page as a ghost in the paper's colour:
+at a tenth of their strength under the words, so they never get in the way
+of reading, rising to two thirds a hand's width (14rem) past them, so beside
+the words they read as clearly as on the world itself. Where the words end
+is measured (`src/components/home/use-words-end.ts`): on a wide screen the words take far less
+than their column may, and the letters come up right beside them. All of it
+is `.after` and `.ghost` in `src/components/home/BeforeAfterSlider.module.css`.
+
+Every word on it reads to WCAG AA (4.5:1) over the wash and over a ghost
+letter alike, the big title included. In spring and summer the words stay
+dark, as in autumn; the title keeps the season's dark brown and the small
+label the slider's other colour, each darkened only as far as it needs
+(spring's label, its ink `#374636`, would read 3.1:1 on its coral). Winter's
+red is too dark for dark words (about 3.5:1), so its slider sets every word
+and ornament in snow white (`sliderInk`), and its wash is the same red
+deepened just far enough for them, ghost letters and all: 5.4:1 for the
+words, 4.6:1 for the small label. The colours are worked out by
+`sliderPanel` in `src/lib/season/tokens/palette.ts`, which counts the ghost
+under the words at the strength the stylesheet draws it (`GHOST_UNDER_WORDS`,
+`--ghost-under`; a test holds the two together).
+
+Before 10 December 2026 the page was the colour at 70% over the dark world,
+so it read brown wherever the wash was not (autumn's `#FF9245` showed as
+`#C17242`), and the wash was a box round the words, fading out at its top
+and foot, that stopped well short of the edge on a wide screen. Before 4
+December every season's wash was autumn's light orange taken to the
+season's hue, a lighter cousin that turned winter's panel pink and spring's
+and summer's pale.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
@@ -847,7 +867,8 @@ whole table.
 | `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
-| `src/lib/season/tokens/palette.ts` | The palettes and `mapColor` |
+| `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
+| `src/components/home/BeforeAfterSlider.module.css`, `src/components/home/use-words-end.ts` | The slider's solid page, its wash and the ghost of the world's letters; where its words end, measured |
 | `src/lib/season/tokens/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
 | `src/lib/season/scene/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's trees in blossom, the trees its lanterns hang in, and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
 | `src/lib/season/scene/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
@@ -892,8 +913,9 @@ whole table.
   family (every paper, brown and gold blue-grey), each season's accent
   exactly the owner's, the slider's panel showing the owner's colour (its
   wash that colour itself, or for winter's snow words the same red, deeper)
-  and every word on it to AA over any page, each darkened no further than it
-  needs, the browser's bars matching the nav bar,
+  and every word on it to AA over the wash and over a ghost letter, the
+  ghost counted at the strength the stylesheet draws it, each darkened no
+  further than it needs, the browser's bars matching the nav bar,
   Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
   half-blown one refused; sparse from edge to edge; their sizes, worked
@@ -908,8 +930,9 @@ whole table.
 - `npm run test:e2e` (`e2e/seasons-*.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; in winter the canvas (a phone's system bar),
   the nav bar and the browser's theme colour are one, and the slider's panel
-  is `#C84B43` with snow-white words; in spring and summer the panel's wash
-  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
+  is `#C84B43`, solid, with snow-white words over the same red deepened; in
+  spring and summer the panel's wash is the owner's colour itself, solid,
+  and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
   nothing about Festive, stays out `STAY_MS` however the visitor scrolls
   (on a phone too, where a swipe is not a click away) and as long as they

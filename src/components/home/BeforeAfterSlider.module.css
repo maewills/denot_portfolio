@@ -3,7 +3,7 @@
    (use-slide-edge.ts). A phone (below 768px, use-is-mobile.ts) gets the
    smaller sizes in the media query at the foot. The global class names on the
    same elements (draggable-area, img-wrap, xd-words…) are for tests and for
-   globals.css (the veil, the keyboard focus ring, the sign). */
+   globals.css (the keyboard focus ring, the sign). */
 
 .section {
   position: relative;
@@ -68,7 +68,9 @@
   pointer-events: none;
 }
 
-/* The world before: the season's colour behind six shouted words */
+/* The world before: the season's colour behind six shouted words. The
+   ghost of them on the page (.ghost) is laid out by the same rule, so the
+   two line up letter for letter across the page's edge. */
 .before {
   position: absolute;
   inset: 0;
@@ -130,14 +132,18 @@
   transform: perspective(500px) rotateY(1deg);
 }
 
-/* The cat, between the world and the page */
+/* The cat, between the world and the page. Drawn for a laptop, where its
+   box is 1152px (80% of a 1440px screen); on a wider screen it grows with
+   the width so it fills the world as it does there, as far as the height
+   allows, and its box keeps the same place around it. */
 .cat {
+  --cat: clamp(1152px, min(80vw, 135vh), 2000px);
   position: absolute;
-  right: -200px;
-  bottom: -300px;
+  right: calc(var(--cat) * -0.1736);
+  bottom: calc(var(--cat) * -0.2604);
   z-index: 2;
-  width: 1152px;
-  height: 1152px;
+  width: var(--cat);
+  height: var(--cat);
 }
 .cat img {
   width: 100%;
@@ -146,8 +152,25 @@
   filter: drop-shadow(0 12px 24px rgb(var(--k-26-15-2) / 0.4)) drop-shadow(0 0 20px rgb(var(--k-212-184-96) / 0.3));
 }
 
-/* The page, cut at its edge (use-slide-edge.ts sets the clip as it moves) */
+/* The page, cut at its edge (use-slide-edge.ts sets the clip as it moves).
+   It is the season's own colour, solid, so the dark world under it never
+   muddies it: the wash (--slider-veil-rgb, autumn's #f69654, the panel's own
+   colour or, for light words, that colour deepened) the whole height of the
+   page under its words, easing into the panel's colour (--slider-after-rgb)
+   towards the edge. The world's letters show through as the ghost below. */
 .after {
+  /* where the words end: measured (use-words-end.ts), or until then the
+     column's widest (.words: 2rem in, at most 40% wide); where the wash has
+     eased into the panel's colour; and where the ghost is at its strongest,
+     a hand's width past the words */
+  --words-end: calc(2rem + 40%);
+  --wash-end: 88%;
+  --ghost-end: calc(var(--words-end) + 14rem);
+  /* the ghost's strength under the words (GHOST_UNDER_WORDS in
+     src/lib/season/tokens/palette.ts, which proves the words read over it)
+     and beside them */
+  --ghost-under: 0.1;
+  --ghost-beside: 0.65;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -157,8 +180,37 @@
   justify-content: center;
   overflow: hidden;
   clip-path: inset(0 25% 0 0);
-  background: rgb(var(--slider-after-rgb) / 0.7);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--slider-veil-rgb)) 0%,
+    rgb(var(--slider-veil-rgb)) var(--words-end),
+    rgb(var(--slider-after-rgb)) var(--wash-end)
+  );
   box-shadow: inset 0 0 30px rgb(var(--k-26-15-2) / 0.07), 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* The world's words, seen through the page: the paper's colour, faint under
+   the page's words and growing to full strength beside them */
+.ghost {
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / var(--ghost-under)) 0%,
+    rgb(0 0 0 / var(--ghost-under)) var(--words-end),
+    rgb(0 0 0 / var(--ghost-beside)) var(--ghost-end)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / var(--ghost-under)) 0%,
+    rgb(0 0 0 / var(--ghost-under)) var(--words-end),
+    rgb(0 0 0 / var(--ghost-beside)) var(--ghost-end)
+  );
+}
+.ghost .word {
+  text-shadow: none;
 }
 
 .corner {
@@ -265,10 +317,14 @@
     font-size: clamp(5rem, 13vw, 10rem);
   }
   .cat {
+    --cat: 380px;
     right: -40px;
     bottom: -40px;
-    width: 380px;
-    height: 380px;
+  }
+  .after {
+    --words-end: calc(1rem + 62%);
+    --wash-end: 100%;
+    --ghost-end: 100%;
   }
   .words {
     left: 1rem;

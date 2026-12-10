@@ -224,11 +224,17 @@ export function mapColor(input: Rgb, season: NonAutumnSeason): Rgb {
 
 /* ── the slider's panel ──────────────────────────────────────────────────── */
 
-/** How the slider's panel is painted (BeforeAfterSlider.tsx, `.xd-veil` in
- *  globals.css): its colour as a fill and again as a gradient, each at 70%,
- *  and the veil behind the words at 86% over that. */
-export const PANEL_ALPHA = 0.7;
-export const VEIL_ALPHA = 0.86;
+/*
+ * How the slider's panel is painted (BeforeAfterSlider.module.css, `.after`
+ * and `.ghost`): solid, so the dark world under it never muddies it. The
+ * wash (`sliderVeil`) runs the whole height of the panel under its words,
+ * easing into the panel's own colour towards the edge, and the world's
+ * great letters show through it as a ghost in the paper's colour: faint
+ * under the words, stronger beside them.
+ */
+
+/** The ghost's strength under the words (`--ghost-under` in the stylesheet). */
+export const GHOST_UNDER_WORDS = 0.1;
 /** The small label over the words is drawn at 88%. */
 export const LABEL_ALPHA = 0.88;
 /** The least contrast the panel's words keep: WCAG AA for body text. */
@@ -239,43 +245,34 @@ export function over(top: Rgb, alpha: number, bottom: Rgb): Rgb {
   return top.map((v, i) => v * alpha + bottom[i] * (1 - alpha)) as Rgb;
 }
 
-/** The lightest and darkest pages there can be behind the panel. */
-const PAGES: Rgb[] = [
-  [255, 255, 255],
-  [0, 0, 0],
-];
-
-/** The colour under the slider's words: the veil over the panel over the page. */
-export function underWords(panel: Rgb, veil: Rgb, page: Rgb = PAGES[0]): Rgb {
-  const filled = over(panel, PANEL_ALPHA, over(panel, PANEL_ALPHA, page));
-  return over(veil, VEIL_ALPHA, filled);
+/**
+ * Every colour there can be under the slider's words: the wash itself, and
+ * the wash with a ghost letter in the paper's colour across it.
+ */
+export function underWords(veil: Rgb, paper: Rgb): Rgb[] {
+  return [veil, over(paper, GHOST_UNDER_WORDS, veil)];
 }
 
-/** The contrast of `colour`, drawn at `alpha`, on the panel's wash over the
- *  worst page behind it. */
-export function panelContrast(colour: Rgb, alpha: number, panel: Rgb, veil: Rgb): number {
-  return Math.min(
-    ...PAGES.map((page) => {
-      const under = underWords(panel, veil, page);
-      return contrast(over(colour, alpha, under), under);
-    }),
-  );
+/** The contrast of `colour`, drawn at `alpha`, on the worst of what can be
+ *  under the slider's words. */
+export function panelContrast(colour: Rgb, alpha: number, veil: Rgb, paper: Rgb): number {
+  return Math.min(...underWords(veil, paper).map((under) => contrast(over(colour, alpha, under), under)));
 }
 
 /** At least AA, with a little room for the rounding of the generated triplets. */
-const reads = (colour: Rgb, alpha: number, panel: Rgb, veil: Rgb) =>
-  panelContrast(colour, alpha, panel, veil) >= PANEL_CONTRAST + 0.05;
+const reads = (colour: Rgb, alpha: number, veil: Rgb, paper: Rgb) =>
+  panelContrast(colour, alpha, veil, paper) >= PANEL_CONTRAST + 0.05;
 
 /** `rgb` darkened, its hue and chroma kept, until it reads on the panel.
  *  A colour that already reads comes back as it is. */
-function deepenedOn(rgb: Rgb, alpha: number, panel: Rgb, veil: Rgb): Rgb {
-  if (reads(rgb, alpha, panel, veil)) return rgb;
+function deepenedOn(rgb: Rgb, alpha: number, veil: Rgb, paper: Rgb): Rgb {
+  if (reads(rgb, alpha, veil, paper)) return rgb;
   const base = rgbToLch(rgb);
   for (let l = base.l; l > 0; l -= 0.002) {
     const deeper = lchToRgb({ ...base, l });
-    if (reads(deeper, alpha, panel, veil)) return deeper;
+    if (reads(deeper, alpha, veil, paper)) return deeper;
   }
-  throw new Error(`${rgbToHex(rgb)} cannot read on ${rgbToHex(panel)}`);
+  throw new Error(`${rgbToHex(rgb)} cannot read on ${rgbToHex(veil)}`);
 }
 
 /**
@@ -288,11 +285,12 @@ export function sliderVeil(p: SeasonPalette): Rgb {
   const panel = hexToRgb(p.sliderAfter);
   if (!p.sliderInk) return panel;
   const ink = hexToRgb(p.sliderInk);
+  const paper = hexToRgb(p.paper);
   const base = rgbToLch(panel);
   for (let l = base.l; l > 0.05; l -= 0.002) {
     const veil = lchToRgb({ ...base, l });
     // the faintest words on it: the label, drawn at 88%
-    if (reads(ink, LABEL_ALPHA, panel, veil)) return veil;
+    if (reads(ink, LABEL_ALPHA, veil, paper)) return veil;
   }
   throw new Error(`no veil under ${p.sliderInk} on ${p.sliderAfter} reads`);
 }
@@ -317,7 +315,7 @@ export type SliderPanel = {
 
 /**
  * The slider's panel in a season other than autumn. The panel is the
- * owner's colour and every word on it reads at AA over any page: autumn's
+ * owner's colour and every word on it reads at AA, ghost letters and all:
  * dark words, with the title in the season's dark brown and the label in
  * the slider's other colour, each darkened only as far as it needs; or,
  * with `sliderInk`, every word and ornament in that colour on a deepened
@@ -325,7 +323,7 @@ export type SliderPanel = {
  */
 export function sliderPanel(season: NonAutumnSeason): SliderPanel {
   const p = PALETTES[season];
-  const panel = hexToRgb(p.sliderAfter);
+  const paper = hexToRgb(p.paper);
   const veil = sliderVeil(p);
   if (p.sliderInk) {
     const ink = hexToRgb(p.sliderInk);
@@ -334,8 +332,8 @@ export function sliderPanel(season: NonAutumnSeason): SliderPanel {
   return {
     veil,
     ink: [0, 0, 0],
-    title: deepenedOn(mapColor(AUTUMN_TITLE, season), 1, panel, veil),
-    label: deepenedOn(hexToRgb(p.sliderBefore), LABEL_ALPHA, panel, veil),
+    title: deepenedOn(mapColor(AUTUMN_TITLE, season), 1, veil, paper),
+    label: deepenedOn(hexToRgb(p.sliderBefore), LABEL_ALPHA, veil, paper),
     mark: mapColor(AUTUMN_MARK, season),
   };
 }

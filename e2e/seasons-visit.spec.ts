@@ -26,13 +26,16 @@ test.describe("a first visit", () => {
       return ["--night-rgb", "--strip", "--slider-after-rgb", "--hero-grade", "--color-paper", "--color-ink"].map((name) => style.getPropertyValue(name).replace(/\s+/g, " ").replace(/\)\s*(?=\w)/g, ") ").trim());
     });
     expect(tokens).toEqual(["21 12 42", "#4a3b32", "255 146 69", "contrast(1.05) saturate(1.1)", "#f2e4c4", "#1a0f02"]);
-    // the canvas is the paper, as the body's was; the slider's wash, autumn's orange
-    const [canvas, veil] = await page.evaluate(() => [
+    // the canvas is the paper, as the body's was; the slider's page, autumn's
+    // orange, solid: its wash under the words easing into the panel's colour
+    const [canvas, panel] = await page.evaluate(() => [
       getComputedStyle(document.documentElement).backgroundColor,
-      getComputedStyle(document.querySelector(".xd-veil")!).backgroundImage,
+      getComputedStyle(document.querySelector(".img-wrap.is-after")!).backgroundImage,
     ]);
     expect(canvas).toBe("rgb(242, 228, 196)");
-    expect(veil).toContain("rgba(246, 150, 84, 0.86)");
+    expect(panel).toContain("rgb(246, 150, 84)");
+    expect(panel).toContain("rgb(255, 146, 69)");
+    expect(panel).not.toContain("rgba(");
     await expect(page.locator("#hero > div").first()).toHaveCSS("filter", "contrast(1.05) saturate(1.1)");
     await expect(page.locator(".hero-overlay")).toHaveCSS("background-image", /rgba\(21, 12, 42, 0\.85\).*rgba\(21, 12, 42, 0\.92\)/);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ECDBA9");
@@ -149,33 +152,33 @@ test.describe("a returning visitor", () => {
     await page.goto("/");
     const panel = page.locator(".img-wrap.is-after");
     await panel.scrollIntoViewIfNeeded();
-    const [fill, veil, words] = await panel.evaluate((el) => [
-      getComputedStyle(el).backgroundColor,
-      getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+    const [fill, words] = await panel.evaluate((el) => [
+      getComputedStyle(el).backgroundImage,
       getComputedStyle(el.querySelector(".xd-words p")!).color,
     ]);
-    expect(fill).toBe("rgba(200, 75, 67, 0.7)"); // #C84B43
-    expect(veil).toContain("rgba(179, 55, 50, 0.86)"); // the same red, deepened for the words
+    expect(fill).toContain("rgb(171, 47, 43)"); // under the words: the red, deepened for them
+    expect(fill).toContain("rgb(200, 75, 67)"); // towards the edge: #C84B43 itself
+    expect(fill).not.toContain("rgba(");
     expect(words).toBe("rgb(246, 252, 253)");
   });
 
   for (const [season, panelRgb, title, label] of [
-    ["spring", "229, 122, 109", "rgb(37, 50, 33)", "rgba(24, 38, 24, 0.88)"], // #E57A6D
-    ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(19, 39, 21, 0.88)"], // #E47E2C
+    ["spring", "229, 122, 109", "rgb(39, 52, 35)", "rgba(25, 39, 25, 0.88)"], // #E57A6D
+    ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(21, 41, 23, 0.88)"], // #E47E2C
   ] as const) {
     test(`in ${season}, the slider's panel is the owner's colour, not a paler wash, and its label reads`, async ({ page }) => {
       await returning(page, { "denot-season": season });
       await page.goto("/");
       const panel = page.locator(".img-wrap.is-after");
       await panel.scrollIntoViewIfNeeded();
-      const [fill, veil, titleColor, labelColor] = await panel.evaluate((el) => [
-        getComputedStyle(el).backgroundColor,
-        getComputedStyle(el.querySelector(".xd-veil")!).backgroundImage,
+      const [fill, titleColor, labelColor] = await panel.evaluate((el) => [
+        getComputedStyle(el).backgroundImage,
         getComputedStyle(el.querySelector(".xd-words p")!).color,
         getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
       ]);
-      expect(fill).toBe(`rgba(${panelRgb}, 0.7)`);
-      expect(veil).toContain(`rgba(${panelRgb}, 0.86)`); // the wash is the panel's own colour
+      // the wash is the panel's own colour, solid, from the words to the edge
+      expect(fill.match(new RegExp(`rgb\\(${panelRgb}\\)`, "g"))).toHaveLength(3);
+      expect(fill).not.toContain("rgba(");
       expect(titleColor).toBe(title);
       expect(labelColor).toBe(label); // the slider's other colour, darkened to read
     });
