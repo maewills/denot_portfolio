@@ -42,7 +42,3 @@ export async function POST(request: Request) {
   refreshSite({ allBodies: true });
   return NextResponse.json({ revalidated: true });
 }
-
-export async function GET() {
-  return NextResponse.json({ message: "Revalidation endpoint. POST with the revalidation secret." });
-}

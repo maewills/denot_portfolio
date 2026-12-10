@@ -35,6 +35,7 @@ import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
 import { SPONSOR_PATH } from "@/lib/site/support";
 import { logFor } from "@/lib/log/log";
+import { decodedOrRaw } from "@/lib/site-url";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -43,14 +44,7 @@ export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
 
-const slugOf = async ({ params }: Props) => {
-  const { slug } = await params;
-  try {
-    return decodeURIComponent(slug);
-  } catch {
-    return slug;
-  }
-};
+const slugOf = async ({ params }: Props) => decodedOrRaw((await params).slug);
 
 export async function generateStaticParams() {
   const { notes } = await getSiteContent();

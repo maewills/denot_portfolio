@@ -80,11 +80,10 @@ describe("getSiteContent", () => {
   });
 
   it("reads the notes, and Notion's words for the slots it has", async () => {
-    const { getSiteContent, getSiteCopy } = store;
+    const { getSiteContent } = store;
     const data = await getSiteContent();
     expect(data.notes.map((n) => n.title)).toEqual(["A note"]);
     expect(data.copy).toEqual({ "field-notes.intro": "From Notion." });
-    expect(await getSiteCopy()).toEqual({ "field-notes.intro": "From Notion." });
   });
 
   it("lays a Page row's body over its page's slots, over their Site Copy rows, and never reads a row for a page the site lacks", async () => {

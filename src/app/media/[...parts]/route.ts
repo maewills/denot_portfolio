@@ -31,7 +31,7 @@ import { rateLimit } from "@/lib/http/rate-limit";
 import { isNotionNotFound, notionApiBaseUrl, notionErrorText } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
 import { errorText, logFor } from "@/lib/log/log";
-import { parseUrl } from "@/lib/site-url";
+import { decodedOrRaw, parseUrl } from "@/lib/site-url";
 
 const log = logFor("media");
 
@@ -90,13 +90,7 @@ function capped(body: ReadableStream<Uint8Array>, max: number): ReadableStream<U
 
 /** A file name safe inside a quoted header: letters, digits, dots, dashes. */
 function safeName(raw: string): string {
-  let name = raw;
-  try {
-    name = decodeURIComponent(raw);
-  } catch {
-    // a name that is not valid percent-encoding is used as it came
-  }
-  return name.replace(/[^\w.-]+/g, "-").slice(0, 80) || "file";
+  return decodedOrRaw(raw).replace(/[^\w.-]+/g, "-").slice(0, 80) || "file";
 }
 
 /** What every file is sent with, whatever it is. */

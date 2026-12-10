@@ -111,7 +111,11 @@ let highlighter: Promise<HighlighterCore> | null = null;
 const loaded = new Set<string>();
 
 function getHighlighter(): Promise<HighlighterCore> {
-  highlighter ??= createHighlighterCore({ themes: [FIELD_NOTES_CODE], langs: [], engine: createJavaScriptRegexEngine() });
+  // a start that fails is not kept: the next note's code asks afresh
+  highlighter ??= createHighlighterCore({ themes: [FIELD_NOTES_CODE], langs: [], engine: createJavaScriptRegexEngine() }).catch((error: unknown) => {
+    highlighter = null;
+    throw error;
+  });
   return highlighter;
 }
 

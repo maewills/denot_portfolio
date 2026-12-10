@@ -23,10 +23,10 @@
 import * as sdk from "@notionhq/client";
 import type { CreatePageParameters, QueryDataSourceParameters } from "@notionhq/client";
 
-import { notionApiBaseUrl, notionDatabaseId, notionToken } from "./config";
+import { notionApiBaseUrl, notionDatabaseId, notionErrorFields, notionToken } from "./config";
 import { limiter } from "./limit";
 import { SERVER, withRetry } from "./retry";
-import { everyRow } from "./properties";
+import { isPageRow } from "./properties";
 import type { BlockLike } from "./payloads";
 import type { NotionRow, Paginated, RichRun } from "./types";
 import { logFor } from "@/lib/log/log";
@@ -71,6 +71,21 @@ function readAs<T>(answer: object): T {
 
 // ---------------------------------------------------------------- with a client you hold
 
+/** Every row a query's pages hold, a hundred to a request: `body` gives the
+ *  query for each page's cursor. Pages are asked for one after another, never
+ *  in parallel: Notion allows about three requests a second per integration. */
+export async function everyRow<B>(query: (body: B) => Promise<Paginated>, body: (cursor?: string) => B): Promise<NotionRow[]> {
+  const rows: NotionRow[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await query(body(cursor));
+    rows.push(...page.results.filter(isPageRow));
+    cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined;
+  } while (cursor);
+  return rows;
+}
+
+
 /** One page of a data source's rows, as Notion gives them. */
 export async function queryDataSource(client: NotionClient, dataSourceId: string, query: RowQuery, call: Call = immediately): Promise<Paginated> {
   return readAs<Paginated>(await call(() => client.dataSources.query({ data_source_id: dataSourceId, ...query })));
@@ -84,7 +99,11 @@ export async function createRow(client: NotionClient, dataSourceId: string, prop
 /** A data source's properties, by name, and its description, as Notion
  *  describes them: the description as Notion's runs of text. The site's
  *  `retrieveDataSource` gives it as words. */
-export async function describeDataSource(client: NotionClient, dataSourceId: string, call: Call = immediately) {
+export async function describeDataSource(
+  client: NotionClient,
+  dataSourceId: string,
+  call: Call = immediately,
+): Promise<{ properties?: DataSourceProperties; description?: RichRun[] }> {
   return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })));
 }
 
@@ -101,7 +120,7 @@ export function notionWith(token: string | undefined): NotionClient {
 }
 
 /** Notion's answer for an ID that names something else, or nothing it shares. */
-const notThis = (error: unknown) => [400, 404].includes(Number((error as { status?: number }).status));
+const notThis = (error: unknown) => [400, 404].includes(notionErrorFields(error).status ?? 0);
 
 /**
  * The data source behind NOTION_DATABASE_ID. Since Notion's 2025-09-03 API a

@@ -33,6 +33,9 @@ async function main() {
   if (!token || !databaseId) {
     fail("Set NOTION_DATABASE_ID and NOTION_SEED_TOKEN (or NOTION_TOKEN). See docs/site-copy.md.");
   }
+  if (!process.env.NOTION_SEED_TOKEN?.trim()) {
+    console.warn("NOTION_SEED_TOKEN is not set, so rows are added with the site's own NOTION_TOKEN. Give the seed its own integration to keep the site's read-only.");
+  }
   const client = notionWith(token);
   const source = await findDataSource(client, databaseId);
   const { properties } = await describeDataSource(client, source.id);

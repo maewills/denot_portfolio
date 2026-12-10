@@ -94,4 +94,5 @@ export type NotionFilePayload = FileValue & { caption?: RichRun[]; icon?: FileVa
 
 /** The payload of a block as Notion holds it, read as a file's. */
 export const filePayloadOf = (block: BlockLike): NotionFilePayload | undefined =>
-  (block.type ? (block[block.type] as NotionFilePayload | undefined) : undefined) ?? undefined;
+  // Notion may send null: normalised first, then cast, as payloadOf does
+  ((block.type ? block[block.type] : undefined) ?? undefined) as NotionFilePayload | undefined;

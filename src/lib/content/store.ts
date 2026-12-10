@@ -232,8 +232,6 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
   }
 });
 
-/** Site Copy as Notion has it, for a page to resolve its slots (src/lib/copy/slots.ts). */
-export const getSiteCopy = async (): Promise<SiteCopy> => (await getSiteContent()).copy;
 
 /**
  * A note's body, cached by its last edit. The key carries the row's

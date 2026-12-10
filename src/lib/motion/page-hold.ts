@@ -38,7 +38,10 @@ export function holdPage(keep: Element): () => void {
   // link to a part of it (#intro) still finds it as the sheet closes
   root.style.overflow = "hidden";
   if (roomyBar) root.style.scrollbarGutter = "stable";
-  smooth?.stop();
+  // the scroller there is now is the one stopped, and the one started again,
+  // whichever SmoothScroll has registered by the time the hold ends
+  const scroller = smooth;
+  scroller?.stop();
 
   const made: Element[] = [];
   for (let el: Element | null = keep; el && el !== document.body; el = el.parentElement) {
@@ -56,6 +59,6 @@ export function holdPage(keep: Element): () => void {
     for (const el of made) el.removeAttribute("inert");
     root.style.overflow = before.overflow;
     root.style.scrollbarGutter = before.gutter;
-    smooth?.start();
+    scroller?.start();
   };
 }

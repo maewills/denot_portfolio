@@ -11,6 +11,7 @@ vi.mock("next/cache", () => ({
 
 import { forgetCallers } from "@/lib/http/rate-limit";
 import { POST as webhook } from "./notion-webhook/route";
+import * as revalidateRoute from "./revalidate/route";
 import { POST as revalidate } from "./revalidate/route";
 
 const SECRET = "secret_verification_token_123";
@@ -93,6 +94,10 @@ describe("/api/notion-webhook", () => {
 });
 
 describe("/api/revalidate", () => {
+  it("answers only a POST: there is no GET to find it by (Next answers 405)", () => {
+    expect(Object.keys(revalidateRoute).filter((name) => /^[A-Z]+$/.test(name))).toEqual(["POST"]);
+  });
+
   it("fails closed with no secret set, and refuses a wrong or missing one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await revalidate(post("/api/revalidate", "{}", { "x-revalidation-secret": "anything" }))).status).toBe(503);

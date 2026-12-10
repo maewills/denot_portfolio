@@ -18,18 +18,29 @@
  *
  * Node's crypto only.
  */
-import { parseUrl } from "@/lib/site-url";
+import { decodedOrRaw, parseUrl } from "@/lib/site-url";
 import { createHash, createHmac } from "node:crypto";
 
 import { mediaSigningSecret, secretMatches } from "@/lib/http/secrets";
 import { undashedId } from "@/lib/notion/config";
 import type { MediaRef } from "@/lib/notion/types";
+import { logFor } from "@/lib/log/log";
 
 const SIG_BYTES = 16;
 
-/** The signing key, or null when the site has no secret to make one from. */
+let saidFallback = false;
+
+/** The signing key, or null when the site has no secret to make one from.
+ *  Signed with the Notion token (no MEDIA_SIGNING_KEY), it says so once: the
+ *  fallback stays, as dropping it would retire every address printed, but a
+ *  deployment that should have its own key can see it has not, before a
+ *  rotated token retires them anyway. */
 function key(): Buffer | null {
   const secret = mediaSigningSecret();
+  if (secret && !saidFallback && !process.env.MEDIA_SIGNING_KEY?.trim()) {
+    saidFallback = true;
+    logFor("media").warn("MEDIA_SIGNING_KEY is not set, so /media addresses are signed with NOTION_TOKEN: rotating the token will retire them. Set MEDIA_SIGNING_KEY to keep them apart.");
+  }
   return secret ? createHash("sha256").update(`media-v1:${secret}`).digest() : null;
 }
 
@@ -92,12 +103,7 @@ export function mediaName(ref: MediaRef, fallback = "file"): string {
   let fromExternal = "";
   if (ref.external) {
     // an address that is not one: no name from it
-    fromExternal = parseUrl(ref.external, "https://x.invalid")?.pathname.split("/").pop() ?? "";
-    try {
-      fromExternal = decodeURIComponent(fromExternal);
-    } catch {
-      // a "%" that escapes nothing: the name as it came
-    }
+    fromExternal = decodedOrRaw(parseUrl(ref.external, "https://x.invalid")?.pathname.split("/").pop() ?? "");
   }
   const raw = ref.name || fromExternal || fallback;
   const dot = raw.lastIndexOf(".");

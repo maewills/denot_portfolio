@@ -11,10 +11,14 @@ const ref: MediaRef = { owner: "page", id: "1046f6cc-b2c1-826d-8f66-01b419bf949b
 describe("signed media addresses", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("round-trips a reference signed with the site's key", () => {
+  it("round-trips a reference signed with the site's key, saying once that it is the Notion token's", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("MEDIA_SIGNING_KEY", "");
     vi.stubEnv("NOTION_TOKEN", "ntn_secret");
     expect(verifyMedia(signMedia(ref))).toEqual(ref);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0])).toContain("MEDIA_SIGNING_KEY is not set");
+    warn.mockRestore();
     const prop: MediaRef = { ...ref, owner: "page", field: "prop", prop: "Image", index: 2, external: "https://example.com/a.png" };
     expect(verifyMedia(signMedia(prop))).toEqual(prop);
   });

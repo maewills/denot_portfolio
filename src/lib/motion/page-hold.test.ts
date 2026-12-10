@@ -78,6 +78,18 @@ describe("holding the page under a sheet", () => {
     expect(lenis.start).toHaveBeenCalledOnce();
   });
 
+  it("starts again the scroller it stopped, even when another has been registered since", () => {
+    const $ = page();
+    const first = { stop: vi.fn(), start: vi.fn() };
+    const second = { stop: vi.fn(), start: vi.fn() };
+    setSmoothScroll(first as unknown as Lenis);
+    const release = holdPage($("sheet"));
+    setSmoothScroll(second as unknown as Lenis);
+    release();
+    expect(first.start).toHaveBeenCalledOnce();
+    expect(second.start).not.toHaveBeenCalled();
+  });
+
   it("leaves what was already out of reach as it was", () => {
     const $ = page();
     $("popup").setAttribute("inert", "");

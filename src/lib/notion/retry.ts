@@ -10,6 +10,7 @@
  *
  */
 import { logFor } from "@/lib/log/log";
+import { notionErrorFields } from "./config";
 
 const log = logFor("notion");
 
@@ -24,8 +25,8 @@ export const SERVER = [500, 503];
 
 /** Whether `error` is a passing failure worth asking again for: a timeout, or one of `statuses`. */
 export function isTransientFailure(error: unknown, statuses: readonly number[] = GATEWAY): boolean {
-  const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
-  return code === TIMEOUT || statuses.includes(Number(status));
+  const { code, status } = notionErrorFields(error);
+  return code === TIMEOUT || (status !== undefined && statuses.includes(status));
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -54,7 +55,8 @@ export async function withRetry<T>(request: () => Promise<T>, { tries = 3, wait 
       return await request();
     } catch (error) {
       if (attempt >= tries || !isTransientFailure(error, statuses)) throw error;
-      const why = (error as { code?: string; status?: number }).code === TIMEOUT ? "Notion did not answer in time" : `Notion answered ${(error as { status?: number }).status}`;
+      const { code, status } = notionErrorFields(error);
+      const why = code === TIMEOUT ? "Notion did not answer in time" : `Notion answered ${status}`;
       log.warn(`${why}; asking again (${attempt + 1} of ${tries})`);
       await sleep(wait * 2 ** (attempt - 1));
     }

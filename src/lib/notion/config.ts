@@ -94,14 +94,22 @@ function notFoundText(asked: NotionAsked, error: unknown): string {
   return `Notion can't find the ${asked} (${errorText(error)}): it has been deleted or moved to the trash, or sits outside what the integration is connected to.`;
 }
 
+/** The fields a failed request to Notion says what went wrong with: the
+ *  HTTP status it answered and Notion's code (`object_not_found`, or the
+ *  client's own `notionhq_client_request_timeout`). The one place an error's
+ *  shape is read; either is undefined when the error has none. */
+export function notionErrorFields(error: unknown): { status?: number; code?: string } {
+  const { status, code } = (error ?? {}) as { status?: unknown; code?: unknown };
+  return { ...(typeof status === "number" ? { status } : {}), ...(typeof code === "string" ? { code } : {}) };
+}
+
 /**
  * What Notion's refusal means, in words to act on, or undefined for any other
  * error. `asked`: what the request was for, which decides what a "not found"
  * means. Never includes the token.
  */
 export function notionRefusal(error: unknown, asked: NotionAsked): string | undefined {
-  const status = (error as { status?: number } | null)?.status;
-  const code = (error as { code?: string } | null)?.code;
+  const { status, code } = notionErrorFields(error);
   if (status === 401 || code === "unauthorized")
     return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
   if (isNotionNotFound(error)) return notFoundText(asked, error);
@@ -117,7 +125,8 @@ export function notionRefusal(error: unknown, asked: NotionAsked): string | unde
  * means that page or block is gone, which is an answer, not a fault.
  */
 export function isNotionNotFound(error: unknown): boolean {
-  return (error as { status?: number } | null)?.status === 404 || (error as { code?: string } | null)?.code === "object_not_found";
+  const { status, code } = notionErrorFields(error);
+  return status === 404 || code === "object_not_found";
 }
 
 /** What went wrong asking Notion for `asked`, in words: what to do about a

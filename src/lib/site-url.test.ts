@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SITE_URL, bareHost, parseUrl, sameSite } from "./site-url";
+import { SITE_URL, bareHost, decodedOrRaw, parseUrl, sameSite } from "./site-url";
 
 describe("bareHost", () => {
   it("names a host without its www., in lower case", () => {
@@ -48,5 +48,14 @@ describe("parseUrl", () => {
     } finally {
       URL.parse = parse;
     }
+  });
+});
+
+describe("decodedOrRaw", () => {
+  it("decodes percent-encoding, and keeps words that are not valid encoding as they came", () => {
+    expect(decodedOrRaw("caf%C3%A9%20notes")).toBe("caf\u00e9 notes");
+    expect(decodedOrRaw("100%")).toBe("100%");
+    expect(decodedOrRaw("%E0%A4%A")).toBe("%E0%A4%A");
+    expect(decodedOrRaw("plain")).toBe("plain");
   });
 });
