@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { coverMap, sceneRandom } from "./cover";
 import sharp from "sharp";
-import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, drawGround, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
+import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { SEASONS } from "../season";
 import { CIRCUITS } from "./lights";
 import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
@@ -800,19 +800,6 @@ describe("drawScene", () => {
   });
 });
 
-describe("drawGround", () => {
-  it("draws a drift, a flower bed and tall grass, the same every time", () => {
-    for (const season of ["winter", "spring", "summer"] as const) {
-      const svg = drawGround(season, "#221d1a");
-      expect(svg.startsWith("<svg")).toBe(true);
-      expect(svg).toBe(drawGround(season, "#221d1a"));
-    }
-    expect(drawGround("winter", "#000")).toContain('fill="#fbf7ef"');
-    expect(drawGround("spring", "#000").match(/fill="#e9b93c"/g)).toHaveLength(46);
-    expect(drawGround("summer", "#000")).toContain("<ellipse");
-  });
-});
-
 describe("falling artwork", () => {
   it("every listed file is in public/, and each season has both whole and loose pieces", () => {
     for (const [season, art] of Object.entries(FALLING_ART)) {
@@ -923,7 +910,7 @@ async function clockHead(file: string) {
 
 describe("ground artwork", () => {
   it("lists every season with art, in the seasons' order, each with its own", () => {
-    expect(GROUND_ART_SEASONS.map(([season]) => season)).toEqual(SEASONS.filter((s) => s !== "autumn" && GROUND_ART[s]));
+    expect(GROUND_ART_SEASONS.map(([season]) => season)).toEqual(SEASONS.filter((s) => s !== "autumn"));
     for (const [season, art] of GROUND_ART_SEASONS) expect(art).toBe(GROUND_ART[season]);
   });
 

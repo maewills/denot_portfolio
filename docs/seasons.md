@@ -347,8 +347,10 @@ Autumn uses two pictures: `public/seasons/autumn/pile-main.png` (most piles) and
    with the pile sitting where autumn's does. Keep the originals in
    `art/seasons/<season>/`.
 2. Save them in `public/seasons/<season>/` (WebP keeps them small).
-3. List them in `GROUND_ART` in `src/lib/season/scene/ground.ts`. `main` may be one
-   picture or several, which the piles take in turn:
+3. List them in `GROUND_ART` in `src/lib/season/scene/ground.ts`. Every
+   season but autumn must have an entry (the type says so): there is no
+   ground drawn in code to fall back on. `main` may be one picture or
+   several, which the piles take in turn:
 
    ```ts
    export const GROUND_ART = {
@@ -792,7 +794,7 @@ whole table.
 | `src/lib/season/scene/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
 | `src/lib/season/scene/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
 | `src/lib/season/scene/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
-| `src/lib/season/scene/ground.ts`, `sprites.ts` | The drawn ground; the pictures that fall (`FALLING_ART`) |
+| `src/lib/season/scene/ground.ts`, `sprites.ts` | The ground's illustrations and how they are laid out (`GROUND_ART`); the pictures that fall (`FALLING_ART`) |
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
 | `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
 | `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |

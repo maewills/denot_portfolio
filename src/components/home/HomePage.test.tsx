@@ -29,7 +29,6 @@ vi.mock("@/lib/motion/use-scroll-entrance", () => ({ useScrollEntrance: () => {}
 vi.mock("@/lib/motion/use-seen", () => ({ useSeen: () => {} }));
 vi.mock("@/components/home/use-slide-edge", () => ({ useSlideEdge: () => ({ dragging: false }) }));
 vi.mock("@/components/season/Decorations", () => ({ Decorations: () => null }));
-vi.mock("@/components/season/SeasonGround", () => ({ SeasonGround: () => null }));
 vi.mock("@/components/season/GroundGlow", () => ({ GroundGlow: () => null }));
 // each section stands in by name, showing one of the words it was handed
 const piece = vi.hoisted(() => (name: string) => function Piece({ words }: { words?: Record<string, string> }) {

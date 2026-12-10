@@ -1,15 +1,12 @@
 /**
  * What lies along the foot of the page where autumn has its leaf piles:
- * a snowdrift, a flower bed, tall summer grass. Drawn in code as a stand-in
- * until the owner's illustrations arrive (GROUND_ART below; docs/seasons.md).
+ * winter's snowdrift, spring's flower bed and summer's tall grass, each the
+ * owner's illustrations (GROUND_ART below; docs/seasons.md), laid out by the
+ * Footer. Every season but autumn must have its art: there is no drawn
+ * stand-in.
  */
 
-import { sceneRandom } from "./cover";
 import { NON_AUTUMN_SEASONS, type NonAutumnSeason } from "../season";
-import { madeHere, type Markup } from "@/lib/html/markup";
-
-export const GROUND_WIDTH = 1200;
-export const GROUND_HEIGHT = 190;
 
 /**
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
@@ -108,7 +105,7 @@ const CLOCK_HEIGHT = {
   phoneTall: { bottom: "26%", height: "calc(22px + 16vw)" },
 };
 
-export const GROUND_ART: Partial<Record<NonAutumnSeason, GroundArt>> = {
+export const GROUND_ART: Record<NonAutumnSeason, GroundArt> = {
   spring: {
     // the two heaps with a clean foot, taken in turn
     main: ["/seasons/spring/pile-main-1.webp", "/seasons/spring/pile-alt.webp"],
@@ -240,10 +237,7 @@ export const GROUND_ART: Partial<Record<NonAutumnSeason, GroundArt>> = {
 };
 
 /** The seasons with illustrated ground, each with its art, in the seasons' order. */
-export const GROUND_ART_SEASONS: readonly (readonly [NonAutumnSeason, GroundArt])[] = NON_AUTUMN_SEASONS.flatMap((season) => {
-  const art = GROUND_ART[season];
-  return art ? [[season, art] as const] : [];
-});
+export const GROUND_ART_SEASONS: readonly (readonly [NonAutumnSeason, GroundArt])[] = NON_AUTUMN_SEASONS.map((season) => [season, GROUND_ART[season]] as const);
 
 /** A box on screen, in px. */
 export type Box = { left: number; right: number; top: number; bottom: number };
@@ -295,55 +289,4 @@ export function groundArtSrc(
   if (art.second && autumnSrc.includes("pile-alt")) return art.second;
   const mains = Array.isArray(art.main) ? art.main : [art.main];
   return mains[index % mains.length];
-}
-
-const n = (value: number) => Math.round(value * 10) / 10;
-
-/** The ground's markup: shapes from the code's own numbers, in `ink` (a palette's). */
-export function drawGround(season: NonAutumnSeason, ink: string): Markup {
-  const W = GROUND_WIDTH;
-  const H = GROUND_HEIGHT;
-  const r = sceneRandom(season.length * 7919);
-  let s = "";
-
-  if (season === "winter") {
-    let d = `M0 ${H}`;
-    for (let x = 0; x <= W; x += 150) {
-      const top = n(100 + r() * 50);
-      d += ` C${x + 40} ${top},${x + 110} ${top},${x + 150} ${n(135 + r() * 25)}`;
-    }
-    d += ` L${W} ${H} Z`;
-    s += `<path d="${d}" fill="#fbf7ef" stroke="${ink}" stroke-opacity=".3" stroke-width="1.2"/>`;
-    for (let i = 0; i < 26; i++) {
-      s += `<path d="M${n(r() * W)} ${n(135 + r() * 45)} q${n(14 + r() * 20)} -6 ${n(30 + r() * 30)} 0" fill="none" stroke="#a9b3b0" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>`;
-    }
-  } else {
-    const tall = season === "summer";
-    const dark = tall ? "#6f8246" : "#7d9a5a";
-    const light = tall ? "#b9a653" : "#a9c08a";
-    for (let j = 0; j < (tall ? 420 : 300); j++) {
-      const x = r() * W;
-      const h = tall ? 40 + r() * 95 : 18 + r() * 46;
-      const lean = (r() - 0.5) * (tall ? 46 : 26);
-      s += `<path d="M${n(x)} ${H} q${n(lean * 0.2)} ${n(-h * 0.6)} ${n(lean)} ${n(-h)}" fill="none" stroke="${r() > 0.45 ? dark : light}" stroke-width="${n(1 + r() * 1.6)}" stroke-linecap="round"/>`;
-      // seed heads on some of the summer grass
-      if (tall && r() > 0.86) {
-        s += `<ellipse cx="${n(x + lean)}" cy="${n(H - h - 5)}" rx="2.6" ry="8" fill="#E8A43C" stroke="${ink}" stroke-opacity=".35" stroke-width=".6" transform="rotate(${n(lean * 0.7)} ${n(x + lean)} ${n(H - h)})"/>`;
-      }
-    }
-    if (!tall) {
-      for (let k = 0; k < 46; k++) {
-        const x = r() * W;
-        const y = H - 22 - r() * 48;
-        const colour = ["#f4c9c2", "#fff6dc", "#c9b6dc", "#E57A6D"][Math.floor(r() * 4)];
-        s += `<path d="M${n(x)} ${H} L${n(x)} ${n(y)}" stroke="${dark}" stroke-width="1.2"/>`;
-        for (let p = 0; p < 5; p++) {
-          const a = p * 1.2566;
-          s += `<circle cx="${n(x + Math.cos(a) * 4.2)}" cy="${n(y + Math.sin(a) * 4.2)}" r="3.3" fill="${colour}" stroke="${ink}" stroke-opacity=".3" stroke-width=".5"/>`;
-        }
-        s += `<circle cx="${n(x)}" cy="${n(y)}" r="2" fill="#e9b93c"/>`;
-      }
-    }
-  }
-  return madeHere(`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`);
 }

@@ -22,7 +22,6 @@
 import type { CSSProperties } from "react";
 import { useIsMobile } from "@/lib/browser/use-is-mobile";
 import { GroundGlow } from "@/components/season/GroundGlow";
-import { SeasonGround } from "@/components/season/SeasonGround";
 import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/lib/season/scene/ground";
 
 /* Desktop: 9 piles, each ~40-45 % of container width. The middle pile fills
@@ -184,8 +183,8 @@ export function Footer() {
         ))}
         </div>
 
-        {/* Other seasons: illustrated piles when the owner has supplied them
-            (GROUND_ART_SEASONS), in the same places as autumn's; else the drawn stand-in. */}
+        {/* Other seasons: the owner's illustrated ground (GROUND_ART_SEASONS),
+            in the same places as autumn's piles. */}
         {GROUND_ART_SEASONS.map(([season, art]) => {
           const glow = art.glow?.[isMobile ? "mobile" : "desktop"];
           return (
@@ -284,7 +283,6 @@ export function Footer() {
           </div>
           );
         })}
-        <SeasonGround />
       </div>
     </footer>
   );
