@@ -146,7 +146,7 @@ before seasons. The code holds this three ways:
 - The opening (`Hero.tsx`, `MoonMinimal.tsx`), the leaves (`FallingLeaves.tsx`)
   and the leaf piles (`Footer.tsx`) are the same code, run only in autumn.
 - Tests check it: `src/lib/season/tokens/tokens-css.test.ts` (every token's autumn
-  value is its literal; no rule targets autumn) and `e2e/seasons.spec.ts`
+  value is its literal; no rule targets autumn) and `e2e/seasons-visit.spec.ts`
   (a first visit computes autumn's exact night sky, strip, slider and paper).
 
 When you change anything seasonal, compare autumn against production before
@@ -826,7 +826,7 @@ whole table.
   the glow's measuring: clear of the words reaching into it but not of
   ornament, below the nav's bar, measured again on a resize, and clear of
   nothing out of season.
-- `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
+- `npm run test:e2e` (`e2e/seasons-*.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; in winter the canvas (a phone's system bar),
   the nav bar and the browser's theme colour are one, and the slider's panel
   is `#C84B43` with snow-white words; in spring and summer the panel's wash
@@ -892,7 +892,7 @@ whole table.
   how the page went (`leaving.test.ts` holds that telling in isolation);
   and, taken away before it could be read, its dropping once more, up to
   `READ_MS` and no further, and never a third time; and, its storage
-  emptied under the page, its writing nothing back. `e2e/seasons.spec.ts`
+  emptied under the page, its writing nothing back. `e2e/seasons-bookmark.spec.ts`
   reloads it the moment it drops, as seen live, and sees it drop again on
   the page that loads and stay there; empties the site's storage as the
   browser does, with it out, and sees a first visit again; and sees the
@@ -986,7 +986,7 @@ reduced motion they hold still and then go at once, so the page looks at
 rest while they are there, and a picture taken before they go differs from
 one taken after by about 4 in 255 all over. Wait for them first:
 `starsGone(page)` (`e2e/support/visitor.ts`), as `restingColours` in
-`e2e/seasons.spec.ts` does. Before it did, "summer's glow keeps clear of
+`e2e/seasons-picker.spec.ts` does. Before it did, "summer's glow keeps clear of
 words" failed 6 runs in 12; since, none in 12.
 
 **A visitor is stuck on a season.** Clearing the site's data resets it; so
