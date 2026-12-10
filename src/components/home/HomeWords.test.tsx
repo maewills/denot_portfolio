@@ -33,6 +33,8 @@ const draw = (node: React.ReactElement) => {
   document.body.innerHTML = renderToStaticMarkup(node);
 };
 const texts = (selector: string) => [...document.querySelectorAll(selector)].map((el) => el.textContent);
+/** About's line breaks between paragraphs (the stamp's own lines aside). */
+const BREAKS = "#about :not(.stamp) > br";
 
 describe("the home page with a Page row of its own", () => {
   it("draws Intro's title, its builds whole and its card's lines in their places", () => {
@@ -58,7 +60,7 @@ describe("the home page with a Page row of its own", () => {
     draw(<HowWeWork words={resolveCopy({}, HOME_SLOTS)} />);
     const all = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => DEFAULT_COPY[`about.body.${k}` as keyof typeof DEFAULT_COPY]);
     expect(texts("#about .text-body")).toEqual(all);
-    const breaks = document.querySelectorAll("#about .space-y-8 br").length;
+    const breaks = document.querySelectorAll(BREAKS).length;
 
     // her Site Copy rows: the second, fourth and fifth merged into the third, and the seventh unticked
     const merged = "Megan designs digital experiences. With a steady pull toward the vintage and the uncanny.";
@@ -66,14 +68,14 @@ describe("the home page with a Page row of its own", () => {
     expect(texts("#about .text-body")).toEqual([all[0], merged, all[5], all[7]]);
     // no paragraph left empty, and no line break left between paragraphs that are gone
     expect([...document.querySelectorAll("#about p")].filter((el) => !el.textContent?.trim())).toEqual([]);
-    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(breaks - 2);
+    expect(document.querySelectorAll(BREAKS).length).toBe(breaks - 2);
     expect(document.querySelector(".pull-quote")?.textContent).toBe(DEFAULT_COPY["about.pullquote"]);
 
     // every paragraph emptied: no group drawn at all
     const none = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((k) => [`about.body.${k}`, ""]));
     draw(<HowWeWork words={resolveCopy(none, HOME_SLOTS)} />);
     expect(texts("#about .text-body")).toEqual([]);
-    expect(document.querySelectorAll("#about .space-y-8 br").length).toBe(0);
+    expect(document.querySelectorAll(BREAKS).length).toBe(0);
   });
 
   it("draws the Builds section's If lines the body gives, with no gap for the rest", () => {

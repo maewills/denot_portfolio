@@ -174,7 +174,8 @@ test.describe("a returning visitor", () => {
       const [fill, titleColor, labelColor] = await panel.evaluate((el) => [
         getComputedStyle(el).backgroundImage,
         getComputedStyle(el.querySelector(".xd-words p")!).color,
-        getComputedStyle(el.querySelector(".xd-words .space-y-8 > div")!).color,
+        // the label: the fleuron and its words
+        getComputedStyle(el.querySelector(".xd-words .orn-fleuron")!.parentElement!).color,
       ]);
       // the wash is the panel's own colour, solid, from the words to the edge
       expect(fill.match(new RegExp(`rgb\\(${panelRgb}\\)`, "g"))).toHaveLength(3);
