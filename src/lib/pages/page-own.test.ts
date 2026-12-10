@@ -26,6 +26,15 @@ describe("sortSections", () => {
     expect(sortSections(body(section("Ask me anything", ["b"])), PARTS, { "profile.ui.questions": "Ask me anything" }).known.questions?.lines[0].text).toBe("b");
   });
 
+  it("knows a part the page no longer shows (no slot) by its other names alone", () => {
+    const parts: OwnPart<"short" | "old">[] = [{ part: "short", slot: "profile.ui.short", also: [] }, { part: "old", also: ["Elsewhere"] }];
+    const { known, closing } = sortSections(body(section("In short", ["a"]), section("elsewhere", ["- kept"])), parts, {});
+    expect(known.old?.lines.map((l) => l.text)).toEqual(["- kept"]);
+    expect(closing).toBeUndefined();
+    // and nothing else is taken for it
+    expect(sortSections(body(section("Somewhere", ["b"])), parts, {}).known.old).toBeUndefined();
+  });
+
   it("prefers the part whose own name matches over one that only lists it as another name", () => {
     const parts: OwnPart<"a" | "b">[] = [
       { part: "a", slot: "profile.ui.short", also: ["Questions"] },

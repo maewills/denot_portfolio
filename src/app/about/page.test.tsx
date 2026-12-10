@@ -84,21 +84,36 @@ describe("the About page", () => {
     expect(github?.nextElementSibling?.textContent).toBe("Code");
   });
 
-  it("lists under Elsewhere her writing here, then each venture on its own site, in its Work row's words", async () => {
-    await draw({}, { "book.project.deadgoodclub.name": "The Dead Good Club", "book.project.repothem.url": "https://example.com/repo", "book.project.repothem.site": "the repo" });
-    const list = document.querySelector("#elsewhere ~ ul")!;
-    const items = [...list.querySelectorAll("li > a")];
-    expect(items.map((a) => a.querySelector(".pg-list-name")?.textContent)).toEqual([DEFAULT_COPY["profile.ui.notes"], "Starboard Manifest", "The Dead Good Club", "REPO THEM"]);
-    expect(items.map((a) => a.getAttribute("href"))).toEqual(["/field-notes", "https://www.starboardmanifest.com/", "https://deadgoodclub.com/", "https://example.com/repo"]);
-    expect(items[0].getAttribute("target")).toBeNull();
-    for (const venture of items.slice(1)) {
-      expect(venture.getAttribute("target")).toBe("_blank");
-      expect(venture.getAttribute("rel")).toBe("noopener");
-    }
-    expect(items[1].querySelector(".pg-list-note")?.textContent).toBe("starboardmanifest.com · Daily Vision Board App");
-    expect(items[3].querySelector(".pg-list-note")?.textContent).toBe("the repo · A Notion-powered CMS");
-    // no profile here: they are in the box under In short, and the footer
-    expect(list.querySelector("[data-social]")).toBeNull();
+  it("ends on one postscript that leads to Field Notes: her mark, a line, Field Notes' own intro, and the way there", async () => {
+    await draw({}, { "field-notes.intro": "Her intro, from Field Notes' row." });
+    const ps = document.querySelector("section.pg-ps")!;
+    // the last part of the page, named for screen readers by its line
+    expect(document.querySelector(".pg-about > section:last-of-type")).toBe(ps);
+    expect(ps.getAttribute("aria-labelledby")).toBe("postscript");
+    expect(ps.querySelector("h2#postscript")?.textContent).toBe(DEFAULT_COPY["profile.ui.ps.line"]);
+    // the mark, pencilled in: hidden from screen readers, which read the line
+    const mark = ps.querySelector(".pg-ps-mark")!;
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(mark.querySelector(".handwritten.pg-ps-hand")?.textContent).toBe(DEFAULT_COPY["profile.ui.ps.mark"]);
+    expect(ps.querySelector(".pg-ps-note")?.textContent).toBe("Her intro, from Field Notes' row.");
+    const links = [...ps.querySelectorAll("a")];
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("/field-notes");
+    expect(links[0].getAttribute("target")).toBeNull();
+    expect(links[0].textContent).toBe(DEFAULT_COPY["profile.ui.ps.link"]);
+    expect(links[0].querySelector(".pencil-arrow")?.getAttribute("aria-hidden")).toBe("true");
+    expect(ps.querySelector(".pg-updated time")?.getAttribute("dateTime")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Elsewhere is gone: Selected work names the work once, and the box above her profiles
+    expect(document.querySelector("#elsewhere")).toBeNull();
+    expect(document.querySelectorAll('a[href^="https://www.starboardmanifest.com"], a[href^="https://deadgoodclub.com"]')).toHaveLength(0);
+  });
+
+  it("says the postscript as Notion does, from the body's P.S. part", async () => {
+    await draw({ about: body(h2("P.S."), p("Everything I learn goes in the notes."), p("Link: Open the notebook")) }, { "profile.ui.ps.mark": "PS" });
+    const ps = document.querySelector("section.pg-ps")!;
+    expect(ps.querySelector(".pg-ps-hand")?.textContent).toBe("PS");
+    expect(ps.querySelector("h2")?.textContent).toBe("Everything I learn goes in the notes.");
+    expect(ps.querySelector("a")?.textContent).toBe("Open the notebook");
   });
 
   it("gives the ways to reach her between the corners: her address, then each profile she posts on, and nothing else", async () => {
