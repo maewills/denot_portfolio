@@ -15,7 +15,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 
 | Page | What it is for |
 | --- | --- |
-| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a facts box, the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
+| [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a box of ways to reach her (`hello@denot.app`, GitHub, LinkedIn, Threads), the four roles, plain questions and answers, and every profile link. Structured data points here as "the page about this person". |
 | [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
@@ -79,7 +79,14 @@ Six rows are no longer read and can be deleted: `meta.site.twitter`,
 `jsonld.person.jobTitle` (now `profile.jobTitle`),
 `nav.links.experienceDesign`, `footer.links.portfolio`,
 `footer.links.github` and `footer.links.linkedin` (the footer now takes each
-profile's name from `profile.social.*.label`).
+profile's name from `profile.social.*.label`). So are eight of the About
+page's old facts, since its box gives only the ways to reach her:
+`profile.ui.facts.name`, `.aka`, `.handle`, `.handleValue`, `.based`,
+`.work`, `.founder` and `.founderValue`. The facts are still told: her
+name, other names, job title and city reach search engines and `/llms.txt`
+from `meta.site.author`, `jsonld.person.alternateNames`, `profile.jobTitle`
+and `profile.ui.facts.basedValue` (also the title page's imprint), and what
+she founded is in her tagline and the Founder facet.
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on
@@ -89,8 +96,8 @@ everywhere.
 To add a profile (Instagram, say), add an entry to `PROFILES` in
 `person.ts`. It then appears in structured data, `/about`, `/links` and
 `/llms.txt`, and as an icon in the footer (add its mark to
-`src/components/SocialIcon.tsx`). Give it `primary: true` to make it one of
-the three "Follow" buttons.
+`src/components/SocialIcon.tsx`). Give it `primary: true` to put it in the About page's box of ways to reach her and
+among the "Follow" buttons under each field note.
 
 ## Adding pictures
 

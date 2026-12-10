@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FollowBlock } from "@/components/FollowBlock";
 import { roman } from "@/components/work-parts/roman";
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
-import { commaList, sitePageMetadata } from "@/lib/seo/metadata";
+import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, introShown } from "@/lib/copy/cv";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
@@ -42,14 +42,10 @@ export default async function AboutPage() {
   const t = wordsFor(copy, ABOUT_SLOTS);
   const name = t("meta.site.author");
   const person = personWithWords(t);
-  const facts = [
-    { term: t("profile.ui.facts.name"), detail: name },
-    { term: t("profile.ui.facts.aka"), detail: commaList(t("jsonld.person.alternateNames")).join(", ") },
-    { term: t("profile.ui.facts.handle"), detail: fillIn(t("profile.ui.facts.handleValue"), { handle: PERSON.handle }) },
-    { term: t("profile.ui.facts.based"), detail: t("profile.ui.facts.basedValue") },
-    { term: t("profile.ui.facts.work"), detail: person.jobTitle },
-    { term: t("profile.ui.facts.founder"), detail: t("profile.ui.facts.founderValue") },
-  ];
+  const profiles = profilesWithWords(t);
+  // Where to find her, between the two botanical corners: her address, then
+  // the profiles she posts on (the `primary` ones), each with what is there.
+  const contacts = profiles.filter((profile) => profile.primary);
   return (
     <PageFrame location="about">
       <div className="pg-about">
@@ -122,24 +118,29 @@ export default async function AboutPage() {
           </p>
         </div>
         <dl className="pg-facts" data-enter="">
-          {facts.map((fact) => (
-            <div key={fact.term}>
-              <dt>{fact.term}</dt>
-              <dd>{fact.detail}</dd>
-            </div>
-          ))}
           <div>
             <dt>{t("profile.ui.facts.contact")}</dt>
             <dd>
-              <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+              <a href={`mailto:${PERSON.email}`}>
+                <SocialIcon name="mail" className="pg-facts-icon" />
+                {PERSON.email}
+              </a>
             </dd>
           </div>
+          {contacts.map((profile) => (
+            <div key={profile.id}>
+              <dt>{profile.label}</dt>
+              <dd>
+                <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
+                  <SocialIcon name={profile.id} className="pg-facts-icon" />
+                  {profile.handle}
+                </a>
+                <span className="pg-facts-note">{profile.note}</span>
+              </dd>
+            </div>
+          ))}
         </dl>
       </section>
-
-      <div className="container pg-section">
-        <FollowBlock />
-      </div>
 
       <section className="container pg-section" aria-label={t("profile.ui.facets")}>
         <div className="pg-facets">
@@ -207,7 +208,7 @@ export default async function AboutPage() {
           {t("profile.ui.elsewhere")}
         </h2>
         <ul className="pg-list" data-enter="">
-          {profilesWithWords(t).map((profile) => (
+          {profiles.map((profile) => (
             <li key={profile.href}>
               <a href={profile.href} rel="me noopener" target="_blank" data-social={profile.id}>
                 <span className="pg-list-name">{profile.label}</span>

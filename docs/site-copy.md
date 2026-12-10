@@ -108,8 +108,8 @@ Titles are `area.name`, so rows sort into groups:
 | `meta.about.`, `meta.cv.`, `meta.portfolio.`, `meta.art.`, `meta.links.` | The title and description of the pages about Megan: About, CV, Work, Art and Links. (About's description is `profile.description`, her one-sentence bio) |
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
-| `profile.ui.` | The About page's own headings, buttons and fact labels |
-| `follow.` | The heading of the "Follow @maewills" block |
+| `profile.ui.` | The About page's own headings, buttons, and the label over her address in the box of ways to reach her (`facts.contact`) |
+| `follow.` | The heading of the "Follow @maewills" block under a field note |
 | `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
@@ -693,7 +693,7 @@ If you're working on a digital product, learning experience, website, ...
 | **In short** (or Bio, Short bio) | Her one-sentence bio, in the third person | `profile.description` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **Elsewhere** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`. Matched by label; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
+| **Elsewhere** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`. Matched by label; a paragraph there is not a profile. The same words name GitHub, LinkedIn and Threads in the box under "In short" | `profile.social.<id>.label`, `.handle`, `.note` |
 
 These words are who she is everywhere, not on the About page alone: her job
 title is in the CV's header, her roles and line on the Links page, and all of

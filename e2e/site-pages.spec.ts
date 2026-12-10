@@ -73,6 +73,31 @@ test.describe("pages about Megan", () => {
     await expect(page.locator('head link[rel="me"]')).toHaveCount(4);
   });
 
+  test("the about page says once how to reach her: her address and three profiles between the corners, two by two", async ({ page }) => {
+    await page.goto("/about");
+    const box = page.locator(".pg-bio dl.pg-facts");
+    await expect(box.locator("dt")).toHaveText(["Contact", "GitHub", "LinkedIn", "Threads"]);
+    await expect(box.locator("dd > a").first()).toHaveAttribute("href", "mailto:hello@denot.app");
+    for (const network of ["github", "linkedin", "threads"]) {
+      await expect(box.locator(`a[data-social="${network}"]`)).toHaveAttribute("target", "_blank");
+      await expect(box.locator(`a[data-social="${network}"] svg[data-icon="${network}"]`)).toBeVisible();
+    }
+    await expect(box.locator(".pg-facts-note")).toHaveCount(3);
+    // the dark "Follow" box is gone: each profile is linked once above the questions
+    await expect(page.locator(".pg-follow")).toHaveCount(0);
+    await expect(page.locator('main a[data-social="github"]')).toHaveCount(2); // the box, and Elsewhere's full list
+    // two columns on a desktop: Contact beside GitHub, LinkedIn beside Threads
+    const tops = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBe(tops[3]);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+    // one column on a phone, nothing wider than the screen
+    await page.setViewportSize({ width: 390, height: 844 });
+    const lefts = await box.locator(":scope > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
     await page.goto("/work");
     // a case study is a way in to its own page
