@@ -176,15 +176,17 @@ or on X. To set one, put a picture in the **Image** property of these rows:
 | `meta.home.image` | The home page |
 | `meta.about.image`, `meta.cv.image`, `meta.portfolio.image`, `meta.art.image`, `meta.links.image`, `meta.support.image` | Those pages |
 | `meta.privacy.image`, `meta.terms.image` | Those pages |
-| `meta.field-notes.image` | Field Notes and its tag pages. A note shares its own cover |
+| `meta.field-notes.image` | Field Notes and its tag pages, and a note with no cover. A note shares its own cover |
 
 - **Size.** Use 1200 × 630 pixels, as a JPG or PNG, under 5 MB. It is sent as
   it is, not resized, because some apps won't show WebP.
 - **Alt text.** The row's **Text** describes the picture for people who can't
   see it.
 
-With no picture in any of these rows, a link shares title and description
-only, as the site did before.
+With no picture in any of these rows, a link shares a card drawn from her
+name and roles (`/opengraph-image`), and a Field Note with no cover a card
+drawn from its title, byline and date (`/field-notes/<slug>/share-card`).
+Both are drawn from Site Copy and the note's row, so they follow Notion.
 
 Share previews are cached by each app. LinkedIn's
 [Post Inspector](https://www.linkedin.com/post-inspector/) and

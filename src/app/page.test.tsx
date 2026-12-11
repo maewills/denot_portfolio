@@ -60,9 +60,14 @@ describe("the home page", () => {
 });
 
 describe("generateMetadata", () => {
-  it("keeps the site's metadata, adding only the canonical address, while Notion has no home picture", async () => {
+  it("keeps the site's share card and X card while Notion has no home picture, adding the page's own address", async () => {
     given();
-    expect(await generateMetadata()).toEqual({ alternates: { canonical: "/" } });
+    const meta = await generateMetadata();
+    expect(meta.alternates).toEqual({ canonical: "/" });
+    // og:url names this page, so a share never points at another address for it
+    expect(meta.openGraph).toMatchObject({ url: "/", type: "website", images: [{ url: "https://denot.app/opengraph-image" }] });
+    // the layout's X card, drawn from the same picture, stays
+    expect(meta.twitter).toBeUndefined();
   });
 
   it("shares the home page's own picture on Open Graph and X when Notion has one", async () => {

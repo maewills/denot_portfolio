@@ -51,6 +51,9 @@ const MOVED_FILES: readonly (readonly [string, string])[] = [
   ...Array.from({ length: 14 }, (_, i) => [`seasons/autumn/leaf-${i + 1}.png`, `seasons/autumn/leaf-${i + 1}.webp`] as const),
 ];
 
+/** Any page's address with a slash on the end, but the analytics proxy's and the API's. */
+const TRAILING_SLASH = "/:path((?!ingest/|api/).+)/";
+
 const nextConfig: NextConfig = {
   // No X-Powered-By header: it tells a visitor nothing and an attacker which
   // server to try (docs/performance.md, "Headers").
@@ -84,8 +87,15 @@ const nextConfig: NextConfig = {
       // A short address for the link-in-bio page, matching the @maewills handle.
       { source: "/maewills", destination: "/links", permanent: false },
       // The sponsor page was /support until it was renamed, so it would not
-      // read as a helpdesk (src/lib/site/sponsor.ts). Old links still land.
-      { source: "/support", destination: "/sponsor", permanent: false },
+      // read as a helpdesk (src/lib/site/sponsor.ts). Old links still land,
+      // and the move is for good, so search engines carry the old address's
+      // standing to the new one.
+      { source: "/support", destination: "/sponsor", permanent: true },
+      // One address for each page: /about/ leads to /about for good, so a
+      // link with a slash on the end is not a second copy of the page. Next
+      // would do this itself but for skipTrailingSlashRedirect (above), which
+      // PostHog's /ingest/ paths need; those and the API's are left alone.
+      { source: TRAILING_SLASH, destination: "/:path", permanent: true },
       ...MOVED_FILES.map(([from, to]) => ({ source: encodeURI(`/${from}`), destination: `/${to}`, permanent: true })),
     ];
   },

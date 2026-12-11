@@ -80,6 +80,60 @@ describe("loadStudy", () => {
     expect(study.metadata.robots).toMatchObject({ index: false, follow: true });
   });
 
+  it("says in structured data which work its page is about, and that it is hers, with the trail from the Work page", async () => {
+    const starboard = (await loadStudy("starboard"))!;
+    const [work, trail] = starboard.jsonLd as [Record<string, unknown>, { itemListElement: { name: string; item: string }[] }];
+    expect(work).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "@id": "https://denot.app/work/starboard#work",
+      name: DEFAULT_COPY["book.project.starboard.name"],
+      description: DEFAULT_COPY["book.project.starboard.hook"],
+      url: "https://denot.app/work/starboard",
+      mainEntityOfPage: "https://denot.app/work/starboard",
+      creator: { "@id": "https://denot.app/#megan-williams" },
+      author: { "@id": "https://denot.app/#megan-williams" },
+      genre: DEFAULT_COPY["book.project.starboard.tagline"],
+      dateCreated: "2026",
+      // the work's own site names it as nothing else does
+      sameAs: [projects.find((p) => p.id === "starboard")!.site!.url],
+    });
+    // its pictures, as the study frames them, at their full addresses
+    expect((work.image as string[]).every((url) => url.startsWith("https://denot.app/"))).toBe(true);
+    expect(trail.itemListElement.map((step) => [step.name, step.item])).toEqual([
+      [DEFAULT_COPY["meta.site.name"], "https://denot.app/"],
+      [DEFAULT_COPY["jsonld.crumb.work"], "https://denot.app/work"],
+      [DEFAULT_COPY["book.project.starboard.name"], "https://denot.app/work/starboard"],
+    ]);
+
+    // another piece of work's, from its line and its kind
+    const oracle = ENTRIES.find((entry) => entry.slug === "oracle-cards")!;
+    const [entryWork] = (await loadStudy(oracle.slug))!.jsonLd as [Record<string, unknown>];
+    expect(entryWork).toMatchObject({
+      "@type": "CreativeWork",
+      name: DEFAULT_COPY["portfolio.entry.oracle-cards.name"],
+      description: DEFAULT_COPY["portfolio.entry.oracle-cards.tagline"],
+      genre: DEFAULT_COPY["portfolio.entry.oracle-cards.kind"],
+      creator: { "@id": "https://denot.app/#megan-williams" },
+    });
+    // a piece of work with no year on its card claims none
+    expect(entryWork).not.toHaveProperty("dateCreated");
+  });
+
+  it("gives client work no structured data: its page is kept out of search, and its client named on the page alone", async () => {
+    for (const entry of ENTRIES.filter((e) => e.clientWork)) expect((await loadStudy(entry.slug))!.jsonLd, entry.slug).toBeUndefined();
+  });
+
+  it("follows Notion's words in its structured data, as on the page", async () => {
+    content.current = { ...content.current, copy: { "book.project.starboard.name": "Starboard, from Notion", "book.project.starboard.hook": "A hook from Notion." } };
+    try {
+      const [work] = (await loadStudy("starboard"))!.jsonLd as [Record<string, unknown>];
+      expect(work).toMatchObject({ name: "Starboard, from Notion", description: "A hook from Notion." });
+    } finally {
+      content.current = { ...content.current, copy: {} };
+    }
+  });
+
   it("reads Notion's words and Notion's order", async () => {
     const [first, second] = studyOrder({}).map((study) => study.id);
     content.current = { ...content.current, copy: { [`book.project.${first}.name`]: "Renamed in Notion" }, workOrder: { [second]: 1, [first]: 2 } };

@@ -207,11 +207,20 @@ describe("generateMetadata", () => {
     expect(meta.title).toBe("Title of meta · Field Notes · Denot");
     expect(meta.description).toBe("Said in Notion.");
     expect(meta.alternates?.canonical).toBe("/field-notes/meta");
-    expect(meta.openGraph).toMatchObject({ title: "Title of meta", type: "article", url: "/field-notes/meta", authors: ["Ada"], tags: ["CSS"], modifiedTime: "2026-01-02T00:00:00.000Z" });
-    // no picture anywhere: a plain card, and no images
-    expect(meta.twitter).toMatchObject({ card: "summary", title: "Title of meta" });
-    expect((meta.openGraph as { images?: unknown }).images).toBeUndefined();
+    expect(meta.openGraph).toMatchObject({ title: "Title of meta", type: "article", locale: "en_GB", url: "/field-notes/meta", authors: ["Ada"], tags: ["CSS"], modifiedTime: "2026-01-02T00:00:00.000Z" });
+    // no picture anywhere: the note's own drawn card, its title as its alt text, on Open Graph and on X
+    const card = { url: "https://denot.app/field-notes/meta/share-card", width: 1200, height: 630, alt: "Title of meta" };
+    expect((meta.openGraph as { images?: unknown }).images).toEqual([card]);
+    expect(meta.twitter).toEqual({ card: "summary_large_image", title: "Title of meta", description: "Said in Notion.", images: [{ url: card.url, alt: card.alt }] });
     expect(content.body).not.toHaveBeenCalled();
+  });
+
+  it("shows the picture it shares in its structured data: its drawn card when it has no cover", async () => {
+    given([note("plain")]);
+    content.body.mockResolvedValue([para("Words.")]);
+    await draw("plain");
+    const posts = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((script) => [JSON.parse(script.textContent ?? "null")].flat());
+    expect(posts.find((data) => data?.["@type"] === "BlogPosting")).toMatchObject({ image: "https://denot.app/field-notes/plain/share-card" });
   });
 
   it("shares the note's own cover, on Open Graph and a large X card, and draws it at the top of the page", async () => {
@@ -219,7 +228,7 @@ describe("generateMetadata", () => {
     const meta = await generateMetadata(props("covered"));
     const [image] = (meta.openGraph as { images: { url: string }[] }).images;
     expect(image.url).toMatch(/^https:\/\/denot\.app\/media\/.*\?w=1280$/);
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [image.url] });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: image.url }] });
     await draw("covered");
     expect(($(".fn-cover img") as HTMLImageElement).style.objectPosition).toBe("50% 30%");
   });

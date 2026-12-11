@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
 import { findProject, workUrl } from "@/lib/site/projects";
-import type { Project } from "@/lib/site/project-types";
+import type { Project, ProjectShot } from "@/lib/site/project-types";
 import { getSiteContent, type SiteContent } from "@/lib/content/store";
 import { resolveCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS, STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT, type T } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { entryUrl, findEntry, type WorkEntry } from "@/lib/site/portfolio";
-import { entryKey } from "@/lib/copy/portfolio";
-import { entryWithWords } from "@/lib/copy/portfolio";
+import { entryKey, entryWithWords, workWithWords } from "@/lib/copy/portfolio";
 import { projectKey } from "@/lib/copy/projects";
 import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
+import { studyJsonLd, type StudyFacts } from "@/lib/seo/jsonld";
+import type { WorkItem } from "@/lib/site/reading-order";
 import { githubSponsorsUrl, involvedUrl, isInvolved } from "@/lib/site/sponsor";
 import { workShots } from "@/lib/content/work-pictures";
 import { CaseStudyContent } from "./CaseStudyContent";
@@ -33,6 +34,9 @@ export type Study = {
   content: (surface: Surface, titleId?: string) => ReactElement;
   /** The page's title, description and share card, from the same words. */
   metadata: Metadata;
+  /** The page's structured data: the work, by her, from the same words
+   *  (studyJsonLd). None for client work, which is kept out of search. */
+  jsonLd?: unknown[];
 };
 
 /**
@@ -52,6 +56,30 @@ export async function loadStudy(id: string): Promise<Study | undefined> {
  *  Work row files work under, the Work page's order, which Next follows. */
 const sequenceOf = (content: SiteContent) => studyOrder(content.workOrder).map((study) => study.id);
 
+/**
+ * What a study's structured data says of its work: the work as its page shows
+ * it, with Notion's words and pictures (workWithWords, as the study's own
+ * content reads it). Undefined for client work, which stays low key.
+ */
+function factsOf(item: WorkItem | undefined): StudyFacts | undefined {
+  if (!item) return undefined;
+  const pictures = (shots: { desktop?: ProjectShot; phone?: ProjectShot } = {}) => [shots.desktop, shots.phone].filter((shot): shot is ProjectShot => Boolean(shot));
+  if (item.kind === "study") {
+    const { project } = item;
+    return { path: workUrl(project), name: project.name, description: project.hook, kind: project.tagline, year: project.year, site: project.site?.url, pictures: pictures(project.shots) };
+  }
+  const { entry } = item;
+  if (entry.clientWork) return undefined;
+  return { path: entryUrl(entry), name: entry.name, description: entry.tagline, kind: entry.kind, site: entry.site?.url, pictures: pictures(entry.shots) };
+}
+
+/** The structured data for the work with this id, read as its study reads it. */
+function studyData(t: T, content: SiteContent, id: string): unknown[] | undefined {
+  const { order } = workWithWords(t, { sequence: sequenceOf(content), shots: workShots(content), filed: content.filed, extra: content.newWork });
+  const facts = factsOf(order.find((item) => item.id === id));
+  return facts && studyJsonLd(content.copy, facts);
+}
+
 /** A Selected Work's study, followed by the next piece in the Work page's order. */
 function projectStudy(project: Project, content: SiteContent): Study {
   const words = resolveCopy(content.copy, STUDY_SLOTS);
@@ -62,6 +90,7 @@ function projectStudy(project: Project, content: SiteContent): Study {
     t,
     listedAt: "/#work",
     metadata: workMetadata(content, project, workUrl(project)),
+    jsonLd: studyData(t, content, project.id),
     content: (surface, titleId) => (
       <CaseStudyContent
         id={project.id}
@@ -88,6 +117,7 @@ function entryStudy(entry: WorkEntry, content: SiteContent): Study {
     t,
     listedAt: `/work#${entry.slug}`,
     metadata: entryMetadata(content, entryWithWords(t, entry), entryUrl(entry)),
+    jsonLd: studyData(t, content, entry.slug),
     content: (surface, titleId) => (
       <EntryStudyContent
         slug={entry.slug}

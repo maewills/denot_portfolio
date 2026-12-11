@@ -106,9 +106,10 @@ test.describe("the sponsor page", () => {
     expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/sponsor"))).toBe(true);
   });
 
-  test("was /support until it was renamed, and old links still land on it", async ({ page, request }) => {
+  test("was /support until it was renamed, and old links still land on it, for good", async ({ page, request }) => {
     const moved = await request.get("/support", { maxRedirects: 0 });
-    expect(moved.status()).toBe(307);
+    // permanent: search engines carry the old address's standing to the new one
+    expect(moved.status()).toBe(308);
     expect(moved.headers().location).toBe("/sponsor");
     // a shared link to a project's card keeps its place
     await page.goto("/support#deadgoodclub");

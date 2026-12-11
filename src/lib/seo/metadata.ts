@@ -15,7 +15,7 @@ import type { Metadata } from "next";
 
 import type { SiteContent } from "@/lib/content/store";
 import { mediaUrl } from "@/lib/media/media";
-import { SITE_URL } from "@/lib/site-url";
+import { OG_LOCALE, SITE_URL } from "@/lib/site-url";
 import { ABOUT_PATH, PERSON } from "@/lib/site/person";
 import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, copyText, type SiteCopy, type SlotKey } from "@/lib/copy/slots";
@@ -66,7 +66,7 @@ function siteShare(copy: SiteCopy) {
       description: t("meta.site.share.description"),
       type: "website" as const,
       siteName: t("meta.site.name"),
-      locale: "en_US",
+      locale: OG_LOCALE,
     },
     twitter: {
       card: "summary_large_image" as const,
@@ -110,18 +110,22 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
 }
 
 /**
- * One designed page's metadata, over the site's. A page with its own share
- * picture repeats the site's share card with that picture (a page's share card
- * replaces the site's whole); one without keeps the site's.
+ * One designed page's metadata, over the site's. Its share card is the site's
+ * words at the page's own address (a page's share card replaces the site's
+ * whole, so it repeats them), with the page's own picture when it has one,
+ * else the site's, else the drawn card; X keeps the site's card unless the
+ * page has a picture of its own.
  */
 export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, page: "home" | "privacy" | "terms", path: string): Metadata {
   const t = copyReader(content.copy);
   const own = sharePicture(content, `meta.${page}.image`);
-  const share = own ? siteShare(content.copy) : undefined;
+  const share = siteShare(content.copy);
+  const picture = own ?? sharePicture(content, "meta.site.image") ?? drawnPicture(content.copy);
   return {
     ...(page !== "home" ? { title: t(`meta.${page}.title`), description: t(`meta.${page}.description`) } : {}),
     alternates: { canonical: path },
-    ...(share && own ? { openGraph: { ...share.openGraph, images: [own] }, twitter: { ...share.twitter, images: [own] } } : {}),
+    openGraph: { ...share.openGraph, url: path, images: [picture] },
+    ...(own ? { twitter: { ...share.twitter, images: [own] } } : {}),
   };
 }
 
@@ -174,30 +178,24 @@ function studyMetadata(content: Pick<SiteContent, "copy" | "pictures">, title: s
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...share.openGraph, title, description, type: "article", ...picture },
+    openGraph: { ...share.openGraph, title, description, type: "article", url: path, ...picture },
     twitter: { ...share.twitter, title, description, ...picture },
   };
 }
 
 /**
- * A page's own share picture on X as well. A page that sets only Open Graph
- * keeps the X card it inherits from the layout, which carries the site's
- * picture, so X would show the site's picture while everything else shows the
- * page's. With no picture of its own the page adds nothing, and inherits as before.
+ * A page's X card: its own words and the picture its Open Graph card shares.
+ * A page that sets only Open Graph keeps the X card it inherits from the
+ * layout, which carries the home page's words, so X would show the home
+ * page's title under a link to this one.
  */
-export function ownXCard(
-  content: Pick<SiteContent, "copy" | "pictures">,
-  key: SlotKey,
-  text: { title: string; description?: string },
-): Pick<Metadata, "twitter"> {
-  const own = sharePicture(content, key);
-  if (!own) return {};
+export function xCard(picture: SharePicture, text: { title: string; description?: string }): Pick<Metadata, "twitter"> {
   return {
     twitter: {
       card: "summary_large_image",
       title: text.title,
       ...(text.description ? { description: text.description } : {}),
-      images: [own],
+      images: [picture],
     },
   };
 }

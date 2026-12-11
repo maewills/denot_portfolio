@@ -13,10 +13,11 @@ import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
-import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, LOGO, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/display-widths";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
+import type { ProjectShot } from "@/lib/site/project-types";
 
 /** The trail from the home page down to a page. */
 export function breadcrumbJsonLd(copy: SiteCopy, trail: { name: string; path: string }[]) {
@@ -138,6 +139,62 @@ export function workIndexJsonLd(copy: SiteCopy, extra: readonly WorkEntry[] = []
   ];
 }
 
+/** A case study's work, as its page shows it, for its structured data. */
+export type StudyFacts = {
+  /** Its case study's address on the site, e.g. "/work/starboard". */
+  path: string;
+  name: string;
+  /** Its hook or its line: what it is, in a sentence. */
+  description: string;
+  /** What kind of thing it is, as the study's card says ("Event website"). */
+  kind?: string;
+  /** When it was made, as the study's card says; given only when it is a year. */
+  year?: string;
+  /** The live work, which the study links out to. */
+  site?: string;
+  /** Its pictures, as the study shows them. */
+  pictures: readonly ProjectShot[];
+};
+
+/** A picture of the work at its full address: Notion's at a share card's width, or the file. */
+const pictureAddress = (shot: ProjectShot) => `${SITE_URL}${shot.remote ? sizedMedia(shot.src, 1280) : encodeURI(shot.src)}`;
+
+/**
+ * A case study (/work/<id>): the piece of work it tells of, made by her, with
+ * the facts its card gives, and the trail to it from the Work page. So a
+ * search engine or an assistant reading the page knows which work it is about
+ * and whose it is, as the person's graph (structuredData) says who she is.
+ * Client work gets none (src/components/case-study/study.tsx): its page is
+ * kept out of search, and its client named on the page alone.
+ */
+export function studyJsonLd(copy: SiteCopy, work: StudyFacts) {
+  const t = copyReader(copy);
+  const url = `${SITE_URL}${work.path}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "@id": `${url}#work`,
+      name: work.name,
+      description: work.description,
+      url,
+      mainEntityOfPage: url,
+      creator: { "@id": PERSON_ID },
+      author: { "@id": PERSON_ID },
+      ...(work.kind ? { genre: work.kind } : {}),
+      ...(work.year && isYear(work.year.trim()) ? { dateCreated: work.year.trim() } : {}),
+      ...(work.pictures.length ? { image: work.pictures.map(pictureAddress) } : {}),
+      // the work's own website names it as nothing else does
+      ...(work.site ? { sameAs: [work.site] } : {}),
+      inLanguage: "en",
+    },
+    breadcrumbJsonLd(copy, [
+      { name: t("jsonld.crumb.work"), path: WORK_PATH },
+      { name: work.name, path: work.path },
+    ]),
+  ];
+}
+
 /**
  * The Art page as a collection of her artworks: the image-making as artworks
  * by her. That is the pictures set on the Image-making row in Notion when it
@@ -247,7 +304,11 @@ export function structuredData(copy: SiteCopy, portrait?: string) {
         email: PERSON.email,
         founder: { "@id": PERSON_ID },
         address: { "@type": "PostalAddress", addressLocality: t("jsonld.person.locality"), addressCountry: PERSON.country },
-        sameAs: ["https://github.com/maewills"],
+        // the stamp, for the logo a search result or a knowledge panel shows beside the name
+        logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: `${SITE_URL}${LOGO.path}`, contentUrl: `${SITE_URL}${LOGO.path}`, width: LOGO.size, height: LOGO.size, caption: t("meta.site.name") },
+        image: { "@id": `${SITE_URL}/#logo` },
+        // No sameAs: github.com/maewills is her profile, not the studio's, and
+        // naming it here would tell a search engine Denot and Megan are one.
       },
       personJsonLd(copy, portrait ? { image: portrait } : {}),
       {
