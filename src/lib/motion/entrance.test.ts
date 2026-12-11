@@ -171,10 +171,9 @@ describe("the home page starting again", () => {
 });
 
 describe("entrancePlays", () => {
+  // jsdom has no matchMedia: each test puts in the one it asks
   const media = (matching: string[]) =>
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) => ({ matches: matching.includes(query), media: query }) as MediaQueryList,
-    );
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: matching.includes(query), media: query }) as MediaQueryList);
   const entrance = (enter: string | null) => {
     const el = document.body.appendChild(document.createElement("div"));
     if (enter !== null) el.style.setProperty(ENTER_PROPERTY, enter);
@@ -183,6 +182,7 @@ describe("entrancePlays", () => {
 
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.unstubAllGlobals();
   });
 
   it.each(Object.keys(ENTRANCE) as EntranceKind[])("plays a %s entrance whose pieces are waiting", (kind) => {
@@ -206,7 +206,7 @@ describe("entrancePlays", () => {
   it("plays nothing with no entrance, or no way to ask", () => {
     media([ENTRANCE.motion]);
     expect(entrancePlays("motion", null)).toBe(false);
-    vi.spyOn(window, "matchMedia").mockImplementation(() => {
+    vi.stubGlobal("matchMedia", () => {
       throw new Error("no matchMedia");
     });
     expect(entrancePlays("motion", entrance("0"))).toBe(false);

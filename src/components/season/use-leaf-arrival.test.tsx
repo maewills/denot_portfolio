@@ -7,7 +7,7 @@
  */
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { AFTER_BANNER_MS, PING_BEFORE_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
 import type { Clasp } from "./use-leaf-arrival";
@@ -17,7 +17,7 @@ const s = vi.hoisted(() => ({
   reduced: false,
   consent: "granted" as string,
   animates: true,
-  flight: null as null | { onfinish: (() => void) | null; cancel: ReturnType<typeof vi.fn> },
+  flight: null as null | { onfinish: (() => void) | null; cancel: Mock<() => void> },
   flown: [] as { leaf: HTMLElement; to: DOMRect }[],
 }));
 vi.mock("@/lib/season/storage", () => ({ bookmarkDue: () => s.due }));
@@ -38,7 +38,7 @@ import { useLeafArrival } from "./use-leaf-arrival";
 
 let root: Root;
 let host: HTMLDivElement;
-let arrive: ReturnType<typeof vi.fn>;
+let arrive: Mock<() => void>;
 let picker: HTMLElement;
 let clasp: Clasp;
 const RECT = { left: 10, top: 20, width: 30, height: 40 } as DOMRect;

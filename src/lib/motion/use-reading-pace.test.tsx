@@ -6,15 +6,15 @@
  */
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { READING_PACE, useReadingPace } from "./use-reading-pace";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-type Watch = { fire: (isIntersecting: boolean) => void; options?: IntersectionObserverInit; disconnect: ReturnType<typeof vi.fn>; observed: Element[] };
+type Watch = { fire: (isIntersecting: boolean) => void; options?: IntersectionObserverInit; disconnect: Mock<() => void>; observed: Element[] };
 let watches: Watch[] = [];
-let resizes: { fire: () => void; disconnect: ReturnType<typeof vi.fn>; observed: Element[] }[] = [];
+let resizes: { fire: () => void; disconnect: Mock<() => void>; observed: Element[] }[] = [];
 let reduced = false;
 
 /** Five lines, each 40px tall with 20px between them: the list is 280px. */
