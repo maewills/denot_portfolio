@@ -9,9 +9,12 @@ import { returning } from "./support/visitor";
  * band's paragraphs, a case study read down one column, a sprig beside a
  * quote and clear of its words, a pencilled link underlined line by line when
  * its words wrap on a phone, a case study's visit button that keeps a long
- * address on a phone's screen, and a link in the Work page's contents that
- * lands at the first click, even while the wheel's glide is still running, and
- * that a finger touching on the way down leaves unmarked.
+ * address on a phone's screen, a pencilled button whose line runs under its
+ * words at every width, the About page's buttons centred under the quote
+ * they follow, the CV's two profiles on one line on a phone, and a link in the
+ * Work page's contents that lands at the first click, even while the wheel's
+ * glide is still running, and that a finger touching on the way down leaves
+ * unmarked.
  */
 
 const PHONE = { width: 320, height: 720 };
@@ -374,15 +377,19 @@ test.describe("a case study's visit button on a phone", () => {
     });
   }
 
-  test("sets a long address on two lines, split at its dot, and words that fit on one", async ({ page }) => {
+  test("sets a long address on two lines, split at its dot, and a name or words that fit on one", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await returning(page);
     const head = () => visitButtons(page).first();
     const lines = async (link: Locator) => (await rested(link), (await laidLines(link)).lines);
+    // an address: World Zombie Day: London's, as the stand-in Notion moves it (e2e/support/fake-notion-data.mts)
+    await page.goto("/work/world-zombie-day-london");
+    const address = await lines(head());
+    expect(address).toHaveLength(2);
+    expect(address[1]).toMatch(/^\.[^\s]+\u00a0\u2197$/);
+    // a work named by its name
     await page.goto("/work/sea-buddies");
-    expect(await lines(head())).toEqual(["Visit sea-buddies", ".deadgoodclub.com\u00a0\u2197"]);
-    await page.goto("/work/oracle-cards");
-    expect(await lines(head())).toEqual(["Visit oracle", ".starboardmanifest.com\u00a0\u2197"]);
+    expect(await lines(head())).toEqual(["Visit Sea-Buddies\u00a0\u2197"]);
     await page.setViewportSize({ width: 430, height: 932 });
     await page.goto("/work/repothem");
     expect(await lines(head())).toEqual(["Visit the repo on GitHub\u00a0\u2197"]);
@@ -427,5 +434,91 @@ test.describe("the Work page's contents under a mouse", () => {
     const marked = await drawn();
     expect(marked.indexOf(true)).toBe(2);
     expect(marked.lastIndexOf(true)).toBe(2);
+  });
+});
+
+/** A pencilled button: where its words are, and where its line (its ::before) is drawn. */
+function buttonLine(button: Locator) {
+  return button.evaluate((a) => {
+    const box = a.getBoundingClientRect();
+    const line = getComputedStyle(a, "::before");
+    const range = document.createRange();
+    range.selectNodeContents(a);
+    const words = range.getBoundingClientRect();
+    return {
+      words: { left: words.left, right: words.right },
+      line: { left: box.left + parseFloat(line.left), right: box.right - parseFloat(line.right) },
+    };
+  });
+}
+
+test.describe("a pencilled button", () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`draws its line under its own words, ${viewport.width} wide`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await returning(page);
+      const buttons: [string, string][] = [
+        ["/about", ".pg-about .pg-actions a.btn-secondary"],
+        ["/work", "article.pg-folio a.btn-secondary"],
+        ["/sponsor", "main a.btn-secondary.btn-arrow"],
+      ];
+      for (const [path, selector] of buttons) {
+        await page.goto(path);
+        const button = page.locator(selector).first();
+        await button.scrollIntoViewIfNeeded();
+        await rested(button);
+        const { words, line } = await buttonLine(button);
+        const at = `${path} ${selector} at ${viewport.width}px`;
+        // the line starts with the words and ends with them (the arrow after them has none)
+        expect(Math.abs(line.left - words.left), at).toBeLessThanOrEqual(4);
+        expect(Math.abs(line.right - words.right), at).toBeLessThanOrEqual(4);
+      }
+    });
+  }
+});
+
+test.describe("the About page's ways on", () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 900 }, { width: 1440, height: 900 }]) {
+    test(`stand centred under the quote's words, not its sprig's margin, ${viewport.width} wide`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await returning(page);
+      await page.goto("/about");
+      const actions = page.locator(".pg-about .pg-actions");
+      await actions.scrollIntoViewIfNeeded();
+      await rested(actions);
+      const centres = await page.evaluate(() => {
+        const paragraphs = [...document.querySelectorAll(".pg-quote p")].map((p) => p.getBoundingClientRect());
+        const words = (Math.min(...paragraphs.map((r) => r.left)) + Math.max(...paragraphs.map((r) => r.right))) / 2;
+        const links = [...document.querySelectorAll(".pg-about .pg-actions a")].map((a) => a.getBoundingClientRect());
+        const pair = (Math.min(...links.map((r) => r.left)) + Math.max(...links.map((r) => r.right))) / 2;
+        return { words, pair, primary: (links[0].left + links[0].right) / 2, stacked: links[0].top !== links[1].top };
+      });
+      // side by side, the pair is centred; stacked on a phone, each is
+      expect(Math.abs((centres.stacked ? centres.primary : centres.pair) - centres.words)).toBeLessThanOrEqual(2);
+    });
+  }
+});
+
+test.describe("the CV's contact line on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("links LinkedIn and GitHub side by side, each by its mark and handle", async ({ page }) => {
+    await returning(page);
+    await page.goto("/cv");
+    const linkedin = page.locator('.pg-cv-contact a[data-social="linkedin"]');
+    const github = page.locator('.pg-cv-contact a[data-social="github"]');
+    await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/maewills/");
+    await expect(github).toHaveAttribute("href", "https://github.com/maewills");
+    await expect(linkedin.locator(".pg-cv-handle")).toBeVisible();
+    await expect(linkedin.locator(".pg-cv-address")).toBeHidden();
+    await expect(linkedin.locator('svg[data-icon="linkedin"]')).toBeVisible();
+    const [a, b] = await Promise.all([linkedin.boundingBox(), github.boundingBox()]);
+    expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(1);
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width);
+    // on paper, each its address instead
+    await page.emulateMedia({ media: "print" });
+    await expect(linkedin.locator(".pg-cv-address")).toBeVisible();
+    await expect(linkedin.locator(".pg-cv-handle")).toBeHidden();
+    await expect(linkedin.locator("svg")).toBeHidden();
   });
 });

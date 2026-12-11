@@ -229,7 +229,7 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await expect(page.locator("#world-zombie-day-london")).toContainText("charity zombie walk");
     // a piece of work that can be visited links out from its case study
     await page.goto("/work/oracle-cards");
-    await expect(page.getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
+    await expect(page.getByRole("link", { name: "Visit The Sailor's Oracle (opens in a new tab)" }).first()).toHaveAttribute("href", "https://oracle.starboardmanifest.com/");
   });
 
   test("a plate on the work page leads to its own case study, not to Field Notes", async ({ page }) => {

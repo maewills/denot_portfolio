@@ -133,7 +133,7 @@ const everyProject: Project[] = [
     ],
     next: "More creatures for the tank, and more for each buddy to learn.",
     shotCaption: "a decorated tank",
-    site: { url: "https://sea-buddies.deadgoodclub.com/", label: "sea-buddies.deadgoodclub.com" },
+    site: { url: "https://sea-buddies.deadgoodclub.com/", label: "Sea-Buddies" },
     shots: {
       desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell and a treasure chest", width: 1440, height: 900 },
       phone: { src: "/work/sea-buddies-phone.jpg", alt: "Sea-Buddies on a phone: an empty tank under a starburst asking about AI and water, above the four numbered kit packets", width: 780, height: 1688 },
@@ -168,7 +168,7 @@ const everyProject: Project[] = [
     ],
     next: "New clues as the tells change.",
     shotCaption: "the essay and its first crossword",
-    site: { url: "https://crossword.deadgoodclub.com/", label: "crossword.deadgoodclub.com" },
+    site: { url: "https://crossword.deadgoodclub.com/", label: "AI Writing Tells" },
     shots: {
       desktop: { src: "/work/crossword-desktop.jpg", alt: "How to Puzzle Out AI Writing: the title, an Easy Eyes switch, and the essay beside examples of writing by generation", width: 1440, height: 900 },
       phone: { src: "/work/crossword-phone.jpg", alt: "How to Puzzle Out AI Writing on a phone", width: 780, height: 1688 },

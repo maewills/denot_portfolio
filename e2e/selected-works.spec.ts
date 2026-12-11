@@ -156,7 +156,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(visit.first()).toBeInViewport();
 
     await page.goto("/work/how-to-puzzle-out-ai-writing");
-    await expect(page.getByRole("link", { name: "Visit crossword.deadgoodclub.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://crossword.deadgoodclub.com/");
+    await expect(page.getByRole("link", { name: "Visit AI Writing Tells (opens in a new tab)" }).first()).toHaveAttribute("href", "https://crossword.deadgoodclub.com/");
     await expect(page.locator("[data-soon]")).toHaveCount(0);
   });
 

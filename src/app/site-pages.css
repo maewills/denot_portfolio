@@ -148,8 +148,18 @@
   line-height: 0.75;
   color: var(--color-pumpkin);
 }
+/* The ways on, centred under the quote's words rather than the page: as
+   wide as the quote (.pg-quote) and clear of its sprig's margin, as its
+   words are (globals.css, .sprig-quote, a smaller sprig on a phone) */
 .pg-about .pg-actions {
   justify-content: center;
+  max-width: 40rem;
+  padding-left: calc(var(--sprig, 2.4rem) * 1.6);
+}
+@media (max-width: 640px) {
+  .pg-about .pg-actions {
+    --sprig: 2rem;
+  }
 }
 .pg-about .pg-facts {
   display: grid;
@@ -1124,6 +1134,20 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
+/* A profile: its mark and handle on screen, its address on paper (print, below) */
+.pg-cv-contact a[data-social] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.pg-cv-icon {
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+}
+.pg-cv-address {
+  display: none;
+}
 .pg-cv-row {
   display: grid;
   gap: 1rem 3rem;
@@ -1520,11 +1544,9 @@
 .pg-art-place-line {
   margin: 1.6rem 0 0;
 }
-/* flush with the words above it at every width (a phone's .btn pads both sides) */
+/* flush with the words above it at every width, as every pencilled button is (globals.css, .btn-secondary) */
 .pg-art-place.btn-secondary {
   gap: 0.65rem;
-  padding-left: 0.2rem;
-  padding-right: 0.2rem;
 }
 .pg-art-place svg {
   flex: none;
@@ -2138,6 +2160,13 @@
   }
   .pg-cv-contact {
     font-size: 9.5pt;
+  }
+  .pg-cv-icon,
+  .pg-cv-handle {
+    display: none;
+  }
+  .pg-cv-address {
+    display: inline;
   }
   .pg-cv .pg-section {
     margin-top: 10pt;

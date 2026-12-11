@@ -521,6 +521,13 @@ body::before {
     min-width: 44px;
     padding: var(--space-md) var(--space-lg);
   }
+  /* except at the pencilled button's sides: its line is drawn from its
+     edges (.btn-secondary::before), so padded wide the line ran out past
+     its words and the button looked off centre */
+  .btn-secondary {
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+  }
   
   .btn-small {
     min-height: 44px;

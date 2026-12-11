@@ -63,7 +63,7 @@ describe("another piece of work's case study", () => {
   it("links out to work that can be visited, from its pictures and its ends", () => {
     const oracle = html("oracle-cards");
     expect(oracle.match(/href="https:\/\/oracle\.starboardmanifest\.com\/"/g)).toHaveLength(3);
-    expect(oracle).toContain("Visit oracle.starboardmanifest.com (opens in a new tab)");
+    expect(oracle).toContain('aria-label="Visit The Sailor&#x27;s Oracle (opens in a new tab)"');
     // training behind a log-in links nowhere
     expect(html("waymo-learning-journeys")).not.toContain('target="_blank"');
   });
