@@ -76,7 +76,7 @@ test.describe("every piece of work's case study", { tag: "@smoke" }, () => {
     await oracle.getByRole("link", { name: "Read the case study" }).click();
     await expect(page).toHaveURL(/\/work\/oracle-cards$/);
     await expect(panel(page).getByRole("heading", { level: 2, name: "The Sailor's Oracle" })).toBeVisible();
-    await expect(panel(page).getByRole("link", { name: "Visit oracle.starboardmanifest.com (opens in a new tab)" }).first()).toHaveAttribute(
+    await expect(panel(page).getByRole("link", { name: "Visit The Sailor's Oracle (opens in a new tab)" }).first()).toHaveAttribute(
       "href",
       "https://oracle.starboardmanifest.com/",
     );

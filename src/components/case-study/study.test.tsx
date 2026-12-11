@@ -29,7 +29,7 @@ import { entryMetadata, workMetadata } from "@/lib/seo/metadata";
 import { makeT } from "@/lib/copy/words";
 import { studyOrder } from "@/lib/site/book";
 import { ENTRIES } from "@/lib/site/portfolio";
-import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
+import { NextStudy, SlipRow, StudyCard, StudyShots, VisitLink, visitProps, visitWords } from "./StudyParts";
 import { loadStudy } from "./study";
 
 const t = makeT(resolveCopy({}, STUDY_SLOTS));
@@ -101,8 +101,38 @@ describe("a study's shared pieces", () => {
     expect(visit).toMatchObject({ href: "https://example.com/", target: "_blank", rel: "noopener noreferrer" });
     expect(visit["aria-label"]).toContain("example.com");
     const link = renderToStaticMarkup(<VisitLink t={t} site={site} visit={visit} />);
-    expect(link).toMatch(/^<a class="[^"]*" href="https:\/\/example\.com\/" target="_blank"[^>]*>[^<]*example\.com ↗<\/a>$/);
+    expect(link).toMatch(/^<a class="[^"]*" href="https:\/\/example\.com\/" target="_blank"[^>]*><span>Visit <span class="[^"]*">example<\/span><wbr\/><span class="[^"]*">\.com\u00a0↗<\/span><\/span><\/a>$/);
     expect(renderToStaticMarkup(<VisitLink t={t} site={undefined} visit={undefined} />)).toBe("");
+  });
+
+  describe("the visit button's words", () => {
+    /** The words as drawn: each unbreakable piece in [brackets], a place an address may break as |. */
+    const drawn = (words: string) =>
+      renderToStaticMarkup(<>{visitWords(words)}</>)
+        .replace(/<wbr\/>/g, "|")
+        .replace(/<span class="[^"]*">([^<]*)<\/span>/g, "[$1]")
+        .replace(/ /g, "_");
+
+    it("breaks a long address only before its dots, never at its hyphen, the arrow held to the end", () => {
+      expect(drawn("Visit sea-buddies.deadgoodclub.com")).toBe("Visit [sea-buddies]|[.deadgoodclub]|[.com_↗]");
+      expect(drawn("Visit oracle.starboardmanifest.com")).toBe("Visit [oracle]|[.starboardmanifest]|[.com_↗]");
+    });
+
+    it("leaves words that are no address as they are, only the last one held to the arrow", () => {
+      expect(drawn("Visit the repo on GitHub")).toBe("Visit the repo on [GitHub_↗]");
+    });
+
+    it("keeps the words of the slot as written, an address in the middle of them and a path too", () => {
+      expect(drawn("See github.com/maewills/repo-them-cms now")).toBe("See [github]|[.com]|[/maewills]|[/repo-them-cms] [now_↗]");
+      expect(drawn("Go to https://x.example.org")).toBe("Go to [https://x]|[.example]|[.org_↗]");
+      expect(drawn("Visit site.com.")).toBe("Visit [site]|[.com._↗]");
+      const text = renderToStaticMarkup(<>{visitWords("Visit sea-buddies.deadgoodclub.com")}</>).replace(/<[^>]+>/g, "");
+      expect(text).toBe("Visit sea-buddies.deadgoodclub.com ↗");
+    });
+
+    it("draws the arrow alone for empty words", () => {
+      expect(drawn("")).toBe("↗");
+    });
   });
 
   it("frames the work on a computer and a phone, as a link where it has a site", () => {

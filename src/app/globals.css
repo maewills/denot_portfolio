@@ -401,10 +401,12 @@ body::before {
   mask: var(--orn-notch);
 }
 
-.btn-primary:hover {
-  background-color: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .btn-primary:hover {
+    background-color: var(--color-pumpkin);
+    border-color: var(--color-pumpkin);
+    transform: translateY(-2px);
+  }
 }
 
 .btn-primary:active {
@@ -445,8 +447,10 @@ body::before {
   right: calc(0.2rem + 2.2rem + 0.65rem);
 }
 
-.btn-secondary:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .btn-secondary:hover {
+    color: var(--color-ink);
+  }
 }
 
 
@@ -484,13 +488,14 @@ body::before {
   transition: width 0.4s var(--ease-out-expo);
 }
 
-.btn-subtle:hover {
-  color: var(--color-pumpkin);
-  transform: translateX(3px);
-}
-
-.btn-subtle:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .btn-subtle:hover {
+    color: var(--color-pumpkin);
+    transform: translateX(3px);
+  }
+  .btn-subtle:hover::after {
+    width: 100%;
+  }
 }
 
 /* ─── Button sizes */
@@ -515,6 +520,13 @@ body::before {
     min-height: 44px;
     min-width: 44px;
     padding: var(--space-md) var(--space-lg);
+  }
+  /* except at the pencilled button's sides: its line is drawn from its
+     edges (.btn-secondary::before), so padded wide the line ran out past
+     its words and the button looked off centre */
+  .btn-secondary {
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
   }
   
   .btn-small {
@@ -542,8 +554,10 @@ body::before {
   transition: transform 0.3s var(--ease-smooth);
 }
 
-.btn-arrow:hover::after {
-  transform: translateX(0.3rem);
+@media (hover: hover) {
+  .btn-arrow:hover::after {
+    transform: translateX(0.3rem);
+  }
 }
 
 /* The pencil arrow belongs to the pencilled, secondary button. A bookplate
@@ -830,9 +844,13 @@ h2.text-display,
     background: var(--orn-pencil-line) left bottom / 100% 100% no-repeat;
     transition: width 0.35s var(--ease-out-expo);
   }
-  .hover-underline:hover::after,
   .hover-underline[aria-current="page"]::after {
     width: 100%;
+  }
+  @media (hover: hover) {
+    .hover-underline:hover::after {
+      width: 100%;
+    }
   }
 
   /* Wax seal dot */
@@ -1267,9 +1285,11 @@ h2.text-display,
   background: var(--orn-pencil-arrow) center / contain no-repeat;
   transition: transform 0.25s var(--ease-smooth);
 }
-a:hover > .pencil-arrow::after,
-.pencil-arrow:hover::after {
-  transform: translateX(0.3rem);
+@media (hover: hover) {
+  a:hover > .pencil-arrow::after,
+  .pencil-arrow:hover::after {
+    transform: translateX(0.3rem);
+  }
 }
 .hand {
   font-family: var(--font-hand);
@@ -1726,10 +1746,15 @@ html[data-menu="open"] .cookie-pocket {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.slip-link:hover > span,
 .slip-link:focus-visible > span {
   padding-bottom: 0.16em;
   background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+}
+@media (hover: hover) {
+  .slip-link:hover > span {
+    padding-bottom: 0.16em;
+    background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  }
 }
 .slip-signature {
   padding-bottom: 0.2em;
@@ -1916,12 +1941,18 @@ html[data-menu="open"] .cookie-pocket {
   .footer-social li::after {
     transition-property: opacity, color, border-color, background-color, box-shadow;
   }
-  .footer-icon:hover,
-  .footer-icon:active,
-  .footer-icon:hover svg {
+  .footer-icon:active {
     translate: none;
     rotate: none;
     scale: none;
+  }
+  @media (hover: hover) {
+    .footer-icon:hover,
+    .footer-icon:hover svg {
+      translate: none;
+      rotate: none;
+      scale: none;
+    }
   }
   .footer-icon::before {
     transition: none;
@@ -2041,9 +2072,13 @@ html[data-menu="open"] .cookie-pocket {
   background: var(--orn-pencil-line-light) left bottom / 0% 0.36em no-repeat;
   transition: background-size 0.35s var(--ease-out-expo);
 }
-.footer-link:hover,
 .footer-link:focus-visible {
   background-size: 100% 0.36em;
+}
+@media (hover: hover) {
+  .footer-link:hover {
+    background-size: 100% 0.36em;
+  }
 }
 .footer-mark {
   font-size: 0.7rem;
@@ -2245,8 +2280,10 @@ html[data-menu="open"] .cookie-pocket {
   border-radius: 50%;
   background: var(--color-pumpkin);
 }
-.fn-rss:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .fn-rss:hover {
+    color: var(--color-ink);
+  }
 }
 .fn-back {
   display: inline-flex;
@@ -2261,8 +2298,10 @@ html[data-menu="open"] .cookie-pocket {
   text-decoration: none;
   transition: color 0.2s;
 }
-.fn-back:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .fn-back:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* A note's byline */
@@ -2272,10 +2311,15 @@ html[data-menu="open"] .cookie-pocket {
   border-bottom: 1px solid rgb(var(--k-94-68-38) / 0.35);
   transition: color 0.2s, border-color 0.2s;
 }
-.fn-byline:hover,
 .fn-byline:focus-visible {
   color: var(--color-pumpkin);
   border-color: currentColor;
+}
+@media (hover: hover) {
+  .fn-byline:hover {
+    color: var(--color-pumpkin);
+    border-color: currentColor;
+  }
 }
 /* Tags: in a row that wraps, each after a little bullet */
 .fn-tag-row ul,
@@ -2322,9 +2366,13 @@ html[data-menu="open"] .cookie-pocket {
   -webkit-mask: var(--orn-bullet) center / contain no-repeat;
   mask: var(--orn-bullet) center / contain no-repeat;
 }
-.fn-tag-link:hover,
 .fn-tag-link:focus-visible {
   color: var(--color-pumpkin);
+}
+@media (hover: hover) {
+  .fn-tag-link:hover {
+    color: var(--color-pumpkin);
+  }
 }
 .fn-tag-link[aria-current="page"] {
   background-color: var(--color-ink);
@@ -2391,11 +2439,13 @@ html[data-menu="open"] .cookie-pocket {
 .fn-card-link:has(.fn-card-cover) .book-corner-tl {
   display: none;
 }
-.fn-card-link:hover {
-  transform: translateY(-4px) rotate(-0.25deg);
-  box-shadow:
-    inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07),
-    0 16px 32px rgb(var(--k-74-59-50) / 0.22);
+@media (hover: hover) {
+  .fn-card-link:hover {
+    transform: translateY(-4px) rotate(-0.25deg);
+    box-shadow:
+      inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07),
+      0 16px 32px rgb(var(--k-74-59-50) / 0.22);
+  }
 }
 .fn-card-cover {
   position: relative;
@@ -2411,8 +2461,10 @@ html[data-menu="open"] .cookie-pocket {
   filter: sepia(0.12) saturate(0.95);
   transition: transform 0.8s var(--ease-out-expo);
 }
-.fn-card-link:hover .fn-card-cover img {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .fn-card-link:hover .fn-card-cover img {
+    transform: scale(1.03);
+  }
 }
 .fn-card-body {
   position: relative;
@@ -2460,9 +2512,13 @@ html[data-menu="open"] .cookie-pocket {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.fn-card-link:hover .fn-card-underline,
 .fn-card-link:focus-visible .fn-card-underline {
   background-image: var(--orn-pencil-stroke-dark);
+}
+@media (hover: hover) {
+  .fn-card-link:hover .fn-card-underline {
+    background-image: var(--orn-pencil-stroke-dark);
+  }
 }
 .fn-card-desc {
   display: -webkit-box;
@@ -2498,11 +2554,13 @@ html[data-menu="open"] .cookie-pocket {
   background: var(--orn-pencil-arrow) center / contain no-repeat;
   transition: transform 0.4s var(--ease-out-expo);
 }
-.fn-card-link:hover .fn-card-more {
-  color: var(--k-8a3a05);
-}
-.fn-card-link:hover .fn-card-more::after {
-  transform: translateX(0.3rem);
+@media (hover: hover) {
+  .fn-card-link:hover .fn-card-more {
+    color: var(--k-8a3a05);
+  }
+  .fn-card-link:hover .fn-card-more::after {
+    transform: translateX(0.3rem);
+  }
 }
 .fn-card-feature .fn-card-title {
   font-size: clamp(2rem, 4vw, 3rem);
@@ -2656,10 +2714,15 @@ html[data-menu="open"] .cookie-pocket {
   text-underline-offset: 0.2em;
   text-decoration-color: rgb(var(--k-26-15-2) / 0.3);
 }
-.fn-author-name a:hover,
 .fn-author-name a:focus-visible {
   color: var(--color-pumpkin);
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .fn-author-name a:hover {
+    color: var(--color-pumpkin);
+    text-decoration-color: currentColor;
+  }
 }
 .fn-author-role {
   margin-top: 0.15rem !important;
@@ -2696,11 +2759,13 @@ html[data-menu="open"] .cookie-pocket {
   background-color: rgb(var(--k-232-212-160) / 0.3);
   transition: background-color 0.2s;
 }
-.fn-pager-link:hover {
-  background-color: rgb(var(--k-232-212-160) / 0.6);
-}
-.fn-pager-link:hover .fn-pager-title {
-  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+@media (hover: hover) {
+  .fn-pager-link:hover {
+    background-color: rgb(var(--k-232-212-160) / 0.6);
+  }
+  .fn-pager-link:hover .fn-pager-title {
+    background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  }
 }
 .fn-pager-older {
   text-align: right;
@@ -2773,9 +2838,11 @@ html[data-menu="open"] .cookie-pocket {
   text-underline-offset: 0.22em;
   transition: color 0.2s, text-decoration-thickness 0.2s;
 }
-.fn-prose .n-link:hover {
-  color: var(--k-8a3a05);
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .fn-prose .n-link:hover {
+    color: var(--k-8a3a05);
+    text-decoration-thickness: 2px;
+  }
 }
 .fn-prose .n-code-inline {
   padding: 0.08em 0.35em;
@@ -3028,9 +3095,11 @@ html[data-menu="open"] .cookie-pocket {
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-.fn-copy:hover {
-  color: var(--color-ink);
-  border-color: var(--color-rule);
+@media (hover: hover) {
+  .fn-copy:hover {
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
 }
 .fn-prose .n-equation {
   margin: 1.5em 0;
@@ -3104,9 +3173,11 @@ html[data-menu="open"] .cookie-pocket {
   border-radius: 50%;
   transition: transform 0.3s var(--ease-out-expo), background-color 0.3s;
 }
-.fn-prose .n-video-play:hover .n-video-mark {
-  transform: scale(1.08);
-  background: var(--color-moon);
+@media (hover: hover) {
+  .fn-prose .n-video-play:hover .n-video-mark {
+    transform: scale(1.08);
+    background: var(--color-moon);
+  }
 }
 .fn-prose .n-video-label {
   font-size: 0.72rem;
@@ -3163,8 +3234,10 @@ html[data-menu="open"] .cookie-pocket {
   bottom: 0;
   transform: rotate(180deg);
 }
-.fn-prose .n-bookmark:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .fn-prose .n-bookmark:hover {
+    transform: translateY(-2px);
+  }
 }
 .fn-prose .n-bookmark-title {
   font-family: var(--font-display);
@@ -3195,8 +3268,10 @@ html[data-menu="open"] .cookie-pocket {
   background-color: rgb(var(--k-232-212-160) / 0.3);
   transition: background-color 0.2s;
 }
-.fn-prose .n-file:hover {
-  background-color: rgb(var(--k-232-212-160) / 0.6);
+@media (hover: hover) {
+  .fn-prose .n-file:hover {
+    background-color: rgb(var(--k-232-212-160) / 0.6);
+  }
 }
 .fn-prose .n-file-mark {
   font-size: 0.7rem;
@@ -3284,9 +3359,11 @@ html[data-menu="open"] .cookie-pocket {
   color: var(--color-charcoal);
   text-decoration: none;
 }
-.fn-prose .n-toc a:hover {
-  color: var(--k-8a3a05);
-  text-decoration: underline;
+@media (hover: hover) {
+  .fn-prose .n-toc a:hover {
+    color: var(--k-8a3a05);
+    text-decoration: underline;
+  }
 }
 .fn-prose .n-child-page {
   color: var(--k-5e4426);

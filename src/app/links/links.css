@@ -926,8 +926,10 @@
   text-underline-offset: 0.2em;
   transition: color 0.25s;
 }
-.bio-foot a:hover {
-  color: var(--color-pumpkin);
+@media (hover: hover) {
+  .bio-foot a:hover {
+    color: var(--color-pumpkin);
+  }
 }
 
 @keyframes bio-fade {
@@ -985,15 +987,21 @@
   .bio-social li::after {
     transition-property: opacity, color, background-color, box-shadow;
   }
-  .bio-link:hover,
   .bio-link:focus-visible,
   .bio-link:active,
-  .bio-social a:hover,
-  .bio-social a:active,
-  .bio-social a:hover svg {
+  .bio-social a:active {
     translate: none;
     rotate: none;
     scale: none;
+  }
+  @media (hover: hover) {
+    .bio-link:hover,
+    .bio-social a:hover,
+    .bio-social a:hover svg {
+      translate: none;
+      rotate: none;
+      scale: none;
+    }
   }
   .bio-ripple {
     display: none;

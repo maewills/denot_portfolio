@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
+import { SocialIcon } from "@/components/SocialIcon";
 import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
@@ -39,9 +40,10 @@ export default async function CvPage() {
   const cv = cvWithWords(t);
   const [lede, ...profile] = introShown(cv.intro);
   const person = personWithWords(t);
+  // her two working profiles, LinkedIn first as a CV's reader looks for it,
+  // each found by its id: the order of PROFILES is the footer's and /links'
   const profiles = profilesWithWords(t);
-  const linkedin = profiles[0];
-  const github = profiles.find((profile) => profile.id === "github");
+  const working = ["linkedin", "github"].flatMap((id) => profiles.filter((profile) => profile.id === id));
   return (
     <PageFrame location="cv">
       <article className="pg-cv">
@@ -59,14 +61,17 @@ export default async function CvPage() {
           <p className="pg-cv-contact" data-enter="">
             <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
             <a href={ABOUT_PATH}>{bare(`${SITE_URL}${ABOUT_PATH}`)}</a>
-            <a href={linkedin.href} rel="me noopener" data-social={linkedin.id}>
-              {bare(linkedin.href)}
-            </a>
-            {github ? (
-              <a href={github.href} rel="me noopener" data-social={github.id}>
-                {bare(github.href)}
+            {/* On screen each profile is its mark and handle, as on the About
+                page, so the two sit on one line on a phone; on paper, where
+                no one can follow a link, its address (site-pages.css,
+                .pg-cv-handle and .pg-cv-address) */}
+            {working.map((profile) => (
+              <a key={profile.id} href={profile.href} rel="me noopener" data-social={profile.id} aria-label={`${profile.label}: ${bare(profile.href)}`}>
+                <SocialIcon name={profile.id} className="pg-cv-icon" />
+                <span className="pg-cv-handle">{profile.handle}</span>
+                <span className="pg-cv-address">{bare(profile.href)}</span>
               </a>
-            ) : null}
+            ))}
           </p>
           <p className="pg-actions pg-print-hide" data-enter="">
             <Link href={WORK_PATH} className="btn btn-primary">

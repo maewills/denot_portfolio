@@ -206,7 +206,7 @@ export const ENTRIES: WorkEntry[] = [
       desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
       phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },
     },
-    site: { url: "https://oracle.starboardmanifest.com/", label: "oracle.starboardmanifest.com" },
+    site: { url: "https://oracle.starboardmanifest.com/", label: "The Sailor's Oracle" },
     name: "The Sailor's Oracle",
     tagline: "Sixteen cards from sailor tattoo lore",
     kind: "Oracle deck",

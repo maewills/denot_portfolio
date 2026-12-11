@@ -86,6 +86,15 @@ describe("the About page", () => {
     expect(github?.nextElementSibling?.textContent).toBe("Code");
   });
 
+  it("sets her own words as a quote with nothing under them: no label saying whose they are", async () => {
+    // a Site Copy row left over from the old "In her words" label is read no more
+    await draw({}, { "profile.ui.quoteBy": "In her words" });
+    const quote = document.querySelector("blockquote.pg-quote")!;
+    expect(quote.querySelectorAll("p").length).toBeGreaterThan(0);
+    expect([...quote.children].map((child) => child.tagName)).not.toContain("FOOTER");
+    expect(document.body.textContent).not.toContain("In her words");
+  });
+
   it("ends on one postscript that leads to Field Notes: her mark, a line, Field Notes' own intro, and the way there", async () => {
     await draw({}, { "field-notes.intro": "Her intro, from Field Notes' row." });
     const ps = document.querySelector("section.pg-ps")!;

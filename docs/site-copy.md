@@ -550,7 +550,10 @@ Link: starboardmanifest.com
 
 A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
 lines can stand anywhere. To describe the phone's picture alone, open with a
-bare `Alt:`. As with the fields, what Text says wins over the slot's Site
+bare `Alt:`. On a phone the visit button keeps to the screen: a
+long address breaks before a dot (`oracle` then `.starboardmanifest.com`),
+never at a hyphen, and the arrow stays with the last word. A name
+(`Link: Sea-Buddies`) or a few words sit on one line. As with the fields, what Text says wins over the slot's Site
 Copy row and the code, what it leaves out stays as they have it, and seeding
 adds no Site Copy row for a slot it fills.
 

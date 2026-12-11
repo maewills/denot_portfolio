@@ -16,7 +16,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | Page | What it is for |
 | --- | --- |
 | [`/about`](https://denot.app/about) | The official profile. Full name, a one-sentence bio, a box of ways to reach her (`hello@denot.app`, GitHub, LinkedIn, Threads), the four roles, plain questions and answers, and a postscript leading to Field Notes. Every profile is in its footer, its `rel="me"` links and its structured data. Structured data points here as "the page about this person". |
-| [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. |
+| [`/cv`](https://denot.app/cv) | The CV: scannable, and tidy when printed from the browser. Its contact line links LinkedIn and GitHub by their marks and handles on screen, and prints their addresses. |
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, Birdie Jung, her music on Bandcamp, each of her tracks playing in a frame of its own, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
@@ -87,6 +87,8 @@ name, other names, job title and city reach search engines and `/llms.txt`
 from `meta.site.author`, `jsonld.person.alternateNames`, `profile.jobTitle`
 and `profile.ui.facts.basedValue` (also the title page's imprint), and what
 she founded is in her tagline and the Founder facet.
+`profile.ui.quoteBy` ("In her words", once under the About page's quote) is
+read no more either: the quote is hers without a label.
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on

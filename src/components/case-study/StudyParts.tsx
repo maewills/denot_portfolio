@@ -28,9 +28,47 @@ export function VisitLink({ t, site, visit }: { t: T; site: { label: string } | 
   if (!visit || !site) return null;
   return (
     <a className={styles.visit} {...visit}>
-      {`${fillIn(t("study.visit"), { site: site.label })} ↗`}
+      {/* one box for the words, so they wrap as one paragraph inside the button's flex */}
+      <span>{visitWords(fillIn(t("study.visit"), { site: site.label }))}</span>
     </a>
   );
+}
+
+/** Where an address may break: before a dot or a slash that leads on to more of it, never inside `://`. */
+const ADDRESS_BREAK = /(?<![/:])(?=[./][\p{L}\p{N}])/u;
+
+/**
+ * The visit button's words, set so a long address wraps as an address does:
+ * "VISIT SEA-BUDDIES / .DEADGOODCLUB.COM ↗", not at its hyphen and never off
+ * the screen. Words that fit stay one line ("Visit the repo on GitHub ↗").
+ * An address's pieces, cut before each dot (and slash), are each one
+ * unbreakable box (CaseStudy.module.css, .piece) unless a piece alone is
+ * wider than the line; and the arrow is held to the last word, so it never
+ * sits on a line by itself. The words are the slot's, unchanged: the boxes
+ * hold them as written.
+ */
+export function visitWords(words: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const tokens = words.split(/(\s+)/).filter(Boolean);
+  const last = tokens.findLastIndex((token) => /\S/.test(token));
+  tokens.forEach((token, i) => {
+    const pieces = /\s/.test(token) ? [token] : token.split(ADDRESS_BREAK);
+    if (i === last) pieces[pieces.length - 1] += " ↗";
+    if (pieces.length === 1 && i !== last) {
+      out.push(token);
+      return;
+    }
+    pieces.forEach((piece, j) => {
+      if (j) out.push(<wbr key={`${i}-${j}-wbr`} />);
+      out.push(
+        <span key={`${i}-${j}`} className={styles.piece}>
+          {piece}
+        </span>,
+      );
+    });
+  });
+  if (last < 0) out.push("↗");
+  return out;
 }
 
 /** The work on a computer and on a phone; a link to its site where it has one. */

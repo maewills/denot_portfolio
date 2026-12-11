@@ -50,6 +50,27 @@ const texts = (selector: string, root: ParentNode = document) => [...root.queryS
 afterEach(() => vi.resetModules());
 
 describe("the CV page", () => {
+  it("links her LinkedIn and her GitHub, each once: its mark and handle on screen, its address for paper", async () => {
+    await draw({});
+    const contact = document.querySelector(".pg-cv-contact")!;
+    const links = [...contact.querySelectorAll<HTMLAnchorElement>("a[data-social]")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://www.linkedin.com/in/maewills/", "https://github.com/maewills"]);
+    expect(links.map((a) => a.dataset.social)).toEqual(["linkedin", "github"]);
+    expect(texts(".pg-cv-handle", contact)).toEqual([DEFAULT_COPY["profile.social.linkedin.handle"], DEFAULT_COPY["profile.social.github.handle"]]);
+    expect(texts(".pg-cv-address", contact)).toEqual(["linkedin.com/in/maewills", "github.com/maewills"]);
+    expect(links.map((a) => a.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["linkedin", "github"]);
+    // named for a screen reader by the place and the whole address, the handle shown within it
+    expect(links.map((a) => a.getAttribute("aria-label"))).toEqual(["LinkedIn: linkedin.com/in/maewills", "GitHub: github.com/maewills"]);
+    for (const a of links) expect(a.getAttribute("rel")).toBe("me noopener");
+  });
+
+  it("names each profile with her words for it in Notion", async () => {
+    await draw({}, { "profile.social.linkedin.label": "LinkedIn profile", "profile.social.linkedin.handle": "Megan on LinkedIn" });
+    const linkedin = document.querySelector<HTMLAnchorElement>('.pg-cv-contact a[data-social="linkedin"]')!;
+    expect(linkedin.querySelector(".pg-cv-handle")?.textContent).toBe("Megan on LinkedIn");
+    expect(linkedin.getAttribute("aria-label")).toBe("LinkedIn profile: linkedin.com/in/maewills");
+  });
+
   it("draws more jobs than the code has, each with its own organisation, client and years", async () => {
     await draw({ cv: body(h2("Experience"), ...jobs(6, { 2: "A client" }), h3("Earlier"), p("Before all that.")) });
     const items = [...document.querySelectorAll(".pg-cv-jobs > li")];

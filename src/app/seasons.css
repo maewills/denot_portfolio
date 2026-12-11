@@ -209,11 +209,13 @@
     rotate 0.25s,
     filter 0.4s;
 }
-.festive-button:hover {
-  translate: 0 -2px;
-}
-.festive-button:hover .festive-bulb {
-  rotate: -8deg;
+@media (hover: hover) {
+  .festive-button:hover {
+    translate: 0 -2px;
+  }
+  .festive-button:hover .festive-bulb {
+    rotate: -8deg;
+  }
 }
 .festive-button:focus-visible {
   outline: 2px solid var(--color-pumpkin);

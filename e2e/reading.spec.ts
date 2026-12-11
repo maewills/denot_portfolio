@@ -8,8 +8,13 @@ import { returning } from "./support/visitor";
  * as a pencil edit, framed and balanced beside its list, a line between the About
  * band's paragraphs, a case study read down one column, a sprig beside a
  * quote and clear of its words, a pencilled link underlined line by line when
- * its words wrap on a phone, and a link in the Work page's contents that lands
- * at the first click, even while the wheel's glide is still running.
+ * its words wrap on a phone, a case study's visit button that keeps a long
+ * address on a phone's screen, a pencilled button whose line runs under its
+ * words at every width, the About page's buttons centred under the quote
+ * they follow, the CV's two profiles on one line on a phone, and a link in the
+ * Work page's contents that lands at the first click, even while the wheel's
+ * glide is still running, and that a finger touching on the way down leaves
+ * unmarked.
  */
 
 const PHONE = { width: 320, height: 720 };
@@ -293,5 +298,232 @@ test.describe("the Work page's contents", () => {
     expect(top).toBeLessThan(220);
     // and the click did come mid-glide
     expect(gliding).toBe(true);
+  });
+});
+
+/**
+ * The lines a link's words are laid out on, as written (before any capitals),
+ * and whether each line after the first begins at a fair place: after a space
+ * (which hangs at the end of the line before, so it is not drawn) or at an
+ * address's dot or slash.
+ */
+function laidLines(link: Locator) {
+  return link.evaluate((el) => {
+    const lines: string[] = [];
+    const fair: boolean[] = [];
+    const text = el.textContent ?? "";
+    let at = 0;
+    let top = -Infinity;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+      for (let i = 0; i < node.length; i++, at++) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect || !rect.height) continue;
+        if (rect.top > top + rect.height / 2) {
+          if (lines.length) fair.push(/\s/.test(text[at - 1]) || /[./]/.test(text[at]));
+          lines.push("");
+          top = rect.top;
+        }
+        lines[lines.length - 1] += node.data[i];
+      }
+    }
+    return { lines: lines.map((line) => line.trim()), fair };
+  });
+}
+
+/** A case study's buttons out to the work's own site, at its head and its foot (not its pictures, which link there too). */
+const visitButtons = (page: Page) => page.locator("main").getByRole("link", { name: /^Visit .* \(opens in a new tab\)$/ }).filter({ hasText: "\u2197" });
+
+test.describe("a case study's visit button on a phone", () => {
+  for (const width of [320, 390]) {
+    test(`keeps every address on the screen, broken before a dot, never at a hyphen, the arrow with the last word, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await returning(page);
+      await page.goto("/work");
+      const studies = await page.locator("article.pg-folio a.btn").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+      expect(studies.length).toBeGreaterThan(10);
+      let visited = 0;
+      for (const href of studies) {
+        await page.goto(href);
+        // the button at the head of the study and the one at its foot
+        const buttons = visitButtons(page);
+        const count = await buttons.count();
+        if (!count) continue;
+        visited++;
+        for (let i = 0; i < count; i++) {
+          const button = buttons.nth(i);
+          await button.scrollIntoViewIfNeeded();
+          await rested(button);
+          const box = (await button.boundingBox())!;
+          const where = `${href} (${i ? "foot" : "head"}) at ${width}px`;
+          expect(box.x, where).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, where).toBeLessThanOrEqual(width);
+          const { lines: laid, fair } = await laidLines(button);
+          const shown = `${where}: ${JSON.stringify(laid)}`;
+          expect(laid.length, shown).toBeLessThanOrEqual(width < 360 ? 3 : 2);
+          // each line breaks at a space or before an address's dot or slash, never at a hyphen
+          expect(fair, shown).not.toContain(false);
+          for (const line of laid.slice(0, -1)) expect(line, shown).not.toMatch(/-$/);
+          // the arrow ends the last line, after a word of its own
+          expect(laid.at(-1), where).toMatch(/\S\u00a0\u2197$/);
+        }
+      }
+      // every Selected Work with a site, and the other work with one
+      expect(visited).toBeGreaterThanOrEqual(6);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
+
+  test("sets a long address on two lines, split at its dot, and a name or words that fit on one", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await returning(page);
+    const head = () => visitButtons(page).first();
+    const lines = async (link: Locator) => (await rested(link), (await laidLines(link)).lines);
+    // an address: World Zombie Day: London's, as the stand-in Notion moves it (e2e/support/fake-notion-data.mts)
+    await page.goto("/work/world-zombie-day-london");
+    const address = await lines(head());
+    expect(address).toHaveLength(2);
+    expect(address[1]).toMatch(/^\.[^\s]+\u00a0\u2197$/);
+    // a work named by its name
+    await page.goto("/work/sea-buddies");
+    expect(await lines(head())).toEqual(["Visit Sea-Buddies\u00a0\u2197"]);
+    await page.setViewportSize({ width: 430, height: 932 });
+    await page.goto("/work/repothem");
+    expect(await lines(head())).toEqual(["Visit the repo on GitHub\u00a0\u2197"]);
+  });
+});
+
+test.describe("the Work page's contents under a finger", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("leaves an entry the finger touched unmarked: no pencil line stays under it", async ({ page }) => {
+    await returning(page);
+    await page.goto("/work");
+    await hydrated(page);
+    // a phone's finger does not hover, so no hover effect is drawn at all
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const entry = page.locator(".pg-toc-list a").nth(2);
+    await entry.scrollIntoViewIfNeeded();
+    await entry.tap();
+    await scrollRest(page);
+    const name = entry.locator(".pg-toc-name");
+    expect(await name.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
+    const chapter = page.locator(".pg-toc-ch").first();
+    await chapter.scrollIntoViewIfNeeded();
+    await chapter.tap();
+    await scrollRest(page);
+    expect(await chapter.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
+  });
+});
+
+test.describe("the Work page's contents under a mouse", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test("underlines in pencil the entry the pointer rests on, and only that one", async ({ page }) => {
+    await returning(page);
+    await page.goto("/work");
+    await hydrated(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(true);
+    const names = page.locator(".pg-toc-list .pg-toc-name");
+    const drawn = () => names.evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundImage !== "none"));
+    expect(await drawn()).not.toContain(true);
+    await names.nth(2).hover();
+    const marked = await drawn();
+    expect(marked.indexOf(true)).toBe(2);
+    expect(marked.lastIndexOf(true)).toBe(2);
+  });
+});
+
+/** A pencilled button: where its words are, and where its line (its ::before) is drawn. */
+function buttonLine(button: Locator) {
+  return button.evaluate((a) => {
+    const box = a.getBoundingClientRect();
+    const line = getComputedStyle(a, "::before");
+    const range = document.createRange();
+    range.selectNodeContents(a);
+    const words = range.getBoundingClientRect();
+    return {
+      words: { left: words.left, right: words.right },
+      line: { left: box.left + parseFloat(line.left), right: box.right - parseFloat(line.right) },
+    };
+  });
+}
+
+test.describe("a pencilled button", () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`draws its line under its own words, ${viewport.width} wide`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await returning(page);
+      const buttons: [string, string][] = [
+        ["/about", ".pg-about .pg-actions a.btn-secondary"],
+        ["/work", "article.pg-folio a.btn-secondary"],
+        ["/sponsor", "main a.btn-secondary.btn-arrow"],
+      ];
+      for (const [path, selector] of buttons) {
+        await page.goto(path);
+        const button = page.locator(selector).first();
+        await button.scrollIntoViewIfNeeded();
+        await rested(button);
+        const { words, line } = await buttonLine(button);
+        const at = `${path} ${selector} at ${viewport.width}px`;
+        // the line starts with the words and ends with them (the arrow after them has none)
+        expect(Math.abs(line.left - words.left), at).toBeLessThanOrEqual(4);
+        expect(Math.abs(line.right - words.right), at).toBeLessThanOrEqual(4);
+      }
+    });
+  }
+});
+
+test.describe("the About page's ways on", () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 900 }, { width: 1440, height: 900 }]) {
+    test(`stand centred on the page, not under the quote's words, ${viewport.width} wide`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await returning(page);
+      await page.goto("/about");
+      const actions = page.locator(".pg-about .pg-actions");
+      await actions.scrollIntoViewIfNeeded();
+      await rested(actions);
+      const centres = await page.evaluate(() => {
+        const links = [...document.querySelectorAll(".pg-about .pg-actions a")].map((a) => a.getBoundingClientRect());
+        const pair = (Math.min(...links.map((r) => r.left)) + Math.max(...links.map((r) => r.right))) / 2;
+        return {
+          page: document.documentElement.clientWidth / 2,
+          stacked: links[0].top !== links[1].top,
+          pair,
+          each: links.map((r) => (r.left + r.right) / 2),
+        };
+      });
+      // side by side, the pair is centred; stacked on a phone, each is
+      for (const centre of centres.stacked ? centres.each : [centres.pair]) {
+        expect(Math.abs(centre - centres.page)).toBeLessThanOrEqual(2);
+      }
+    });
+  }
+});
+
+test.describe("the CV's contact line on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("links LinkedIn and GitHub side by side, each by its mark and handle", async ({ page }) => {
+    await returning(page);
+    await page.goto("/cv");
+    const linkedin = page.locator('.pg-cv-contact a[data-social="linkedin"]');
+    const github = page.locator('.pg-cv-contact a[data-social="github"]');
+    await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/maewills/");
+    await expect(github).toHaveAttribute("href", "https://github.com/maewills");
+    await expect(linkedin.locator(".pg-cv-handle")).toBeVisible();
+    await expect(linkedin.locator(".pg-cv-address")).toBeHidden();
+    await expect(linkedin.locator('svg[data-icon="linkedin"]')).toBeVisible();
+    const [a, b] = await Promise.all([linkedin.boundingBox(), github.boundingBox()]);
+    expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(1);
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width);
+    // on paper, each its address instead
+    await page.emulateMedia({ media: "print" });
+    await expect(linkedin.locator(".pg-cv-address")).toBeVisible();
+    await expect(linkedin.locator(".pg-cv-handle")).toBeHidden();
+    await expect(linkedin.locator("svg")).toBeHidden();
   });
 });

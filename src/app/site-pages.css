@@ -21,11 +21,13 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.pg-header .page-intro a:hover,
-.pg-body a:hover,
-.pg-facts a:hover,
-.pg-meta a:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .pg-header .page-intro a:hover,
+  .pg-body a:hover,
+  .pg-facts a:hover,
+  .pg-meta a:hover {
+    color: var(--color-ink);
+  }
 }
 .pg-hero-portrait {
   display: grid;
@@ -146,6 +148,8 @@
   line-height: 0.75;
   color: var(--color-pumpkin);
 }
+/* The ways on, centred on the page (not under the quote's words, which
+   stand right of its sprig) */
 .pg-about .pg-actions {
   justify-content: center;
 }
@@ -199,9 +203,13 @@
   max-width: 55%;
   text-align: right;
 }
-.pg-about .pg-list a:hover,
 .pg-about .pg-list a:focus-visible {
   padding-left: 0;
+}
+@media (hover: hover) {
+  .pg-about .pg-list a:hover {
+    padding-left: 0;
+  }
 }
 .pg-about .pg-questions > div {
   grid-template-columns: 1fr;
@@ -262,9 +270,13 @@
   color: var(--color-ink);
   text-decoration: none;
 }
-.pg-ps-link:hover,
 .pg-ps-link:focus-visible {
   color: var(--k-8a3a05);
+}
+@media (hover: hover) {
+  .pg-ps-link:hover {
+    color: var(--k-8a3a05);
+  }
 }
 .pg-ps .pg-updated {
   margin-top: 3.5rem;
@@ -499,9 +511,13 @@
   text-decoration: none;
   transition: padding-left 0.3s var(--ease-smooth);
 }
-.pg-list a:hover,
 .pg-list a:focus-visible {
   padding-left: 0.75rem;
+}
+@media (hover: hover) {
+  .pg-list a:hover {
+    padding-left: 0.75rem;
+  }
 }
 .pg-list-name {
   font-family: var(--font-display);
@@ -509,8 +525,10 @@
   line-height: 1.2;
   color: var(--color-ink);
 }
-.pg-list a:hover .pg-list-name {
-  color: var(--k-8a3a05);
+@media (hover: hover) {
+  .pg-list a:hover .pg-list-name {
+    color: var(--k-8a3a05);
+  }
 }
 .pg-list-note {
   font-size: 0.9rem;
@@ -654,11 +672,15 @@
 .pg-toc-no {
   order: 2;
 }
-.pg-toc-list a:hover .pg-toc-name,
 .pg-toc-list a:focus-visible .pg-toc-name,
-.pg-toc-ch:hover,
 .pg-toc-ch:focus-visible {
   background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+}
+@media (hover: hover) {
+  .pg-toc-list a:hover .pg-toc-name,
+  .pg-toc-ch:hover {
+    background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  }
 }
 
 .pg-chapter > .orn-flourish {
@@ -728,8 +750,10 @@
   aspect-ratio: 16 / 10;
   transition: transform 0.3s var(--ease-out-expo);
 }
-a.pg-folio-shots:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  a.pg-folio-shots:hover {
+    transform: translateY(-3px);
+  }
 }
 .pg-folio-shots > div:first-child {
   position: absolute;
@@ -829,8 +853,10 @@ a.pg-folio-shots:hover {
   text-align: right;
   align-items: flex-end;
 }
-.pg-pager a:hover .pg-list-name {
-  color: var(--k-8a3a05);
+@media (hover: hover) {
+  .pg-pager a:hover .pg-list-name {
+    color: var(--k-8a3a05);
+  }
 }
 
 /* The home page's ways through to these pages */
@@ -856,8 +882,10 @@ a.pg-folio-shots:hover {
   padding-bottom: 0.72em;
   background-size: 100% 0.45em;
 }
-.pg-more-link:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .pg-more-link:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ─── Added with the CV, Art and link-in-bio pages ───────────────────────── */
@@ -885,13 +913,6 @@ a.pg-folio-shots:hover {
   font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--color-charcoal);
-}
-.pg-quote footer {
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--k-6b5030);
 }
 
 /* Follow @maewills */
@@ -930,10 +951,15 @@ a.pg-folio-shots:hover {
   text-decoration: none;
   transition: background-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
 }
-.pg-follow a:hover,
 .pg-follow a:focus-visible {
   background: var(--color-pumpkin);
   transform: translateY(-2px);
+}
+@media (hover: hover) {
+  .pg-follow a:hover {
+    background: var(--color-pumpkin);
+    transform: translateY(-2px);
+  }
 }
 .pg-follow-name {
   font-family: var(--font-display);
@@ -954,9 +980,13 @@ a.pg-folio-shots:hover {
   transform: rotate(-24deg);
   transition: transform 0.25s var(--ease-smooth);
 }
-.pg-follow a:hover .pg-follow-name::after,
 .pg-follow a:focus-visible .pg-follow-name::after {
   transform: rotate(-24deg) translateX(0.25rem);
+}
+@media (hover: hover) {
+  .pg-follow a:hover .pg-follow-name::after {
+    transform: rotate(-24deg) translateX(0.25rem);
+  }
 }
 .pg-follow-handle {
   display: inline-flex;
@@ -966,9 +996,13 @@ a.pg-folio-shots:hover {
   letter-spacing: 0.04em;
   color: var(--k-f0c98a);
 }
-.pg-follow a:hover .pg-follow-handle,
 .pg-follow a:focus-visible .pg-follow-handle {
   color: #fff;
+}
+@media (hover: hover) {
+  .pg-follow a:hover .pg-follow-handle {
+    color: #fff;
+  }
 }
 .pg-follow-icon {
   flex: none;
@@ -1092,6 +1126,20 @@ a.pg-folio-shots:hover {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
+/* A profile: its mark and handle on screen, its address on paper (print, below) */
+.pg-cv-contact a[data-social] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.pg-cv-icon {
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+}
+.pg-cv-address {
+  display: none;
+}
 .pg-cv-row {
   display: grid;
   gap: 1rem 3rem;
@@ -1161,8 +1209,10 @@ a.pg-folio-shots:hover {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.pg-cv-work h3 a:hover {
-  color: var(--k-8a3a05);
+@media (hover: hover) {
+  .pg-cv-work h3 a:hover {
+    color: var(--k-8a3a05);
+  }
 }
 .pg-cv-work .pg-body,
 .pg-cv-jobs .pg-body {
@@ -1428,8 +1478,10 @@ a.pg-folio-shots:hover {
 .pg-gallery .pg-mount {
   transition: transform 0.4s var(--ease-smooth);
 }
-.pg-gallery li:hover .pg-mount {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .pg-gallery li:hover .pg-mount {
+    transform: translateY(-4px);
+  }
 }
 .pg-gallery .pg-mount > img,
 .pg-gallery .pg-mount > picture > img {
@@ -1484,11 +1536,9 @@ a.pg-folio-shots:hover {
 .pg-art-place-line {
   margin: 1.6rem 0 0;
 }
-/* flush with the words above it at every width (a phone's .btn pads both sides) */
+/* flush with the words above it at every width, as every pencilled button is (globals.css, .btn-secondary) */
 .pg-art-place.btn-secondary {
   gap: 0.65rem;
-  padding-left: 0.2rem;
-  padding-right: 0.2rem;
 }
 .pg-art-place svg {
   flex: none;
@@ -1538,10 +1588,15 @@ a.pg-folio-shots:hover {
     filter 0.5s var(--ease-smooth),
     transform 0.9s var(--ease-smooth);
 }
-.pg-video .pg-video-play:hover img,
 .pg-video .pg-video-play:focus-visible img {
   filter: brightness(0.9) saturate(1.05);
   transform: scale(1.015);
+}
+@media (hover: hover) {
+  .pg-video .pg-video-play:hover img {
+    filter: brightness(0.9) saturate(1.05);
+    transform: scale(1.015);
+  }
 }
 .pg-video .pg-video-play:focus-visible {
   outline: 2px solid var(--color-pumpkin);
@@ -1569,14 +1624,23 @@ a.pg-folio-shots:hover {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transition: background-color 0.3s;
 }
-.pg-video-play:hover .pg-video-mark,
 .pg-video-play:focus-visible .pg-video-mark {
   transform: scale(1.08);
   background: var(--color-pumpkin);
 }
-.pg-video-play:hover .pg-video-mark::before,
+@media (hover: hover) {
+  .pg-video-play:hover .pg-video-mark {
+    transform: scale(1.08);
+    background: var(--color-pumpkin);
+  }
+}
 .pg-video-play:focus-visible .pg-video-mark::before {
   background: var(--color-paper);
+}
+@media (hover: hover) {
+  .pg-video-play:hover .pg-video-mark::before {
+    background: var(--color-paper);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-video .pg-video-play img,
@@ -1584,11 +1648,15 @@ a.pg-folio-shots:hover {
   .pg-video-mark::before {
     transition: none;
   }
-  .pg-video .pg-video-play:hover img,
   .pg-video .pg-video-play:focus-visible img,
-  .pg-video-play:hover .pg-video-mark,
   .pg-video-play:focus-visible .pg-video-mark {
     transform: none;
+  }
+  @media (hover: hover) {
+    .pg-video .pg-video-play:hover img,
+    .pg-video-play:hover .pg-video-mark {
+      transform: none;
+    }
   }
 }
 /* Tracks, each hung in a frame of its own (src/components/art/ArtTrack.tsx): its
@@ -1696,10 +1764,15 @@ a.pg-folio-shots:hover {
   width: 76%;
   height: 76%;
 }
-.pg-track-play:hover .pg-track-cover > img,
 .pg-track-play:focus-visible .pg-track-cover > img {
   filter: brightness(0.9) saturate(1.05);
   transform: scale(1.015);
+}
+@media (hover: hover) {
+  .pg-track-play:hover .pg-track-cover > img {
+    filter: brightness(0.9) saturate(1.05);
+    transform: scale(1.015);
+  }
 }
 /* whose it is, and where it plays from, where Bandcamp's player puts its words */
 .pg-track-band {
@@ -1729,9 +1802,13 @@ a.pg-folio-shots:hover {
   .pg-track-cover > img {
     transition: none;
   }
-  .pg-track-play:hover .pg-track-cover > img,
   .pg-track-play:focus-visible .pg-track-cover > img {
     transform: none;
+  }
+  @media (hover: hover) {
+    .pg-track-play:hover .pg-track-cover > img {
+      transform: none;
+    }
   }
 }
 .pg-art-words .pg-h2 {
@@ -1853,8 +1930,10 @@ a.pg-folio-shots:hover {
   cursor: pointer;
   transition: color 0.3s var(--ease-smooth);
 }
-.pg-kofi-close:hover {
-  color: var(--color-pumpkin);
+@media (hover: hover) {
+  .pg-kofi-close:hover {
+    color: var(--color-pumpkin);
+  }
 }
 .pg-kofi-close:focus-visible {
   outline: 2px solid var(--color-pumpkin);
@@ -2018,9 +2097,13 @@ a.pg-folio-shots:hover {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.fn-support a:hover,
 .fn-support a:focus-visible {
   color: var(--color-pumpkin);
+}
+@media (hover: hover) {
+  .fn-support a:hover {
+    color: var(--color-pumpkin);
+  }
 }
 
 /* ─── Print: the CV as a clean document ───────────────────────────────── */
@@ -2069,6 +2152,13 @@ a.pg-folio-shots:hover {
   }
   .pg-cv-contact {
     font-size: 9.5pt;
+  }
+  .pg-cv-icon,
+  .pg-cv-handle {
+    display: none;
+  }
+  .pg-cv-address {
+    display: inline;
   }
   .pg-cv .pg-section {
     margin-top: 10pt;
