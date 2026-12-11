@@ -269,7 +269,7 @@ test.describe("Selected Work on a wide screen", () => {
           Math.max(
             0,
             ...[...el.querySelectorAll<HTMLElement>("h3")]
-              // the pages on show, not the copies the book is measured by
+              // the pages on show, not the copies the book is sized by
               .filter((h) => h.offsetParent && !h.closest('[aria-hidden="true"]'))
               .map((h) => {
                 const pad = h.parentElement!.parentElement!;
@@ -288,6 +288,62 @@ test.describe("Selected Work on a wide screen", () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
     }
+  });
+
+  /*
+   * The book is as tall as its fullest page (Folio.module.css, .sizer): at
+   * 1280 px a stand-in page needs more than the height it is drawn at. All
+   * that is drawn the book's height takes that height too: the pages at rest
+   * and in the air, their shadows, and the ring round it on the keyboard.
+   */
+  test("when its words make the book taller, a page in the air and the ring are as tall as it", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openBook(page);
+    const tall = await book(page).evaluate((el) => {
+      const width = el.getBoundingClientRect().width / 2;
+      return { height: el.getBoundingClientRect().height, drawn: Math.min(Math.max(600, width * 0.9), 820) };
+    });
+    expect(tall.height, "taller than drawn, so the rest is tested at a height of its words' making").toBeGreaterThan(tall.drawn + 1);
+
+    // the ring, drawn by the book's region on itself, just inside the book's edge
+    await folio(page).focus();
+    const ring = await folio(page).evaluate((el) => ({ visible: el.matches(":focus-visible"), height: parseFloat(getComputedStyle(el, "::after").height) }));
+    expect(ring.visible).toBe(true);
+    expect(Math.abs(ring.height - (tall.height - 6))).toBeLessThan(1);
+    await folio(page).evaluate((el) => (el as HTMLElement).blur());
+
+    // a page held in the air, halfway over
+    const from = await point(book(page), 0.9, 0.12);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x - tall.height * 0.5, from.y, { steps: 8 });
+    await expect(leaf(page)).toHaveCount(1);
+    // every part's own height, before the turn's 3D lean (offsetHeight, rounded as the book's is);
+    // a part is known by its stylesheet class, built as a hash and then its name ("x1y2_page")
+    const heights = await book(page).evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>(":scope > div, :scope > div > div, [inert] div")]
+        .map((part) => ({ part, name: [...part.classList].map((c) => c.match(/(?:^|_)(leaf|strip|face|clone|page|sheet|shadow)$/)?.[1]).find(Boolean) }))
+        // drawn: not in the phone's sheet, which a wide screen leaves out
+        .filter(({ part, name }) => name && part.getClientRects().length > 0)
+        // not the copies the book is sized by
+        .filter(({ part }) => !part.closest('[aria-hidden="true"]:not([inert])'))
+        .map(({ part, name }) => ({ part: name!, height: part.offsetHeight }))
+    );
+    expect(new Set(heights.map(({ part }) => part))).toEqual(new Set(["leaf", "strip", "face", "clone", "page", "sheet", "shadow"]));
+    for (const { part, height } of heights) expect(Math.abs(height - Math.round(tall.height)), part).toBeLessThanOrEqual(1);
+    await page.mouse.up();
+  });
+
+  test("a click gives the book its arrow keys, without the keyboard's ring", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openBook(page);
+    const right = await point(book(page), 0.8, 0.3);
+    await page.mouse.click(right.x, right.y);
+    await expectWork(page, 1);
+    // focused, so the arrow keys turn it; the ring is the keyboard's (WCAG 2.4.7), not the mouse's
+    expect(await folio(page).evaluate((el) => ({ focused: document.activeElement === el, ring: el.matches(":focus-visible") }))).toEqual({ focused: true, ring: false });
+    await page.keyboard.press("ArrowRight");
+    await expectWork(page, 2);
   });
 
   test("with reduced motion a turn is an instant swap", async ({ page }) => {

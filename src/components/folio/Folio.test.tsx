@@ -277,7 +277,7 @@ describe("Folio", () => {
     expect(at()).toBe(1);
   });
 
-  it("draws every story page again, unheard and out of reach, to measure the book by", () => {
+  it("draws every story page again inside the book, unheard and out of reach, to size it by", () => {
     const copies = [...host.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find((el) => el.querySelector("h3"))!;
     expect(copies).toBeDefined();
     // not inert: that marks the page in the air, and only it
@@ -285,8 +285,11 @@ describe("Folio", () => {
     expect([...copies.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(projects.map((p) => p.name));
     // pictures of pages, not pages: nothing in them is a link or a button
     expect(copies.querySelector("a, button")).toBeNull();
-    // and the book keeps its drawn height until a page needs more (jsdom lays nothing out)
-    expect(region().style.getPropertyValue("--fit")).toBe("");
+    // in the book, as the one thing laid out in flow, so the book is as tall
+    // as they are: in CSS, with no height set by script (jsdom lays nothing out)
+    expect(copies.parentElement!.className).toMatch(/^_book_/);
+    expect(copies.className).toMatch(/^_sizer_/);
+    expect(region().getAttribute("style")).toBeNull();
   });
 
   it("rests on the work whose case study is open over it", async () => {

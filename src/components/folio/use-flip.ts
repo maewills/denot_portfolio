@@ -360,12 +360,15 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   /**
    * Pressing the mouse on a page must not start a text selection: dragging a
    * selection scrolls the section sideways under the turning page. That also
-   * stops the press from focusing the book, so focus is given by hand.
+   * stops the press from focusing the book, so focus is given by hand: the
+   * arrow keys then turn its pages, but the ring that shows the keyboard
+   * where it is stays for the keyboard (`focusVisible: false`; a browser
+   * that does not know it shows the ring, as before).
    */
   const onMouseDown = useCallback((event: React.MouseEvent<HTMLElement>) => {
     if ((event.target as Element).closest("a, button")) return;
     event.preventDefault();
-    event.currentTarget.closest<HTMLElement>("[tabindex]")?.focus({ preventScroll: true });
+    event.currentTarget.closest<HTMLElement>("[tabindex]")?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
   }, []);
 
   /** A click on a page turns it; a click on something inside the page does not. */

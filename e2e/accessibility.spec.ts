@@ -170,6 +170,8 @@ for (const [screen, device] of Object.entries(SCREENS)) {
       // answered, the bookmark drops on the home page (src/lib/season/bookmark-stay.ts)
       await banner.getByRole("button", { name: "Essential Only" }).click();
       await expect(page.getByRole("dialog", { name: /Autumn\s*is where/i })).toBeVisible({ timeout: 30_000 });
+      // and the banner out all the way: it fades out by GSAP too, and half gone its words are half their ink
+      await expect(banner).toHaveCount(0);
       await finished(page);
       expect(await axe(page)).toEqual([]);
     });
@@ -490,8 +492,9 @@ test.describe("zoomed in, or with the reader's own text spacing", () => {
   /*
    * The book's pages are a fixed height, so it is where words were lost: a
    * long title cut at the page's side, and with text spacing the foot of
-   * every page (its link, the next work). The book grows to its fullest page
-   * (Folio.tsx), so each page keeps all it says, at every width.
+   * every page (its link, the next work). The book is as tall as its fullest
+   * page, in CSS (Folio.module.css, .sizer), so each page keeps all it says,
+   * at every width, before script runs as after.
    */
   for (const spaced of [false, true]) {
     test(`every page of the book keeps all its words${spaced ? ", with the reader's own text spacing" : ""}`, async ({ page }) => {

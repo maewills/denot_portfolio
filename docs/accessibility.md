@@ -149,6 +149,9 @@ The focus ring is a pumpkin outline, 2 px, 3 px off the control
   element's own `::after` (`.folio:focus-visible::after`), not a child's,
   so a check that compares only the focused element and its
   pseudo-elements (as the web-quality audit's keyboard walk does) sees it.
+  It runs the book's own height, however tall its words make it. A click on
+  a page gives the book the arrow keys too, without the ring: that is the
+  keyboard's (`use-flip.ts`, `focusVisible: false`).
 - The skip link's ring is paper, inside it.
 
 Each of these is checked in pixels (`e2e/accessibility.spec.ts`, "a
@@ -176,10 +179,12 @@ with a reader's own text spacing (WCAG 1.4.12: line height 1.5, letters
   Puzzle Out AI Writing" lost "Writing" on every laptop, and with text
   spacing every page lost its foot (its link and the next work). Now a
   title wraps (`Folio.module.css`, `.name`), and each story page is drawn
-  again out of sight and unheard (`.measure`), at the book's own height;
-  when one needs more room the book takes the most any needs
-  (`--fit`, `src/components/folio/page-fit.ts`), measured again whenever
-  the words change size. On a phone the pictures give way instead.
+  again inside the book, out of sight and unheard (`.sizer`), its words in
+  flow, all in one grid cell: the book is as tall as the page with the
+  most words needs, never shorter than it is drawn. That is CSS alone, so
+  the book has its height on the first paint, before script and with none,
+  and keeps it as the words change size (a font coming in, the reader's
+  spacing, zoom). On a phone the pictures give way instead.
 - **The hero's words start below the nav** at any height: it keeps 5 rem
   above and below them (`globals.css`, `.hero-section`), so at 400%, at
   200% and on a phone on its side they are not under the bar.

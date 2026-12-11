@@ -76,13 +76,15 @@ test("the page is its season's colour, solid, with the world's letters seen thro
   expect(fill).toMatch(/^linear-gradient\(/);
   expect(fill).not.toContain("rgba(");
   // the ghost is the world's six words again, hidden from a screen reader, in the same places
+  // (one line of words, a word or two to a line: a span each)
   const ghost = page.locator(".xd-ghost");
   await expect(ghost).toHaveAttribute("aria-hidden", "true");
-  const world = page.locator(".img-wrap.is-before p");
-  await expect(ghost.locator("p")).toHaveText(await world.allTextContents());
+  const world = page.locator(".img-wrap.is-before p > span");
+  await expect(world).toHaveCount(6);
+  await expect(ghost.locator("p > span")).toHaveText(await world.allTextContents());
   const boxes = async (selector: string) =>
     page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as Record<string, number>));
-  const [seen, under] = [await boxes(".xd-ghost p"), await boxes(".img-wrap.is-before p")];
+  const [seen, under] = [await boxes(".xd-ghost p > span"), await boxes(".img-wrap.is-before p > span")];
   expect(seen).toHaveLength(6);
   seen.forEach((box, i) => {
     for (const side of ["x", "y", "width", "height"]) expect(Math.abs(box[side] - under[i][side]), `word ${i + 1} ${side}`).toBeLessThan(0.5);
@@ -228,8 +230,8 @@ test.describe("the page's words, clear of the ground", () => {
           const corner = document.querySelector(".img-wrap.is-after .orn-corner")!.getBoundingClientRect();
           const words = document.querySelector(".xd-words")!.getBoundingClientRect();
           const bar = document.querySelector("[data-ground-ceiling]")!.getBoundingClientRect().bottom;
-          // every line of the words in the window, below the nav's bar
-          const lines = [...document.querySelectorAll(".xd-words p")].flatMap((p) => {
+          // every line of the words in the window, below the nav's bar: the heading's and the paragraphs'
+          const lines = [...document.querySelectorAll(".xd-words h2, .xd-words p")].flatMap((p) => {
             const range = document.createRange();
             range.selectNodeContents(p);
             return [...range.getClientRects()]

@@ -193,7 +193,8 @@ test.describe("a returning visitor", () => {
     await panel.scrollIntoViewIfNeeded();
     const [fill, words] = await panel.evaluate((el) => [
       getComputedStyle(el).backgroundImage,
-      getComputedStyle(el.querySelector(".xd-words p")!).color,
+      // the band's title: the last of its heading's two lines
+      getComputedStyle(el.querySelector(".xd-words h2 > span:last-child")!).color,
     ]);
     expect(fill).toContain("rgb(171, 47, 43)"); // under the words: the red, deepened for them
     expect(fill).toContain("rgb(200, 75, 67)"); // towards the edge: #C84B43 itself
@@ -212,7 +213,8 @@ test.describe("a returning visitor", () => {
       await panel.scrollIntoViewIfNeeded();
       const [fill, titleColor, labelColor] = await panel.evaluate((el) => [
         getComputedStyle(el).backgroundImage,
-        getComputedStyle(el.querySelector(".xd-words p")!).color,
+        // the band's title: the last of its heading's two lines
+        getComputedStyle(el.querySelector(".xd-words h2 > span:last-child")!).color,
         // the label: the fleuron and its words
         getComputedStyle(el.querySelector(".xd-words .orn-fleuron")!.parentElement!).color,
       ]);

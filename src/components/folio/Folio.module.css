@@ -17,10 +17,10 @@
 .folio {
   --cols: 2;
   --W: min(50cqi, 900px);
-  /* The height the book is drawn at, from its width; taller (--fit, set by
-     Folio.tsx) when a page's words need more room (page-fit.ts). */
-  --H-drawn: clamp(600px, calc(var(--W) * 0.9), 820px);
-  --H: max(var(--H-drawn), var(--fit, 0px));
+  /* The height the book is drawn at, from its width. It is taller when a
+     page's words need more room: the book is as tall as its tallest story
+     page (.sizer), in CSS alone, so it has its height on the first paint. */
+  --H: clamp(600px, calc(var(--W) * 0.9), 820px);
   --u: calc(var(--W) / 100);
   --shade: var(--k-40-20-4);
   --paper: var(--k-f4e7c6);
@@ -36,9 +36,11 @@
   position: relative;
   /* keeps the ring's z-index below inside the book's section */
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  /* the book, then its controls, centred: a grid, so the ring below can
+     take the book's row for its box */
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
   gap: 20px;
   width: 100%;
   outline: none;
@@ -48,24 +50,28 @@
   .folio {
     --cols: 1;
     --W: min(100cqi, 460px);
-    --H-drawn: calc(var(--W) * 1.5);
+    --H: calc(var(--W) * 1.5);
   }
 }
 
 /* The ring round the book while it has the keyboard (its arrow keys turn
    the pages), WCAG 2.4.7. An outline on this element would run round the
    controls too, the full width of the page, so the ring is the element's
-   own ::after laid over the book (its first child, centred at the top):
-   just inside the book's edge, since the pages would cover a ring under
-   them and the stage clips one outside. Drawn on the focused element
-   itself, so a check that reads only it and its pseudo-elements sees it. */
+   own ::after laid over the book (the grid's first row, however tall its
+   words make it): just inside the book's edge, since the pages would cover
+   a ring under them and the stage clips one outside. Drawn on the focused
+   element itself, so a check that reads only it and its pseudo-elements
+   sees it. */
 .folio:focus-visible::after {
   content: "";
   position: absolute;
+  /* the book's row, its end line named: for a box placed absolutely, an
+     auto line is the grid's own edge, under the controls */
+  grid-area: 1 / 1 / 2 / 2;
   top: 3px;
+  bottom: 3px;
   left: 50%;
   width: calc(var(--W) * var(--cols) - 6px);
-  height: calc(var(--H) - 6px);
   translate: -50% 0;
   z-index: 2;
   border: 2px solid var(--color-pumpkin);
@@ -78,7 +84,7 @@
 .book {
   position: relative;
   width: calc(var(--W) * var(--cols));
-  height: var(--H);
+  /* as tall as .sizer, the one thing in it laid out in flow */
   perspective: calc(var(--W) * 4.5);
   perspective-origin: 50% 45%;
   touch-action: pan-y;
@@ -92,9 +98,9 @@
 .shadow {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   width: var(--W);
-  height: var(--H);
 }
 
 .sheetR {
@@ -138,9 +144,9 @@
 .leaf {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: calc(var(--W) * (var(--cols) - 1));
   width: 0;
-  height: var(--H);
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -148,7 +154,7 @@
 .strip {
   position: absolute;
   top: 0;
-  height: var(--H);
+  bottom: 0;
   transform-style: preserve-3d;
   transform-origin: 0 50%;
   will-change: transform;
@@ -157,8 +163,8 @@
 .face {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
-  height: var(--H);
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -172,9 +178,9 @@
 .clone {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   width: var(--W);
-  height: var(--H);
 }
 
 .shade {
@@ -188,7 +194,8 @@
 .page {
   position: relative;
   width: var(--W);
-  height: var(--H);
+  /* the book's height, whatever its tallest page makes it */
+  height: 100%;
   overflow: hidden;
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -641,27 +648,35 @@
   }
 }
 
-/* The story pages drawn again to be measured (Folio.tsx), at the height the
-   book is drawn at, never the height they make it: out of sight, stacked at
-   the top of the book. A phone's page needs none: its pictures give way to
+/* The story pages drawn again, out of sight and unheard, to give the book
+   its height (Folio.tsx): each at a page's width, its words in flow below
+   the inset they have on a page, all stacked in one cell, never shorter
+   than the height the book is drawn at. So the book is as tall as the page
+   with the most words needs: a long name or paragraph from Notion, a
+   reader's own wider letter and line spacing, a font that comes in larger
+   than its stand-in. CSS alone, so it holds before script runs and as the
+   words change size. A phone's page needs none: its pictures give way to
    its words. */
-.measure {
-  --H: var(--H-drawn);
-  position: absolute;
-  top: 0;
-  left: 0;
+.sizer {
+  display: grid;
+  min-height: var(--H);
   visibility: hidden;
   pointer-events: none;
 }
 
-.measure > .page {
-  position: absolute;
-  top: 0;
-  left: 0;
+.sizer > .page {
+  grid-area: 1 / 1;
+  height: auto;
+  min-height: var(--H);
+  padding: calc(var(--u) * 6.4) calc(var(--u) * 8) calc(var(--u) * 6.2);
+}
+
+.sizer .pad {
+  position: static;
 }
 
 @container (max-width: 899px) {
-  .measure {
+  .sizer > .page {
     display: none;
   }
 }
