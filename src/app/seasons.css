@@ -23,6 +23,15 @@
   border: 1px solid var(--color-rule);
   border-radius: 999px;
   min-inline-size: 0;
+  transition: background-color 0.5s;
+}
+/* Once the bar has its paper (scrolled, or the phone menu open: Nav.tsx),
+   so has the pill, and nothing shows that did not: but the hero's title,
+   rising into the bar on a phone while still large (TitleFlight.tsx),
+   passes behind the picker at the bar's centre, as the bookmark's ribbon
+   does, rather than through its glyphs. */
+nav[data-paper] .season-picker {
+  background-color: var(--nav-bg);
 }
 .season-picker label {
   cursor: pointer;
@@ -128,10 +137,12 @@
   opacity: 0.55;
 }
 
-/* On a phone it sits in the bar, just left of the menu button (Nav.tsx),
-   drawn as on a desktop. Each season is still a target a thumb can find,
-   44 px tall: its radio, which takes the tap, runs 6 px above and below the
-   pill, into the bar's empty paper. */
+/* On a phone it sits at the centre of the bar, between the logo and the
+   menu button (Nav.tsx, the bar's middle column), drawn as on a desktop,
+   and the opening bookmark hangs from it there, down the middle of the
+   screen. Each season is still a target a thumb can find, 44 px tall: its
+   radio, which takes the tap, runs 6 px above and below the pill, into the
+   bar's empty paper. */
 @media (max-width: 767.98px) {
   .season-picker input {
     inset: -6px 0;
@@ -393,7 +404,14 @@
 .season-bookmark:focus {
   outline: none;
 }
+/* The window the sheet shows through as it unrolls (bookmark-motion.ts):
+   it clips, with 8 px to spare at the sides for the paper's own shadow. */
 .season-bookmark .bm-body {
+  overflow: hidden;
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+.season-bookmark .bm-sheet {
   position: relative;
   padding-top: var(--bm-drop, 4rem);
   padding-bottom: 70px;

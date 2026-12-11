@@ -39,7 +39,18 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
    and swings from the top as it settles, on a phone as on a desktop (the
-   picker is in the bar at every width). The sheet is printed like the
+   picker is in the bar at every width; on a phone it sits in the middle of
+   the bar, so the bookmark hangs at the centre of the screen,
+   [nav.md](nav.md)). It unrolls as paper does: the sheet itself keeps
+   still while the roll travels down it, uncovering it from the top, and
+   rolls up the same way in reverse. Only `transform` and `opacity` move
+   (the window over the sheet goes down as the sheet inside goes up by as
+   much), which the browser plays on its compositor, so it runs smooth on a
+   phone even while the page is busy; until 11 December 2026 it was an
+   animated clip under the card's shadow, which the page had to redraw each
+   frame. While it is out it hangs over everything in the bar's layer: the
+   home page's title, rising into the logo, passes under it
+   ([title-flight.md](title-flight.md)). The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
    floral corners and swash in pumpkin), and asks one
    thing, centred under its swash: **Update season?**, and below it a
@@ -82,7 +93,7 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    ring is the site's pumpkin ring drawn round the switch's track; Tab on
    out of it is an action like any other.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
+   phone it is in the middle of the bar ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
    bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
    small, in the bottom right-hand corner of the home page, where a chat helper
@@ -926,7 +937,7 @@ whole table.
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a live preview, else the season outside once the seasons are on, else autumn), `FOLLOW`, `follows()`, `VISIT_GAP_MS`, `previewLapsed()`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
 | `src/lib/season/storage.ts` | The keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the seasons on, and the preview set or ended); `markPreviewAway()` and `markPreviewBack()`; `bookmarkDue()` (not asked, the seasons not on, the season outside not autumn); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
 | `src/lib/season/bookmark-stay.ts` | When the bookmark comes (`PROMPT_AFTER_MS`, `AFTER_BANNER_MS`, `PING_BEFORE_MS`), how long it stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
-| `src/components/season/bookmark-motion.ts`, `use-leaf-arrival.ts` | The leaf's flight to the picker (`FLIGHT_MS`, 1 s) and the wait for it |
+| `src/components/season/bookmark-motion.ts`, `use-leaf-arrival.ts` | The leaf's flight to the picker (`FLIGHT_MS`, 1 s) and the wait for it; the bookmark's unroll and roll-up (`unroll`, `rollUp`) |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
@@ -966,7 +977,10 @@ whole table.
   in December, in Sydney's summer, never in October and nothing marked, then
   in December; never to a visitor following the seasons, nor once the
   picker is used while it waits); the leaf's flight, 1 s, turning one way
-  and no faster than it did over 1.9 s (`bookmark-motion.test.ts`);
+  and no faster than it did over 1.9 s, and the bookmark unrolling and
+  rolling up by `transform` and `opacity` alone, its window and sheet
+  moving against each other, turning round where it is if put away
+  mid-unroll (`bookmark-motion.test.ts`);
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files; the band's six
@@ -1047,7 +1061,7 @@ whole table.
   Festive in
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
-  be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
+  be at six moments of the program, and lit and steady with reduced motion; the picker in the middle of a phone's bar and not in the menu; reduced motion;
   analytics only after consent. The bookmark (`e2e/seasons-visit.spec.ts`,
   "a first visit"): winter offered in December, once, and summer in Sydney;
   in October no leaf, no bookmark and nothing stored, and the same browser

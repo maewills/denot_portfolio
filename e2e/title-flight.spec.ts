@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder } from "./support/analytics";
+import { bookmark } from "./support/seasons";
+import { animationsDone } from "./support/settle";
 import { returning } from "./support/visitor";
 
 /**
@@ -23,6 +25,11 @@ const scrollTo = (page: Page, share: number) =>
 async function home(page: Page) {
   await returning(page);
   await page.goto("/");
+  await titleShown(page);
+}
+
+/** Waits for the intro to have shown the whole title, at rest, ready to fly. */
+async function titleShown(page: Page) {
   await expect.poll(() => state(page)).toBe("resting");
   // the intro has to have shown the whole title before it can fly
   await expect
@@ -169,6 +176,74 @@ test.describe("on a touch phone, scrolled a little at a time", () => {
     );
     expect(after.middle).toBeCloseTo(before.middle, 1);
     expect(after.height).toBeCloseTo(before.height, 1);
+  });
+});
+
+test.describe("on a phone, the season bookmark out", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  /**
+   * What is drawn on top at the middle of where the flying copy and `over`
+   * meet, once the scroll has moved the copy there: the copy, or `over`.
+   * The copy takes no taps, so it is made to for the question (the browser
+   * finds what is under a point in the order it paints). Null if they do
+   * not meet at this scroll.
+   */
+  const onTop = (page: Page, over: string, y: number) =>
+    page.evaluate(
+      ({ over, y }) =>
+        new Promise<"copy" | "over" | "other" | null>((done) => {
+          window.scrollTo({ top: y, behavior: "instant" });
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const copy = document.querySelector<HTMLElement>(".title-flight")!;
+              const target = document.querySelector(over)!;
+              const a = copy.getBoundingClientRect();
+              const b = target.getBoundingClientRect();
+              const left = Math.max(a.left, b.left);
+              const right = Math.min(a.right, b.right);
+              const top = Math.max(a.top, b.top);
+              const bottom = Math.min(a.bottom, b.bottom);
+              if (right - left < 8 || bottom - top < 8) return done(null);
+              copy.style.pointerEvents = "auto";
+              const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+              copy.style.pointerEvents = "";
+              done(hit === copy ? "copy" : hit && target.contains(hit) ? "over" : "other");
+            }),
+          );
+        }),
+      { over, y },
+    );
+
+  test("the title flies in the bar, under the bookmark and behind the picker, never over either", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("analytics-consent", "false");
+        window.localStorage.setItem("cookie-consent", "essential");
+      } catch {}
+    });
+    await page.goto("/");
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+    await animationsDone(bookmark(page));
+    await titleShown(page);
+    // in the bar's own layer, so it can pass beneath what hangs from it
+    expect(await copy(page).evaluate((el) => el.parentElement?.tagName)).toBe("NAV");
+
+    const span = await page.evaluate(() => document.documentElement.clientHeight * 0.55);
+    const seen = { sheet: [] as string[], picker: [] as string[] };
+    for (let y = 6; y < span - 2; y += 12) {
+      const sheet = await onTop(page, ".season-bookmark .bm-paper", y);
+      if (sheet) seen.sheet.push(sheet);
+      const picker = await onTop(page, '[data-season-controls="nav"] .season-picker', y);
+      if (picker) seen.picker.push(picker);
+    }
+    await expect(bookmark(page)).toBeVisible();
+    // the flight crosses both on its way up, and passes under each every time
+    expect(seen.sheet.length).toBeGreaterThan(0);
+    expect(seen.picker.length).toBeGreaterThan(0);
+    expect(new Set(seen.sheet)).toEqual(new Set(["over"]));
+    expect(new Set(seen.picker)).toEqual(new Set(["over"]));
   });
 });
 

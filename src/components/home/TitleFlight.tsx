@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { entrancePlays } from "@/lib/motion/entrance";
-import { flightAt, flightProgress, flightState, type LineOfType } from "@/lib/motion/title-flight";
+import { pageScrollTimeline, type ScrollRange } from "@/lib/motion/scroll-timeline";
+import { FLIGHT_SPAN, flightAt, flightFrames, flightProgress, flightState, type FlightFrame, type LineOfType } from "@/lib/motion/title-flight";
 
 /**
  * The home page's first scroll: the hero title shrinks and travels up into the
@@ -14,6 +15,12 @@ import { flightAt, flightProgress, flightState, type LineOfType } from "@/lib/mo
  * motion, with no scripting, or with script so late that the page has shown
  * itself without it (docs/entrances.md), the attribute is never set and the
  * logo is simply in the nav. See docs/title-flight.md.
+ *
+ * The copy flies inside the nav (its own layer, the bar's: above the bar's
+ * paper and below the opening bookmark, which hangs over the page while it
+ * is out). Where the browser can, it plays the flight off the scroll itself
+ * (a scroll-driven animation), in step with a phone's own scrolling, which
+ * runs apart from the page's script; elsewhere script moves it each frame.
  */
 
 function typeOf(el: HTMLElement): LineOfType {
@@ -42,9 +49,27 @@ function revealed(heading: HTMLElement): boolean {
   return Number(getComputedStyle(last).opacity) > 0.9 && heading.style.opacity !== "0";
 }
 
+/** The flight's place and size, as a transform, at one of its frames. */
+const motionOf = (frame: FlightFrame): Keyframe => ({
+  offset: frame.offset,
+  transform: `translate3d(${frame.x}px, ${frame.y}px, 0) scale(${frame.scale})`,
+});
+
+/** Its type at one of its frames: spacing, weight and Fraunces's optical size. */
+const typeAt = (frame: FlightFrame): Keyframe => ({
+  offset: frame.offset,
+  letterSpacing: `${frame.letterSpacing}em`,
+  fontWeight: String(Math.round(frame.weight)),
+  fontVariationSettings: `"opsz" ${frame.opticalSize.toFixed(1)}`,
+});
+
+/** Where the copy flies: in the nav, the logo's own bar; on a page with no nav, the page. */
+const layerFor = (logo: Element | null): Element => logo?.closest("nav") ?? document.body;
+
 export function TitleFlight({ text }: { text: string }) {
   const copy = useRef<HTMLSpanElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [layer, setLayer] = useState<Element | null>(null);
 
   useEffect(() => {
     // The flight is the end of the opening. With reduced motion, or if script
@@ -52,7 +77,10 @@ export function TitleFlight({ text }: { text: string }) {
     // "Entrances"), there is no flight: the logo is simply in the nav.
     const logo = document.querySelector("[data-nav-logo]");
     if (!entrancePlays("motion", logo?.closest("[data-entrance]") ?? null)) return;
-    const frame = requestAnimationFrame(() => setMounted(true));
+    const frame = requestAnimationFrame(() => {
+      setLayer(layerFor(logo));
+      setMounted(true);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -66,6 +94,38 @@ export function TitleFlight({ text }: { text: string }) {
 
     let queued = 0;
     let shown = false;
+    // Played off the scroll where the browser can: the page's scroll is then
+    // its clock, and it moves in step with a phone's own scrolling. Script
+    // only lays the flight out again when what it flies between moves.
+    const timeline = pageScrollTimeline();
+    const runs: Animation[] = [];
+    let laidOut = "";
+    /** Lays the whole flight out as keyframes for the scroll to play, from the heading as it sits at the top of the page. */
+    const layOut = (screen: number) => {
+      if (!timeline) return;
+      const to = typeOf(logo);
+      const top = typeOf(heading);
+      top.centerY += window.scrollY;
+      const scroll = screen * FLIGHT_SPAN;
+      const key = [top.left, top.centerY, top.fontSize, to.left, to.centerY, to.fontSize, scroll].map((n) => n.toFixed(1)).join();
+      if (key === laidOut) return;
+      laidOut = key;
+      const frames = flightFrames(top, to, scroll);
+      span.style.fontSize = `${top.fontSize}px`;
+      const range: ScrollRange = { rangeStart: "0px", rangeEnd: `${scroll}px` };
+      if (!runs.length) {
+        const timing = { timeline, fill: "both", ...range } as KeyframeAnimationOptions & ScrollRange;
+        // two animations, so that the move is all transform, which the
+        // browser plays on its compositor, in step with the scroll; the
+        // type's spacing, weight and cut, which it cannot, go with the page
+        runs.push(span.animate(frames.map(motionOf), timing), span.animate(frames.map(typeAt), timing));
+        return;
+      }
+      const [move, type] = runs;
+      (move.effect as KeyframeEffect).setKeyframes(frames.map(motionOf));
+      (type.effect as KeyframeEffect).setKeyframes(frames.map(typeAt));
+      for (const run of runs) Object.assign(run, range);
+    };
     const place = () => {
       queued = 0;
       // The screen's height without a phone's toolbars coming and going
@@ -80,7 +140,8 @@ export function TitleFlight({ text }: { text: string }) {
       if (!shown) shown = revealed(heading);
       if (progress < 1 && !shown) progress = 0;
       const state = flightState(progress);
-      if (state === "flying") {
+      if (timeline) layOut(screen);
+      else if (state === "flying") {
         // it leaves from wherever the page has carried the heading, so it only
         // ever rises faster than the words beneath it; on a phone the heading
         // reaches the nav early, and the copy waits there to finish shrinking
@@ -115,17 +176,18 @@ export function TitleFlight({ text }: { text: string }) {
       clearInterval(watch);
       clearTimeout(settle);
       if (queued) cancelAnimationFrame(queued);
+      runs.forEach((run) => run.cancel());
       delete root.dataset.title;
       root.style.removeProperty("--title-p");
       logo.inert = false;
     };
   }, [mounted]);
 
-  if (!mounted) return null;
+  if (!mounted || !layer) return null;
   return createPortal(
     <span ref={copy} className="title-flight text-display" aria-hidden="true">
       {text}
     </span>,
-    document.body,
+    layer,
   );
 }

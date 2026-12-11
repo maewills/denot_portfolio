@@ -127,7 +127,7 @@ test.describe("the bookmark hangs from the top of the page", () => {
   }
 
   for (const width of [390, 320]) {
-    test(`on a phone ${width} px wide too, it is threaded through the picker in the bar, the whole sheet on screen`, async ({ page }) => {
+    test(`on a phone ${width} px wide too, it hangs from the picker in the middle of the bar, the whole sheet on screen`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await firstVisit(page);
       const at = await layout(page);
@@ -136,9 +136,13 @@ test.describe("the bookmark hangs from the top of the page", () => {
       expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
       expect(at.ribbon.top).toBe(0);
       expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
+      // Centred on the screen; on the narrowest phone it gives way to the
+      // logo by a little rather than touch it (the bar's middle column).
+      expect(Math.abs(at.ribbon.middle - width / 2)).toBeLessThanOrEqual(width >= 375 ? 1 : 16);
       const sheet = await bookmark(page).boundingBox();
       expect(sheet!.x).toBeGreaterThanOrEqual(0);
       expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(sheet!.x + sheet!.width / 2 - at.ribbon.middle)).toBeLessThanOrEqual(1);
     });
   }
 });
@@ -148,33 +152,18 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
   const asked = (page: Page) => page.evaluate(() => window.localStorage.getItem("denot-season-asked"));
   type Rolled = { __rolledUp: () => number };
 
-  // How much of the sheet is rolled up, 0 to 1, read from the clip on its
-  // body: the bottom of inset(), as the browser gives it mid-animation
-  // ("83.5%", "-40px" or "calc(83.5% - 6.6px)").
+  // How much of the sheet is rolled up, 0 to 1, read from where its window
+  // stands: the body is drawn up out of sight by translateY(-height) and
+  // lowered to translateY(0) as it unrolls (the sheet inside counter-moves,
+  // so the paper itself keeps still).
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       const rolledUp = () => {
         const body = document.querySelector<HTMLElement>(".season-bookmark .bm-body");
-        const clip = body ? getComputedStyle(body).clipPath : "none";
-        if (!body || !clip.startsWith("inset(")) return 0;
-        const parts: string[] = [];
-        let depth = 0;
-        let part = "";
-        for (const ch of clip.slice(6, -1)) {
-          if (ch === "(") depth++;
-          if (ch === ")") depth--;
-          if (ch === " " && depth === 0) {
-            parts.push(part);
-            part = "";
-          } else part += ch;
-        }
-        parts.push(part);
-        const bottom = parts[2] ?? parts[0];
-        const percent = /(-?[\d.]+)%/.exec(bottom);
-        const inCalc = /([+-]) ([\d.]+)px/.exec(bottom);
-        const alone = /^(-?[\d.]+)px$/.exec(bottom);
-        const px = inCalc ? (inCalc[1] === "-" ? -1 : 1) * Number(inCalc[2]) : alone ? Number(alone[1]) : 0;
-        return Math.max(0, (percent ? Number(percent[1]) / 100 : 0) + px / body.offsetHeight);
+        if (!body || !body.offsetHeight) return 0;
+        const transform = getComputedStyle(body).transform;
+        const up = transform === "none" ? 0 : -new DOMMatrixReadOnly(transform).m42;
+        return Math.min(1, Math.max(0, up / body.offsetHeight));
       };
       Object.assign(window, { __rolledUp: rolledUp });
     });
@@ -268,8 +257,8 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await wheel(page);
     await stillOut(page);
     await page.clock.fastForward(STAY_MS);
-    // Halfway (400 ms in, timed in the page): the sheet is clipped from the
-    // bottom up, the paper roll on its way to the top.
+    // Halfway (400 ms in, timed in the page): the sheet is drawn up from the
+    // bottom, the paper roll on its way to the top.
     const halfwayThrough = page.evaluate(
       () =>
         new Promise<{ rolled: number; roll: number }>((resolve) => {

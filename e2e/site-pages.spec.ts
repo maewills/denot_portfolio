@@ -1039,7 +1039,7 @@ test.describe("the phone menu", () => {
     await expect(page.locator('nav [data-season-controls="nav"]')).toBeVisible();
   });
 
-  test("keeps the season picker in the bar, just left of the menu button, clear of the logo, a thumb's target each", async ({ page }) => {
+  test("keeps the season picker in the middle of the bar, clear of the logo and the menu button, a thumb's target each", async ({ page }) => {
     // a tall phone, an everyday one, the smallest still in use, and one held sideways
     for (const [width, height] of [
       [390, 844],
@@ -1069,12 +1069,13 @@ test.describe("the phone menu", () => {
       expect(at.pill.top, size).toBeGreaterThanOrEqual(at.bar.top);
       expect(at.pill.bottom, size).toBeLessThanOrEqual(at.bar.bottom);
       expect(Math.abs(middle(at.pill) - middle(at.button)), size).toBeLessThanOrEqual(1);
-      // just left of the menu button: a short way from its lines, never on them
-      const gap = at.lines.left - at.pill.right;
-      expect(gap, size).toBeGreaterThanOrEqual(16);
-      expect(gap, size).toBeLessThanOrEqual(40);
-      // clear of the logo, and nothing wider than the page
+      // in the middle of the screen; on the narrowest phone it gives way to
+      // the logo by a little (the bar's middle column), never onto it
+      const offCentre = Math.abs(at.pill.left + at.pill.width / 2 - width / 2);
+      expect(offCentre, size).toBeLessThanOrEqual(width >= 375 ? 1 : 16);
+      // clear of the logo and of the menu button's lines, and nothing wider than the page
       expect(at.pill.left - at.logo.right, size).toBeGreaterThanOrEqual(16);
+      expect(at.lines.left - at.pill.right, size).toBeGreaterThanOrEqual(16);
       expect(at.scroll, size).toBe(0);
       // each season a target a thumb can find: 44 px tall, side by side, none overlapping
       expect(at.targets, size).toHaveLength(4);

@@ -825,13 +825,14 @@ test.describe("the picker", () => {
     }
   });
 
-  test("sits in the bar on a phone, just left of the menu button, and not in the menu", async ({ page }) => {
+  test("sits in the middle of the bar on a phone, and not in the menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await returning(page);
     await page.goto("/about");
     const controls = navControls(page);
     await expect(controls).toBeVisible();
     const [picker, button] = await Promise.all([controls.boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    expect(Math.abs(picker!.x + picker!.width / 2 - 195)).toBeLessThanOrEqual(1);
     expect(picker!.x + picker!.width).toBeLessThan(button!.x);
     // each season 44 px tall to tap
     const target = await controls.getByRole("radio", { name: "Winter" }).boundingBox();

@@ -69,15 +69,29 @@ describe("flyLeaf", () => {
 });
 
 describe("unroll", () => {
-  it("opens the sheet's clip while its roll runs down the sheet's height, then swings the card once both are nearly done", () => {
+  it("opens the sheet's window down over it while the sheet stands still, its roll running down the sheet's height, then swings the card once all are nearly done", () => {
     const card = animated(240);
     const body = animated();
+    const sheet = animated();
     const roll = animated();
-    const runs = unroll(card.element, body.element, roll.element);
-    expect(runs).toEqual([body.runs[0], roll.runs[0], card.runs[0]]);
-    expect(body.runs[0].keyframes.map((frame) => frame.clipPath)).toEqual(["inset(0 -40px 100% -40px)", "inset(0 -40px -40px -40px)"]);
+    const runs = unroll(card.element, body.element, sheet.element, roll.element);
+    expect(runs).toEqual([body.runs[0], sheet.runs[0], roll.runs[0], card.runs[0]]);
+    // the window starts a whole sheet above the page, the sheet a whole sheet below it: together, where they rest
+    expect(body.runs[0].keyframes.map((frame) => frame.transform)).toEqual(["translateY(-240px)", "translateY(0px)"]);
+    expect(sheet.runs[0].keyframes.map((frame) => frame.transform)).toEqual(["translateY(240px)", "translateY(0px)"]);
+    // all three in step: the same length and the same easing, so the sheet never moves
+    for (const run of [sheet.runs[0], roll.runs[0]]) expect(run.options).toEqual(body.runs[0].options);
     expect(roll.runs[0].keyframes.at(-1)?.transform).toBe("translateY(240px) scaleY(.2)");
     expect(card.runs[0].options.delay).toBeLessThan(Number(body.runs[0].options.duration));
+  });
+
+  it("moves nothing but transforms and opacity, which a phone plays on its compositor", () => {
+    const card = animated(240);
+    const parts = [card, animated(), animated(), animated()];
+    unroll(card.element, parts[1].element, parts[2].element, parts[3].element);
+    const moved = new Set(parts.flatMap((part) => part.runs.flatMap((run) => run.keyframes.flatMap((frame) => Object.keys(frame)))));
+    moved.delete("offset");
+    expect([...moved].sort()).toEqual(["opacity", "transform"]);
   });
 });
 
@@ -85,11 +99,13 @@ describe("rollUp", () => {
   it("rolls a settled sheet back up from the foot, holding there, and says when it is gone", async () => {
     const card = animated(180);
     const body = animated();
+    const sheet = animated();
     const roll = animated();
     const gone = vi.fn();
-    rollUp(card.element, body.element, roll.element, [], gone);
-    expect(body.runs[0].options).toMatchObject({ duration: ROLL_UP_MS, fill: "forwards" });
-    expect(body.runs[0].keyframes.at(-1)?.clipPath).toBe("inset(0 -40px 100% -40px)");
+    rollUp(card.element, body.element, sheet.element, roll.element, [], gone);
+    for (const part of [body, sheet]) expect(part.runs[0].options).toMatchObject({ duration: ROLL_UP_MS, fill: "forwards" });
+    expect(body.runs[0].keyframes.at(-1)?.transform).toBe("translateY(-180px)");
+    expect(sheet.runs[0].keyframes.at(-1)?.transform).toBe("translateY(180px)");
     expect(roll.runs[0].keyframes[0].transform).toBe("translateY(180px) scaleY(.2)");
     expect(gone).not.toHaveBeenCalled();
     roll.runs[0].finish();
@@ -100,21 +116,24 @@ describe("rollUp", () => {
   it("turns a sheet still unrolling round, faster, from where it has got to, and starts nothing new", () => {
     const card = animated();
     const body = animated();
+    const sheet = animated();
     const roll = animated();
-    const sheet = fakeAnimation([], {}, "running");
-    const sheetRoll = fakeAnimation([], {}, "running");
+    const opening = fakeAnimation([], {}, "running");
+    const rising = fakeAnimation([], {}, "running");
+    const rolling = fakeAnimation([], {}, "running");
     const swing = fakeAnimation([], {}, "idle");
     const gone = vi.fn();
-    rollUp(card.element, body.element, roll.element, [sheet, sheetRoll, swing] as unknown as Animation[], gone);
-    for (const run of [sheet, sheetRoll]) {
+    rollUp(card.element, body.element, sheet.element, roll.element, [opening, rising, rolling, swing] as unknown as Animation[], gone);
+    for (const run of [opening, rising, rolling]) {
       expect(run.reverse).toHaveBeenCalledTimes(1);
       expect(run.playbackRate).toBe(1.4);
       expect(run.effect.updateTiming).toHaveBeenCalledWith({ fill: "both" });
     }
     expect(swing.reverse).not.toHaveBeenCalled();
     expect(body.runs).toHaveLength(0);
+    expect(sheet.runs).toHaveLength(0);
     expect(roll.runs).toHaveLength(0);
-    sheet.onfinish?.();
+    opening.onfinish?.();
     expect(gone).toHaveBeenCalledTimes(1);
   });
 });

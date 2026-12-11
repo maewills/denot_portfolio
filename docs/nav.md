@@ -3,7 +3,7 @@
 The bar along the top of every page but the link-in-bio page: the logo,
 four links (Intro, Work, About, Field Notes), and the season picker. On a
 phone the links are in a menu behind a button, and the picker stays in the
-bar, just left of that button.
+bar, in its middle.
 
 Festive is not in the nav. It is the lightbulb in the bottom right-hand
 corner ([seasons.md](seasons.md)), in a landmark of its own.
@@ -21,14 +21,24 @@ columns give way rather than overlap.
 
 ## On a phone: the bar
 
-The logo on the left; on the right the season picker, then the menu
-button. The picker is drawn as on a desktop (on the narrowest phones,
-under 360 px, its glyphs a little smaller, so the pill keeps clear of the
-logo), and each season is still a target a thumb can find: its radio runs
-above and below the pill to 44 px tall (`seasons.css`, "Picker"). So a
-season is one tap away, with no menu to open first. It stays in the bar
-while the menu is open, and the opening bookmark hangs from it on a phone
-as on a desktop ([seasons.md](seasons.md)).
+The logo on the left, the season picker in the middle, the menu button on
+the right. The bar keeps the desktop's three columns, the outer two of
+equal width, and the picker takes the middle one, so it sits at the centre
+of the screen, and the opening bookmark hangs from it there
+([seasons.md](seasons.md)). On the narrowest phones (320 px) the outer
+columns give way and the picker sits a little right of centre, 16 px clear
+of the logo, rather than touch it. The picker is drawn as on a desktop
+(under 360 px its glyphs a little smaller), and each season is still a
+target a thumb can find: its radio runs above and below the pill to 44 px
+tall (`seasons.css`, "Picker"). So a season is one tap away, with no menu
+to open first. It stays in the bar while the menu is open.
+
+Once the page has scrolled, or while the menu is open, the bar has its
+paper and says so (`data-paper` on the nav); the picker then takes the
+bar's paper too (`seasons.css`), so the home page's title, rising into the
+logo behind it, passes cleanly under it ([title-flight.md](title-flight.md)).
+Until 11 December 2026 the picker sat at the right, just left of the menu
+button.
 
 ## On a phone: the menu
 
@@ -98,7 +108,8 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
   phone menu" (one sheet with the bar, to the foot of the screen; the
   chapters, their numbers and size; no picker on it; the picker in the bar
   at 390 x 844, 375 x 667, 320 x 568 and 740 x 360, on the menu button's
-  middle line, 16 to 40 px from its lines and at least 16 px from the logo,
+  middle line, at the centre of the screen (within 16 px at 320), at least
+  16 px from the logo and from the menu button's lines,
   each season 44 px tall, and a tap changing the season with the menu
   closed and open; at 390 x 844, 375 x 667 and 320 x 568, every part on
   the logo's left edge, Contents's rules, a sprig 10 px into each corner

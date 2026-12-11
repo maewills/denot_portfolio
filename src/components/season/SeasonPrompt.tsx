@@ -126,9 +126,10 @@ export function SeasonPrompt({ words }: { words: Words }) {
   const [drop, setDrop] = useState(64);
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const rollRef = useRef<HTMLDivElement>(null);
   const leafRef = useRef<HTMLImageElement>(null);
-  /** The unrolling (sheet, roll, swing), so rolling up can turn it round. */
+  /** The unrolling (window, sheet, roll, swing), so rolling up can turn it round. */
   const unrollRef = useRef<Animation[]>([]);
   /** While it is out (shown, and not yet answered, rolled up or left behind): this time out. Else null. */
   const outingRef = useRef<Outing | null>(null);
@@ -212,11 +213,12 @@ export function SeasonPrompt({ words }: { words: Words }) {
       (active as HTMLElement).blur();
     }
     const body = bodyRef.current;
+    const sheet = sheetRef.current;
     const roll = rollRef.current;
-    if (!card || !body || !roll || prefersReducedMotion() || !canAnimate(card)) return setOpen(false);
+    if (!card || !body || !sheet || !roll || prefersReducedMotion() || !canAnimate(card)) return setOpen(false);
 
     setLeaving(true);
-    rollUp(card, body, roll, unrollRef.current, () => {
+    rollUp(card, body, sheet, roll, unrollRef.current, () => {
       card.style.visibility = "hidden"; // no flash of the whole sheet before it unmounts
       setLeaving(false);
       setOpen(false);
@@ -229,8 +231,9 @@ export function SeasonPrompt({ words }: { words: Words }) {
     if (!open) return;
     const card = cardRef.current;
     const body = bodyRef.current;
+    const sheet = sheetRef.current;
     const roll = rollRef.current;
-    if (!card || !body || !roll) return;
+    if (!card || !body || !sheet || !roll) return;
     // Take focus only if the visitor is not already somewhere else. The
     // bookmark itself takes it, so a screen reader reads it out and Tab goes
     // on to its first switch, with no ring drawn round a switch nobody chose.
@@ -240,7 +243,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
     // it as though it had been there all along.
     const stopWatching = keepFocusFrom(card);
     if (prefersReducedMotion() || !canAnimate(card)) return stopWatching;
-    const runs = unroll(card, body, roll);
+    const runs = unroll(card, body, sheet, roll);
     unrollRef.current = runs;
     return () => {
       stopWatching();
@@ -360,33 +363,36 @@ export function SeasonPrompt({ words }: { words: Words }) {
           style={{ right, "--bm-drop": `${drop}px` } as React.CSSProperties}
         >
           <div ref={bodyRef} className="bm-body">
-            {/* Sewn in at the top edge of the page, like a book's ribbon at its
-                headband; it runs behind the season picker, its clasp. */}
-            <i className="bm-headband" aria-hidden="true" />
-            <div className="bm-ribbon" aria-hidden="true" />
-            {/* One sheet of paper, printed: the site's corner sprigs and swash in
-                pumpkin, a double rule round it, and its switch. */}
-            <div className="bm-paper">
-              <i className="bm-corner bm-corner-tl" aria-hidden="true" />
-              <i className="bm-corner bm-corner-tr" aria-hidden="true" />
-              <i className="bm-corner bm-corner-br" aria-hidden="true" />
-              <i className="bm-corner bm-corner-bl" aria-hidden="true" />
-              <p id="season-bookmark-title" className="bm-motto">
-                {t("nav.season.prompt.motto.1")}
-                <br />
-                {t("nav.season.prompt.motto.2")}
-                <br />
-                {t("nav.season.prompt.motto.3")}
-                <br />
-                {t("nav.season.prompt.motto.4")}
-              </p>
-              <span className="orn-flourish bm-flourish" aria-hidden="true" />
-              <div className="bm-row">
-                <span>
-                  <b>{t("nav.season.prompt.update")}</b>
-                  <small>{fillIn(t("nav.season.prompt.update.switch"), { season: t(`nav.season.${outside}`).toLowerCase() })}</small>
-                </span>
-                <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
+            {/* The sheet: it stands still as its window opens down over it (bookmark-motion.ts). */}
+            <div ref={sheetRef} className="bm-sheet">
+              {/* Sewn in at the top edge of the page, like a book's ribbon at its
+                  headband; it runs behind the season picker, its clasp. */}
+              <i className="bm-headband" aria-hidden="true" />
+              <div className="bm-ribbon" aria-hidden="true" />
+              {/* One sheet of paper, printed: the site's corner sprigs and swash in
+                  pumpkin, a double rule round it, and its switch. */}
+              <div className="bm-paper">
+                <i className="bm-corner bm-corner-tl" aria-hidden="true" />
+                <i className="bm-corner bm-corner-tr" aria-hidden="true" />
+                <i className="bm-corner bm-corner-br" aria-hidden="true" />
+                <i className="bm-corner bm-corner-bl" aria-hidden="true" />
+                <p id="season-bookmark-title" className="bm-motto">
+                  {t("nav.season.prompt.motto.1")}
+                  <br />
+                  {t("nav.season.prompt.motto.2")}
+                  <br />
+                  {t("nav.season.prompt.motto.3")}
+                  <br />
+                  {t("nav.season.prompt.motto.4")}
+                </p>
+                <span className="orn-flourish bm-flourish" aria-hidden="true" />
+                <div className="bm-row">
+                  <span>
+                    <b>{t("nav.season.prompt.update")}</b>
+                    <small>{fillIn(t("nav.season.prompt.update.switch"), { season: t(`nav.season.${outside}`).toLowerCase() })}</small>
+                  </span>
+                  <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
+                </div>
               </div>
             </div>
           </div>
