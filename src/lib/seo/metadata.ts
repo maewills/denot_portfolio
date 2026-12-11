@@ -125,6 +125,13 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
   };
 }
 
+/** A hook or a tagline as a sentence, for words that follow it in a
+ *  description (`{sentence}`): ended with a full stop unless it ends one already. */
+export function asSentence(words: string): string {
+  const said = words.trim();
+  return !said || /[.!?\u2026]["'\u2019\u201d)]*$/.test(said) ? said : `${said}.`;
+}
+
 /**
  * A case study's metadata (/work/<id>): the title and description are written
  * around the project's own name and hook, on the page and on its share card.
@@ -133,7 +140,8 @@ export function pageMetadata(content: Pick<SiteContent, "copy" | "pictures">, pa
  */
 export function workMetadata(content: Pick<SiteContent, "copy" | "pictures">, project: { id: string }, path: string): Metadata {
   const t = copyReader(content.copy);
-  const values = { name: t(projectKey(project.id, "name")), hook: t(projectKey(project.id, "hook")) };
+  const hook = t(projectKey(project.id, "hook"));
+  const values = { name: t(projectKey(project.id, "name")), hook, sentence: asSentence(hook) };
   return studyMetadata(content, fillIn(t("meta.work.title"), values), fillIn(t("meta.work.description"), values), path);
 }
 
@@ -150,7 +158,7 @@ export function entryMetadata(
   path: string,
 ): Metadata {
   const t = copyReader(content.copy);
-  const values = { name: entry.name, hook: entry.tagline, kind: entry.kind };
+  const values = { name: entry.name, hook: entry.tagline, sentence: asSentence(entry.tagline), kind: entry.kind };
   const title = fillIn(t(entry.clientWork ? "meta.work.client.title" : "meta.work.title"), values);
   const metadata = studyMetadata(content, title, fillIn(t("meta.work.description"), values), path);
   if (!entry.clientWork) return metadata;

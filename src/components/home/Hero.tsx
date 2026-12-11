@@ -221,7 +221,7 @@ export function Hero({ words }: { words: Words }) {
         style={{
           top: "0%",
           bottom: "0%",
-          backgroundImage: "url('/scenes/hero-landscape.png')",
+          backgroundImage: "url('/scenes/hero-landscape.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center 60%",
           filter: "var(--hero-grade)",
@@ -236,7 +236,7 @@ export function Hero({ words }: { words: Words }) {
         style={{
           top: "0%",
           bottom: "0%",
-          backgroundImage: "url('/scenes/hero-landscape.png')",
+          backgroundImage: "url('/scenes/hero-landscape.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center 50%",
           filter: "var(--hero-grade-soft)",

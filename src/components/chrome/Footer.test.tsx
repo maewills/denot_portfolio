@@ -49,7 +49,7 @@ describe("Footer", () => {
   it("piles autumn's leaves: nine with six scattered leaves on a desktop, five and none on a phone", () => {
     const desktop = imgs(autumn(draw(false)));
     expect(desktop.filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toHaveLength(9);
-    expect(desktop.filter((i) => /^\/seasons\/autumn\/leaf-\d+\.png$/.test(i.getAttribute("src")!))).toHaveLength(6);
+    expect(desktop.filter((i) => /^\/seasons\/autumn\/leaf-\d+\.webp$/.test(i.getAttribute("src")!))).toHaveLength(6);
     const phone = imgs(autumn(draw(true)));
     expect(phone).toHaveLength(5);
     expect(phone.every((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toBe(true);

@@ -68,7 +68,7 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
             <div ref={draggerRef} className={`dragger ${styles.dragger}`}>
               <div className="slide-sign" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small painted sign, drawn at its own size */}
-                <img src="/slider/sign.png" alt="" width={300} height={200} draggable={false} />
+                <img src="/slider/sign.webp" alt="" width={300} height={200} draggable={false} />
                 <span>{t("xd.handle.sign")}</span>
               </div>
             </div>

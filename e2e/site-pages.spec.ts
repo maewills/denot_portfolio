@@ -303,6 +303,18 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect(handle.headers().location).toBe("/links");
   });
 
+  test("the paintings' PNG addresses land on their WebP for good, and no page names its server", async ({ request }) => {
+    // scripts/pictures.ts encodes them; next.config.ts keeps the old addresses
+    const leaf = await request.get("/seasons/autumn/leaf-3.png", { maxRedirects: 0 });
+    expect(leaf.status()).toBe(308);
+    expect(leaf.headers().location).toBe("/seasons/autumn/leaf-3.webp");
+    const hero = await request.get("/scenes/hero-landscape.png");
+    expect(hero.status()).toBe(200);
+    expect(hero.headers()["content-type"]).toBe("image/webp");
+    const home = await request.get("/");
+    expect(home.headers()["x-powered-by"]).toBeUndefined();
+  });
+
   test("the drawn share card never replaces a picture set in Notion", async ({ page }) => {
     // the stand-in Notion has a picture for the whole site: every page about Megan shares it
     await page.goto("/about");
@@ -869,7 +881,7 @@ test.describe("the fonts", { tag: "@smoke" }, () => {
     }
   });
 
-  test("keep Fraunces's optical size and softness, and its weights and italic", async ({ page }) => {
+  test("keep Fraunces's optical size, weights and italic, and leave out its softness", async ({ page }) => {
     await page.goto("/about");
     const specimen = (id: string, css: string) =>
       page.evaluate(
@@ -904,8 +916,8 @@ test.describe("the fonts", { tag: "@smoke" }, () => {
 
     // the hero title's flight sets "opsz" (src/components/home/TitleFlight.tsx): small sizes are drawn wider
     expect(await width("opsz9")).toBeGreaterThan((await width("opsz144")) * 1.1);
-    // softness rounds the same letters without moving them much: it shows in the pixels
-    expect((await look("soft0")).equals(await look("soft100"))).toBe(false);
+    // softness is not shipped (fonts.ts): nothing sets it, and its files weigh twice as much
+    expect((await look("soft0")).equals(await look("soft100"))).toBe(true);
     expect(await width("black")).toBeGreaterThan((await width("light")) * 1.05);
     expect(await page.evaluate(() => document.fonts.check('italic 400 48px "Fraunces"'))).toBe(true);
     expect(

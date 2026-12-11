@@ -2,7 +2,7 @@
 Reads the tree tops out of the landscape illustrations, for the Festive
 lights and blossom to sit on (src/lib/season/scene/scenery.ts, docs/seasons.md).
 
-    python3 scripts/foliage-mask.py public [preview-dir] [--json out.json]
+    python3 scripts/foliage-mask.py art [preview-dir] [--json out.json]
 
 Prints each picture's mask as the rows of HERO_MASK / ABOUT_MASK: 64 x 43
 cells, "1" where the cell is foliage. A cell counts when most of it is the

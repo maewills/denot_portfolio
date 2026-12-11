@@ -3268,6 +3268,11 @@ html[data-menu="open"] .cookie-pocket {
   display: block;
   width: 100%;
 }
+/* A film's box is a film's shape from the start, not the 2:1 a browser
+   gives one it knows nothing of; its own shape takes over once known. */
+.fn-prose video.n-media {
+  aspect-ratio: auto 16 / 9;
+}
 .fn-prose .n-bookmark {
   position: relative;
   display: flex;
@@ -3499,7 +3504,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ── Experience Design slider: the sign at the page's edge ─────────────────
-   A painted wooden arrow (public/slider/sign.png, 300 × 200, drawn at half
+   A painted wooden arrow (public/slider/sign.webp, 300 × 200, drawn at half
    size for sharp screens), lettered by hand in ink: the word sits on the
    plank, between its nails, and the wood shows through it. */
 .slide-sign {

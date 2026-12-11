@@ -7,6 +7,9 @@
  * That request is the only one: visitors get the files from the site itself
  * (e2e/site-pages.spec.ts holds that no page asks Google for anything).
  */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { getFontAxes } from "next/dist/compiled/@next/font/dist/google/get-font-axes";
 import { getGoogleFontsUrl } from "next/dist/compiled/@next/font/dist/google/get-google-fonts-url";
 import { validateGoogleFontFunctionCall } from "next/dist/compiled/@next/font/dist/google/validate-google-font-function-call";
@@ -47,12 +50,21 @@ describe("the site's typefaces (src/app/fonts.ts)", () => {
     for (const loader of calls.keys()) expect(built(loader).options.display).toBe("swap");
   });
 
-  it("take Fraunces whole: variable, roman and italic, with its optical size and softness", () => {
-    // The page used to ask Google for the same axes with weight cut to 300..900;
-    // the variable font carries 100..900, and the site sets 300 to 900.
+  it("take Fraunces variable, roman and italic, with its optical size, not its softness", () => {
+    // The variable font carries 100..900, and the site sets 300 to 900. Its
+    // softness axis is left at its default, so the files are half the weight.
     expect(built("Fraunces").url).toBe(
-      "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,100..900,0..100;1,9..144,100..900,0..100&display=swap",
+      "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap",
     );
+  });
+
+  it("are asked for no axis the font is not given: nothing sets Fraunces' softness", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+    const setters = walk(path.resolve(__dirname, ".."))
+      .filter((file) => /\.(css|tsx?)$/.test(file) && !/fonts(\.test)?\.ts$/.test(file))
+      .filter((file) => /["']SOFT["']/.test(readFileSync(file, "utf8")));
+    expect(setters).toEqual([]);
   });
 
   it("take Ysabeau Office variable, roman and italic", () => {

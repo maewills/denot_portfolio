@@ -155,7 +155,7 @@ or reword around it, freely.
 | `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |
 | `book.visit`, `book.visit.label`, `study.visit`, `study.visit.label` | `{site}`: the project's `site`, such as "starboardmanifest.com" |
 | `study.nextStudy` | `{name}`: a project's name |
-| `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline) |
+| `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline); `{sentence}`: the hook ended with a full stop, for words after it |
 | `meta.work.client.title` | `{kind}`: the kind of client work ("Learning programme"), its page title in place of a name, so no title names a client |
 | `study.entry.kicker` | `{chapter}`: the Work page chapter a piece of work is filed under |
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |

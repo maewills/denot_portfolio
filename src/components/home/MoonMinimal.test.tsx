@@ -32,7 +32,7 @@ describe("MoonMinimal", () => {
   it("is up at once, named by the words it is given", () => {
     expect(moon()!.style.opacity).toBe("0.85");
     const img = moon()!.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe("/scenes/moon.png");
+    expect(img.getAttribute("src")).toBe("/scenes/moon.webp");
     expect(img.getAttribute("alt")).toBe("The moon");
   });
 

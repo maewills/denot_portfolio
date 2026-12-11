@@ -10,6 +10,7 @@ import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { noSuchPage } from "@/lib/content/missing";
 import { getNoteBody, getSiteContent } from "@/lib/content/store";
+import { withPictureSizes } from "@/lib/content/note-pictures";
 import { pagePicture } from "@/lib/seo/metadata";
 import { fillIn } from "@/lib/copy/reader";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
@@ -104,7 +105,8 @@ export default async function FieldNotePage(props: Props) {
   const note = findNote(notes, await slugOf(props));
   if (!note) noSuchPage(content);
 
-  const blocks = await getNoteBody(note);
+  // each picture with its file's size, so the text under it never jumps
+  const blocks = await withPictureSizes(await getNoteBody(note));
   const ctx = makeContext(blocks, (id) => urlForNotionId(live, id), blockLabels(t));
   const words = blocksText(blocks);
   const minutes = readingMinutes(words);

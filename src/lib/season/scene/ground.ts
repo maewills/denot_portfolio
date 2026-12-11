@@ -11,7 +11,7 @@ import { NON_AUTUMN_SEASONS, type NonAutumnSeason } from "../season";
 /**
  * Illustrated ground per season, replacing the drawn stand-in. Each entry
  * takes the place of the autumn piles one for one: `main` wherever
- * "seasons/autumn/pile-main.png" is used and `second` for "seasons/autumn/pile-alt.png"
+ * "seasons/autumn/pile-main.webp" is used and `second` for "seasons/autumn/pile-alt.webp"
  * (1024 x 1403, transparent); with no `second`, `main` stands in for both.
  * `main` may list several pictures; the piles take them in turn. With no
  * `main` the season has no piles: its tufts are its ground (summer).

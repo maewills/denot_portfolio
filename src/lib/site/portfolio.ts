@@ -201,7 +201,7 @@ export const ENTRIES: WorkEntry[] = [
   {
     slug: "oracle-cards",
     theme: "small-worlds",
-    image: "/scenes/moon.png",
+    image: "/scenes/moon.webp",
     shots: {
       desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
       phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },

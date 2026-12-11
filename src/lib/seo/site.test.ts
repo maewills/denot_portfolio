@@ -280,7 +280,7 @@ describe("client work is low key", () => {
     const oracle = entriesWithWords(defaults).find((entry) => entry.slug === "oracle-cards")!;
     const meta = entryMetadata(EMPTY, oracle, entryUrl(oracle));
     expect(meta.title).toBe("The Sailor's Oracle: case study - Denot");
-    expect(meta.description).toBe("Sixteen cards from sailor tattoo lore");
+    expect(meta.description).toBe("Sixteen cards from sailor tattoo lore. A case study by Megan Aileen Williams.");
     expect(meta.alternates).toEqual({ canonical: "/work/oracle-cards" });
     expect(meta.robots).toBeUndefined();
     for (const page of ["about", "cv", "portfolio", "art", "links"] as const) {

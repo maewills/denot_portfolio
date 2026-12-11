@@ -35,7 +35,7 @@ export function MoonMinimal({ alt }: { alt: string }) {
       }}
     >
       <Image
-        src="/scenes/moon.png"
+        src="/scenes/moon.webp"
         alt={alt}
         width={160}
         height={160}

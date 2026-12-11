@@ -11,7 +11,7 @@ import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 vi.mock("@/lib/analytics", () => ({ EVENTS: {}, track: vi.fn() }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
-  default: ({ src, alt, className }: { src: string; alt: string; className?: string }) => <img src={src} alt={alt} className={className} />,
+  default: ({ src, alt, className, loading }: { src: string; alt: string; className?: string; loading?: "eager" | "lazy" }) => <img src={src} alt={alt} className={className} loading={loading} />,
 }));
 
 import { FestiveButton, scrolledPast } from "./FestiveButton";
@@ -77,6 +77,8 @@ describe("the Festive lightbulb", () => {
     const bulb = button.querySelector("img")!;
     expect(bulb.getAttribute("src")).toBe("/festive/lightbulb.png");
     expect(bulb.getAttribute("alt")).toBe("");
+    // on the first screen, so never left to load when it nears it
+    expect(bulb.getAttribute("loading")).toBe("eager");
     expect(button.textContent).toBe("");
   });
 

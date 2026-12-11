@@ -31,7 +31,7 @@ describe("scripts/cli.ts", () => {
     }) as never);
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => runScript(["node", "vite-node", "nope"])).toThrow("exit 1");
-    expect(said.mock.calls[0][0]).toBe('No script called "nope". The scripts: brand, frames, notion-page-body, notion-seed-copy, season-lights, season-tokens.');
+    expect(said.mock.calls[0][0]).toBe('No script called "nope". The scripts: brand, frames, notion-page-body, notion-seed-copy, pictures, season-lights, season-tokens.');
   });
 
   it("imports no script until one is run", async () => {

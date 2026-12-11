@@ -17,12 +17,15 @@ import { Fraunces, Reenie_Beanie, Ysabeau_Office } from "next/font/google";
  * moment before they arrive, so the text does not jump when they swap in.
  */
 
-/** Display: variable, with its optical size and softness axes, roman and
- *  italic. Weights 100 to 900 come with the variable font; the site sets 300 to 900. */
+/** Display: variable, with its optical size axis, roman and italic. Weights
+ *  100 to 900 come with the variable font; the site sets 300 to 900. Its
+ *  softness axis (SOFT) is left out: nothing sets it, its default (0) is
+ *  what every page draws, and without it the Latin files weigh half as much
+ *  (149 KB to 82 KB italic, 121 KB to 67 KB roman) for the same pixels. */
 export const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  axes: ["opsz", "SOFT"],
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-fraunces",
 });

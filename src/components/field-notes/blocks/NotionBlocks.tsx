@@ -348,10 +348,13 @@ function Block({ block, tracks, ctx }: { block: ReadBlock; tracks?: ReadBlock[];
       // without one, the caption under the picture is its description, read
       // once, so the picture itself is not announced a second time
       const { caption, alt } = splitCaption(p.caption);
+      // its file's size, where read (src/lib/content/note-pictures.ts), keeps
+      // its place on the page before it arrives
+      const size = p.size ? { width: p.size.width, height: p.size.height } : {};
       return (
         <Figure block={block} ctx={ctx} caption={caption} className="n-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...pictureProps(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} alt={alt ?? ""} />
+          <img {...pictureProps(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} {...size} alt={alt ?? ""} />
         </Figure>
       );
     }

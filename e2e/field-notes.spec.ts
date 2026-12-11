@@ -159,6 +159,44 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(0);
   });
 
+  test("a picture in a note keeps its place before it arrives, at its file's shape", async ({ page }) => {
+    // the picture held back at the door until its box has been measured
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/media\/[^/]+\/image\?w=/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/field-notes/haunting-the-grid", { waitUntil: "domcontentloaded" });
+    const img = page.getByRole("img", { name: "A pencil grid on parchment under a crescent moon" });
+    await img.scrollIntoViewIfNeeded();
+    const box = () => img.evaluate((el: HTMLImageElement) => ({ complete: el.complete && el.naturalWidth > 0, height: el.getBoundingClientRect().height, width: Number(el.getAttribute("width")), tall: Number(el.getAttribute("height")), natural: el.naturalWidth / (el.naturalHeight || 1) }));
+    const waiting = await box();
+    expect(waiting.complete).toBe(false);
+    expect(waiting.width).toBeGreaterThan(0);
+    // its box is already as tall as the picture will be, not a line high
+    expect(waiting.height).toBeGreaterThan(100);
+
+    release();
+    await expect.poll(async () => (await box()).complete).toBe(true);
+    const arrived = await box();
+    // the size the page was told is the file's own
+    expect(arrived.natural).toBeCloseTo(waiting.width / waiting.tall, 2);
+    // and nothing moved when it came
+    expect(Math.abs(arrived.height - waiting.height)).toBeLessThan(1);
+  });
+
+  test("a film uploaded to a note holds a film's shape before it knows its own", async ({ page }) => {
+    // the film's file never answered, so the browser cannot know its shape
+    await page.route("**/media/**", (route) => (route.request().resourceType() === "media" ? undefined : route.continue()));
+    await page.goto("/field-notes/haunting-the-grid", { waitUntil: "domcontentloaded" });
+    const film = page.locator("video.n-media");
+    await film.scrollIntoViewIfNeeded();
+    const box = await film.evaluate((video: HTMLVideoElement) => ({ known: video.videoWidth > 0, ratio: video.getBoundingClientRect().width / video.getBoundingClientRect().height }));
+    expect(box.known).toBe(false);
+    expect(box.ratio).toBeCloseTo(16 / 9, 1);
+  });
+
     test("a tag page lists the notes under it", async ({ page }) => {
     await page.goto("/field-notes/tag/process");
     await expect(page.getByRole("heading", { level: 1, name: "Process" })).toBeVisible();

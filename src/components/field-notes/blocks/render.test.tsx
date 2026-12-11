@@ -7,6 +7,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn, revalidateTag: () => {} }));
+
 // React cannot render an async component to static markup: the code block is
 // drawn by its synchronous half here, and highlighting is tested on its own
 vi.mock("./CodeBlock", async () => {
@@ -20,6 +22,7 @@ import type { Paginated } from "@/lib/notion/types";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { makeT } from "@/lib/copy/words";
 import { blockLabels, makeContext } from "./context";
+import { withPictureSizes } from "@/lib/content/note-pictures";
 
 const labels = blockLabels(makeT(DEFAULT_COPY));
 import { NotionBody } from "./NotionBlocks";
@@ -82,6 +85,12 @@ describe("NotionBody", () => {
     expect(html).toMatch(/<img src="\/media\/[^"]+\/image\?w=1280" srcSet="[^"]+" sizes="\(min-width: 760px\) 680px, 100vw" loading="lazy" decoding="async" alt="A pencil grid on parchment under a crescent moon"\/>/);
     expect(html).toContain('<figcaption class="n-caption">The first sketch, at midnight.</figcaption>');
     expect(html).toMatch(/<a href="\/media\/[^"]+\/grid-template\.pdf" class="n-file">/);
+  });
+
+  it("gives a picture its file's size, once read, so the text under it keeps its place", async () => {
+    const blocks = await withPictureSizes(await fetchBlockTree(page("Haunting the grid").id, list), async () => ({ width: 1600, height: 1000 }));
+    const sized = renderToStaticMarkup(<NotionBody blocks={blocks} ctx={makeContext(blocks, () => undefined, labels)} font="default" />);
+    expect(sized).toMatch(/<img src="\/media\/[^"]+\/image\?w=1280" srcSet="[^"]+" sizes="[^"]+" loading="lazy" decoding="async" width="1600" height="1000" alt="A pencil grid on parchment under a crescent moon"\/>/);
   });
 
   it("loads nothing from YouTube until the reader presses play", () => {

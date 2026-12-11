@@ -351,7 +351,7 @@
   width: 160px;
   height: 160px;
   transform: translateX(-50%);
-  background: url("/scenes/moon.png") center / contain no-repeat;
+  background: url("/scenes/moon.webp") center / contain no-repeat;
   opacity: 0.85;
   filter: drop-shadow(0 0 30px #fff) brightness(1.5) contrast(1.3) saturate(1.2);
 }
@@ -364,6 +364,9 @@
   top: 0;
   width: 46px;
   height: auto;
+  /* its picture's shape, so its box is known before it loads (lazy, as it
+     is hidden on a phone; public/seasons/autumn/leaf-3.webp, 256 x 351) */
+  aspect-ratio: 256 / 351;
   z-index: 80;
   pointer-events: none;
   opacity: 0;
@@ -750,7 +753,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 /* The paper colour is part of the picture: its left half fades into it, and
    the season's grade tints both together. */
 .season-band-bg {
-  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.png") center / cover no-repeat;
+  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.webp") center / cover no-repeat;
   filter: var(--scene-grade);
 }
 /* Pieces fade out under the words, which sit on the left */

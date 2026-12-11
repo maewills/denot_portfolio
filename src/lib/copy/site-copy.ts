@@ -129,7 +129,7 @@ const WRITTEN = {
 
   // A case study, as a panel over the book or at /work/<id> (src/components/case-study)
   "meta.work.title": "{name}: case study - Denot",
-  "meta.work.description": "{hook}",
+  "meta.work.description": "{sentence} A case study by Megan Aileen Williams.",
   // client work's case study: a title that names no client (src/lib/site/portfolio.ts)
   "meta.work.client.title": "{kind}: case study - Denot",
   "study.kicker": "Case study {n} of {count}",
@@ -224,7 +224,7 @@ const WRITTEN = {
   "cookie.status": "Analytics are currently",
   "cookie.status.on": "on",
   "cookie.status.off": "off",
-  "cookie.learnMore": "Learn more",
+  "cookie.learnMore": "Read the privacy policy",
   "cookie.accept": "Accept All",
   "cookie.essential": "Essential Only",
   "cookie.settings": "Cookie settings",
@@ -297,7 +297,7 @@ const WRITTEN = {
 
   // /privacy's title, description and share picture
   "meta.privacy.title": "Privacy Policy - Denot",
-  "meta.privacy.description": "Privacy policy for Denot website and services.",
+  "meta.privacy.description": "What the Denot website collects, the cookies it sets, the analytics that run only with your consent, and your rights over your information.",
   "meta.privacy.image": "Privacy Policy - Denot",
 
   // /terms
@@ -332,7 +332,7 @@ const WRITTEN = {
 
   // /terms's title, description and share picture
   "meta.terms.title": "Terms of Service - Denot",
-  "meta.terms.description": "Terms of service for Denot website and services.",
+  "meta.terms.description": "The terms for using the Denot website and its services: what Denot provides, what it asks of you, who owns the work, and how client work is handled.",
   "meta.terms.image": "Terms of Service - Denot",
 
   // Field Notes' own words
@@ -384,7 +384,7 @@ const WRITTEN = {
   "meta.field-notes.image": "Field Notes · Denot",
   "meta.field-notes.note.title": "{title} · Field Notes · Denot",
   "meta.field-notes.tag.title": "{tag} · Field Notes · Denot",
-  "meta.field-notes.tag.description": "Field notes tagged {tag}.",
+  "meta.field-notes.tag.description": "Field notes tagged {tag}, from the workbench of Megan Aileen Williams: process, experiments and the odd strange thing found along the way.",
   // The pages about Megan: titles and descriptions for search and share cards
   "meta.about.title": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
   "meta.about.image": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
@@ -395,7 +395,7 @@ const WRITTEN = {
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, the music of Birdie Jung, and her Etsy shop.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, nautical fiction, films as Midori Note, music as Birdie Jung and her Etsy shop.",
   "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",

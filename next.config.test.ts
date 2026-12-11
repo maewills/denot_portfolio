@@ -1,8 +1,9 @@
 // @vitest-environment node
 /**
  * The site's redirects (next.config.ts): the pictures filed away from the
- * root of public/ still answer at their old addresses, each sent for good to
- * a file that is there, and no old address is a file still there itself.
+ * root of public/, and the paintings encoded to WebP, still answer at their
+ * old addresses, each sent for good to a file that is there, and no old
+ * address is a file still there itself.
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -24,6 +25,15 @@ describe("the pictures moved within public/", () => {
       expect(source, source).not.toMatch(/ /);
     }
     expect(moved).toContainEqual({ source: "/cat%201.png", destination: "/drawings/cat.png", permanent: true });
-    expect(moved).toContainEqual({ source: "/moon.png", destination: "/scenes/moon.png", permanent: true });
+    expect(moved).toContainEqual({ source: "/moon.png", destination: "/scenes/moon.webp", permanent: true });
+    // the paintings encoded to WebP (scripts/pictures.ts) still answer at their PNG addresses
+    expect(moved).toContainEqual({ source: "/scenes/hero-landscape.png", destination: "/scenes/hero-landscape.webp", permanent: true });
+    expect(moved).toContainEqual({ source: "/seasons/autumn/leaf-14.png", destination: "/seasons/autumn/leaf-14.webp", permanent: true });
+  });
+});
+
+describe("the headers", () => {
+  it("do not say which server sends the page", () => {
+    expect(config.poweredByHeader).toBe(false);
   });
 });

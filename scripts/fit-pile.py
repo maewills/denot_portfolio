@@ -3,7 +3,7 @@
 
 The page lays every season's piles out exactly as autumn's: same number, same
 places, same size. For that to look the same, each picture has to fill its
-1024 x 1403 canvas the way "seasons/autumn/pile-main.png" does: the heap spanning the
+1024 x 1403 canvas the way "art/seasons/autumn/pile-main.png" does: the heap spanning the
 canvas from x = 45 to 1000, sitting on the bottom edge, and no taller than
 about 300 px so it stays clear of the words above it. This scales the heap to
 that width, sets it on the bottom edge and, only if it is still too tall,
