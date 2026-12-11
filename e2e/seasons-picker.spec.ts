@@ -2,9 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/scene/lights";
-import { frames, hydrated, jumpBy } from "./support/settle";
+import { INVITE_AFTER_MS, INVITE_MS, INVITE_TIMES, TURN_HOLD_MS } from "../src/lib/season/picker";
+import { frames, hydrated, jumpBy, runClock, runPast } from "./support/settle";
 import { returning, starsGone } from "./support/visitor";
-import { html, navControls, pick, bulb, startsAgain, scrollDown } from "./support/seasons";
+import { html, navControls, pick, bulb, bookmark, glyphShown, startsAgain, scrollDown, turnButton } from "./support/seasons";
 
 /**
  * The picker in the nav: it changes season at any time. Doing so turns the
@@ -825,25 +826,29 @@ test.describe("the picker", () => {
     }
   });
 
-  test("sits in the bar on a phone, just left of the menu button, and not in the menu", async ({ page }) => {
+  test("on a phone, is one glyph in the middle of the bar, tapped through the seasons, and not in the menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await returning(page);
     await page.goto("/about");
     const controls = navControls(page);
     await expect(controls).toBeVisible();
-    const [picker, button] = await Promise.all([controls.boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    const [picker, button] = await Promise.all([controls.locator(".season-picker").boundingBox(), page.getByRole("button", { name: "Open menu" }).boundingBox()]);
+    expect(Math.abs(picker!.x + picker!.width / 2 - 195)).toBeLessThanOrEqual(1);
     expect(picker!.x + picker!.width).toBeLessThan(button!.x);
-    // each season 44 px tall to tap
-    const target = await controls.getByRole("radio", { name: "Winter" }).boundingBox();
-    expect(target!.height).toBeGreaterThanOrEqual(44);
-    // One tap, with no menu to open first.
-    await controls.getByRole("radio", { name: "Winter" }).click({ force: true });
+    // One button, round and 44 px, named for the season it shows and the next
+    // a tap brings; the desktop's four radios are not there to be found.
+    const turn = page.getByRole("button", { name: "Season: Autumn. Tap for Winter" });
+    await expect(turn).toBeVisible();
+    expect(await turn.boundingBox()).toMatchObject({ width: 44, height: 44 });
+    await expect(controls.getByRole("radio")).toHaveCount(0);
+    // Tapped on to a season, with no menu to open first.
+    await pick(page, "Winter");
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
     await expect(page.locator("#nav-menu [data-season-controls]")).toHaveCount(0);
     // With the menu open it is still there, in the bar; away from the home
     // page, choosing a season leaves the menu open.
-    await controls.getByRole("radio", { name: "Spring" }).click({ force: true });
+    await pick(page, "Spring");
     await expect(html(page)).toHaveAttribute("data-season", "spring");
     await expect(page.locator("#nav-menu")).toBeVisible();
     // Festive is not in the menu, and away from the home page there is no bulb at all.
@@ -863,8 +868,253 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 
     // There, choosing a season starts the page again, from the top.
-    await startsAgain(page, () => controls.getByRole("radio", { name: "Summer" }).click({ force: true }));
+    await startsAgain(page, () => pick(page, "Summer"));
     await expect(html(page)).toHaveAttribute("data-season", "summer");
+  });
+
+  test("on a phone, each tap turns the glyph on, and its season is chosen once the ring has closed round it: passing a season by changes nothing", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.clock.install();
+    await returning(page);
+    await page.addInitScript(() => {
+      // every season the page is in, as it changes
+      // (watching the document: there may be no <html> yet as this runs)
+      const seen: string[] = [];
+      Object.assign(window, { __seasons: seen });
+      new MutationObserver((records) => {
+        for (const record of records) if (record.target === document.documentElement) seen.push(document.documentElement.dataset.season ?? "");
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-season"] });
+    });
+    await page.goto("/about");
+    await hydrated(page);
+    const controls = navControls(page);
+    const seasons = () => page.evaluate(() => (window as unknown as { __seasons: string[] }).__seasons);
+    const ring = controls.locator(".season-ring");
+
+    await turnButton(page).click();
+    expect(await glyphShown(page)).toBe("winter");
+    await expect(turnButton(page)).toHaveAttribute("aria-label", "Season: Winter. Tap for Spring");
+    // said aloud, for a screen reader may not read the button's new name
+    await expect(controls.locator('[aria-live="polite"]')).toHaveText("Winter");
+    // the ring closes round it, in TURN_HOLD_MS, as it waits for another tap
+    await expect(ring).toBeVisible();
+    expect(await ring.evaluate((el) => getComputedStyle(el.querySelector("circle")!).animationDuration)).toBe(`${TURN_HOLD_MS / 1000}s`);
+    await runClock(page, TURN_HOLD_MS - 300);
+    await expect(html(page)).toHaveAttribute("data-season", "autumn");
+
+    // Another tap, in time: on to spring, its wait starting again.
+    await turnButton(page).click();
+    expect(await glyphShown(page)).toBe("spring");
+    await runClock(page, TURN_HOLD_MS - 300);
+    await expect(html(page)).toHaveAttribute("data-season", "autumn");
+    await runClock(page, 400);
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    await expect(ring).toHaveCount(0);
+    // one change, to spring: winter, passed on the way, was never chosen
+    expect(await seasons()).not.toContain("winter");
+    expect(await seasons()).toContain("spring");
+
+    // Turned all the way round, back to spring: nothing to choose.
+    const before = (await seasons()).length;
+    for (let tap = 0; tap < 4; tap++) await turnButton(page).click();
+    expect(await glyphShown(page)).toBe("spring");
+    await expect(ring).toHaveCount(0);
+    await runClock(page, TURN_HOLD_MS * 2);
+    await expect(html(page)).toHaveAttribute("data-season", "spring");
+    expect((await seasons()).length).toBe(before);
+  });
+
+  test("on a desktop, draws its glyphs bare: the season deep, a dot under it, the others quiet; each says its name under the pointer", async ({ page }) => {
+    await returning(page);
+    await page.goto("/about");
+    await hydrated(page);
+    const controls = navControls(page);
+    const look = await controls.evaluate((root) => {
+      const picker = root.querySelector(".season-picker")!;
+      const glyphs = [...root.querySelectorAll(".season-glyph")].map((glyph) => getComputedStyle(glyph));
+      return {
+        paper: getComputedStyle(picker).backgroundColor,
+        border: getComputedStyle(picker).borderTopWidth,
+        turnShown: root.querySelector(".season-turn")!.getClientRects().length > 0,
+        colours: glyphs.map((glyph) => glyph.color),
+        opacities: glyphs.map((glyph) => glyph.opacity),
+        discs: glyphs.map((glyph) => glyph.backgroundColor),
+      };
+    });
+    // no pill, no disc, no phone glyph
+    expect(look.paper).toBe("rgba(0, 0, 0, 0)");
+    expect(look.border).toBe("0px");
+    expect(look.turnShown).toBe(false);
+    expect(new Set(look.discs)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
+    // autumn deep (--season-deep), the rest quiet
+    expect(look.colours[0]).toBe("rgb(61, 29, 92)");
+    expect(look.opacities).toEqual(["1", "0.62", "0.62", "0.62"]);
+    // the dot centred under the glyph drawn, a little below it
+    const dotUnder = (n: number) =>
+      controls.evaluate((root, n) => {
+        const dot = root.querySelector(".season-dot")!.getBoundingClientRect();
+        const glyph = root.querySelectorAll(".season-glyph svg")[n].getBoundingClientRect();
+        const below = dot.top - glyph.bottom;
+        return Math.abs(dot.left + dot.width / 2 - (glyph.left + glyph.width / 2)) <= 1 && below >= 2 && below <= 8;
+      }, n);
+    expect(await dotUnder(0)).toBe(true);
+
+    // Under the pointer, a glyph lifts, darkens and says its name below it.
+    const winter = controls.locator("label").nth(1);
+    const tip = winter.locator(".season-tip");
+    await expect(tip).toHaveCSS("opacity", "0");
+    await winter.hover();
+    await expect(tip).toHaveCSS("opacity", "1");
+    await expect(tip).toHaveText("Winter");
+    await expect(winter.locator(".season-glyph")).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+    const [tipBox, glyphBox] = await Promise.all([tip.boundingBox(), winter.locator(".season-glyph").boundingBox()]);
+    expect(Math.abs(tipBox!.x + tipBox!.width / 2 - (glyphBox!.x + glyphBox!.width / 2))).toBeLessThanOrEqual(1);
+    expect(tipBox!.y).toBeGreaterThan(glyphBox!.y + glyphBox!.height);
+
+    // Chosen, the dot runs to it.
+    await pick(page, "Winter");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    await page.mouse.move(10, 500);
+    await expect.poll(() => dotUnder(1)).toBe(true);
+    await expect(tip).toHaveCSS("opacity", "0");
+
+    // The keyboard's focus says the name too, ringed. (The click left the
+    // pointer's focus on the radio: out of the group and back by keyboard.)
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.matches('[data-season-controls] input[value="winter"]'))).toBe(true);
+    const focused = controls.locator("label").filter({ has: page.locator("input:focus") });
+    await expect(focused.locator(".season-tip")).toHaveCSS("opacity", "1");
+    await expect(focused.locator(".season-glyph")).toHaveCSS("outline-style", "solid");
+  });
+});
+
+/**
+ * The invite (src/lib/season/picker.ts): a visitor who has never changed
+ * season is shown the picker is there to be used, once the page's opening is
+ * over, on a few page loads at most. Recorded as it plays: on a desktop, the
+ * glyph lit at each step; on a phone, the season the one glyph shows.
+ */
+test.describe("the picker's invite", () => {
+  const OCTOBER = new Date("2026-10-20T10:00:00Z");
+  const DECEMBER = new Date("2026-12-10T10:00:00Z");
+  type Invite = { __invite: string[]; __playing: string[] };
+  const invite = (page: Page) => page.evaluate(() => (window as unknown as Invite).__invite);
+  const playing = (page: Page) => page.evaluate(() => (window as unknown as Invite).__playing);
+  const invited = (page: Page) => page.evaluate(() => window.localStorage.getItem("denot-season-invited"));
+  const PAST = INVITE_AFTER_MS + INVITE_MS + 1000;
+
+  /** A visitor who has answered the cookie banner, nothing else; and what the invite does, recorded. */
+  async function visitor(page: Page, { time = OCTOBER, stored = {} as Record<string, string> } = {}) {
+    await page.clock.install({ time });
+    await page.addInitScript((stored) => {
+      try {
+        if (!window.sessionStorage.getItem("invite-seeded")) {
+          window.sessionStorage.setItem("invite-seeded", "1");
+          window.localStorage.setItem("analytics-consent", "false");
+          window.localStorage.setItem("cookie-consent", "essential");
+          for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, value);
+        }
+      } catch {}
+      // its steps, in the picker drawn (both are in the page, one hidden),
+      // and when it starts and ends
+      const seen: string[] = [];
+      const playing: string[] = [];
+      Object.assign(window, { __invite: seen, __playing: playing });
+      const seasons = ["autumn", "winter", "spring", "summer"];
+      const drawn = (el: Element, form: string) => el.closest(form)!.getClientRects().length > 0;
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const el = record.target as Element;
+          if (record.attributeName === "data-inviting") playing.push(el.hasAttribute("data-inviting") ? "start" : "end");
+          else if (record.attributeName === "data-lit" && el.hasAttribute("data-lit") && drawn(el, ".season-glyphs"))
+            seen.push(`lit ${[...el.parentElement!.children].indexOf(el)}`);
+          else if (record.attributeName === "data-on" && el.hasAttribute("data-on") && el.parentElement?.matches(".season-turn-glyphs") && drawn(el, ".season-turn"))
+            seen.push(seasons[[...el.parentElement.children].indexOf(el)]);
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-inviting", "data-lit", "data-on"] });
+    }, stored);
+  }
+
+  test("on a desktop, once the opening is over: each glyph lifts in turn, the dot under it, on three page loads and no more", async ({ page }) => {
+    await visitor(page);
+    await page.goto("/about");
+    await runPast(page, INVITE_AFTER_MS - 1000);
+    expect(await playing(page)).toEqual([]);
+    for (let load = 1; load <= INVITE_TIMES; load++) {
+      if (load > 1) await page.reload();
+      await runPast(page, PAST);
+      await expect.poll(() => invite(page)).toEqual(["lit 0", "lit 1", "lit 2", "lit 3"]);
+      expect(await playing(page)).toEqual(["start", "end"]);
+      expect(await invited(page)).toBe(String(load));
+    }
+    // and never changes the season
+    await expect(html(page)).toHaveAttribute("data-season", "autumn");
+    await page.reload();
+    await runPast(page, PAST);
+    expect(await playing(page)).toEqual([]);
+    expect(await invited(page)).toBe(String(INVITE_TIMES));
+  });
+
+  test("on a phone, the glyph turns through the seasons a tap would bring and home again, a ring spreading from it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await visitor(page);
+    await page.goto("/about");
+    await runPast(page, INVITE_AFTER_MS);
+    await expect.poll(() => playing(page)).toEqual(["start"]);
+    expect(await navControls(page).locator(".season-picker").evaluate((el) => getComputedStyle(el, "::before").animationName)).toBe("season-sonar");
+    await runClock(page, INVITE_MS + 500);
+    await expect.poll(() => invite(page)).toEqual(["winter", "spring", "summer", "autumn"]);
+    expect(await playing(page)).toEqual(["start", "end"]);
+    expect(await glyphShown(page)).toBe("autumn");
+    await expect(html(page)).toHaveAttribute("data-season", "autumn");
+    expect(await invited(page)).toBe("1");
+  });
+
+  test("never plays for a visitor who finds the picker first, and never again", async ({ page }) => {
+    await visitor(page);
+    await page.goto("/about");
+    await hydrated(page);
+    await navControls(page).locator("label").nth(2).hover();
+    await runPast(page, PAST);
+    expect(await playing(page)).toEqual([]);
+    expect(await invited(page)).toBe(String(INVITE_TIMES));
+  });
+
+  test("never plays for a visitor who has changed season", async ({ page }) => {
+    await visitor(page, { stored: { "denot-season": "follow" } });
+    await page.goto("/about");
+    await runPast(page, PAST);
+    expect(await playing(page)).toEqual([]);
+    expect(await invited(page)).toBeNull();
+  });
+
+  test("gives way on the home page to the bookmark, whose leaf invites them there, and plays on the next page", async ({ page }) => {
+    await visitor(page, { time: DECEMBER });
+    await page.goto("/");
+    await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
+    await runClock(page, INVITE_MS + 1000);
+    expect(await playing(page)).toEqual([]);
+    expect(await invited(page)).toBeNull();
+    await page.goto("/about");
+    await runPast(page, PAST);
+    await expect.poll(() => invite(page)).toEqual(["lit 0", "lit 1", "lit 2", "lit 3"]);
+  });
+});
+
+test.describe("the picker's invite, with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("never plays", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-10-20T10:00:00Z") });
+    await page.addInitScript(() => {
+      window.localStorage.setItem("analytics-consent", "false");
+      window.localStorage.setItem("cookie-consent", "essential");
+    });
+    await page.goto("/about");
+    await runPast(page, INVITE_AFTER_MS + INVITE_MS + 1000);
+    await expect(navControls(page).locator(".season-picker[data-inviting]")).toHaveCount(0);
+    expect(await page.evaluate(() => window.localStorage.getItem("denot-season-invited"))).toBeNull();
   });
 });
 

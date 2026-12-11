@@ -13,9 +13,17 @@ const UNROLL_EASE = "cubic-bezier(.33,.7,.25,1)";
 /** How long the leaf takes to fly to the picker. */
 export const FLIGHT_MS = 1000;
 
-/** The sheet's clip, open (all of it shows) and shut (none of it). */
-const OPEN = "inset(0 -40px -40px -40px)";
-const SHUT = "inset(0 -40px 100% -40px)";
+/**
+ * The sheet shows through a window (`.bm-body`, which clips what is outside
+ * it) that slides down from above the page as the sheet (`.bm-sheet`, inside
+ * it) slides up by as much: the sheet stands still, and is uncovered from
+ * the top down. All transform, which every browser plays on its compositor,
+ * smoothly, however busy the page is. An animated clip is not, in every
+ * browser: redrawn by the page each frame, under the card's shadow, it
+ * could stutter on a phone.
+ */
+const windowAt = (shut: number) => `translateY(${-shut}px)`;
+const sheetAt = (shut: number) => `translateY(${shut}px)`;
 
 /** Whether this browser can animate the element at all (jsdom cannot). */
 export function canAnimate(element: Element): boolean {
@@ -45,20 +53,22 @@ export function flyLeaf(leaf: HTMLElement, to: DOMRect): Animation {
 
 /**
  * Unrolls the sheet behind its paper roll, then settles it with a small
- * swing: [sheet, roll, swing]. `rollUp` turns the first two round if they
- * are still running.
+ * swing: [window, sheet, roll, swing]. `rollUp` turns the first three round
+ * if they are still running.
  */
-export function unroll(card: HTMLElement, body: HTMLElement, roll: HTMLElement): Animation[] {
+export function unroll(card: HTMLElement, body: HTMLElement, sheet: HTMLElement, roll: HTMLElement): Animation[] {
   const height = card.offsetHeight;
+  const timing = { duration: UNROLL_MS, easing: UNROLL_EASE };
   return [
-    body.animate([{ clipPath: SHUT }, { clipPath: OPEN }], { duration: UNROLL_MS, easing: UNROLL_EASE }),
+    body.animate([{ transform: windowAt(height) }, { transform: windowAt(0) }], timing),
+    sheet.animate([{ transform: sheetAt(height) }, { transform: sheetAt(0) }], timing),
     roll.animate(
       [
         { transform: "translateY(0) scaleY(1.5)", opacity: 1 },
         { opacity: 1, offset: 0.85 },
         { transform: `translateY(${height}px) scaleY(.2)`, opacity: 0 },
       ],
-      { duration: UNROLL_MS, easing: UNROLL_EASE },
+      timing,
     ),
     card.animate(
       [{ transform: "rotate(0)" }, { transform: "rotate(2.2deg)" }, { transform: "rotate(-1.4deg)" }, { transform: "rotate(.6deg)" }, { transform: "rotate(0)" }],
@@ -72,20 +82,21 @@ export function unroll(card: HTMLElement, body: HTMLElement, roll: HTMLElement):
  * is up. Still unrolling (`unrolling`, from `unroll`), it turns round and
  * rolls back up from where it has got to, a little faster.
  */
-export function rollUp(card: HTMLElement, body: HTMLElement, roll: HTMLElement, unrolling: readonly Animation[], gone: () => void): void {
-  const [sheet, sheetRoll] = unrolling;
-  if (sheet?.playState === "running" && sheetRoll) {
-    for (const run of [sheet, sheetRoll]) {
+export function rollUp(card: HTMLElement, body: HTMLElement, sheet: HTMLElement, roll: HTMLElement, unrolling: readonly Animation[], gone: () => void): void {
+  const [opening, rising, rolling] = unrolling;
+  if (opening?.playState === "running" && rising && rolling) {
+    for (const run of [opening, rising, rolling]) {
       run.effect?.updateTiming({ fill: "both" }); // hold rolled up at the end
       run.playbackRate = 1.4;
       run.reverse();
     }
-    sheet.onfinish = gone;
+    opening.onfinish = gone;
     return;
   }
   const height = card.offsetHeight;
   const timing = { duration: ROLL_UP_MS, easing: ROLL_UP_EASE, fill: "forwards" as const };
-  body.animate([{ clipPath: OPEN }, { clipPath: SHUT, offset: 0.9 }, { clipPath: SHUT }], timing);
+  body.animate([{ transform: windowAt(0) }, { transform: windowAt(height), offset: 0.9 }, { transform: windowAt(height) }], timing);
+  sheet.animate([{ transform: sheetAt(0) }, { transform: sheetAt(height), offset: 0.9 }, { transform: sheetAt(height) }], timing);
   roll
     .animate(
       [

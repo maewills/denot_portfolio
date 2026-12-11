@@ -66,6 +66,35 @@ export function flightAt(progress: number, from: LineOfType, to: LineOfType): Fl
   };
 }
 
+/** A moment of the flight, `offset` of the way (0 to 1) through its scroll. */
+export type FlightFrame = Flight & { offset: number };
+
+/** How many even steps the flight is drawn in, as keyframes: under a pixel off its curve on any screen. */
+export const FLIGHT_STEPS = 48;
+
+/**
+ * The whole flight as keyframes, for the browser to play off the scroll
+ * itself (TitleFlight.tsx), in step with the page on a phone's own scrolling.
+ * `top` is the heading as it sits with the page at the very top; it rises
+ * with the page as it scrolls, never higher than the logo, and the copy
+ * leaves from wherever it has got to: what flightAt gives at each step,
+ * with the heading measured there. `span` is the flight's scroll, in px.
+ * Even steps, plus the moment the heading reaches the logo's line, where
+ * the path turns.
+ */
+export function flightFrames(top: LineOfType, to: LineOfType, span: number, steps = FLIGHT_STEPS): FlightFrame[] {
+  const offsets = new Set<number>();
+  for (let i = 0; i <= steps; i++) offsets.add(i / steps);
+  const turn = span > 0 ? (top.centerY - to.centerY) / span : 0;
+  if (turn > 0 && turn < 1) offsets.add(turn);
+  return [...offsets]
+    .sort((a, b) => a - b)
+    .map((offset) => {
+      const from = { ...top, centerY: Math.max(top.centerY - offset * span, to.centerY) };
+      return { offset, ...flightAt(offset, from, to) };
+    });
+}
+
 export type FlightState = "resting" | "flying" | "landed";
 
 export function flightState(progress: number): FlightState {

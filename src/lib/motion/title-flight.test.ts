@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLIGHT_SPAN, flightAt, flightProgress, flightState, type LineOfType } from "./title-flight";
+import { FLIGHT_SPAN, FLIGHT_STEPS, flightAt, flightFrames, flightProgress, flightState, type LineOfType } from "./title-flight";
 
 const heading: LineOfType = { left: 64, centerY: 420, fontSize: 176, letterSpacing: -0.03, weight: 400 };
 const logo: LineOfType = { left: 24, centerY: 32, fontSize: 20, letterSpacing: 0.04, weight: 500 };
@@ -54,5 +54,56 @@ describe("the title's flight into the nav", () => {
     expect(flightState(0.01)).toBe("flying");
     expect(flightState(0.99)).toBe("flying");
     expect(flightState(1)).toBe("landed");
+  });
+});
+
+describe("the flight laid out for the scroll to play", () => {
+  // the heading as it sits with the page at the top, and half a screen of scrolling
+  const span = 844 * FLIGHT_SPAN;
+  const frames = flightFrames(heading, logo, span);
+  const turn = (heading.centerY - logo.centerY) / span;
+
+  it("runs from the very top of the scroll to its end, in order, never twice at one place", () => {
+    const offsets = frames.map((frame) => frame.offset);
+    expect(offsets[0]).toBe(0);
+    expect(offsets.at(-1)).toBe(1);
+    for (let i = 1; i < offsets.length; i++) expect(offsets[i]).toBeGreaterThan(offsets[i - 1]);
+    expect(frames.length).toBeGreaterThanOrEqual(FLIGHT_STEPS + 1);
+  });
+
+  it("starts on the heading and lands on the logo", () => {
+    expect(frames[0]).toEqual({ offset: 0, ...flightAt(0, heading, logo) });
+    expect(frames.at(-1)).toEqual({ offset: 1, ...flightAt(1, heading, logo) });
+  });
+
+  it("puts every frame where the script puts the copy at that scroll: leaving from the heading as the page carries it up", () => {
+    for (const { offset, ...frame } of frames) {
+      const carried = { ...heading, centerY: Math.max(heading.centerY - offset * span, logo.centerY) };
+      expect(frame).toEqual(flightAt(offset, carried, logo));
+    }
+  });
+
+  it("has a frame at the very moment the heading reaches the nav's line, where the path turns", () => {
+    expect(turn).toBeGreaterThan(0);
+    expect(turn).toBeLessThan(1);
+    expect(frames.some((frame) => frame.offset === turn)).toBe(true);
+    // no turn to mark when the heading starts at or above the nav's line
+    expect(flightFrames({ ...heading, centerY: logo.centerY }, logo, span)).toHaveLength(FLIGHT_STEPS + 1);
+  });
+
+  it("only ever rises and shrinks, frame to frame: its middle never drops, and it never grows", () => {
+    const middle = (frame: { y: number; scale: number }) => frame.y + (heading.fontSize * frame.scale) / 2;
+    for (let i = 1; i < frames.length; i++) {
+      expect(middle(frames[i])).toBeLessThanOrEqual(middle(frames[i - 1]) + 1e-9);
+      expect(frames[i].scale).toBeLessThan(frames[i - 1].scale);
+    }
+    // and once on the nav's line it stays there, shrinking into the logo
+    for (const frame of frames.filter((f) => f.offset >= turn)) expect(middle(frame)).toBeCloseTo(logo.centerY, 9);
+  });
+
+  it("is a whole flight even with no scroll to spread it over, or a heading with no size yet", () => {
+    const nothing: LineOfType = { left: 0, centerY: 0, fontSize: 0, letterSpacing: 0, weight: 400 };
+    for (const frame of [...flightFrames(heading, logo, 0), ...flightFrames(nothing, logo, span)])
+      for (const value of Object.values(frame)) expect(Number.isFinite(value)).toBe(true);
   });
 });

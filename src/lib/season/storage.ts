@@ -1,6 +1,7 @@
 /**
  * What the site remembers of the seasons: in localStorage, whether the
- * visitor has turned them on, and Festive; in sessionStorage, for this tab
+ * visitor has turned them on, Festive, whether the bookmark has asked and
+ * how often the picker's invite has played; in sessionStorage, for this tab
  * only, a season they are previewing. Nothing here is sent anywhere, and none
  * of these keys match the prefixes analytics clears
  * (src/lib/analytics/posthog-storage.ts), so saying no to analytics changes
@@ -9,6 +10,7 @@
 
 import { local, session } from "@/lib/safe-storage";
 
+import { INVITE_TIMES } from "./picker";
 import { DEFAULT_SEASON, FOLLOW, follows, isSeason, previewLapsed, seasonOutside, seasonToShow, visitorHemisphere, type Remembered, type Season } from "./season";
 
 /**
@@ -41,6 +43,12 @@ export const FESTIVE_KEY = "denot-decorations";
  */
 export const ASKED_KEY = "denot-season-asked";
 export const GLIMPSED = "glimpsed";
+/**
+ * How many page loads the picker's invite has played on (picker.ts): at
+ * INVITE_TIMES it plays no more. A visitor who finds the picker for
+ * themselves (hovers, focuses or presses it) sets it there at once.
+ */
+export const INVITED_KEY = "denot-season-invited";
 
 /**
  * Out for less than this when its page goes, the bookmark was taken away
@@ -163,4 +171,31 @@ export function markGlimpsed(): boolean {
   }
   write(ASKED_KEY, GLIMPSED);
   return true;
+}
+
+/** How many page loads the picker's invite has played on; nothing, or nonsense, reads as none. */
+export function invitedTimes(): number {
+  const times = Number.parseInt(read(INVITED_KEY) ?? "", 10);
+  return Number.isFinite(times) && times > 0 ? times : 0;
+}
+
+/** The invite has played on this page load. */
+export function markInvited(): void {
+  write(INVITED_KEY, String(invitedTimes() + 1));
+}
+
+/** The visitor has found the picker for themselves: no need to show it them again. */
+export function markPickerFound(): void {
+  if (invitedTimes() < INVITE_TIMES) write(INVITED_KEY, String(INVITE_TIMES));
+}
+
+/**
+ * Whether the picker's invite is to play on this page load: only for a
+ * visitor who has never changed season, who has not found the picker for
+ * themselves or seen the invite INVITE_TIMES times, and never on a load the
+ * bookmark drops on (`bookmarkHere`, the home page, while it is due): its
+ * leaf and the picker's pulse invite them then.
+ */
+export function inviteDue(bookmarkHere: boolean, now: Date = new Date()): boolean {
+  return !isFollowing() && !(bookmarkHere && bookmarkDue(now)) && invitedTimes() < INVITE_TIMES;
 }

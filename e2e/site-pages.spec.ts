@@ -3,6 +3,7 @@ import { SECURITY_HEADERS } from "../next.config";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { banner } from "./support/analytics";
 import { frames, hydrated, jumpBy, scrollRest } from "./support/settle";
+import { pick } from "./support/seasons";
 
 /**
  * The pages about Megan, against a production build: what a search engine or
@@ -992,11 +993,12 @@ test.describe("the phone menu", () => {
   const picker = (page: Page) => page.locator('nav [data-season-controls="nav"]');
 
   test.beforeEach(async ({ page }) => {
-    // a returning visitor: no bookmark, and they have answered the cookie pop-up
+    // a returning visitor: no bookmark, no invite, and they have answered the cookie pop-up
     await page.addInitScript(() => {
       try {
         if (!sessionStorage.getItem("menu-test-seeded")) {
           localStorage.setItem("denot-season-asked", "1");
+          localStorage.setItem("denot-season-invited", "3");
           localStorage.setItem("analytics-consent", "false");
           localStorage.setItem("cookie-consent", "essential");
           sessionStorage.setItem("menu-test-seeded", "1");
@@ -1052,7 +1054,7 @@ test.describe("the phone menu", () => {
     await expect(page.locator('nav [data-season-controls="nav"]')).toBeVisible();
   });
 
-  test("keeps the season picker in the bar, just left of the menu button, clear of the logo, a thumb's target each", async ({ page }) => {
+  test("keeps the season picker in the middle of the bar, one glyph, clear of the logo and the menu button, a thumb's target", async ({ page }) => {
     // a tall phone, an everyday one, the smallest still in use, and one held sideways
     for (const [width, height] of [
       [390, 844],
@@ -1066,47 +1068,47 @@ test.describe("the phone menu", () => {
       await expect(picker(page), size).toBeVisible();
       const at = await page.evaluate(() => {
         const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-        const pill = box('[data-season-controls="nav"] .season-picker');
+        const drawn = (el: Element) => el.getClientRects().length > 0;
         return {
           bar: box("nav > div"),
           logo: box("[data-nav-logo]"),
-          pill,
+          picker: box('[data-season-controls="nav"] .season-picker'),
           button: box(".nav-menu-button"),
           lines: box(".nav-menu-button > span"),
-          targets: [...document.querySelectorAll('[data-season-controls="nav"] input')].map((el) => el.getBoundingClientRect().toJSON()),
+          turn: box('[data-season-controls="nav"] .season-turn'),
+          dots: box('[data-season-controls="nav"] .season-dots'),
+          radiosDrawn: [...document.querySelectorAll('[data-season-controls="nav"] input')].filter(drawn).length,
           scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       const middle = (b: { top: number; height: number }) => b.top + b.height / 2;
       // in the bar, on its middle line with the menu button
-      expect(at.pill.top, size).toBeGreaterThanOrEqual(at.bar.top);
-      expect(at.pill.bottom, size).toBeLessThanOrEqual(at.bar.bottom);
-      expect(Math.abs(middle(at.pill) - middle(at.button)), size).toBeLessThanOrEqual(1);
-      // just left of the menu button: a short way from its lines, never on them
-      const gap = at.lines.left - at.pill.right;
-      expect(gap, size).toBeGreaterThanOrEqual(16);
-      expect(gap, size).toBeLessThanOrEqual(40);
-      // clear of the logo, and nothing wider than the page
-      expect(at.pill.left - at.logo.right, size).toBeGreaterThanOrEqual(16);
+      expect(at.picker.top, size).toBeGreaterThanOrEqual(at.bar.top);
+      expect(at.picker.bottom, size).toBeLessThanOrEqual(at.bar.bottom);
+      expect(Math.abs(middle(at.picker) - middle(at.button)), size).toBeLessThanOrEqual(1);
+      // in the very middle of the screen, on the narrowest phone too
+      expect(Math.abs(at.picker.left + at.picker.width / 2 - width / 2), size).toBeLessThanOrEqual(1);
+      // clear of the logo and of the menu button's lines, and nothing wider than the page
+      expect(at.picker.left - at.logo.right, size).toBeGreaterThanOrEqual(16);
+      expect(at.lines.left - at.picker.right, size).toBeGreaterThanOrEqual(16);
       expect(at.scroll, size).toBe(0);
-      // each season a target a thumb can find: 44 px tall, side by side, none overlapping
-      expect(at.targets, size).toHaveLength(4);
-      for (const target of at.targets) {
-        expect(target.height, size).toBeGreaterThanOrEqual(44);
-        expect(target.width, size).toBeGreaterThanOrEqual(28);
-      }
-      for (let i = 1; i < at.targets.length; i++) expect(at.targets[i].left, size).toBeGreaterThanOrEqual(at.targets[i - 1].right);
+      // one glyph, a round target a thumb can find, the four radios not drawn
+      expect(at.radiosDrawn, size).toBe(0);
+      expect([at.turn.width, at.turn.height], size).toEqual([44, 44]);
+      // its dots under it, still in the bar
+      expect(at.dots.top, size).toBeGreaterThanOrEqual(at.turn.bottom);
+      expect(at.dots.bottom, size).toBeLessThanOrEqual(at.bar.bottom);
     }
 
-    // A tap changes the season, with the menu closed...
-    await picker(page).getByRole("radio", { name: "Winter" }).click({ force: true });
+    // Tapped through to a season, it changes, with the menu closed...
+    await pick(page, "Winter");
     await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
     // ...and with it open: the picker stays in the bar over the sheet, and
     // choosing a season leaves the menu open, so the change can be seen
     await openMenu(page);
     await expect(sheet(page)).toBeVisible();
     await expect(picker(page)).toBeVisible();
-    await picker(page).getByRole("radio", { name: "Spring" }).click({ force: true });
+    await pick(page, "Spring");
     await expect(page.locator("html")).toHaveAttribute("data-season", "spring");
     await expect(sheet(page)).toBeVisible();
   });

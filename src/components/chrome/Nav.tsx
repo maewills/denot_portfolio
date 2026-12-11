@@ -163,6 +163,8 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
         aria-label={t("nav.label")}
         // its pieces are unseen from the first paint until they come in
         data-entrance="motion"
+        // the bar has its paper: the picker takes it too (seasons.css, "Picker")
+        data-paper={scrolled || menuOpen ? "" : undefined}
         className="fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow]"
         style={{
           // With the phone menu open, the bar is the top of its sheet: the
@@ -172,11 +174,12 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           transitionDuration: menuOpen ? "0.2s" : "0.5s",
         }}
       >
-        {/* On a desktop, three columns, the outer two of equal width, so the
-            links sit at the very centre of the page (the outer columns give
-            way, rather than overlap, where the window is too narrow). The
-            ground's glow never rises behind this bar (GroundGlow.tsx). */}
-        <div data-ground-ceiling="" className="container h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
+        {/* Three columns, the outer two of equal width, so what is in the
+            middle sits at the very centre of the page (the outer columns give
+            way, rather than overlap, where the window is too narrow): on a
+            desktop the links, on a phone the season picker. The ground's
+            glow never rises behind this bar (GroundGlow.tsx). */}
+        <div data-ground-ceiling="" className="container h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4 md:gap-6">
           {/* Logo */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like the nav's other links home: it replays the home intro */}
           <a
@@ -209,12 +212,14 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
             ))}
           </div>
 
-          {/* Right side */}
-          <div className="flex items-center gap-4 justify-self-end">
-            {/* Season picker: in the bar at every width, on a phone just
-                left of the menu button, so a season is one tap away */}
-            <div ref={seasonRef} data-enter="" className="season-slot flex">
-              <SeasonControls id="nav" words={words} />
+          {/* Right side: on a phone its pieces stand in the bar's columns
+              themselves (display: contents), the picker in the middle one */}
+          <div className="flex items-center gap-4 justify-self-end max-md:contents">
+            {/* Season picker: in the bar at every width, so a season is a
+                tap or two away; on a phone one glyph at the centre of the
+                bar, where the opening bookmark hangs from it */}
+            <div ref={seasonRef} data-enter="" className="season-slot flex max-md:justify-self-center">
+              <SeasonControls id="nav" words={words} bookmark={home} />
             </div>
 
             {/* Available badge: gives way to the picker until there is room for both */}
@@ -231,7 +236,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
             {/* Hamburger */}
             <button
               ref={menuButtonRef}
-              className="nav-menu-button md:hidden flex flex-col gap-1.5 touch-manipulation"
+              className="nav-menu-button md:hidden flex flex-col gap-1.5 justify-self-end touch-manipulation"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? t("nav.menu.close") : t("nav.menu.open")}
               aria-expanded={menuOpen}

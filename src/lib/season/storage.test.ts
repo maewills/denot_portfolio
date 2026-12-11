@@ -6,16 +6,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { forgetHeldForTests } from "@/lib/safe-storage";
+import { INVITE_TIMES } from "./picker";
 import { FOLLOW, VISIT_GAP_MS } from "./season";
 import {
   ASKED_KEY,
+  INVITED_KEY,
   OLD_MONTH_KEY,
   PREVIEW_AWAY_KEY,
   PREVIEW_KEY,
   SEASON_KEY,
   bookmarkDue,
+  invitedTimes,
+  inviteDue,
   isFollowing,
   markAsked,
+  markInvited,
+  markPickerFound,
   markPreviewAway,
   markPreviewBack,
   readFestive,
@@ -219,6 +225,56 @@ describe("the bookmark", () => {
   });
 });
 
+describe("the picker's invite", () => {
+  const OCTOBER = new Date(2026, 9, 20);
+
+  it("is due for a visitor who has never changed season, on a page the bookmark cannot drop on, in any season", () => {
+    expect(inviteDue(false, OCTOBER)).toBe(true);
+    expect(inviteDue(false, DECEMBER)).toBe(true);
+  });
+
+  it("is due on the home page in autumn, when the bookmark has nothing to ask", () => {
+    expect(inviteDue(true, OCTOBER)).toBe(true);
+  });
+
+  it("gives way, on the home page, to the bookmark while it is due, and plays there once it has been answered", () => {
+    expect(inviteDue(true, DECEMBER)).toBe(false);
+    markAsked();
+    expect(inviteDue(true, DECEMBER)).toBe(true);
+  });
+
+  it(`plays on ${INVITE_TIMES} page loads at most, counted as it plays`, () => {
+    expect(invitedTimes()).toBe(0);
+    for (let n = 1; n <= INVITE_TIMES; n++) {
+      expect(inviteDue(false, OCTOBER)).toBe(true);
+      markInvited();
+      expect(invitedTimes()).toBe(n);
+    }
+    expect(window.localStorage.getItem(INVITED_KEY)).toBe(String(INVITE_TIMES));
+    expect(inviteDue(false, OCTOBER)).toBe(false);
+  });
+
+  it("never plays again once the visitor has found the picker for themselves", () => {
+    markInvited();
+    markPickerFound();
+    expect(invitedTimes()).toBe(INVITE_TIMES);
+    expect(inviteDue(false, OCTOBER)).toBe(false);
+  });
+
+  it("is never due once the seasons are on", () => {
+    writeStoredSeason("winter", OCTOBER);
+    expect(inviteDue(false, OCTOBER)).toBe(false);
+    expect(invitedTimes()).toBe(0);
+  });
+
+  it("reads nonsense where its count should be as none", () => {
+    for (const stored of ["", "-2", "many", "0"]) {
+      window.localStorage.setItem(INVITED_KEY, stored);
+      expect(invitedTimes(), stored).toBe(0);
+    }
+  });
+});
+
 const blockStorage = () => {
   for (const method of ["getItem", "setItem", "removeItem", "key"] as const) {
     vi.spyOn(Storage.prototype, method).mockImplementation(() => {
@@ -246,6 +302,17 @@ describe("seasons with storage blocked", () => {
     expect(wasAsked()).toBe(true);
     writeFestive(false);
     expect(readFestive()).toBe(false);
+  });
+
+  it("play the invite once a page view, never more, with nothing kept", () => {
+    blockStorage();
+    expect(inviteDue(false, DECEMBER)).toBe(true);
+    markInvited();
+    expect(invitedTimes()).toBe(1);
+    markPickerFound();
+    expect(inviteDue(false, DECEMBER)).toBe(false);
+    forgetHeldForTests();
+    expect(invitedTimes()).toBe(0);
   });
 
   it("are gone on the next page view", () => {

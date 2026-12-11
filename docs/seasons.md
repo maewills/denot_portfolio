@@ -39,7 +39,18 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
    and swings from the top as it settles, on a phone as on a desktop (the
-   picker is in the bar at every width). The sheet is printed like the
+   picker is in the bar at every width; on a phone it sits in the middle of
+   the bar, so the bookmark hangs at the centre of the screen,
+   [nav.md](nav.md)). It unrolls as paper does: the sheet itself keeps
+   still while the roll travels down it, uncovering it from the top, and
+   rolls up the same way in reverse. Only `transform` and `opacity` move
+   (the window over the sheet goes down as the sheet inside goes up by as
+   much), which the browser plays on its compositor, so it runs smooth on a
+   phone even while the page is busy; until 11 December 2026 it was an
+   animated clip under the card's shadow, which the page had to redraw each
+   frame. While it is out it hangs over everything in the bar's layer: the
+   home page's title, rising into the logo, passes under it
+   ([title-flight.md](title-flight.md)). The sheet is printed like the
    rest of the site (the slip paper of the cookie pop-up, a double rule, the
    floral corners and swash in pumpkin), and asks one
    thing, centred under its swash: **Update season?**, and below it a
@@ -81,8 +92,45 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    than to nowhere; Tab then goes to its switch, whose focus
    ring is the site's pumpkin ring drawn round the switch's track; Tab on
    out of it is an action like any other.
-3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
-   phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
+3. **The picker stays in the nav** (leaf, snowflake, blossom, sun), drawn
+   two ways (`SeasonControls.tsx`, `src/lib/season/picker.ts`):
+   - **On a desktop, the four glyphs, bare.** No pill and no disc: the
+     season shown is drawn in its own deep colour (`--season-deep`) with a
+     dot of its accent under it, and the others are quiet (ash, at 62%).
+     Under the pointer a glyph lifts 2 px, darkens and says its name below
+     it, in small spaced capitals on a slip of paper (`.season-tip`); the
+     keyboard's focus does the same, with the site's pumpkin ring. Each is
+     a radio, 30 px wide and 44 tall. Choose one and the dot runs to it.
+   - **On a phone, one glyph** in the middle of the bar ([nav.md](nav.md)),
+     the season shown, in its deep colour: a round 44 px button. Each tap
+     turns it on to the next season (autumn, winter, spring, summer, and
+     round), the new glyph turning in as the old one turns away; four dots
+     under it say which of the four it shows. A ring of the season's accent
+     closes round it as it waits for another tap, and once it has closed
+     (`TURN_HOLD_MS`, 1.4 s) the season is chosen. Tapping again in time
+     starts the wait again, so a visitor passing winter on the way to
+     spring changes the season once, to spring; tapped all the way round,
+     back to the season shown, there is nothing to choose. A screen reader
+     hears it as "Season: Autumn. Tap for Winter" (`nav.season.turn`) and
+     is told each new season as it is tapped.
+   - **Its invite.** So that a visitor who has never used it sees it is
+     there to be used, and not decoration, it shows itself off once the
+     opening is over (`INVITE_AFTER_MS`, the 5.6 s the bookmark's leaf
+     waits too, and after the cookie banner has been answered): on a
+     desktop each glyph lifts and darkens in turn, left to right, the dot
+     running under it, and the dot goes home; on a phone two fine rings of
+     the season's accent spread from the glyph as it turns through the
+     three seasons a tap would bring and back home. About a second
+     (`INVITE_STEPS` of `INVITE_STEP_MS`, 260 ms); it changes nothing.
+     It plays on the first three page loads at most (`INVITE_TIMES`,
+     counted in `denot-season-invited`), and never once the visitor has
+     changed season, never on a load the bookmark drops on (its leaf and
+     the picker's pulse invite them then: on the home page, while it is
+     due), never in a tab no one is looking at (it waits for them to come
+     back), and never with reduced motion. A visitor who finds the picker
+     first (a pointer over it or on it, or the keyboard's focus in it) is
+     not shown it, then or ever (`inviteDue`, `markPickerFound` in
+     `storage.ts`; `use-season-invite.ts`).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
    bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
    small, in the bottom right-hand corner of the home page, where a chat helper
@@ -794,7 +842,11 @@ Every word is a Site Copy slot, edited in Notion like the rest of the site
 ([site-copy.md](site-copy.md)). They all start with `nav.season.`: the
 seasons' names, "Festive", what Festive means in each season, and the
 bookmark's motto, questions and button. `{season}` in
-`nav.season.prompt.update.switch` is filled with the season's name.
+`nav.season.prompt.update.switch` is filled with the season's name. On a
+phone the picker's one glyph is named by `nav.season.turn`, "Season:
+{season}. Tap for {next}": `{season}` the season it shows, `{next}` the one
+a tap brings. The desktop's glyphs say the seasons' own names under the
+pointer.
 
 ## How it works
 
@@ -877,6 +929,7 @@ cleared by saying no to analytics:
 | `localStorage` | `denot-season-month` | from before previews (the month a season was chosen in). Read by nothing, and taken away on the next change of season |
 | `localStorage` | `denot-decorations` | `on` while Festive is on |
 | `localStorage` | `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
+| `localStorage` | `denot-season-invited` | how many page loads the picker's invite has played on; `3` (`INVITE_TIMES`) once it is done, or once the visitor found the picker for themselves |
 | `sessionStorage` (this tab) | `denot-season-preview` | the season this tab is previewing |
 | `sessionStorage` | `denot-season-preview-away` | when the tab was put away, in ms (`Date.now()`), while a preview is kept; gone while the tab is on screen. More than `VISIT_GAP_MS` ago, the preview is over; a value it cannot read ends it too |
 
@@ -924,9 +977,11 @@ whole table.
 | | |
 |---|---|
 | `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a live preview, else the season outside once the seasons are on, else autumn), `FOLLOW`, `follows()`, `VISIT_GAP_MS`, `previewLapsed()`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
-| `src/lib/season/storage.ts` | The keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the seasons on, and the preview set or ended); `markPreviewAway()` and `markPreviewBack()`; `bookmarkDue()` (not asked, the seasons not on, the season outside not autumn); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/storage.ts` | The keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the seasons on, and the preview set or ended); `markPreviewAway()` and `markPreviewBack()`; `bookmarkDue()` (not asked, the seasons not on, the season outside not autumn); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread; `inviteDue()` and the invite's count |
 | `src/lib/season/bookmark-stay.ts` | When the bookmark comes (`PROMPT_AFTER_MS`, `AFTER_BANNER_MS`, `PING_BEFORE_MS`), how long it stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
-| `src/components/season/bookmark-motion.ts`, `use-leaf-arrival.ts` | The leaf's flight to the picker (`FLIGHT_MS`, 1 s) and the wait for it |
+| `src/components/season/bookmark-motion.ts`, `use-leaf-arrival.ts` | The leaf's flight to the picker (`FLIGHT_MS`, 1 s) and the wait for it; the bookmark's unroll and roll-up (`unroll`, `rollUp`) |
+| `src/components/season/SeasonControls.tsx`, `src/lib/season/picker.ts` | The picker: the desktop's bare glyphs and the phone's one glyph, tapped through (`TURN_HOLD_MS`, `nextSeason`); the invite's timing and steps (`INVITE_AFTER_MS`, `INVITE_STEP_MS`, `INVITE_STEPS`, `INVITE_TIMES`, `riffleAt`) |
+| `src/components/season/use-season-invite.ts` | When the invite plays, and what stops it; `inviteDue`, `markInvited` and `markPickerFound` in `storage.ts` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
@@ -966,7 +1021,25 @@ whole table.
   in December, in Sydney's summer, never in October and nothing marked, then
   in December; never to a visitor following the seasons, nor once the
   picker is used while it waits); the leaf's flight, 1 s, turning one way
-  and no faster than it did over 1.9 s (`bookmark-motion.test.ts`);
+  and no faster than it did over 1.9 s, and the bookmark unrolling and
+  rolling up by `transform` and `opacity` alone, its window and sheet
+  moving against each other, turning round where it is if put away
+  mid-unroll (`bookmark-motion.test.ts`);
+  the picker (`SeasonControls.test.tsx`): the desktop's radios, named and
+  saying their names for the eye only, the dot under the season; the
+  phone's one glyph turning on at a tap and saying so, its season chosen
+  `TURN_HOLD_MS` after the last tap and not before, a season passed on the
+  way never chosen, all the way round choosing nothing, settling on a
+  season changed meanwhile, and choosing nothing once it is gone; the
+  invite's steps on both, choosing nothing; when the invite plays
+  (`use-season-invite.test.tsx`: after the opening, after the cookie
+  banner, in a tab someone is looking at, once, counted; never while not
+  due, with reduced motion or where the picker is not drawn; a visitor
+  who finds the picker first, by pointer or keyboard, stopping it for
+  good, as it plays too), and when it is due (`storage.test.ts`: three
+  page loads at most, never once the seasons are on or the picker found,
+  giving way to the bookmark on the home page only; `picker.test.ts`: the
+  phone's riffle through the three seasons a tap brings and home);
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files; the band's six
@@ -1047,7 +1120,19 @@ whole table.
   Festive in
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
-  be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
+  be at six moments of the program, and lit and steady with reduced motion; the
+  picker on a phone one glyph in the middle of the bar, a 44 px button
+  named for its season, tapped through to change season with the menu
+  shut or open and not in the menu, each tap turning it on and its season
+  chosen only once the ring has closed (a season passed by never chosen,
+  all the way round nothing), and on a desktop its glyphs bare, the season
+  deep with the dot under it, the others quiet, a name under the pointer
+  and the keyboard's focus, the dot running to a new choice; its invite
+  (desktop: each glyph lit in turn, on three loads and no more; phone: the
+  glyph through the seasons and home, a ring spreading; never for a
+  visitor who found the picker first or has changed season, giving way to
+  the bookmark on the home page and playing on the next page; never with
+  reduced motion); reduced motion;
   analytics only after consent. The bookmark (`e2e/seasons-visit.spec.ts`,
   "a first visit"): winter offered in December, once, and summer in Sydney;
   in October no leaf, no bookmark and nothing stored, and the same browser

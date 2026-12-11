@@ -1632,12 +1632,16 @@ html[data-menu="open"] .cookie-pocket {
 /* The first scroll: the hero title travels up into the nav and becomes the
    logo. components/home/TitleFlight.tsx moves the copy and sets data-title on
    <html>; with no attribute (other pages, reduced motion, no scripting) the
-   logo is simply there. */
+   logo is simply there. The copy flies inside the nav, over the bar's paper
+   and under its controls: on a phone it rises into the bar while still
+   large, behind the season picker at the bar's centre (which takes the
+   bar's paper, seasons.css, "Picker"), and under the opening bookmark,
+   which hangs over the page while it is out. */
 .title-flight {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 60;
+  z-index: -2;
   display: none;
   line-height: 1;
   white-space: nowrap;
