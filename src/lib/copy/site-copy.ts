@@ -416,7 +416,6 @@ const WRITTEN = {
   // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
   "profile.ui.label": "About",
   "profile.ui.short": "In short",
-  "profile.ui.quoteBy": "In her words",
   "profile.ui.cta.work": "See the work",
   "profile.ui.cta.hello": "Say hello",
   "profile.ui.facts.basedValue": "London, United Kingdom",

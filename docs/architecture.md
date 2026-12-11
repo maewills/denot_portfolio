@@ -104,6 +104,16 @@ belongs in `@layer base`, beside Tailwind's preflight.
 `e2e/spacing.spec.ts` asks the browser, on one page of each kind, whether
 any spacing utility is beaten.
 
+Every `:hover` rule sits under `@media (hover: hover)`, the query Tailwind's
+`hover:` variant uses too. A phone's browser gives a link `:hover` when a
+finger lands on it, scrolling or not, and keeps it after: an entry of the
+Work page's contents touched on the way down stayed underlined in pencil as
+if chosen. Keyboard focus keeps its own `:focus-visible` rule outside the
+query, for every device, so a rule once written for both is two.
+`src/app/hover.test.ts` holds every stylesheet to that, and
+`e2e/reading.spec.ts` checks a finger leaves the contents unmarked while a
+mouse still underlines them.
+
 `field-notes/blocks` draws a note's Notion blocks (the view side of
 `src/lib/notion/blocks.ts`: rich text, code, equations, video, the copy
 button); the rest of `field-notes` is the notes' own cards, shelf, tag row,

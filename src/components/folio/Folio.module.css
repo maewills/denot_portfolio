@@ -330,8 +330,10 @@
   mask: var(--orn-notch);
 }
 
-.read:hover {
-  background: var(--color-pumpkin);
+@media (hover: hover) {
+  .read:hover {
+    background: var(--color-pumpkin);
+  }
 }
 
 .catch {
@@ -357,8 +359,10 @@
   text-transform: uppercase;
 }
 
-button.catch:hover {
-  color: var(--color-pumpkin);
+@media (hover: hover) {
+  button.catch:hover {
+    color: var(--color-pumpkin);
+  }
 }
 
 .catchEnd {
@@ -450,12 +454,13 @@ button.catch:hover {
   transition: transform 0.3s var(--ease-smooth);
 }
 
-a.visit:hover {
-  color: var(--color-ink);
-}
-
-a.visit:hover::after {
-  transform: translateX(0.25em);
+@media (hover: hover) {
+  a.visit:hover {
+    color: var(--color-ink);
+  }
+  a.visit:hover::after {
+    transform: translateX(0.25em);
+  }
 }
 
 .visit:focus-visible {
@@ -531,9 +536,11 @@ a.visit:hover::after {
   transition: background 0.25s, color 0.25s, opacity 0.25s;
 }
 
-.arrow:hover:not(:disabled) {
-  background: var(--color-ink);
-  color: var(--color-paper);
+@media (hover: hover) {
+  .arrow:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
 }
 
 .arrow:disabled {

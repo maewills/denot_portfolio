@@ -59,8 +59,10 @@
   cursor: pointer;
 }
 
-.back:hover {
-  color: var(--color-pumpkin);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--color-pumpkin);
+  }
 }
 
 .barName {
@@ -199,16 +201,21 @@
 }
 
 /* The way out to the live work: the site's primary button, a notched
-   bookplate, and the loudest thing on the page. */
+   bookplate, and the loudest thing on the page. One line where the words
+   fit; on a phone a long address takes two, broken before a dot
+   (StudyParts.tsx, visitWords) and the lines evened, inside the screen. */
 .visit {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
+  max-width: 100%;
   min-height: 52px;
-  padding: 0 28px;
-  font: 500 14px / 1 var(--font-sans);
+  padding: 12px 28px;
+  font: 500 14px / 1.5 var(--font-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   text-decoration: none;
   color: var(--color-paper);
   background: var(--color-ink);
@@ -217,13 +224,21 @@
   mask: var(--orn-notch);
 }
 
-.visit:hover {
-  background: var(--color-pumpkin);
+@media (hover: hover) {
+  .visit:hover {
+    background: var(--color-pumpkin);
+  }
 }
 
 .visit:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+}
+
+/* A piece of an address, or the last word with its arrow: kept whole on
+   its line, and broken inside only when it alone is wider than the button */
+.piece {
+  display: inline-block;
 }
 
 /* "Sponsor this project": a quiet line beside the way out, its heart in pumpkin */
@@ -246,9 +261,13 @@
   color: var(--color-pumpkin);
 }
 
-.sponsor:hover,
 .sponsor:focus-visible {
   color: var(--color-pumpkin);
+}
+@media (hover: hover) {
+  .sponsor:hover {
+    color: var(--color-pumpkin);
+  }
 }
 
 /* Another piece of work's pictures, and whose they are when not hers */
@@ -269,8 +288,10 @@ a.shots {
   transition: transform 0.3s var(--ease-out-expo);
 }
 
-a.shots:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  a.shots:hover {
+    transform: translateY(-3px);
+  }
 }
 
 .ends {
@@ -315,12 +336,13 @@ a.shots:hover {
   transition: transform 0.3s var(--ease-smooth);
 }
 
-.next:hover {
-  color: var(--color-ink);
-}
-
-.next:hover::after {
-  transform: translateX(5px);
+@media (hover: hover) {
+  .next:hover {
+    color: var(--color-ink);
+  }
+  .next:hover::after {
+    transform: translateX(5px);
+  }
 }
 
 .back:focus-visible,

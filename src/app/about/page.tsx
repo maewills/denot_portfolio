@@ -112,7 +112,6 @@ export default async function AboutPage() {
             {introShown(cvWithWords(t).intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            <footer>{t("profile.ui.quoteBy")}</footer>
           </blockquote>
           <p className="pg-actions" data-enter="">
             <Link href={WORK_PATH} className="btn btn-primary">
