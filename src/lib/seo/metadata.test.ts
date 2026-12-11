@@ -87,7 +87,7 @@ describe("the site's metadata", () => {
   });
 
   it("shares the site's picture from Notion, at its full address, with its row's words as alt text", () => {
-    const meta = siteMetadata({ copy: { "meta.site.image": "A crescent over Denot" }, pictures: { "meta.site.image": picture("1046f6cc-b2c1-826d-8f66-01b419bf949b") } });
+    const meta = siteMetadata({ copy: { "meta.site.image": "A crescent over Denot" }, pictures: { "meta.site.image": picture("12345678-90ab-4cde-8f01-23456789abcd") } });
     const og = meta.openGraph as { images: { url: string; alt: string }[] };
     expect(og.images).toEqual([{ url: expect.stringMatching(/^https:\/\/denot\.app\/media\/[^/]+\/share\.png$/), alt: "A crescent over Denot" }]);
     expect((meta.twitter as { images: unknown }).images).toEqual(og.images);

@@ -32,7 +32,7 @@ describe("the site's reads", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
-    vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
+    vi.stubEnv("NOTION_DATABASE_ID", "1234567890ab4cde8f0123456789abcd");
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
   afterEach(() => {
