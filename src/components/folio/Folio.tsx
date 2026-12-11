@@ -204,7 +204,9 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
           {position(index)}
         </p>
 
-        {/* Every character is fetched up front, so a page never turns to a blank one. */}
+        {/* Every character is fetched up front, so a page never turns to a blank one;
+            low, so none is asked for in the page's head ahead of its styles and
+            scripts, nor before the pictures on screen. */}
         <div className={styles.preload} aria-hidden="true">
           {projects.map((project) => {
             const art = illustrationFor(project);
@@ -217,6 +219,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
                 alt=""
                 sizes="(min-width: 900px) 22vw, 48vw"
                 loading="eager"
+                fetchPriority="low"
               />
             );
           })}

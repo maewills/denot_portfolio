@@ -5,7 +5,7 @@
  * Every page's HTML holds the banner, hidden (CookieConsent.tsx). A visitor
  * who has not chosen yet is marked here, before the first paint, by
  * `data-consent="unset"` on <html>, and CSS shows them the banner from that
- * paint, sliding it in after a short pause (globals.css, "The cookie
+ * paint, sliding it in as the page first paints (globals.css, "The cookie
  * pop-up"). So it never waits for the page's script to load and run: on a
  * slow phone that put it, the largest thing on a first visit's screen, six
  * seconds in (docs/performance.md, "The cookie banner").

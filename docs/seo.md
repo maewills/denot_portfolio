@@ -187,28 +187,22 @@ Description:
 page's description, every case study's (made from its hook or tagline) and
 every page's title. It cannot check Notion's words; those are yours.
 
-**Rows whose words the code has changed.** Six rows in Notion hold the words
-the code had when they were added. Ticked, they still win, so the pages
-below keep the shorter words until you edit the row (or untick it):
-
-| Row | Notion holds | The code's new words |
-| --- | --- | --- |
-| `meta.privacy.description` | Privacy policy for Denot website and services. (46 characters) | What the Denot website collects, the cookies it sets, the analytics that run only with your consent, and your rights over your information. |
-| `meta.terms.description` | Terms of service for Denot website and services. (48) | The terms for using the Denot website and its services: what Denot provides, what it asks of you, who owns the work, and how client work is handled. |
-| `meta.field-notes.tag.description` | Field notes tagged {tag}. (24 for "Code") | Field notes tagged {tag}, from the workbench of Megan Aileen Williams: process, experiments and the odd strange thing found along the way. |
-| `meta.work.description` | {hook} (21 to 86) | {sentence} A case study by Megan Aileen Williams. (`{sentence}` is the hook with a full stop) |
-| `meta.art.description` | The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, and a work of historical nautical fiction. | The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, nautical fiction, films as Midori Note, music as Birdie Jung and her Etsy shop. (Yours is a good length, and leaves out the chapters added since.) |
-| `cookie.learnMore` | Learn more | Read the privacy policy (a link's words say where it goes) |
+**Rows whose words the code changed.** On 11 December 2026, at her word,
+six rows in Notion took the code's newer words, so Notion and the code now
+agree on them; the row is still hers to change, and wins:
+`meta.privacy.description`, `meta.terms.description`,
+`meta.field-notes.tag.description`, `meta.work.description` (`{sentence}`
+is the work's hook with a full stop, then "A case study by Megan Aileen
+Williams."), `meta.art.description` (which names the chapters added since
+the row was written) and `cookie.learnMore` ("Read the privacy policy": a
+link's words say where it goes).
 
 **Field Notes, as they stand on 11 December 2026.** Every title is over 60
 characters with " · Field Notes · Denot" after it, from 65 to 106; each
 note's own words come first, so a cut takes the ending. To keep more of a
-long title, set `meta.field-notes.note.title` to `{title} · Denot`. One
-Description runs over 160: "Turning Prototypes Into Working Experiences"
-(178), which a result cuts at "launch and". At 152, it could read: "How I
-used prototypes to explore, test and deliver non-standard learning
-experiences for Made by Google, from journey mapping to launch and
-improvement." Every other note's Description is 111 to 158 characters.
+long title, set `meta.field-notes.note.title` to `{title} · Denot`. Every
+note's Description is 111 to 158 characters: "Turning Prototypes Into
+Working Experiences", 178 until 11 December 2026, is now 152.
 
 ## What only you can do
 

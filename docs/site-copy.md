@@ -161,6 +161,7 @@ or reword around it, freely.
 | `privacy.cookies.posthog` | `{cookie}`: the cookie's name, set in code type |
 | `privacy.cookies.ga` | `{cookie}`, `{cookie2}` |
 | `privacy.cookies.choice` | `{button}`: the "Cookie settings" button, whose words are `cookie.settings` |
+| `xd.handle.value` | `{page}`, `{world}`: how much of the home slider is page and how much the world beneath, as percents that add to 100. A screen reader hears it as the edge moves: "70% page, 30% world beneath" |
 
 `.one` and `.other` are the singular and plural forms: "1 note", "3 notes".
 

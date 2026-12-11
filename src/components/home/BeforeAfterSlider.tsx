@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { makeT, type T, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
 import styles from "./BeforeAfterSlider.module.css";
 import { useSlideEdge } from "./use-slide-edge";
 import { useWordsEnd } from "./use-words-end";
@@ -39,7 +40,9 @@ function Shout({ t }: { t: T }) {
  */
 export function BeforeAfterSlider({ words }: { words: Words }) {
   const t = makeT(words);
-  const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge();
+  // what a screen reader says of the edge: "70% page, 30% world beneath"
+  const valueText = (page: number) => fillIn(t("xd.handle.value"), { page, world: 100 - page });
+  const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge(valueText);
   const sectionRef = useRef<HTMLElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
   useWordsEnd(afterRef, wordsRef, sectionRef);
@@ -62,13 +65,16 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={70}
+              aria-valuetext={valueText(70)}
             />
 
             {/* The sign at the page's edge: a painted wooden arrow, lettered "Slide" */}
             <div ref={draggerRef} className={`dragger ${styles.dragger}`}>
               <div className="slide-sign" aria-hidden="true">
+                {/* Fetched up front but low: the slider is far down the page, and a picture
+                    neither lazy nor low goes in the page's head ahead of its scripts. */}
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small painted sign, drawn at its own size */}
-                <img src="/slider/sign.webp" alt="" width={300} height={200} draggable={false} />
+                <img src="/slider/sign.webp" alt="" width={300} height={200} draggable={false} fetchPriority="low" />
                 <span>{t("xd.handle.sign")}</span>
               </div>
             </div>

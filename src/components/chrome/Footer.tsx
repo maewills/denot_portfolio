@@ -143,12 +143,17 @@ export function Footer() {
         </svg>
 
         {/* ── Pile images ──────────────────────────────────────────────── */}
+        {/* Fetched up front, but low: a pile is a long scroll down every page
+            it is on, and asked for at the usual priority React put it in the
+            page's head, where it held back the page's scripts on a slow
+            connection (docs/performance.md, "Which pictures load first"). */}
         {piles.map((pile, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`pile-${i}`}
             src={pile.src}
             alt=""
+            fetchPriority="low"
             style={{
               position:  "absolute",
               bottom:    pile.bottom,

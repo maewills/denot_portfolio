@@ -32,9 +32,10 @@ test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke
  * visitor the pre-paint script has marked undecided (src/lib/analytics/boot.ts,
  * globals.css "The cookie pop-up"): it does not wait for the page's script,
  * which on a slow phone made it the last thing to paint. So it comes up with
- * that script held back, after its pause; and never for a visitor who has chosen.
+ * that script held back, sliding up as the page first paints; and never for
+ * a visitor who has chosen.
  */
-test("a first visit's banner comes up after its pause without waiting for the page's script", { tag: "@smoke" }, async ({ page }) => {
+test("a first visit's banner slides up with the first paint, without waiting for the page's script", { tag: "@smoke" }, async ({ page }) => {
   let held = 0;
   await page.route(/\/_next\/static\/chunks\/.+\.js$/, (route) => {
     held++;
@@ -54,13 +55,17 @@ test("a first visit's banner comes up after its pause without waiting for the pa
   await expect(page.locator("html")).toHaveAttribute("data-consent", "unset");
   await expect(banner(page)).toBeVisible({ timeout: 5000 });
   await expect(banner(page)).toHaveCSS("opacity", "1");
-  // the pause, from the first paint: unseen and out of reach until it is over, and no longer
-  const pause = await page.evaluate(() => {
+  // there from the first paint's frames on: no pause before it
+  const after = await page.evaluate(() => {
     const painted = performance.getEntriesByName("first-contentful-paint")[0].startTime;
     return (window as Window & { bannerSeen?: number }).bannerSeen! - painted;
   });
-  expect(pause).toBeGreaterThan(600);
-  expect(pause).toBeLessThan(2500);
+  expect(after).toBeLessThan(500);
+  // and it slides up as it did: the same slide, at once
+  expect(await banner(page).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.animationName, style.animationDuration, style.animationDelay];
+  })).toEqual(["cookie-in", "0.8s", "0s"]);
   await expect(banner(page).getByRole("button", { name: "Accept All" })).toBeVisible();
   expect(held, "the page's script was held back").toBeGreaterThan(0);
   expect(await page.evaluate(() => Object.keys(document.querySelector('[data-testid="cookie-consent"]')!).some((key) => key.startsWith("__react")))).toBe(false);
@@ -76,6 +81,29 @@ test("a first visit's banner comes up after its pause without waiting for the pa
   await hydrated(page);
   await expect(banner(page)).toHaveCount(0);
 });
+
+/*
+ * The banner sits inside the window on the narrowest phone and the usual
+ * one, 20px in from either side, and at most 500px wide and centred on a
+ * computer: no button or edge of it past the screen.
+ */
+for (const width of [320, 390, 1440]) {
+  test(`the banner fits a ${width}px window, 20px in from either side`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(banner(page)).toBeVisible();
+    await expect(banner(page)).toHaveCSS("opacity", "1");
+    const box = (await banner(page).boundingBox())!;
+    const wide = Math.min(width - 40, 500);
+    expect(Math.round(box.width)).toBe(wide);
+    expect(Math.round(box.x)).toBe((width - wide) / 2);
+    for (const name of ["Accept All", "Essential Only"]) {
+      const button = (await banner(page).getByRole("button", { name }).boundingBox())!;
+      expect(button.x, name).toBeGreaterThanOrEqual(0);
+      expect(button.x + button.width, name).toBeLessThanOrEqual(width);
+    }
+  });
+}
 
 /*
  * On a slow phone the banner is up before the page's script, so the pre-paint

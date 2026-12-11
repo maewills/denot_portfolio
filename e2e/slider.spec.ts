@@ -45,11 +45,14 @@ test("the page rests at seventy percent, and the mouse carries its edge", async 
   expect(clip).toContain(`${Math.round(box.width * 0.8)}px`);
 });
 
-test("the keyboard moves it, to both ends", async ({ page }) => {
+test("the keyboard moves it, to both ends, and it says where its edge is in words", async ({ page }) => {
   await open(page);
+  await expect(slider(page)).toHaveAccessibleName("Slide the page to see the world beneath");
+  await expect(slider(page)).toHaveAttribute("aria-valuetext", "70% page, 30% world beneath");
   await slider(page).focus();
   await page.keyboard.press("ArrowLeft");
   await expect.poll(() => value(page)).toBe(65);
+  await expect(slider(page)).toHaveAttribute("aria-valuetext", "65% page, 35% world beneath");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => value(page)).toBe(75);
@@ -57,6 +60,7 @@ test("the keyboard moves it, to both ends", async ({ page }) => {
   await expect.poll(() => value(page)).toBe(0);
   await page.keyboard.press("End");
   await expect.poll(() => value(page)).toBe(100);
+  await expect(slider(page)).toHaveAttribute("aria-valuetext", "100% page, 0% world beneath");
 });
 
 test("a trackpad's sideways swipe moves it; an up-and-down one is left to the page", async ({ page }) => {

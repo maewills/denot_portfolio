@@ -44,7 +44,7 @@ const WRITTEN = {
   "nav.links.about": "About",
   "nav.links.fieldNotes": "Field Notes",
   "nav.logo": "Denot",
-  "nav.badge": "Available",
+  "nav.badge": "Available for new work",
   "nav.menu.close": "Close menu",
   "nav.menu.open": "Open menu",
   "nav.menu.contents": "Contents",
@@ -168,9 +168,11 @@ const WRITTEN = {
   "about.body.8": "After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.",
 
   // Home: Experience Design (BeforeAfterSlider.tsx)
-  "xd.handle.alt": "Slider handle",
+  "xd.handle.alt": "Slide the page to see the world beneath",
   "xd.handle.sign": "Slide",
-  "xd.cat.alt": "Cat illustration",
+  // what a screen reader says of where the edge is: {page} and {world} are percents
+  "xd.handle.value": "{page}% page, {world}% world beneath",
+  "xd.cat.alt": "A black cat with amber eyes, lying down and looking up",
   "xd.before.1": "BUILDING",
   "xd.before.2": "WORLDS",
   "xd.before.3": "TO LOSE",

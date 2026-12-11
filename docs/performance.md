@@ -88,6 +88,22 @@ which would then need the axis back in `src/app/fonts.ts`.
   behind the stylesheet and fonts on a slow connection.
 - The Festive bulb loads at once: it is on the first screen wherever it
   shows, and weighs a few KB.
+- The book's drawings, every character, load at once, so a page never turns
+  to a blank one, but low (`fetchpriority="low"`, `Folio.tsx`), and so do
+  autumn's leaf piles at the foot of the page (`Footer.tsx`), a long scroll
+  down every page they are on, and the slider's sign, 4,600px down the home
+  page (`BeforeAfterSlider.tsx`). React puts a picture that is neither lazy
+  nor low in the page's `<head>` as a preload, ahead of the stylesheets and
+  scripts: these eight pictures, about 290 KB on a phone, were fetched
+  first and held back the page's scripts on a slow connection. Marked low,
+  none is in the head
+  (`Folio.preload.test.tsx`, `Footer.test.tsx`,
+  `BeforeAfterSlider.test.tsx`), and on the slow phone in "Measured" the
+  home page's scripts are all in 2.1 s sooner (6.9 s to 4.8 s), so it
+  answers a tap that much sooner. The drawings are in by 5.5 s, the sign by
+  6.6 s and the piles by 7.8 s, well before anyone reaches them. The leaves,
+  which fall across the first screen, and the Festive bulb are still asked
+  for at once.
 - Everything else waits until it nears the screen (`loading="lazy"`). A lazy
   picture gives its shape (`width` and `height`, or `aspect-ratio`), so its
   box is kept for it and nothing moves when it arrives.
@@ -110,9 +126,11 @@ slow phone that was the last thing to paint, six to seven seconds in.
 It is now in every page's HTML, hidden. A few bytes of script at the top of
 `<head>` mark a visitor who has not chosen, before anything paints
 (`data-consent="unset"` on `<html>`, `src/lib/analytics/boot.ts`), and CSS
-shows them the banner from that first paint, after the same pause and with
-the same slide (`globals.css`, "The cookie pop-up"; with reduce motion, the
-pause and no slide). The page's script, once it runs, keeps it open, slides
+shows them the banner from that first paint, sliding up with the same
+slide as the page first paints; since 11 December 2026 it no longer waits a
+second first (`globals.css`, "The cookie pop-up"; with reduce motion, no
+slide). It sits 20px in from either side of the window, at most 500px
+wide; until then, on a phone, it ran 20px past the right edge. The page's script, once it runs, keeps it open, slides
 it out when a choice is made, and slides it in again from "Cookie
 settings". A visitor who has chosen never sees it, and with scripting off no
 one does, as before: without script nothing is collected to ask about.
@@ -128,8 +146,9 @@ that choice as on one it took itself: analytics start only after "Accept
 All". "Read the privacy policy" is a plain link and always works.
 
 `e2e/analytics.spec.ts` holds it: with the page's script held back, the
-banner still comes up, after its pause measured from the first paint, and
-never for a visitor who has chosen; a choice tapped then is kept, sends
+banner still comes up, within half a second of the first paint, with its
+0.8 s slide, inside the window at 320, 390 and 1440px wide, and never for a
+visitor who has chosen; a choice tapped then is kept, sends
 nothing, and is acted on once the script runs. `src/lib/analytics/boot.test.ts`
 holds the mark to `readConsent()`, storage blocked included, and the kept
 choice to `writeConsent()`; `CookieConsent.test.tsx` runs the script against
@@ -173,8 +192,20 @@ cookie banner came into the HTML and the moon was asked for first:
 | A case study (Starboard) | 5.96 s | 2.84 s | the cookie banner |
 | Home | 2.80 s | 2.80 s | the moon |
 
+Then the banner stopped waiting a second after the first paint (11 December
+2026), and its largest paint became the first paint; the same phone and
+loads:
+
+| Page | Largest paint before | After |
+| --- | --- | --- |
+| About | 3.15 s | 2.38 s |
+| A Field Note (style sample) | 3.20 s | 2.37 s |
+| A Field Note (Haunting the Grid) | 3.50 s | 2.43 s |
+| A case study (Starboard) | 2.84 s | 2.44 s |
+| Home | 2.80 s | 2.79 s (the moon) |
+
 What is left of the banner's is the page's first paint, about two seconds
-on that phone, and the second it waits after it, as it always has. The moon
+on that phone. The moon
 was asked for 1.34 s after the page arrived, and is now asked for at once
 (0.05 s): it is ready before the first paint, so the home page's largest
 paint is now its first. A returning visitor, who is not asked, sees the
@@ -182,6 +213,15 @@ largest paint at 2.3 to 2.9 s on every page. The style sample's layout
 shift on a phone went from 0.16 to 0.02 once its pictures held their place.
 The leaf piles were checked against the live site at 1440 and 390 pixels:
 the same mounds in the same places, their outlines identical to the pixel.
+
+The book's drawings and the piles marked low (above) were measured on one
+build, the same phone, a returning visitor, seven loads of each taken in
+turn, the page as it was put back by rewriting its HTML (the five drawings'
+preloads in the head): the home page's scripts were all in at 6.9 s
+(6.6 to 6.9) before and 6.0 s (5.9 to 6.1) with the drawings low, then
+5.0 s (4.8 to 5.1) with the piles low too, and 4.8 s (4.6 to 5.0, six
+loads) with the sign low as well. The first paint, the largest paint and
+the blocking time moved within their noise.
 
 An audit tool counts a pile shown small as "larger than shown" once for
 each place it stands: the file is 76 KB and downloaded once. It stays full
@@ -205,11 +245,29 @@ styles, caching) is the same before and after.
   note to read beforehand. A film from YouTube or Vimeo keeps its shape.
 - The home page weighs most in its scripts after its pictures: GSAP, Lenis
   and the season's motion. On the slow phone above its main thread is busy
-  for 0.7 s before it answers (blocking time), and opening the menu takes
-  about 0.24 s to show.
-- The first paint on that phone is about two seconds on every page: the
-  three stylesheets (39 KB compressed) and laying out the page on a slow
-  CPU. It wants a trace before any change.
-- On a first visit the banner, the largest paint, waits a second after the
-  first paint by design. Shown at once, the largest paint would be the
-  first paint; that is a choice about how it looks.
+  for about 0.7 s before it answers (blocking time), and opening the menu
+  takes 0.18 to 0.31 s to show. Traced (11 December 2026): the menu's own
+  work is 4 ms; the rest is the tap waiting behind other work, the page
+  taking its script in (0.2 s at about 5 s) and, in autumn, the falling
+  leaves, drawn every frame for their 30 seconds. Real visitors' numbers
+  (PostHog, the 30 days to 11 December 2026, the owner's own visits left
+  out) are good on both: on a phone the slowest quarter of taps answer in
+  0.15 s or less (0.19 s on the home page, her own visits
+  counted), with a largest paint of 0.63 s
+  and no layout shift; on a computer 0.10 s and 0.52 s. That is 113 phone
+  and 622 computer visits, from visitors who allowed analytics: enough to
+  watch, not yet to settle. The leaves are as she wants them, and stay.
+- In a trace, most of the main thread's time while the leaves fall is the
+  browser handing each frame to the screen ("Commit"), with or without the
+  leaves drawn: a headless browser drawing without a graphics chip, so it
+  says little about a phone. Field numbers, above, are what to go by.
+- The first paint on that phone is about two seconds on every page. Traced:
+  0.3 s of it is laying out the home page's 590 elements once its
+  stylesheets are in (three, 39 KB compressed); the rest is the connection.
+  Nothing there is the site's script, which runs later.
+- The river behind "How we work" (380 KB) is fetched with the page, as a
+  CSS background is, though it is far down. Not fetched until near, the
+  home page's scripts would be in about 0.7 s sooner again on the slow
+  phone (5.1 to 4.4 s with the piles low, measured as above). That needs script to fetch it as it nears,
+  and without script it would not show: a choice about how the page
+  behaves, so it is hers to ask for.

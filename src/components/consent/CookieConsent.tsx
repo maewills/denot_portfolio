@@ -18,7 +18,7 @@ const UNREAD = () => null;
  * The first visit's banner is in every page's HTML, hidden. The pre-paint
  * script marks a visitor who has not chosen on <html>
  * (src/lib/analytics/boot.ts), and CSS shows them the banner from the first
- * paint, sliding it in after a short pause (globals.css, "The cookie
+ * paint, sliding it in as the page first paints (globals.css, "The cookie
  * pop-up"): it never waits for this script, which on a slow phone made it,
  * the largest thing on the screen, the last to paint, six seconds in. Until
  * this script runs, the pre-paint script answers its two buttons, and CSS

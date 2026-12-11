@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { clamp } from "@/lib/clamp";
 import { EVENTS, track } from "@/lib/analytics";
@@ -14,15 +14,22 @@ import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
  * a trackpad's sideways swipe and the keyboard (the area is a slider). The
  * edge is held as a share of the width, so it holds through a resize.
  *
+ * Where the edge is, it says on the area as a slider does: `aria-valuenow`,
+ * the page's share in percent, and `aria-valuetext`, those words a screen
+ * reader says in place of the bare number (`valueText`, given the page's
+ * percent; without it, the number alone).
+ *
  * Returns the refs to put on the slider's wrap, its page side, its sign and
  * its draggable area, and whether a drag is under way.
  */
-export function useSlideEdge() {
+export function useSlideEdge(valueText?: (page: number) => string) {
   const [dragging, setDragging] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const afterRef = useRef<HTMLDivElement>(null);
   const draggerRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
+  // the latest words, read when the edge is drawn, without setting it up again
+  const say = useEffectEvent((page: number) => valueText?.(page) ?? String(page));
 
   useEffect(() => {
     const beforeAfterWrap = wrapRef.current;
@@ -44,7 +51,9 @@ export function useSlideEdge() {
       const x = width * edge.at;
       gsap.set(dragger, { x: x - 150 });
       afterImgWrap.style.clipPath = `inset(0px ${width - x}px 0px 0px)`;
-      draggableArea.setAttribute("aria-valuenow", String(Math.round(edge.at * 100)));
+      const page = Math.round(edge.at * 100);
+      draggableArea.setAttribute("aria-valuenow", String(page));
+      draggableArea.setAttribute("aria-valuetext", say(page));
     };
     /** Move the edge: at once while a finger or pointer is on it, or gliding there. */
     const moveTo = (at: number, glide = false) => {

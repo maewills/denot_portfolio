@@ -202,6 +202,35 @@ describe("useSlideEdge", () => {
     expect(at()).toBe(60);
   });
 
+  it("says where the edge is in the words it is given, wherever it moves, and the number alone without them", () => {
+    const said = () => el("area").getAttribute("aria-valuetext");
+    // without words: the percent
+    expect(said()).toBe("70");
+    key("End");
+    expect(said()).toBe("100");
+
+    act(() => root.unmount());
+    function Worded() {
+      const { wrapRef, afterRef, draggerRef, areaRef } = useSlideEdge((page) => `${page} of ${100 - page}`);
+      return (
+        <div ref={wrapRef} data-wrap="">
+          <div ref={afterRef} data-after="" />
+          <div ref={draggerRef} data-dragger="" />
+          <div ref={areaRef} data-area="" />
+        </div>
+      );
+    }
+    root = createRoot(host);
+    act(() => root.render(<Worded />));
+    expect(said()).toBe("70 of 30");
+    key("ArrowLeft");
+    expect(said()).toBe("65 of 35");
+    pointer("pointerdown", { pointerType: "mouse", clientX: LEFT + 420 });
+    expect(said()).toBe("42 of 58");
+    key("Home");
+    expect(said()).toBe("0 of 100");
+  });
+
   it("stops listening when it goes", () => {
     const area = el("area");
     act(() => root.unmount());

@@ -119,3 +119,41 @@ test.describe("with JavaScript off", { tag: "@smoke" }, () => {
     await expect(page.getByRole("heading", { level: 2, name: "What came of it" })).toBeVisible();
   });
 });
+
+/*
+ * On the narrowest phone and the usual one, every case study keeps its links
+ * and buttons inside the window, box and words: a long "Visit" link (The
+ * Sailor's Oracle's ran past a 320px screen, its arrow past a 390px one)
+ * wraps rather than runs off, and nothing scrolls sideways.
+ */
+test.describe("every case study on a phone", () => {
+  for (const width of [320, 390]) {
+    test(`keeps every link and button inside a ${width}px window`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.addInitScript(() => window.localStorage.setItem("cookie-consent", "essential"));
+      await page.goto("/work");
+      const hrefs = await page.locator("article.pg-folio a.btn").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+      expect(hrefs.length).toBeGreaterThan(10);
+      for (const href of hrefs) {
+        await page.goto(href);
+        const past = await page.evaluate(() => {
+          const right = document.documentElement.clientWidth;
+          return [...document.querySelectorAll("main a, main button")]
+            .filter((el) => el.checkVisibility() && !el.closest('[aria-hidden="true"]'))
+            .flatMap((el) => {
+              const name = (el.textContent ?? "").trim().slice(0, 40);
+              // its box, and its words and arrow, which can run out of a box too narrow for them
+              const words = document.createRange();
+              words.selectNodeContents(el);
+              return [el.getBoundingClientRect(), words.getBoundingClientRect()]
+                .filter((box) => box.width > 0 && (box.left < -0.5 || box.right > right + 0.5))
+                .slice(0, 1)
+                .map((box) => `${name} (${Math.round(box.left)} to ${Math.round(box.right)})`);
+            });
+        });
+        expect(past, href).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), href).toBe(true);
+      }
+    });
+  }
+});

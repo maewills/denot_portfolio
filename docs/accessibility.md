@@ -97,10 +97,16 @@ own accessibility tree, and these hold it (`e2e/accessibility.spec.ts`,
   panel are native modal dialogs.
 
 Some names are her words in Notion, and are hers to change: the slider is
-"Slider handle" (`xd.handle.alt`), which says what it is but not what it
-does, and the cat is "Cat illustration" (`xd.cat.alt`); the badge in the
-top bar is "Available" (`nav.badge`), which on its own does not say for
-what.
+"Slide the page to see the world beneath" (`xd.handle.alt`), the cat "A
+black cat with amber eyes, lying down and looking up" (`xd.cat.alt`) and
+the badge in the top bar "Available for new work" (`nav.badge`), as she
+set them on 11 December 2026. Where the slider's edge rests is said in
+words as well as a number, "70% page, 30% world beneath"
+(`xd.handle.value`, its `{page}` and `{world}` the two percents), at every
+step of a key, a drag or a swipe (`use-slide-edge.ts`). The edge, moved
+off its rest, covers the page's words, as a before-and-after slider does:
+they are whole again at the rest and at the far right, and a screen reader
+reads them whole wherever the edge is, since the cut is only drawn.
 
 ## Contrast
 
@@ -174,6 +180,13 @@ with a reader's own text spacing (WCAG 1.4.12: line height 1.5, letters
   reached by the keyboard to do it.
 - **No words are cut.** Nothing clips text it holds: a Field Note's file
   name wraps rather than ending in an ellipsis (`.fn-prose .n-file-name`).
+- **A link stays inside a phone's window.** A case study's "Visit" link
+  may break before each dot of its address, its arrow kept with the last
+  part (The Sailor's Oracle's once ran past a 320px screen, its arrow past
+  a 390px one). `e2e/work-case-studies.spec.ts`, "every case study on a
+  phone", opens every case study at 320 and 390px and fails if a link or
+  button, or the words inside one, runs past the window's side, or if the
+  page scrolls sideways.
 - **The book grows to its fullest page.** Its pages are a set height, so a
   long title or the reader's own spacing once cut words away: "How to
   Puzzle Out AI Writing" lost "Writing" on every laptop, and with text

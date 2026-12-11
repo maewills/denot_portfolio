@@ -14,6 +14,7 @@ vi.mock("@/components/season/GroundGlow", () => ({
   GroundGlow: ({ bottom, height }: { bottom: number; height: string }) => <i data-glow={`${bottom} ${height}`} />,
 }));
 
+import { headOf, preloadedImages } from "@/test/head";
 import { Footer } from "./Footer";
 
 const draw = (mobile: boolean) => {
@@ -54,6 +55,19 @@ describe("Footer", () => {
     expect(phone).toHaveLength(5);
     expect(phone.every((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toBe(true);
     for (const img of [...desktop, ...phone]) expect(img.getAttribute("alt")).toBe("");
+  });
+
+  it("fetches autumn's piles up front but low, so none is preloaded in the head ahead of the page's styles and scripts", () => {
+    for (const mobile of [false, true]) {
+      const piles = imgs(autumn(draw(mobile))).filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"));
+      expect(piles.length).toBeGreaterThan(0);
+      for (const pile of piles) {
+        expect(pile.getAttribute("fetchpriority")).toBe("low");
+        expect(pile.getAttribute("loading")).toBeNull();
+      }
+      screen.mobile = mobile;
+      expect(preloadedImages(headOf(<Footer />)).filter((src) => src.includes("pile-"))).toEqual([]);
+    }
   });
 
   it("mirrors the piles marked to be, and lets a little of the page through them", () => {
