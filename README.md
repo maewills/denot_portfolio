@@ -11,6 +11,11 @@ and the history says so: most commits are Claude's, each linking the
 session it came from, and Megan's are the merges of the pull requests
 every change came in.
 
+It began in August as a small Next.js site. On 30 November it moved onto
+the Notion system of [REPO THEM](https://github.com/maewills/repo-them-cms),
+her public template for sites written in Notion, and was built out from
+there, most of it in the first two weeks of December.
+
 What was hers:
 
 - what the site is and who it is for, how it looks and moves, and what it
