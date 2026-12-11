@@ -99,6 +99,25 @@ describe("readBandcampPage", () => {
     expect(readBandcampPage(page({ "bc-page-properties": "{not json", "og:video": "https://bandcamp.com/EmbeddedPlayer/track=7/" }))?.id).toBe("7");
   });
 
+  it("reads a song's words from its structured data, line by line, and gives none for an instrumental", () => {
+    const sung = page({ "bc-page-properties": PROPERTIES }).replace(
+      "</head>",
+      `<script type="application/ld+json">${JSON.stringify({ "@type": "MusicRecording", name: "Tonight's a drum", recordingOf: { "@type": "MusicComposition", lyrics: { "@type": "CreativeWork", text: "  Tonight's a drum\r\n\r\n\r\n\r\nand   the   street   its skin  \n" } } })}</script></head>`,
+    );
+    expect(readBandcampPage(sung)?.lyrics).toBe("Tonight's a drum\n\nand the street its skin");
+    // an instrumental's page: structured data with no words, and no block of them
+    const quiet = page({ "bc-page-properties": PROPERTIES }).replace("</head>", `<script type="application/ld+json">{"@type":"MusicRecording","name":"Sound bath"}</script></head>`);
+    expect(readBandcampPage(quiet)).not.toHaveProperty("lyrics");
+  });
+
+  it("reads them from the page's own block of words when its data does not say them", () => {
+    const html = page({ "bc-page-properties": PROPERTIES }).replace(
+      "<body>...</body>",
+      `<body><script type="application/ld+json">{not json</script><div class="tralbumData lyricsText">Night bus,<br>night &amp; day<br/><br />&#39;round again</div></body>`,
+    );
+    expect(readBandcampPage(html)?.lyrics).toBe("Night bus,\nnight & day\n\n'round again");
+  });
+
   it("is nothing for a page that is not a track's, or does not say its number", () => {
     // an album's page offers an album's player
     expect(readBandcampPage(page({ "bc-page-properties": "{&quot;item_type&quot;:&quot;a&quot;,&quot;item_id&quot;:5}", "og:video": "https://bandcamp.com/EmbeddedPlayer/v=2/track=5/" }))).toBeUndefined();

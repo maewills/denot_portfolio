@@ -269,13 +269,17 @@ test.describe("Selected Work on a wide screen", () => {
           Math.max(
             0,
             ...[...el.querySelectorAll<HTMLElement>("h3")]
-              .filter((h) => h.offsetParent)
+              // the pages on show, not the copies the book is measured by
+              .filter((h) => h.offsetParent && !h.closest('[aria-hidden="true"]'))
               .map((h) => {
                 const pad = h.parentElement!.parentElement!;
                 const box = pad.getBoundingClientRect();
                 return Math.max(
                   pad.scrollHeight - pad.clientHeight,
-                  ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom)
+                  ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom),
+                  // a title too long for one line wraps; it is never cut at the page's edge
+                  h.scrollWidth - h.clientWidth,
+                  h.getBoundingClientRect().right - box.right
                 );
               })
           )
@@ -530,7 +534,7 @@ test.describe("Selected Work on a phone", () => {
         if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
         await expectWork(page, i);
         const spill = await folio(page).evaluate((el) => {
-          const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent)!.parentElement!.parentElement!;
+          const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent && !h.closest('[aria-hidden="true"]'))!.parentElement!.parentElement!;
           const box = pad.getBoundingClientRect();
           return Math.max(
             pad.scrollHeight - pad.clientHeight,

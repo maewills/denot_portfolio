@@ -237,6 +237,15 @@ body::before {
   border-radius: 2px;
 }
 
+/* Where the keyboard scrolls a control to: clear of the nav, fixed and
+   64px tall at every width. Without it, Shift+Tab scrolled a control to
+   the top edge, wholly under the nav (WCAG 2.4.11), at every zoom from
+   100% to 400%. A part of a page a link goes to keeps its own margin
+   (scroll-margin-top on the headings and sections below). */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])) {
+  scroll-margin-block: 5rem 1rem;
+}
+
 /* The skip link (src/components/chrome/SkipLink.tsx): the first thing Tab
    reaches, a tag of ink above the nav until then out of sight. Its own
    ring is paper, inside it, as the ink buttons' is. */
@@ -1068,6 +1077,11 @@ h2.text-display,
 .hero-section {
   z-index: 1;
   isolation: isolate; /* Creates a proper stacking context without forcing child z-indices */
+  /* Room for the fixed nav (64px) above the words and the scroll hint below
+     them. Where the words fit the screen they are centred as before; where
+     they do not (zoomed to 200% or 400%, a phone on its side) the hero grows
+     and they began under the nav (WCAG 1.4.10). */
+  padding-block: 5rem;
 }
 
 /* ─── Hero overlay fade: CSS fallback for Samsung/Android ──────────────── */
@@ -3325,12 +3339,12 @@ html[data-menu="open"] .cookie-pocket {
   font-size: 0.7rem;
   color: var(--color-pumpkin);
 }
+/* The whole name, wrapped where it must be: cut short with an ellipsis, a
+   long one lost its end on a narrow screen and at 400% zoom (WCAG 1.4.10). */
 .fn-prose .n-file-name {
   min-width: 0;
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .fn-prose .n-file-verb {
   flex: none;

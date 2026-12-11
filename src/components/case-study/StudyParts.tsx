@@ -71,12 +71,16 @@ export function visitWords(words: string): ReactNode[] {
   return out;
 }
 
-/** The work on a computer and on a phone; a link to its site where it has one. */
-export function StudyShots({ shots, soon, visit }: { shots: Partial<Record<"desktop" | "phone", ProjectShot>> | undefined; soon: string; visit: Visit }) {
+/**
+ * The work on a computer and on a phone; a link to its site where it has one.
+ * On a case study's own page (`lead`) they are on the first screen, the
+ * computer's the largest thing there: both load at once, the computer's first.
+ */
+export function StudyShots({ shots, soon, visit, lead = false }: { shots: Partial<Record<"desktop" | "phone", ProjectShot>> | undefined; soon: string; visit: Visit; lead?: boolean }) {
   const pictures = (
     <>
-      <ProductShot shots={shots} soon={soon} device="desktop" sizes="(min-width: 920px) 760px, 90vw" />
-      <ProductShot shots={shots} soon={soon} device="phone" sizes="(min-width: 920px) 220px, 28vw" />
+      <ProductShot shots={shots} soon={soon} device="desktop" lead={lead} sizes="(min-width: 920px) 760px, 90vw" />
+      <ProductShot shots={shots} soon={soon} device="phone" eager={lead} sizes="(min-width: 920px) 220px, 28vw" />
     </>
   );
   return visit ? (

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/browser/use-reduced-motion";
 
 import { illustrationFor } from "@/lib/site/illustrations";
@@ -15,6 +15,7 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { BlankPage, PhonePage, ShotPage, StoryPage } from "./FolioPages";
 import { onceInView } from "@/lib/motion/once-in-view";
 import { PageLeaf } from "./PageLeaf";
+import { fitHeight } from "./page-fit";
 import { type TurnMethod } from "./flip-math";
 import { roman } from "@/components/work-parts/roman";
 import { useFlip } from "./use-flip";
@@ -80,6 +81,35 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
     };
   }, [book, peek]);
 
+  // A page that holds all its words: each story page is drawn again, out of
+  // sight, at the book's own height, and the book grows to the most any of
+  // them needs (page-fit.ts). Measured again whenever the words change size:
+  // the width, a font coming in, a reader's own text spacing or zoom.
+  const measure = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(0);
+  useEffect(() => {
+    const root = measure.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const pages = [...root.querySelectorAll<HTMLElement>(`.${styles.page}`)].map((page) => {
+          const box = page.querySelector<HTMLElement>(`.${styles.pad}`);
+          return { page: page.clientHeight, box: box?.clientHeight ?? 0, words: box?.scrollHeight ?? 0 };
+        });
+        setFit(fitHeight(pages));
+      });
+    };
+    const observer = new ResizeObserver(check);
+    observer.observe(root);
+    for (const box of root.querySelectorAll(`.${styles.pad}`)) for (const words of box.children) observer.observe(words);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [projects]);
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") turn(1, "key");
     else if (event.key === "ArrowLeft") turn(-1, "key");
@@ -109,6 +139,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         onKeyDown={onKeyDown}
         data-track-location="selected-works"
         data-folio-index={index}
+        style={fit ? ({ "--fit": `${fit}px` } as CSSProperties) : undefined}
       >
         <div ref={book} className={styles.book} {...bookHandlers}>
           <div className={`${styles.sheet} ${styles.sheetL}`}>
@@ -193,6 +224,15 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         <p className={styles.sr} aria-live="polite">
           {position(index)}
         </p>
+
+        {/* The story pages again, out of sight and unheard, to be measured (above).
+            Hidden pages hold no link or button, so nothing here takes the
+            keyboard; `inert` is kept for the page in the air (PageLeaf). */}
+        <div ref={measure} className={styles.measure} aria-hidden="true">
+          {projects.map((project, i) => (
+            <StoryPage key={project.id} {...page(i)} interactive={false} />
+          ))}
+        </div>
 
         {/* Every character is fetched up front, so a page never turns to a blank one. */}
         <div className={styles.preload} aria-hidden="true">

@@ -43,6 +43,8 @@ export type FramedTrack = {
   player?: string;
   /** its cover, from this site, shown until play is pressed */
   cover?: string;
+  /** its words, line by line, when its page on Bandcamp gives them: shown under its frame */
+  lyrics?: string;
 };
 
 /**
@@ -104,7 +106,7 @@ export async function fetchBandcampPage(track: BandcampTrackAddress): Promise<Ba
 /** What a track's page says, fetched once and kept for a day; null while it is not known. */
 export function cachedBandcampPage(track: BandcampTrackAddress): Promise<BandcampPage | null> {
   return orElse(
-    unstable_cache(() => fetchBandcampPage(track), ["bandcamp-track-v1", track.url, bandcampStandIn() ?? ""], { revalidate: DAY }),
+    unstable_cache(() => fetchBandcampPage(track), ["bandcamp-track-v2", track.url, bandcampStandIn() ?? ""], { revalidate: DAY }),
     null,
     log,
     `Bandcamp's page for ${track.url} could not be read`,
@@ -127,6 +129,7 @@ export function framedTrack(track: ChapterTrack, page: BandcampPage | null): Fra
     caption: track.caption || page?.title || slugWords(address.slug),
     ...(page ? { player: bandcampPlayerUrl(page.id) } : {}),
     ...(page?.cover ? { cover: coverUrl(page.cover, address) } : {}),
+    ...(page?.lyrics ? { lyrics: page.lyrics } : {}),
   };
 }
 

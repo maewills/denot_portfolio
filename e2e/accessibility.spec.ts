@@ -9,7 +9,7 @@
  */
 import path from "node:path";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { hydrated } from "./support/settle";
 import { returning, starsGone } from "./support/visitor";
@@ -318,6 +318,278 @@ test.describe("a keyboard's ring", () => {
       expect(strong, `${strong} pixels changed by 3:1 or more; a ring round it takes ${perimeter}`).toBeGreaterThanOrEqual(perimeter);
     });
   }
+
+  /*
+   * A check that reads styles, not pixels (the web-quality audit's keyboard
+   * walk, and tools like it), compares the focused element, its ::before and
+   * ::after, and its parent, focused and not. A ring drawn on a child (as the
+   * book's once was) is there to the eye and nowhere to such a check, so
+   * every stop draws its ring on itself.
+   */
+  for (const path of PAGES) {
+    test(`every stop on ${path} draws its ring on itself`, async ({ page }) => {
+      await returning(page);
+      await page.goto(path);
+      await atRest(page, { scroll: false });
+      let reached = 0;
+      const same: string[] = [];
+      for (let press = 0; press < 80; press++) {
+        await page.keyboard.press("Tab");
+        const stop = await page.evaluate(() => {
+          const element = document.activeElement as HTMLElement | null;
+          if (!element || element === document.body) return null;
+          // the walk ends where it began, or when the keyboard leaves the page
+          const met = ((window as unknown as { met?: Set<Element> }).met ??= new Set<Element>());
+          if (met.has(element)) return null;
+          met.add(element);
+          const look = () => {
+            for (const node of [element, element.parentElement])
+              for (const animation of node?.getAnimations({ subtree: false }) ?? []) animation.finish();
+            const props = ["outline-style", "outline-width", "outline-color", "box-shadow", "background-color", "border-color", "border-width", "color", "text-decoration-line", "transform", "opacity", "content"];
+            const read = (node: Element | null, pseudo?: string) => (node ? props.map((p) => getComputedStyle(node, pseudo).getPropertyValue(p)).join("|") : "");
+            return [read(element), read(element, "::before"), read(element, "::after"), read(element.parentElement)].join("#");
+          };
+          const focused = look();
+          element.blur();
+          const blurred = look();
+          element.focus({ preventScroll: true });
+          const name = (element.getAttribute("aria-label") ?? element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 50);
+          return { key: `${element.tagName.toLowerCase()} "${name}"`, changes: focused !== blurred };
+        });
+        if (!stop) break;
+        reached++;
+        if (!stop.changes) same.push(stop.key);
+      }
+      expect(reached, "the keyboard reached nothing").toBeGreaterThan(0);
+      expect(same, "these look the same focused and not").toEqual([]);
+    });
+  }
+});
+
+/*
+ * Zoomed in, or read with the reader's own text spacing. 320 by 256 CSS
+ * pixels is a 1280 by 1024 window at 400% (WCAG 1.4.10's own measure), and
+ * 640 by 512 the same at 200%. docs/accessibility.md, "Zoom and text spacing".
+ */
+const ZOOM = { "400%": { width: 320, height: 256 }, "200%": { width: 640, height: 512 } } as const;
+
+/** WCAG 1.4.12's own numbers, as a reader's style sheet or bookmarklet sets them. */
+const TEXT_SPACING = "*,*::before,*::after{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}";
+
+/**
+ * Words the reader cannot get at: a run of text whose own boxes reach more
+ * than 2px past an ancestor that clips them (overflow hidden or clip) with
+ * no scroller between to bring them in, or past the window's side with none
+ * (WCAG 1.4.10, 1.4.12). What is hidden on purpose is not asked about: the
+ * unheard (aria-hidden), the inert, the unseen and the visually hidden.
+ */
+const lost = (within: Locator) =>
+  within.evaluate((root) => {
+    const out: string[] = [];
+    const label = (el: Element) => `${el.tagName.toLowerCase()} "${(el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40)}"`;
+    for (const el of root.querySelectorAll("*")) {
+      if (el.closest('[aria-hidden="true"], [inert], script, style, noscript, template')) continue;
+      const own = [...el.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (!own.length) continue;
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) continue;
+      // the words' own boxes, not their element's
+      const range = document.createRange();
+      let words: { l: number; t: number; r: number; b: number } | null = null;
+      for (const node of own) {
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) {
+          if (r.width < 1) continue;
+          words = words
+            ? { l: Math.min(words.l, r.left), t: Math.min(words.t, r.top), r: Math.max(words.r, r.right), b: Math.max(words.b, r.bottom) }
+            : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        }
+      }
+      if (!words || (words.r - words.l <= 2 && words.b - words.t <= 2)) continue;
+      for (let a: Element | null = el; a && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        // a scroller of its own (a code block) brings its words in: nothing is lost
+        if (/(auto|scroll)/.test(s.overflowX + s.overflowY)) break;
+        if (a === document.body) {
+          // the page itself never scrolls sideways, so words past its side are gone
+          const past = Math.max(-words.l, words.r - document.documentElement.clientWidth);
+          if (past > 2) out.push(`${label(el)} ${Math.round(past)}px past the window's side`);
+          break;
+        }
+        const clipsX = /(hidden|clip)/.test(s.overflowX);
+        const clipsY = /(hidden|clip)/.test(s.overflowY);
+        if (!clipsX && !clipsY) continue;
+        const box = a.getBoundingClientRect();
+        if (box.width <= 2 || box.height <= 2) break; // visually hidden on purpose, for a screen reader
+        const over = Math.max(
+          clipsX ? box.left - words.l : 0,
+          clipsX ? words.r - box.right : 0,
+          clipsY ? box.top - words.t : 0,
+          clipsY ? words.b - box.bottom : 0,
+        );
+        if (over > 2) {
+          out.push(`${label(el)} cut ${Math.round(over)}px by ${label(a)}`);
+          break;
+        }
+      }
+    }
+    return out;
+  });
+
+/** Waits until the page has stopped scrolling (a focus brought into view) and two frames have drawn. */
+const still = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let last = Number.NaN;
+        let frames = 0;
+        const tick = () => {
+          frames = window.scrollY === last ? frames + 1 : 0;
+          last = window.scrollY;
+          if (frames >= 3) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+
+test.describe("zoomed in, or with the reader's own text spacing", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  for (const [level, viewport] of Object.entries(ZOOM)) {
+    test.describe(`at ${level}`, () => {
+      test.use({ viewport });
+      for (const path of PAGES) {
+        test(`${path} keeps every word in reach, and never scrolls sideways (WCAG 1.4.10)`, async ({ page }) => {
+          await returning(page);
+          await page.goto(path);
+          await atRest(page);
+          expect(await lost(page.locator("body"))).toEqual([]);
+          const sideways = await page.evaluate(() => {
+            window.scrollTo(10_000, window.scrollY);
+            return window.scrollX;
+          });
+          expect(sideways).toBe(0);
+        });
+      }
+    });
+  }
+
+  for (const path of PAGES) {
+    test(`${path} keeps every word in reach with the reader's own text spacing (WCAG 1.4.12)`, async ({ page }) => {
+      await page.setViewportSize(SCREENS.laptop.viewport);
+      await returning(page);
+      await page.goto(path);
+      await atRest(page, { scroll: false });
+      await page.addStyleTag({ content: TEXT_SPACING });
+      await atRest(page);
+      expect(await lost(page.locator("body"))).toEqual([]);
+    });
+  }
+
+  /*
+   * The book's pages are a fixed height, so it is where words were lost: a
+   * long title cut at the page's side, and with text spacing the foot of
+   * every page (its link, the next work). The book grows to its fullest page
+   * (Folio.tsx), so each page keeps all it says, at every width.
+   */
+  for (const spaced of [false, true]) {
+    test(`every page of the book keeps all its words${spaced ? ", with the reader's own text spacing" : ""}`, async ({ page }) => {
+      await returning(page);
+      const book = page.getByRole("region", { name: "Selected work" });
+      for (const viewport of [{ width: 1920, height: 1080 }, SCREENS.laptop.viewport, { width: 900, height: 800 }, SCREENS.phone.viewport, ZOOM["400%"]]) {
+        await page.setViewportSize(viewport);
+        await page.goto("/");
+        await atRest(page, { scroll: false });
+        if (spaced) await page.addStyleTag({ content: TEXT_SPACING });
+        await book.scrollIntoViewIfNeeded();
+        // the numerals under the book, each named by its numeral and its work
+        const numerals = book.getByRole("button", { name: /^[IVXL]+ \S/ });
+        const works = await numerals.count();
+        expect(works).toBeGreaterThan(1);
+        for (let i = 0; i < works; i++) {
+          await numerals.nth(i).click();
+          await expect(numerals.nth(i)).toHaveAttribute("aria-current", "true");
+          await finished(page);
+          await still(page);
+          expect(await lost(book), `work ${i + 1} at ${viewport.width} by ${viewport.height}`).toEqual([]);
+        }
+      }
+    });
+  }
+
+  /*
+   * The nav stays over the top of the window. Going back up a page with
+   * Shift+Tab, the browser brings each stop just into view, under it, unless
+   * the stop asks for room (globals.css, scroll-margin-block). WCAG 2.4.11.
+   */
+  for (const [where, viewport] of [["at 400%", ZOOM["400%"]], ["at 200%", ZOOM["200%"]], ["on a laptop", SCREENS.laptop.viewport]] as const) {
+    for (const path of ["/", "/cv", "/art", "/field-notes/haunting-the-grid", "/work/starboard"]) {
+      test(`${where}, no stop on ${path} hides under the bar at the top, Tab or Shift+Tab (WCAG 2.4.11)`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await returning(page);
+        await page.goto(path);
+        await atRest(page, { scroll: false });
+        const hidden: string[] = [];
+        for (const key of ["Tab", "Shift+Tab"]) {
+          // Shift+Tab sets out from the foot of the page
+          if (key === "Shift+Tab")
+            await page.evaluate(() => {
+              (document.activeElement as HTMLElement | null)?.blur();
+              window.scrollTo(0, document.documentElement.scrollHeight);
+            });
+          await page.evaluate(() => ((window as unknown as { met?: Set<Element> }).met = new Set<Element>()));
+          for (let press = 0; press < 90; press++) {
+            await page.keyboard.press(key);
+            await still(page);
+            const stop = await page.evaluate(() => {
+              const element = document.activeElement as HTMLElement | null;
+              if (!element || element === document.body) return null;
+              const met = (window as unknown as { met: Set<Element> }).met;
+              if (met.has(element)) return null;
+              met.add(element);
+              const box = element.getBoundingClientRect();
+              if (box.width < 2 || box.height < 2) return { name: "", hidden: false };
+              // nine points across it: is every one off the window, or under something fixed?
+              let covered = 0;
+              for (const fx of [0.1, 0.5, 0.9])
+                for (const fy of [0.1, 0.5, 0.9]) {
+                  const x = box.left + box.width * fx;
+                  const y = box.top + box.height * fy;
+                  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) {
+                    covered++;
+                    continue;
+                  }
+                  const top = document.elementFromPoint(x, y);
+                  if (!top || element.contains(top) || top.contains(element)) continue;
+                  for (let n: Element | null = top; n; n = n.parentElement)
+                    if (/^(fixed|sticky)$/.test(getComputedStyle(n).position)) {
+                      covered++;
+                      break;
+                    }
+                }
+              const name = (element.getAttribute("aria-label") ?? element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+              return { name: `${element.tagName.toLowerCase()} "${name}"`, hidden: covered === 9 };
+            });
+            if (!stop) break;
+            if (stop.hidden) hidden.push(`${key}: ${stop.name}`);
+          }
+        }
+        expect(hidden).toEqual([]);
+      });
+    }
+  }
+
+  test("the home page's first words start below the nav, zoomed in and on a phone on its side", async ({ page }) => {
+    await returning(page);
+    for (const viewport of [ZOOM["400%"], ZOOM["200%"], { width: 844, height: 390 }, SCREENS.phone.viewport, SCREENS.laptop.viewport]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      await atRest(page, { scroll: false });
+      const [nav, words] = await Promise.all([page.locator("nav.fixed").boundingBox(), page.locator(".hero-prehead").boundingBox()]);
+      expect(words!.y, `at ${viewport.width} by ${viewport.height}`).toBeGreaterThanOrEqual(nav!.y + nav!.height);
+    }
+  });
 });
 
 test("the home page breaks no rule, in autumn on a laptop", { tag: "@smoke" }, async ({ page }) => {

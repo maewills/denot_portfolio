@@ -147,6 +147,8 @@ describe("framedTrack", () => {
   it("has no player and no cover while Bandcamp has not said them: the frame leads to the track instead", () => {
     expect(framedTrack({ url: `${DRUM}?from=embed`, caption: "Drum" }, null)).toEqual({ url: DRUM, caption: "Drum" });
     expect(framedTrack({ url: DRUM, caption: "Drum" }, { id: "2" })).toEqual({ url: DRUM, caption: "Drum", player: PLAYER.replace("2024000002", "2") });
+    // a song's words come with it, for under its frame
+    expect(framedTrack({ url: DRUM, caption: "Drum" }, { id: "2", lyrics: "Tonight's a drum" }).lyrics).toBe("Tonight's a drum");
   });
 });
 

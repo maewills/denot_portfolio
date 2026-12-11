@@ -110,6 +110,37 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     expect((await request.get(forged)).status()).toBe(404);
   });
 
+  test("a film uploaded to a note plays with the captions put after it, in the languages their names say (WCAG 1.2.2)", async ({ page, request }) => {
+    await returning(page);
+    await page.goto("/field-notes/haunting-the-grid");
+    const film = page.locator("video.n-media");
+    await expect(film).toHaveCount(1);
+    const tracks = film.locator("track");
+    await expect(tracks).toHaveCount(2);
+    await expect(tracks.nth(0)).toHaveAttribute("srclang", "en");
+    await expect(tracks.nth(0)).toHaveAttribute("label", "English");
+    await expect(tracks.nth(1)).toHaveAttribute("srclang", "fr");
+    await expect(tracks.nth(1)).toHaveAttribute("label", "Fran\u00e7ais, sous-titres");
+    // the caption files are the film's, not downloads on the page
+    await expect(page.locator(".n-file", { hasText: "grid-film" })).toHaveCount(0);
+    // the store called them downloads; the site sends them as WebVTT, or a
+    // browser told not to guess would show none
+    const res = await request.get((await tracks.nth(0).getAttribute("src"))!);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("text/vtt");
+    expect(res.headers()["x-content-type-options"]).toBe("nosniff");
+    // and the browser reads them: the first is on, its words ready to show
+    await film.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        film.evaluate((video: HTMLVideoElement) => {
+          const [first, second] = [...video.textTracks];
+          return { on: first?.mode, cue: (first?.cues?.[0] as VTTCue | undefined)?.text ?? null, other: second?.mode };
+        }),
+      )
+      .toEqual({ on: "showing", cue: "First the margins.", other: "disabled" });
+  });
+
   test("each page fetches the one picture it opens on first, and no more than one", async ({ page }) => {
     for (const [path, lead] of [
       ["/field-notes", ".fn-card-feature .fn-card-cover img"],

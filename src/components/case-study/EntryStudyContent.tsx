@@ -78,7 +78,7 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed,
       </StudyCard>
 
       <figure className={styles.figure}>
-        <StudyShots shots={entry.shots} soon={soon} visit={visit} />
+        <StudyShots shots={entry.shots} soon={soon} visit={visit} lead={surface === "page"} />
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 

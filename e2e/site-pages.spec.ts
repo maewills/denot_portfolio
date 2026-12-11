@@ -462,6 +462,29 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     await expect(music.locator("iframe")).toHaveCount(1);
   });
 
+  test("a song's words, as its page on Bandcamp gives them, open under its frame; an instrumental has none (WCAG 1.2.1)", async ({ page }) => {
+    await page.goto("/art");
+    const music = chapter(page, "music");
+    const figures = music.locator(".pg-tracks figure");
+    // Night bus is sung; Tonight's a drum is not, and Static's page could not be read
+    await expect(figures.nth(0).locator("details")).toHaveCount(0);
+    await expect(figures.nth(2).locator("details")).toHaveCount(0);
+    const lyrics = figures.nth(1).locator("details.pg-track-lyrics");
+    const opener = lyrics.locator("summary");
+    // named by its words, then the track it is for
+    await expect(opener).toHaveText("Lyrics");
+    await expect(opener).toHaveAccessibleDescription("Night bus");
+    await expect(lyrics.locator("p")).toHaveCount(2);
+    await expect(lyrics.locator("p").first()).not.toBeVisible();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    // each verse its own paragraph, each line its own line
+    await expect(lyrics.locator("p")).toHaveText(["Last bus home,the top deck to myself", "The city humsand I hum back"]);
+    await expect(lyrics.locator("p").first().locator("br")).toHaveCount(1);
+    await expect(lyrics.locator("p").first()).toBeVisible();
+  });
+
   test("Birdie Jung's frames sit side by side on a wide screen, one above the next on a phone, each a size a cover reads at, nothing spilling", async ({ page }) => {
     for (const [width, height] of [[1440, 900], [1200, 800], [1024, 768], [900, 700], [768, 1024], [700, 900], [650, 900], [375, 812], [320, 568]]) {
       await page.setViewportSize({ width, height });

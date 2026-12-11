@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ArtPicture } from "@/components/art/ArtPicture";
 import { roman } from "@/components/work-parts/roman";
@@ -242,7 +243,23 @@ export default async function ArtPage() {
                           sizes={TRACK_SIZES}
                         />
                       </div>
-                      <figcaption>{track.caption}</figcaption>
+                      <figcaption id={`${section.id}-track-${n}`}>{track.caption}</figcaption>
+                      {/* a song's words, as its page on Bandcamp gives them: what it is heard as (WCAG 1.2.1) */}
+                      {track.lyrics ? (
+                        <details className="pg-track-lyrics">
+                          <summary aria-describedby={`${section.id}-track-${n}`}>{t("art.track.lyrics")}</summary>
+                          {track.lyrics.split(/\n{2,}/).map((verse, v) => (
+                            <p key={v}>
+                              {verse.split("\n").map((line, l) => (
+                                <Fragment key={l}>
+                                  {l ? <br /> : null}
+                                  {line}
+                                </Fragment>
+                              ))}
+                            </p>
+                          ))}
+                        </details>
+                      ) : null}
                     </figure>
                   ))}
                 </div>

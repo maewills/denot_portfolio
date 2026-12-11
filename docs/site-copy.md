@@ -273,6 +273,13 @@ ignored, so a slip never sends a supporter somewhere else.
   A Site Copy row's Link moves one track instead, and its Text renames it.
   A Link to anything but a track (an album, another site) is ignored.
   Pictures set on the Art row take the tracks' place.
+- **A track's lyrics** (`art.track.lyrics`, "Lyrics"): a sung track's words
+  are its captions for people who cannot hear it (WCAG 1.2.1), so when its
+  page on Bandcamp has lyrics, the site reads them with the track number
+  and shows them under its frame behind a "Lyrics" button that opens them,
+  a verse to a paragraph. To add or change them, edit the track's lyrics on
+  Bandcamp; they show from the next day's read. An instrumental, with
+  none, shows no button. The button's words are this slot.
 
 ## What stays in the code
 

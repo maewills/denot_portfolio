@@ -17,7 +17,10 @@
 .folio {
   --cols: 2;
   --W: min(50cqi, 900px);
-  --H: clamp(600px, calc(var(--W) * 0.9), 820px);
+  /* The height the book is drawn at, from its width; taller (--fit, set by
+     Folio.tsx) when a page's words need more room (page-fit.ts). */
+  --H-drawn: clamp(600px, calc(var(--W) * 0.9), 820px);
+  --H: max(var(--H-drawn), var(--fit, 0px));
   --u: calc(var(--W) / 100);
   --shade: var(--k-40-20-4);
   --paper: var(--k-f4e7c6);
@@ -30,6 +33,9 @@
      (src/lib/season/tokens/palette.ts). */
   --color-ash: var(--k-5e4426);
   --color-pumpkin: var(--k-8a3a05);
+  position: relative;
+  /* keeps the ring's z-index below inside the book's section */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,18 +48,25 @@
   .folio {
     --cols: 1;
     --W: min(100cqi, 460px);
-    --H: calc(var(--W) * 1.5);
+    --H-drawn: calc(var(--W) * 1.5);
   }
 }
 
 /* The ring round the book while it has the keyboard (its arrow keys turn
-   the pages): drawn over the pages, just inside the book's edge, since the
-   pages would cover a ring on the book itself and the stage clips one
-   outside it (WCAG 2.4.7) */
-.folio:focus-visible .book::after {
+   the pages), WCAG 2.4.7. An outline on this element would run round the
+   controls too, the full width of the page, so the ring is the element's
+   own ::after laid over the book (its first child, centred at the top):
+   just inside the book's edge, since the pages would cover a ring under
+   them and the stage clips one outside. Drawn on the focused element
+   itself, so a check that reads only it and its pseudo-elements sees it. */
+.folio:focus-visible::after {
   content: "";
   position: absolute;
-  inset: 3px;
+  top: 3px;
+  left: 50%;
+  width: calc(var(--W) * var(--cols) - 6px);
+  height: calc(var(--H) - 6px);
+  translate: -50% 0;
   z-index: 2;
   border: 2px solid var(--color-pumpkin);
   border-radius: 2px;
@@ -255,6 +268,8 @@
   border-bottom: 1px solid var(--color-rule);
 }
 
+/* A long name takes two lines, evenly (it ran off the page on one: "How to
+   Puzzle Out AI Writing" lost "Writing" on every laptop). */
 .name {
   margin: 0;
   font-family: var(--font-display);
@@ -262,7 +277,8 @@
   font-size: calc(var(--u) * 10);
   line-height: 1;
   letter-spacing: -0.03em;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   color: var(--color-ink);
 }
 
@@ -507,7 +523,6 @@
 
 .single .name {
   font-size: calc(var(--u) * 11);
-  white-space: normal;
 }
 
 .single .hook {
@@ -623,6 +638,31 @@
 
   .hintLeaf {
     display: block;
+  }
+}
+
+/* The story pages drawn again to be measured (Folio.tsx), at the height the
+   book is drawn at, never the height they make it: out of sight, stacked at
+   the top of the book. A phone's page needs none: its pictures give way to
+   its words. */
+.measure {
+  --H: var(--H-drawn);
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measure > .page {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@container (max-width: 899px) {
+  .measure {
+    display: none;
   }
 }
 

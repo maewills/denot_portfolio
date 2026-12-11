@@ -103,6 +103,45 @@ describe("NotionBody", () => {
     expect(draw(block("bookmark", { url: "https://www.notion.com/" }))).not.toContain("n-video");
   });
 
+  it("plays a film uploaded to the note in the browser's own player, with the caption files after it as its captions", () => {
+    const film = html.match(/<video [^>]*>.*?<\/video>/)?.[0] ?? "";
+    expect(film).toMatch(/^<video controls="" preload="metadata" src="\/media\/[^"]+\/grid-film\.webm" class="n-media">/);
+    const tracks = [...film.matchAll(/<track [^>]*\/>/g)].map(([tag]) => tag);
+    expect(tracks).toHaveLength(2);
+    // a name with no language is English, the site's own, and the first is on
+    expect(tracks[0]).toMatch(/^<track kind="captions" src="\/media\/[^"]+\/grid-film\.vtt" srcLang="en" label="English" default=""\/>$/);
+    // the file's caption in Notion names it in the player's menu
+    // (its address ends in its name, made safe; its language goes with it as srcLang)
+    expect(tracks[1]).toMatch(/^<track kind="captions" src="\/media\/[^"]+\/grid-film-fr\.vtt" srcLang="fr" label="Fran\u00e7ais, sous-titres"\/>$/);
+    // the caption files are the film's, not files to download
+    expect(html).not.toMatch(/class="n-file"[^>]*>(?:(?!<\/a>).)*grid-film/);
+    expect(html.match(/class="n-file"/g)).toHaveLength(1);
+  });
+
+  it("leaves a caption file that follows no film of its own a file to download", () => {
+    const block = (id: string, type: string, payload: object) =>
+      ({ id, type, [type]: { caption: [], media: { owner: "block", id, field: "block", v: "1" }, ...payload } }) as unknown as ReadBlock;
+    const draw = (blocks: ReadBlock[]) => renderToStaticMarkup(<NotionBody blocks={blocks} ctx={makeContext(blocks, () => undefined, labels)} />);
+    const captions = block("c", "file", { source: "file", name: "talk.vtt" });
+    // on its own, after words
+    expect(draw([block("p", "paragraph", { rich_text: [] }), captions])).toContain('class="n-file"');
+    // after a YouTube film, whose own player has its captions
+    const youtube = block("y", "video", { source: "external", external: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" });
+    expect(draw([youtube, captions])).toContain('class="n-file"');
+    // and after a sound: a browser shows no captions for one (its transcript is words under it)
+    const sound = block("a", "audio", { source: "file", name: "hum.ogg" });
+    const drawn = draw([sound, captions]);
+    expect(drawn).toContain('class="n-file"');
+    expect(drawn).not.toContain("<track");
+    // a film's addressed file (not YouTube's or Vimeo's) takes them, as an upload does
+    const linked = block("v", "video", { source: "external", external: "https://example.com/talk.webm" });
+    const address = "https://example.com/files/talk.cy.vtt?sig=1";
+    const external = block("x", "file", { source: "external", external: address, name: null, media: { owner: "block", id: "x", field: "block", v: "1", external: address } });
+    const both = draw([linked, external]);
+    expect(both).toMatch(/<track kind="captions" src="\/media\/[^"]+\/talk-cy\.vtt" srcLang="cy" label="Welsh" default=""\/>/);
+    expect(both).not.toContain('class="n-file"');
+  });
+
   it("draws tables, columns, bookmarks and synced blocks", () => {
     expect(html).toContain('<div class="n-table-wrap" role="region" aria-label="Table (scrolls sideways on a small screen)" tabindex="0">');
     expect(html).toContain('<th scope="col">Part</th>');

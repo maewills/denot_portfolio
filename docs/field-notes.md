@@ -258,7 +258,16 @@ These are drawn as Notion draws them, in the site's style:
 - **Maths:** equations, block and inline, drawn by the browser itself (MathML).
 - **Images**, with captions and alt text.
 - **Videos:** YouTube and Vimeo play in place, but nothing loads from them
-  until the reader presses play. Uploaded videos and audio play from the site.
+  until the reader presses play, with the captions added on YouTube or
+  Vimeo. Uploaded videos and audio play from the site.
+- **Captions for an uploaded video:** a WebVTT file (`.vtt`) added as a
+  file straight after the video becomes its captions, on until the reader
+  turns them off, instead of a file to download. Its name says its
+  language (`talk.fr.vtt` is French; `talk.vtt` English); its caption in
+  Notion, if it has one, names it in the player's menu. Add one file per
+  language, one after another. A sound has no captions in a browser: put
+  its transcript under it, in a toggle headed "Transcript".
+  docs/accessibility.md, "Films and sounds".
 - **PDFs and files**, as links to open or download.
 - **Bookmarks and embeds**, as link cards.
 - **Tables**, with header rows and columns.

@@ -486,6 +486,9 @@ const WRITTEN = {
   "art.track.play": "Listen to {title}",
   "art.track.from": "Plays from Bandcamp",
   "art.track.open": "Listen to {title} on Bandcamp",
+  // Under a track's frame when its page on Bandcamp gives its words: what opens
+  // them (a screen reader hears the track's name after it). An instrumental has none.
+  "art.track.lyrics": "Lyrics",
 
   // Sponsor (src/app/sponsor, src/lib/site/sponsor.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)

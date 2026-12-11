@@ -1678,6 +1678,30 @@
   gap: clamp(1.75rem, 4vw, 2.5rem) clamp(1.25rem, 3vw, 2rem);
   align-items: start;
 }
+/* A song's words under its frame (src/app/art/page.tsx): closed, a small
+   line under the caption; open, its verses in the page's own type. */
+.pg-track-lyrics {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.pg-track-lyrics > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--k-6b5030);
+}
+.pg-track-lyrics > p {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+}
 /* two to a row, never more, however many there are */
 @media (min-width: 700px) {
   .pg-tracks {

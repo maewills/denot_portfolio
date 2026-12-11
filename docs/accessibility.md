@@ -17,7 +17,12 @@ purpose and why, and what a person still has to check.
   new page to its `PAGES`.
 - It also pictures the keyboard's ring on the controls an outer ring
   would be lost on (see [Focus](#focus)), and fails if one shows at less
-  than 3:1.
+  than 3:1; and walks the keyboard through every page, failing on a stop
+  that looks the same focused and not.
+- It reads every page at 400% and 200% zoom and with the reader's own
+  text spacing, every page of the book at five widths with and without it,
+  and goes up and down five long pages with Tab and Shift+Tab (see
+  [Zoom and text spacing](#zoom-and-text-spacing)).
 - Two of its checks are in the smoke set, so every pull request runs them:
   the home page against every rule, and the skip link working on five
   kinds of page.
@@ -106,7 +111,10 @@ The focus ring is a pumpkin outline, 2 px, 3 px off the control
   the night.
 - On the footer's dark strip every ring is paper (`.footer-strip`).
 - The book, while it has the keyboard (its arrow keys turn the pages), is
-  ringed just inside its edge, over its pages.
+  ringed just inside its edge, over its pages. The ring is the focused
+  element's own `::after` (`.folio:focus-visible::after`), not a child's,
+  so a check that compares only the focused element and its
+  pseudo-elements (as the web-quality audit's keyboard walk does) sees it.
 - The skip link's ring is paper, inside it.
 
 Each of these is checked in pixels (`e2e/accessibility.spec.ts`, "a
@@ -115,6 +123,65 @@ are pictured focused and not, and the pixels that differ by 3:1 or more
 must be at least its perimeter, a 1 px ring's worth. A new control that
 would lose an outer ring (a mask, a frame that hides overflow, a dark
 ground) belongs in its `CUT_AWAY` list.
+
+## Zoom and text spacing
+
+A page is read at 400% zoom (WCAG 1.4.10: a 1280 px window at 400% is
+320 by 256 CSS px, which is what the spec sets), at 200% (640 by 512), and
+with a reader's own text spacing (WCAG 1.4.12: line height 1.5, letters
+0.12 em apart, words 0.16 em, 2 em after a paragraph).
+
+- **Nothing scrolls sideways.** `html` and `body` clip sideways
+  (`globals.css`), so words past the window's side would be lost, not
+  scrolled to. A code block and a table scroll on their own, and can be
+  reached by the keyboard to do it.
+- **No words are cut.** Nothing clips text it holds: a Field Note's file
+  name wraps rather than ending in an ellipsis (`.fn-prose .n-file-name`).
+- **The book grows to its fullest page.** Its pages are a set height, so a
+  long title or the reader's own spacing once cut words away: "How to
+  Puzzle Out AI Writing" lost "Writing" on every laptop, and with text
+  spacing every page lost its foot (its link and the next work). Now a
+  title wraps (`Folio.module.css`, `.name`), and each story page is drawn
+  again out of sight and unheard (`.measure`), at the book's own height;
+  when one needs more room the book takes the most any needs
+  (`--fit`, `src/components/folio/page-fit.ts`), measured again whenever
+  the words change size. On a phone the pictures give way instead.
+- **The hero's words start below the nav** at any height: it keeps 5 rem
+  above and below them (`globals.css`, `.hero-section`), so at 400%, at
+  200% and on a phone on its side they are not under the bar.
+- **A focused control is never under the nav** (WCAG 2.4.11). The nav, and
+  a case study's bar, stay over the top of the window, and going back up a
+  page with Shift+Tab the browser brings each stop just into view, under
+  them. Every control asks for 5 rem of room above it and 1 rem below
+  (`globals.css`, `scroll-margin-block`).
+
+`e2e/accessibility.spec.ts`, "zoomed in, or with the reader's own text
+spacing", holds each of these: a run of words more than 2 px past an
+ancestor that clips it, or past the window's side, fails it, as does a
+stop hidden under the bar. The checks fail with each fix taken out.
+
+## Films and sounds
+
+Words heard are words to read too (WCAG 1.2.1, 1.2.2):
+
+- **A song's lyrics.** When a track's page on Bandcamp has lyrics, the
+  site reads them with the track (`src/lib/media/bandcamp.ts`) and shows
+  them under its frame on the Art page, behind a "Lyrics" button
+  (`art.track.lyrics`) described by the track's name, a verse to a
+  paragraph. They are edited on Bandcamp. An instrumental shows none, and
+  needs none.
+- **A film from YouTube or Vimeo** plays in that site's own player, with
+  its captions: they are added in YouTube Studio or on Vimeo, not here.
+- **A film uploaded to a Field Note** plays in the browser's own player.
+  Its captions are a WebVTT file (`.vtt`) put in the note as a file,
+  straight after the film: the film then carries it as its captions
+  (`<track kind="captions">`), in the language the file's name ends with
+  (`talk.en.vtt`, `talk.fr.vtt`; English when it names none), and the
+  file is not shown as a download. Several, one after another, are the
+  film's languages, the first on by default.
+- **A sound uploaded to a Field Note** has no captions in a browser. Its
+  transcript is the words under it: a toggle straight after it, headed
+  "Transcript", keeps them folded until wanted.
 
 ## Let through on purpose
 
@@ -148,7 +215,9 @@ then:
   through the home page, a case study and a Field Note: what is read, in
   what order, and whether the book's turning is told;
 - the keyboard alone through every page, and with the phone menu open;
-- zoom to 200 % and text spacing;
-- a film or a sound added in Notion: captions or a transcript are hers to
-  add, and the site cannot check for them;
+- zoom on a real phone and in Safari, Firefox and Edge (the spec reads
+  Chromium);
+- a film or a sound added in Notion, or a film on YouTube: its captions
+  or transcript are hers to add ([Films and sounds](#films-and-sounds)),
+  and the site cannot tell whether they say what is said;
 - words over a new picture, or a new colour: measured, not guessed.
