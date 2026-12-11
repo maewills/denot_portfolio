@@ -2,6 +2,39 @@
 
 Next.js 16 (App Router) site for Denot, deployed on Vercel.
 
+## How this was made
+
+Megan Aileen Williams designed and directed this site, and decides every
+word on it. The code was written with
+[Claude Code](https://claude.com/claude-code), Anthropic's AI coding agent,
+and the history says so: most commits are Claude's, each linking the
+session it came from, and Megan's are the merges of the pull requests
+every change came in.
+
+What was hers:
+
+- what the site is and who it is for, how it looks and moves, and what it
+  says (the words live in Notion, where she edits them);
+- the standards every change is held to, written down with the reason for
+  each in [`CLAUDE.md`](CLAUDE.md): Notion's words always win over the
+  code's, no em dashes, and the checks that run before anything is pushed;
+- what went in: every change came as a pull request, and she merged it or
+  sent it back.
+
+What Claude did: wrote the code, its tests and its docs to those
+standards, proposed how to build each piece, and ran the checks.
+
+How the standard is held:
+
+- every pull request runs types, lint, the unit tests and the end-to-end
+  smoke set ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)),
+  and the whole end-to-end suite runs every night;
+- a test is checked by breaking the code it covers and watching it fail;
+- the docs in [`docs/`](docs) change with the code, and say why each rule
+  exists as well as what it is;
+- every page meets WCAG 2.2 AA, analytics start only after a visitor says
+  yes, and a film loads its player only when play is pressed.
+
 ```bash
 npm install
 npm run dev          # http://localhost:3002
