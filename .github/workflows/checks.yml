@@ -66,7 +66,7 @@ jobs:
       - run: npm run test:e2e -- --trace off ${{ github.event_name == 'pull_request' && '--grep @smoke' || '' }}
       - name: Keep what failed
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-results
           path: test-results/
