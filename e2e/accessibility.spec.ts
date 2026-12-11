@@ -592,6 +592,105 @@ test.describe("zoomed in, or with the reader's own text spacing", () => {
   });
 });
 
+/*
+ * A finger's room (WCAG 2.5.8): every target at least 24 by 24 CSS px, or
+ * with room round it, a 24px circle on its middle touching no other target
+ * and no other small one's circle. A link in a run of words is let through,
+ * as the criterion lets it. A radio drawn by its label is the label's size.
+ */
+for (const path of PAGES) {
+  test(`every target on ${path} is a finger's size, or has room round it, on a phone and a laptop (WCAG 2.5.8)`, async ({ browser }) => {
+    for (const device of Object.values(SCREENS)) {
+      const context = await browser.newContext({ ...device, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      await returning(page);
+      await page.goto(path);
+      await atRest(page);
+      const cramped = await page.evaluate(() => {
+        const shown = (el: Element) => {
+          if (el.closest('[aria-hidden="true"], [inert]')) return false;
+          const style = getComputedStyle(el);
+          if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && r.height > 1;
+        };
+        const label = (el: Element) => (el instanceof HTMLInputElement ? el.labels?.[0] : undefined);
+        const targets = [
+          ...document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="slider"], [role="switch"], [role="radio"], [role="tab"], [tabindex="0"]'),
+        ].filter((el) => shown(el) || (label(el) && shown(label(el)!)));
+        const boxes = targets.map((el) => {
+          const owner = label(el);
+          const r = (owner && shown(owner) ? owner : el).getBoundingClientRect();
+          return { l: r.left, t: r.top + window.scrollY, r: r.right, b: r.bottom + window.scrollY, w: r.width, h: r.height };
+        });
+        const inSentence = (el: Element) =>
+          el.tagName === "A" &&
+          getComputedStyle(el).display === "inline" &&
+          /\S/.test([...el.parentElement!.childNodes].filter((n) => n !== el).map((n) => n.textContent).join(""));
+        const out: string[] = [];
+        targets.forEach((el, i) => {
+          const a = boxes[i];
+          if ((a.w >= 24 && a.h >= 24) || inSentence(el)) return;
+          const x = (a.l + a.r) / 2;
+          const y = (a.t + a.b) / 2;
+          const clash = boxes.some((o, j) => {
+            if (j === i || targets[j].contains(el) || el.contains(targets[j])) return false;
+            if (Math.hypot(Math.max(o.l - x, 0, x - o.r), Math.max(o.t - y, 0, y - o.b)) < 12) return true;
+            return (o.w < 24 || o.h < 24) && Math.hypot((o.l + o.r) / 2 - x, (o.t + o.b) / 2 - y) < 24;
+          });
+          const name = (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+          if (clash) out.push(`${el.tagName.toLowerCase()} "${name}" ${Math.round(a.w)} by ${Math.round(a.h)}`);
+        });
+        return out;
+      });
+      expect(cramped, `on a ${device.viewport.width}px screen`).toEqual([]);
+      await context.close();
+    }
+  });
+}
+
+/*
+ * What a screen reader is given, beyond the rules: what was found reading
+ * each page's tree, held so it stays fixed. docs/accessibility.md, "Headings
+ * and names".
+ */
+test.describe("what a screen reader is given", () => {
+  test.use({ ...SCREENS.laptop, reducedMotion: "reduce" });
+
+  test("each band of the home page starts with a heading, to go band to band by", async ({ page }) => {
+    await returning(page);
+    await page.goto("/");
+    await atRest(page, { scroll: false });
+    const bands = await page.locator("main section").evaluateAll((sections) =>
+      sections.map((section) => ({ band: section.id || section.className.split(" ")[0], heading: Boolean(section.querySelector("h1, h2")) })),
+    );
+    expect(bands.length).toBeGreaterThan(3);
+    expect(bands.filter((band) => !band.heading)).toEqual([]);
+    // the Experience Design band is "Denot Builds", its kicker over its title
+    await expect(page.locator("#experience-design").getByRole("heading", { level: 2 })).toHaveAccessibleName(/^\S+ \S+/);
+  });
+
+  for (const path of PAGES) {
+    test(`no control on ${path} is named twice over, by words beside it`, async ({ page }) => {
+      await returning(page);
+      await page.goto(path);
+      await atRest(page);
+      const tree = (await page.locator("body").ariaSnapshot()).split("\n");
+      const twice: string[] = [];
+      tree.forEach((line, i) => {
+        const control = line.match(/^(\s*)- (link|button) "(.+?)"/);
+        if (!control) return;
+        const [, indent, , name] = control;
+        // the next thing at its own depth, past its own insides
+        const next = tree.slice(i + 1).find((later) => later.match(/^\s*/)![0].length <= indent.length);
+        const said = next?.match(/^\s*- text: "?(.+?)"?$/)?.[1];
+        if (said && name.startsWith(said)) twice.push(`${name} / ${said}`);
+      });
+      expect(twice).toEqual([]);
+    });
+  }
+});
+
 test("the home page breaks no rule, in autumn on a laptop", { tag: "@smoke" }, async ({ page }) => {
   await page.setViewportSize(SCREENS.laptop.viewport);
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -1914,9 +1914,11 @@ html[data-menu="open"] .cookie-pocket {
 .footer-icon svg {
   transition: scale 0.55s var(--ease-spring);
 }
-/* Its name, on a slip below it, clear of the pages' names above */
+/* Its name, on a slip below it, clear of the pages' names above. Seen, not
+   read: the link is named already, and a screen reader would say it twice. */
 .footer-social li::after {
   content: attr(data-tip);
+  content: attr(data-tip) / "";
   position: absolute;
   left: 50%;
   top: calc(100% + 0.55rem);
@@ -2058,8 +2060,10 @@ html[data-menu="open"] .cookie-pocket {
   align-items: baseline;
   gap: 1rem;
 }
+/* drawn, not read: the list's words are its only text */
 .builds-item::before {
   content: counter(builds, upper-roman) ".";
+  content: counter(builds, upper-roman) "." / "";
   flex: none;
   width: 1.5rem;
   font-family: var(--font-display);

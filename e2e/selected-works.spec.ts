@@ -333,17 +333,22 @@ test.describe("Selected Work on a wide screen", () => {
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
   });
 
-  test("the panel closes from its button, from Escape and from the backdrop", async ({ page }) => {
+  test("the panel closes from its button, from Escape, from the backdrop and from Back, and the keyboard goes on from the link that opened it", async ({ page }) => {
     await openBook(page);
     const open = async () => {
       await expect(study(page)).toHaveAccessibleDescription("Starboard Manifest");
-      await study(page).click();
+      // opened from the keyboard, as a screen reader opens it
+      await study(page).focus();
+      await page.keyboard.press("Enter");
       await expect(panel(page)).toBeVisible();
     };
     const closed = async () => {
       await expect(panel(page)).toHaveCount(0);
       await expect(page).toHaveURL(/\/$/);
       await expectWork(page, 0);
+      // a dialog taken out of the page gives the focus to nobody; the panel
+      // gives it back to the link (WCAG 2.4.3)
+      await expect(study(page)).toBeFocused();
     };
 
     await open();
@@ -356,6 +361,10 @@ test.describe("Selected Work on a wide screen", () => {
 
     await open();
     await page.mouse.click(120, 450);
+    await closed();
+
+    await open();
+    await page.goBack();
     await closed();
   });
 

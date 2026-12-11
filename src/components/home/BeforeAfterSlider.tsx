@@ -7,26 +7,28 @@ import styles from "./BeforeAfterSlider.module.css";
 import { useSlideEdge } from "./use-slide-edge";
 import { useWordsEnd } from "./use-words-end";
 
-/** One of the great words shouted over the "before" world. */
+/** One of the great words shouted over the "before" world, a line of its own. */
 function BeforeWord({ className, children }: { className: string; children: ReactNode }) {
-  return <p className={`text-display font-black leading-none ${styles.word} ${className}`}>{children}</p>;
+  return <span className={`text-display font-black leading-none ${styles.word} ${className}`}>{children}</span>;
 }
 
 /**
- * The six words shouted over the "before" world. The page draws them a
- * second time, as a ghost of themselves, in the same place: so the letters
- * show through the page's paper while the page keeps its own colour.
+ * The six words shouted over the "before" world: one line of words, a word
+ * or two to a line, so a screen reader reads them as the sentence they are
+ * and not six paragraphs. The page draws them a second time, as a ghost of
+ * themselves, in the same place: so the letters show through the page's
+ * paper while the page keeps its own colour.
  */
 function Shout({ t }: { t: T }) {
   return (
-    <div className={`text-left ${styles.shout}`}>
-      <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>
-      <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>
-      <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>
-      <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>
-      <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>
+    <p className={`text-left ${styles.shout}`}>
+      <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>{" "}
+      <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>{" "}
+      <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>{" "}
+      <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>{" "}
+      <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>{" "}
       <BeforeWord className={styles.closingWord}>{t("xd.before.6")}</BeforeWord>
-    </div>
+    </p>
   );
 }
 
@@ -104,10 +106,11 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       <span>{t("xd.label")}</span>
                     </div>
 
-                    <div className={styles.heading}>
-                      <div className={`text-caption tracking-widest uppercase ${styles.kicker}`}>{t("xd.kicker")}</div>
-                      <p className={`text-display text-4xl sm:text-6xl lg:text-8xl font-black ${styles.title}`}>{t("xd.title")}</p>
-                    </div>
+                    {/* the band's heading: "Denot Builds", its kicker over its title */}
+                    <h2 className={styles.heading}>
+                      <span className={`text-caption tracking-widest uppercase ${styles.kicker}`}>{t("xd.kicker")}</span>{" "}
+                      <span className={`text-display text-4xl sm:text-6xl lg:text-8xl font-black ${styles.title}`}>{t("xd.title")}</span>
+                    </h2>
 
                     <p className={line}>{t("xd.lead")}</p>
 

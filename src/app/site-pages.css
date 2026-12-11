@@ -1505,8 +1505,10 @@
   line-height: 1.3;
   color: var(--color-charcoal);
 }
+/* the plate's number, drawn, not read: the caption is its words */
 .pg-gallery figcaption::before {
   content: counter(plate, upper-roman);
+  content: counter(plate, upper-roman) / "";
   display: block;
   margin-bottom: 0.3rem;
   font: 600 0.68rem/1 var(--font-sans);

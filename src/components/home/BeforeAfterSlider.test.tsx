@@ -33,12 +33,15 @@ describe("the slider's page", () => {
     document.body.innerHTML = renderToStaticMarkup(<BeforeAfterSlider words={resolveCopy({}, HOME_SLOTS)} />);
   });
 
-  it("draws the world's six words in the world, and their ghost on the page, hidden from a screen reader", () => {
+  it("draws the world's six words in the world, one paragraph a word or two to a line, and their ghost on the page, hidden from a screen reader", () => {
     const world = document.querySelector(".img-wrap.is-before")!;
     const page = document.querySelector(".img-wrap.is-after")!;
     const ghost = page.querySelector(".xd-ghost")!;
-    expect([...world.querySelectorAll("p")].map((p) => p.textContent)).toEqual(SHOUTED);
-    expect([...ghost.querySelectorAll("p")].map((p) => p.textContent)).toEqual(SHOUTED);
+    // read as the sentence they are, not six paragraphs
+    expect(world.querySelectorAll("p")).toHaveLength(1);
+    expect(world.querySelector("p")!.textContent).toBe(SHOUTED.join(" "));
+    expect([...world.querySelectorAll("p > span")].map((line) => line.textContent)).toEqual(SHOUTED);
+    expect([...ghost.querySelectorAll("p > span")].map((line) => line.textContent)).toEqual(SHOUTED);
     expect(ghost.getAttribute("aria-hidden")).toBe("true");
     // laid out by the world's own rule, so the two line up letter for letter
     const worldClass = [...world.classList].find((name) => name !== "img-wrap" && name !== "is-before")!;

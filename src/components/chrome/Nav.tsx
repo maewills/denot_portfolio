@@ -160,6 +160,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
     <>
       <nav
         ref={navRef}
+        aria-label={t("nav.label")}
         // its pieces are unseen from the first paint until they come in
         data-entrance="motion"
         className="fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow]"

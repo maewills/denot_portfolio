@@ -859,8 +859,10 @@
   transition: scale 0.55s var(--bio-spring);
 }
 /* Its name, on a slip above it */
+/* Seen, not read: the link is named already, and a screen reader would say it twice */
 .bio-social li::after {
   content: attr(data-tip);
+  content: attr(data-tip) / "";
   position: absolute;
   left: 50%;
   bottom: calc(100% + 0.6rem);

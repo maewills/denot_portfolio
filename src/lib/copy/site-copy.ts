@@ -48,6 +48,9 @@ const WRITTEN = {
   "nav.menu.close": "Close menu",
   "nav.menu.open": "Open menu",
   "nav.menu.contents": "Contents",
+  // the bar's name to a screen reader, among the page's other ways round
+  // (the footer's is footer.nav)
+  "nav.label": "Main",
 
   // The skip link, first on every page (src/components/chrome/SkipLink.tsx):
   // the keyboard's way past the nav to the page

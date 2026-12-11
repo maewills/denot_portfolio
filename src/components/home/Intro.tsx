@@ -52,13 +52,14 @@ export function Intro({ words }: { words: Words }) {
 
           <div className="intro-element" data-enter="">
             <div className="max-w-[100%] lg:max-w-[85%]">
-              <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
+              {/* the band's heading, as Selected Work's title is its band's */}
+              <h2 className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ 
                 color: "var(--color-ink)",
                 fontWeight: 300,
                 paddingBottom: "4rem"
               }}>
                 {t("intro.title")}
-              </p>
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">

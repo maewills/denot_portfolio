@@ -68,6 +68,40 @@ command for what is on the screen finds it (WCAG 2.5.3, label in name):
 A link or button with no words of its own (a mark in the footer, an arrow)
 is named by its slot alone.
 
+## Headings and names
+
+What a screen reader is given was read page by page, from the browser's
+own accessibility tree, and these hold it (`e2e/accessibility.spec.ts`,
+"what a screen reader is given"):
+
+- **Every band of the home page starts with a heading**, so a reader can go
+  band to band: the Intro's and About's display lines are `h2`s, as Selected
+  Work's title is, and the Experience Design band is "Denot Builds", its
+  kicker over its title (`BeforeAfterSlider.tsx`). They look as they did:
+  measured, the same box and type at 390, 1024 and 1440 px.
+- **The shouted words over the "before" world** ("Building worlds to lose
+  your self in") are one paragraph, a word or two to a line, not six.
+- **The top bar is named** (`nav.label`, "Main"), as the footer's is
+  (`footer.nav`), so the two are told apart in a list of landmarks.
+- **Nothing is said twice.** The names on slips under the footer's and the
+  link page's marks are drawn, not read (`content: attr(data-tip) / ""`):
+  the links are named already. Roman numerals drawn by CSS (the menu's
+  chapters, the Intro's list, the Art page's plates) are drawn the same way.
+- **The case study panel gives the focus back.** It closes by going Back,
+  which takes it out of the page first, and a dialog taken out of the page
+  gives the focus to nobody; so it hands the focus back itself, to the
+  book's Read link, whether it closed from its button, Escape, the shade
+  round it or the browser's Back (`CaseStudyOverlay.tsx`).
+- The phone menu makes the page behind inert while it is open, and Escape
+  closes it with the focus back on its button. The Ko-fi popup and the
+  panel are native modal dialogs.
+
+Some names are her words in Notion, and are hers to change: the slider is
+"Slider handle" (`xd.handle.alt`), which says what it is but not what it
+does, and the cat is "Cat illustration" (`xd.cat.alt`); the badge in the
+top bar is "Available" (`nav.badge`), which on its own does not say for
+what.
+
 ## Contrast
 
 Words hold 4.5:1 against what is behind them, 3:1 when large (24 px, or
@@ -160,6 +194,26 @@ spacing", holds each of these: a run of words more than 2 px past an
 ancestor that clips it, or past the window's side, fails it, as does a
 stop hidden under the bar. The checks fail with each fix taken out.
 
+## Phones, tablets and touch
+
+Read in Playwright's own descriptions of an iPhone SE, an iPhone 13 (both
+ways up), a Pixel 7, a Galaxy S9+ and an iPad Mini (both ways up), and a
+laptop:
+
+- **A finger's room** (WCAG 2.5.8): every target is at least 24 by 24 CSS
+  px, or has room round it; a link in a run of words is let through, as the
+  criterion lets it. `e2e/accessibility.spec.ts` checks every page on a
+  phone and a laptop.
+- **Nothing needs a drag** (WCAG 2.5.7): the book turns on a tap or a click
+  on a page, its arrows and numerals, and the keyboard; the Experience
+  Design slider's edge goes where it is tapped or clicked, and moves by the
+  arrow keys, Page Up and Down, Home and End.
+- **Either way up** (WCAG 1.3.4): no page asks to be turned, and a phone on
+  its side reads as the 200% zoom does (above).
+
+Emulation is not a phone: a real iPhone and Android phone, with their own
+browsers and screen readers, are still a person's check.
+
 ## Films and sounds
 
 Words heard are words to read too (WCAG 1.2.1, 1.2.2):
@@ -211,9 +265,11 @@ the ground the words are read on.
 Rules find part of what can go wrong. Before a large change, and now and
 then:
 
-- a screen reader (VoiceOver on a Mac and an iPhone, NVDA on Windows)
-  through the home page, a case study and a Field Note: what is read, in
-  what order, and whether the book's turning is told;
+- a screen reader itself (VoiceOver on a Mac and an iPhone, NVDA on
+  Windows, TalkBack on Android) through the home page, a case study and a
+  Field Note: how what the tree holds is spoken, and whether the book's
+  turning is told (the tree was read, and is held by the spec; the voices
+  were not heard);
 - the keyboard alone through every page, and with the phone menu open;
 - zoom on a real phone and in Safari, Firefox and Edge (the spec reads
   Chromium);

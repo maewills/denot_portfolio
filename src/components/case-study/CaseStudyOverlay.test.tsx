@@ -94,6 +94,41 @@ describe("CaseStudyOverlay", () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
+  it("gives the focus back to what opened it when it goes, unless the focus has a place already", () => {
+    if (root) act(() => root!.unmount());
+    const draw = () => {
+      host = document.body.appendChild(document.createElement("div"));
+      root = createRoot(host);
+      act(() => root!.render(<CaseStudyOverlay name="Starboard" titleId="study-title" backLabel="Back"><h2 id="study-title">Starboard</h2></CaseStudyOverlay>));
+    };
+    // the book's Read link, pressed
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "/work/starboard";
+    link.focus();
+    draw();
+    // the panel takes the focus, and is taken out of the page by going Back
+    back().focus();
+    act(() => root!.unmount());
+    root = null;
+    expect(document.activeElement).toBe(link);
+
+    // gone on elsewhere: what has the focus keeps it
+    link.focus();
+    draw();
+    const elsewhere = document.body.appendChild(document.createElement("button"));
+    elsewhere.focus();
+    act(() => root!.unmount());
+    root = null;
+    expect(document.activeElement).toBe(elsewhere);
+
+    // opened at its address, by no link: nothing to give it back to
+    (document.activeElement as HTMLElement).blur();
+    draw();
+    act(() => root!.unmount());
+    root = null;
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("closes itself when it goes", () => {
     const el = dialog();
     act(() => root!.unmount());
