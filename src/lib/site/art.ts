@@ -47,7 +47,7 @@
 import { parseUrl } from "@/lib/site-url";
 import type { IconName } from "./icons";
 import { videoFor } from "@/lib/media/embeds";
-import { bandcampTrackFor } from "@/lib/media/bandcamp";
+import { bandcampArtistHome, bandcampTrackFor } from "@/lib/media/bandcamp";
 
 export type Picture = {
   src: string;
@@ -218,12 +218,15 @@ const onSite = (place: (typeof ELSEWHERE)[number], host: string): boolean => pla
 
 /** An address typed in Notion for a place, ready for its button: when it is
  *  https on the place's own site, with YouTube's share tag (`si`, which ties
- *  a click to whoever shared it) left off; undefined for anything else. */
+ *  a click to whoever shared it) left off, and a Bandcamp artist's track or
+ *  album taken to their home page (her tracks hang in frames of their own,
+ *  `chapterTracks`); undefined for anything else. */
 export function placeUrl(id: Elsewhere, raw: string | undefined): string | undefined {
   const place = ELSEWHERE.find((item) => item.id === id)!;
   const url = parseUrl((raw ?? "").trim());
   if (url?.protocol !== "https:" || !onSite(place, url.hostname)) return undefined;
   if (id === "youtube") url.searchParams.delete("si");
+  if (id === "bandcamp") return bandcampArtistHome(url.toString()) ?? url.toString();
   return url.toString();
 }
 

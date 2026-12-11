@@ -323,7 +323,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
   const BANDCAMP = "https://jungrdryas.bandcamp.com";
   /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
-  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", paragraph: "Recorded at home, at night." };
+  const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", home: "https://denot-test.bandcamp.com", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
 
   test("Midori Note, Birdie Jung and the Etsy shop are the code's last chapters, each with a button to it, in a new tab, at Notion's address only when it is on that site, the Art row's first", async ({ page, request }) => {
@@ -349,8 +349,8 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const listen = music.getByRole("link", { name: "Listen on Bandcamp (opens in a new tab)" });
     const shop = etsy.getByRole("link", { name: "Shop on Etsy (opens in a new tab)" });
     await expect(watch).toHaveAttribute("href", ROW.channel);
-    // Birdie Jung's Art row has a track in its Link: the button goes there
-    await expect(listen).toHaveAttribute("href", MUSIC.link);
+    // Birdie Jung's Art row has a track in its Link: the button goes to that artist's home page on Bandcamp
+    await expect(listen).toHaveAttribute("href", MUSIC.home);
     // Etsy's row points off Etsy, so the shop's own address stands
     await expect(shop).toHaveAttribute("href", SHOP);
     for (const [link, id] of [[watch, "youtube"], [listen, "bandcamp"], [shop, "etsy"]] as const) {
@@ -363,11 +363,11 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const data = await page.locator('script[type="application/ld+json"]').allTextContents();
     const collection = data.map((json) => JSON.parse(json)).flat().find((item) => item["@type"] === "CollectionPage");
     // and to the chapter that is in Notion alone (e2e/new-rows.spec.ts)
-    expect(collection.relatedLink).toEqual([ROW.channel, MUSIC.link, SHOP, "https://pots.denot-test.example/shop"]);
+    expect(collection.relatedLink).toEqual([ROW.channel, MUSIC.home, SHOP, "https://pots.denot-test.example/shop"]);
     // and so are assistants
     const llms = await (await request.get("/llms.txt")).text();
     expect(llms).toContain(`- [Midori Note](${ROW.channel}): `);
-    expect(llms).toContain(`- [Birdie Jung](${MUSIC.link}): `);
+    expect(llms).toContain(`- [Birdie Jung](${MUSIC.home}): `);
     expect(llms).toContain(`- [The Etsy shop](${SHOP}): `);
   });
 

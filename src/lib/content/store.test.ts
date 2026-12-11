@@ -277,10 +277,10 @@ describe("getSiteContent", () => {
     // a row whose Slug the code does not have is a new chapter, as the row says it, its linked paragraph a link
     expect(newArt).toEqual([{ fromNotion: true, id: "pottery", title: "Pots", plate: "easel", body: ["Thrown on a wheel.", "Tonight's a drum, by Birdie Jung"], pictures: [] }]);
     expect(links["art.section.pottery.body.2"]).toBe(TRACK);
-    // Birdie Jung's row: its title, its track hung in a frame of its own, and its Link for the button
+    // Birdie Jung's row: its title, its track hung in a frame of its own, and its Link for the button, on her home page there
     expect(copy["art.section.music.title"]).toBe("Birdie Jung");
     expect(copy["art.section.music.track.1"]).toBe("Tonight's a drum");
-    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": TRACK });
+    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
     // the track is not also a paragraph: the chapter keeps the code's words
     expect(copy["art.section.music.body.1"]).toBeUndefined();
     expect(links["art.section.music.body.1"]).toBeUndefined();

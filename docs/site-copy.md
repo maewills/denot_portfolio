@@ -201,7 +201,7 @@ A few slots hold an address as well as words. The address goes in the row's
 | `support.involved.deadgoodclub` | "Become a member, or donate" | Optional: moves the button from `https://deadgoodclub.com/memberships` |
 | `support.involved.mobilefreemondays` | "Take the pledge" | Optional: moves the button from `https://www.mobilefreemondays.com/pledge` |
 | `art.link.youtube` | "Watch on YouTube" | Optional: moves Midori Note's button from `https://www.youtube.com/@hiraesu.cafe.dreamwave`, on YouTube only (`youtube.com` or `youtu.be`) |
-| `art.link.bandcamp` | "Listen on Bandcamp" | Optional: moves Birdie Jung's button from `https://jungrdryas.bandcamp.com`, on Bandcamp only (`bandcamp.com` or an artist's own `<name>.bandcamp.com`) |
+| `art.link.bandcamp` | "Listen on Bandcamp" | Optional: moves Birdie Jung's button from `https://jungrdryas.bandcamp.com`, on Bandcamp only (`bandcamp.com` or an artist's own `<name>.bandcamp.com`). An artist's address always lands on their home page: a Link to one of their tracks or albums goes to `https://<name>.bandcamp.com` |
 | `art.link.etsy` | "Shop on Etsy" | Optional: moves The Etsy shop's button from `https://www.etsy.com/shop/ilfuoco`, on Etsy only (`etsy.com` or a shop's own `<name>.etsy.com`) |
 | `art.section.youtube.video` | "Serendipity Stream", the film's caption | Optional: changes the film in Midori Note's frame from `https://www.youtube.com/watch?v=UqOwXgdIz-o` to another YouTube or Vimeo film |
 | `art.section.music.track.1`, `.track.2`… | "1015 Con Science", "Tonight’s a drum": each track's caption | Optional: changes the track in that frame of Birdie Jung's to another track on Bandcamp (`https://<artist>.bandcamp.com/track/<name>`). Her Art row's page gives the whole list instead, when it links to any track |
@@ -238,6 +238,9 @@ ignored, so a slip never sends a supporter somewhere else.
   (`ELSEWHERE` in `src/lib/site/art.ts`); a Link moves one, on that site
   only: the chapter's Art row's Link first, then this row's. YouTube's share
   tag (`?si=…`, on a link copied from its Share button) is left off.
+  Bandcamp's button always lands on the artist's home page: a Link to one
+  of her tracks or albums goes to `https://<artist>.bandcamp.com`, since
+  her tracks hang in frames of their own.
 - **Midori Note's film** (`art.section.youtube.video`): it hangs in the
   chapter's frame, its still (`public/art/serendipity-stream.jpg`) and a
   play button until pressed; nothing loads from YouTube until then, and

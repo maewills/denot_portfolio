@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { bandcampPlayerUrl, bandcampTrackFor, isBandcampTrack, PLAYER_LINK, PLAYER_PAPER, readBandcampPage, slugWords } from "./bandcamp";
+import { bandcampArtistHome, bandcampPlayerUrl, bandcampTrackFor, isBandcampTrack, PLAYER_LINK, PLAYER_PAPER, readBandcampPage, slugWords } from "./bandcamp";
 
 const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
 
@@ -49,6 +49,20 @@ describe("bandcampTrackFor", () => {
       expect(bandcampTrackFor(other), String(other)).toBeUndefined();
     }
     expect(isBandcampTrack("https://www.youtube.com/watch?v=x")).toBe(false);
+  });
+});
+
+describe("bandcampArtistHome", () => {
+  it("is the artist's home page for any address of theirs on Bandcamp", () => {
+    for (const theirs of [DRUM, `${DRUM}?from=embed#t=1`, "https://jungrdryas.bandcamp.com/album/meditations", "https://jungrdryas.bandcamp.com/music", "https://jungrdryas.bandcamp.com", " https://JungrDryas.bandcamp.com/ "]) {
+      expect(bandcampArtistHome(theirs), theirs).toBe("https://jungrdryas.bandcamp.com");
+    }
+  });
+
+  it("is nothing for Bandcamp itself, another site, plain http or a slip", () => {
+    for (const other of ["https://bandcamp.com/jungrdryas", "https://www.bandcamp.com/x", "https://bandcamp.com.evil.example/x", "https://notbandcamp.com", "http://jungrdryas.bandcamp.com", "https://a:b@jungrdryas.bandcamp.com", "https://jungrdryas.bandcamp.com:8443", "javascript:alert(1)", "", undefined]) {
+      expect(bandcampArtistHome(other), String(other)).toBeUndefined();
+    }
   });
 });
 
