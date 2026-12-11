@@ -1,19 +1,22 @@
 import Link from "next/link";
 
-import { ProductShot } from "@/components/folio/ProductShot";
-import { entriesWithWords, themesWithWords, type Filing } from "@/lib/copy/pages";
-import { fillIn, makeT, type Words } from "@/lib/copy/words";
-import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
+import { workWithWords, type Filing } from "@/lib/copy/portfolio";
+import { fillIn } from "@/lib/copy/reader";
+import { makeT, type Words } from "@/lib/copy/words";
+import type { WorkEntry } from "@/lib/site/portfolio";
+import { itemUrl, nextAfter } from "@/lib/site/reading-order";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "./Paragraphs";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
+import { NextStudy, OnwardWords, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 
-interface EntryStudyContentProps {
+type EntryStudyContentProps = {
   /** Which piece of work, by its slug in ENTRIES (src/lib/site/portfolio.ts). */
   slug: string;
   /** Its words: Site Copy slots under `study.`, `portfolio.entry.` and
-   *  `portfolio.theme.` (ENTRY_STUDY_SLOTS, src/lib/copy/surfaces.ts). */
+   *  `portfolio.theme.`, and the case studies' (`book.project.`), for the
+   *  work it leads on to (ENTRY_STUDY_SLOTS, src/lib/copy/surfaces.ts). */
   words: Words;
   /** "panel" over the page it was opened from, or a "page" of its own. */
   surface: "panel" | "page";
@@ -22,17 +25,17 @@ interface EntryStudyContentProps {
   /** The pictures of the work set in Notion (src/lib/site/shots.ts). */
   shots?: WorkShots;
   /** The chapter each Work row in Notion files its work under
-   *  (src/lib/site/work-words.ts): the kicker, and the reading order. */
+   *  (src/lib/pages/work-words.ts): the kicker, and the reading order. */
   filed?: Filing;
-}
-
-/**
- * The work in the order the Work page shows it: chapter by chapter, in the
- * chapters' order. A case study's "Next" follows it.
- */
-export function entryOrder(entries: WorkEntry[], themes: { id: string }[]): WorkEntry[] {
-  return themes.flatMap((theme) => entries.filter((entry) => entry.theme === theme.id));
-}
+  /** Every case study's id in the order set in Notion (src/lib/site/book.ts):
+   *  with `filed`, the Work page's order (src/lib/site/reading-order.ts),
+   *  which "Next study" follows, on to a Selected Work study as readily as
+   *  to other work. */
+  sequence?: readonly string[];
+  /** The work that is in Notion alone (src/lib/pages/new-rows.ts): this one
+   *  may be among it, and so may the next. */
+  extra?: readonly WorkEntry[];
+};
 
 /**
  * The case study of a piece of work outside the Selected Work book: what it
@@ -40,33 +43,23 @@ export function entryOrder(entries: WorkEntry[], themes: { id: string }[]): Work
  * a Selected Work study (CaseStudyContent), and made only of what is known:
  * no figures for client work, nothing invented to fill a section.
  */
-export function EntryStudyContent({ slug, words, surface, titleId, shots, filed }: EntryStudyContentProps) {
+export function EntryStudyContent({ slug, words, surface, titleId, shots, filed, sequence, extra }: EntryStudyContentProps) {
   const t = makeT(words);
-  const themes = themesWithWords(t, filed);
-  const order = entryOrder(entriesWithWords(t, shots, filed), themes);
-  const index = order.findIndex((entry) => entry.slug === slug);
-  const entry = order[index];
+  const { themes, order } = workWithWords(t, { sequence, shots, filed, extra });
+  // its place among the other work, as the Work page reads it
+  const entries = order.flatMap((item) => (item.kind === "entry" ? [item.entry] : []));
+  const index = entries.findIndex((item) => item.slug === slug);
+  const entry = entries[index];
   if (!entry) return null;
-  const next = order[index + 1];
+  const next = nextAfter(order, slug);
   const chapter = themes.find((theme) => theme.id === entry.theme);
   const Title = surface === "page" ? "h1" : "h2";
   const Heading = surface === "page" ? "h2" : "h3";
   const soon = t("study.shot.soon");
   const site = entry.site;
-  const visit = site && {
-    href: site.url,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    "aria-label": fillIn(t("study.visit.label"), { site: site.label }),
-  };
-  const visitWords = site ? `${fillIn(t("study.visit"), { site: site.label })} ↗` : "";
-  const nextStudy = next ? `${fillIn(t("study.nextStudy"), { name: next.name })} →` : "";
-  const pictures = (
-    <>
-      <ProductShot shots={entry.shots} soon={soon} device="desktop" sizes="(min-width: 920px) 760px, 90vw" />
-      <ProductShot shots={entry.shots} soon={soon} device="phone" sizes="(min-width: 920px) 220px, 28vw" />
-    </>
-  );
+  const visit = visitProps(t, site);
+  // the arrow is drawn in pencil (CaseStudy.module.css, .next::after)
+  const nextStudy = next ? fillIn(t("study.nextStudy"), { name: next.name }) : "";
 
   return (
     <article className={styles.content} data-entry={entry.slug}>
@@ -76,89 +69,54 @@ export function EntryStudyContent({ slug, words, surface, titleId, shots, filed 
         {entry.name}
       </Title>
       <p className={styles.hook}>{entry.tagline}</p>
-      {visit && (
-        <a className={styles.visit} {...visit}>
-          {visitWords}
-        </a>
-      )}
+      <VisitLink t={t} site={site} visit={visit} />
       {/* The facts as a library card, as a Selected Work study has them */}
-      <div className={`pocket ${styles.card}`}>
-        <dl className={`slip ${styles.ledger}`}>
-          <div className="slip-row">
-            <dt>{t("study.kind")}</dt>
-            <dd>{entry.kind}</dd>
-          </div>
-          <div className="slip-row">
-            <dt>{t("study.role")}</dt>
-            <dd>{entry.role}</dd>
-          </div>
-          {entry.client ? (
-            <div className="slip-row">
-              <dt>{t("study.client")}</dt>
-              <dd>{entry.client}</dd>
-            </div>
-          ) : null}
-        </dl>
-        <div className="pocket-front" aria-hidden="true">
-          <div className="pocket-label">
-            <p>{entry.name}</p>
-          </div>
-        </div>
-      </div>
+      <StudyCard name={entry.name}>
+        {entry.kind ? <SlipRow term={t("study.kind")}>{entry.kind}</SlipRow> : null}
+        {entry.role ? <SlipRow term={t("study.role")}>{entry.role}</SlipRow> : null}
+        {entry.client ? <SlipRow term={t("study.client")}>{entry.client}</SlipRow> : null}
+      </StudyCard>
 
       <figure className={styles.figure}>
-        {visit ? (
-          <a className={styles.shots} {...visit}>
-            {pictures}
-          </a>
-        ) : (
-          <div className={styles.shots}>{pictures}</div>
-        )}
+        <StudyShots shots={entry.shots} soon={soon} visit={visit} />
         {entry.credit ? <figcaption className={styles.credit}>{entry.credit}</figcaption> : null}
       </figure>
 
-      <Paragraphs text={entry.summary} />
+      {entry.summary ? <Paragraphs text={entry.summary} /> : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.did")}</Heading>
-        <ul>
-          {entry.did.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      {/* a part with nothing in it (new work whose row's page does not have it yet) is left out */}
+      {entry.did.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.did")}</Heading>
+          <ul>
+            {entry.did.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
-      <div className={styles.block}>
-        <Heading className={styles.label}>{t("study.outcomes")}</Heading>
-        <ul>
-          {entry.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
-      </div>
+      {entry.outcomes.length ? (
+        <div className={styles.block}>
+          <Heading className={styles.label}>{t("study.outcomes")}</Heading>
+          <ul>
+            {entry.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className={styles.ends}>
-        {visit && (
-          <a className={styles.visit} {...visit}>
-            {visitWords}
-          </a>
-        )}
-        {next && surface === "panel" && (
-          // The next study replaces this one, so Back still closes the panel.
-          <Link className={styles.next} href={entryUrl(next)} replace scroll={false}>
+        <VisitLink t={t} site={site} visit={visit} />
+        {next && (
+          <NextStudy href={itemUrl(next)} surface={surface}>
             {nextStudy}
-          </Link>
-        )}
-        {next && surface === "page" && (
-          // A full page load on purpose: a link within the site would open the
-          // next study as a panel over this page (src/app/@modal).
-          <a className={styles.next} href={entryUrl(next)}>
-            {nextStudy}
-          </a>
+          </NextStudy>
         )}
         {!next && surface === "page" && (
           <Link className={styles.next} href={`/work#${entry.slug}`}>
-            {t("study.back")}
+            <OnwardWords>{t("study.back")}</OnwardWords>
           </Link>
         )}
       </div>

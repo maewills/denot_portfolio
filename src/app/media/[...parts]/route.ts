@@ -1,25 +1,8 @@
-import { revalidateTag, unstable_cache } from "next/cache"
-import type { NextRequest } from "next/server"
-
-import { FRESH_MS, stillFresh, verifyMedia } from "@/lib/field-notes/media"
-import { MAX_RESIZE_BYTES, RESIZABLE, resized, sourceAt } from "@/lib/field-notes/media-resize"
-import { mediaWidth } from "@/lib/field-notes/media-sizes"
-import { fetchPublic } from "@/lib/field-notes/outbound"
-import { rateLimit } from "@/lib/field-notes/rate-limit"
-import { retrieveBlock, retrievePage } from "@/lib/notion/client"
-import { notionApiBaseUrl, notionConfigured } from "@/lib/notion/config"
-import { FILE_VERSION, fileVersion } from "@/lib/notion/properties"
-import type { MediaRef } from "@/lib/notion/types"
-
-export const runtime = "nodejs"
-export const dynamic = "force-dynamic"
-
 /**
  * `/media/<token>/<name>`: a picture or file from Notion, served from this
- * site. With `?w=<width>`, a picture at that width (src/lib/field-notes/media-sizes.ts).
- * Ported from REPO THEM (github.com/maewills/repo-them-cms, app/media/[...parts]/route.ts).
+ * site. With `?w=<width>`, a picture at that width (src/lib/media/display-widths.ts).
  *
- * The token is signed by src/lib/field-notes/media.ts when a page is rendered, so
+ * The token is signed by src/lib/media/media.ts when a page is rendered, so
  * this serves only files the site printed. It asks Notion for the file's
  * current address (Notion's expire after an hour), fetches it here, and
  * sends it on, so a reader's browser never contacts Notion's file host or
@@ -27,158 +10,65 @@ export const dynamic = "force-dynamic"
  * answer is cached for a year, by the browser and by the host's CDN
  * (`s-maxage`).
  *
- * Notion is asked once per page or block, not once per picture: one answer
- * holds the address of every file the page has (its cover, its icon, its
- * gallery), whatever each one's version, is shared by requests that arrive
- * together, and is used for 50
- * minutes of Notion's hour and never longer, nor past the minute before the
- * soonest `expiry_time` Notion gave with it. A file host that refuses an
+ * Where the file is now, and how long Notion's answer is kept, is
+ * src/lib/media/media-upstream.ts's to say. A file host that refuses an
  * address anyway (Notion's says 403 once one has expired), or can't be
- * reached, is tried once more, with an address Notion is asked for afresh.
+ * reached, is tried once more, with an address Notion is asked for afresh
+ * (`fetchWithRetry`).
  *
- * The file is fetched as src/lib/field-notes/outbound.ts allows: https, a public host,
+ * The file is fetched as src/lib/http/outbound.ts allows: https, a public host,
  * every redirect checked the same way, and each connection made to the
  * address that was checked.
  */
-const MAX_BYTES = 100 * 1024 * 1024
+import type { NextRequest } from "next/server";
+
+import { verifyMedia } from "@/lib/media/media";
+import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/media/media-resize";
+import { mediaWidth } from "@/lib/media/display-widths";
+import { upstreamForRoute } from "@/lib/media/media-upstream";
+import { fetchPublic, type Fetched } from "@/lib/http/outbound";
+import { rateLimit } from "@/lib/http/rate-limit";
+import { isNotionNotFound, notionApiBaseUrl, notionErrorText } from "@/lib/notion/config";
+import type { MediaRef } from "@/lib/notion/types";
+import { errorText, logFor } from "@/lib/log/log";
+import { decodedOrRaw, parseUrl } from "@/lib/site-url";
+
+const log = logFor("media");
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/** The largest file passed on, 100 MB: one that says it is larger is refused,
+ *  and a body that runs past it is cut off there. */
+const MAX_BYTES = 100 * 1024 * 1024;
 
 /** Shown in the browser rather than downloaded. */
-const INLINE = /^(image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)|video\/|audio\/|application\/pdf$)/i
+const INLINE = /^(image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)|video\/|audio\/|application\/pdf$)/i;
 
 /** Never served as themselves from this origin: they could run as a page. */
-const DANGEROUS = /^(text\/html|application\/(xhtml\+xml|javascript|ecmascript|x-javascript)|text\/(javascript|ecmascript|xml)|application\/xml)/i
-
-type FileValue = { type?: string; file?: { url?: string; expiry_time?: string }; external?: { url?: string }; custom_emoji?: { url?: string } }
-
-const fileUrl = (value: FileValue | null | undefined): string | undefined =>
-  value?.type === "external" ? value.external?.url : value?.type === "custom_emoji" ? value.custom_emoji?.url : value?.file?.url
-
-/** Every file a page or block holds, by where it is held, and when the
- *  first of Notion's addresses among them expires (ms; none: no limit). */
-type OwnerFiles = { cover?: string; icon?: string; file?: string; props?: Record<string, (string | undefined)[]>; until?: number }
-
-/** The soonest of the files' `expiry_time`s, as Notion gives them. */
-function soonest(values: (FileValue | null | undefined)[]): number | undefined {
-  const times = values.map((v) => Date.parse(v?.type === "file" ? (v.file?.expiry_time ?? "") : "")).filter(Number.isFinite)
-  return times.length ? Math.min(...times) : undefined
-}
-
-/** Where a page's or a block's files are right now: one request to Notion. */
-async function ownerFiles(owner: MediaRef["owner"], id: string): Promise<OwnerFiles> {
-  if (owner === "block") {
-    const block = (await retrieveBlock(id)) as { type?: string; [k: string]: unknown }
-    const payload = block.type ? (block[block.type] as (FileValue & { icon?: FileValue | null }) | undefined) : undefined
-    // a callout's icon, and the block's own file
-    return { icon: fileUrl(payload?.icon), file: fileUrl(payload), until: soonest([payload?.icon, payload]) }
-  }
-  const page = (await retrievePage(id)) as {
-    cover?: FileValue | null
-    icon?: FileValue | null
-    properties?: Record<string, { files?: (FileValue & { name?: string })[] } | undefined>
-  }
-  const props: Record<string, (string | undefined)[]> = {}
-  const all: (FileValue | null | undefined)[] = [page.cover, page.icon]
-  for (const [name, value] of Object.entries(page.properties ?? {})) {
-    if (value?.files?.length) {
-      props[name] = value.files.map(fileUrl)
-      all.push(...value.files)
-    }
-  }
-  return { cover: fileUrl(page.cover), icon: fileUrl(page.icon), props, until: soonest(all) }
-}
-
-/** Requests to Notion that are under way, so the pictures of one page asked
- *  for together (a gallery) wait on one answer rather than each asking. */
-const asking = new Map<string, Promise<OwnerFiles>>()
-
-const ownerTag = (ref: MediaRef) => `media-owner:${ref.owner}:${ref.id}`
-
-/**
- * The owner's files, remembered across requests and instances. A failure is
- * not remembered: it throws, and is asked again.
- *
- * Next's cache hands back an answer past its time once more while it fetches
- * a new one behind, and an address past its expiry is refused. So each
- * answer carries when it was given, and one no longer `stillFresh` is not
- * used: Notion is asked there and then, and the kept one is let go, so the
- * next request keeps the new. `fresh` skips the kept answer outright.
- */
-function cachedOwnerFiles(ref: MediaRef, fresh = false): Promise<OwnerFiles> {
-  // one answer for all of an owner's files, whatever each one's version
-  const key = `${ref.owner}:${ref.id}${fresh ? ":fresh" : ""}`
-  let pending = asking.get(key)
-  if (!pending) {
-    // an answer asked for in this request is used whatever its expiry:
-    // asking again would be told the same
-    let asked = false
-    const ask = async () => {
-      asked = true
-      return { at: Date.now(), files: await ownerFiles(ref.owner, ref.id) }
-    }
-    const now = async () => {
-      revalidateTag(ownerTag(ref), { expire: 0 })
-      return (await ask()).files
-    }
-    pending = (
-      fresh
-        ? now()
-        : unstable_cache(ask, ["media-owner-v4", ref.owner, ref.id], { revalidate: FRESH_MS / 1000, tags: [ownerTag(ref)] })().then((kept) =>
-            asked || stillFresh(kept.at, kept.files.until) ? kept.files : now(),
-          )
-    ).finally(() => asking.delete(key))
-    asking.set(key, pending)
-  }
-  return pending
-}
-
-/** The file a reference names among its owner's. */
-function fileIn(files: OwnerFiles, ref: MediaRef): string | undefined {
-  if (ref.field === "icon") return files.icon
-  if (ref.owner === "block") return files.file
-  if (ref.field === "cover") return files.cover
-  if (ref.field === "prop" && ref.prop) return files.props?.[ref.prop]?.[ref.index ?? 0]
-  return undefined
-}
-
-/**
- * Where the file is right now; `fresh`: as Notion says this moment.
- *
- * The kept answer is the owner's, for all its files, and an address names its
- * own file's version (fileVersion). So a file replaced since the answer was
- * kept (a new cover, uploaded a minute ago) is told apart by its version, and
- * Notion is asked as it is now, once: the new address is never answered with
- * the old picture, which every cache would then keep for a year.
- */
-async function upstreamFor(ref: MediaRef, fresh = false): Promise<string | undefined> {
-  if (ref.external) return ref.external
-  if (!notionConfigured()) return undefined
-  const url = fileIn(await cachedOwnerFiles(ref, fresh), ref)
-  if (!fresh && url && FILE_VERSION.test(ref.v) && fileVersion(url, "") !== ref.v) return fileIn(await cachedOwnerFiles(ref, true), ref)
-  return url
-}
+const DANGEROUS = /^(text\/html|application\/(xhtml\+xml|javascript|ecmascript|x-javascript)|text\/(javascript|ecmascript|xml)|application\/xml)/i;
 
 /** Whether a file host's answer is worth one more try: it could not be
  *  reached, refused an address (expired, or signed for another moment), or
  *  failed on its side. A 404 is an answer, and so is a fetch not allowed. */
-function retryable(upstream: Response | Error | null): boolean {
-  if (upstream instanceof Error) return true
-  return upstream !== null && (upstream.status === 403 || upstream.status === 400 || upstream.status >= 500)
+function retryable(fetched: Fetched): boolean {
+  if (fetched.kind === "unreachable") return true;
+  const status = fetched.kind === "answer" ? fetched.response.status : 0;
+  return status === 403 || status === 400 || status >= 500;
 }
 
 /** A host, for a log line: never the address, whose query holds a signature. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host.replace(/[^\w.:-]/g, "")
-  } catch {
-    return "(no host)"
-  }
+function logHost(url: string): string {
+  return parseUrl(url)?.host.replace(/[^\w.:-]/g, "") ?? "(no host)";
 }
 
 /** A refusal, which nothing may cache: the next request may be answered. */
-const refuse = (status: number, words: string) => new Response(words, { status, headers: { "Cache-Control": "no-store" } })
+const refuse = (status: number, words: string) => new Response(words, { status, headers: { "Cache-Control": "no-store" } });
+const notFound = () => refuse(404, "Not found");
+const badGateway = () => refuse(502, "Bad gateway");
 
 /** An answer that will not be read: let its connection go. */
-const drop = (response: Response) => response.body?.cancel().catch(() => {})
+const drop = (response: Response) => response.body?.cancel().catch(() => {});
 
 /**
  * A file passed on as it arrives, and cut off past `max` bytes. A host need
@@ -186,29 +76,21 @@ const drop = (response: Response) => response.body?.cancel().catch(() => {})
  * limit is counted, not taken on trust.
  */
 function capped(body: ReadableStream<Uint8Array>, max: number): ReadableStream<Uint8Array> {
-  let sent = 0
+  let sent = 0;
   return body.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
-        sent += chunk.length
-        if (sent > max) controller.error(new Error("the file is larger than this site serves"))
-        else controller.enqueue(chunk)
+        sent += chunk.length;
+        if (sent > max) controller.error(new Error("the file is larger than this site serves"));
+        else controller.enqueue(chunk);
       },
     }),
-  )
+  );
 }
-const notFound = () => refuse(404, "Not found")
-const badGateway = () => refuse(502, "Bad gateway")
 
 /** A file name safe inside a quoted header: letters, digits, dots, dashes. */
 function safeName(raw: string): string {
-  let name = raw
-  try {
-    name = decodeURIComponent(raw)
-  } catch {
-    // a name that is not valid percent-encoding is used as it came
-  }
-  return name.replace(/[^\w.-]+/g, "-").slice(0, 80) || "file"
+  return decodedOrRaw(raw).replace(/[^\w.-]+/g, "-").slice(0, 80) || "file";
 }
 
 /** What every file is sent with, whatever it is. */
@@ -221,7 +103,7 @@ function fileHeaders(type: string, filename: string): Headers {
     // an SVG or a PDF opened on its own runs nothing from this origin
     "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
     "Cross-Origin-Resource-Policy": "same-origin",
-  })
+  });
 }
 
 /**
@@ -231,128 +113,172 @@ function fileHeaders(type: string, filename: string): Headers {
  * read and then what was not, to be streamed on.
  */
 async function readWhole(body: ReadableStream<Uint8Array>, max: number): Promise<{ whole: Buffer } | { rest: ReadableStream<Uint8Array> }> {
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
   while (size <= max) {
-    const { done, value } = await reader.read()
-    if (done) return { whole: Buffer.concat(chunks) }
-    chunks.push(value)
-    size += value.length
+    const { done, value } = await reader.read();
+    if (done) return { whole: Buffer.concat(chunks) };
+    chunks.push(value);
+    size += value.length;
   }
   return {
     rest: new ReadableStream<Uint8Array>({
       start(controller) {
-        for (const chunk of chunks) controller.enqueue(chunk)
+        for (const chunk of chunks) controller.enqueue(chunk);
       },
       async pull(controller) {
-        const { done, value } = await reader.read()
-        if (done) controller.close()
-        else controller.enqueue(value)
+        const { done, value } = await reader.read();
+        if (done) controller.close();
+        else controller.enqueue(value);
       },
       cancel(reason) {
-        return reader.cancel(reason)
+        return reader.cancel(reason);
       },
     }),
+  };
+}
+
+/**
+ * A picture at `width`: read whole (it said it was small enough) and made a
+ * WebP, or sent as it came when it cannot be. One that runs past
+ * MAX_RESIZE_BYTES after all comes back as `rest`, the whole file again, to be
+ * streamed on; one that stops arriving is a 502.
+ */
+async function resized(body: ReadableStream<Uint8Array>, width: number, type: string, filename: string): Promise<Response | { rest: ReadableStream<Uint8Array> }> {
+  const read = await readWhole(body, MAX_RESIZE_BYTES).catch((error: unknown) => {
+    log.warn(`a picture stopped arriving from its host: ${errorText(error)}`);
+    return null;
+  });
+  if (!read) return badGateway();
+  if ("rest" in read) return read;
+  const made = await resizeToWebp(read.whole, width);
+  const headers = made ? fileHeaders("image/webp", `${filename.replace(/\.[a-z0-9]+$/i, "")}.webp`) : fileHeaders(type, filename);
+  const bytes = made ?? read.whole;
+  headers.set("Content-Length", String(bytes.length));
+  return new Response(new Uint8Array(bytes), { status: 200, headers });
+}
+
+/** A file to send on: an answer that is ok, with a body. */
+type Sendable = Response & { body: ReadableStream<Uint8Array> };
+
+/**
+ * Where Notion says the file is (`url`; none when Notion no longer lists
+ * it), or the refusal to send instead. A page or block Notion no longer has
+ * is a quiet 404: its file is gone too. Anything else that stops Notion
+ * answering is a 502, and said in the log. `replace`: asked afresh, after a
+ * host refused the address Notion gave before.
+ */
+async function askNotion(ref: MediaRef, replace: boolean): Promise<{ url: string | undefined } | { refusal: Response }> {
+  try {
+    return { url: await upstreamForRoute(ref, { replace }) };
+  } catch (error) {
+    if (isNotionNotFound(error)) return { refusal: notFound() };
+    log.error(`Notion could not be asked${replace ? " again" : ""} for a file: ${notionErrorText(error, ref.owner)}`);
+    return { refusal: badGateway() };
   }
 }
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ parts: string[] }> }) {
-  const limited = rateLimit(req, { key: "media", max: 600, windowMs: 60_000 })
-  if (limited) return limited
-
-  const [token, name = "file"] = (await params).parts ?? []
-  const ref = token ? verifyMedia(token) : null
-  if (!ref) return notFound()
-
-  let url: string | undefined
-  try {
-    url = await upstreamFor(ref)
-  } catch (error) {
-    const status = (error as { status?: number }).status
-    if (status === 404) return notFound()
-    console.error("[media] Notion could not be asked for a file:", error instanceof Error ? error.message : error)
-    return badGateway()
+/**
+ * What the host's last answer comes to: the file to send on, or the refusal
+ * to send instead. A failure is said in the log, with how many times the
+ * host was `tried`; a 404 is the host's answer (the file is gone), and that
+ * is not worth a line.
+ */
+function settle(fetched: Fetched, asked: string, tried: "once" | "twice"): { file: Sendable } | { refusal: Response } {
+  // an address, or a redirect from it, that may not be fetched
+  if (fetched.kind === "refused") return { refusal: notFound() };
+  if (fetched.kind === "answer" && fetched.response.ok && fetched.response.body) return { file: fetched.response as Sendable };
+  const gone = fetched.kind === "answer" && fetched.response.status === 404;
+  if (!gone) {
+    const what = fetched.kind === "unreachable" ? `could not be reached (${fetched.error.name})` : `answered ${fetched.response.status}`;
+    log.warn(`the file's host ${what}, ${tried}: ${logHost(asked)}`);
   }
-  if (!url) return notFound()
+  if (fetched.kind === "answer") void drop(fetched.response);
+  return { refusal: gone ? notFound() : badGateway() };
+}
 
-  const range = req.headers.get("range")
+/**
+ * The file from its host, tried once more when the first answer is
+ * `retryable` (an address past its time answers 403), with the address as
+ * Notion gives it now. Either the answer to send on (`file`) or the refusal
+ * to send instead.
+ */
+async function fetchWithRetry(ref: MediaRef, url: string, fetchFrom: (address: string) => Promise<Fetched>): Promise<{ file: Sendable } | { refusal: Response }> {
+  const first = await fetchFrom(url);
+  if (!retryable(first)) return settle(first, url, "once");
+  // an outside address does not expire: the same one is tried again
+  let again: string | undefined = url;
+  if (!ref.external) {
+    const asked = await askNotion(ref, true);
+    if ("refusal" in asked && asked.refusal.status === 404) {
+      if (first.kind === "answer") void drop(first.response);
+      return asked;
+    }
+    again = "url" in asked ? asked.url : undefined;
+  }
+  // Notion could not say where the file is now: the first answer stands
+  if (!again) return settle(first, url, "once");
+  if (first.kind === "answer") void drop(first.response);
+  return settle(await fetchFrom(again), again, "twice");
+}
+
+export async function GET(req: NextRequest, { params }: { params: Promise<{ parts: string[] }> }) {
+  const limited = rateLimit(req, { key: "media", max: 600, windowMs: 60_000 });
+  if (limited) return limited;
+
+  const [token, name = "file"] = (await params).parts ?? [];
+  const ref = token ? verifyMedia(token) : null;
+  if (!ref) return notFound();
+
+  const asked = await askNotion(ref, false);
+  if ("refusal" in asked) return asked.refusal;
+  if (!asked.url) return notFound();
+
+  const range = req.headers.get("range");
   // the width asked for, if any: a host that sizes its own pictures is asked
   // for it, so the original never crosses the network
-  const width = mediaWidth(Number(req.nextUrl.searchParams.get("w") ?? ""))
+  const width = mediaWidth(Number(req.nextUrl.searchParams.get("w") ?? ""));
   const fetchFrom = (address: string) =>
     fetchPublic(
       range ? address : sourceAt(address, width),
       { headers: { Accept: "*/*", ...(range ? { Range: range } : {}) }, signal: AbortSignal.timeout(20_000), cache: "no-store" },
-      // a stand-in Notion under test (e2e/support/fake-notion.ts); production has none
+      // a stand-in Notion under test (e2e/support/fake-notion.mts); production has none
       { standIn: notionApiBaseUrl() },
-    ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))))
+    );
 
-  let upstream = await fetchFrom(url)
-  // refused (an address past its time answers 403), failing, or out of
-  // reach: once more, with the address as Notion gives it now
-  if (retryable(upstream)) {
-    if (upstream instanceof Response) void drop(upstream)
-    let again: string | undefined = url
-    if (!ref.external) {
-      try {
-        again = await upstreamFor(ref, true)
-      } catch {
-        again = undefined
-      }
-    }
-    if (again) upstream = await fetchFrom(again)
-  }
-  if (upstream instanceof Error || (upstream && (!upstream.ok || !upstream.body) && upstream.status !== 404)) {
-    console.warn(`[media] the file's host ${upstream instanceof Error ? `could not be reached (${upstream.name})` : `answered ${upstream.status}`}, twice: ${hostOf(url)}`)
-  }
-  if (upstream instanceof Error) return badGateway()
-  // an address, or a redirect from it, that may not be fetched
-  if (!upstream) return notFound()
-  if (!upstream.ok || !upstream.body) {
-    void drop(upstream)
-    return upstream.status === 404 ? notFound() : badGateway()
-  }
+  const fetched = await fetchWithRetry(ref, asked.url, fetchFrom);
+  if ("refusal" in fetched) return fetched.refusal;
+  const upstream = fetched.file;
 
-  const length = Number(upstream.headers.get("content-length") ?? "0")
+  const length = Number(upstream.headers.get("content-length") ?? "0");
   if (length > MAX_BYTES) {
-    void drop(upstream)
-    return refuse(413, "Too large")
+    void drop(upstream);
+    return refuse(413, "Too large");
   }
 
-  let type = (upstream.headers.get("content-type") ?? "application/octet-stream").split(";")[0].trim().toLowerCase()
-  if (DANGEROUS.test(type)) type = "application/octet-stream"
-  const filename = safeName(name)
+  let type = (upstream.headers.get("content-type") ?? "application/octet-stream").split(";")[0].trim().toLowerCase();
+  if (DANGEROUS.test(type)) type = "application/octet-stream";
+  const filename = safeName(name);
 
   // A picture at the width asked for. Only a whole picture of a known,
   // bounded size is read into memory; anything else is streamed as it is.
-  let body: ReadableStream<Uint8Array> = upstream.body
+  let body: ReadableStream<Uint8Array> = upstream.body;
   if (width && !range && upstream.status === 200 && RESIZABLE.test(type) && length <= MAX_RESIZE_BYTES) {
-    let read: Awaited<ReturnType<typeof readWhole>>
-    try {
-      read = await readWhole(upstream.body, MAX_RESIZE_BYTES)
-    } catch {
-      return badGateway()
-    }
-    if ("whole" in read) {
-      const made = await resized(read.whole, width)
-      const headers = made ? fileHeaders("image/webp", `${filename.replace(/\.[a-z0-9]+$/i, "")}.webp`) : fileHeaders(type, filename)
-      const bytes = made ?? read.whole
-      headers.set("Content-Length", String(bytes.length))
-      return new Response(new Uint8Array(bytes), { status: 200, headers })
-    }
+    const made = await resized(upstream.body, width, type, filename);
+    if (made instanceof Response) return made;
     // larger than it said, or than it should be: sent on as it is
-    body = read.rest
+    body = made.rest;
   }
 
   // fetch has already undone a host's compression, so the length it gave
   // is of bytes that are not the ones sent on
-  const packed = upstream.headers.has("content-encoding")
-  const passed = [...(packed ? [] : ["content-length"]), "content-range", "accept-ranges", "last-modified", "etag"]
-  const headers = fileHeaders(type, filename)
+  const packed = upstream.headers.has("content-encoding");
+  const passed = [...(packed ? [] : ["content-length"]), "content-range", "accept-ranges", "last-modified", "etag"];
+  const headers = fileHeaders(type, filename);
   for (const header of passed) {
-    const value = upstream.headers.get(header)
-    if (value) headers.set(header, value)
+    const value = upstream.headers.get(header);
+    if (value) headers.set(header, value);
   }
-  return new Response(capped(body, MAX_BYTES), { status: upstream.status, headers })
+  return new Response(capped(body, MAX_BYTES), { status: upstream.status, headers });
 }

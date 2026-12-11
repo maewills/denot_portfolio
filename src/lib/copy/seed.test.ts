@@ -7,10 +7,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startFakeNotion, type FakeNotion } from "../../../e2e/support/fake-notion.mts";
 import { notionWith } from "@/lib/notion/client";
-import { readContent } from "@/lib/notion/posts";
+import { readContent } from "@/lib/notion/rows";
 import type { NotionRow } from "@/lib/notion/types";
 import { copyRowProperties, planSeed, publishedStatus, readSiteCopyRows, seedCopy, type CopyRow } from "./seed";
-import { DEFAULT_COPY } from "./site-copy";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 const row = (key: string, text: string, extra: Partial<CopyRow> = {}): CopyRow => ({ id: key, key, text, published: true, picture: false, ...extra });
 
@@ -45,7 +45,24 @@ describe("planSeed", () => {
       unknown: ["not.a.slot"],
       duplicates: ["a.twice"],
       pictures: ["meta.site.image"],
+      held: [],
     });
+  });
+
+  it("never adds a slot a Work or Art row fills, and names the rows already on one, apart from every other list", () => {
+    const defaults = { "work.title": "Code", "work.note.1": "Code", "work.note.2": "Code", "a.new": "New" };
+    const held = new Set(["work.title", "work.note.1", "work.note.2", "work.note.3"]);
+    const plan = planSeed(
+      [
+        row("work.title", "An old title"), // differs from the code, but is not hers to read as edited
+        row("work.note.2", "Old", { published: false }),
+        row("work.note.3", "Past the code's last"), // no slot in the code: the Work row's list reaches it
+        row("work.note.3", "Twice"),
+      ],
+      defaults,
+      held,
+    );
+    expect(plan).toEqual({ missing: [["a.new", "New"]], edited: [], unticked: [], unknown: [], duplicates: [], pictures: [], held: ["work.title", "work.note.2", "work.note.3"] });
   });
 });
 
@@ -86,28 +103,38 @@ describe("seedCopy against the stand-in Notion", () => {
     vi.unstubAllEnvs();
   });
 
+  /** Slots a Work or Art row is taken to fill, one of them past the code's last. */
+  const held = new Set(["art.section.dance.title", "art.section.dance.body.1", "book.project.starboard.name", "art.section.dance.body.9"]);
+  /** Every slot seeding gives a row: all but Field Notes' intro, which has one, and those. */
+  const toSeed = Object.keys(DEFAULT_COPY).filter((k) => k !== "field-notes.intro" && !held.has(k));
+
   it("says what it would add, and adds nothing, on a dry run", async () => {
-    const report = await seedCopy(notionWith("ntn_seed"), { dataSourceId, schema, dryRun: true });
+    const report = await seedCopy(notionWith("ntn_seed"), { dataSourceId, schema, held, dryRun: true });
     expect(report.created).toEqual([]);
-    expect(report.missing).toHaveLength(Object.keys(DEFAULT_COPY).length - 1);
+    expect(report.missing.map(([key]) => key)).toEqual(toSeed);
+    expect(report.held).toEqual([]);
     expect(report.edited).toEqual(["field-notes.intro"]);
     expect(report.unknown).toEqual(["home.hero.title"]);
     expect(fake.requests.filter((r) => r.startsWith("POST /v1/pages"))).toEqual([]);
   });
 
-  it("adds a row for every slot, once, and the site then reads the code's words from Notion", async () => {
+  // Over a thousand rows written and read back over HTTP: about a second
+  // alone, but past Vitest's default five on a machine busy with other work.
+  it("adds a row for every slot, once, and the site then reads the code's words from Notion", { timeout: 30_000 }, async () => {
     const client = notionWith("ntn_seed");
     const progress = vi.fn();
-    const first = await seedCopy(client, { dataSourceId, schema, onCreate: progress });
-    expect(first.created).toEqual(Object.keys(DEFAULT_COPY).filter((k) => k !== "field-notes.intro"));
+    const first = await seedCopy(client, { dataSourceId, schema, held, onCreate: progress });
+    // no row for a slot a Work or Art row fills: that row is its one place
+    expect(first.created).toEqual(toSeed);
+    expect(first.created).not.toContain("art.section.dance.title");
     expect(progress).toHaveBeenLastCalledWith(first.created.at(-1), first.created.length, first.created.length);
 
-    const again = await seedCopy(client, { dataSourceId, schema });
+    const again = await seedCopy(client, { dataSourceId, schema, held });
     expect(again.created).toEqual([]);
     expect(again.missing).toEqual([]);
 
     const rows = await readSiteCopyRows(client, dataSourceId);
-    expect(rows).toHaveLength(Object.keys(DEFAULT_COPY).length + 1);
+    expect(rows).toHaveLength(Object.keys(DEFAULT_COPY).length + 1 - [...held].filter((k) => Object.hasOwn(DEFAULT_COPY, k)).length);
     // what the site reads: every slot ticked, with the code's words (the intro was the editor's)
     const query = (await client.dataSources.query({ data_source_id: dataSourceId, page_size: 100 } as never)) as { has_more: boolean };
     expect(query.has_more).toBe(true);
@@ -121,10 +148,10 @@ describe("seedCopy against the stand-in Notion", () => {
     const { copy } = readContent(all);
     const { "field-notes.intro": intro, ...rest } = DEFAULT_COPY as Record<string, string>;
     expect(intro).toBeTruthy();
-    for (const [key, words] of Object.entries(rest)) expect(copy[key], key).toBe(words);
+    for (const [key, words] of Object.entries(rest)) expect(copy[key], key).toBe(held.has(key) ? undefined : words);
   });
 
   it("refuses a database with no Kind property", async () => {
-    await expect(seedCopy(notionWith("ntn_seed"), { dataSourceId, schema: { hasKind: false, titleProperty: "Name" } })).rejects.toThrow(/Kind/);
+    await expect(seedCopy(notionWith("ntn_seed"), { dataSourceId, schema: { hasKind: false, titleProperty: "Name" }, held })).rejects.toThrow(/Kind/);
   });
 });

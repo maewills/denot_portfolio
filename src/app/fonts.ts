@@ -9,8 +9,9 @@ import { Fraunces, Reenie_Beanie, Ysabeau_Office } from "next/font/google";
  * name the variable first and the family second.
  *
  * Every file a family has is self-hosted, each with its unicode-range, so a
- * name with an accent or a Greek letter is drawn as before. `subsets` only
- * says which files are preloaded: the Latin ones nearly every page starts with.
+ * name with an accent or a Greek letter is drawn in the family's own letters.
+ * `subsets` only says which files are preloaded: the Latin ones nearly every
+ * page starts with.
  * Fraunces and Ysabeau Office also get a stand-in on the visitor's own system,
  * resized to their measurements (next/font's `adjustFontFallback`), for the
  * moment before they arrive, so the text does not jump when they swap in.
@@ -49,5 +50,4 @@ export const reenieBeanie = Reenie_Beanie({
   variable: "--font-reenie-beanie",
 });
 
-/** The classes that define the three variables, for <html>. */
 export const fontVariables = [fraunces.variable, ysabeauOffice.variable, reenieBeanie.variable].join(" ");

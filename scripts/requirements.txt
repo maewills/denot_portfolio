@@ -1,0 +1,15 @@
+# What the picture scripts need, pinned to the versions that cut the files
+# as they are committed, run with Python 3.13:
+#
+#   numpy, pillow, scipy   the pictures in public/links (scripts/links-scene.py)
+#                          and the other picture scripts here
+#   fonttools, uharfbuzz   the stamp's lettering (scripts/brand-lettering.py),
+#                          which these versions write into
+#                          src/lib/brand/lettering.json exactly as committed
+#
+#     pip install -r scripts/requirements.txt
+numpy==2.5.3
+pillow==13.0.0
+scipy==1.18.1
+fonttools==4.69.1
+uharfbuzz==0.57.0

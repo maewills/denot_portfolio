@@ -7,6 +7,12 @@ and inks. There is no admin to log in to and no deploy to run.
 The Notion side is [REPO THEM](https://github.com/maewills/repo-them-cms)'s.
 It uses the same database shape, property names and conventions, so the
 **🎃 Denot content** database (a copy of the REPO THEM template) works as it is.
+Much of the code that reads it began as REPO THEM's own, file for file: the
+Notion client, rows, blocks and links (`src/lib/notion`), the media addresses
+and route (`src/lib/media`, `src/app/media`), the outbound fetch and secrets
+(`src/lib/http`), the webhook routes (`src/app/api`), the feed, highlighting
+and selection (`src/lib/field-notes`) and the block renderer
+(`src/components/field-notes/blocks`). A fix there may be worth taking back.
 
 - [Set it up](#set-it-up) (once)
 - [Write a note](#write-a-note)
@@ -102,13 +108,18 @@ ones:
   **Theme** are its words, link and chapter
   ([A piece of work's own row](site-copy.md#a-piece-of-works-own-row)).
 - **Art**: a chapter of the Art page, by its **Slug** (`drawings`, `dance`,
-  `world-zombie-day`, `fiction`): its **Desktop Image** and **Mobile Image**
-  are the chapter's pictures, and its **Text** their words.
+  `world-zombie-day`, `fiction`, `youtube`, `music`, `etsy`): its **Desktop Image** and **Mobile Image**
+  are the chapter's pictures, and its **Text** their words. **Published**
+  unticked takes the chapter off the Art page; **Hidden** ticked keeps it,
+  with the code's pictures. A ticked Work or Art row with a new Slug adds
+  work or a chapter, with no code
+  ([Adding work or a chapter from Notion](site-copy.md#adding-work-or-a-chapter-from-notion)).
 
   Both are in [Pictures of the work and the art](site-copy.md#pictures-of-the-work-and-the-art).
 - **Page**: one of the site's pages, by its **Slug** (`cv`, `about`,
   `links`, `sponsor`, `privacy`, `terms`, `art`, `work`, `home`). The row's
-  page itself holds that page's words, and wins over their Site Copy rows
+  page itself holds that page's words: line by line, whichever of the page
+  and a slot's Site Copy row was edited last shows
   ([A page's own row](site-copy.md#a-pages-own-row)).
 
 Nothing else in the database is fetched: no other pages, products or plans.
@@ -285,7 +296,9 @@ changed).
 5. Set the token as `NOTION_WEBHOOK_SECRET` in Vercel, and redeploy.
 
 From then on, every event is signed with that token. Anything unsigned or
-wrongly signed is refused.
+wrongly signed is refused, and a verification token sent here is no longer
+written to the log (anyone can send one). To point a new subscription at the
+site, unset `NOTION_WEBHOOK_SECRET` first, then follow the steps again.
 
 **B. A database automation.**
 
@@ -334,7 +347,9 @@ Its content is in [`e2e/support/fake-notion-data.mts`](../e2e/support/fake-notio
 - with the edits, Page rows whose pages are the CV's, About's, the Links
   page's, the privacy page's and the home page's words, an unticked CV row,
   and a row for a page the site does not have (`e2e/notion-pages.spec.ts`
-  checks what each shows, or that it never does).
+  checks what each shows, or that it never does); and a Site Copy row edited
+  after the home page's body, which wins, and an unticked About paragraph,
+  which comes off the home page.
 
 ## Where the code is
 
@@ -343,16 +358,17 @@ names the REPO THEM file it came from.
 
 | Path | What it does |
 |---|---|
-| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
+| `src/lib/notion/` | Talking to Notion (API `2025-09-03`, three requests at a time, retries on 429, and every read asked again after a timeout or a passing server failure, `retry.ts`), reading rows into notes and people, the block tree, the env settings, taking em dashes out of Site Copy as it is read (`dashes.ts`) |
 | `src/lib/site/author.ts` | Megan as an author: her Person row, portrait and where her name links |
 | `src/lib/content/store.ts` | The one place pages ask for notes and words: cached a minute, last good answer behind it |
 | `src/lib/copy/` | Site Copy: every word, by slot ([docs/site-copy.md](site-copy.md)) |
 | `src/lib/field-notes/select.ts` | Which notes are live, in what order, tags, neighbours, dates |
-| `src/lib/field-notes/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
+| `src/lib/media/media.ts`, `outbound.ts`, `media-resize.ts` | Signed picture addresses, fetching them safely, resizing to WebP |
 | `src/app/media/[...parts]/route.ts` | Serves pictures and files from Notion |
 | `src/app/field-notes/` | The index, a note, a tag, the RSS feed |
 | `src/app/api/notion-webhook`, `src/app/api/revalidate` | The two ways Notion can say something changed |
-| `src/components/field-notes/` | The renderer and the cards |
+| `src/components/field-notes/blocks/` | The renderer: a note's Notion blocks, its rich text, code, equations and videos |
+| `src/components/field-notes/` | The cards, the shelf, the tags, the frame and the sign-off |
 | `src/app/globals.css`, the "Field Notes" section at the end | Every Field Notes style; nothing above it was changed |
 
 Tests: `npm test` covers the engine, the renderer, the routes, the media
@@ -366,6 +382,8 @@ stand-in and checks it in a browser.
 | Field Notes says "The first notes are still being written" | No note is live yet. Check **Kind** is **Post**, **Published** is ticked, and **Published Date** is not in the future. If notes are ticked, check `NOTION_TOKEN` and `NOTION_DATABASE_ID` are set in Vercel, and that you redeployed after setting them. |
 | Vercel's log says `object_not_found` or "Could not find database" | The integration is not connected to the database: open **⋯ → Connections** on 🎃 Denot content. |
 | Vercel's log says `unauthorized` | The token is wrong or was revoked. Copy it again from the integration. |
-| A change takes a minute to appear | That is the cache; set up a [webhook](#updates-in-seconds-webhooks) for seconds. |
+| A change takes a minute to appear | That is the cache; set up a [webhook](#updates-in-seconds-webhooks) for seconds. A page is drawn again in the background, so the first visit after a change can still show the page before it: look again a moment later. |
+| I changed a Site Copy row but the site shows other words | The slot is also told by a Page row's page (Kind = Page, for the CV, About, Links, Sponsor, Privacy, Terms, Art, Work or the home page), and that line was edited after the row: the newest edit wins ([A page's own row](site-copy.md#a-pages-own-row)). Edit the line in the page instead, or edit the row again. Unticking a row shows the code's words, except for a line that can go, which comes off the page ([the rules](site-copy.md#the-rules)). |
+| Vercel's log says "Notion did not answer in time; asking again" | Notion was slow, and the site asked again (up to three times in all). Nothing to do unless it fails every time, when the site keeps showing what it last read. |
 | A picture is missing | Check it is uploaded to Notion, or is an `https` address on a public host. Addresses on private networks are refused. |
 | A block is missing from a note | See [What you can write with](#what-you-can-write-with). Child databases and sub-pages are left out on purpose. |

@@ -336,7 +336,7 @@
    "Entrances"), the stamps and the cookie pop-up, which sits above the night.
    What is left under it is just the landscape, which is what the page that
    starts again opens on: none of its pieces are there yet. Over the dusk's
-   own time, DUSK_MS. */
+   own time, DUSK_MS (src/lib/season/store.ts). */
 :root[data-night="restart"] :is([data-enter], .hero-late, .flyleaf-late, .cookie-pocket) {
   opacity: 0 !important;
   transition: opacity 0.5s ease-in !important;
@@ -349,7 +349,7 @@
   width: 160px;
   height: 160px;
   transform: translateX(-50%);
-  background: url("/moon.png") center / contain no-repeat;
+  background: url("/scenes/moon.png") center / contain no-repeat;
   opacity: 0.85;
   filter: drop-shadow(0 0 30px #fff) brightness(1.5) contrast(1.3) saturate(1.2);
 }
@@ -439,7 +439,7 @@
 }
 /* The question, centred like the motto above it, and its switch centred
    below it: the sheet's last line, standing between the corner sprigs as
-   the motto's first line does between the top ones (e2e/seasons.spec.ts). */
+   the motto's first line does between the top ones (e2e/seasons-bookmark.spec.ts). */
 .season-bookmark .bm-row {
   display: flex;
   flex-direction: column;
@@ -552,7 +552,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   top: 21vh;
   right: 0;
   width: clamp(92px, 13vw, 190px);
-  z-index: 13;
+  /* in front of the ground's piles (GROUND_LAYER, ground.ts), under the bulb */
+  z-index: 35;
   pointer-events: none;
   transform: translateX(14%);
   animation: season-bat-in 1.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) 3.2s backwards;
@@ -610,6 +611,33 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   100% { opacity: 0; transform: scale(0.2) rotate(20deg); }
 }
 
+/* Spring: paper lanterns on their lines, each swaying a little from where it
+   hangs and its light breathing, in its own time (scene.ts); and the tree in
+   flower lit from below, its light breathing slowly too. */
+.season-paper-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: season-paper-sway 5.6s ease-in-out infinite;
+}
+@keyframes season-paper-sway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+.season-paper-bloom,
+.season-crown-glow,
+.season-soft-glow,
+.season-uplight {
+  animation: season-paper-breathe 5.6s ease-in-out infinite;
+}
+.season-crown-glow,
+.season-soft-glow,
+.season-uplight { animation-duration: 7.5s; }
+.season-uplight { mix-blend-mode: soft-light; }
+@keyframes season-paper-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+
 /* Autumn: each pumpkin a jack-o'-lantern, its candle flickering as a flame
    does, unevenly, never going out; the lit face and the light it throws
    flicker together. Every lantern has its own cycle (scene.ts). */
@@ -633,7 +661,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 
 /* Winter's Christmas lights blink in a pattern: their keyframes are
-   generated into season-lights.css (src/lib/season/lights.ts). */
+   generated into season-lights.css (src/lib/season/scene/lights.ts). */
 .season-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -671,10 +699,20 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 }
 
 /* ── The "How we work" band ────────────────────────────────────────────── */
-/* Its picture is a fixed background on desktop; this layer follows it, so a
-   season can regrade the picture and Festive pieces can sit in its trees. */
+/* Its picture is a layer of its own, fixed to the screen and clipped to the
+   band, so the band is a window onto a still landscape: what
+   background-attachment: fixed does on a desktop, which phones ignore or
+   repaint on every scroll. The picture covers the screen, never the band: on
+   a phone the band is several screens tall, and covering all of it blew the
+   1536 x 1024 picture up five to twelve times, soft and blurred. A season
+   regrades it (autumn's grade is none); Festive pieces follow the same box. */
 
-.season-band { position: relative; }
+.season-band.section {
+  position: relative;
+  background-color: var(--k-ebdaa9);
+  padding-top: var(--section-padding-y);
+  padding-bottom: var(--section-padding-y);
+}
 .season-band-content { position: relative; z-index: 1; }
 .season-band-layer {
   position: absolute;
@@ -682,32 +720,41 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* Both clip the fixed picture to the band. clip snaps the band's edges to
+     whole pixels, as the band's own background did, and is the one iOS Safari
+     has always honoured for a fixed child. */
+  clip: rect(0, auto, auto, 0);
   clip-path: inset(0);
 }
-.season-band-bg {
-  display: none;
-  position: absolute;
+.season-band-bg,
+.season-band-layer .season-scene-box {
+  position: fixed;
   inset: 0;
-  background: var(--k-ebdaa9) url("/denot background var flipped.png") center / cover no-repeat;
-  filter: var(--scene-grade);
 }
-:root[data-season="winter"] .season-band-bg,
-:root[data-season="spring"] .season-band-bg,
-:root[data-season="summer"] .season-band-bg {
-  display: block;
+/* The paper colour is part of the picture: its left half fades into it, and
+   the season's grade tints both together. */
+.season-band-bg {
+  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.png") center / cover no-repeat;
+  filter: var(--scene-grade);
 }
 /* Pieces fade out under the words, which sit on the left */
 .season-band-layer .season-scene {
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
   mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
 }
-@media (min-width: 768px) {
+@media (max-width: 767px) {
+  .season-band.section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  /* As tall as the screen with the browser's bars tucked away, so the picture
+     holds still, unscaled, as they come and go */
   .season-band-bg,
   .season-band-layer .season-scene-box {
-    position: fixed;
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
   }
-}
-@media (max-width: 767px) {
   /* The words cover the whole picture on a phone */
   .season-band-layer .season-scene {
     -webkit-mask-image: none;
@@ -726,7 +773,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 :root[data-season="summer"] .season-autumn-ground {
   display: none;
 }
-.season-ground,
 .season-ground-art {
   display: none;
   position: absolute;
@@ -741,11 +787,46 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   inset: 0;
   z-index: 2;
 }
-.season-ground svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* A soft light behind the ground (summer's evening light; GROUND_ART.glow
+   places it): warm, brightest down among the blades, fading out a little
+   above the clocks' heads. Overlapping pools, each risen from the foot, so
+   its top rises and falls as the grass does rather than ruling a line, over
+   a low band that keeps the light even between them. */
+.season-ground-glow {
+  --glow: 255 206 118;
+  --glow-fade: rgb(var(--glow) / 0.62), rgb(var(--glow) / 0.42) 28%, rgb(var(--glow) / 0.2) 55%, rgb(var(--glow) / 0.07) 78%, rgb(var(--glow) / 0);
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* never behind the nav's bar, scrolled to the foot (GroundGlow.tsx) */
+  max-height: var(--glow-max, none);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 100% at 3% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 84% at 21% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 27% 96% at 40% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 82% at 59% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 26% 100% at 78% 100%, var(--glow-fade)),
+    radial-gradient(ellipse 24% 88% at 97% 100%, var(--glow-fade)),
+    linear-gradient(to top, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.14) 30%, rgb(var(--glow) / 0) 60%);
+}
+/* Where words reach down into it (GroundGlow.tsx), the light across them
+   rises only to their lowest line: it fades in over 48 px below that line and
+   over 160 px either side of them, so no edge shows. */
+.season-ground-glow[data-clear] {
+  -webkit-mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+  mask-image:
+    linear-gradient(to right, #000 calc(var(--clear-left) - 160px), transparent var(--clear-left), transparent var(--clear-right), #000 calc(var(--clear-right) + 160px)),
+    linear-gradient(to top, #000 calc(var(--clear-height) - 48px), transparent var(--clear-height));
+}
+/* and round each piece standing in it, a halo of the same light, as wide as
+   GROUND_ART.glow gives it (the size of the clocks): soft enough that a thin
+   stem barely holds any, so it gathers round the heads */
+.season-ground-glow ~ .season-ground-standing {
+  filter: drop-shadow(0 0 var(--glow-halo, 7px) rgb(255 224 150 / 0.75));
 }
 :root[data-season="winter"] [data-ground="winter"],
 :root[data-season="spring"] [data-ground="spring"],
@@ -757,6 +838,11 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 
 @media (prefers-reduced-motion: reduce) {
   .season-glitter,
+  .season-paper-sway,
+  .season-paper-bloom,
+  .season-crown-glow,
+  .season-soft-glow,
+  .season-uplight,
   .season-lantern,
   .season-lantern-light,
   .season-eyes,

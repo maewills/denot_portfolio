@@ -171,13 +171,12 @@ export class AnalyticsRecorder {
 export const GA_DROPPED_KEY = "e2e-ga4-dropped-as-page-went";
 
 function isAnalytics(url: URL) {
-  return (
-    url.pathname.startsWith("/ingest") ||
-    url.hostname.endsWith("posthog.com") ||
-    url.hostname.endsWith("googletagmanager.com") ||
-    url.hostname.endsWith("google-analytics.com") ||
-    url.hostname.endsWith("doubleclick.net")
-  );
+  return url.pathname.startsWith("/ingest") || url.hostname.endsWith("posthog.com") || toGoogle(url);
+}
+
+/** A request to Google's tag (gtag.js and its reports on itself) or to GA4. */
+export function toGoogle(url: URL) {
+  return /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net)$/.test(url.hostname);
 }
 
 /** Any PostHog request except library scripts and remote config. */
@@ -201,7 +200,12 @@ function decodePostHog(url: URL, body: Buffer | null): PostHogEvent[] {
     raw = Buffer.from(decodeURIComponent(text.slice(5)), "base64");
     text = raw.toString("utf8");
   }
-  const json = JSON.parse(text);
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`the stand-in PostHog could not read what ${url.pathname} was sent: ${text.slice(0, 200)}`);
+  }
   return Array.isArray(json) ? json : (json.batch ?? [json]);
 }
 

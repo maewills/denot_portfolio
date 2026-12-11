@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { AnalyticsRecorder, banner, essentialOnly } from "./support/analytics";
+import { AnalyticsRecorder } from "./support/analytics";
+import { returning } from "./support/visitor";
 
 /**
- * The home page's first scroll (src/components/TitleFlight.tsx): the hero
+ * The home page's first scroll (src/components/home/TitleFlight.tsx): the hero
  * title travels up into the nav and becomes the logo.
  */
 
@@ -20,8 +21,8 @@ const scrollTo = (page: Page, share: number) =>
   page.evaluate((s) => window.scrollTo({ top: window.innerHeight * s, behavior: "instant" }), share);
 
 async function home(page: Page) {
+  await returning(page);
   await page.goto("/");
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
   await expect.poll(() => state(page)).toBe("resting");
   // the intro has to have shown the whole title before it can fly
   await expect
@@ -31,7 +32,13 @@ async function home(page: Page) {
           const h = document.querySelector<HTMLElement>("[data-hero-title]")!;
           const letters = h.querySelectorAll<HTMLElement>(".split-char");
           const last = letters.length ? letters[letters.length - 1] : h;
-          return Number(getComputedStyle(last).opacity) > 0.9 && Number(getComputedStyle(h).opacity) > 0.9;
+          // and stopped moving: a touch screen's fade up carries the heading
+          // the last few pixels after it is all but opaque (Hero.tsx), and a
+          // page that loads quickly is measured while it still rises
+          const rising = document
+            .getAnimations()
+            .some((a) => a instanceof CSSTransition && a.playState === "running" && a.effect instanceof KeyframeEffect && a.effect.target?.contains(h));
+          return Number(getComputedStyle(last).opacity) > 0.9 && Number(getComputedStyle(h).opacity) > 0.9 && !rising;
         }),
       { timeout: 12_000 },
     )
@@ -175,8 +182,8 @@ test("the logo in the nav is out of reach of the keyboard until it has landed", 
 
 test("with reduced motion nothing flies: the logo is in the nav from the start", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await returning(page);
   await page.goto("/");
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
   await expect(logo(page)).toBeVisible();
   expect(await state(page)).toBeNull();
   await expect(copy(page)).toHaveCount(0);
@@ -197,6 +204,18 @@ async function watchLogo(page: Page) {
   return () => page.evaluate(() => (window as unknown as { logoMoves: string[] }).logoMoves);
 }
 
+/** The nav's entrance over (Nav.tsx, its GSAP tweens): every piece it brought in is fully in. */
+async function navIn(page: Page) {
+  await expect
+    .poll(() =>
+      page.locator("nav[data-entrance]").evaluate((nav) => {
+        const brought = [...nav.querySelectorAll<HTMLElement>("*")].filter((el) => el.style.opacity !== "" && !el.closest("[data-nav-logo]"));
+        return brought.length > 0 && brought.every((el) => el.style.opacity === "1" && !/translate\(0px, -/.test(el.style.transform));
+      }),
+    )
+    .toBe(true);
+}
+
 test("the logo stands still where the title lands: on the home page the flight is its entrance", async ({ page }) => {
   const moves = await watchLogo(page);
   await home(page);
@@ -205,8 +224,8 @@ test("the logo stands still where the title lands: on the home page the flight i
   await expect.poll(() => state(page)).toBe("flying");
   const last = (await copy(page).boundingBox())!;
   // The nav comes in 2 s after it mounts, over 0.7 s; the flight mounts with
-  // it, so by now any entrance of the logo's own would have been written.
-  await page.waitForTimeout(3_000);
+  // it, so once the nav is in, any entrance of the logo's own would have been written.
+  await navIn(page);
   expect(await moves()).toEqual([]);
   // and the title's last frame lies where the logo stays
   const placed = (await logo(page).boundingBox())!;

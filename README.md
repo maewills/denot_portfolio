@@ -7,6 +7,7 @@ npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
 npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work, the pages about Megan and the frames on Art (Playwright, builds the site)
+npm run test:e2e:smoke  # the end-to-end smoke set a pull request runs (tests tagged @smoke)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
@@ -15,11 +16,18 @@ npm run links:scene  # cut the landscape behind /links into parallax layers (doc
 npm run build
 ```
 
+The TypeScript scripts (`frames`, `brand`, `season:*`, `notion:seed-copy`,
+`notion:page-body`) all start from `scripts/cli.ts`, which names the script
+to run; each script only exports its `main`, so a test can import it safely.
+
+Where the code lives, and which way its packages may import one another:
+**[docs/architecture.md](docs/architecture.md)**.
+
 ## Every word is edited in Notion
 
 Every word on the site is a **Site Copy** row in the **🎃 Denot content**
 Notion database. That includes page titles, share text and share pictures,
-the privacy and terms pages and the merge game. Change a row's **Text** and
+the privacy and terms pages. Change a row's **Text** and
 the site follows within a minute, with no deploy.
 
 An unticked row, or no row, shows the words in the code, so the site never
@@ -60,7 +68,8 @@ written.
 
 On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
 of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. Pictures uploaded to a chapter's Art row in Notion hang in
+a walnut oval. Midori Note's film and each of Birdie Jung's tracks hang in
+one too, played from YouTube or Bandcamp only when pressed. Pictures uploaded to a chapter's Art row in Notion hang in
 place of the code's drawings (Image-making) or a chapter's drawn plate, cut
 for a phone when they have a Mobile Image. They are drawn in code and rendered to pictures with
 `npm run frames`; **[docs/frames.md](docs/frames.md)** covers changing one
@@ -83,7 +92,7 @@ drawn from the stamp on the site with `npm run brand`;
 change the stamp.
 
 **No picture the code names is missing**: a test reads every path a
-component or stylesheet names (`src="/slide-sign.png"`, `url("/moon.png")`)
+component or stylesheet names (`src="/slider/sign.png"`, `url("/scenes/moon.png")`)
 and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
 Before deleting a file from `public/`, search for its name; if the test still
 passes once it is gone, nothing drew it.
@@ -123,7 +132,10 @@ Without them, Field Notes is simply empty and every word comes from the code.
 The `#work` section is a book that fills the section: each project is a spread
 (one page on a phone) and moving between projects turns a page. Visitors can
 click or tap a page, drag or swipe it, use the arrow keys, or the controls
-underneath. "Read the case study" opens `/work/<id>`: as a panel over the book
+underneath. A dragged page turns when it is let go past a third of the way,
+or flicked; held still and then let go, it is not flicked, however fast it
+was brought there (`releaseVelocity` in `src/components/folio/flip-math.ts`).
+"Read the case study" opens `/work/<id>`: as a panel over the book
 when clicked from the site, and as a full page when the address is opened
 directly, so every study can be shared and found by search.
 
@@ -138,18 +150,23 @@ directly, so every study can be shared and found by search.
 - **Order, set in Notion.** Each piece of work has a row with **Kind** = Work
   and its id in **Slug**. Give a case study a number in **Order** to put it in
   the book, at that place; leave Order empty to leave it out. Either way it
-  keeps its `/work/<id>` page and its plate on the Work page. "Next study"
-  and each Work-page chapter follow the same numbers, the unnumbered after.
+  keeps its `/work/<id>` page and its plate on the Work page. Each Work-page
+  chapter's case studies follow the same numbers, the unnumbered after, and
+  "Next study" reads the Work page from top to bottom: chapter by chapter,
+  each chapter's case studies and then its other work, so it follows a piece
+  you move to another chapter with its Theme (`src/lib/site/reading-order.ts`).
   An unticked or **Hidden** row counts as no number, and a number on work
   outside the six Selected Work studies (Google Retail Training, The
   Sailor's Oracle) does nothing: the book holds only those six. That work
-  has a case study all the same, shorter, at `/work/<slug>`
+  has a case study all the same, shorter, at `/work/<slug>`, and so does new
+  work: a ticked Work row with a new Slug is on the Work page with no code
+  ([Adding work or a chapter from Notion](docs/site-copy.md#adding-work-or-a-chapter-from-notion))
   (`EntryStudyContent`), read in the Work page's order. With no numbers at
   all, the book holds every Selected Work study in the order of
-  `src/data/projects.ts`. Changes show within a minute, with no
+  `src/lib/site/projects.ts`. Changes show within a minute, with no
   deploy (`src/lib/site/book.ts`).
-- **Adding a project.** Add it to `src/data/projects.ts` (the fields are
-  described in `src/types/index.ts`), then run `npm run notion:seed-copy`. The
+- **Adding a project.** Add it to `src/lib/site/projects.ts` (the fields are
+  described in `src/lib/site/project-types.ts`), then run `npm run notion:seed-copy`. The
   book, the case study, its `/work/<id>` page and the sitemap all follow.
 - **Adding other work.** Add it to `ENTRIES` in `src/lib/site/portfolio.ts`,
   then run `npm run notion:seed-copy`. Its plate on the Work page, its case
@@ -168,25 +185,30 @@ directly, so every study can be shared and found by search.
 - **Placeholder copy.** The top of `projects.ts` says which projects were
   written from their live sites and which still hold invented stand-ins.
 - **Code.** `src/components/folio/` is the book (`flip-math.ts` holds the
-  page-turn arithmetic, `useFlip.ts` the turn engine); `src/components/case-study/`
-  is the study; `src/app/@modal/` is what makes it open as a panel.
+  page-turn arithmetic, `use-flip.ts` the turn engine); `src/components/case-study/`
+  is the study (`study.tsx` loads one for both its page and its panel,
+  `parts.tsx` holds what the two kinds of study share); `src/app/@modal/` is
+  what makes it open as a panel.
 
 ## Seasons
 
 The site always opens in autumn, exactly as it was drawn. A picker in the nav
 then lets a visitor switch to winter, spring or summer, and a **Festive**
 switch adds decorations inside the landscapes (a pair of eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
-Christmas lights blinking in a pattern; a tree in heavy blossom with glittering dew; fireflies). On a first visit a vintage bookmark unrolls
+Christmas lights blinking in a pattern; a tree in heavy blossom lit as for yozakura, with paper lanterns and glittering dew; fireflies). On a first visit a vintage bookmark unrolls
 under the picker and offers today's season, once: changing season answers it,
 and a reload puts it away (unless the page went within 5 s of it coming out,
 before it could be read: then it drops once more). Festive is not asked there;
 it is the lightbulb in the home page's corner. The choice is kept in the visitor's browser
-(`denot-season`, `denot-decorations`, `denot-season-asked` in `localStorage`)
-and never sent anywhere.
+(`denot-season`, `denot-season-month`, `denot-decorations`, `denot-season-asked` in
+`localStorage`) and never sent anywhere. It holds for the rest of the season
+it was made in; after that the site follows the calendar for that visitor,
+season after season, until they choose again
+([docs/seasons.md](docs/seasons.md#a-choice-follows-the-seasons)).
 
 - **Autumn never changes.** Every colour is a token whose autumn value is the
   literal it replaced; other seasons override tokens. Tests hold this.
-- **Colours** per season are in `src/lib/season/palette.ts`. After changing
+- **Colours** per season are in `src/lib/season/tokens/palette.ts`. After changing
   one, or adding a colour token, run `npm run season:tokens`.
 - **Your own artwork** (seasonal piles, character outfits, landscapes) drops
   in without code changes beyond listing the file.
@@ -248,14 +270,17 @@ Everything lives in `src/lib/analytics/`:
 - `config.ts`: the IDs, PostHog hosts and the list of production hostnames. The IDs are public by design, so they're in code, not in Vercel env vars, and every build gets them.
 - `consent.ts`: stores the visitor's choice in `localStorage` (`analytics-consent`).
 - `ga.ts`: loads gtag.js with Consent Mode v2. Analytics storage is granted on accept; ad storage, ad user data and ad personalisation are always denied.
+- `google-guard.ts`: closes the page to Google's tag the moment consent is withdrawn. gtag.js keeps sending without asking the `dataLayer` (its reports on itself, `/a` and `/td`, about one load in two hundred, and a last one as the page goes), and `ga-disable` stops only GA4's own hits, so the guard drops every request for Google's tag hosts at the browser's ways of sending (`sendBeacon`, `fetch`, and an image, script or frame's `src`) until the visitor accepts again. The site's own requests and its films (YouTube) pass.
 - `posthog-storage.ts`: `isPostHogStorageKey`, which recognises every cookie and storage key posthog-js writes, so withdrawal can remove them all.
-- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `handleConsentStorageChange` (cross-tab sync).
+- `index.ts`: `startAnalytics`, `stopAnalytics`, `setAnalyticsConsent`, `track(EVENTS.x, props)`, the click tracking for conversion links, and `syncConsentFromStorage` (cross-tab sync).
+- `leaving.ts`: how a page went, as far as the page itself can tell: who took it away (the Navigation API's `navigate` event, with the calls that asked when it was code in the page) and what the visitor's own hands were doing (a reload key, the pointer gone up to the browser's buttons).
+- `reloads.ts`: `watchReloads`, started by `AnalyticsProvider` on every page. A page that came by a reload says how the page before it went (`page_reloaded`); see [Why did a page reload?](#why-did-a-page-reload).
 
 ### How it behaves
 
 - **Production only.** Data is sent only from `denot.app` / `www.denot.app`, so local dev and Vercel preview deployments never skew the numbers. If the site gets a new domain, add it to `TRACKED_HOSTNAMES`.
 - **Ad-blocker resistant.** PostHog traffic goes through `/ingest/*` on our own domain (rewrites in `next.config.ts`, handled at Vercel's edge) instead of `*.posthog.com`.
-- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, stops its session replay, disables GA4, and deletes the `ph_<key>_posthog`, `_ga` and `_ga_*` cookies straight away. It also deletes everything PostHog keeps in localStorage and sessionStorage, including its own opt-out flag. Only the visitor's choice (`analytics-consent`, `cookie-consent`) stays. Nothing is set again on later visits.
+- **Withdrawable.** "Cookie settings" (footer and privacy page) reopens the banner. Choosing **Essential Only** opts out of PostHog, stops its session replay, disables GA4, and deletes the `ph_<key>_posthog`, `_ga` and `_ga_*` cookies straight away. It also deletes everything PostHog keeps in localStorage and sessionStorage, including its own opt-out flag. Only the visitor's choice (`analytics-consent`, `cookie-consent`) stays. Nothing is set again on later visits. From that moment nothing more reaches Google from the page, not even what gtag.js had queued or its reports on itself (`google-guard.ts`). PostHog's last batch can still leave, through `/ingest`, with what it recorded while consent stood (the click on "Cookie settings" among it).
 - **Every open tab.** A choice made in one tab applies to the site's other open tabs too (`storage` event in `AnalyticsProvider`), so a forgotten tab can't keep tracking or recreate the cookies.
 - **PostHog starts opted out.** It's initialised with `opt_out_capturing_by_default` and `opt_out_persistence_by_default`, then opted in explicitly once the visitor has accepted. While it is opted out, PostHog's persistence is switched off: it deletes its cookie and storage, and every later write does nothing. **Keep both flags.** Without them, session replay keeps running after opt-out and rewrites the `ph_<key>_posthog` cookie (a fresh session id) on the next change to the page, right after it was deleted. Upgrading posthog-js doesn't change this; it behaves the same in current releases.
 - **SPA page views.** PostHog records route changes itself (`defaults: "2026-01-30"`). GA4 relies on enhanced measurement's *page changes based on browser history events*, which is on for this property. Keep it on.
@@ -265,16 +290,17 @@ Everything lives in `src/lib/analytics/`:
 | Event | When | Properties |
 | --- | --- | --- |
 | `contact_clicked` | Any `mailto:` link | `method`, `location` (`hero` / `closing` / `footer` / page path), `label` |
-| `portfolio_opened` | Any link to `/portfolio` (redirects to `/work`) | `location`, `label` |
+| `portfolio_opened` | Any link to the Work page, `/work` (or `/portfolio`, which redirects there) | `location`, `label` |
 | `case_study_opened` | A case study was shown, as a panel over the book or the Work page, or on its own page (`/work/<id>`) | `project`, `project_index`, `surface` (`panel` or `page`), `kind` (`study`: a Selected Work study; `entry`: the rest of the work) |
 | `work_page_turned` | A page of the Selected Work book was turned | `project`, `project_index`, `method` (`click`, `drag`, `key`, `nav`, `catchword`) |
 | `before_after_slider_dragged` | Before/after slider dragged | `input` (`mouse` / `touch`) |
 | `season_changed` | A season picked in the nav or the opening bookmark | `season`, `from`, `source` (`picker` / `prompt`) |
 | `decorations_toggled` | Festive turned on or off with the lightbulb in the corner | `on`, `season`, `source` (`picker`) |
 | `season_prompt_shown` | The opening bookmark was shown | `outside` (today's season for the visitor) |
-| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away` / `left_page`: another page, a reload or the tab closed). With `left_page`, how the page went, as far as it can tell (`src/lib/analytics/leaving.ts`): `left_by` (`script`: the page's own code, with `left_from`, where it asked; `link`; `history`: Back or Forward within the page; `browser`: its reload button or keys, a trackpad's pull, the tab closed; `unknown`: no Navigation API), `left_as` (`reload`, `push`, `replace`, `traverse`), `pulled_down` (a trackpad pull down at the top just before), `out_ms` (how long it had been out) and `drops_again` (true when that was under 5 s, before it could be read: it drops again on the next load, once) |
+| `season_prompt_closed` | The opening bookmark was put away | `how` (answered: `switched`, a season chosen with its switch or the picker, or `escape`; or, when the visitor went on browsing, `clicked_away` / `scrolled` / `tabbed_away`, the action that rolled it up (the third, once it had been out 8 s), or `left_page`: another page, a reload or the tab closed), `out_ms` (how long it had been out) and `actions` (the visitor's scrolls, clicks elsewhere and Tabs out of it meanwhile). With `left_page`, how the page went, as far as it can tell (`src/lib/analytics/leaving.ts`): `left_by` (`script`: the page's own code, with `left_from`, where it asked; `link`; `history`: Back or Forward within the page; `browser`: its reload button or keys, a trackpad's pull, the tab closed; `unknown`: no Navigation API), `left_as` (`reload`, `push`, `replace`, `traverse`), `pulled_down` (a trackpad pull down at the top just before) and `drops_again` (true when `out_ms` was under 5 s, before it could be read: it drops again on the next load, once) |
+| `page_reloaded` | A page loaded by a reload, saying how the page before it went (kept from one to the other in `sessionStorage`, `denot-left`) | `left_by`, `left_as`, `left_from`, `pulled_down` (as for `season_prompt_closed`), `reload_key` (F5, or R with Command or Control, in the 10 s before), `pointer` (`in` the page, gone from it through the `top` edge towards the browser's buttons, `out` another way, or `unseen`), `focused` (the page had the keyboard), `idle_ms` (since the visitor last pressed, clicked, typed or turned the wheel), `visible` (it was the tab in front), `lived_ms` (how long the page had been there). Read them with [Why did a page reload?](#why-did-a-page-reload) |
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
-| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included | `network` (`github` / `linkedin` / `threads` / `bluesky`), `location` |
+| `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included, and the buttons of the Art page's chapters on her YouTube channel, her Bandcamp and her Etsy shop (a chapter added in Notion counts under its Link's host) | `network` (`github` / `linkedin` / `threads` / `bluesky` / `youtube` / `bandcamp` / `etsy`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
 | `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
 
@@ -292,11 +318,30 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
 2. PostHog logs every event to the browser console. They also appear under **Activity → Live events** at eu.posthog.com.
 3. GA4 events appear in **Admin → DebugView**, and in **Reports → Realtime** within about a minute.
 
+### Why did a page reload?
+
+A page is never told who reloads it. So every page keeps watch while it is there (`leaving.ts`), and as it goes leaves what it saw for the page that loads next (`reloads.ts`: in `sessionStorage`, which a reload keeps; only with analytics accepted; taken out again by the very next page). A page that came by a reload sends it as `page_reloaded`. In PostHog: **Activity → Live events**, or filter events by `page_reloaded`.
+
+| `left_by` | With | Who reloaded the page |
+| --- | --- | --- |
+| `script` | `left_from` naming the site's own code, e.g. `Object.startAgain` | The site: a change of season on the home page starts the page again (`src/lib/season/store.ts`). The only reload the site itself asks for |
+| `script` | `left_from` with another origin: `chrome-extension://<id>/file.js`, a host, or `<anonymous>` (code with no file) | A script put into the page: a browser extension's (look its id up at `chrome://extensions`), a third-party tool's, or one typed in the console |
+| `script` | no `left_from` | Asked for from where the page cannot see: a browser extension's own content script, or a `<meta http-equiv="refresh">` |
+| `browser` | `reload_key` true | The visitor, from the keyboard |
+| `browser` | `pointer` `top` | The visitor, most likely: the pointer had gone up to the browser's own buttons |
+| `browser` | `pointer` `in`, `focused` true, `reload_key` false | Not the page, and not a reload key or the browser's buttons: the pointer was on the page and the page had the keyboard. An extension reloading the tab from its background (`chrome.tabs.reload`), the developer tools, the browser itself, or a way of asking the page never sees (its own right-click menu's Reload, a Touch Bar) |
+| `browser` | anything else | The hands cannot tell. The pointer can reach the reload button without crossing the page's top edge: from another window, or before it ever came over a page just loaded (`out`, `unseen`). And a reload key pressed while the address bar has the keyboard never reaches the page (`focused` false). Read `idle_ms` and `lived_ms` with it |
+| `unknown` | | A browser without the Navigation API (older Safari and Firefox): only the hands can be read |
+
+The `script` rows, the reload key, the `top` pointer and an extension's background were each checked in a real Chrome with a real extension, real key presses and a real click on the reload button. `e2e/reload-causes.spec.ts` keeps the extension's three ways checked (it loads one into Chromium), and `e2e/analytics.spec.ts` the page's own side. To rule extensions in or out by hand, load the page in a private window: they do not run there unless allowed to.
+
 ### Tests
 
 - `npm test` runs the unit tests:
-  - `src/lib/analytics/analytics.test.ts` (posthog-js mocked): consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and storage cleanup, cross-tab sync, event sanitising and link tracking.
+  - `src/lib/analytics/analytics.test.ts` (posthog-js mocked): consent storage, hostname gating, PostHog/GA4 initialisation, Consent Mode signals, opt-out and storage cleanup, cross-tab sync, event sanitising and link tracking, and that withdrawing closes the page to Google before gtag.js hears of it.
+  - `src/lib/analytics/google-guard.test.ts`: which addresses are Google's tag (and which are not: the site, its films, Google Fonts, look-alike hosts), and that each way of sending drops them while closed and lets everything else through.
   - `src/lib/analytics/posthog-consent.test.ts` (the **real** posthog-js in jsdom, network stubbed): Accept → Essential Only → Accept again. It checks what PostHog itself leaves in cookies, localStorage and sessionStorage, including after it tries to write again (session-id updates the way replay makes them).
+  - `src/lib/analytics/leaving.test.ts` and `reloads.test.ts`: how a page went (who took it, where its code asked, the visitor's hands), and what a reloaded page says of the page before it: once, only after a reload of the same page moments ago, only with analytics accepted.
 - `npm run test:e2e` builds the site with `NEXT_PUBLIC_ANALYTICS_FORCE=true` (so tracking runs on localhost), serves it on port 3100 and checks real browser behaviour:
   - nothing is sent before a choice is made;
   - Accept All goes through the `/ingest` proxy and reaches GA4;
@@ -305,10 +350,15 @@ To tag a new section for `location`, add `data-track-location="name"` to a wrapp
   - Essential Only sends nothing;
   - withdrawing consent removes the cookies and PostHog's storage, and they stay gone (also after a reload);
   - withdrawing in one tab stops analytics in the site's other open tabs;
+  - once consent is withdrawn nothing more reaches Google from that page, gtag.js's reports on itself included (`?gtm_latency=1` has it send them on every load, not one in two hundred);
   - accepting again works;
-  - what a page sends as it goes (a reload, a link out) reaches neither PostHog nor GA4.
+  - what a page sends as it goes (a reload, a link out) reaches neither PostHog nor GA4;
+  - a page that was reloaded says how it came about (`page_reloaded`): the browser's reload, the page's own code with where it asked, a reload key; nothing after a link or Back, and nothing kept or said without analytics accepted;
+  - a real browser extension reloading the page reads three ways, by how it did it: from its own script, from its background, from a script it put into the page (`e2e/reload-causes.spec.ts`, which needs the full Chromium that `npx playwright install chromium` brings).
 
-  By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
+  By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). A request still unanswered as its page goes is sent again by PostHog, so one event can be heard by both: `everySent()` keeps one per `uuid`, as PostHog does. A test that is not about the cookie banner or the season bookmark starts as a `returning()` visitor (`e2e/support/visitor.ts`), who has answered both: the banner comes a second after a page loads, so a test that looks for it once can miss it and have it come up over its next click, and answering it on the page brings the bookmark down a moment later. Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
+
+- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every pull request and every push to main (a branch is checked through its pull request, so each check shows once). A pull request also runs the end-to-end smoke set: the tests tagged `@smoke` (every page, consent and analytics, what Notion sets, the book), about three minutes, as long as the unit tests, so a pull request is checked in minutes. The whole suite, some fifteen minutes, runs every night on main and by hand (Actions, Checks, Run workflow, on any branch; its result shows on that branch's pull request). A draft pull request runs the unit tests alone, and one that changes only docs (`*.md`, `docs/`) runs nothing. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
 
 ## Retired components
 
@@ -322,6 +372,7 @@ went:
 | WhatWeDo, and its skeleton hand | `git checkout b0fb035 -- src/components/WhatWeDo.tsx public/pointer.png` |
 | LiveBook, Projects | `git checkout d0fb7aa -- src/components/<Name>.tsx` |
 | Contact | `git checkout c8a0965 -- src/components/Contact.tsx` |
+| The inline-SVG Bat, Cat, Ghost, Moon and Pumpkin | `git checkout 552eec6 -- src/components/illustrations` |
 
 Most of the eleven drew a `.vintage-card` border, and WhatWeDo animated its
 letters with `.char`; both rules went with them, and are still in

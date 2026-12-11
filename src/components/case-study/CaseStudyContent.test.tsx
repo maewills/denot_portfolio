@@ -1,7 +1,9 @@
 // @vitest-environment node
 /**
- * A case study's place in the reading order set in Notion
- * (src/lib/site/book.ts): "Case study II of VI", and the study that follows.
+ * A case study's place in the Work page's order (src/lib/site/reading-order.ts:
+ * its chapters, the case studies in each in the order set in Notion,
+ * src/lib/site/book.ts, then the other work): "Case study II of VI", and the
+ * piece of work that follows. And what a study shows and leaves out.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,7 +18,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { studyOrder } from "@/lib/site/book";
@@ -25,8 +27,8 @@ import { CaseStudyContent } from "./CaseStudyContent";
 const WORDS = resolveCopy({}, STUDY_SLOTS);
 const TODAY = { starboard: 1, repothem: 2, "sea-buddies": 3, "how-to-puzzle-out-ai-writing": 4, mobilefreemondays: 5, deadgoodclub: 6 };
 
-const html = (id: string, surface: "panel" | "page", sequence?: readonly string[], sponsorUrl?: string, involvedUrl?: string) =>
-  renderToStaticMarkup(<CaseStudyContent id={id} words={WORDS} surface={surface} sequence={sequence} sponsorUrl={sponsorUrl} involvedUrl={involvedUrl} />);
+const html = (id: string, surface: "panel" | "page", sequence?: readonly string[], sponsorUrl?: string, involvedUrl?: string, filed?: Record<string, string>) =>
+  renderToStaticMarkup(<CaseStudyContent id={id} words={WORDS} surface={surface} sequence={sequence} sponsorUrl={sponsorUrl} involvedUrl={involvedUrl} filed={filed} />);
 
 describe("a case study's Sponsor this project", () => {
   const GITHUB = "https://github.com/sponsors/maewills";
@@ -68,28 +70,72 @@ describe("a case study's way to get involved", () => {
 });
 
 describe("a case study's place", () => {
-  it("follows the order set in Notion: its number, and the study after it", () => {
-    const sequence = studyOrder(TODAY).map((study) => study.id);
+  const sequence = studyOrder(TODAY).map((study) => study.id);
+
+  it("follows the Work page: its number, and the piece of work after it", () => {
+    // Indie builds: Starboard, REPO THEM, Mobile Free Mondays, The Dead Good Club
     const repo = html("repothem", "page", sequence);
     expect(repo).toContain("Case study II of VI");
-    expect(repo).toContain('href="/work/sea-buddies"');
-    expect(repo).toContain("Next study: Sea-Buddies →");
-    // the last in the order leads back to the book
-    const last = html("deadgoodclub", "page", sequence);
+    expect(repo).toContain('href="/work/mobilefreemondays"');
+    expect(repo).toContain("Next study: Mobile Free Mondays<");
+    expect(html("mobilefreemondays", "page", sequence)).toContain("Case study III of VI");
+    // the end of a chapter leads into the next chapter's first piece, other work included
+    const club = html("deadgoodclub", "page", sequence);
+    expect(club).toContain("Case study IV of VI");
+    expect(club).toContain('href="/work/google-retail-training"');
+    // and other work leads back into the studies: Small worlds and play
+    expect(html("sea-buddies", "page", sequence)).toContain("Case study V of VI");
+    const ai = html("how-to-puzzle-out-ai-writing", "page", sequence);
+    expect(ai).toContain("Case study VI of VI");
+    expect(ai).toContain('href="/work/oracle-cards"');
+  });
+
+  it("draws its arrow once: in pencil, not written beside it", () => {
+    expect(html("repothem", "page", sequence)).not.toContain("Mobile Free Mondays →");
+  });
+
+  it("moves with the chapter its Work row files it under", () => {
+    // filed under Small worlds and play, Starboard is read after The Dead Good Club's chapter-mates
+    const filed = { starboard: "small-worlds" };
+    expect(html("deadgoodclub", "page", sequence, undefined, undefined, filed)).toContain("Case study III of VI");
+    expect(html("starboard", "page", sequence, undefined, undefined, filed)).toContain("Case study IV of VI");
+    expect(html("starboard", "page", sequence, undefined, undefined, filed)).toContain('href="/work/sea-buddies"');
+  });
+
+  it("filed under no chapter, comes last and leads back to the book", () => {
+    const last = html("deadgoodclub", "page", sequence, undefined, undefined, { deadgoodclub: "no-such-chapter" });
     expect(last).toContain("Case study VI of VI");
     expect(last).not.toContain("Next study");
     expect(last).toContain('href="/#work"');
   });
 
-  it("goes on from the book to the studies left out of it", () => {
-    // Mobile Free Mondays has no number: it comes after the numbered ones
-    const sequence = studyOrder({ starboard: 1, deadgoodclub: 2 }).map((study) => study.id);
-    expect(html("deadgoodclub", "panel", sequence)).toContain(`Next study: ${projects.find((p) => p.id === sequence[2])!.name} →`);
-    expect(html("starboard", "panel", sequence)).toContain("Case study I of VI");
+  it("is the data file's order within each chapter with no order given", () => {
+    // Indie builds, as the data file has them: Starboard, The Dead Good Club, Mobile Free Mondays, REPO THEM
+    expect(projects.map((p) => p.id).slice(0, 2)).toEqual(["starboard", "deadgoodclub"]);
+    expect(html("deadgoodclub", "page")).toContain("Case study II of VI");
+    expect(html("deadgoodclub", "page")).toContain('href="/work/mobilefreemondays"');
+  });
+});
+
+describe("what a case study shows", () => {
+  it("reads the problem, then what she did, in one column", () => {
+    const page = html("starboard", "page");
+    const problem = page.indexOf("The problem");
+    const did = page.indexOf("What I did");
+    expect(problem).toBeGreaterThan(0);
+    expect(did).toBeGreaterThan(problem);
+    // no side-by-side grid around them: each is a block of its own
+    expect(page).not.toMatch(/class="[^"]*columns/);
   });
 
-  it("is the data file's order with no order given", () => {
-    expect(html(projects[1].id, "page")).toContain("Case study II of VI");
-    expect(html(projects[1].id, "page")).toContain(`Next study: ${projects[2].name} →`);
+  it("leaves the proof to the book", () => {
+    for (const project of projects) {
+      const page = html(project.id, "page");
+      expect(page, project.id).not.toContain(project.proof.caption);
+    }
+  });
+
+  it("sets its field notes' first line in the site's sprig quote", () => {
+    expect(html("starboard", "page")).toMatch(/<blockquote class="[^"]*sprig-quote/);
   });
 });

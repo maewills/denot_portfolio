@@ -3,9 +3,13 @@
 **denot.app always opens in autumn.** That is the site as it was drawn: its
 colours, its night-to-day opening, its moon and its falling leaves. A visitor
 can then switch to winter, spring or summer, and turn on Festive decorations,
-from the nav. Their choice is remembered in their browser.
+from the nav. Their choice is remembered in their browser for the rest of
+that season; once it turns, the site follows the calendar for them, season
+after season, until they choose again
+([A choice follows the seasons](#a-choice-follows-the-seasons)).
 
 - [What a visitor sees](#what-a-visitor-sees)
+- [A choice follows the seasons](#a-choice-follows-the-seasons)
 - [The rule: autumn never changes](#the-rule-autumn-never-changes)
 - [What each season changes](#what-each-season-changes)
 - [Change a season's colours](#change-a-seasons-colours)
@@ -40,21 +44,35 @@ from the nav. Their choice is remembered in their browser.
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
    back. It has no button to put it away: answering it or browsing on
-   does. Escape puts it away too, and the keyboard goes back to the
-   picker. A visitor who goes on browsing instead of answering it does not
-   have to: a click elsewhere, scrolling (more than 48 px either way) or
-   Tab taking the focus out of it rolls it back up into the top of the
-   page, the reverse of unrolling (if it is still unrolling it turns round
-   where it is), and the focus stays where they took it. Going to another
-   page, reloading or closing the tab leaves it behind. However it goes, it
+   does. Escape puts it away too, at once, and the keyboard goes back to
+   the picker. A visitor who goes on browsing instead of answering it does
+   not have to, but it is never snatched away: **it stays out for at least
+   8 s whatever they do** (`STAY_MS`), and after that **rolls back up on
+   their third action on the page** (`ROLL_UP_ON_ACTION`): a scroll (of
+   more than 48 px either way), a click elsewhere, or Tab taking the focus
+   out of it. What runs together is one action (no pause of 0.4 s,
+   `ACTION_GAP_MS`): a turn of the wheel and the glide it sets going, a
+   flick on a phone, a click and the focus or scroll it brings. A touch
+   that starts a swipe is the swipe, not a click. Actions taken before the
+   8 s are up count, but it waits for one after them, so **it never goes
+   by itself while the visitor keeps still**: they may be reading it, or
+   taking their time. Nothing done on the bookmark itself or on the picker
+   (its clasp) counts. It rolls up into the top of the page, the reverse of
+   unrolling (put away with Escape while still unrolling, it turns round
+   where it is), and the focus stays where they took it (see
+   [Why 8 seconds and three actions](#why-8-seconds-and-three-actions)).
+   Going to another page, reloading or closing the tab leaves it behind. However it goes, it
    is put away for good: it is shown once per browser, on the home page
    only. The one exception: if its page goes within 5 s of it coming out
    (`READ_MS`), before it can have been read, whatever took the page, it
    drops again on the next page load, once; taken away unread a second
    time, it is put away for good, so nothing can keep bringing it back. It takes the keyboard's focus itself (so
-   a screen reader reads it out); Tab then goes to its switch, whose focus
-   ring is the site's pumpkin ring drawn round the switch's track; one
-   more Tab takes the focus out, and it rolls up.
+   a screen reader reads it out), unless the visitor is already somewhere
+   else; if that somewhere leaves the page while it is out (the consent
+   banner's button, pressed as it drops), the focus comes to it rather
+   than to nowhere; Tab then goes to its switch, whose focus
+   ring is the site's pumpkin ring drawn round the switch's track; Tab on
+   out of it is an action like any other.
 3. **The picker stays in the nav** (leaf, snowflake, blossom, sun). On a
    phone it is in the bar, just left of the menu button ([nav.md](nav.md)).
    **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
@@ -88,6 +106,77 @@ from the nav. Their choice is remembered in their browser.
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
 
+## A choice follows the seasons
+
+A visitor who has chosen a season (with the bookmark's **Update season?**
+switch, or the picker) is never left in it once it is over. **Their choice
+holds for the rest of the season they made it in, and after that they see
+the season outside their window, turning as the seasons do**, until they
+choose again (`seasonToShow()` in `season.ts`):
+
+| Chose | Comes back | Sees |
+|---|---|---|
+| winter, 10 December | 20 February | winter: their choice, the same season |
+| winter, 10 December | 1 March | spring, then summer from June, autumn from September, winter again from December |
+| summer (for fun), 10 December | 20 February | summer: a choice holds, whatever it is |
+| summer (for fun), 10 December | 1 March | spring |
+| summer, 10 December, in Sydney | 1 March | autumn: their own hemisphere's season |
+| nothing (the bookmark put away, or never seen) | any day | autumn, the site as drawn |
+
+- **Seasons are by the month**, the meteorological ones the bookmark already
+  names (December to February is winter in the north and summer in the
+  south), on the visitor's own clock, with their hemisphere from their time
+  zone.
+- **"The season they made it in" is that season and no other.** Summer
+  chosen in December is not summer again next December: the next December is
+  another winter, so it is winter.
+- **Choosing again starts it over**: the new choice holds for the rest of
+  the season it is made in, and the site's other open tabs follow it at
+  once, even when only the month has changed (winter chosen in December,
+  winter again in March). Choosing the season already shown changes
+  nothing.
+- **Festive is unchanged**: on stays on, and shows what the new season
+  brings out.
+- **A page left open as the season turns** (a tab kept for days, or one the
+  browser brings back from its back/forward cache) moves on when the visitor
+  comes back to it, quietly, with no night (`SeasonKeeper`). Every page that
+  loads is right from its first paint (the boot script).
+- **What it remembers is the month**, next to the season
+  (`denot-season-month`, `2026-12`), never the day, and never sent anywhere.
+  The site's own record of the choice is left as it was made: moving on with
+  the calendar writes nothing, and reports no `season_changed`, because the
+  visitor changed nothing.
+- **Choices made before the month was stored** (3 to 10 December 2026, when
+  seasons were new) have no month, and count as made in December 2026, which
+  every one of them was (`SEASONS_BEGAN`). From March 2027 they follow the
+  calendar like any other.
+
+### Why 8 seconds and three actions
+
+It had rolled up at the first scroll or click, which came too soon: in
+PostHog, of the bookmarks rolled up by scrolling (December 2026, a small
+sample), half went within 4.7 s of coming out and a quarter within 1.3 s,
+before the sheet had even finished unrolling. On a phone it was worse: the
+touch that starts a swipe counted as a click away.
+
+- **8 s** (`STAY_MS`): the sheet unrolls and settles in 2.7 s, which leaves
+  over five still seconds for its dozen words, two or three times what
+  they take to read. Longer only holds it over the page for a visitor who
+  is already scrolling on (on a phone it covers about 60% of the width);
+  one who keeps still is not affected by this number at all.
+- **The third action** (`ROLL_UP_ON_ACTION`): one or two can be a glance
+  at what it covers, or a nudge to see it better; three in a row is
+  browsing on.
+- **0.4 s** (`ACTION_GAP_MS`): what a hand does as one movement, a wheel's
+  notches or a flick and its glide, comes as many scroll events, so
+  counting events would reach three in a split second. A pause between
+  two scrolls, to read, is longer than that.
+
+All four numbers are in `src/lib/season/bookmark-stay.ts`. Every
+`season_prompt_closed` says how long it had been out (`out_ms`) and how
+many actions the visitor had taken (`actions`), so the numbers can be
+checked against how visitors really use it.
+
 With "reduce motion" switched on in their system, the bookmark simply
 appears, seasons swap at once (on the home page, the page starts again at
 once, with no night), and nothing drifts or blinks. The home page then
@@ -108,8 +197,8 @@ before seasons. The code holds this three ways:
   `--k-8a3a05` is `#8a3a05`. Other seasons only ever *override* tokens.
 - The opening (`Hero.tsx`, `MoonMinimal.tsx`), the leaves (`FallingLeaves.tsx`)
   and the leaf piles (`Footer.tsx`) are the same code, run only in autumn.
-- Tests check it: `src/lib/season/tokens-css.test.ts` (every token's autumn
-  value is its literal; no rule targets autumn) and `e2e/seasons.spec.ts`
+- Tests check it: `src/lib/season/tokens/tokens-css.test.ts` (every token's autumn
+  value is its literal; no rule targets autumn) and `e2e/seasons-visit.spec.ts`
   (a first visit computes autumn's exact night sky, strip, slider and paper).
 
 When you change anything seasonal, compare autumn against production before
@@ -128,11 +217,11 @@ every page, old build against new; they should not differ at all.
 | Nav bar, the browser's own bars and a phone's system bar | paper | `#F6FCFD` | paper | paper |
 | Slider, on top (left) | orange, as today | `#C84B43` | `#E57A6D` | `#E47E2C` |
 | Slider, background (right) | as today | `#263832` | `#374636` | `#1E3320` |
-| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#B33732` under them | dark, on `#E57A6D` itself; its small label `#182618` | dark, on `#E47E2C` itself; its small label `#132715` |
+| Slider, its words | dark, as today | `#F6FCFD`, on the red deepened to `#AB2F2B` under them | dark, on `#E57A6D` itself; its title `#273423`, its small label `#192719` | dark, on `#E47E2C` itself; its small label `#152917` |
 | The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, and dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, lit from below as for yozakura, the trees round it glowing; small paper lanterns hung in the leaves; dew glittering, mostly in the grass | fireflies |
 
 **Winter is one cold family.** Its paper, ink, nav bar and night sky share
 the night's blue-grey hue, so nothing on the page reads aged or warm: every
@@ -143,27 +232,69 @@ the page take the nav bar's colour, so on a phone the browser's toolbar, the
 nav bar and the system bar at the foot of the screen (which Chrome on Android
 paints from the canvas) are one colour.
 
-**The slider is the owner's colour.** Its panel is the season's
-`sliderAfter` exactly, and so is the wash behind its words (the veil that
-keeps the big letters behind faint), so the panel shows as that colour. Every
-word on it reads to WCAG AA (4.5:1) over any page, the big title included.
-In spring and summer the words stay dark, as in autumn; the title keeps the
-season's dark brown and the small label the slider's other colour, each
-darkened only as far as it needs (spring's label, its ink `#374636`, would
-read 3.1:1 on its coral). Winter's red is too dark for dark words (about
-3.5:1), so its slider sets every word and ornament in snow white
-(`sliderInk`), and its wash is the same red deepened just far enough for
-them: 5.5:1 for the words, 4.6:1 for the small label. Before, every season's
-wash was autumn's light orange taken to the season's hue, a lighter cousin
-that turned winter's panel pink and spring's and summer's pale. All of it is
-`sliderPanel` in `src/lib/season/palette.ts`; autumn is as it always was.
+**The slider is the owner's colour.** Its page (the panel on top, left of
+the edge) is solid: the season's `sliderAfter` exactly, so the dark world
+under it never shows through to muddy it. Under the page's words, the whole
+height of the page, lies the wash (the colour itself; autumn's `#F69654`;
+or, for light words, the colour deepened), and it eases into the panel's
+colour towards the edge. The world's great letters ("Building worlds to
+lose yourself in") show through the page as a ghost in the paper's colour:
+at a tenth of their strength under the words, so they never get in the way
+of reading, rising to two thirds a hand's width (14rem) past them, so beside
+the words they read as clearly as on the world itself. Where the words end
+is measured (`src/components/home/use-words-end.ts`): on a wide screen the words take far less
+than their column may, and the letters come up right beside them. All of it
+is `.after` and `.ghost` in `src/components/home/BeforeAfterSlider.module.css`.
+
+**The page's words stand clear of the ground.** The season's ground rises
+over the foot of the panel, and its piles are drawn a share of the page wide,
+so it rises higher the wider the window: under the words, at most autumn's
+tallest pile, `15.8vw - 40px` on a desktop (but never less than 124 px, for
+autumn's loose leaves on a narrow one) and `31.6vw - 50px` on a phone
+(`--ground-rise`). The words are centred between the corner's flower (they
+start 16 px below it) and the ground (they end 16 px above it). Where a short
+window has no room for both, as a laptop's often has not (1280 x 720, 1440 x
+700), the panel grows past the window's height as far as the words need, and
+no further: how tall they are is measured (`use-words-end.ts`, which sets
+`--words-height` on the section), and in a window of usual height (1440 x
+900, 1920 x 1080) the panel is the window's height, as before. A unit test
+(`slider-ground.test.tsx`) works the ground's height out from the pictures'
+own pixels, as the footer draws them under the words, at every width from
+320 px to 2560 px; e2e tests compare a picture of every line of the words
+with one with the ground hidden, in every season, in eight windows short and
+tall. Until 10 December 2026 the words were simply centred in the window,
+lifted 40 px by a margin under the last line, with a second flourish under
+the "If you..." lines; in a laptop's window the ground covered the last
+line, "Denot is where that kind of work gets built." The second flourish is
+gone, and one stands between the lead and the "If you..." lines.
+
+Every word on it reads to WCAG AA (4.5:1) over the wash and over a ghost
+letter alike, the big title included. In spring and summer the words stay
+dark, as in autumn; the title keeps the season's dark brown and the small
+label the slider's other colour, each darkened only as far as it needs
+(spring's label, its ink `#374636`, would read 3.1:1 on its coral). Winter's
+red is too dark for dark words (about 3.5:1), so its slider sets every word
+and ornament in snow white (`sliderInk`), and its wash is the same red
+deepened just far enough for them, ghost letters and all: 5.4:1 for the
+words, 4.6:1 for the small label. The colours are worked out by
+`sliderPanel` in `src/lib/season/tokens/palette.ts`, which counts the ghost
+under the words at the strength the stylesheet draws it (`GHOST_UNDER_WORDS`,
+`--ghost-under`; a test holds the two together).
+
+Before 10 December 2026 the page was the colour at 70% over the dark world,
+so it read brown wherever the wash was not (autumn's `#FF9245` showed as
+`#C17242`), and the wash was a box round the words, fading out at its top
+and foot, that stopped well short of the edge on a wide screen. Before 4
+December every season's wash was autumn's light orange taken to the
+season's hue, a lighter cousin that turned winter's panel pink and spring's
+and summer's pale.
 
 **What falls stops.** Leaves, snow and blossom fall in two waves: every
 piece falls twice, then is gone. The leaves are over in about 30 to 37
 seconds; snow and blossom fall at many speeds, so whatever is still falling
 at 40 seconds fades away then. Summer's dandelion seeds rise for about 9
 seconds, then fade. The clock only runs while the tab is in view, so a page
-opened in a background tab still gets its waves. (`src/lib/season/drift.ts`)
+opened in a background tab still gets its waves. (`src/lib/season/scene/drift.ts`)
 
 The link-in-bio page ([links.md](links.md)) has no nav and no pile, but its
 landscape takes the season's grade like the "How we work" band, and the
@@ -177,13 +308,13 @@ from the nav or added to the footer.
 Autumn's **eyes** are one pair, in the hero's trees just under the nav's
 Field Notes link: two slanted almonds with slit pupils that open, glance
 about, blink and close, in a warm glow. The band has none. Their place is
-the `eyes` list of each landscape in `src/lib/season/scenery.ts`
+the `eyes` list of each landscape in `src/lib/season/scene/scenery.ts`
 (`[x, y, radius in px at desktop]`); add a pair there to bring more back.
 
 Autumn has two illustrated pieces as well as its eyes:
 
 - **Pumpkins** sit on the ground of each landscape. Their places are the
-  `pumpkins` list of each landscape in `src/lib/season/scenery.ts`:
+  `pumpkins` list of each landscape in `src/lib/season/scene/scenery.ts`:
   `[x, y of the base, height, 1 to face the other way]`, all as fractions of
   the picture, so they hold their spot on the grass at any screen size. Keep
   them clear of the words and the stamps; a phone shows only the middle third
@@ -236,7 +367,7 @@ blinks more than about once a second (WCAG 2.3.1 allows three flashes). With
 reduced motion every bulb is lit, steady. The hero and the band run on one
 clock.
 
-The program is `LIGHT_PROGRAM` in `src/lib/season/lights.ts`: a list of
+The program is `LIGHT_PROGRAM` in `src/lib/season/scene/lights.ts`: a list of
 steps, each how long it holds and how bright each circuit is (0 out, 1 lit),
 with `fade` for a step that eases there. The CSS is generated from it into
 `src/app/season-lights.css`. To change the pattern, edit the list, then:
@@ -254,7 +385,7 @@ palette); see [Add your own artwork](#add-your-own-artwork).
 
 ## Change a season's colours
 
-Each season is a short palette in `src/lib/season/palette.ts` (`PALETTES`).
+Each season is a short palette in `src/lib/season/tokens/palette.ts` (`PALETTES`).
 Everything else is derived from it.
 
 1. Edit the season's entry: `paper`, `accent`, `deep`, `ink`, `night`,
@@ -285,8 +416,8 @@ changes with the season: write it as its token (`var(--k-efe0bb)`,
 code blocks do this through shiki (`SEASONED_CODE` in
 `src/lib/field-notes/highlight.ts`): their paper, ink and comments follow the
 season, and the syntax colours stay apart in every season. Left warm on
-purpose: the festive lights, the links page's sunlight, the wooden SLIDE
-sign's lettering and the merge game's board.
+purpose: the festive lights, the links page's sunlight and the wooden SLIDE
+sign's lettering.
 
 Autumn is not in `PALETTES` and cannot be changed there.
 
@@ -297,15 +428,23 @@ piece below replaces one, with no other code to change.
 
 ### The pile at the foot of the page
 
-Autumn uses two pictures: `public/pile of leaves 3.png` (most piles) and
-`public/pile of leaves 2.png` (one). For a season:
+The ground sits at `GROUND_LAYER` (`src/lib/season/scene/ground.ts`) in the page's
+stack: over the page's sections and the footer strip it spills onto, under
+everything that floats over the page (the nav with its phone menu and the
+bookmark, the Festive bulb and bat, any pop-up). Anything new that floats
+goes above it.
+
+Autumn uses two pictures: `public/seasons/autumn/pile-main.png` (most piles) and
+`public/seasons/autumn/pile-alt.png` (one). For a season:
 
 1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
    with the pile sitting where autumn's does. Keep the originals in
    `art/seasons/<season>/`.
 2. Save them in `public/seasons/<season>/` (WebP keeps them small).
-3. List them in `GROUND_ART` in `src/lib/season/ground.ts`. `main` may be one
-   picture or several, which the piles take in turn:
+3. List them in `GROUND_ART` in `src/lib/season/scene/ground.ts`. Every
+   season but autumn must have an entry (the type says so): there is no
+   ground drawn in code to fall back on. `main` may be one picture or
+   several, which the piles take in turn:
 
    ```ts
    export const GROUND_ART = {
@@ -348,9 +487,8 @@ and part vw (`CLOCK_HEIGHT` in `ground.ts`) to keep its head, the top quarter
 of the picture, at the grass's tips at every width.
 
 The closing words above the foot ("Denot is where that kind of work gets
-built.") are centred in a section as tall as the window, so how far down they
-come depends on the window's height as well as its width: in a 1024 x 600
-window they reach into the grass itself. Under them (the left 38 % to 44 % of
+built.") stand clear of the grass in every window (the slider's panel grows
+where it must, above). Under them (the left 38 % to 44 % of
 a desktop, 51 % to 66 % of a phone) a clock is `nestled`: never taller than
 the grass behind it, its head among the tips, so in any window it covers
 nothing of the words the grass does not already. Right of them, over the
@@ -383,6 +521,46 @@ Spring's blossom piles, winter's snow piles and
 summer's grass and clocks are the owner's. Spring's and winter's are laid out exactly as the autumn piles are, and the
 drawn stand-in for a season with illustrations disappears.
 
+`glow` adds a soft light behind all of it: summer's warm evening light
+rising from the grass, behind the tufts and the clocks, with a halo of the
+same light round each clock (its stem is thin enough to hold almost none, so
+the halo gathers round the head). It gives, for a desktop and for a phone,
+its `height` and the `halo`'s width, as CSS lengths that grow with the page's
+width as the grass and the clocks do, so it looks the same on a phone and on
+any desktop: the grass's tips stand two fifths of the way up the light at
+every width (`calc(19.3vw - 10px)` on a desktop, `calc(37vw - 30px)` on a
+phone, two and a half times the tips' height above the footer), and each
+halo is some two fifths of a clock's head across. (A fixed height did not
+do: a desktop's taller grass hid most of it.) Its foot is always on the top
+of the footer strip, `PILE_STRIP.overFooter` above the pile strip's
+(`ground.ts`, which `Footer.tsx` lays the strip out from), so nothing glows on
+the footer, and that edge, where the light is brightest, is hidden in the
+thick of the front grass. How it looks is in `seasons.css`
+(`.season-ground-glow`): one warm colour, `--glow`, in overlapping pools risen
+from the foot, so its top rises and falls as the grass does, over a low band
+that keeps the light even between them; never more than two thirds opaque,
+and every layer fading to nothing. Over the slider it reads as golden light on
+the orange and the green; on the paper of the other pages, as a warm haze.
+
+The ground is drawn in front of the page above it and of the nav, so the
+light gives way to both (`src/components/season/GroundGlow.tsx`, measured
+again whenever the window, the words or the page change size):
+
+- **Words.** Wherever words marked `data-ground-clear` reach down into the
+  light, it rises across them only to their lowest line, fading in over
+  48 px below it and 160 px either side, so they read exactly as without it
+  (`glowClearance`). The home page's closing words are marked (in a window of
+  a laptop's height they come down into it), and so is every other page's
+  `main` in `PageFrame` and `FieldNotesFrame` (on a wide screen it rises to a
+  page's last lines). Text hidden from screen readers is ornament and does
+  not count. The slider's great letters on the picture side ("lose yourself
+  in") are not marked: they are the world behind, and in short windows the
+  grass covers them already.
+- **The nav.** It never grows so tall that, scrolled to the very foot of the
+  page, its top would be behind the nav's bar (`data-ground-ceiling`): it is
+  at most `glowCeiling` tall, 8 px clear of the bar. In a tall window this
+  never bites; in a short one the light is shorter.
+
 ### What falls
 
 Spring's blossom and petals, winter's snowballs and snowflakes and summer's
@@ -402,7 +580,7 @@ dandelion seed are all illustrations. To give a season its own:
    are left out; the preview shows what was kept. Artwork that is faint all
    over (the dandelion seed) is listed in `GAIN` and `SHADE` at the top of
    the script, which make it more opaque and darker so it reads on paper.
-3. List the files it prints in `FALLING_ART` in `src/lib/season/sprites.ts`:
+3. List the files it prints in `FALLING_ART` in `src/lib/season/scene/sprites.ts`:
    `large` for the main pieces (blossoms, snowballs), `small` for the rest.
 
 They are only downloaded when that season is showing, never in autumn.
@@ -414,8 +592,8 @@ season: the witch (Starboard), the ghost (Dead Good Club), the diver
 (Sea-Buddies), the owl (How to Puzzle Out AI Writing), the squirrel (Mobile
 Free Mondays) and the car (REPO THEM); the dog (WagScouts) and the alien
 (Jungr.Dryas) wait with their hidden projects. Which project has which is the `illustration` of each project
-in `src/data/projects.ts`; the pictures are listed in
-`src/data/illustrations.ts`.
+in `src/lib/site/projects.ts`; the pictures are listed in
+`src/lib/site/illustrations.ts`.
 
 To replace one, save the transparent original in `art/storybook/` under the
 character's name and run `python3 scripts/storybook-art.py`. It drops the
@@ -430,10 +608,10 @@ The characters never change: each belongs to a project. A season may dress
 one differently.
 
 1. Draw the **same character, pose and canvas size** (see
-   `src/data/illustrations.ts` for each one's size), changing only what it
+   `src/lib/site/illustrations.ts` for each one's size), changing only what it
    wears and the ground under its feet.
 2. Save it as `public/seasons/<season>/<character>.webp`.
-3. List it in `OUTFITS` in `src/data/illustrations.ts`:
+3. List it in `OUTFITS` in `src/lib/site/illustrations.ts`:
 
    ```ts
    export const OUTFITS = {
@@ -448,11 +626,11 @@ Any character not listed for a season shows as it is drawn today.
 The hero and the band are regraded autumn paintings in other seasons. To
 replace one with a real seasonal painting, keep the **same composition and
 size (1536 x 1024)** so the tree tops stay where the Festive pieces expect
-them, then point that season's background at it in `src/app/seasons.css` and
-set its `grade` to `none`. If the trees have moved, regenerate the tree-top
-mask (below).
+them, then point that season's background at it in `src/app/seasons.css` (the
+band's is `.season-band-bg`) and set its `grade` to `none`. If the trees have
+moved, regenerate the tree-top mask (below).
 
-### Spring's tree in blossom and its dew
+### Spring's tree in blossom, its lanterns and its dew
 
 With Festive on in spring, **one tree in each picture flowers**, heavily,
 rather than blossom being scattered over every tree top: in the hero, the
@@ -473,6 +651,56 @@ the crown reads round rather than blocky. They are sized to the picture,
 not the screen, so the crown is as full on a phone as on a wide desktop.
 On a phone the band's picture is cropped to the river, so its tree is off
 screen.
+
+**More trees flower in the band**: the six the owner picked out (the two
+round trees on the left bank, behind the words; the bush at the foot of the
+tree in flower; and the three trees to its right). They are `blossomMore` in
+`scenery.ts`, an ellipse round each crown like `blossomTree`, and flower the
+same way, on their own foliage only. The hero has none; add an ellipse to
+its list to give it one.
+
+**The trees glow**, as blossom lit after dark does (yozakura, the night
+viewing of cherry blossom). Behind the blossom, soft pink light lies in the
+tree tops round the tree in flower, brighter near it and gone five of its
+widths off (`GLOW_REACH`); its own crown is lit white-gold from low down,
+as by lamps on the ground, with a fainter light round each other tree in
+flower; and that light pools on the grass at its foot (`blossomFoot`),
+with the two small lamps that throw it. The light breathes slowly. It is
+all pale and warm, never more than half opaque over the trees, and fades
+to nothing, so the picture stays a daytime one. A soft light also lies
+where the landscape's `glows` say (`[x, y, radius across, radius down,
+strength]`): in the hero's trees under the signature, and on the band's
+two trees in flower behind the words. Strength 1 is a tree in flower's
+light; more lays it over itself, which the band's two need, for every
+piece behind the words is dimmed to a quarter so the words read.
+
+**Paper lanterns** hang in the trees, small, each on its own short cord
+from a leafy bough, here and there at random: never on a line, and never
+on a trunk. `lanternTrees` in `scenery.ts` says which trees (boxes
+`[x0, x1, y0, y1]`, as fractions of the picture): in the hero, the middle
+and lower boughs of the trees right of the words, above the library stamp;
+in the band, those of the right bank's trees. None hang in the tree tops:
+the top quarter of the tree in flower's crown, and all above it, is left
+to the blossom. Within them a lantern hangs only where
+the whole of it, cord to foot, is over foliage (the tree-top mask) and
+clear of the wood (the trunk mask, below), and no two hang nearer than
+`LANTERN_GAP` tree-top cells, so there are four to six in each picture on
+a laptop. `lanternSize` is a lantern's height as a fraction of the
+picture's (0.0152: about 14 px on a laptop, twice that with its strip of
+paper); each
+is a little larger or smaller than the next. Each is the lantern of a
+cherry blossom festival: pink paper on a frame wider at the top than the
+foot, three faces showing, a rim top and bottom, a strip of paper hanging
+below, lit from inside, with its light on the leaves round it. Where a
+festival's name would be written it has a five-petalled blossom, so there
+is no writing on it to get wrong. A lantern is drawn once (`lanternDefs`
+in `scene.ts`) and each one uses it at its own size. Each sways a little
+from where it hangs (2.4 degrees either way) and its light breathes, in
+its own time (`LANTERN_SWAY`, 4.2 to 7.4 seconds), so no two move
+together. On a phone the hero shows those in the part of the tree on
+screen; the band's trees are off screen. With reduced motion they hang
+straight, lit and steady. They are stand-ins drawn in code: to use artwork
+instead, draw the lantern into `lanternDefs` as an `<image>`.
 
 **Dew** comes with it, as the low morning sun catches it: small clear beads,
 each with a dark rim, a little shadow and a steady point of white light.
@@ -498,9 +726,10 @@ the dew never reads as fireflies. On a phone the band's dew is hidden,
 because the picture is under the words there. With reduced motion the
 drops stay, with their point of light, but never glitter.
 
-To move the flowering tree, change `blossomTree`; `npm test` checks the
-ellipse holds enough foliage to be heavy, and that every flower and drop
-lands where it should at four screen sizes.
+To move the flowering tree, change `blossomTree` (and `blossomFoot`, where
+it stands); `npm test` checks the ellipse holds enough foliage to be heavy,
+and that every flower, lantern and drop lands where it should at four
+screen sizes.
 
 ### The tree-top mask
 
@@ -512,10 +741,27 @@ python3 scripts/foliage-mask.py public /tmp/preview
 ```
 
 It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
-`src/lib/season/scenery.ts` and writes a preview of each picture with its
+`src/lib/season/scene/scenery.ts` and writes a preview of each picture with its
 mask laid over it. Paste the rows in and run `npm test`. The eyes',
 fireflies', spring tree's and dew's positions are in the same
 file, as fractions of the picture.
+
+### The trunk mask
+
+Spring's lanterns hang among the leaves and never on the wood. Each
+landscape has a second mask for that, twice as fine (128 x 86 cells, for a
+trunk is thin), "1" where the picture is trunk or bough: a cell counts when
+a third of it is the dull grey-brown of pencilled wood, where a leaf is a
+strong orange. It errs towards wood (a shadowed tangle of branches counts),
+so a lantern is only ever hung where the leaves are plain.
+
+```bash
+python3 scripts/trunk-mask.py public /tmp/preview
+```
+
+It prints the rows for `HERO_TRUNKS` and `ABOUT_TRUNKS` in
+`src/lib/season/scene/trunks.ts` and writes a preview of each picture with the
+wood laid over it. Paste the rows in and run `npm test`.
 
 ## Change the words
 
@@ -531,13 +777,19 @@ bookmark's motto, questions and button. `{season}` in
   data-deco="off">`). Every page is static, so the season is worked out in
   the browser.
 - **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
-  the remembered choice and sets `data-season` / `data-deco` before the first
-  paint, so a returning visitor never sees a flash of autumn.
+  the remembered choice and the month it was made in, and sets `data-season` /
+  `data-deco` before the first paint, so a returning visitor never sees a
+  flash of autumn, nor of last season. It is built from `season.ts`'s own
+  tables (the months, the southern time zones) and a test runs it against
+  `seasonToShow()` for every month, hemisphere and stored value.
 - **`SeasonKeeper` keeps it there.** React owns `<html>`. If a page ever
   fails to hydrate, React draws it again in the browser and writes the
   server's autumn and Festive-off back over the visitor's choice.
   `SeasonKeeper` (first in `<body>`) puts the stored choice back as it mounts,
-  before the browser paints (`restoreStoredSeason()` in `store.ts`).
+  before the browser paints (`restoreStoredSeason()` in `store.ts`). It runs
+  it again whenever the page comes back into view (`visibilitychange`,
+  `pageshow`), so a page left open as the season turns moves on; never while
+  a change of season is on its way.
   Hydration should not fail in the first place. A part of a page that reads
   where it is should be told by the page rather than ask `usePathname()`:
   behind the site's rewrites, the server can be given another path for a
@@ -565,25 +817,49 @@ bookmark's motto, questions and button. `{season}` in
   fraction of its illustration, mapped through the same cover-fit and focus
   as the background (`coverMap`), so it stays on the tree tops from a phone
   to a wide desktop.
+- **The "How we work" band's picture** is one layer, `.season-band-bg`,
+  fixed to the screen and clipped to the band, in every season (autumn's
+  grade is `none`) and at every width: the band is a window onto a still
+  landscape, as `background-attachment: fixed` made it on a desktop (phones
+  ignore that, or repaint it on every scroll). The picture **covers the
+  screen, never the band**. On a phone the band is several screens tall, and
+  a picture covering all of it was blown up five to twelve times and looked
+  low resolution; covering the screen it is drawn at the size it is on a
+  desktop. On a phone it is as tall as the screen with the browser's bars
+  tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
+  The band's Festive pieces are laid out against the same fixed box. Its
+  paper colour is part of the layer, since the picture's left half fades
+  into it and the season's grade tints both. It is clipped twice: `clip-path`
+  and `clip`, which snaps the band's edges to whole pixels as the band's own
+  background once did, and which iOS Safari has always honoured for a fixed
+  child.
 
 **What is remembered**, in `localStorage` only, never sent anywhere:
 
 | Key | Value |
 |---|---|
 | `denot-season` | `autumn`, `winter`, `spring` or `summer` |
+| `denot-season-month` | the month that season was chosen in, on the visitor's clock: `2026-12`. It holds until that season is over ([A choice follows the seasons](#a-choice-follows-the-seasons)) |
 | `denot-decorations` | `on` while Festive is on |
 | `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
 
+A page whose storage is emptied under it (the browser's "Delete browsing
+data", the developer tools' "Clear site data", another tab) writes nothing
+back as it goes: the bookmark it had out is not counted as asked, and the
+next load is a first visit, as the visitor meant it to be.
+
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
 `switched` (a season chosen with its switch or the picker) or `escape`
-when answered; `clicked_away`, `scrolled`, `tabbed_away` or
-`left_page` (another page, a reload, the tab closed) when the visitor went
-on browsing). With `left_page` it also says how the page went, as far as the
+when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
+that rolled it up, the third once `STAY_MS` was up) or `left_page`
+(another page, a reload, the tab closed) when the visitor went on
+browsing; always with `out_ms`, how long it had been out, and `actions`,
+the visitor's actions on the page meanwhile). With `left_page` it also says how the page went, as far as the
 page can tell (`src/lib/analytics/leaving.ts`, from the Navigation API's
 `navigate` event): `left_by` is `script` (the page's own code, with
 `left_from`: the calls that asked), `link`, `history` (Back or Forward
@@ -591,38 +867,64 @@ within the page), `browser` (no `navigate` event: the browser's reload
 button or keys, a trackpad's pull, the tab closed) or `unknown` (a browser
 without the Navigation API); `left_as` is the navigation (`reload`, `push`,
 `replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
-top in the moment before (a trackpad pull down); `out_ms` is how long the
-bookmark had been out; `drops_again` is true when that was under `READ_MS`
+top in the moment before (a trackpad pull down); `drops_again` is true when `out_ms` was under `READ_MS`
 and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
 season, and always `picker` for Festive (the lightbulb).
+
+Every page of the site also says how it came to be reloaded, bookmark or
+no bookmark: `page_reloaded`, sent by the page that loads, with what the
+page before it saw as it went (`src/lib/analytics/reloads.ts`). A change
+of season on the home page reads `left_by` `script`, `left_from`
+`Object.startAgain …`. The README's
+[Why did a page reload?](../README.md#why-did-a-page-reload) has the
+whole table.
 
 ## Where the code is
 
 | | |
 |---|---|
-| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `resolve()` |
-| `src/lib/season/storage.ts` | The three `localStorage` keys; `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a choice holds for its season, then the calendar), `seasonNumber()`, `SEASONS_BEGAN`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
+| `src/lib/season/storage.ts` | The four `localStorage` keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the choice and its month); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
-| `src/lib/season/palette.ts` | The palettes and `mapColor` |
-| `src/lib/season/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
-| `src/lib/season/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's tree in blossom and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
-| `src/lib/season/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
-| `src/lib/season/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
-| `src/lib/season/ground.ts`, `sprites.ts` | The drawn ground; snowball and blossom sprites |
-| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground |
-| `src/lib/analytics/leaving.ts` | How the page went with the bookmark out (`left_by`, `pulled_down`) |
+| `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
+| `src/components/home/BeforeAfterSlider.module.css`, `src/components/home/use-words-end.ts` | The slider's solid page, its wash and the ghost of the world's letters; where its words end and how tall they are, measured, so they stand clear of the ground |
+| `src/lib/season/tokens/tokens-css.ts`, `scripts/season-tokens.ts` | The generator for `season-tokens.css` |
+| `src/lib/season/scene/scenery.ts` | Each landscape's tree-top mask, eyes, pumpkins, firefly zones, spring's trees in blossom, the trees its lanterns hang in, and dew; `BLOSSOM_ART`, `PETAL_ART`, `PUMPKIN_ART`, `PUMPKIN_GLOW_ART` |
+| `src/lib/season/scene/trunks.ts`, `scripts/trunk-mask.py` | Each landscape's trunk mask, which keeps spring's lanterns off the wood |
+| `src/lib/season/scene/cover.ts`, `scene.ts` | Placement maths and the festive drawings |
+| `src/lib/season/scene/lights.ts`, `scripts/season-lights.ts`, `src/app/season-lights.css` | Winter's Christmas lights: their program, and the keyframes generated from it |
+| `src/lib/season/scene/ground.ts`, `sprites.ts` | The ground's illustrations and how they are laid out (`GROUND_ART`); the pictures that fall (`FALLING_ART`) |
+| `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
+| `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
+| `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |
 | `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
-| `src/data/illustrations.ts` | Characters and their `OUTFITS` |
+| `src/lib/site/illustrations.ts` | Characters and their `OUTFITS` |
 
 ## Tests
 
-- `npm test`: dates and hemispheres, the boot script against `resolve()`,
+- `npm test`: dates and hemispheres; a choice holding for the rest of its
+  season and the calendar after it (`seasonToShow()`, `storage.test.ts`,
+  north and south, across the new year, a year on, a month it cannot read,
+  a choice with no month); the boot script against `seasonToShow()` in every
+  month from November 2026 to December 2028 and seven time zones, for every
+  stored choice and month (45,864 cases), and against `seasonOrDefault()`; a
+  page left open as the season turns moving on as the visitor comes back
+  (`SeasonKeeper.test.tsx`, `store.test.ts`), but never over a change on its
+  way;
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
-  edge, and the blossom pictures' sizes read from the files; autumn's one
+  edge, and the blossom pictures' sizes read from the files; the band's six
+  more trees in flower; spring's lanterns, small, scattered at many
+  heights with no line between them, each wholly among the leaves and clear
+  of the wood at four screen sizes, lit, swaying in its own time, clear of
+  the hero's words and stamp, none in the tree tops, with no writing on
+  them; the soft light under the hero's signature and on the band's two
+  trees behind the words; the trees' glow behind the blossom, on foliage only,
+  brighter near the tree, pale, warm and fading to nothing; autumn's one
   pair of eyes on screen at every size; winter's bulbs wired to their
   circuits left to right, each circuit across the trees), the lights'
   program (`lights.test.ts`: the CSS up to date, flash, chase, fill and glow
@@ -632,19 +934,32 @@ season, and always `picker` for Festive (the lightbulb).
   family (every paper, brown and gold blue-grey), each season's accent
   exactly the owner's, the slider's panel showing the owner's colour (its
   wash that colour itself, or for winter's snow words the same red, deeper)
-  and every word on it to AA over any page, each darkened no further than it
-  needs, the browser's bars matching the nav bar,
+  and every word on it to AA over the wash and over a ghost letter, the
+  ghost counted at the strength the stylesheet draws it, each darkened no
+  further than it needs, the browser's bars matching the nav bar,
   Field Notes' code readable in every season, and summer's
   foot (the rows of tufts; its clocks whole, read from their pixels, the
-  half-blown one refused; sparse from edge to edge; and their sizes, worked
-  through at every width against the grass and the closing words).
-- `npm run test:e2e` (`e2e/seasons.spec.ts`): a first visit opens in autumn
+  half-blown one refused; sparse from edge to edge; their sizes, worked
+  through at every width against the grass and the closing words; and the
+  glow behind them, its foot hidden in the front grass, the tips two fifths
+  of the way up it and every head in it at every width, each halo growing
+  with its clock, warm, soft and fading to nothing, giving way to words
+  (`glowClearance`) and the nav (`glowCeiling`)). `GroundGlow.test.tsx` holds
+  the glow's measuring: clear of the words reaching into it but not of
+  ornament, below the nav's bar, measured again on a resize, and clear of
+  nothing out of season.
+- `npm run test:e2e` (`e2e/seasons-*.spec.ts`): a first visit opens in autumn
   with autumn's exact colours; in winter the canvas (a phone's system bar),
   the nav bar and the browser's theme colour are one, and the slider's panel
-  is `#C84B43` with snow-white words; in spring and summer the panel's wash
-  is the owner's colour itself and its label reads; the bookmark waits for the cookie banner,
+  is `#C84B43`, solid, with snow-white words over the same red deepened; in
+  spring and summer the panel's wash is the owner's colour itself, solid,
+  and its label reads; the bookmark waits for the cookie banner,
   names the right season (London and Sydney in December, October), asks
-  nothing about Festive, is answered by changing season (it rolls up under
+  nothing about Festive, stays out `STAY_MS` however the visitor scrolls
+  (on a phone too, where a swipe is not a click away) and as long as they
+  keep still, then rolls up on the third scroll, click elsewhere or Tab
+  (not counting the picker, its clasp), turns round if put away while
+  still unrolling, is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
   a reload (told as the browser's, or as the page's own with where it
   asked), stays put, with the page, when the visitor reaches up at the very
@@ -655,29 +970,62 @@ season, and always `picker` for Festive (the lightbulb).
   flicker, sparkles and keyboard, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
   one tree in blossom right of the hero's words, soft and a little
-  see-through, and its dew, mostly in the grass, glittering at random (each
+  see-through, its small lanterns right of the words and above the stamp, on no
+  line, each drawn, lit and swaying in its own time, the crown's light round it
+  and the pool and lamps at its foot, and its dew, mostly in the grass, glittering at random (each
   drop on its own cycle, lit at its spark and dark just after; no beams or
-  clouds), the band's tree and dew, held still with reduced motion and the
-  band's dew hidden on a phone; summer's grass with no piles and whole
+  clouds), the band's seven trees in flower, lanterns and dew, held still
+  with reduced motion (lanterns hanging straight, the light steady) and the
+  band's dew hidden on a phone; the band's picture covering the screen, not
+  the band, on a phone and a desktop in autumn and spring, holding still as
+  the words scroll over it and showing nowhere past the band's edges;
+  summer's grass with no piles and whole
   dandelion clocks standing sparsely in it from edge to edge, never taller
   than the grass under the closing words (and clear of them in a window of
-  usual height), every head showing above the grass;
+  usual height), every head showing above the grass; and its glow, from the
+  footer's edge to above every head, behind the clocks, the grass's tips two
+  fifths of the way up it and each clock's halo two fifths of its head on a
+  phone and on desktops, the page as much lighter and warmer just above the
+  grass on a desktop as on a phone, the words of the home page and of About,
+  Sponsor and Work exactly as without it in eight windows (its pictures
+  taken once the opening's stars have gone from over the page: `starsGone`,
+  `e2e/support/visitor.ts`), its top never
+  behind the nav scrolled to the foot of a short window, and no glow in any
+  other season;
   Festive in
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
   be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
-  analytics only after consent. `e2e/entrances.spec.ts` films the home
+  analytics only after consent. "A season chosen, as the seasons turn"
+  (`e2e/seasons-visit.spec.ts`): winter chosen in December is spring in
+  March before any of the site's script runs, summer in July, autumn in
+  October; in Sydney, autumn in March; any choice holds to the end of its
+  season; a choice with no month counts as December 2026's; the picker stores
+  the month and the page moves on at the turn; and a tab left open overnight
+  into March is spring when the visitor comes back to it. `e2e/site-pages.spec.ts`, "background
+  pictures on a phone": on every page, in all four seasons with Festive on,
+  no background picture is drawn bigger than it is (more than one CSS pixel
+  for each of its pixels); run against the code before, it names the band's
+  picture, drawn at 1.87 times its size. `e2e/entrances.spec.ts` films the home
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
-  bookmark's one question, its answer by changing season, and its going
+  bookmark's one question, its answer by changing season, its staying out
+  `STAY_MS` to the millisecond whatever the visitor does and for ever while
+  they keep still, its rolling up on the third action after that (a
+  scroll, a click elsewhere, Tab; one scroll's many events one action, a
+  nudge none, a click and what it brings one, a touch starting a swipe
+  not a click, the bookmark and its clasp nothing), and its going
   for good on a reload, another page and the back/forward cache, said with
   how the page went (`leaving.test.ts` holds that telling in isolation);
   and, taken away before it could be read, its dropping once more, up to
-  `READ_MS` and no further, and never a third time. `e2e/seasons.spec.ts`
+  `READ_MS` and no further, and never a third time; and, its storage
+  emptied under the page, its writing nothing back. `e2e/seasons-bookmark.spec.ts`
   reloads it the moment it drops, as seen live, and sees it drop again on
-  the page that loads and stay there.
+  the page that loads and stay there; empties the site's storage as the
+  browser does, with it out, and sees a first visit again; and sees the
+  page a change of season started again say so (`page_reloaded`).
 
 ## Troubleshooting
 
@@ -703,25 +1051,54 @@ literal. Write it as a token instead (`var(--k-8a3a05)`, or
 `background-position` did. Regenerate the mask, and check `focusX` /
 `focusY` in `scenery.ts` match the CSS.
 
-**The bookmark does not appear.** It shows once per browser. Clear
-`denot-season-asked` from the site's local storage (or use a private window);
-it also waits for the cookie banner to be answered. A reload with it out
-puts it away too, as going to another page does, once it has been out
-for `READ_MS`.
+**The bookmark does not appear.** It shows once per browser. To see it
+again, open the site in a private window, which starts with nothing stored
+(and, unless they are allowed there, runs no extensions); or clear
+`denot-season-asked` from the site's local storage, or delete the site's
+data, and reload. It also waits for
+the cookie banner to be answered. A reload with it out puts it away too,
+as going to another page does, once it has been out for `READ_MS`.
 
-**The bookmark goes the moment it comes, and the page reloads.** Seen live
-in December 2026, on a Mac in Chrome, on every first visit after "Accept
-All": the page reloaded once, 3 to 13 s after the choice, with nothing
-pressed, scrolled or swiped, and the reloaded page never did it again.
-Nothing in the site's code, PostHog or GA4 reloads a page there (the only
-`location.reload()` is a change of season, which sends `season_changed`
-first). Whatever reloads it, the bookmark is not lost to it: gone within
-`READ_MS` of coming out, it drops again on the next load. To name the
-cause, look at that visit's `season_prompt_closed`: `left_by` `script`
-names the code that reloaded it in `left_from` (a `chrome-extension://`
-file there is an extension); `browser` is the reload button, the keys, a
-trackpad's pull (`pulled_down` true), or an extension reloading the tab
-from outside the page.
+**The bookmark goes the moment it comes, and the page reloads.** Seen in
+December 2026 in the owner's Chrome on a Mac, testing a first visit (the
+site's data deleted with Chrome's "Delete browsing data", a reload, then
+"Accept All"): in eight tests on 4 December the page reloaded by itself,
+0.8 to 9.8 s after the choice. What is known:
+
+- Nothing on the page was touched first. PostHog's own account of each of
+  those page views has no click, the page still at the very top (scrolled
+  0 px), and no `season_changed`.
+- It does not follow the leaf or the bookmark. Twice it came before the
+  bookmark was out (once 0.8 s after the choice; the bookmark cannot drop
+  sooner than 2.3 s after it), the other times 0.1 to 6.7 s after it
+  dropped. And in four of the tests the page it reloaded into flew the same
+  leaf and dropped the same bookmark 8 s later, and stayed.
+- It may follow the deletion instead: in the two tests where the recording
+  of the visit before shows when the data went, the reload came about 18
+  and 19 s later.
+- The same steps in a clean Chrome 158 never reload it, on a local build
+  and on denot.app itself: Chrome's own "Delete browsing data" dialog, a
+  real reload key, "Accept All", and the data deleted a second time under
+  the accepted page.
+- Of everything the home page runs after "Accept All" (23 scripts: the
+  site, Google's tag, PostHog and its add-ons), two calls can reload a
+  page: a change of season (`startAgain`, which sends `season_changed`
+  first: none was sent, and the season stayed) and Next's router on a
+  history entry it did not write (the site writes none).
+
+So it is asked for from outside the page's code, in that browser: an
+extension, the developer tools, or the browser itself. The page that
+loads now says which, as far as a page can know: read that visit's
+`page_reloaded` with the README's
+[Why did a page reload?](../README.md#why-did-a-page-reload). The quickest
+check by hand is a private window: extensions do not run there unless
+allowed to. Whatever reloads it, the bookmark is not lost to it: gone
+within `READ_MS` of coming out, it drops again on the next load.
+
+**The bookmark stays out while I scroll.** As it should, for 8 s
+(`STAY_MS`); after that it rolls up on the third scroll, click elsewhere or
+Tab, and never while the page is left alone. Escape or changing season puts
+it away at once. See [Why 8 seconds and three actions](#why-8-seconds-and-three-actions).
 
 **The bookmark drops a second time.** Only if its page went within
 `READ_MS` of it coming out (`denot-season-asked` is `glimpsed`), and then
@@ -731,5 +1108,20 @@ only once. Otherwise it should not: a reload puts it away (`pagehide` in
 page starts again, the change did not come through `setSeason`, which
 sends that event.
 
-**A visitor is stuck on a season.** Clearing the site's data resets it; so
-does picking autumn.
+**A test comparing pictures of the home page fails now and then, by a few
+shades.** The opening's stars (`TwinklingStars.tsx`) lie over the whole
+window, with a faint wash, until a second or so after script has run. With
+reduced motion they hold still and then go at once, so the page looks at
+rest while they are there, and a picture taken before they go differs from
+one taken after by about 4 in 255 all over. Wait for them first:
+`starsGone(page)` (`e2e/support/visitor.ts`), as `restingColours` in
+`e2e/seasons-picker.spec.ts` does. Before it did, "summer's glow keeps clear of
+words" failed 6 runs in 12; since, none in 12.
+
+**A visitor is stuck on a season.** A choice holds only until its season
+is over; after that the site follows the calendar. Check `denot-season-month`
+in the site's local storage: the season shown is the choice while that month
+is in the season outside, and the season outside after it. To see a choice
+move on without waiting, set `denot-season-month` to an earlier season's
+month (`2026-09`) and reload. Clearing the site's data makes it a first visit
+again: autumn.

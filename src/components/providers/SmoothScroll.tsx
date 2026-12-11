@@ -2,9 +2,11 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { gsap } from "@/lib/gsap";
-import { setSmoothScroll } from "@/lib/page-hold";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { setSmoothScroll } from "@/lib/motion/page-hold";
+
+/** GSAP's own lag smoothing, put back when smooth scrolling stops. */
+const LAG_SMOOTHING = [500, 33] as const;
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -23,6 +25,11 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       smoothWheel: true,
+      // A click on a link stops the glide first. Without it, a link to a
+      // part of the page (the Work page's contents, #mobilefreemondays)
+      // clicked while the wheel's glide was still running jumped there, and
+      // the glide's next frame pulled the page back: it took a second click.
+      stopInertiaOnNavigate: true,
     });
 
     // Keep GSAP ScrollTrigger in sync with Lenis
@@ -30,13 +37,14 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     // a sheet over the page (the phone menu) stops it while it is open
     setSmoothScroll(lenis);
 
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
+    // Lenis moves on GSAP's clock, which then never skips ahead after a stall
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(...LAG_SMOOTHING);
       setSmoothScroll(null);
       lenis.destroy();
     };

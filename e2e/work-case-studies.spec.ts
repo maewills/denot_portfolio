@@ -9,11 +9,11 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const panel = (page: Page) => page.locator("dialog[open]");
-/** Figures client work never shows (src/lib/site/site.test.ts keeps the same rule). */
+/** Figures client work never shows (src/lib/seo/site.test.ts keeps the same rule). */
 const FIGURE = /\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/;
 const CLIENT = ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"];
 
-test.describe("every piece of work's case study", () => {
+test.describe("every piece of work's case study", { tag: "@smoke" }, () => {
   test("every plate on the Work page leads to a case study, which reads as a page of its own", async ({ page }) => {
     await page.goto("/work");
     const plates = await page.locator("article.pg-folio").evaluateAll((articles) =>
@@ -23,8 +23,8 @@ test.describe("every piece of work's case study", () => {
         href: article.querySelector<HTMLAnchorElement>("a.btn")?.getAttribute("href"),
       })),
     );
-    // six Selected Work studies and five more pieces of work
-    expect(plates).toHaveLength(11);
+    // six Selected Work studies, five more pieces of work, and the one that is in Notion alone (e2e/new-rows.spec.ts)
+    expect(plates).toHaveLength(12);
     for (const plate of plates) expect(plate.href, plate.id).toBe(`/work/${plate.id}`);
 
     for (const plate of plates) {
@@ -109,7 +109,7 @@ test.describe("every piece of work's case study", () => {
   });
 });
 
-test.describe("with JavaScript off", () => {
+test.describe("with JavaScript off", { tag: "@smoke" }, () => {
   test.use({ javaScriptEnabled: false });
 
   test("a piece of work's case study still reads in full", async ({ page }) => {

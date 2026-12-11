@@ -8,13 +8,13 @@
  * 1 is the page turned over to the left.
  */
 
+import { clamp } from "@/lib/clamp";
+
 export type FolioMode = "spread" | "leaf";
 export type TurnMethod = "click" | "drag" | "key" | "nav" | "catchword";
 
 /** Below this width the book is one page at a time. Mirrors Folio.module.css. */
 export const SPREAD_MIN_WIDTH = 900;
-
-export const clamp = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value));
 
 export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOut = (t: number): number => 1 - Math.pow(1 - t, 3);
@@ -91,8 +91,25 @@ export function dragProgress(dx: number, dir: 1 | -1, span: number): number {
 }
 
 /**
+ * A pointer that lets go this long after it last moved had come to rest (ms).
+ * A flick lets go within a frame or two of its last move, and nobody holds
+ * still on purpose for less.
+ */
+export const FLICK_WITHIN_MS = 100;
+
+/**
+ * The speed a drag is let go at, in px/ms: that of its last move, unless the
+ * pointer has rested since (`rested`, in ms). A page held still and let go is
+ * not flicked, however fast it was brought there.
+ */
+export function releaseVelocity(velocity: number, rested: number): number {
+  return rested > FLICK_WITHIN_MS ? 0 : velocity;
+}
+
+/**
  * Whether a released drag finishes the turn or falls back.
- * `velocity` is pointer speed in px/ms (negative is leftward).
+ * `velocity` is pointer speed in px/ms (negative is leftward), as the drag
+ * was let go (`releaseVelocity`).
  * A flick in the turn's direction always finishes it; otherwise it needs to be
  * about a third of the way and not moving back.
  */
@@ -125,25 +142,4 @@ export function turnTarget(index: number, dir: 1 | -1, count: number): number | 
 
 export function modeForWidth(width: number): FolioMode {
   return width >= SPREAD_MIN_WIDTH ? "spread" : "leaf";
-}
-
-const NUMERALS: [number, string][] = [
-  [10, "X"],
-  [9, "IX"],
-  [5, "V"],
-  [4, "IV"],
-  [1, "I"],
-];
-
-/** Plate numbers are set in roman numerals. */
-export function roman(value: number): string {
-  let rest = Math.max(0, Math.floor(value));
-  let out = "";
-  for (const [amount, numeral] of NUMERALS) {
-    while (rest >= amount) {
-      out += numeral;
-      rest -= amount;
-    }
-  }
-  return out;
 }

@@ -10,7 +10,7 @@
  */
 import { el } from "./svg";
 
-export interface Wood {
+export type Wood = {
   /** The colour of the wood in daylight. */
   base: string;
   /** The second wood, for a slip (green in the height map). */
@@ -23,7 +23,7 @@ export interface Wood {
   sheen: [color: string, strength: number, tightness: number];
   /** How deep the carving looks (the height of 1 in the map, in pixels at REFERENCE_SCALE). */
   relief: number;
-}
+};
 
 /**
  * The pixels to one unit of carving that the woods were judged at. The light
@@ -51,8 +51,6 @@ export const WOODS = {
   /** Stripped antique pine: pale and warm, its grain in strong dark lines, and matte, as stripped wood is. */
   pine: { base: "#b99a74", slip: "#9c7d58", grain: ["#5e3a1a", 0.75], dust: ["#33200f", 0.65], sheen: ["#fff1dc", 0.1, 6], relief: 7 },
 } satisfies Record<string, Wood>;
-
-export type WoodName = keyof typeof WOODS;
 
 /** The filter that lights, colours and ages a height map, over the area given, for a frame drawn at `scale` pixels to the unit. */
 export function woodFilter(id: string, wood: Wood, area: { x: number; y: number; width: number; height: number }, scale: number): string {

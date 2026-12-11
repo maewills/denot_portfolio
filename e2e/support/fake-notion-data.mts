@@ -20,7 +20,8 @@
  *   home page's words (PAGE_BODIES): a shorter What I do, a job added to the
  *   code's, a new closing, a new bio, a button's new note, a privacy
  *   section renamed with a bold label of its own, a whole list and a new
- *   footnote, and the home page's subtitle and About's first paragraph; an
+ *   footnote, and the home page's subtitle and About's first paragraph and
+ *   title (its Site Copy row edited since, so the row's words show); an
  *   unticked CV row and a row for a page the site does not have, which it
  *   must never read;
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
@@ -29,6 +30,7 @@
  *   (SHOT_PICTURES), which take the place of the code's;
  * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
  *   phone's cut, one more for Image-making, and a hidden row's, never shown;
+ *   the YouTube chapter's button and film (ART_PLACE);
  * - the addresses of three tipping pages in their rows' Link (COPY_LINKS):
  *   two real (Ko-fi, GitHub Sponsors), one on the wrong site, which the
  *   support page must ignore;
@@ -52,15 +54,19 @@ export const FAKE_INTRO = "Field-tested notes from the Denot workshop, written i
  * What an editor changed in the stand-in's Site Copy, to show each rule
  * (src/lib/copy/slots.ts). e2e/site-copy.spec.ts checks each one.
  */
-export const COPY_EDITS: Record<string, { text: string; published?: boolean }> = {
+export const COPY_EDITS: Record<string, { text: string; published?: boolean; edited?: string }> = {
   // a ticked row's words replace the code's
   "about.pullquote": { text: "Every word on this page is a row in Notion." },
   // a ticked row left blank hides a list item…
   "privacy.use.4": { text: "" },
   // …but never a heading: it keeps the code's words
   "privacy.use.title": { text: "" },
-  // an unticked row is never read: the code's words show
+  // an unticked row is never read: the code's words show…
   "terms.title": { text: "Words nobody published", published: false },
+  // …but a line that can go comes off its page: About's fourth paragraph on the home page
+  "about.body.4": { text: "Merged into the paragraph before, so unticked", published: false },
+  // edited after the home page's body was written: the newest edit wins over the body's line
+  "about.title": { text: "A studio of one, by lantern light", edited: "2026-12-05T18:01:00.000Z" },
   // a project's words, and a case study's own, are rows like any other
   "book.project.repothem.next": { text: "A next step written in Notion." },
   "study.next": { text: "Where it goes from here" },
@@ -72,7 +78,9 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean }> =
 
 /**
  * The Link of a Site Copy row: where a tipping page's button goes
- * (src/lib/site/support.ts). e2e/support-page.spec.ts checks each.
+ * (src/lib/site/sponsor.ts), and where her art elsewhere is
+ * (src/lib/site/art.ts). e2e/support-page.spec.ts and e2e/site-pages.spec.ts
+ * check each.
  */
 export const COPY_LINKS: Record<string, string> = {
   "support.way.kofi": "https://ko-fi.com/denot-test",
@@ -80,6 +88,10 @@ export const COPY_LINKS: Record<string, string> = {
   // Buy Me a Coffee is no longer one of the ways: never offered, even with
   // a row in Notion at its real address
   "support.way.buymeacoffee": "https://buymeacoffee.com/denot-test",
+  // her YouTube moved, pasted with its share tag; Etsy's on the wrong site,
+  // so the code's address stands
+  "art.link.youtube": "https://www.youtube.com/@denot-test?si=AbCdEf123456",
+  "art.link.etsy": "https://etsy.com.evil.example/shop/denot-test",
 };
 
 /** The em dash, written as an escape: no file in the repo holds one
@@ -89,7 +101,7 @@ const EM = "\u2014";
 /** The share pictures the stand-in's Site Copy rows hold, by slot. */
 export const SHARE_PICTURES: Record<string, string> = {
   "meta.site.image": "share-site.jpg",
-  "meta.merge.image": "share-merge.jpg",
+  "meta.terms.image": "share-terms.jpg",
 };
 
 /** Pictures uploaded to a frame's Site Copy row, by slot: the way pictures of
@@ -282,6 +294,8 @@ type Row = {
   client?: string;
   theme?: string;
   created: string;
+  /** when the row was last edited; every other row, and every block, at EDITED */
+  edited?: string;
 };
 
 function rows(base: string): Row[] {
@@ -365,6 +379,7 @@ function rows(base: string): Row[] {
     { id: fakeId("copy:unknown"), kind: "Site Copy", title: "home.hero.title", published: true, text: "Not a slot the site has", created: "2026-09-01T09:00:00.000Z" },
     ...workRows(base),
     ...(editsOn() ? artRows(base) : []),
+    ...(editsOn() ? newRows(base) : []),
     ...copyRows(base),
   ];
 }
@@ -373,7 +388,7 @@ function rows(base: string): Row[] {
 
 /** Page rows beside the About row: the CV's, the Links page's, Privacy's
  *  and the home page's, whose bodies are those pages' words
- *  (src/lib/notion/page-body.ts); an unticked CV row, never fetched; and a
+ *  (src/lib/pages/page-body.ts); an unticked CV row, never fetched; and a
  *  row for a page the site does not have, never read. */
 const PAGE_ROWS: Row[] = [
   { id: fakeId("page:cv"), kind: "Page", title: "CV", published: true, slug: "cv", created: "2026-11-05T09:00:00.000Z" },
@@ -429,11 +444,13 @@ function pageBodies(): Record<string, Spec[]> {
       b("divider"),
       p(t("Written by lantern light, and read again each autumn.")),
     ],
-    // the hero's subtitle, as a field; About's first paragraph, the rest kept
+    // the hero's subtitle, as a field; About's first paragraph, the rest
+    // kept; and About's title, written before its Site Copy row was edited
     [fakeId("page:home")]: [
       h(2, "Hero"),
       p(t("Subtitle: Lanterns for the strange.")),
       h(2, "About"),
+      p(t("Title: A title written before her row was edited")),
       p(t("Led by Megan Aileen Williams, who still trims every wick herself.")),
     ],
     [fakeId("page:cv-draft")]: [h(2, "What I do"), li("Never shown")],
@@ -470,10 +487,176 @@ export const ART_WORDS = {
 };
 
 /**
+ * The Dance chapter's words, as its Art row holds them: its Description,
+ * then its page, which says the Description again, carries on under a
+ * heading of her own and stops a paragraph short of the code's three
+ * (e2e/notion-pictures.spec.ts holds a copy).
+ */
+export const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
+
+/**
+ * Her YouTube chapter's button and film, as its Art row holds them: its
+ * Link, which wins over the Site Copy row's (COPY_LINKS), its Text's
+ * `Link:` line, and the code's own film pasted onto its page as a video with
+ * a caption of hers (e2e/site-pages.spec.ts holds a copy; e2e/analytics.spec.ts
+ * the button's words).
+ */
+export const ART_PLACE = {
+  youtube: {
+    link: "https://www.youtube.com/@denot-art-row?si=Zz9Yy8Xx7",
+    label: "Watch the films",
+    film: "https://www.youtube.com/watch?v=UqOwXgdIz-o",
+    caption: "Serendipity Stream, in its row",
+  },
+};
+
+/**
+ * Birdie Jung's chapter, as her Art row holds it: its Description, its Link
+ * (a track: the chapter's button goes to that artist's home page) and a page that links to its
+ * tracks, in its own order (e2e/site-pages.spec.ts holds a copy). One is
+ * pasted as a mention, which Notion titles as Bandcamp does, "<name>, by
+ * <artist>", copied with Bandcamp's own tag; one as a link on words of her
+ * own; one as a bookmark, captioned, of a track whose page the stand-in
+ * Bandcamp cannot give (BANDCAMP, `static`). A paragraph between them is
+ * the chapter's second.
+ */
+export const ART_MUSIC = {
+  description: "Sound baths for the stand-in.",
+  link: "https://denot-test.bandcamp.com/track/a-drum",
+  paragraph: "Recorded at home, at night.",
+  tracks: [
+    { url: "https://jungrdryas.bandcamp.com/track/tonights-a-drum?from=embed", words: "Tonight’s a drum, by Birdie Jung", caption: "Tonight’s a drum" },
+    { url: "https://jungrdryas.bandcamp.com/track/night-bus", words: "Night bus", caption: "Night bus" },
+    { url: "https://jungrdryas.bandcamp.com/track/static", words: "Static", caption: "Static" },
+  ],
+};
+
+const linkMention = (url: string, title: string): Run => ({
+  type: "mention",
+  mention: { type: "link_mention", link_mention: { href: url, title } },
+  annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" },
+  plain_text: url,
+  href: url,
+});
+
+/**
+ * Rows for work and a chapter the code does not have (src/lib/pages/new-rows.ts;
+ * e2e/new-rows.spec.ts holds a copy): a Work row with no Slug, so filed by
+ * its Title, with its pictures, its link and its story on its page; an Art
+ * row with its paragraph and a Link that is on none of her places; and a
+ * draft of each, which shows nowhere.
+ */
+export const NEW_WORK = {
+  slug: "tide-tables",
+  title: "Tide Tables",
+  workType: "A pocket almanac",
+  description: "The sea, by the hour.",
+  role: "Design + build",
+  theme: "Small worlds and play",
+  link: "https://tides.denot-test.example/",
+  text: "The almanac's first page\nAlt: A tide table drawn as a wave\n\nAlt: The same table, cut for a phone\n\nLink: tides.denot-test.example",
+  intro: "A table of tides for one small harbour.",
+  did: ["Drew every hour of the tide by hand."],
+  outcomes: ["Pinned up in the harbour office."],
+};
+export const NEW_CHAPTER = {
+  slug: "pottery",
+  title: "Pots",
+  description: "Thrown on a wheel, then fired twice.",
+  link: "https://pots.denot-test.example/shop",
+  next: "Each one is signed underneath.",
+};
+
+function newRows(base: string): Row[] {
+  // no Slug: the row is filed by its Title; its story is on its page (newBodies)
+  const work = { title: NEW_WORK.title, workType: NEW_WORK.workType, description: NEW_WORK.description, role: NEW_WORK.role, theme: NEW_WORK.theme, link: NEW_WORK.link, text: NEW_WORK.text };
+  const created = "2026-09-05T09:00:00.000Z";
+  return [
+    { id: fakeId("work:new"), kind: "Work", published: true, ...work, desktopImage: uploaded(base, "dance-wide.jpg"), mobileImage: uploaded(base, "dance-tall.jpg"), created },
+    { id: fakeId("work:new-draft"), kind: "Work", title: "A Draft Of Work", published: false, created },
+    { id: fakeId("art:new"), kind: "Art", title: NEW_CHAPTER.title, slug: NEW_CHAPTER.slug, published: true, description: NEW_CHAPTER.description, link: NEW_CHAPTER.link, order: 9, created },
+    { id: fakeId("art:new-draft"), kind: "Art", title: "A Draft Chapter", slug: "a-draft-chapter", published: false, created },
+  ];
+}
+
+/** The new rows' bodies. */
+function newBodies(): Record<string, Spec[]> {
+  if (!editsOn()) return {};
+  return {
+    [fakeId("work:new")]: [p(t(NEW_WORK.intro)), h(2, "What I did"), ...NEW_WORK.did.map((line) => li(line)), h(2, "Outcomes"), ...NEW_WORK.outcomes.map((line) => li(line))],
+    [fakeId("art:new")]: [p(t(NEW_CHAPTER.next))],
+  };
+}
+
+/** The Art rows' bodies. */
+function artBodies(): Record<string, Spec[]> {
+  const [opening, next] = ART_CHAPTER.dance;
+  const [drum, bus, staticTrack] = ART_MUSIC.tracks;
+  const { film, caption } = ART_PLACE.youtube;
+  return {
+    [fakeId("art:dance")]: [p(t(opening)), h(2, "After the stage"), p(t(next))],
+    [fakeId("art:music")]: [
+      p(linkMention(drum.url, drum.words)),
+      p(t(bus.words, { link: bus.url })),
+      p(t(ART_MUSIC.paragraph)),
+      b("bookmark", { url: staticTrack.url, caption: [t(staticTrack.words)] }),
+    ],
+    [fakeId("art:youtube")]: [b("video", { type: "external", external: { url: film }, caption: [t(caption)] })],
+  };
+}
+
+/**
+ * A stand-in Bandcamp (BANDCAMP_STAND_IN, playwright.config.ts): each track
+ * by its host and name, as its page tells sites that show it: its number,
+ * its name and its artist, and its cover among the stand-in's pictures. The
+ * code's two tracks (src/lib/site/art.ts) and those of Birdie Jung's row
+ * (ART_MUSIC); `static`'s page fails, as a Bandcamp that cannot be reached.
+ */
+export const BANDCAMP: Record<string, { id: string; title: string; artist: string; cover: string } | { status: number }> = {
+  "jungrdryas.bandcamp.com/1015-con-science": { id: "1015000001", title: "1015 Con Science", artist: "Birdie Jung", cover: "cover-con-science.jpg" },
+  "jungrdryas.bandcamp.com/tonights-a-drum": { id: "2024000002", title: "Tonight's a drum", artist: "Birdie Jung", cover: "cover-drum.jpg" },
+  "jungrdryas.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg" },
+  "jungrdryas.bandcamp.com/static": { status: 503 },
+};
+
+const attr = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
+
+/** A track's page on the stand-in Bandcamp, at `<host>/track/<name>`, as Bandcamp writes one's head. */
+export function bandcampPage(path: string, base: string): { status: number; body: string } {
+  const [host, kind, name] = path.split("/");
+  const track = kind === "track" ? BANDCAMP[`${host}/${name}`] : undefined;
+  if (!track) return { status: 404, body: "<!DOCTYPE html><title>Sorry, that something isn't here.</title>" };
+  if ("status" in track) return { status: track.status, body: "" };
+  const shared = `${track.title}, by ${track.artist}`;
+  const properties = JSON.stringify({ item_type: "t", item_id: Number(track.id), tralbum_page_version: 0 });
+  return {
+    status: 200,
+    body: `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>${attr(track.title)} | ${attr(track.artist)}</title>
+<meta name="title" content="${attr(shared)}">
+<meta property="og:title" content="${attr(shared)}">
+<meta property="og:type" content="song">
+<meta property="og:site_name" content="${attr(track.artist)}">
+<meta property="og:url" content="https://${host}/track/${name}">
+<meta property="og:image" content="${base}/files/${track.cover}">
+<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/tracklist=false/artwork=small/">
+<meta property="og:video:secure_url" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/tracklist=false/artwork=small/">
+<meta property="twitter:player" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/linkcol=0084B4/notracklist=true/twitter=true/">
+<meta name="bc-page-properties" content="${attr(properties)}">
+</head><body><h2 class="trackTitle">${attr(track.title)}</h2></body></html>`,
+  };
+}
+
+/**
  * The Art rows: the Dance chapter's picture, cut once for a computer and once
- * for a phone, with its words; three pictures for Image-making, which take
- * the drawings' place (two portraits around a landscape); and a hidden row's
- * picture, which no page shows.
+ * for a phone, with its words, and the chapter's own words (ART_CHAPTER); three pictures for Image-making, which take
+ * the drawings' place (two portraits around a landscape); a hidden row's
+ * picture, which no page shows; World Zombie Day: London's row,
+ * unticked, which takes that chapter off the Art page, picture and all;
+ * Birdie Jung's, with its Link and a page that hangs its tracks (ART_MUSIC);
+ * and her YouTube chapter's row, with its button and its film (ART_PLACE).
  */
 function artRows(base: string): Row[] {
   const words = ({ caption, alt }: { caption: string; alt: string }) => `${caption}\nAlt: ${alt}`;
@@ -487,6 +670,7 @@ function artRows(base: string): Row[] {
       desktopImage: uploaded(base, "dance-wide.jpg"),
       mobileImage: uploaded(base, "dance-tall.jpg"),
       text: words(ART_WORDS.dance),
+      description: ART_CHAPTER.dance[0],
       created: "2026-09-04T09:00:00.000Z",
     },
     {
@@ -501,6 +685,36 @@ function artRows(base: string): Row[] {
       created: "2026-09-04T09:00:00.000Z",
     },
     { id: fakeId("art:fiction"), kind: "Art", title: "Fiction", slug: "fiction", published: true, hidden: true, desktopImage: uploaded(base, "dance-wide.jpg"), created: "2026-09-04T09:00:00.000Z" },
+    {
+      id: fakeId("art:music"),
+      kind: "Art",
+      title: "Birdie Jung",
+      slug: "music",
+      published: true,
+      description: ART_MUSIC.description,
+      link: ART_MUSIC.link,
+      created: "2026-09-04T09:00:00.000Z",
+    },
+    {
+      id: fakeId("art:world-zombie-day"),
+      kind: "Art",
+      title: "World Zombie Day: London",
+      slug: "world-zombie-day",
+      published: false,
+      description: "A draft, kept in its row until the chapter is back.",
+      desktopImage: uploaded(base, "dance-wide.jpg"),
+      created: "2026-09-04T09:00:00.000Z",
+    },
+    {
+      id: fakeId("art:youtube"),
+      kind: "Art",
+      title: "Midori Note",
+      slug: "youtube",
+      published: true,
+      link: ART_PLACE.youtube.link,
+      text: `Link: ${ART_PLACE.youtube.label}`,
+      created: "2026-09-04T09:00:00.000Z",
+    },
   ];
 }
 
@@ -513,7 +727,7 @@ function artRows(base: string): Row[] {
 export const BOOK_ORDER = ["starboard", "repothem", "sea-buddies", "how-to-puzzle-out-ai-writing", "deadgoodclub"] as const;
 
 /** Each Work row's Title: the work's name, as the site already has it, so a
- *  row that changes nothing else changes nothing (src/lib/site/work-words.ts). */
+ *  row that changes nothing else changes nothing (src/lib/pages/work-words.ts). */
 const WORK_NAMES: Record<string, string> = {
   starboard: "Starboard Manifest",
   repothem: "REPO THEM",
@@ -528,12 +742,19 @@ const WORK_NAMES: Record<string, string> = {
 
 /**
  * The Work rows' words, when the stand-in holds edits: a case study given a
- * new Work Type, Year and Role and filed under another chapter, and an entry
+ * new Work Type, Year and Role, the words of its pictures and its link, and filed under another chapter, and an entry
  * renamed, redescribed, relinked and moved (e2e/notion-work.spec.ts holds a
  * copy). Every other row's words are the site's own.
  */
 export const WORK_WORDS: Record<string, Partial<Row>> = {
-  mobilefreemondays: { workType: "A phone-free day, every week", year: "2025", role: "Campaign design and build", theme: "Small worlds and play" },
+  mobilefreemondays: {
+    workType: "A phone-free day, every week",
+    year: "2025",
+    role: "Campaign design and build",
+    theme: "Small worlds and play",
+    // its pictures' words and its link's, as a Work row's Text holds them
+    text: "the home page by lantern light\nAlt: Mobile Free Mondays, lit by a lantern\n\nAlt: Mobile Free Mondays on a phone, lit by a lantern\n\nLink: the Monday club",
+  },
   "world-zombie-day-london": {
     title: "Zombie Day London",
     workType: "Charity walk website",
@@ -564,6 +785,7 @@ function copyRows(base: string): Row[] {
       title: key,
       published: edit?.published ?? true,
       text: edit ? edit.text : words,
+      ...(edit?.edited ? { edited: edit.edited } : {}),
       ...(COPY_LINKS[key] ? { link: COPY_LINKS[key] } : {}),
       ...(picture ? { image: [{ name: picture, ...hosted(base, picture) }] } : {}),
       created: "2026-09-02T09:00:00.000Z",
@@ -604,7 +826,7 @@ function pageOf(row: Row): FakePage {
     object: "page",
     id: row.id,
     created_time: row.created,
-    last_edited_time: EDITED,
+    last_edited_time: row.edited ?? EDITED,
     in_trash: false,
     archived: false,
     icon: row.icon ?? null,
@@ -670,6 +892,8 @@ export function fixture(base: string) {
   };
   for (const [id, specs] of Object.entries(bodies(base, { spells: NOTE_SPELLS }))) add(id, specs, id);
   for (const [id, specs] of Object.entries(pageBodies())) add(id, specs, id);
+  for (const [id, specs] of Object.entries(artBodies())) add(id, specs, id);
+  for (const [id, specs] of Object.entries(newBodies())) add(id, specs, id);
   for (const page of pages) children[bare(page.id)] ??= [];
   const schema = Object.fromEntries(Object.entries(SCHEMA).map(([name, type]) => [name, { id: name, name, type, [type]: {} }]));
   return { pages, blocks, children, schema };
@@ -714,7 +938,7 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#150c2a"/><circle cx="${w * 0.7}" cy="${h * 0.42}" r="${h * 0.22}" fill="#d4b860"/><circle cx="${w * 0.74}" cy="${h * 0.38}" r="${h * 0.2}" fill="#150c2a"/></svg>`,
   },
-  "share-merge.jpg": {
+  "share-terms.jpg": {
     w: 1200,
     h: 630,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#e8d4a0"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${150 + i * 240}" y="${h / 2 - 80}" width="160" height="160" rx="24" fill="${["#c4520a", "#3d1d5c", "#4a5420", "#8b1515"][i]}"/>`).join("")}</svg>`,
@@ -760,6 +984,22 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
     w: 700,
     h: 1000,
     svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#efe6cc"/><ellipse cx="${w / 2}" cy="${h * 0.55}" rx="${w * 0.22}" ry="${h * 0.25}" fill="#2f6b3a"/><circle cx="${w / 2}" cy="${h * 0.26}" r="${w * 0.1}" fill="#1c2a1c"/></svg>`,
+  },
+  // the covers of the stand-in Bandcamp's tracks (BANDCAMP): squares, as Bandcamp's are
+  "cover-con-science.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1050"/><stop offset="1" stop-color="#e0559a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#s)"/><circle cx="${w / 2}" cy="${h * 0.46}" r="${w * 0.2}" fill="#ffcf5a"/>${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${h * (0.6 + i * 0.05)}" x2="${w}" y2="${h * (0.6 + i * 0.05)}" stroke="#40e0d0" stroke-width="3"/>`).join("")}</svg>`,
+  },
+  "cover-drum.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#101a2c"/><circle cx="${w * 0.7}" cy="${h * 0.28}" r="${w * 0.1}" fill="#f2e4c4"/><ellipse cx="${w / 2}" cy="${h * 0.7}" rx="${w * 0.3}" ry="${h * 0.08}" fill="#c4520a"/><rect x="${w * 0.2}" y="${h * 0.56}" width="${w * 0.6}" height="${h * 0.14}" fill="#8b1515"/></svg>`,
+  },
+  "cover-night-bus.jpg": {
+    w: 700,
+    h: 700,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#0d2420"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${w * 0.12 + i * w * 0.13}" y="${h * 0.45}" width="${w * 0.09}" height="${h * 0.08}" fill="#e8c040"/>`).join("")}<rect x="${w * 0.08}" y="${h * 0.4}" width="${w * 0.84}" height="${h * 0.22}" rx="${w * 0.04}" fill="none" stroke="#f2e4c4" stroke-width="6"/></svg>`,
   },
   "megan.jpg": {
     w: 400,

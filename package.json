@@ -2,6 +2,9 @@
   "name": "denot",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.1"
+  },
   "scripts": {
     "dev": "next dev -p 3002",
     "build": "next build",
@@ -9,23 +12,22 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test --grep @smoke",
     "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
-    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/notion-seed-copy.ts --",
-    "notion:page-body": "vite-node --config vitest.config.ts scripts/notion-page-body.ts --",
-    "frames": "vite-node --config vitest.config.ts scripts/frames.ts --",
-    "season:tokens": "vite-node --config vitest.config.ts scripts/season-tokens.ts",
-    "season:lights": "vite-node --config vitest.config.ts scripts/season-lights.ts",
-    "brand": "vite-node --config vitest.config.ts scripts/brand.ts --",
+    "notion:seed-copy": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-seed-copy",
+    "notion:page-body": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-page-body",
+    "frames": "vite-node --config vitest.config.ts scripts/cli.ts -- frames",
+    "season:tokens": "vite-node --config vitest.config.ts scripts/cli.ts -- season-tokens",
+    "season:lights": "vite-node --config vitest.config.ts scripts/cli.ts -- season-lights",
+    "brand": "vite-node --config vitest.config.ts scripts/cli.ts -- brand",
     "links:scene": "python3 scripts/links-scene.py"
   },
   "dependencies": {
     "@notionhq/client": "5.31.1",
-    "@types/three": "^0.183.0",
-    "framer-motion": "^12.34.2",
     "gsap": "^3.14.2",
     "katex": "^0.19.1",
     "lenis": "^1.3.17",
-    "next": "16.1.6",
+    "next": "16.5.1",
     "posthog-js": "^1.354.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -36,14 +38,17 @@
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.183.1",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
+    "postcss": "^8.5.6",
     "tailwindcss": "^4",
     "typescript": "5.9.3",
+    "vite-node": "^3.2.4",
     "vitest": "^3.2.7"
   }
 }

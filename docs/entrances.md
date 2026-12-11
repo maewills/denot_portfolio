@@ -43,6 +43,12 @@ on `/about` the whole page painted, went blank and came back.
   connection): what CSS has already shown stays shown. Script does not hide
   it to play an opening that is over, and the title does not fly (the logo
   is simply in the nav).
+- **Nothing moves as the page loads.** Every section of the home page down
+  to the "How we work" band is as tall on its first paint as once script has
+  run, so the words a visitor is reading never jump. Spacing that differs on
+  a phone is set in CSS, under a media query, never by script after the page
+  has loaded: Selected Works used to take its phone spacing from script, and
+  the page jumped 116 px on a phone as it loaded.
 
 ## How it works
 
@@ -54,8 +60,8 @@ its kind, which says when its pieces wait:
 | `motion` | wherever motion is welcome | the hero, the nav, the lightbulb |
 | `desktop` | with motion welcome, and a mouse or trackpad (not a touch screen) | `Reveal`, `Intro`, `HowWeWork`, `UnderLeafSection` |
 
-Each piece inside it carries `data-enter` (inside `Reveal`, its
-`data-fn-reveal` elements are the pieces). The home page's nav logo is
+Each piece inside it carries `data-enter`, inside `Reveal` as on the home
+page: the one marker for every entrance. The home page's nav logo is
 `data-enter="flight"`: it waits until the title's flight has begun.
 
 **CSS hides** (`src/app/globals.css`, "Entrances"). Every piece is drawn at
@@ -102,20 +108,60 @@ somehow still there after the grace, day breaks and the pieces come back.
    Never `gsap.from`: it animates *to* the value it reads, and a waiting
    piece reads 0, so it would animate from 0 to 0.
 
+A home page section whose content simply rises as it scrolls into view does
+steps 3 and 4 with one line: `useScrollEntrance(sectionRef, contentRef, RISE)`
+(`src/lib/motion/use-scroll-entrance.ts`), as `Intro.tsx`, `HowWeWork.tsx` and
+`UnderLeafSection.tsx` do.
+
 `npm test` checks steps 1, 3 and 4 for every component (`entrance.test.ts`),
 and `e2e/entrances.spec.ts` checks that no piece is still waiting for the
 clock a second before it runs out.
+
+## Small pieces set as they are reached
+
+Below the fold, a small piece can have a CSS entrance of its own, played once
+as it comes into view, on touch screens too: `useSeen(ref)`
+(`src/lib/motion/use-seen.ts`) sets `data-seen="wait"` on the element when
+script runs and `data-seen="in"` when it is reached; CSS hides its pieces
+under `wait` and animates them in under `in`. With reduced motion or no script
+the attribute is never set, so the piece is simply there: it needs no clock.
+The home page's "Denot builds" list (`Intro.tsx`; globals.css, "What Denot
+builds") and the footer's marks (`UnderLeafSection.tsx`) are set this way.
+Both it and the book's corner lift (`Folio.tsx`) wait with `onceInView`
+(`src/lib/motion/once-in-view.ts`), which reads every entry an observer hands
+over: reading only the first misses a piece scrolled to as the page loads.
+Not for what can be on screen at the first paint: that would show, go and
+come back.
+
+Once in, the "Denot builds" list is read to the visitor a line at a time:
+`useReadingPace(ref)` (`src/lib/motion/use-reading-pace.ts`) puts one line in
+full ink and the rest faint, and runs a pumpkin thread down the margin to the
+foot of that line, moving on every 2.4 seconds while the list is on screen
+and the tab is open, from the last line back to the first. A line under the
+mouse (or tapped) is read at once and held until the pointer leaves the list.
+It sets `data-pace` and `--thread` on the list and `data-read` ("past",
+"now", "next") on each line; CSS does the rest. With reduced motion, no
+script or a single line it sets nothing: every line is in full ink, with the
+whole thread.
+
+The footer's marks move as the link-in-bio page's do ([links.md](links.md)):
+a press drops a ring of ink with the same `dropRipple`
+(`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces,
+and `use-reading-pace.test.tsx` the reading pace's every turn.
 
 ## Where the code is
 
 | | |
 |---|---|
 | `src/lib/motion/entrance.ts` | The kinds and their conditions, `entrancePlays`, the clock's timings, `NO_SCRIPT_CSS` |
+| `src/lib/motion/use-scroll-entrance.ts` | The home page's sections rising into view: one hook, which asks `entrancePlays("desktop")` |
+| `src/lib/motion/use-seen.ts`, `once-in-view.ts` | Small pieces set once as they are reached |
+| `src/lib/motion/use-reading-pace.ts` | The "Denot builds" list read a line at a time, with its thread |
 | `src/app/globals.css`, "Entrances" | `--enter`, the clock, the rules that hide each kind's pieces; the hero's night and moon with reduced motion |
 | `src/app/layout.tsx` | The `<noscript>` |
 | `src/app/seasons.css` | The night when the page starts again; the lightbulb's nudge |
 | `src/components/season/SeasonNight.tsx` | `data-night="restart"` and `data-restart` |
-| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `field-notes/Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
+| `Hero.tsx`, `Nav.tsx`, `TitleFlight.tsx`, `season/FestiveButton.tsx`, `Reveal.tsx`, `Intro.tsx`, `HowWeWork.tsx`, `UnderLeafSection.tsx` | The entrances |
 
 ## Tests
 
@@ -123,7 +169,7 @@ clock a second before it runs out.
   kind under exactly `ENTRANCE`'s conditions; the clock, and the lightbulb
   keeping it through its nudge; the night and moon lifting with it; no
   inline clip on the line above the title that only script could undo; every
-  `data-entrance` names a known kind, and its component asks `entrancePlays`
+  `data-entrance` names a known kind, and its component (or the hook it rises by) asks `entrancePlays`
   for that kind and never uses `gsap.from`; the `<noscript>` and what it
   holds; no night with reduced motion; the night the page starts again on
   matching the hero's, and the pieces fading with the dusk; `entrancePlays`
@@ -138,6 +184,11 @@ clock a second before it runs out.
   comes after the clock, and scripting off. Run against the code before
   entrances, it fails on every first load with the flash it was written for
   (`h2 "AppCraft for the strange" fell from 1 to 0`).
+- `e2e/entrances.spec.ts`, "the home page's layout": at 390, 700 and 1280 px
+  wide, the hero, the intro, Selected Works and the "How we work" band are
+  each as tall with scripting off (the first paint) as with it, once React
+  has taken the page over. Run against the code before, it fails at 390 and
+  700 px (`#work` 116 px shorter with script).
 
 ## Troubleshooting
 
@@ -149,6 +200,11 @@ e2e test names it.
 over: its effect does not call `entrancePlays` for the right element, or
 does not set the piece's opacity itself. The e2e test lists pieces still
 waiting for the clock.
+
+**The page jumps as it loads, on a phone.** Something above what the
+visitor is reading changes size once script runs: usually a style chosen
+from `window.innerWidth` in an effect. Move it to CSS under
+`@media (max-width: 767px)`. The layout e2e test names the section.
 
 **A piece never animates in, but is there.** `entrancePlays` said no: motion
 is reduced, the kind is `desktop` on a touch screen, or script came after the

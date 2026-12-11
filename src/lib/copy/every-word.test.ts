@@ -11,10 +11,8 @@
  * - No words are written straight into what renders: JSX text, the
  *   attributes a reader or a screen reader meets (alt, aria-label, title…),
  *   or the words of metadata. Ornaments, arrows and numbers are not words.
- * - The words made from data files (the book's projects, the merge game)
- *   rebuild those files exactly, so moving them into slots changed nothing.
- *
- * Ported from REPO THEM's every-word scan (github.com/maewills/repo-them-cms).
+ * - The words made from data files (the book's projects) rebuild those
+ *   files exactly, so moving them into slots changed nothing.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -22,11 +20,9 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { projects } from "@/data/projects";
-import { mergeCopyDefaults, mergeText } from "@/components/merge-game/copy";
-import { CHAINS, GAME_TITLE, PROFILE, REGIONS } from "@/components/merge-game/data";
-import { BLOCK_LABELS } from "@/components/field-notes/context";
-import { pagesCopyDefaults } from "./pages";
+import { projects } from "@/lib/site/projects";
+import { blockLabels } from "@/components/field-notes/blocks/context";
+import { pagesCopyDefaults } from "./pages-copy";
 import { projectCopyDefaults, projectsWithWords } from "./projects";
 import { DEFAULT_COPY } from "./site-copy";
 import { makeT, type Words } from "./words";
@@ -99,7 +95,7 @@ function reachable(): string[] {
 const FILES = reachable();
 const rel = (path: string) => relative(ROOT, path);
 
-const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "merge", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links", "support"];
+const AREAS = ["nav", "hero", "ex", "intro", "work", "book", "study", "about", "xd", "footer", "cookie", "meta", "jsonld", "privacy", "terms", "legal", "notfound", "error", "field-notes", "profile", "follow", "cv", "portfolio", "art", "links", "support"];
 const KEY_LIKE = new RegExp(`^(${AREAS.join("|")})\\.[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$`);
 const KEY_START = new RegExp(`^(${AREAS.join("|")})\\.`);
 
@@ -134,13 +130,14 @@ describe("the slot keys in the code", () => {
 
   it("follow the pages to the components they draw", () => {
     const names = FILES.map(rel);
-    for (const file of ["src/components/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/merge-game/cards.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
+    for (const file of ["src/components/home/Hero.tsx", "src/components/folio/Folio.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/field-notes/FieldNoteCard.tsx", "src/app/privacy/page.tsx"]) {
       expect(names).toContain(file);
     }
   });
 
-  it("are all in the registry", () => {
-    const missing = literals.filter(({ key }) => !(key in DEFAULT_COPY)).map(({ key, at }) => `${key} (${at})`);
+  it("are all in the registry, as a slot or as a list whose first item is one", () => {
+    const named = (key: string) => key in DEFAULT_COPY || `${key}.1` in DEFAULT_COPY;
+    const missing = literals.filter(({ key }) => !named(key)).map(({ key, at }) => `${key} (${at})`);
     expect(missing).toEqual([]);
   });
 
@@ -150,15 +147,17 @@ describe("the slot keys in the code", () => {
   });
 
   it("use every word the registry holds", () => {
-    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(mergeCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
+    const made = new Set([...Object.keys(projectCopyDefaults()), ...Object.keys(pagesCopyDefaults())]);
     const named = new Set(literals.map((l) => l.key));
-    const unused = keys.filter((k) => !made.has(k) && !named.has(k) && !patterns.some(({ pattern }) => pattern.test(k)));
+    // a list named whole (`itemsOf(t, "privacy.use", 0)`) uses each of its items
+    const used = (k: string) => named.has(k) || named.has(k.replace(/\.\d+$/, ""));
+    const unused = keys.filter((k) => !made.has(k) && !used(k) && !patterns.some(({ pattern }) => pattern.test(k)));
     expect(unused).toEqual([]);
   });
 
   it("include the renderer's labels, one slot each", () => {
-    expect(Object.keys(BLOCK_LABELS).map((k) => `field-notes.blocks.${k}`).filter((k) => !(k in DEFAULT_COPY))).toEqual([]);
-    expect(Object.fromEntries(Object.keys(BLOCK_LABELS).map((k) => [k, DEFAULT_COPY[`field-notes.blocks.${k}` as keyof typeof DEFAULT_COPY]]))).toEqual(BLOCK_LABELS);
+    const labels = blockLabels(makeT(DEFAULT_COPY));
+    expect(Object.entries(labels).filter(([, words]) => !words)).toEqual([]);
   });
 });
 
@@ -224,14 +223,10 @@ const ALLOWED: RegExp[] = [
   // the cookies' own names, as the browser stores them, set in a <code> inside privacy's sentences
   /^src\/app\/privacy\/page\.tsx:\d+ text "(ph_&lt;id&gt;_posthog|_ga|_ga_&lt;id&gt;)"$/,
   // Notion's property names, which the site reads by name (PROPS)
-  /^src\/lib\/notion\/posts\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
-  // the data files' own words are each slot's fallback (projectCopyDefaults, mergeCopyDefaults)
-  /^src\/data\/projects\.ts:/,
-  /^src\/components\/merge-game\/data\.ts:/,
-  // and so are the words of the pages about Megan (pagesCopyDefaults; site.test.ts checks they rebuild exactly)
-  /^src\/lib\/site\/(person|cv|portfolio|art|links)\.ts:/,
-  // the renderer's labels as the code words them, for a caller that passes none (blockLabels)
-  /^src\/components\/field-notes\/context\.ts:\d+ /,
+  /^src\/lib\/notion\/rows\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
+  // the site's facts are each slot's fallback: the case studies (projectCopyDefaults) and the pages
+  // about Megan (pagesCopyDefaults; lib/seo/site.test.ts checks they rebuild exactly)
+  /^src\/lib\/site\/(projects|person|cv|portfolio|art|links)\.ts:/,
   // the unlisted style sample stands in for a note, and a note's words are written in Notion, not in Site Copy
   /^src\/lib\/field-notes\/style-sample\.ts:\d+ /,
 ];
@@ -286,22 +281,5 @@ describe("the words made from data files", () => {
     expect(starboard?.approach).toBe(original?.approach);
     expect(starboard?.shots?.desktop?.src).toBe(original?.shots?.desktop?.src);
     expect(starboard?.proof).toEqual(original?.proof);
-  });
-
-  it("rebuild the merge game's chains, map and profile exactly", () => {
-    const text = mergeText(mergeCopyDefaults() as Words);
-    expect(text.title).toBe(GAME_TITLE);
-    expect(text.chains).toEqual(CHAINS);
-    expect(text.regions).toEqual(REGIONS);
-    expect(text.profile).toEqual(PROFILE);
-    expect(text.cardType("Proof")).toBe("Proof");
-  });
-
-  it("count the merge game's tiers and regions from 1, as the game does", () => {
-    const words = { ...mergeCopyDefaults(), "merge.chain.systems.tier.1.name": "First, from Notion", "merge.region.1.name": "Bottom row, from Notion" } as Words;
-    const text = mergeText(words);
-    expect(text.chainById("systems").tiers[0].name).toBe("First, from Notion");
-    expect(text.regions[0].name).toBe("Bottom row, from Notion");
-    expect(Object.keys(mergeCopyDefaults())).not.toContain("merge.chain.systems.tier.0.name");
   });
 });

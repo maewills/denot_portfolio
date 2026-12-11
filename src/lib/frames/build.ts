@@ -22,7 +22,7 @@ import type { Carver } from "./carving";
 import { el, hp, n, pts } from "./svg";
 import { woodFilter, type Wood } from "./woods";
 
-export interface Moulding {
+export type Moulding = {
   /** The width of the moulding (the slice). */
   T: number;
   /** One repeat of its ornament. */
@@ -33,7 +33,7 @@ export interface Moulding {
   grain: (c: Carver) => string;
   /** An ornament for the top-left corner, if the design has one; it is turned for the other three. */
   corner?: (c: Carver) => string;
-}
+};
 
 /** The four sides, as turns of the top length: top, right, bottom, left. */
 function turns(S: number) {
@@ -90,11 +90,11 @@ export function buildFrame(moulding: Moulding, wood: Wood, carver: Carver, scale
   // the back of the frame, under the mitres, so a joint is never a gap
   const back = el("path", { d: `M0 0H${n(S)}V${n(S)}H0ZM${n(T)} ${n(T)}V${n(S - T)}H${n(S - T)}V${n(T)}Z`, "fill-rule": "evenodd", fill: hp(0.3) });
 
-  return frameSvg(S, S, scale, defs, el("g", { filter: "url(#wood)" }, back + sides + corners + el("g", { style: "mix-blend-mode:lighten" }, figure + joints)));
+  return svgDocument(S, S, scale, defs, el("g", { filter: "url(#wood)" }, back + sides + corners + el("g", { style: "mix-blend-mode:lighten" }, figure + joints)));
 }
 
 /** The SVG document, sized in pixels for the picture it renders to. */
-export function frameSvg(width: number, height: number, scale: number, defs: string, body: string) {
+export function svgDocument(width: number, height: number, scale: number, defs: string, body: string) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(width * scale)}" height="${n(height * scale)}" viewBox="0 0 ${n(width)} ${n(height)}">` +
     `<defs>${defs}</defs>${body}</svg>`

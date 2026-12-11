@@ -22,11 +22,6 @@
   --color-blood: #8b1515;
   --color-olive: #4a5420;
   --color-midnight: #150c2a;
-  --color-fog: rgba(200, 168, 104, 0.12);
-
-  /* Legacy aliases (used in older components) */
-  --color-seal: var(--color-blood);
-  --color-seal-light: #f5eded;
 
   /* Typography */
   /* Fraunces for display, Ysabeau Office for body and UI. Both are served from
@@ -34,7 +29,7 @@
      --font-fraunces, --font-ysabeau-office and --font-reenie-beanie on <html>.
      Each token names its variable first, then the family by name.
      The rules that set them: large headings -0.03em / 1.0, paragraphs -0.01em,
-     small UI text at 500 or 600. Held by src/app/typography.test.ts. */
+     small UI text at 500 or 600. Held by src/app/typography.test.tsx. */
   --font-display: var(--font-fraunces, "Fraunces"), "Iowan Old Style", "Palatino Linotype", serif;
   --font-sans: var(--font-ysabeau-office, "Ysabeau Office"), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-display);
@@ -50,22 +45,16 @@
   --text-narrow: 520px;
   
   /* Spacing scale */
-  --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;
   --space-lg: 2rem;
   --space-xl: 3rem;
   --space-2xl: 4rem;
-  --space-3xl: 6rem;
-  --space-4xl: 8rem;
-
-  /* Legacy spacing */
-  --spacing-18: 4.5rem;
-  --spacing-22: 5.5rem;
-  --spacing-26: 6.5rem;
 
   /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* overshoots and settles: what pops or springs into place */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
@@ -91,6 +80,12 @@
   .hero-overlay {
     animation: heroOverlayFade 3s ease-in-out 1.8s forwards;
   }
+}
+
+/* The hero's night (Hero.tsx), which a page starting again in a new season
+   falls to stop for stop (seasons.css, .season-night[data-restart]). */
+.hero-overlay {
+  background: radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%);
 }
 
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
@@ -150,12 +145,18 @@
 
 /* ─── Base Reset ─────────────────────────────────────────────────────────── */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In @layer base, beside Tailwind's own preflight, never unlayered: a rule
+   outside every layer beats every layered one, so an unlayered `*` reset
+   zeroed every margin and padding utility on the site (mt-4, space-y-6, pt-8
+   all measured 0px). Held by src/app/cascade.test.ts. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -287,6 +288,25 @@ body::before {
   }
 }
 
+/* Selected Works: its spacing is set here, not by script after the page has
+   loaded, so on a phone the page does not jump 116 px as it loads */
+.work-section {
+  padding-top: 4rem;
+  padding-bottom: 3.5rem;
+}
+.work-head { padding-bottom: 2rem; }
+.work-title { margin-top: 1.5rem; }
+.work-all { padding-top: 2.5rem; }
+@media (max-width: 767px) {
+  .work-section {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+  .work-head { padding-bottom: 1rem; }
+  .work-title { margin-top: 0.5rem; }
+  .work-all { padding-top: 1.5rem; }
+}
+
 .section-compact {
   padding-top: calc(var(--section-padding-y) * 0.6);
   padding-bottom: calc(var(--section-padding-y) * 0.6);
@@ -407,12 +427,16 @@ body::before {
   gap: 0.65rem;
 }
 
+/* The stroke is drawn under the words' descenders (the p of Sponsors), not
+   across them. These buttons keep to one line (.btn, white-space); one that
+   may wrap carries its words in a .pencil-underline span instead
+   (site-pages.css, .pg-sponsor-actions). */
 .btn-secondary::before {
   content: "";
   position: absolute;
   left: 0.2rem;
   right: 0.2rem;
-  bottom: calc(50% - 0.95em);
+  bottom: calc(50% - 1.1em);
   height: 0.42em;
   background: var(--orn-pencil-line) left bottom / 100% 100% no-repeat;
   pointer-events: none;
@@ -577,6 +601,7 @@ h2.text-display,
 
 /* Pull quote styling */
 .pull-quote {
+  --sprig: 2.6rem;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   line-height: 1.3;
@@ -584,20 +609,37 @@ h2.text-display,
   color: var(--color-pumpkin);
   font-style: italic;
   margin: var(--space-2xl) 0;
-  padding-left: 3.4rem;
-  position: relative;
 }
 
-.pull-quote::before {
+/* A sprig in the margin of a quote: the one treatment for every quote that
+   wears one (About on the home page, the About page, a case study's field
+   notes, a quote in a Field Notes post). The sprig stands level with the
+   first line, never above the quote into the label over it; the words keep
+   clear of it by over half its width; and the quote is at least as tall as
+   the sprig, so a short quote does not leave it hanging into what follows.
+   --sprig is its width; its height keeps the drawing's shape (80 by 150). */
+.sprig-quote {
+  --sprig-top: 0.2em;
+  position: relative;
+  min-height: calc(var(--sprig-top) + var(--sprig, 2.4rem) * 1.875);
+  padding-left: calc(var(--sprig, 2.4rem) * 1.6);
+}
+.sprig-quote::before {
   content: "";
   position: absolute;
   left: 0;
-  top: -0.5rem;
-  width: 2.6rem;
-  height: 4.9rem;
+  top: var(--sprig-top);
+  width: var(--sprig, 2.4rem);
+  height: calc(var(--sprig, 2.4rem) * 1.875);
   background: var(--color-pumpkin);
   -webkit-mask: var(--orn-sprig) center / contain no-repeat;
   mask: var(--orn-sprig) center / contain no-repeat;
+}
+/* On a phone a smaller sprig, so the words keep their width */
+@media (max-width: 640px) {
+  .sprig-quote {
+    --sprig: 2rem;
+  }
 }
 
 /* Sophisticated section transitions */
@@ -672,6 +714,78 @@ h2.text-display,
   transform: rotate(180deg);
 }
 
+/* The home Intro's card, set as a pencil edit (Intro.tsx): a set-up line
+   with the words it quotes struck through in pencil, the turn set large in
+   italic and underlined in pencil from the thing it finds, and the lines
+   that answer it. It is as tall as the list beside it, its words in the
+   middle, so its two florals frame the row and the two columns balance. */
+.content-block.intro-edit {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3.75rem 3.5rem;
+}
+.intro-edit p {
+  text-wrap: pretty;
+}
+.intro-setup {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+/* Struck through, not taken out: the stroke is drawn a little above the
+   middle of the words (where a pencil strikes lower-case letters), on each
+   line they wrap onto, and the words go grey under it. They still read as
+   they are; the stroke is drawn, not said. */
+.intro-struck {
+  padding: 0 0.1em;
+  color: var(--color-ash);
+  background: var(--orn-pencil-line) left 62% / 100% 0.5em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.intro-edit .intro-turn {
+  margin-top: 0.7rem;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+/* The underline is thinner than a link's, for words this size, and the
+   line-height above leaves it clear of a wrapped second line */
+.intro-turn .pencil-underline {
+  padding-bottom: 0.3em;
+  background-size: 100% 0.3em;
+}
+.intro-then {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--color-charcoal);
+}
+.intro-edit .intro-then {
+  margin-top: 1.4rem;
+}
+.intro-edit .intro-then + .intro-then {
+  margin-top: 0.4em;
+}
+/* On a phone the card is one column's width: less padding, so the turn
+   keeps a few words to a line */
+@media (max-width: 640px) {
+  .content-block.intro-edit {
+    padding: 3rem 1.75rem;
+  }
+}
+
 /* ─── Utility Classes ────────────────────────────────────────────────────── */
 
 @layer utilities {
@@ -683,22 +797,10 @@ h2.text-display,
   .text-ink        { color: var(--color-ink); }
   .text-charcoal   { color: var(--color-charcoal); }
   .text-ash        { color: var(--color-ash); }
-  .text-mist       { color: var(--color-mist); }
-  .text-seal       { color: var(--color-blood); }
   .text-pumpkin    { color: var(--color-pumpkin); }
-  .text-moon       { color: var(--color-moon); }
-  .text-purple     { color: var(--color-purple); }
 
   /* Background tokens */
   .bg-paper        { background-color: var(--color-paper); }
-  .bg-paper-dark   { background-color: var(--color-paper-dark); }
-  .bg-midnight     { background-color: var(--color-midnight); }
-  .bg-seal         { background-color: var(--color-blood); }
-  .bg-seal-light   { background-color: var(--color-seal-light); }
-  .bg-pumpkin      { background-color: var(--color-pumpkin); }
-
-  /* Border */
-  .border-rule     { border-color: var(--color-rule); }
 
   /* Storybook tarot divider */
   /* The swash, wherever a rule divided; any glyph inside is not drawn */
@@ -982,7 +1084,7 @@ h2.text-display,
   }
 }
 @media (prefers-reduced-motion: no-preference) and (not (pointer: coarse)) {
-  [data-entrance="desktop"] :is([data-enter], [data-fn-reveal]) {
+  [data-entrance="desktop"] [data-enter] {
     opacity: var(--enter);
   }
 }
@@ -1103,13 +1205,10 @@ h2.text-display,
   -webkit-mask: var(--orn-flourish) center / contain no-repeat;
   mask: var(--orn-flourish) center / contain no-repeat;
 }
-.orn-fleuron,
-.orn-bullet {
+.orn-fleuron {
   display: inline-block;
   flex: none;
   background: var(--color-pumpkin);
-}
-.orn-fleuron {
   width: 0.95em;
   height: 0.95em;
   vertical-align: -0.12em;
@@ -1118,12 +1217,6 @@ h2.text-display,
 }
 .orn-fleuron-flip {
   transform: scaleX(-1);
-}
-.orn-bullet {
-  width: 0.85rem;
-  height: 0.85rem;
-  -webkit-mask: var(--orn-bullet) center / contain no-repeat;
-  mask: var(--orn-bullet) center / contain no-repeat;
 }
 .orn-corner {
   position: absolute;
@@ -1144,19 +1237,32 @@ h2.text-display,
   transform: rotate(180deg);
 }
 
-/* Pencil: an underline that follows the words onto each line, and an arrow */
+/* Pencil: an underline that follows the words onto each line, and an arrow.
+   The padding is the stroke's own room, so it is drawn under the words'
+   descenders, not through them. A link whose words may wrap on a phone
+   carries them in a .pencil-underline span: a line drawn on the link's own
+   box runs under its last line only, or through the words when it is pinned
+   to the box's middle (.btn-secondary). Lines of these words need a
+   line-height of about 1.5 or more, or the stroke meets the next line. */
 .pencil-underline {
-  padding-bottom: 0.16em;
-  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  padding-bottom: 0.34em;
+  background: var(--orn-pencil-line) left bottom / 100% 0.34em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+.pencil-arrow {
+  padding-right: 2.85rem;
+}
+/* The arrow takes no room on the line (its right margin gives back its
+   width and gap): it rides in the link's right padding, so when the words
+   wrap it stays with the last word instead of falling onto a line alone */
 .pencil-arrow::after {
   content: "";
   display: inline-block;
   width: 2.2rem;
   height: 1rem;
   margin-left: 0.65rem;
+  margin-right: -2.85rem;
   vertical-align: middle;
   background: var(--orn-pencil-arrow) center / contain no-repeat;
   transition: transform 0.25s var(--ease-smooth);
@@ -1185,8 +1291,10 @@ a:hover > .pencil-arrow::after,
 .handwritten[data-write="waiting"] {
   --hw-line: 0%;
 }
+/* covered to its left edge and the overhang past it (the -15% it is
+   written out to), so no stroke shows before the pencil reaches it */
 .handwritten[data-write="waiting"] .hw-letter {
-  clip-path: inset(-30% 100% -30% -15%);
+  clip-path: inset(-30% 115% -30% -15%);
 }
 .handwritten[data-write="written"] {
   --hw-line: 100%;
@@ -1194,7 +1302,7 @@ a:hover > .pencil-arrow::after,
 }
 .handwritten[data-write="written"] .hw-letter {
   clip-path: inset(-30% -15% -30% -15%);
-  transition: clip-path 0.15s linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
+  transition: clip-path var(--hw-stroke, 0.15s) linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
 }
 
 /* The name and price pencilled inside the cover */
@@ -1283,7 +1391,7 @@ a:hover > .pencil-arrow::after,
 /* One sheet with the bar above it (Nav.tsx): while it is open the bar takes
    the sheet's paper and loses its shadow, and the sheet runs from the bar to
    the foot of the screen, so no part of the page shows round it. The page
-   holds still beneath it (src/lib/page-hold.ts). It is laid out as a book's
+   holds still beneath it (src/lib/motion/page-hold.ts). It is laid out as a book's
    contents page, everything set to the left, in line with the logo: a
    floral sprig in each corner, the chapters numbered in roman, a dotted
    rule between them, and under them the season picker, its label ruled off
@@ -1298,6 +1406,16 @@ a:hover > .pencil-arrow::after,
      draws the page under its floating toolbar, below where a fixed sheet
      ends, and would show a strip of it there otherwise. */
   box-shadow: 0 50vh 0 var(--nav-bg);
+  /* It fades in as it is drawn and out before it is taken away (Nav.tsx, MENU_FADE_MS) */
+  transition: opacity 0.2s;
+}
+.nav-menu[data-leaving] {
+  opacity: 0;
+}
+@starting-style {
+  .nav-menu {
+    opacity: 0;
+  }
 }
 .nav-menu-page {
   position: relative;
@@ -1350,6 +1468,21 @@ a:hover > .pencil-arrow::after,
 .nav-menu-contents li {
   counter-increment: chapter;
   border-bottom: 1.5px dotted rgb(var(--k-26-15-2) / 0.38);
+  /* the chapters come in one after another, rising a little (--i: its place) */
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.05s + var(--i, 0) * 0.05s);
+}
+@starting-style {
+  .nav-menu-contents li {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-menu-contents li {
+    transition: none;
+  }
 }
 /* Each chapter: its number in a column of its own, then its title */
 .nav-menu-link {
@@ -1427,7 +1560,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* The first scroll: the hero title travels up into the nav and becomes the
-   logo. components/TitleFlight.tsx moves the copy and sets data-title on
+   logo. components/home/TitleFlight.tsx moves the copy and sets data-title on
    <html>; with no attribute (other pages, reduced motion, no scripting) the
    logo is simply there. */
 .title-flight {
@@ -1478,6 +1611,34 @@ html[data-menu="open"] .cookie-pocket {
   position: absolute;
   top: 2.75rem;
   left: calc(100% + 2rem);
+}
+/* The About band's words (HowWeWork.tsx), side by side in one column: each
+   paragraph a line's space from the next, as a line break leaves it,
+   whichever paragraphs are there (an emptied one leaves no gap); the traits
+   (the light lines) two rem from what comes before them and a rem from each
+   other; the pull quote standing off them all, then the link on and the
+   library card. */
+.about-copy > .text-body + .text-body {
+  margin-top: 1.7em;
+  margin-top: 1lh;
+}
+.about-copy > .text-body:not(.font-light) + .font-light {
+  margin-top: 2rem;
+}
+.about-copy > .font-light + .font-light {
+  margin-top: 1rem;
+}
+.about-copy > .pull-quote {
+  margin: 2.5rem 0;
+}
+.about-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 2rem;
+}
+.about-card {
+  margin-top: 3rem;
 }
 @media (max-width: 1023px) {
   .hero-bookplate {
@@ -1615,8 +1776,11 @@ html[data-menu="open"] .cookie-pocket {
   width: 100%;
   padding-inline: 1rem;
 }
-/* Her profiles, as their marks: rings of paper-coloured pencil, filled with
-   pumpkin when pointed at */
+/* Her profiles, as their marks: rings of paper-coloured pencil. They move
+   as the link-in-bio page's do (links.css, "Her profiles"): popped in one
+   after another as the footer is reached (use-seen.ts), pumpkin swelling from
+   the middle under the mouse, a lift and a tilt, its name on a slip beneath,
+   and a ring of ink where pressed (ripple.ts). */
 .footer-social {
   display: flex;
   flex-wrap: wrap;
@@ -1626,7 +1790,25 @@ html[data-menu="open"] .cookie-pocket {
   padding: 0;
   list-style: none;
 }
+.footer-social li {
+  position: relative;
+}
+.footer-social[data-seen="wait"] li {
+  opacity: 0;
+}
+.footer-social[data-seen="in"] li {
+  animation: footer-pop 0.8s var(--ease-spring) calc(var(--j, 0) * 70ms) both;
+}
+@keyframes footer-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
 .footer-icon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1636,21 +1818,219 @@ html[data-menu="open"] .cookie-pocket {
   border-radius: 50%;
   color: var(--k-f2e4c4);
   font-size: 1.1rem;
-  transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    translate 0.55s var(--ease-spring),
+    rotate 0.55s var(--ease-spring),
+    box-shadow 0.45s var(--ease-out-expo);
 }
-.footer-icon:hover,
-.footer-icon:focus-visible {
+.footer-icon::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
   background: var(--color-pumpkin);
-  border-color: var(--color-pumpkin);
-  color: #fff;
-  transform: translateY(-2px);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-spring);
 }
-@media (prefers-reduced-motion: reduce) {
-  .footer-icon:hover,
-  .footer-icon:focus-visible {
-    transform: none;
+.footer-icon svg {
+  transition: scale 0.55s var(--ease-spring);
+}
+/* Its name, on a slip below it, clear of the pages' names above */
+.footer-social li::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.55rem);
+  z-index: 1;
+  translate: -50% -6px;
+  padding: 0.3rem 0.6rem;
+  background: var(--k-f2e4c4);
+  color: var(--strip);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    translate 0.45s var(--ease-spring);
+}
+@media (hover: hover) {
+  .footer-icon:hover {
+    border-color: var(--color-pumpkin);
+    color: #fff;
+    translate: 0 -4px;
+    rotate: -8deg;
+    box-shadow: 0 16px 26px -12px rgb(var(--k-196-82-10) / 0.7);
+  }
+  .footer-icon:hover::before {
+    transform: scale(1);
+  }
+  .footer-icon:hover svg {
+    scale: 1.12;
+  }
+  .footer-social li:hover::after {
+    opacity: 1;
+    translate: -50% 0;
   }
 }
+.footer-icon:focus-visible {
+  border-color: var(--color-pumpkin);
+  color: #fff;
+}
+.footer-icon:focus-visible::before {
+  transform: scale(1);
+}
+.footer-social li:has(.footer-icon:focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+.footer-icon:active {
+  translate: 0 0;
+  transition-duration: 0.12s;
+}
+.footer-ripple {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--k-242-228-196) / 0.4), rgb(var(--k-242-228-196) / 0.15) 62%, transparent 72%);
+  transform: scale(0);
+  animation: footer-ripple 0.8s var(--ease-out-expo) forwards;
+}
+@keyframes footer-ripple {
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-icon,
+  .footer-icon::before,
+  .footer-icon svg,
+  .footer-social li::after {
+    transition-property: opacity, color, border-color, background-color, box-shadow;
+  }
+  .footer-icon:hover,
+  .footer-icon:active,
+  .footer-icon:hover svg {
+    translate: none;
+    rotate: none;
+    scale: none;
+  }
+  .footer-icon::before {
+    transition: none;
+  }
+}
+
+/* ── What Denot builds ───────────────────────────────────────────────────
+   The home page's list (Intro.tsx), read to the visitor at a reading pace
+   (use-reading-pace.ts): each line numbered in roman, in the display face;
+   one line at a time in full ink, its number stepped in, the rest faint; and
+   down the margin a fine line, with a pumpkin thread drawn over it from the
+   top to the foot of the line being read. Reached, its lines rise one after
+   another and the margin line is drawn down (use-seen.ts sets data-seen).
+   With reduced motion, or no script, every line is in full ink with the
+   whole thread beside it. */
+.builds {
+  --read-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  list-style: none;
+  counter-reset: builds;
+}
+/* the margin line, and the thread over it */
+.builds::before,
+.builds::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  transform-origin: 50% 0;
+}
+.builds::before {
+  width: 1px;
+  background: rgb(var(--k-26-15-2) / 0.15);
+  transition: transform 1.1s var(--ease-out-expo);
+}
+.builds::after {
+  left: -0.25px;
+  width: 1.5px;
+  background: var(--color-pumpkin);
+  transform: scaleY(var(--thread, 1));
+  transition: transform 0.65s var(--read-ease);
+}
+.builds-item {
+  --at: calc(0.15s + var(--i, 0) * 0.12s);
+  counter-increment: builds;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.builds-item::before {
+  content: counter(builds, upper-roman) ".";
+  flex: none;
+  width: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--color-pumpkin);
+  transition: opacity 0.6s ease, translate 0.6s var(--read-ease);
+}
+.builds-words {
+  font-family: var(--font-display);
+  /* sized to the column, so a line fits on one line where there is room */
+  font-size: clamp(1.3rem, 4.6cqi, 1.65rem);
+  font-weight: 300;
+  line-height: 1.24;
+  color: var(--color-ink);
+  transition: color 0.6s var(--read-ease);
+}
+.builds[data-pace] .builds-item:not([data-read="now"]) .builds-words {
+  color: rgb(var(--k-26-15-2) / 0.42);
+}
+.builds[data-pace] .builds-item:not([data-read="now"])::before {
+  opacity: 0.3;
+}
+.builds-item[data-read="now"]::before {
+  translate: 2px 0;
+}
+.builds[data-seen="wait"]::before,
+.builds[data-seen="wait"]::after {
+  transform: scaleY(0);
+  transition: none;
+}
+.builds[data-seen="wait"] .builds-item {
+  opacity: 0;
+}
+.builds[data-seen="in"] .builds-item {
+  animation: builds-rise 0.9s var(--ease-out-expo) var(--at) backwards;
+}
+@keyframes builds-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .builds::before,
+  .builds::after,
+  .builds-item::before,
+  .builds-words {
+    transition: none;
+  }
+}
+
 .footer-link {
   padding-bottom: 0.3em;
   font-size: 0.875rem;
@@ -1688,27 +2068,6 @@ html[data-menu="open"] .cookie-pocket {
   color: var(--k-f2e4c4);
   transform: rotate(-4deg);
   background: var(--orn-pencil-line-light) left bottom / var(--hw-line, 100%) 0.6rem no-repeat;
-}
-
-/* Experience Design: a veil behind the words. A denser wash of the orange
-   page's own colour sits behind the text column and fades out to the right
-   and at top and bottom, so the letters of the world behind are faint under
-   the words and at full strength beside them. Tune it here. */
-.xd-veil {
-  position: absolute;
-  inset: -4.5rem -12.5rem -4.5rem -2rem;
-  pointer-events: none;
-  /* --slider-veil-rgb is autumn's #f69654; in every other season it is the
-     panel's own colour, deepened just enough where a season gives the panel
-     light words (sliderPanel in src/lib/season/palette.ts) */
-  background: linear-gradient(90deg, rgb(var(--slider-veil-rgb) / 0.86) 0%, rgb(var(--slider-veil-rgb) / 0.86) 62%, rgb(var(--slider-veil-rgb) / 0) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-}
-@media (max-width: 767px) {
-  .xd-veil {
-    inset: -3.5rem -5rem -3.5rem -1rem;
-  }
 }
 
 /* The Experience Design slider, when the keyboard is on it */
@@ -1769,13 +2128,12 @@ html[data-menu="open"] .cookie-pocket {
   padding-block: 0.55rem 0.45rem;
 }
 
-/* ─── Field Notes ─────────────────────────────────────────────────────────── */
-/* The Notion-written blog at /field-notes (src/app/field-notes,
-   src/components/field-notes). Everything here is new and prefixed fn- / n-,
-   so nothing above changes. Text colours are checked for contrast against the
-   paper they sit on by src/lib/field-notes/styles.test.ts. */
+/* ─── Page frame ──────────────────────────────────────────────────────────── */
+/* What every page but the home page sits in (src/components/chrome/PageFrame.tsx):
+   the paper, the postmark in the margin, and a page's title and intro under
+   it. Born in Field Notes, now every inner page's. */
 
-.fn-page {
+.page-frame {
   position: relative;
   min-height: 100vh;
   padding-top: 7.5rem;
@@ -1785,7 +2143,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* Ornaments in the margin */
-.fn-ornaments {
+.page-ornaments {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -1817,12 +2175,8 @@ html[data-menu="open"] .cookie-pocket {
   font-variant-numeric: tabular-nums;
 }
 
-/* Index and tag page header */
-.fn-header {
-  position: relative;
-  max-width: calc(64rem + 2 * var(--content-padding));
-}
-.fn-title {
+/* A page's title, and the line or two under it */
+.page-title {
   margin: 1.25rem 0 1.25rem;
   font-size: clamp(3.2rem, 9vw, 6.5rem);
   font-weight: 300;
@@ -1830,7 +2184,7 @@ html[data-menu="open"] .cookie-pocket {
   letter-spacing: -0.03em;
   color: var(--color-ink);
 }
-.fn-intro {
+.page-intro {
   max-width: 38rem;
   margin: 0;
   font-family: var(--font-display);
@@ -1838,6 +2192,30 @@ html[data-menu="open"] .cookie-pocket {
   font-size: clamp(1.25rem, 2.4vw, 1.6rem);
   line-height: 1.4;
   color: var(--color-charcoal);
+}
+@media (max-width: 768px) {
+  .page-frame {
+    padding-top: 6rem;
+    padding-bottom: 9rem;
+  }
+  .postmark {
+    top: 4.6rem;
+    right: 1rem;
+    width: 4.4rem;
+    opacity: 0.7;
+  }
+}
+
+/* ─── Field Notes ─────────────────────────────────────────────────────────── */
+/* The Notion-written blog at /field-notes (src/app/field-notes,
+   src/components/field-notes). Everything here is new and prefixed fn- / n-,
+   so nothing above changes. Text colours are checked for contrast against the
+   paper they sit on by src/lib/field-notes/styles.test.ts. */
+
+/* Index and tag page header */
+.fn-header {
+  position: relative;
+  max-width: calc(64rem + 2 * var(--content-padding));
 }
 .fn-header-foot {
   display: flex;
@@ -2063,7 +2441,8 @@ html[data-menu="open"] .cookie-pocket {
   font-family: var(--font-display);
   font-size: 1.7rem;
   font-weight: 500;
-  line-height: 1.08;
+  /* room between the lines for the pencil stroke under each one */
+  line-height: 1.16;
   letter-spacing: -0.02em;
   color: var(--color-ink);
   overflow-wrap: anywhere;
@@ -2075,7 +2454,8 @@ html[data-menu="open"] .cookie-pocket {
    darker when the card is pointed at. (The double line drawn elsewhere was
    too busy under a title that runs to three or four lines.) */
 .fn-card-underline {
-  padding-bottom: 0.08em;
+  /* under the descenders (the g of merge), not across them */
+  padding-bottom: 0.17em;
   background: var(--orn-pencil-stroke) left bottom / 100% 0.16em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -2500,26 +2880,15 @@ html[data-menu="open"] .cookie-pocket {
 .fn-prose .n-children {
   padding-left: 1.6rem;
 }
+/* Its sprig is the site's (.sprig-quote, "A sprig in the margin of a quote") */
 .fn-prose .n-quote {
-  position: relative;
   margin: 2em 0;
-  padding: 0.15em 0 0.15em 3.2rem;
+  padding-block: 0.15em;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.3rem, 2.3vw, 1.6rem);
   line-height: 1.45;
   color: var(--color-ink);
-}
-.fn-prose .n-quote::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -0.3rem;
-  width: 2.4rem;
-  height: 4.5rem;
-  background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-sprig) center / contain no-repeat;
-  mask: var(--orn-sprig) center / contain no-repeat;
 }
 .fn-prose .n-quote .n-block {
   margin-bottom: 0.6em;
@@ -2970,16 +3339,6 @@ html[data-menu="open"] .cookie-pocket {
 .n-tag-red { color: #8b1515; border-color: rgba(139, 21, 21, 0.45); }
 
 @media (max-width: 768px) {
-  .fn-page {
-    padding-top: 6rem;
-    padding-bottom: 9rem;
-  }
-  .postmark {
-    top: 4.6rem;
-    right: 1rem;
-    width: 4.4rem;
-    opacity: 0.7;
-  }
   .fn-card-body {
     padding: 1.5rem 1.35rem 1.75rem;
   }
@@ -2997,7 +3356,7 @@ html[data-menu="open"] .cookie-pocket {
 }
 
 /* ── Experience Design slider: the sign at the page's edge ─────────────────
-   A painted wooden arrow (public/slide-sign.png, 300 × 200, drawn at half
+   A painted wooden arrow (public/slider/sign.png, 300 × 200, drawn at half
    size for sharp screens), lettered by hand in ink: the word sits on the
    plank, between its nails, and the wood shows through it. */
 .slide-sign {

@@ -41,7 +41,7 @@ function render() {
   const after = page.appendChild(document.createElement("p"));
   document.body.appendChild(page);
   root = createRoot(host);
-  act(() => root!.render(<KofiPopup href={HREF} panel={PANEL} label={LABEL} labels={LABELS} className="btn btn-primary pg-support-way" />));
+  act(() => root!.render(<KofiPopup href={HREF} panel={PANEL} label={LABEL} labels={LABELS} className="btn btn-primary pg-sponsor-way" />));
   const link = host.querySelector("a")!;
   const dialog = host.querySelector("dialog")!;
   return { host, link, dialog, after };
@@ -72,7 +72,7 @@ describe("the Ko-fi button", () => {
     expect(link.getAttribute("rel")).toBe("noopener");
     expect(link.getAttribute("data-support")).toBe("kofi");
     expect(link.getAttribute("aria-haspopup")).toBe("dialog");
-    expect(link.className).toBe("btn btn-primary pg-support-way");
+    expect(link.className).toBe("btn btn-primary pg-sponsor-way");
     expect(link.textContent).toBe(LABEL);
     expect(link.querySelector("svg[data-icon='kofi']")).not.toBeNull();
     expect(dialog.open).toBe(false);

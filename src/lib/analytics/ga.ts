@@ -2,8 +2,12 @@
  * Google Analytics 4 (gtag.js) with Consent Mode v2.
  *
  * gtag.js is only fetched after the visitor accepts analytics. Ad-related
- * consent stays denied permanently: this site runs no ads.
+ * consent stays denied permanently: this site runs no ads. Withdrawn,
+ * nothing more reaches Google from the page view, the tag's reports on
+ * itself included (google-guard.ts).
  */
+
+import { closeToGoogle, installGoogleGuard } from "./google-guard";
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -24,6 +28,9 @@ const ADS_DENIED = {
 } as const;
 
 export function loadGA(measurementId: string, options: { debug?: boolean } = {}): void {
+  // In place before gtag.js runs, so all it sends passes the guard.
+  installGoogleGuard();
+  closeToGoogle(false);
   window[`ga-disable-${measurementId}`] = false;
 
   if (window.gtag) {
@@ -56,6 +63,8 @@ export function loadGA(measurementId: string, options: { debug?: boolean } = {})
 }
 
 export function disableGA(measurementId: string): void {
+  // First, so not even the tag's answer to what follows reaches Google.
+  closeToGoogle(true);
   window[`ga-disable-${measurementId}`] = true;
   window.gtag?.("consent", "update", { ...ADS_DENIED, analytics_storage: "denied" });
   deleteCookies((name) => name === "_ga" || name.startsWith("_ga_") || name === "_gid");

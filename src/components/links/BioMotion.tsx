@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
+import { clamp } from "@/lib/clamp";
+
 import {
   approach,
-  clamp,
   layerShift,
   lean,
   pointerUnit,
@@ -12,7 +13,9 @@ import {
   scrollProgress,
   tiltUnit,
   translate,
-} from "@/lib/links/parallax";
+} from "@/lib/bio-scene/parallax";
+import { dropRipple } from "@/lib/motion/ripple";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /** The share of the gap to the pointer closed each 60th of a second: slow
  *  enough to feel like weight, quick enough to follow. */
@@ -38,7 +41,7 @@ type Orientation = typeof DeviceOrientationEvent & { requestPermission?: () => P
  */
 export function BioMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const scene = document.querySelector<HTMLElement>("[data-bio-scene]");
     if (!scene) return;
     scene.dataset.motion = "on";
@@ -156,18 +159,7 @@ export function BioMotion() {
     const onPress = (event: PointerEvent) => {
       const host = (event.target as Element | null)?.closest?.<HTMLElement>(".bio-link, .bio-social a");
       if (!host || event.button > 0) return;
-      const box = host.getBoundingClientRect();
-      const ring = document.createElement("span");
-      ring.className = "bio-ripple";
-      ring.setAttribute("aria-hidden", "true");
-      const size = Math.max(box.width, box.height) * 2.2;
-      ring.style.width = ring.style.height = `${size}px`;
-      ring.style.left = `${event.clientX - box.left - size / 2}px`;
-      ring.style.top = `${event.clientY - box.top - size / 2}px`;
-      host.appendChild(ring);
-      const gone = () => ring.remove();
-      ring.addEventListener("animationend", gone, { once: true });
-      window.setTimeout(gone, 1200);
+      dropRipple(host, event, "bio-ripple");
     };
 
     if (fine) {

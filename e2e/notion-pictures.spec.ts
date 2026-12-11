@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
- * Pictures set in Notion (src/lib/site/shots.ts, src/lib/site/art-pictures.ts):
+ * Pictures set in Notion (src/lib/site/shots.ts, src/lib/content/art-pictures.ts):
  * the stand-in's Work and Art rows hold some (WORK_PICTURES, SHOT_PICTURES and
  * ART_ROWS in e2e/support/fake-notion-data.mts), each a size no file in the
  * code has, so a page that shows one shows Notion's.
@@ -19,6 +19,9 @@ const ART_WORDS = {
   ],
 };
 
+/** The Dance chapter's words, as ART_CHAPTER in the same file holds them. */
+const ART_CHAPTER = { dance: ["Megan danced before she designed.", "The stage taught her how a room holds people."] };
+
 /** Where an image came from, once it has loaded: its address and its size. */
 async function loaded(img: Locator) {
   await img.scrollIntoViewIfNeeded();
@@ -29,7 +32,7 @@ async function loaded(img: Locator) {
 /** A picture from Notion comes through the media route, at a width it chose. */
 const fromNotion = (name: string) => new RegExp(`^/media/[^/]+/${name.replace(".", "\\.")}\\?w=\\d+$`);
 
-test.describe("pictures of the work set in Notion", () => {
+test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
   test("a Work row's pictures fill the frames on the Work page, described by their slots", async ({ page }) => {
     await page.goto("/work");
     const plate = page.locator("#google-retail-training");
@@ -73,7 +76,7 @@ test.describe("pictures of the work set in Notion", () => {
   });
 });
 
-test.describe("pictures of the art set in Notion", () => {
+test.describe("pictures of the art set in Notion", { tag: "@smoke" }, () => {
   const dance = (page: Page) => page.locator('section[aria-labelledby="dance"]');
 
   test("a chapter's picture takes the plate's place, cut for a computer on a wide screen", async ({ page }) => {
@@ -90,8 +93,19 @@ test.describe("pictures of the art set in Notion", () => {
     // in a carved frame, as every picture on the page
     await expect(dance(page).locator(".pg-mount picture")).toHaveCount(1);
     // a chapter with nothing in Notion keeps its plate, and a hidden row's picture shows nowhere
-    await expect(page.locator('section[aria-labelledby="world-zombie-day"] .pg-plate')).toHaveCount(1);
+    await expect(page.locator('section[aria-labelledby="etsy"] .pg-plate')).toHaveCount(1);
     await expect(page.locator('section[aria-labelledby="fiction"] .pg-plate')).toHaveCount(1);
+  });
+
+  test("a chapter's words are its Art row's: its Description, then its page, and nothing after", async ({ page }) => {
+    await page.goto("/art");
+    // the row's Title, the Description once though the page opens with it, the
+    // page's next paragraph, her heading left out, and the code's third gone
+    await expect(dance(page).getByRole("heading", { level: 2 })).toHaveText("Dance");
+    await expect(dance(page).locator(".pg-art-words .pg-body")).toHaveText(ART_CHAPTER.dance);
+    await expect(page.getByText("After the stage")).toHaveCount(0);
+    // a chapter whose row says nothing keeps the code's words
+    await expect(page.locator('section[aria-labelledby="etsy"] .pg-art-words .pg-body')).toHaveText(["Some of Megan\u2019s art can be taken home, from her shop on Etsy."]);
   });
 
   test("and its Mobile Image on a phone", async ({ page }) => {
@@ -123,5 +137,22 @@ test.describe("pictures of the art set in Notion", () => {
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
     for (const { caption } of ART_WORDS.drawings) expect(ld).toContain(`"name":"${caption}"`);
     expect(ld).not.toContain('"name":"The black cat"');
+  });
+});
+
+test.describe("a chapter Notion takes off the Art page", { tag: "@smoke" }, () => {
+  test("an unticked Art row takes its chapter off, the rest renumbered, and llms.txt follows", async ({ page, request }) => {
+    await page.goto("/art");
+    // the stand-in's World Zombie Day: London row is unticked: gone, picture and all
+    await expect(page.locator("#world-zombie-day")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "World Zombie Day: London" })).toHaveCount(0);
+    const chapters = page.locator("section.pg-chapter");
+    await expect(chapters.getByRole("heading", { level: 2 })).toHaveText(["Image-making", "Dance", "Fiction", "Midori Note", "Birdie Jung", "The Etsy shop", "Pots"]);
+    await expect(chapters.locator(".pg-facet-no")).toHaveText(["I", "II", "III", "IV", "V", "VI", "VII"]);
+    const art = await (await request.get("/llms.txt")).text();
+    expect(art).not.toContain("(https://denot.app/art#world-zombie-day)");
+    expect(art).toContain("(https://denot.app/art#fiction)");
+    // the piece of work keeps its own page: only the Art chapter is off
+    expect(art).toContain("(https://denot.app/work/world-zombie-day-london)");
   });
 });

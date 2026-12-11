@@ -21,14 +21,14 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("framer-motion", () => ({ useReducedMotion: () => true }));
+vi.mock("@/lib/browser/use-reduced-motion", () => ({ useReducedMotion: () => true }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { workPageTurned: "work_page_turned" }, track }));
 
-import { projects } from "@/data/projects";
+import { projects } from "@/lib/site/projects";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { Folio } from "./Folio";
-import { ProductShot } from "./ProductShot";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 
 /** The words the home page hands the book, as the code has them (no Notion). */
 const WORDS = resolveCopy({}, HOME_SLOTS);

@@ -17,16 +17,19 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { caseStudyOpened: "case_study_opened" }, track: () => {} }));
 
-import { entriesWithWords, themesWithWords } from "@/lib/copy/pages";
+import { workWithWords } from "@/lib/copy/portfolio";
 import { resolveCopy, type SiteCopy } from "@/lib/copy/slots";
 import { ENTRY_STUDY_SLOTS } from "@/lib/copy/surfaces";
 import { makeT } from "@/lib/copy/words";
 import { ENTRIES } from "@/lib/site/portfolio";
-import { EntryStudyContent, entryOrder } from "./EntryStudyContent";
+import { studyOrder } from "@/lib/site/book";
+import { EntryStudyContent } from "./EntryStudyContent";
 
 const words = (copy: SiteCopy = {}) => resolveCopy(copy, ENTRY_STUDY_SLOTS);
-const html = (slug: string, surface: "panel" | "page" = "page", copy: SiteCopy = {}, filed = {}) =>
-  renderToStaticMarkup(<EntryStudyContent slug={slug} words={words(copy)} surface={surface} filed={filed} />);
+/** The order set in Notion today (the Work rows' Order). */
+const TODAY = studyOrder({ starboard: 1, repothem: 2, "sea-buddies": 3, "how-to-puzzle-out-ai-writing": 4, mobilefreemondays: 5, deadgoodclub: 6 }).map((study) => study.id);
+const html = (slug: string, surface: "panel" | "page" = "page", copy: SiteCopy = {}, filed = {}, sequence: readonly string[] = TODAY) =>
+  renderToStaticMarkup(<EntryStudyContent slug={slug} words={words(copy)} surface={surface} filed={filed} sequence={sequence} />);
 /** The figures client work must never show (site.test.ts keeps the same rule). */
 const FIGURE = /\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/;
 
@@ -67,10 +70,21 @@ describe("another piece of work's case study", () => {
 
   it("leads on to the next piece of work in the Work page's order, and from the last back to the Work page", () => {
     const t = makeT(words());
-    const order = entryOrder(entriesWithWords(t), themesWithWords(t)).map((entry) => entry.slug);
-    expect(order).toEqual(["google-retail-training", "waymo-learning-journeys", "learn-chromebook", "oracle-cards", "world-zombie-day-london"]);
-    expect(html("learn-chromebook")).toContain('href="/work/oracle-cards"');
-    expect(html("learn-chromebook")).toContain("Next study: The Sailor&#x27;s Oracle →");
+    const order = workWithWords(t, { sequence: TODAY }).order.map((item) => item.id);
+    expect(order).toEqual([
+      "starboard", "repothem", "mobilefreemondays", "deadgoodclub",
+      "google-retail-training", "waymo-learning-journeys", "learn-chromebook",
+      "sea-buddies", "how-to-puzzle-out-ai-writing", "oracle-cards",
+      "world-zombie-day-london",
+    ]);
+    expect(html("google-retail-training")).toContain('href="/work/waymo-learning-journeys"');
+    // the end of a chapter leads on into the next, to a Selected Work study as readily as to other work
+    const chromebook = html("learn-chromebook");
+    expect(chromebook).toContain('href="/work/sea-buddies"');
+    expect(chromebook).toContain("Next study: Sea-Buddies<");
+    expect(html("oracle-cards")).toContain('href="/work/world-zombie-day-london"');
+    // the arrow is drawn, not written beside a drawn one
+    expect(chromebook).not.toContain("Sea-Buddies →");
     const last = html("world-zombie-day-london");
     expect(last).not.toContain("Next study");
     expect(last).toContain('href="/work#world-zombie-day-london"');
@@ -84,8 +98,8 @@ describe("another piece of work's case study", () => {
     const page = html("world-zombie-day-london", "page", { "portfolio.entry.world-zombie-day-london.name": "Zombie Day London" }, { "world-zombie-day-london": "learning-journeys" });
     expect(page).toMatch(/<h1[^>]*>Zombie Day London<\/h1>/);
     expect(page).toContain("Case study · Learning journeys at scale");
-    // filed under an earlier chapter, it is read sooner: The Sailor's Oracle now comes after it
-    expect(page).toContain('href="/work/oracle-cards"');
+    // filed under an earlier chapter, it is read sooner: the next chapter's first study now comes after it
+    expect(page).toContain('href="/work/sea-buddies"');
   });
 
   it("is nothing for a slug that is not a piece of work", () => {

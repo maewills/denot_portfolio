@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { liveNotes, noteDate, noteUrl, tags, tagUrl } from "@/lib/field-notes/select";
-import { projects, workUrl } from "@/data/projects";
+import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { FACTS_UPDATED } from "@/lib/site/person";
 import { ENTRIES, entryUrl } from "@/lib/site/portfolio";
@@ -11,7 +11,8 @@ export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://denot.app";
-  const notes = liveNotes((await getSiteContent()).notes);
+  const content = await getSiteContent();
+  const notes = liveNotes(content.notes);
   return [
     {
       url: `${base}/`,
@@ -29,17 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    // the other work's case studies; client work's is left out of search (src/lib/copy/metadata.ts)
-    ...ENTRIES.filter((entry) => !entry.clientWork).map((entry) => ({
+    // the other work's case studies; client work's is left out of search (src/lib/seo/metadata.ts)
+    ...[...ENTRIES, ...(content.newWork ?? [])].filter((entry) => !entry.clientWork).map((entry) => ({
       url: `${base}${entryUrl(entry)}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    {
-      url: `${base}/merge`,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
     {
       url: `${base}/privacy`,
       changeFrequency: "yearly",

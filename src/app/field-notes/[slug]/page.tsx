@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import { blockLabels, makeContext } from "@/components/field-notes/context";
+import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
 import { FollowBlock } from "@/components/FollowBlock";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
-import { JsonLd } from "@/components/field-notes/JsonLd";
-import { NotionBody } from "@/components/field-notes/NotionBlocks";
-import { Handwritten } from "@/components/ornaments/Handwritten";
-import { getSiteContent } from "@/lib/content/store";
-import { pagePicture } from "@/lib/copy/metadata";
-import { fillIn } from "@/lib/copy/words";
+import { JsonLd } from "@/components/JsonLd";
+import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
+import { Signoff } from "@/components/field-notes/Signoff";
+import { noSuchPage } from "@/lib/content/missing";
+import { getNoteBody, getSiteContent } from "@/lib/content/store";
+import { pagePicture } from "@/lib/seo/metadata";
+import { fillIn } from "@/lib/copy/reader";
 import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
-import { mediaUrl } from "@/lib/field-notes/media";
-import { picture } from "@/lib/field-notes/media-sizes";
+import { mediaUrl } from "@/lib/media/media";
+import { pictureProps } from "@/lib/media/display-widths";
 import { tagClass } from "@/lib/field-notes/notion-colors";
 import {
   findNote,
@@ -29,11 +29,13 @@ import {
   tagUrl,
   urlForNotionId,
 } from "@/lib/field-notes/select";
-import { getNoteBody } from "@/lib/content/store";
+import { orElse } from "@/lib/notion/next-signal";
 import { blocksExcerpt, blocksText } from "@/lib/notion/blocks";
 import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
-import { SPONSOR_PATH } from "@/lib/site/support";
+import { SPONSOR_PATH } from "@/lib/site/sponsor";
+import { logFor } from "@/lib/log/log";
+import { decodedOrRaw } from "@/lib/site-url";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -42,14 +44,7 @@ export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
 
-const slugOf = async ({ params }: Props) => {
-  const { slug } = await params;
-  try {
-    return decodeURIComponent(slug);
-  } catch {
-    return slug;
-  }
-};
+const slugOf = async ({ params }: Props) => decodedOrRaw((await params).slug);
 
 export async function generateStaticParams() {
   const { notes } = await getSiteContent();
@@ -61,7 +56,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const t = fieldNotesT(content);
   const note = findNote(content.notes, await slugOf(props));
   if (!note) return { title: t("meta.field-notes.title"), robots: { index: false } };
-  const description = note.description || blocksExcerpt(await getNoteBody(note).catch(() => [])) || undefined;
+  // a body that cannot be read costs the description alone; the page itself asks again, and says so
+  const description = note.description || blocksExcerpt(await orElse(() => getNoteBody(note), [], logFor("field-notes"), "a note's body could not be read for its description")) || undefined;
   const image = coverImage(note) ?? pagePicture(content, "meta.field-notes.image")?.url;
   const title = fillIn(t("meta.field-notes.note.title"), { title: note.title });
   return {
@@ -106,7 +102,7 @@ export default async function FieldNotePage(props: Props) {
   const t = fieldNotesT(content);
   const live = liveNotes(notes);
   const note = findNote(notes, await slugOf(props));
-  if (!note) notFound();
+  if (!note) noSuchPage(content);
 
   const blocks = await getNoteBody(note);
   const ctx = makeContext(blocks, (id) => urlForNotionId(live, id), blockLabels(t));
@@ -123,21 +119,21 @@ export default async function FieldNotePage(props: Props) {
     <FieldNotesFrame name={t("field-notes.name")} date={isoDate(date).slice(0, 10).split("-").reverse().map((part, i) => (i === 2 ? part.slice(2) : part)).join("·")}>
       <article className="fn-article-page">
         <header className={note.fullWidth ? "container fn-article fn-article-wide" : "container fn-article"}>
-          <Link href="/field-notes" className="fn-back" data-fn-reveal="">
+          <Link href="/field-notes" className="fn-back" data-enter="">
             {`← ${t("field-notes.back")}`}
           </Link>
-          <p className="section-label" data-fn-reveal="">
+          <p className="section-label" data-enter="">
             {note.category?.name ?? t("field-notes.note.category")}
           </p>
-          <h1 className="text-display fn-article-title" data-fn-reveal="">
+          <h1 className="text-display fn-article-title" data-enter="">
             {note.title}
           </h1>
           {note.description ? (
-            <p className="fn-standfirst" data-fn-reveal="">
+            <p className="fn-standfirst" data-enter="">
               {note.description}
             </p>
           ) : null}
-          <p className="fn-article-meta" data-fn-reveal="">
+          <p className="fn-article-meta" data-enter="">
             <span className="seal-dot" aria-hidden="true" />
             <time dateTime={isoDate(date)}>{formatDate(date)}</time>
             <span aria-hidden="true">·</span>
@@ -146,7 +142,7 @@ export default async function FieldNotePage(props: Props) {
             {authorHref ? <AuthorName href={authorHref} name={authorName} className="fn-byline" /> : <span>{authorName}</span>}
           </p>
           {note.tags.length ? (
-            <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-fn-reveal="">
+            <ul className="fn-article-tags" aria-label={t("field-notes.tags.label")} data-enter="">
               {note.tags.map((tag) => (
                 <li key={tag.name}>
                   <Link href={tagUrl(tagSlug(tag.name))} className={`fn-tag fn-tag-link ${tagClass(tag.color)}`}>
@@ -159,10 +155,10 @@ export default async function FieldNotePage(props: Props) {
         </header>
 
         {note.cover ? (
-          <figure className="container fn-cover" data-fn-reveal="">
+          <figure className="container fn-cover" data-enter="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...picture(mediaUrl(note.cover, "cover"), "(min-width: 1100px) 1000px, 100vw", { eager: true })}
+              {...pictureProps(mediaUrl(note.cover, "cover"), "(min-width: 1100px) 1000px, 100vw", { eager: true })}
               alt=""
               style={note.coverAt !== undefined ? { objectPosition: `50% ${note.coverAt}%` } : undefined}
             />
@@ -172,18 +168,14 @@ export default async function FieldNotePage(props: Props) {
         <div className={note.fullWidth ? "container fn-article fn-article-wide" : "container fn-article"}>
           <NotionBody blocks={blocks} ctx={ctx} font={note.font} />
 
-          <div className="fn-signoff" aria-hidden="true">
-            <span className="fn-signoff-line" />
-            <Handwritten text={t("field-notes.note.sigil")} className="fn-signoff-mark" />
-            <span className="fn-signoff-line" />
-          </div>
+          <Signoff mark={t("field-notes.note.sigil")} />
 
           {author ? (
             <aside className="fn-author" aria-label={t("field-notes.note.authorBox")}>
               {author.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  {...picture(mediaUrl(author.image, "portrait"), 72)}
+                  {...pictureProps(mediaUrl(author.image, "portrait"), 72)}
                   alt=""
                   width={72}
                   height={72}

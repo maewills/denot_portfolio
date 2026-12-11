@@ -1,17 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { illustrationFor } from "@/data/illustrations";
+import { illustrationFor } from "@/lib/site/illustrations";
 import { useSeason } from "@/lib/season/store";
-import { workUrl } from "@/data/projects";
-import { fillIn, type T } from "@/lib/copy/words";
-import type { Project } from "@/types";
-import { roman } from "./flip-math";
-import { Paragraphs } from "@/components/case-study/Paragraphs";
-import { ProductShot } from "./ProductShot";
+import { workUrl } from "@/lib/site/projects";
+import { fillIn } from "@/lib/copy/reader";
+import { type T } from "@/lib/copy/words";
+import type { Project } from "@/lib/site/project-types";
+import { roman } from "@/components/work-parts/roman";
+import { Paragraphs } from "@/components/work-parts/Paragraphs";
+import { ProductShot } from "@/components/work-parts/ProductShot";
 import styles from "./Folio.module.css";
 
-export interface PageProps {
+export type PageProps = {
   project: Project;
   /** Position in the book, from 0. */
   index: number;
@@ -26,14 +27,13 @@ export interface PageProps {
    */
   interactive?: boolean;
   onNext?: () => void;
-}
+};
 
 const plate = (t: T, index: number, count: number) => fillIn(t("book.plate"), { n: roman(index + 1), count: roman(count) });
 
 function Mascot({ project, eager }: { project: Project; eager: boolean }) {
-  // dressed for the season when an approved outfit exists (src/data/illustrations.ts)
+  // dressed for the season when an approved outfit exists (src/lib/site/illustrations.ts)
   const art = illustrationFor(project, useSeason());
-  if (!art) return null;
   return (
     <Image
       className={styles.mascot}

@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { AnalyticsRecorder, acceptAll, banner, essentialOnly } from "./support/analytics";
+import { FLICK_WITHIN_MS } from "../src/components/folio/flip-math";
+import { AnalyticsRecorder, acceptAll } from "./support/analytics";
+import { holdStill } from "./support/settle";
+import { returning } from "./support/visitor";
 
 /**
  * Selected Work: the book on the home page (src/components/folio) and the
@@ -50,13 +53,36 @@ async function centreBook(page: Page) {
   }
 }
 
-/** Open the home page with the book in the middle of the screen and nothing over it. */
+/**
+ * Open the home page with the book in the middle of the screen, nothing over
+ * it, at rest.
+ *
+ * About 0.7s after the book comes into view its first page lifts a corner, for
+ * about 1.5s (`peek`, src/components/folio/use-flip.ts). While a page is in
+ * the air the book's links are taken out, so a link found just before the
+ * lift is gone when it is used: its box is null. So this waits until the
+ * corner has lifted and fallen back. With reduced motion it never lifts.
+ */
 async function openBook(page: Page) {
+  // A visitor who has answered the cookie banner and the season bookmark:
+  // neither comes up over the book (e2e/support/visitor.ts).
+  await returning(page);
+  // Noted from the first script on, as the lift can come and go before the
+  // test looks.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      if (!document.querySelector("[data-folio-index] [inert]")) return;
+      (window as Window & { bookLifted?: boolean }).bookLifted = true;
+      watch.disconnect();
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
   await page.goto("/");
-  // The cookie banner sits over the foot of the book.
-  if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
   await centreBook(page);
-  await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
+  await page.waitForFunction(
+    () => (window as Window & { bookLifted?: boolean }).bookLifted || matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  await expectWork(page, 0);
 }
 
 /** A point on the book, as fractions of its width and height. */
@@ -76,7 +102,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 test.describe("Selected Work on a wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("shows the first work as a spread that fills the section", async ({ page }) => {
+  test("shows the first work as a spread that fills the section", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     const box = (await book(page).boundingBox())!;
     expect(Math.round(box.x)).toBe(0);
@@ -131,10 +157,10 @@ test.describe("Selected Work on a wide screen", () => {
 
     await page.goto("/work/how-to-puzzle-out-ai-writing");
     await expect(page.getByRole("link", { name: "Visit crossword.deadgoodclub.com (opens in a new tab)" }).first()).toHaveAttribute("href", "https://crossword.deadgoodclub.com/");
-    await expect(page.locator('[data-soon]')).toHaveCount(0);
+    await expect(page.locator("[data-soon]")).toHaveCount(0);
   });
 
-  test("turns a page on a click: right page forward, left page back", async ({ page }) => {
+  test("turns a page on a click: right page forward, left page back", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     const right = await point(book(page), 0.8, 0.12);
     const left = await point(book(page), 0.2, 0.12);
@@ -191,8 +217,9 @@ test.describe("Selected Work on a wide screen", () => {
     await page.mouse.down();
     await page.mouse.move(...(Object.values(await point(book(page), 0.86, 0.5)) as [number, number]), { steps: 4 });
     await expect(leaf(page)).toHaveCount(1);
-    // Hold still, so the release carries no flick.
-    await page.waitForTimeout(150);
+    // Hold still, so the release carries no flick: the page reads that from
+    // the events' own times, so real time has to pass, past FLICK_WITHIN_MS.
+    await holdStill(page, FLICK_WITHIN_MS);
     await page.mouse.up();
     await expectWork(page, 1);
 
@@ -264,7 +291,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(leaf(page)).toHaveCount(0);
   });
 
-  test("a case study opens as a panel at its own address, and Back returns to the book", async ({ page }) => {
+  test("a case study opens as a panel at its own address, and Back returns to the book", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
@@ -274,7 +301,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(page).toHaveURL(/\/work\/repothem$/);
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).getByRole("heading", { level: 2, name: "REPO THEM" })).toBeVisible();
-    // its place among every study: the book's five, then the one left out of it
+    // its place among every study, counted through the Work page's chapters
     await expect(panel(page).getByText("Case study II of VI")).toBeVisible();
     // It is a panel over the page, not the page itself: the book is still there behind it.
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
@@ -282,15 +309,17 @@ test.describe("Selected Work on a wide screen", () => {
     expect((await side())!.width).toBeLessThan(800);
     await expect(folio(page)).toBeAttached();
 
-    // The next study replaces this one, and the book behind follows along.
-    await panel(page).getByRole("link", { name: /Next study: Sea-Buddies/ }).click();
-    await expect(page).toHaveURL(/\/work\/sea-buddies$/);
-    await expect(panel(page).getByRole("heading", { level: 2, name: "Sea-Buddies" })).toBeVisible();
+    // The next study (the Work page's order: Indie builds is Starboard, REPO
+    // THEM, The Dead Good Club, Mobile Free Mondays) replaces this one, and
+    // the book behind follows along.
+    await panel(page).getByRole("link", { name: /Next study: Dead Good Club/ }).click();
+    await expect(page).toHaveURL(/\/work\/deadgoodclub$/);
+    await expect(panel(page).getByRole("heading", { level: 2, name: "Dead Good Club" })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(panel(page)).toHaveCount(0);
-    await expectWork(page, 2);
+    await expectWork(page, 4);
     // The page behind is where it was left.
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
   });
@@ -320,7 +349,8 @@ test.describe("Selected Work on a wide screen", () => {
     await closed();
   });
 
-  test("opened directly, a case study is a page of its own", async ({ page }) => {
+  test("opened directly, a case study is a page of its own", { tag: "@smoke" }, async ({ page }) => {
+    await returning(page);
     const response = await page.goto("/work/deadgoodclub");
     expect(response!.status()).toBe(200);
     await expect(page).toHaveTitle("Dead Good Club: case study - Denot");
@@ -331,11 +361,22 @@ test.describe("Selected Work on a wide screen", () => {
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
     }
 
-    if (await banner(page).isVisible().catch(() => false)) await essentialOnly(page);
-    // Dead Good Club is last in the book: the study after it is the one left out
-    await page.getByRole("link", { name: /Next study: Mobile Free Mondays/ }).click();
-    await expect(page).toHaveURL(/\/work\/mobilefreemondays$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Mobile Free Mondays" })).toBeVisible();
+    // Next study reads on in the Work page's order, read here off its own
+    // contents: the piece after The Dead Good Club, whether a Selected Work
+    // study or other work in the same chapter
+    const work = await page.context().newPage();
+    await work.goto("/work");
+    const order = await work.locator(".pg-toc-list a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!.slice(1)));
+    await work.close();
+    const next = order[order.indexOf("deadgoodclub") + 1];
+    expect(next).toBeTruthy();
+    await page.getByRole("link", { name: /^Next study: / }).click();
+    await expect(page).toHaveURL(new RegExp(`/work/${next}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // a study's number counts through the Work page, not the book: Mobile
+    // Free Mondays, left out of the book, is the last study on the Work page
+    expect(order.indexOf("mobilefreemondays")).toBeGreaterThan(order.indexOf("deadgoodclub"));
+    await page.goto("/work/mobilefreemondays");
     await expect(page.getByText("Case study VI of VI")).toBeVisible();
 
     await page.getByRole("link", { name: "All work", exact: true }).click();
@@ -343,7 +384,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(folio(page)).toBeVisible();
   });
 
-  test("a study that does not exist is a 404, and the studies are in the sitemap", async ({ page, request }) => {
+  test("a study that does not exist is a 404, and the studies are in the sitemap", { tag: "@smoke" }, async ({ page, request }) => {
     expect((await page.goto("/work/not-a-project"))!.status()).toBe(404);
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const id of ["starboard", "deadgoodclub", "sea-buddies", "how-to-puzzle-out-ai-writing", "mobilefreemondays", "repothem"]) {
@@ -356,7 +397,7 @@ test.describe("Selected Work on a wide screen", () => {
     }
   });
 
-  test("the book follows the Order set in Notion, and a study left out keeps its page and plate", async ({ page, request }) => {
+  test("the book follows the Order set in Notion, and a study left out keeps its page and plate", { tag: "@smoke" }, async ({ page, request }) => {
     await openBook(page);
     // one numeral per work in the book, in Notion's order, and none for the one left out
     const numerals = folio(page).locator("ol li button");

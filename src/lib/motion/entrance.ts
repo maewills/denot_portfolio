@@ -7,8 +7,8 @@
  * home page starting again after a change of season.
  *
  * In the markup, a `data-entrance` (one of the kinds below) holds the clock
- * and says when its pieces wait; each piece inside it is a `data-enter` (or,
- * inside Reveal, a `data-fn-reveal`). The home page's nav logo is
+ * and says when its pieces wait; each piece inside it, Reveal's as much as
+ * the home page's, is a `data-enter`. The home page's nav logo is
  * `data-enter="flight"`: the hero's title flies up and becomes it
  * (TitleFlight.tsx), so it waits until the flight has begun.
  *
@@ -17,6 +17,8 @@
  * these conditions, and entrance.test.ts holds the stylesheet to them.
  * See docs/entrances.md.
  */
+
+import { madeHere, type Markup } from "@/lib/html/markup";
 
 export const ENTRANCE = {
   /** The hero's opening and the nav: wherever motion is welcome. */
@@ -49,10 +51,11 @@ export const ENTER_PROPERTY = "--enter";
  * its own rule would have it already lifted. `!important`, as the stylesheet
  * may come after this, and its own animations for both must give way.
  */
-export const NO_SCRIPT_CSS =
+export const NO_SCRIPT_CSS: Markup = madeHere(
   `[data-entrance]{${ENTER_PROPERTY}:1!important}` +
   ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both!important}" +
-  ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}";
+  ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}",
+);
 
 /**
  * Whether `entrance` (the element carrying `data-entrance`) is to play: its

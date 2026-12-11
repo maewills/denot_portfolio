@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
+import { frames, hydrated, scrollRest } from "./support/settle";
 
 /**
  * Sponsoring the work (src/app/sponsor), the ways to it from the rest of the
@@ -122,11 +123,11 @@ test.describe("the sponsor page", () => {
     await page.goto("/sponsor");
     expect(await noSidewaysScroll(page)).toBe(true);
     // the page clips what spills sideways, so check each slip and its words fit
-    const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-support-way").evaluateAll((els) =>
+    const spill = await page.locator(".pg-sponsor, .pg-sponsor *, .pg-sponsor-way").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth).map((el) => el.textContent?.slice(0, 40)),
     );
     expect(spill).toEqual([]);
-    for (const box of await page.locator(".pg-sponsor-actions a, .pg-support-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+    for (const box of await page.locator(".pg-sponsor-actions a, .pg-sponsor-way").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
   });
@@ -179,8 +180,8 @@ test.describe("the sponsor page", () => {
     const before = await page.evaluate(() => window.scrollY);
     await page.mouse.move(20, viewport.height / 2);
     await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await frames(page, 3);
+    expect(await scrollRest(page)).toBe(before);
 
     await page.keyboard.press("Tab");
     await expect(panel).toBeFocused();
@@ -216,9 +217,19 @@ test.describe("the sponsor page", () => {
     await standInForKofi(page);
     await page.goto("/sponsor");
     const button = page.getByRole("link", { name: "Ko-fi", exact: true });
-    const [tab] = await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
-    await tab.waitForLoadState();
-    expect(tab.url()).toBe("https://ko-fi.com/denot-test");
+    await expect(button).toHaveAttribute("href", "https://ko-fi.com/denot-test");
+    await expect(button).toHaveAttribute("target", "_blank");
+    // whether the page kept the click for its popup, read once React has had
+    // it: hydrated first, or there would be no handler to keep it
+    await hydrated(page);
+    await page.evaluate(() =>
+      window.addEventListener("click", (event) => Object.assign(window, { __kept: event.defaultPrevented }), { once: true }),
+    );
+    // The page lets the browser have it, and the browser opens a new tab. What
+    // the browser loads into a tab opened behind the page is its own affair:
+    // on CI's headless Chromium it stayed blank, never asked for its address.
+    await Promise.all([page.context().waitForEvent("page"), button.click({ modifiers: ["ControlOrMeta"] })]);
+    expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(false);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator("iframe")).toHaveCount(0);
   });
@@ -326,7 +337,9 @@ test.describe("the ways to it", () => {
     await expect(icons).toHaveCount(5);
     for (const icon of await icons.all()) {
       await expect(icon).toHaveAttribute("aria-label", /\S/);
-      await expect(icon).toHaveAttribute("title", /\S/);
+      // named on a slip above it, not by the browser's own tooltip as well
+      await expect(icon).not.toHaveAttribute("title");
+      await expect(icon.locator("xpath=..")).toHaveAttribute("data-tip", (await icon.getAttribute("aria-label"))!);
       await expect(icon.locator("svg[data-icon]")).toHaveCount(1);
       const box = await icon.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -368,7 +381,6 @@ test.describe("no em dashes in the site's own words", () => {
     "/field-notes/notes-on-the-merge-game",
     "/privacy",
     "/terms",
-    "/merge",
   ];
 
   test("in any page's title, words, share card or structured data", async ({ page }) => {

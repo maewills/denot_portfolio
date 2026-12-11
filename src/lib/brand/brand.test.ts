@@ -3,32 +3,30 @@
  * Denot's mark (docs/brand.md): that the logo files and the site's icons are
  * the bookplate stamp on the site, words and all, and that every file in the
  * repo is drawn from the stamp as it stands. ico.test.ts checks the .ico
- * container; the e2e suite (site-pages.spec.ts) that the site serves them.
+ * container, src/app/manifest.test.ts the web app manifest, and the e2e suite
+ * (site-pages.spec.ts) that the site serves them.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => ({ notes: [], people: [], copy: {}, pictures: {}, links: {}, workOrder: {}, workPictures: {}, workWords: {}, artPictures: {} }) }));
-
-import manifestRoute from "@/app/manifest";
-import { Bookplate } from "@/components/ornaments/Ornaments";
+import { declared, rule, stylesheet } from "@/test/css";
+import { Bookplate, OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { THEME_COLOR } from "@/lib/season/season";
 
 import { BRAND_FILES, brandFile, servedAt } from "./files";
 import { icoSizes, pngSize } from "./ico";
-import { HOME_SCREEN_ICONS, ICON_FILL, INK, MASKABLE_FILL, PAPER } from "./icons";
+import { ICON_FILL, INK, MASKABLE_FILL, PAPER } from "./icons";
 import lettering from "./lettering.json";
 import { drawnFrom, MANIFEST_PATH, type Manifest } from "./manifest";
 import { inkFilter, MARK, markSvg, STAMP_WORDS, stampDrawing, stampSvg } from "./stamp";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (file: string) => readFileSync(path.join(ROOT, file));
-const css = read("src/app/globals.css").toString();
+const css = stylesheet("src/app/globals.css");
 const manifest: Manifest = JSON.parse(read(MANIFEST_PATH).toString());
 const RERUN_LETTERING = "the stamp has changed: run python3 scripts/brand-lettering.py, then npm run brand";
 
@@ -50,16 +48,15 @@ const hex = (rgba: number[]) => `#${rgba.slice(0, 3).map((c) => c.toString(16).p
 describe("the stamp's colours", () => {
   it("are the site's purple and paper", () => {
     // The design tokens, in @theme at the top of globals.css (each season's live in season-tokens.css).
-    const root = css.slice(css.indexOf("@theme {"));
-    expect(root.match(/--color-purple:\s*(#[0-9a-f]{6})/i)?.[1].toLowerCase()).toBe(INK);
-    expect(root.match(/--color-paper:\s*(#[0-9a-f]{6})/i)?.[1].toLowerCase()).toBe(PAPER);
-    expect(css).toMatch(/\.bookplate \{[^}]*color: var\(--color-purple\)/);
+    expect(declared(css, "--color-purple").map((value) => value.toLowerCase())).toEqual([INK]);
+    expect(declared(css, "--color-paper").map((value) => value.toLowerCase())).toEqual([PAPER]);
+    expect(rule(css, ".bookplate").color).toBe("var(--color-purple)");
   });
 });
 
 describe("the lettering", () => {
   const live = renderToStaticMarkup(createElement(Bookplate, { top: "", bottom: "" }));
-  const rule = css.match(/\.bookplate text\s*\{([^}]*)\}/)?.[1] ?? "";
+  const lettered = rule(css, ".bookplate text");
 
   it("says what the stamp on the site says", () => {
     expect(lettering.top.words, RERUN_LETTERING).toBe(DEFAULT_COPY["ex.bookplate.top"]);
@@ -73,15 +70,15 @@ describe("the lettering", () => {
   });
 
   it("is set as the stamp sets it: Ysabeau Office Bold, its size and tracking", () => {
-    expect(rule).toContain("font-family: var(--font-sans)");
+    expect(lettered["font-family"]).toBe("var(--font-sans)");
     // the site's own copy of the face (next/font, src/app/fonts.ts), by name if that has not loaded
-    expect(css).toMatch(/--font-sans: (?:var\(--font-ysabeau-office, )?"Ysabeau Office"/);
-    expect(read("src/app/fonts.ts").toString()).toMatch(/Ysabeau_Office\(\{[^}]*variable: "--font-ysabeau-office"/);
-    expect(rule).toContain("font-weight: 700");
+    expect(declared(css, "--font-sans")[0]).toMatch(/^(?:var\(--font-ysabeau-office, )?"Ysabeau Office"/);
+    // (its variable: src/app/fonts.test.ts)
+    expect(lettered["font-weight"]).toBe("700");
     expect(lettering.font).toBe("Ysabeau Office Bold");
-    expect(rule, RERUN_LETTERING).toContain(`font-size: ${lettering.size}px`);
-    expect(rule, RERUN_LETTERING).toContain(`letter-spacing: ${lettering.tracking}px`);
-    expect(rule).toContain("text-transform: uppercase");
+    expect(lettered["font-size"], RERUN_LETTERING).toBe(`${lettering.size}px`);
+    expect(lettered["letter-spacing"], RERUN_LETTERING).toBe(`${lettering.tracking}px`);
+    expect(lettered["text-transform"]).toBe("uppercase");
   });
 
   it("stands on its arcs, inside the inner ring", () => {
@@ -117,6 +114,14 @@ describe("the logo", () => {
     expect(stamp).toContain(rings.replaceAll("currentColor", INK) + words + art.replaceAll("currentColor", INK));
     expect(stamp).not.toMatch(/<text|currentColor|class=|font-family/);
     expect(stamp).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 200 200" role="img"><title>From the library of Denot · London<\/title>/);
+  });
+
+  it("draws the lines the site's Bookplate and ink draw, element for element", () => {
+    const site = renderToStaticMarkup(createElement(Bookplate, { top: "", bottom: "" }));
+    expect(site).toContain(rings);
+    expect(site).toContain(art);
+    const ink = renderToStaticMarkup(createElement(OrnamentDefs));
+    expect(ink).toContain(inkFilter("orn-ink"));
   });
 
   it("keeps the stamp's two rings, the book and its three flowers", () => {
@@ -217,26 +222,5 @@ describe("the files", () => {
   it("are all written up in docs/brand.md", () => {
     const docs = read("docs/brand.md").toString();
     for (const file of BRAND_FILES) expect(docs, file.path).toContain(file.path.startsWith("public/") ? servedAt(file) : file.path);
-  });
-});
-
-describe("the web app manifest", () => {
-  it("names Denot and shows the stamp on a home screen", async () => {
-    const made = await manifestRoute();
-    expect(made).toMatchObject({
-      name: "Denot",
-      short_name: "Denot",
-      start_url: "/",
-      display: "browser",
-      background_color: PAPER,
-      theme_color: THEME_COLOR.autumn,
-    });
-    expect(made.description).toMatch(/^Denot is the London studio of Megan Aileen Williams/);
-    expect(made.icons).toEqual([
-      { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ]);
-    for (const { src } of HOME_SCREEN_ICONS) expect(BRAND_FILES.some((f) => f.path === `public${src}`), src).toBe(true);
   });
 });
