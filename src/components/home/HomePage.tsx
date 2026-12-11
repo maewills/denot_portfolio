@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Nav } from "@/components/chrome/Nav";
+import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { Hero } from "@/components/home/Hero";
 import { Folio } from "@/components/folio/Folio";
 import { Intro } from "@/components/home/Intro";
@@ -39,7 +40,7 @@ export function HomePage({ words, book, shots }: { words: Words; book?: readonly
       <FestiveBat />
 
       <Nav words={words} home />
-      <main>
+      <main id={MAIN_ID}>
         <Hero words={words} />
         
         {/* INTRO Section */}

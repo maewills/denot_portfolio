@@ -23,6 +23,13 @@
   --paper: var(--k-f4e7c6);
   --paper-deep: var(--k-e6d2a2);
   --card: var(--k-fffdf6);
+  /* The book's inks, a shade deeper than the screen's: its small print holds
+     4.5:1 on paper shaded toward the spine, and its rust (the plate, the
+     page's numeral, the proof's figure) keeps clear of it too (WCAG 1.4.3;
+     docs/accessibility.md). Each season's inks map from these
+     (src/lib/season/tokens/palette.ts). */
+  --color-ash: var(--k-5e4426);
+  --color-pumpkin: var(--k-8a3a05);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39,9 +46,18 @@
   }
 }
 
-.folio:focus-visible .book {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: -2px;
+/* The ring round the book while it has the keyboard (its arrow keys turn
+   the pages): drawn over the pages, just inside the book's edge, since the
+   pages would cover a ring on the book itself and the stage clips one
+   outside it (WCAG 2.4.7) */
+.folio:focus-visible .book::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 2;
+  border: 2px solid var(--color-pumpkin);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 /* ── The book ─────────────────────────────────────────────────────────── */
@@ -369,12 +385,18 @@
   cursor: default;
 }
 
-.read:focus-visible,
 .catch:focus-visible,
 .arrow:focus-visible,
 .num:focus-visible {
   outline: 2px solid var(--color-pumpkin);
   outline-offset: 3px;
+}
+
+/* The ticket's ring is inside it, in paper: the notches cut its corners
+   with a mask, which would cut away a ring outside it (WCAG 2.4.7) */
+.read:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: -6px;
 }
 
 /* Left page: the product shots, with the project's character in front. */

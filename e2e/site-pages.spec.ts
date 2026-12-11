@@ -426,7 +426,9 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
 
     // the two Bandcamp answered for: their covers from this site, and a play button each
     for (const [n, title] of [[0, "Tonight\u2019s a drum"], [1, "Night bus"]] as const) {
-      const play = frames.nth(n).getByRole("button", { name: `Listen to ${title} (plays from Bandcamp)` });
+      const play = frames.nth(n).getByRole("button", { name: `Listen to ${title}` });
+      // named by what it does, then the words on it: whose it is and where it plays from (WCAG 2.5.3)
+      await expect(play).toHaveAccessibleName(new RegExp(`^Listen to ${title}\\s+Birdie Jung\\s+Plays from Bandcamp$`, "i"));
       await play.scrollIntoViewIfNeeded();
       const cover = play.locator(".pg-track-cover img");
       await expect(cover).toHaveAttribute("src", /^\/media\/[^/]+\/[a-z-]+\.jpg\?w=\d+$/);
@@ -435,7 +437,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
       await expect(play.locator(".pg-track-from")).toHaveText("Plays from Bandcamp");
     }
     // the one Bandcamp could not give: a card with a drawn record, to the track in a new tab
-    const card = frames.nth(2).getByRole("link", { name: "Listen to Static on Bandcamp (opens in a new tab)" });
+    const card = frames.nth(2).getByRole("link", { name: /^Listen to Static on Bandcamp \(opens in a new tab\)\s+Birdie Jung\s+Plays from Bandcamp$/i });
     await expect(card).toHaveAttribute("href", `${BANDCAMP}/track/static`);
     await expect(card).toHaveAttribute("target", "_blank");
     await expect(card.locator("svg.pg-track-disc")).toHaveCount(1);

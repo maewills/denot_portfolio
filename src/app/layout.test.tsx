@@ -70,6 +70,14 @@ describe("the root layout", () => {
     for (const profile of PROFILES) expect(head).toContain(`<link rel="me" href="${profile.href}"/>`);
   });
 
+  it("puts the skip link first in <body>, in the words Notion has for it, to the page's main landmark", async () => {
+    given();
+    const body = (await draw()).match(/<body>([\s\S]*)<\/body>/)![1];
+    expect(body.startsWith(`<a href="#main" class="skip-link">${DEFAULT_COPY["nav.skip"]}</a>`)).toBe(true);
+    given({ copy: { "nav.skip": "Straight to the page" } });
+    expect((await draw()).match(/<body>([\s\S]*)<\/body>/)![1]).toMatch(/^<a href="#main" class="skip-link">Straight to the page<\/a>/);
+  });
+
   it("draws the page and the panel over it, inside the error page's words", async () => {
     given({ copy: { "error.title": "Her error title", "cookie.title": "Her cookie title" } });
     const html = await draw();

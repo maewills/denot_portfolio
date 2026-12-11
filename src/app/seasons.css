@@ -716,6 +716,20 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   padding-bottom: var(--section-padding-y);
 }
 .season-band-content { position: relative; z-index: 1; }
+/* The picture holds still while the words scroll over all of it, so the
+   band's coloured words (its label, the quote, the way on to About) wear a
+   halo of the band's paper, opaque at the letters' edge: no tree passing
+   under them takes them below AA (WCAG 1.4.3; docs/accessibility.md). The
+   quote is a shade deeper than the site's rust here, for the same reason. */
+.season-band-content :is(.section-label, .pull-quote, .pg-more-link) {
+  text-shadow:
+    0 0 1px var(--k-ebdaa9),
+    0 0 3px var(--k-ebdaa9),
+    0 0 9px var(--k-ebdaa9);
+}
+.season-band-content .pull-quote {
+  color: var(--k-a8430a);
+}
 .season-band-layer {
   position: absolute;
   inset: 0;

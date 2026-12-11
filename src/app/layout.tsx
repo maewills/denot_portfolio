@@ -13,8 +13,8 @@ import { ErrorWords } from "@/components/providers/ErrorWords";
 import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata } from "@/lib/seo/metadata";
 import { structuredData } from "@/lib/seo/jsonld";
-import { resolveCopy } from "@/lib/copy/slots";
-import { COOKIE_SLOTS, ERROR_SLOTS } from "@/lib/copy/surfaces";
+import { resolveCopy, wordsFor } from "@/lib/copy/slots";
+import { COOKIE_SLOTS, ERROR_SLOTS, SKIP_SLOTS } from "@/lib/copy/surfaces";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { PROFILES } from "@/lib/site/person";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
@@ -23,6 +23,7 @@ import { SeasonNight } from "@/components/season/SeasonNight";
 import { SeasonKeeper } from "@/components/season/SeasonKeeper";
 import { JsonLd } from "@/components/JsonLd";
 import { Markup } from "@/components/Markup";
+import { SkipLink } from "@/components/chrome/SkipLink";
 
 /** Every page starts from the site's metadata, its words from Site Copy slots
  *  (src/lib/seo/metadata.ts). */
@@ -70,6 +71,8 @@ export default async function RootLayout({
         ))}
       </head>
       <body>
+        {/* First for the keyboard: past the nav to the page (globals.css, .skip-link) */}
+        <SkipLink label={wordsFor(copy, SKIP_SLOTS)("nav.skip")} />
         <JsonLd data={structuredData(copy, portraitUrl(portraitOf(people)))} />
         {/* First, so the visitor's season is back before anything else draws */}
         <SeasonKeeper />

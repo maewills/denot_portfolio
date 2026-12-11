@@ -49,6 +49,10 @@ const WRITTEN = {
   "nav.menu.open": "Open menu",
   "nav.menu.contents": "Contents",
 
+  // The skip link, first on every page (src/components/chrome/SkipLink.tsx):
+  // the keyboard's way past the nav to the page
+  "nav.skip": "Skip to content",
+
   // The season picker, the Festive button and the opening bookmark (src/components/season)
   "nav.season.label": "Season",
   "nav.season.autumn": "Autumn",
@@ -110,13 +114,11 @@ const WRITTEN = {
   "book.running": "Selected Work",
   "book.problem.label": "The Problem",
   "book.read": "Read the case study",
-  "book.read.label": "Read the {name} case study",
   "book.visit": "Visit {site}",
   "book.visit.label": "Visit {site} (opens in a new tab)",
   "book.catch.next": "Next",
   "book.catch.end": "End",
   "book.catch.finis": "Finis",
-  "book.catch.label": "Next work: {name}",
   "book.nav.prev": "Previous page",
   "book.nav.next": "Next page",
   "book.hint.spread": "Click or drag a page to turn it",
@@ -478,9 +480,10 @@ const WRITTEN = {
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
   // A track in a frame of its own (src/components/art/ArtTrack.tsx): what its play
-  // button is called, the line under its cover until it plays, and, when Bandcamp
-  // could not be asked for its player, what the frame's link to it is called
-  "art.track.play": "Listen to {title} (plays from Bandcamp)",
+  // button does, the line under its cover until it plays, and, when Bandcamp
+  // could not be asked for its player, what the frame's link to it does. A screen
+  // reader hears the first or the last, then whose it is and the line under it.
+  "art.track.play": "Listen to {title}",
   "art.track.from": "Plays from Bandcamp",
   "art.track.open": "Listen to {title} on Bandcamp",
 

@@ -35,7 +35,8 @@ beforeEach(() => {
 describe("PageFrame", () => {
   it("sets the page between the nav and the leaf pile, its main named for analytics", async () => {
     const html = renderToStaticMarkup(await PageFrame({ location: "about", children: <p>the page</p> }));
-    expect(html).toMatch(/^<nav [^>]*><\/nav><main class="page-frame" data-ground-clear="" data-track-location="about">/);
+    // the main landmark is where the skip link goes (SkipLink.tsx)
+    expect(html).toMatch(/^<nav [^>]*><\/nav><main id="main" class="page-frame" data-ground-clear="" data-track-location="about">/);
     expect(html).toContain('<div data-reveal=""><p>the page</p></div></main><footer></footer><section');
   });
 

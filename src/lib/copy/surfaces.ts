@@ -58,5 +58,8 @@ export const NOT_FOUND_SLOTS = ["legal.back", "notfound.", "meta.notfound."] as 
  *  layout, as an error page cannot ask for words itself. */
 export const ERROR_SLOTS = ["legal.back", "error."] as const;
 
+/** The skip link, first on every page (src/components/chrome/SkipLink.tsx). */
+export const SKIP_SLOTS = ["nav.skip"] as const;
+
 /** The cookie banner, on every page. */
 export const COOKIE_SLOTS = ["cookie."] as const;

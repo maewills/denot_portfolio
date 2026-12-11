@@ -1,0 +1,154 @@
+# Accessibility
+
+The site aims at WCAG 2.2 AA on every page, in every season, on a phone
+and a laptop. This covers what holds it there, what is let through on
+purpose and why, and what a person still has to check.
+
+## What checks it
+
+- **`e2e/accessibility.spec.ts`** runs axe-core (a dev dependency) with
+  its WCAG 2.0, 2.1 and 2.2 A and AA rules, and its best practice
+  (landmarks, heading order), over every page in all four seasons, on a
+  phone and a laptop, at rest with reduced motion. It does the same with
+  Festive on, and over what a visitor opens: a first visit's cookie banner
+  and season bookmark, the phone menu, a case study's panel, the Ko-fi
+  dialog and the slider at both ends. Any rule broken anywhere fails it.
+  It is part of the whole suite (`npm run test:e2e -- --trace off`); add a
+  new page to its `PAGES`.
+- It also pictures the keyboard's ring on the controls an outer ring
+  would be lost on (see [Focus](#focus)), and fails if one shows at less
+  than 3:1.
+- Two of its checks are in the smoke set, so every pull request runs them:
+  the home page against every rule, and the skip link working on five
+  kinds of page.
+- `src/components/chrome/SkipLink.test.tsx` fails if any `<main>` in the
+  code lacks the skip link's target (`id={MAIN_ID}`).
+
+axe reads colours from the CSS. Where words sit on a picture, or on paper
+shaded toward a book's spine, it cannot say, and leaves them for a person
+(its "incomplete" results). Those were measured in pixels when this was
+written (see [Contrast](#contrast)); a change of colour or picture under
+words needs measuring again.
+
+## Landmarks and the skip link
+
+- Every page has one `main`, with `id="main"`
+  (`MAIN_ID`, `src/components/chrome/SkipLink.tsx`).
+- The **skip link** is the first thing in `<body>` and the first thing Tab
+  reaches: a tag of ink in the top left-hand corner, out of sight until
+  then (`globals.css`, `.skip-link`). It is a plain link to `#main`, so
+  the browser moves the place Tab goes on from as well as the page. Its
+  words are the Site Copy slot `nav.skip` ("Skip to content").
+- The page's footer landmark (`contentinfo`) is the dark strip
+  (`src/components/UnderLeafSection.tsx`). The leaf pile above it is the
+  ground it stands on, a picture, so its `<footer>` is `role="presentation"`
+  (`src/components/chrome/Footer.tsx`).
+- The Festive lightbulb has a landmark of its own, an `aside` named
+  "Festive", outside the nav (`src/components/chrome/Nav.tsx`).
+- The cookie banner is a labelled region, its heading an `h2`.
+
+## Names
+
+A control's name starts from, or holds, the words on it, so a voice
+command for what is on the screen finds it (WCAG 2.5.3, label in name):
+
+- The book's numerals are named by the numeral and then the work
+  ("II REPO THEM"), the way on by its words ("Next REPO THEM"), and "Read
+  the case study" by its words, described by the work's name (the page's
+  heading). The book's words are in `docs/site-copy.md`.
+- On the Art page a track's button is named by what it does, unseen
+  (`art.track.play`, "Listen to {title}"), and then the words on it: whose
+  it is and "Plays from Bandcamp".
+
+A link or button with no words of its own (a mark in the footer, an arrow)
+is named by its slot alone.
+
+## Contrast
+
+Words hold 4.5:1 against what is behind them, 3:1 when large (24 px, or
+18.66 px bold); a control's edge and its focus ring hold 3:1. The colours
+are set in autumn's terms and every season's map from them
+(`src/lib/season/tokens/palette.ts`), keeping their contrast with that
+season's paper, so a fix in autumn's colour holds in every season. Measure
+it anyway.
+
+Where the site's own ash (`#7a5c38`) and pumpkin (`#c4520a`) fall short,
+a shade deeper is used:
+
+| Where | Ink | Why |
+|---|---|---|
+| The book on the home page (`Folio.module.css`, `.folio`) | ash `--k-5e4426`, rust `--k-8a3a05` | its paper is shaded toward the spine |
+| Section labels (`globals.css`, `.section-label`) | `--k-6b5030` | they stand on a season's bands as well as on paper |
+| "Make a mark" over the hero's leaves (`Hero.tsx`) | `--k-5e4426` | the picture behind |
+| The Intro's struck words (`globals.css`, `.intro-struck`) | `--k-6b5030` | the pencil stroke runs behind them |
+| "Scroll…" under the hero (`Hero.tsx`) | `--k-6b5030` | unheard, but an instruction, so read |
+| The CV's dates (`site-pages.css`, `.pg-cv-dates`) | `--k-8a3a05` | read through the stamp's worn edge |
+| A Field Notes tag's count (`globals.css`, `.fn-tag-count`) | its tag's own, at full strength | faded, it fell short |
+
+The About band on the home page is a window onto a picture fixed to the
+screen, so its words pass over every part of it as the page scrolls. Its
+coloured words (the label, the quote, "More about") wear a halo of the
+band's paper, opaque at the letters' edge, and the quote is the deeper
+rust `--k-a8430a` (`seasons.css`, "How we work" band). The link-in-bio
+page's words wear the same halo (`links.css`).
+
+## Focus
+
+The focus ring is a pumpkin outline, 2 px, 3 px off the control
+(`globals.css`, `:focus-visible`). Where that would not show:
+
+- A notched ink button (`.btn-primary`, the book's "Read the case study",
+  a case study's way out to the live work, `.visit` in
+  `CaseStudy.module.css`) is cut by a mask, which would cut a ring outside
+  it away; its ring is paper, inside it.
+- A Field Notes film's play button (`.n-video-play`) fills its frame, whose
+  overflow would hide a ring outside it; its ring is paper, inside it, on
+  the night.
+- On the footer's dark strip every ring is paper (`.footer-strip`).
+- The book, while it has the keyboard (its arrow keys turn the pages), is
+  ringed just inside its edge, over its pages.
+- The skip link's ring is paper, inside it.
+
+Each of these is checked in pixels (`e2e/accessibility.spec.ts`, "a
+keyboard's ring"): reached by the keyboard, the control and 8 px round it
+are pictured focused and not, and the pixels that differ by 3:1 or more
+must be at least its perimeter, a 1 px ring's worth. A new control that
+would lose an outer ring (a mask, a frame that hides overflow, a dark
+ground) belongs in its `CUT_AWAY` list.
+
+## Let through on purpose
+
+Text that is pure decoration has no contrast minimum (WCAG 1.4.3,
+"Incidental"). Each of these is unheard (`aria-hidden`) and drawn as a
+picture is, worn or faded on purpose:
+
+- the library stamps: the date stamps on the "Write to" slip and the
+  ownership stamp ("Denot Studio, Lending Section, London"). The spec
+  leaves them out of its scan (`DECORATION`);
+- the postmarks and seals round the edge of a page, with their curved
+  words;
+- the handwriting on the flyleaf ("M Williams, London, £3.50");
+- the ghost of the slider's words behind the picture;
+- the marks before a callout, a toggle and a file in a Field Note.
+
+A control that cannot be used (the book's back arrow on its first page) has
+no minimum either.
+
+The Intro's struck words ("build the thing.") hold 4.5:1 against their
+paper; where the pencil stroke runs behind them, the letters cross it, as
+they would a line drawn through them. That crossing is the strike, not
+the ground the words are read on.
+
+## What a person still checks
+
+Rules find part of what can go wrong. Before a large change, and now and
+then:
+
+- a screen reader (VoiceOver on a Mac and an iPhone, NVDA on Windows)
+  through the home page, a case study and a Field Note: what is read, in
+  what order, and whether the book's turning is told;
+- the keyboard alone through every page, and with the phone menu open;
+- zoom to 200 % and text spacing;
+- a film or a sound added in Notion: captions or a transcript are hers to
+  add, and the site cannot check for them;
+- words over a new picture, or a new colour: measured, not guessed.

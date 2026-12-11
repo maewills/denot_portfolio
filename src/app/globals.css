@@ -237,6 +237,32 @@ body::before {
   border-radius: 2px;
 }
 
+/* The skip link (src/components/chrome/SkipLink.tsx): the first thing Tab
+   reaches, a tag of ink above the nav until then out of sight. Its own
+   ring is paper, inside it, as the ink buttons' is. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 0.7rem 1.1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 700 0.78rem/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus {
+  transform: none;
+}
+.skip-link:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: -5px;
+}
+
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
 
 ::-webkit-scrollbar {
@@ -407,6 +433,12 @@ body::before {
     border-color: var(--color-pumpkin);
     transform: translateY(-2px);
   }
+}
+/* Its ring is inside it, in paper: the mask that notches its corners would
+   cut away a ring outside it (WCAG 2.4.7) */
+.btn-primary:focus-visible {
+  outline-color: var(--color-paper);
+  outline-offset: -6px;
 }
 
 .btn-primary:active {
@@ -754,10 +786,12 @@ h2.text-display,
 /* Struck through, not taken out: the stroke is drawn a little above the
    middle of the words (where a pencil strikes lower-case letters), on each
    line they wrap onto, and the words go grey under it. They still read as
-   they are; the stroke is drawn, not said. */
+   they are; the stroke is drawn, not said. Their grey is a shade deeper than
+   ash, so where the stroke runs behind the letters they still hold 3:1
+   (WCAG 1.4.3, large text). */
 .intro-struck {
   padding: 0 0.1em;
-  color: var(--color-ash);
+  color: var(--k-6b5030);
   background: var(--orn-pencil-line) left 62% / 100% 0.5em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -863,7 +897,9 @@ h2.text-display,
     flex-shrink: 0;
   }
 
-  /* Section label: a fleuron, then the words */
+  /* Section label: a fleuron, then the words. Small capitals, a shade
+     deeper than ash, so they hold 4.5:1 on a season's bands as well as on
+     paper (WCAG 1.4.3; docs/accessibility.md). */
   .section-label {
     display: flex;
     align-items: center;
@@ -872,7 +908,7 @@ h2.text-display,
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--color-ash);
+    color: var(--k-6b5030);
   }
   .section-label::before {
     content: "";
@@ -2080,6 +2116,11 @@ html[data-menu="open"] .cookie-pocket {
     background-size: 100% 0.36em;
   }
 }
+/* On the footer's dark band a ring is paper, as its words are: the site's
+   pumpkin ring falls under 3:1 there (WCAG 1.4.11) */
+.footer-strip :focus-visible {
+  outline-color: var(--k-f2e4c4);
+}
 .footer-mark {
   font-size: 0.7rem;
   -webkit-mask-image: var(--orn-bullet);
@@ -2379,13 +2420,14 @@ html[data-menu="open"] .cookie-pocket {
   border-color: var(--color-ink);
   color: var(--color-paper);
 }
+/* The count in its tag's own ink, at full strength: faded, it fell under
+   4.5:1 (WCAG 1.4.3) */
 .fn-tag-count {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-style: normal;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  opacity: 0.85;
 }
 
 /* The shelf of notes */
@@ -3172,6 +3214,12 @@ html[data-menu="open"] .cookie-pocket {
   background: var(--color-paper);
   border-radius: 50%;
   transition: transform 0.3s var(--ease-out-expo), background-color 0.3s;
+}
+/* Its ring is inside it, in paper on the night: the button fills the frame,
+   whose overflow cuts away a ring drawn outside it (WCAG 2.4.7) */
+.fn-prose .n-video-play:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: -8px;
 }
 @media (hover: hover) {
   .fn-prose .n-video-play:hover .n-video-mark {

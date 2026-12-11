@@ -118,7 +118,7 @@ Titles are `area.name`, so rows sort into groups:
 | `portfolio.ui.` | The Work page's own headings and labels |
 | `art.` | The Art page: `credit`, each drawing's `alt` and `caption`, each section's `title` and `body.1`…, and `picture.alt`, `{chapter}` and `{n}`: what a picture set in Notion shows when its row gives it no words ([Pictures of the work and the art](#pictures-of-the-work-and-the-art)). Her art elsewhere, the chapters `youtube` (Midori Note), `music` (Birdie Jung) and `etsy` (The Etsy shop): `link.youtube`, `link.bandcamp` and `link.etsy`, the words on each chapter's button, and `link.other`, `{site}`: the words on the button of a chapter added in Notion whose Link is anywhere else (its address in the row's Link, see [Links in a row](#links-in-a-row)), and `ui.newTab`, `{label}`: what a screen reader hears for it; `section.youtube.video`, the caption under the film in Midori Note's frame (the film itself in the row's Link), and `video.play`, `{title}` and `{provider}`: what a screen reader hears for its play button; `section.music.track.1`…, the caption under each of Birdie Jung's tracks (the track itself in the row's Link), `track.from`, the words under whose it is on each track's frame, `track.play`, `{title}`: what a screen reader hears for its play button, and `track.open`, `{title}`: for its link when Bandcamp could not be asked for its player. A chapter's own Art row holds its title, paragraphs, button, film and tracks over all of these ([Art](#art)) |
 | `links.` | The link-in-bio page: each button's `label` and `note` (`links.item.1.label`), and its small labels (`links.ui.*`) |
-| `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
+| `nav.` | The top bar, its links, the phone menu's button labels and its **Contents** heading (`nav.menu.contents`); `nav.skip` is the skip link, the first thing the keyboard reaches on every page ([accessibility.md](accessibility.md)); `nav.season.*` is the season picker, the Festive lightbulb in the corner (its label and its per-season tooltip) and the opening bookmark ([seasons.md](seasons.md)) |
 | `hero.` | The first screen |
 | `intro.` | The intro section and its card |
 | `work.` | The Selected Work heading |
@@ -154,7 +154,7 @@ or reword around it, freely.
 | `book.figure` | `{n}`, `{name}`, `{caption}`: the caption is the project's `shotCaption` |
 | `book.figure.soon` | `{n}`, `{name}`: the caption under a project that has no screenshots yet |
 | `book.visit`, `book.visit.label`, `study.visit`, `study.visit.label` | `{site}`: the project's `site`, such as "starboardmanifest.com" |
-| `book.read.label`, `book.catch.label`, `study.nextStudy` | `{name}`: a project's name |
+| `study.nextStudy` | `{name}`: a project's name |
 | `meta.work.title`, `meta.work.description` | `{name}`, `{hook}`: the work's name and hook (a Selected Work study's hook, or another piece of work's tagline) |
 | `meta.work.client.title` | `{kind}`: the kind of client work ("Learning programme"), its page title in place of a name, so no title names a client |
 | `study.entry.kicker` | `{chapter}`: the Work page chapter a piece of work is filed under |
@@ -255,7 +255,8 @@ ignored, so a slip never sends a supporter somewhere else.
   a carved frame of its own, side by side on a wide screen, the next woods
   on the wall after the film's. Each shows the track's cover with a play
   button, whose it is and "Plays from Bandcamp" (`art.track.from`) until
-  pressed; nothing loads from Bandcamp in the visitor's browser until then,
+  pressed (a screen reader hears what the button does, `art.track.play`,
+  then those words); nothing loads from Bandcamp in the visitor's browser until then,
   and then Bandcamp's own player plays in the same frame. Bandcamp's player
   needs the track's number, which only the track's page says, so the site
   reads that page itself, on the server, at most once a day, and passes

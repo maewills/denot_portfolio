@@ -236,6 +236,15 @@ off, or if script never arrives, the page is simply there.
 **[docs/entrances.md](docs/entrances.md)** covers how it works and how to
 add something that comes in by script.
 
+## Accessibility
+
+WCAG 2.2 AA on every page, in every season, on a phone and a laptop: a
+skip link first on every page, one main landmark each, controls named by
+the words on them, and inks deep enough for whatever is behind them.
+`e2e/accessibility.spec.ts` runs axe-core's rules over all of it.
+**[docs/accessibility.md](docs/accessibility.md)** covers what is checked,
+what is let through on purpose, and what a person still has to check.
+
 ## Type
 
 Three typefaces, all served from denot.app itself: **Fraunces** for display,

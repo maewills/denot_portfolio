@@ -70,7 +70,8 @@ test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
     await page.goto("/");
     const folio = page.getByRole("region", { name: "Selected work" });
     await folio.scrollIntoViewIfNeeded();
-    await folio.getByRole("button", { name: "Sea-Buddies", exact: true }).click();
+    // a numeral is named by what it shows, then the work it opens (Folio.tsx)
+    await folio.getByRole("button", { name: "III Sea-Buddies", exact: true }).click();
     await expect(folio).toHaveAttribute("data-folio-index", "2");
     expect((await loaded(phoneOf(folio))).src).toMatch(fromNotion("work-phone.jpg"));
   });

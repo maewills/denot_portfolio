@@ -45,6 +45,14 @@ afterEach(() => {
 });
 
 describe("UnderLeafSection", () => {
+  it("is the page's footer landmark, its focus rings drawn in paper on its dark band", () => {
+    const strip = host.firstElementChild!;
+    expect(strip.tagName).toBe("SECTION");
+    expect(strip.getAttribute("role")).toBe("contentinfo");
+    // globals.css, .footer-strip :focus-visible
+    expect(strip.classList.contains("footer-strip")).toBe(true);
+  });
+
   it("lists the site's pages in order, a fleuron between each two", () => {
     const nav = host.querySelector("nav.footer-links")!;
     expect(nav.getAttribute("aria-label")).toBe(WORDS["footer.nav"]);

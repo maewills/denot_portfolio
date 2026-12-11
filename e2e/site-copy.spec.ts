@@ -86,7 +86,9 @@ test("the book and a case study say what Notion says", { tag: "@smoke" }, async 
   await expect(book).toContainText(words("book.project.starboard.hook"));
   // the proof, a figure and its line, is told in the book
   await expect(book).toContainText(words("book.project.starboard.proof.caption"));
-  await expect(book.getByRole("link", { name: "Read the Starboard Manifest case study" })).toHaveText(words("book.read"));
+  // the way into the case study, named by its own words and described by the work's name
+  const study = book.getByRole("link", { name: words("book.read"), exact: true });
+  await expect(study).toHaveAccessibleDescription("Starboard Manifest");
 
   // a case study, with the two rows an editor changed
   await page.goto("/work/repothem");

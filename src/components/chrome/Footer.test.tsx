@@ -29,6 +29,10 @@ beforeEach(() => {
 });
 
 describe("Footer", () => {
+  it("is the ground the leaf pile stands on, not the page's footer landmark (the strip under it is: UnderLeafSection.tsx)", () => {
+    expect(draw(false).getAttribute("role")).toBe("presentation");
+  });
+
   it("is a zero-height anchor on the ground's layer, the strip reaching up over the section above", () => {
     for (const mobile of [false, true]) {
       const footer = draw(mobile);

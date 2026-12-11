@@ -5,6 +5,7 @@ import Link from "next/link";
 import "./links.css";
 import { BioMotion } from "@/components/links/BioMotion";
 import { BioScene } from "@/components/links/BioScene";
+import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
@@ -54,7 +55,7 @@ export default async function LinksPage() {
   if (newest) links.splice(1, 0, { href: noteUrl(newest), label: newest.title, note: t("links.ui.latest"), latest: true });
   const profiles = profilesWithWords(t);
   return (
-    <main className="bio" data-track-location="links">
+    <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">

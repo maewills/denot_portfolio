@@ -92,7 +92,7 @@ export function CookieConsent({ words }: { words: Words }) {
       {/* A slip in a pocket, like the footer's: the heading is the slip's
           header row and the two choices are the site's two buttons, equal in reach. */}
       <div className="slip">
-        <h3 className="slip-head" style={{ margin: 0 }}>{t("cookie.title")}</h3>
+        <h2 className="slip-head" style={{ margin: 0 }}>{t("cookie.title")}</h2>
         <p className="cookie-body">
           {t("cookie.body")}{" "}
           {isReopen && (

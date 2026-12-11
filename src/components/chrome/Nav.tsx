@@ -296,8 +296,14 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
       </nav>
 
       {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner,
-          home page only, where the Festive pieces are */}
-      {home && <FestiveButton words={words} ref={bulbRef} />}
+          home page only, where the Festive pieces are. Its own landmark, so a
+          screen reader's list of the page's parts has it; outside the nav,
+          whose entrance may move it, as the bulb is fixed to the screen. */}
+      {home && (
+        <aside aria-label={t("nav.season.festive")}>
+          <FestiveButton words={words} ref={bulbRef} />
+        </aside>
+      )}
     </>
   );
 }

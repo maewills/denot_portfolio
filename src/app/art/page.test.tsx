@@ -112,7 +112,8 @@ describe("Birdie Jung's tracks", () => {
     [...music().querySelectorAll(".pg-tracks figure")].map((figure) => ({
       frame: figure.querySelector(".pg-mount")?.getAttribute("data-frame"),
       control: figure.querySelector(".pg-track-play")?.tagName.toLowerCase(),
-      label: figure.querySelector(".pg-track-play")?.getAttribute("aria-label"),
+      // what the control does, unseen, at the start of its name (ArtTrack.tsx)
+      label: figure.querySelector(".pg-track-play .sr-only")?.textContent,
       href: figure.querySelector("a.pg-track-play")?.getAttribute("href"),
       cover: figure.querySelector(".pg-track-cover img")?.getAttribute("src"),
       disc: Boolean(figure.querySelector(".pg-track-disc")),
@@ -126,7 +127,7 @@ describe("Birdie Jung's tracks", () => {
     expect(music().hasAttribute("data-tracks")).toBe(true);
     // no plate stands in for them
     expect(music().querySelector(".pg-plate")).toBeNull();
-    expect(science).toMatchObject({ frame: "ebony", control: "button", label: "Listen to 1015 Con Science (plays from Bandcamp)", disc: false, caption: "1015 Con Science" });
+    expect(science).toMatchObject({ frame: "ebony", control: "button", label: "Listen to 1015 Con Science", disc: false, caption: "1015 Con Science" });
     // its cover comes from this site, never from Bandcamp before play is pressed
     expect(science.cover).toMatch(/^\/media\/[^/]+\/1015-con-science\.jpg\?w=\d+$/);
     expect(drum).toMatchObject({ frame: "oak", control: "button", disc: true, caption: "Tonight\u2019s a drum" });

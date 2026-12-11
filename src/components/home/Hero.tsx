@@ -292,9 +292,10 @@ export function Hero({ words }: { words: Words }) {
           className="flex items-center gap-4 hero-prehead"
         >
           <span className="orn-fleuron" aria-hidden="true" />
+          {/* A shade deeper than ash: the picture's leaves pass under it (WCAG 1.4.3) */}
           <p
             className="text-caption font-medium tracking-widest uppercase whitespace-nowrap"
-            style={{ color: "var(--color-ash)", letterSpacing: "0.26em" }}
+            style={{ color: "var(--k-5e4426)", letterSpacing: "0.26em" }}
           >
             {t("hero.prehead")}
           </p>
@@ -380,9 +381,11 @@ export function Hero({ words }: { words: Words }) {
         style={{ zIndex: 20 }}
         aria-hidden="true"
       >
+        {/* Unheard (a screen reader has its own way down), but read: an
+            instruction, so it holds 4.5:1 (WCAG 1.4.3) */}
         <p
           className="text-xs font-medium tracking-widest uppercase"
-          style={{ color: "var(--color-mist)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
+          style={{ color: "var(--k-6b5030)", letterSpacing: "0.22em", fontFamily: "var(--font-sans)" }}
         >
           {t("hero.scroll")}
         </p>

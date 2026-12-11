@@ -230,9 +230,12 @@
   }
 }
 
+/* Its ring is inside it, in paper, as the site's primary button's
+   (globals.css, .btn-primary): the mask that notches its corners would cut
+   away a ring outside it (WCAG 2.4.7) */
 .visit:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-paper);
+  outline-offset: -6px;
 }
 
 /* A piece of an address, or the last word with its arrow: kept whole on

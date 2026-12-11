@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useId } from "react";
 
 import { illustrationFor } from "@/lib/site/illustrations";
 import { useSeason } from "@/lib/season/store";
@@ -83,25 +84,32 @@ function Visit({ project, interactive, t }: Pick<PageProps, "project" | "interac
   );
 }
 
-function Foot({ project, next, interactive, onNext, t }: Pick<PageProps, "project" | "next" | "interactive" | "onNext" | "t">) {
+/**
+ * The foot of a page: the way into the case study, and the way on to the
+ * next work. Each is named by its own visible words alone, so a voice
+ * command for what is on the screen finds it (WCAG 2.5.3); the case study
+ * link is described by the work's name (`named`, the page's heading), and
+ * the next work's name is part of its button.
+ */
+function Foot({ project, next, interactive, onNext, t, named }: Pick<PageProps, "project" | "next" | "interactive" | "onNext" | "t"> & { named: string }) {
   return (
     <div className={styles.foot}>
       {interactive ? (
-        <Link className={styles.read} href={workUrl(project)} scroll={false} aria-label={fillIn(t("book.read.label"), { name: project.name })}>
+        <Link className={styles.read} href={workUrl(project)} scroll={false} aria-describedby={named}>
           {t("book.read")}
         </Link>
       ) : (
         <span className={styles.read}>{t("book.read")}</span>
       )}
+      {/* The space parts "Next" from the name for a screen reader; on the
+          page they are stacked, and it takes no room. */}
       {next && interactive ? (
-        <button type="button" className={styles.catch} onClick={onNext} aria-label={fillIn(t("book.catch.label"), { name: next.name })}>
-          <small>{t("book.catch.next")}</small>
-          {next.name}
+        <button type="button" className={styles.catch} onClick={onNext}>
+          <small>{t("book.catch.next")}</small> {next.name}
         </button>
       ) : (
         <span className={`${styles.catch} ${styles.catchEnd}`}>
-          <small>{next ? t("book.catch.next") : t("book.catch.end")}</small>
-          {next ? next.name : t("book.catch.finis")}
+          <small>{next ? t("book.catch.next") : t("book.catch.end")}</small> {next ? next.name : t("book.catch.finis")}
         </span>
       )}
     </div>
@@ -129,6 +137,7 @@ export function ShotPage({ project, index, count, t, interactive = true }: PageP
 
 /** Right page of a spread: what it is, why it exists, and one proof. */
 export function StoryPage({ project, index, next, t, interactive = true, onNext }: PageProps) {
+  const named = useId();
   return (
     <div className={`${styles.page} ${styles.recto}`}>
       <div className={`${styles.pad} ${styles.spread}`}>
@@ -137,7 +146,9 @@ export function StoryPage({ project, index, next, t, interactive = true, onNext 
           <span>{roman(index + 1)}</span>
         </p>
         <div>
-          <h3 className={styles.name}>{project.name}</h3>
+          <h3 id={named} className={styles.name}>
+            {project.name}
+          </h3>
           <p className={styles.meta}>{`${project.tagline} · ${project.year} · ${project.role}`}</p>
         </div>
         <p className={styles.hook}>{project.hook}</p>
@@ -151,7 +162,7 @@ export function StoryPage({ project, index, next, t, interactive = true, onNext 
             {project.proof.caption && <span>{project.proof.caption}</span>}
           </div>
         )}
-        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
+        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} named={named} />
       </div>
     </div>
   );
@@ -159,6 +170,7 @@ export function StoryPage({ project, index, next, t, interactive = true, onNext 
 
 /** The whole work on one page, for phones. */
 export function PhonePage({ project, index, count, next, t, interactive = true, onNext }: PageProps) {
+  const named = useId();
   return (
     <div className={`${styles.page} ${styles.single}`}>
       <div className={styles.pad}>
@@ -168,11 +180,13 @@ export function PhonePage({ project, index, count, next, t, interactive = true, 
         </p>
         <Stagebox project={project} eager={!interactive} t={t} />
         <div>
-          <h3 className={styles.name}>{project.name}</h3>
+          <h3 id={named} className={styles.name}>
+            {project.name}
+          </h3>
           <p className={styles.hook}>{project.hook}</p>
           <Visit project={project} interactive={interactive} t={t} />
         </div>
-        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} />
+        <Foot project={project} next={next} interactive={interactive} onNext={onNext} t={t} named={named} />
       </div>
     </div>
   );

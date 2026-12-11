@@ -163,14 +163,15 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
             <ol className={styles.nums}>
               {projects.map((project, i) => (
                 <li key={project.id}>
+                  {/* Named by its numeral, as it reads on the screen, and then the work (WCAG 2.5.3) */}
                   <button
                     type="button"
                     className={styles.num}
-                    aria-label={project.name}
                     aria-current={i === index ? "true" : undefined}
                     onClick={() => goTo(i)}
                   >
                     {roman(i + 1)}
+                    <span className={styles.sr}> {project.name}</span>
                   </button>
                 </li>
               ))}

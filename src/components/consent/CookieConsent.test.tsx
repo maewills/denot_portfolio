@@ -58,6 +58,16 @@ describe("CookieConsent", () => {
     expect(banner()).toBeNull();
   });
 
+  it("is a landmark of its own, headed at the level after the page's title", () => {
+    reopen();
+    expect(banner()!.getAttribute("role")).toBe("region");
+    expect(banner()!.getAttribute("aria-label")).toBe(DEFAULT_COPY["cookie.region.label"]);
+    // an h2: an h3 skipped a level on a page whose next heading is its h1's (WCAG 1.3.1)
+    const heading = banner()!.querySelector(".slip-head")!;
+    expect(heading.tagName).toBe("H2");
+    expect(heading.textContent).toBe(DEFAULT_COPY["cookie.title"]);
+  });
+
   it("reopened as it slides out, stays, and slides in afresh", () => {
     reopen();
     decline();

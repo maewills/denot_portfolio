@@ -69,7 +69,10 @@ export function Footer() {
   const pileTopOffset = strip.overFooter - pileH;
 
   return (
+    // The ground the leaf pile stands on: a picture, not the page's footer,
+    // whose landmark is the strip under it (UnderLeafSection.tsx)
     <footer
+      role="presentation"
       style={{
         /* Zero-height transparent anchor: the pile container uses a
            negative top to climb up over the before/after section above.
