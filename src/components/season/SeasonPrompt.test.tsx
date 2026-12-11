@@ -259,15 +259,27 @@ describe("changing season while it is out answers it", () => {
     expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
   });
 
-  it("gives the keyboard back to the picker", () => {
-    const picker = document.body.appendChild(document.createElement("div"));
-    picker.setAttribute("data-season-controls", "nav");
-    picker.innerHTML = '<fieldset class="season-picker"><input type="radio" name="s" checked></fieldset>';
-    out();
-    seasonSwitch().focus();
-    act(() => seasonSwitch().click());
-    expect(document.activeElement).toBe(picker.querySelector("input"));
-  });
+  // The picker as SeasonControls.tsx draws it: the desktop's radios and the
+  // phone's one glyph, only one of them drawn at a time.
+  for (const drawn of ["radio", "glyph"] as const) {
+    it(`gives the keyboard back to the picker, to whichever is drawn (${drawn === "radio" ? "a desktop's radio" : "a phone's one glyph"})`, () => {
+      const picker = document.body.appendChild(document.createElement("div"));
+      picker.setAttribute("data-season-controls", "nav");
+      picker.innerHTML =
+        '<div class="season-picker"><fieldset><input type="radio" name="s"><input type="radio" name="s" checked></fieldset>' +
+        '<button type="button" class="season-turn"></button></div>';
+      const control = drawn === "radio" ? picker.querySelector("input:checked")! : picker.querySelector(".season-turn")!;
+      const rects = vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function (this: HTMLElement) {
+        return (this === control ? [{}] : []) as unknown as DOMRectList;
+      });
+      out();
+      seasonSwitch().focus();
+      act(() => seasonSwitch().click());
+      expect(document.activeElement).toBe(control);
+      rects.mockRestore();
+      picker.remove();
+    });
+  }
 });
 
 describe("where the keyboard is as it drops", () => {

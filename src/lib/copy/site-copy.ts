@@ -62,6 +62,9 @@ const WRITTEN = {
   "nav.season.winter": "Winter",
   "nav.season.spring": "Spring",
   "nav.season.summer": "Summer",
+  // On a phone the picker is one glyph, tapped through the seasons: its name
+  // to a screen reader, {season} the one it shows and {next} the next tap's
+  "nav.season.turn": "Season: {season}. Tap for {next}",
   "nav.season.festive": "Festive",
   "nav.season.festive.autumn": "Eyes, jack-o'-lanterns and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",

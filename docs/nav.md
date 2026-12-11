@@ -25,13 +25,14 @@ The logo on the left, the season picker in the middle, the menu button on
 the right. The bar keeps the desktop's three columns, the outer two of
 equal width, and the picker takes the middle one, so it sits at the centre
 of the screen, and the opening bookmark hangs from it there
-([seasons.md](seasons.md)). On the narrowest phones (320 px) the outer
-columns give way and the picker sits a little right of centre, 16 px clear
-of the logo, rather than touch it. The picker is drawn as on a desktop
-(under 360 px its glyphs a little smaller), and each season is still a
-target a thumb can find: its radio runs above and below the pill to 44 px
-tall (`seasons.css`, "Picker"). So a season is one tap away, with no menu
-to open first. It stays in the bar while the menu is open.
+([seasons.md](seasons.md)), on the narrowest phones (320 px) too. On a
+phone the picker is one glyph, the season shown, a round 44 px button a
+thumb can find, with four dots under it; each tap turns it on to the next
+season, chosen once a ring has closed round it (`SeasonControls.tsx`;
+[seasons.md](seasons.md), "What a visitor sees"). So a season is a tap or
+two away, with no menu to open first. It stays in the bar while the menu is
+open. (Until 11 December 2026 it was the desktop's four glyphs in a pill,
+each a radio run to 44 px tall; that was more than the bar needed.)
 
 Once the page has scrolled, or while the menu is open, the bar has its
 paper and says so (`data-paper` on the nav); the picker then takes the
@@ -84,8 +85,10 @@ While it is open:
 - `<html>` carries `data-menu="open"`, which the styles above key on.
 
 The words are Site Copy slots: `nav.links.*`, `nav.menu.open`,
-`nav.menu.close`, `nav.menu.contents` and `nav.season.label` (the
-picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
+`nav.menu.close`, `nav.menu.contents`, `nav.season.label` (the
+picker's name, read out by a screen reader) and `nav.season.turn` (the
+phone's one glyph's name, "Season: {season}. Tap for {next}")
+([site-copy.md](site-copy.md)).
 
 ## Where the code is
 
@@ -95,7 +98,7 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
 | `src/components/chrome/nav-links.ts` | The links, where each points from the page it is on, and which is current |
 | `src/lib/motion/page-hold.ts` | Holding the page still and out of reach under the sheet |
 | `src/app/globals.css`, "The phone menu" | The sheet, the contents page, and what `data-menu` changes |
-| `src/components/season/SeasonControls.tsx` | The season picker, in the bar at every width |
+| `src/components/season/SeasonControls.tsx` | The season picker, in the bar at every width: four bare glyphs on a desktop, one tapped through on a phone |
 
 ## Tests
 
@@ -108,10 +111,11 @@ picker's name, read out by a screen reader) ([site-copy.md](site-copy.md)).
   phone menu" (one sheet with the bar, to the foot of the screen; the
   chapters, their numbers and size; no picker on it; the picker in the bar
   at 390 x 844, 375 x 667, 320 x 568 and 740 x 360, on the menu button's
-  middle line, at the centre of the screen (within 16 px at 320), at least
-  16 px from the logo and from the menu button's lines,
-  each season 44 px tall, and a tap changing the season with the menu
-  closed and open; at 390 x 844, 375 x 667 and 320 x 568, every part on
+  middle line, at the centre of the screen (within 1 px, at 320 too), at
+  least 16 px from the logo and from the menu button's lines, one 44 px
+  glyph with its dots in the bar and none of the desktop's radios drawn,
+  and tapping through to a season changing it with the menu closed and
+  open; at 390 x 844, 375 x 667 and 320 x 568, every part on
   the logo's left edge, Contents's rules, a sprig 10 px into each corner
   and nothing touching them, no scrolling, the paper running on below; the
   page held still and out of reach, and given back where it was; Escape

@@ -215,11 +215,11 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
           {/* Right side: on a phone its pieces stand in the bar's columns
               themselves (display: contents), the picker in the middle one */}
           <div className="flex items-center gap-4 justify-self-end max-md:contents">
-            {/* Season picker: in the bar at every width, so a season is one
-                tap away; on a phone at the centre of the bar, where the
-                opening bookmark hangs from it */}
+            {/* Season picker: in the bar at every width, so a season is a
+                tap or two away; on a phone one glyph at the centre of the
+                bar, where the opening bookmark hangs from it */}
             <div ref={seasonRef} data-enter="" className="season-slot flex max-md:justify-self-center">
-              <SeasonControls id="nav" words={words} />
+              <SeasonControls id="nav" words={words} bookmark={home} />
             </div>
 
             {/* Available badge: gives way to the picker until there is room for both */}

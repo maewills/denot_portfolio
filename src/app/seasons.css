@@ -15,61 +15,160 @@
   gap: 0.75rem;
 }
 
+/* SeasonControls.tsx draws both pickers; one shows at each width. On a
+   desktop, the four glyphs, bare (`.season-glyphs`); on a phone, one glyph a
+   tap turns on (`.season-turn`). The wrapper is the bookmark's clasp, at
+   every width (below, "Opening bookmark"): a band of slip paper while it is
+   out, and nothing to see otherwise. */
 .season-picker {
+  position: relative;
   display: flex;
-  gap: 2px;
-  margin: 0;
-  padding: 3px;
-  border: 1px solid var(--color-rule);
+  align-items: center;
+  height: 32px;
+  padding: 0 4px;
   border-radius: 999px;
-  min-inline-size: 0;
-  transition: background-color 0.5s;
+  transition: background-color 0.5s, box-shadow 0.5s;
 }
 /* Once the bar has its paper (scrolled, or the phone menu open: Nav.tsx),
-   so has the pill, and nothing shows that did not: but the hero's title,
+   so has the picker, and nothing shows that did not: but the hero's title,
    rising into the bar on a phone while still large (TitleFlight.tsx),
    passes behind the picker at the bar's centre, as the bookmark's ribbon
-   does, rather than through its glyphs. */
+   does, rather than through its glyph. */
 nav[data-paper] .season-picker {
   background-color: var(--nav-bg);
 }
-.season-picker label {
-  cursor: pointer;
+
+/* ── On a desktop: the glyphs, bare ──
+   No pill and no disc: the season shown is drawn in its own deep colour,
+   with a dot of its accent under it, and the others are quiet. Each lifts
+   and darkens under the pointer and says its name below; the keyboard's
+   focus does the same, ringed. Each is a radio 30 px wide and 44 tall,
+   taller than the band, running into the bar's paper above and below. */
+.season-glyphs {
   position: relative;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
 }
-.season-picker input {
+.season-glyphs label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 44px;
+  cursor: pointer;
+}
+.season-glyphs input {
   position: absolute;
   inset: 0;
   opacity: 0;
   margin: 0;
   cursor: pointer;
 }
-.season-picker span {
+.season-glyph {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   color: var(--color-ash);
-  transition: background-color 0.25s, color 0.25s;
+  opacity: 0.62;
+  transition: color 0.25s, opacity 0.25s, transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
-.season-picker svg {
-  width: 18px;
-  height: 18px;
+.season-glyph svg,
+.season-turn-glyphs svg {
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.season-picker input:checked + span {
-  background: var(--season-deep);
-  color: var(--color-paper);
+.season-glyphs input:focus-visible + .season-glyph,
+.season-glyphs [data-lit] .season-glyph {
+  color: var(--color-ink);
+  opacity: 1;
+  transform: translateY(-2px);
 }
-.season-picker input:focus-visible + span {
+/* Only where there is a pointer to rest: a tap on a tablet leaves no hover behind */
+@media (hover: hover) {
+  .season-glyphs label:hover .season-glyph {
+    color: var(--color-ink);
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  .season-glyphs label:hover .season-tip {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 0.12s;
+  }
+}
+.season-glyphs input:checked + .season-glyph {
+  color: var(--season-deep);
+  opacity: 1;
+}
+.season-glyphs input:focus-visible + .season-glyph {
   outline: 2px solid var(--color-pumpkin);
   outline-offset: 2px;
 }
+/* The dot under the season shown, which runs to a newly chosen one; in the
+   invite it runs under each glyph in turn, then home. --at is the glyph it
+   is under, counted from 0; each glyph is 34 px on from the last. */
+.season-dot {
+  position: absolute;
+  top: 35px;
+  left: 13px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--season-accent);
+  pointer-events: none;
+  transform: translateX(calc(var(--at, 0) * 34px));
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1), background-color 0.5s, opacity 0.3s;
+}
+.season-picker[data-inviting] .season-dot {
+  transition-duration: 0.22s;
+}
+/* Its name, under it, to a pointer resting on it or the keyboard's focus */
+.season-tip {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% -3px;
+  padding: 5px 7px 4px;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  background: var(--color-slip);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, translate 0.18s;
+}
+.season-glyphs input:focus-visible ~ .season-tip {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.12s;
+}
+
+/* ── On a phone: one glyph, tapped through ── (drawn there, below) */
+.season-turn {
+  display: none;
+}
+
+/* The bookmark's leaf has landed on the picker: a ripple of the season's
+   accent round it (use-leaf-arrival.ts). On a phone the invite starts with
+   one (below). */
 .season-picker.season-ping {
   animation: season-ping 1.1s ease-out 2;
 }
@@ -138,30 +237,136 @@ nav[data-paper] .season-picker {
 }
 
 /* On a phone it sits at the centre of the bar, between the logo and the
-   menu button (Nav.tsx, the bar's middle column), drawn as on a desktop,
-   and the opening bookmark hangs from it there, down the middle of the
-   screen. Each season is still a target a thumb can find, 44 px tall: its
-   radio, which takes the tap, runs 6 px above and below the pill, into the
-   bar's empty paper. */
+   menu button (Nav.tsx, the bar's middle column), and the opening bookmark
+   hangs from it there, down the middle of the screen. It is one glyph, the
+   season shown, in its deep colour: a round 44 px target. Each tap turns it
+   on to the next season, the new glyph turning in as the old turns away; a
+   ring of the season's accent closes round it while it waits for another
+   tap (--hold, TURN_HOLD_MS in src/lib/season/picker.ts), and then the
+   season is chosen. Four dots under it say which of the four it shows. */
 @media (max-width: 767.98px) {
-  .season-picker input {
-    inset: -6px 0;
+  .season-picker {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .season-glyphs {
+    display: none;
+  }
+  .season-turn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--season-deep);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s, color 0.5s;
+  }
+  .season-turn:active {
+    transform: scale(0.92);
+  }
+  .season-turn:focus-visible {
+    outline: 2px solid var(--color-pumpkin);
+    outline-offset: 1px;
+  }
+  .season-turn-glyphs {
+    display: grid;
+  }
+  .season-turn-glyphs > span {
+    grid-area: 1 / 1;
+    display: grid;
+    opacity: 0;
+  }
+  .season-turn-glyphs > span[data-on] {
+    opacity: 1;
+  }
+  .season-turn-glyphs svg {
+    width: 20px;
+    height: 20px;
+  }
+  .season-turn[data-turning] .season-turn-glyphs > span[data-on] {
+    animation: season-turn-in 0.38s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .season-turn[data-turning] .season-turn-glyphs > span[data-gone] {
+    animation: season-turn-out 0.3s ease-in;
+  }
+  .season-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+    pointer-events: none;
+  }
+  .season-ring circle {
+    fill: none;
+    stroke: var(--season-accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: season-ring-close var(--hold) linear forwards;
+  }
+  .season-dots {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .season-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-rule);
+    transition: background-color 0.2s;
+  }
+  .season-dots i[data-on] {
+    background: var(--season-deep);
+  }
+  /* The invite: two fine rings of the season's accent spread from it, one
+     after the other, as the glyph turns through the seasons (within
+     INVITE_MS, src/lib/season/picker.ts, when they are taken away) */
+  .season-picker[data-inviting]::before,
+  .season-picker[data-inviting]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--season-accent);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: season-sonar 0.65s ease-out both;
+  }
+  .season-picker[data-inviting]::after {
+    animation-delay: 0.35s;
   }
 }
-/* On the narrowest phones (320 px, an iPhone SE's first size), a little
-   smaller, so the pill keeps clear of the logo; still 44 px tall to tap */
-@media (max-width: 359.98px) {
-  .season-picker span {
-    width: 28px;
-    height: 28px;
-  }
-  .season-picker svg {
-    width: 16px;
-    height: 16px;
-  }
-  .season-picker input {
-    inset: -8px 0;
-  }
+@keyframes season-sonar {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes season-turn-in {
+  from { opacity: 0; transform: rotate(-100deg) scale(0.5); }
+}
+@keyframes season-turn-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: rotate(70deg) scale(0.6); }
+}
+@keyframes season-ring-close {
+  to { stroke-dashoffset: 0; }
 }
 
 /* ── Festive: a lightbulb in the corner ───────────────────────────────── */
@@ -535,6 +740,12 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   background: var(--color-slip);
   box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
 }
+/* On a phone the clasp is round, the one glyph in it. The dots under the
+   season, which would lie on the band's edge and over the ribbon, give way
+   while it is out: the season is the one glyph drawn deep. */
+nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season-dot) {
+  opacity: 0;
+}
 /* While it unrolls: the rest of the sheet, still rolled up */
 .season-bookmark .bm-roll {
   position: absolute;
@@ -888,6 +1099,9 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   .season-bat,
   .season-bat img,
   .season-picker.season-ping,
+  .season-picker[data-inviting]::before,
+  .season-picker[data-inviting]::after,
+  .season-turn[data-turning] .season-turn-glyphs > span,
   .festive-button[aria-checked="true"] .festive-bulb,
   .festive-button[data-nudging],
   .festive-button[data-nudging] .festive-ring {
@@ -895,8 +1109,17 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   }
   .festive-button,
   .festive-bulb,
-  .festive-ring {
+  .festive-ring,
+  .season-glyph,
+  .season-dot,
+  .season-turn {
     transition: none;
+  }
+  /* The ring is there while a tap's season waits to be chosen, drawn whole */
+  .season-ring circle {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.6;
   }
   .festive-sparks {
     display: none;

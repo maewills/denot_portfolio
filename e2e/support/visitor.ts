@@ -2,7 +2,8 @@ import { expect, type Page } from "@playwright/test";
 
 /**
  * A visitor who has answered the cookie banner (essential only) and the
- * season bookmark already, with anything in `stored` in their localStorage
+ * season bookmark already, and seen the picker's invite as often as it plays,
+ * with anything in `stored` in their localStorage
  * too. With `season`, they are looking at that season as a visitor who picked
  * it with the picker would be: the seasons turned on (`denot-season`
  * "follow") and `season` previewed in this tab, on screen, so it holds
@@ -19,6 +20,8 @@ export async function returning(page: Page, stored: Record<string, string> = {},
         window.localStorage.setItem("analytics-consent", "false");
         window.localStorage.setItem("cookie-consent", "essential");
         window.localStorage.setItem("denot-season-asked", "1");
+        // and has seen the picker's invite as often as it plays (src/lib/season/picker.ts)
+        window.localStorage.setItem("denot-season-invited", "3");
         for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
         if (season) {
           window.localStorage.setItem("denot-season", "follow");

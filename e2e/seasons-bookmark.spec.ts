@@ -3,7 +3,7 @@ import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
 import { AnalyticsRecorder, LIVE, acceptAll, banner } from "./support/analytics";
 import { animationsDone, frames, hydrated, jumpBy, runClock, runPast, scrollRest } from "./support/settle";
-import { html, bookmark, navControls, pick, bulb, startsAgain, watchBookmark, noBookmark, bookmarkAnimated } from "./support/seasons";
+import { html, bookmark, navControls, pick, bulb, startsAgain, watchBookmark, noBookmark, bookmarkAnimated, turnButton } from "./support/seasons";
 
 /**
  * The bookmark: the keyboard, where it hangs, how it rolls itself up when
@@ -136,9 +136,12 @@ test.describe("the bookmark hangs from the top of the page", () => {
       expect(Math.abs(at.headband.middle - at.picker!.middle)).toBeLessThanOrEqual(1);
       expect(at.ribbon.top).toBe(0);
       expect(at.paper.top).toBeGreaterThanOrEqual(at.nav.bottom - 1);
-      // Centred on the screen; on the narrowest phone it gives way to the
-      // logo by a little rather than touch it (the bar's middle column).
-      expect(Math.abs(at.ribbon.middle - width / 2)).toBeLessThanOrEqual(width >= 375 ? 1 : 16);
+      // Centred on the screen, on the narrowest phone too.
+      expect(Math.abs(at.ribbon.middle - width / 2)).toBeLessThanOrEqual(1);
+      // The clasp is round there, the one glyph in it; its dots give way to the ribbon.
+      const clasp = await navControls(page).locator(".season-picker").evaluate((el) => ({ radius: getComputedStyle(el).borderRadius, width: el.getBoundingClientRect().width }));
+      expect(clasp).toEqual({ radius: "50%", width: 44 });
+      await expect(navControls(page).locator(".season-dots")).toHaveCSS("opacity", "0");
       const sheet = await bookmark(page).boundingBox();
       expect(sheet!.x).toBeGreaterThanOrEqual(0);
       expect(sheet!.x + sheet!.width).toBeLessThanOrEqual(width);
@@ -416,6 +419,15 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
       await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
       expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "escape" });
+    });
+
+    test("on a phone, Escape gives the keyboard back to the picker's one glyph", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await bookmarkOut(page);
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(sheet(page)).toHaveCount(0);
+      await expect(turnButton(page)).toBeFocused();
     });
   });
 

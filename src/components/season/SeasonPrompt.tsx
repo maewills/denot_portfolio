@@ -16,6 +16,13 @@ import { canAnimate, rollUp, unroll } from "./bookmark-motion";
 import { useLeafArrival, type Clasp } from "./use-leaf-arrival";
 
 const PICKER = '[data-season-controls="nav"] .season-picker';
+/**
+ * The picker's control the keyboard goes back to: the season's own radio on
+ * a desktop, the one glyph on a phone (SeasonControls.tsx), whichever is
+ * drawn.
+ */
+const pickerControl = () =>
+  [...document.querySelectorAll<HTMLElement>(`${PICKER} input:checked, ${PICKER} .season-turn`)].find((el) => el.getClientRects().length > 0);
 
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
@@ -205,7 +212,7 @@ export function SeasonPrompt({ words }: { words: Words }) {
     const focusInside = !card || active === document.body || card.contains(active);
     if (ANSWERED.has(how)) {
       // Answered: the keyboard goes back to the picker.
-      if (focusInside) document.querySelector<HTMLElement>(`${PICKER} input:checked`)?.focus({ preventScroll: true });
+      if (focusInside) pickerControl()?.focus({ preventScroll: true });
     } else if (card?.contains(active)) {
       // Browsing on: the focus is let go, never handed to the picker, where
       // the next arrow key (say, after scrolling with Space) would change

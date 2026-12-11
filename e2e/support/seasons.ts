@@ -6,13 +6,38 @@
 import { expect, type Page } from "@playwright/test";
 
 import { AFTER_BANNER_MS, PING_BEFORE_MS, PROMPT_AFTER_MS } from "../../src/lib/season/bookmark-stay";
+import { TURN_HOLD_MS } from "../../src/lib/season/picker";
+import { SEASONS } from "../../src/lib/season/season";
 import { FLIGHT_MS } from "../../src/components/season/bookmark-motion";
-import { runPast } from "./settle";
+import { runClock, runPast } from "./settle";
 
 export const html = (page: Page) => page.locator("html");
 export const bookmark = (page: Page) => page.getByRole("dialog", { name: /Autumn\s*is where/i });
 export const navControls = (page: Page) => page.locator('[data-season-controls="nav"]');
-export const pick = (page: Page, season: string) => navControls(page).getByRole("radio", { name: season }).click({ force: true });
+/** On a phone, the picker's one glyph, each tap turning it on to the next season (SeasonControls.tsx). */
+export const turnButton = (page: Page) => navControls(page).locator(".season-turn");
+/** The season a phone's one glyph shows, lower case. */
+export const glyphShown = (page: Page) =>
+  turnButton(page).evaluate((button, seasons) => {
+    const glyphs = [...button.querySelectorAll(".season-turn-glyphs > span")];
+    return seasons[glyphs.findIndex((glyph) => glyph.hasAttribute("data-on"))];
+  }, [...SEASONS]);
+
+/**
+ * Picks `season` with the picker, as a visitor would: on a desktop, its
+ * radio; on a phone, the one glyph, tapped on until it shows `season`,
+ * which is chosen TURN_HOLD_MS after the last tap. That wait is on the
+ * page's own clock: a spec that has installed Playwright's (`clock`) runs it
+ * on; otherwise it passes as it would for the visitor.
+ */
+export async function pick(page: Page, season: string, { clock = false } = {}) {
+  const radio = navControls(page).getByRole("radio", { name: season });
+  if (await radio.isVisible()) return radio.click({ force: true });
+  const want = season.toLowerCase();
+  for (let taps = 0; taps < SEASONS.length && (await glyphShown(page)) !== want; taps++) await turnButton(page).click();
+  expect(await glyphShown(page)).toBe(want);
+  if (clock) await runClock(page, TURN_HOLD_MS);
+}
 /** Festive: the lightbulb in the bottom right-hand corner. */
 export const bulb = (page: Page) => page.locator("[data-festive-button]");
 
