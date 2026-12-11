@@ -67,7 +67,6 @@ const WRITTEN = {
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
-  "nav.season.prompt.update.inSeason": "You're already in season",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",
@@ -267,7 +266,7 @@ const WRITTEN = {
   "privacy.cookies.essential.label": "Essential Cookies:",
   "privacy.cookies.essential": "Required for the website to function properly.",
   "privacy.cookies.season.label": "Season:",
-  "privacy.cookies.season": "If you pick a season or switch on Festive decorations, that choice is remembered in your browser, with the month you made it in, so the site looks the same on your next visit. Once that season is over, the site follows the seasons for you until you choose again. It is not a cookie, it is never sent to us or anyone else, and clearing your browser's site data removes it.",
+  "privacy.cookies.season": "If you change the season, your browser remembers that you would like the site to follow the seasons, and every visit after that opens in the season where you are, by your own clock and time zone. A season you pick to look at lasts until you close the tab or have been away from it for half an hour. If you switch on Festive decorations, that is remembered too. None of this is a cookie, it is never sent to us or anyone else, and clearing your browser's site data removes it.",
   "privacy.cookies.analytics.label": "Analytics Cookies:",
   "privacy.cookies.analytics": "Help us understand how visitors interact with our website. These are optional, are only set if you click “Accept All”, and are never used for advertising.",
   "privacy.cookies.posthog.label": "PostHog",

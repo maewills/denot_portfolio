@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { EVENTS, track } from "@/lib/analytics";
 import { DEFAULT_SEASON, THEME_COLOR, seasonOrDefault, type Season } from "./season";
-import { CHOSEN_IN_KEY, FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
+import { FESTIVE_KEY, SEASON_KEY, readFestive, readStoredSeason, writeFestive, writeStoredSeason } from "./storage";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { session } from "@/lib/safe-storage";
 
@@ -104,12 +104,10 @@ function emit(): void {
  */
 export function subscribeToSeason(listener: () => void): () => void {
   listeners.add(listener);
-  // Another tab changed its mind: follow it. A season chosen there is stored
-  // with its month, and choosing again the season already stored changes only
-  // the month (winter in December, winter again in March), so either key
-  // can be the news: the season to show is read afresh.
+  // Another tab turned the seasons on: this one follows them too, unless it
+  // is previewing a season of its own (a preview is for its tab alone).
   const onStorage = (event: StorageEvent) => {
-    if (event.key === SEASON_KEY || event.key === CHOSEN_IN_KEY) {
+    if (event.key === SEASON_KEY) {
       const season = readStoredSeason();
       if (season) applySeason(season);
     }
@@ -155,19 +153,19 @@ function applyFestive(on: boolean): void {
 }
 
 /**
- * Put the visitor's stored season and Festive back on <html>, if anything has
- * taken them off. The boot script writes them before the first paint, but
- * React owns <html>: whenever it has to draw the page again in the browser
- * (a hydration that fails), it writes back the server's autumn and Festive
- * off. SeasonKeeper calls this on mounting, before the browser paints, so a
+ * Put the visitor's season and Festive back on <html>, if anything has taken
+ * them off. The boot script writes them before the first paint, but React
+ * owns <html>: whenever it has to draw the page again in the browser (a
+ * hydration that fails), it writes back the server's autumn and Festive off.
+ * SeasonKeeper calls this on mounting, before the browser paints, so a
  * visitor never loses their season, or sees it flicker.
  *
- * It also moves the page on to a new season: a choice holds for the season
- * it was made in (readStoredSeason), so a page left open as the season turns
- * shows the new one when the visitor comes back to it (SeasonKeeper calls
- * this again then). Never while a change of season is on its way (dusk, or
- * the page starting again): that change is the visitor's. Returns whether
- * anything had to be put back.
+ * It also moves a page left open on: to the new season outside, as the
+ * seasons turn, for a visitor following them; and from a preview whose visit
+ * is over (its tab away for VISIT_GAP_MS) to the season outside, or autumn.
+ * SeasonKeeper calls this again as the visitor comes back to the page. Never while a
+ * change of season is on its way (dusk, or the page starting again): that
+ * change is the visitor's. Returns whether anything had to be put back.
  */
 export function restoreStoredSeason(): boolean {
   if (pending !== null) return false;
@@ -202,7 +200,11 @@ export function useFestive(): boolean {
 }
 
 /**
- * Change season. With motion allowed the change passes through night: dusk
+ * Change season, with the picker or the bookmark's switch. It turns the
+ * seasons on for good, and previews `next` for the rest of the visit unless
+ * it is the season outside (writeStoredSeason).
+ *
+ * With motion allowed the change passes through night: dusk
  * falls, the season swaps under the dark, day breaks (SeasonNight). With
  * reduced motion, or if nothing answers the night event, it swaps at once.
  *

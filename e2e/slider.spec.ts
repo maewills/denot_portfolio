@@ -218,7 +218,7 @@ test.describe("the page's words, clear of the ground", () => {
     test(`in ${season}: the ground covers no word, and the flower in the corner none either`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await returning(page, { "denot-season": season });
+      await returning(page, {}, { season });
       for (const [width, height] of WINDOWS) {
         const where = `${width} x ${height}`;
         await atTheFoot(page, width, height);
@@ -253,7 +253,7 @@ test.describe("the page's words, clear of the ground", () => {
   }
 
   test("the panel is the window's height in a usual window, and grows in a short one only as far as the words need", async ({ page }) => {
-    await returning(page, { "denot-season": "autumn" });
+    await returning(page, {}, { season: "autumn" });
     for (const [width, height, grows] of [[1440, 900, false], [1920, 1080, false], [390, 844, false], [1280, 720, true], [1440, 700, true]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/");

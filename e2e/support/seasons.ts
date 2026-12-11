@@ -5,7 +5,8 @@
  */
 import { expect, type Page } from "@playwright/test";
 
-import { AFTER_BANNER_MS, PROMPT_AFTER_MS } from "../../src/lib/season/bookmark-stay";
+import { AFTER_BANNER_MS, PING_BEFORE_MS, PROMPT_AFTER_MS } from "../../src/lib/season/bookmark-stay";
+import { FLIGHT_MS } from "../../src/components/season/bookmark-motion";
 import { runPast } from "./settle";
 
 export const html = (page: Page) => page.locator("html");
@@ -66,7 +67,7 @@ export async function watchBookmark(page: Page) {
  * flight, which would have set the leaf flying at once.
  */
 export async function noBookmark(page: Page) {
-  await runPast(page, PROMPT_AFTER_MS + AFTER_BANNER_MS + 2_500);
+  await runPast(page, PROMPT_AFTER_MS + AFTER_BANNER_MS + FLIGHT_MS + PING_BEFORE_MS + 1_000);
   await expect(bookmark(page)).toHaveCount(0);
   const flying = await page.locator(".season-guide").evaluateAll((leaves) => leaves.reduce((n, leaf) => n + leaf.getAnimations().length, 0));
   expect(flying).toBe(0);

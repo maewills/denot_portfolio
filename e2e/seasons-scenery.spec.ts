@@ -74,7 +74,7 @@ test.describe("the \"How we work\" band's picture", () => {
     for (const [device, viewport] of [["a phone", PHONE], ["a desktop", { width: 1280, height: 800 }]] as const) {
       test(`on ${device} in ${season}, it covers the screen, never the whole band`, async ({ page }) => {
         await page.setViewportSize(viewport);
-        await returning(page, { "denot-season": season });
+        await returning(page, {}, { season });
         await page.goto("/");
         const band = page.locator("#about");
         const picture = band.locator(".season-band-bg");
@@ -107,7 +107,7 @@ test.describe("the \"How we work\" band's picture", () => {
 
   test("on a phone, it holds still as the words scroll over it", async ({ page }) => {
     await page.setViewportSize(PHONE);
-    await returning(page, { "denot-season": "spring" });
+    await returning(page, {}, { season: "spring" });
     await page.goto("/");
     await pictureOnly(page);
     await pictureReady(page);
@@ -125,7 +125,7 @@ test.describe("the \"How we work\" band's picture", () => {
 
   test("on a phone, it shows only inside the band", async ({ page }) => {
     await page.setViewportSize(PHONE);
-    await returning(page, { "denot-season": "autumn" });
+    await returning(page, {}, { season: "autumn" });
     await page.goto("/");
     await pictureOnly(page);
     // and nothing else on the page: past the band's edge only the page's own
@@ -164,7 +164,7 @@ test.describe("the \"How we work\" band's picture", () => {
 
 test.describe("summer's dandelion seeds", () => {
   test("drift for about nine seconds, then fade away for good", async ({ page }) => {
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     // The drift keeps its own time by the frames it draws: the page's clock
     // runs it on, a frame at a time (runClock).
     await page.clock.install();
@@ -257,7 +257,7 @@ test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
     test(`${season}: still falling at twenty seconds, over by forty`, async ({ page }) => {
       // The page's own clock, run on by hand: forty seconds in a moment.
       await page.clock.install();
-      await returning(page, season === "autumn" ? {} : { "denot-season": season });
+      await returning(page, {}, season === "autumn" ? {} : { season });
       await page.goto("/");
       const drift =
         season === "autumn" ? page.locator("[data-falling-leaves]") : page.locator(`canvas[data-season-particles="${season}"]`);

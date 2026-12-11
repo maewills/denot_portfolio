@@ -1,22 +1,37 @@
 /**
- * What the season picker remembers, in localStorage. Nothing here is sent
- * anywhere, and none of these keys match the prefixes analytics clears
- * (src/lib/analytics/posthog-storage.ts).
+ * What the site remembers of the seasons: in localStorage, whether the
+ * visitor has turned them on, and Festive; in sessionStorage, for this tab
+ * only, a season they are previewing. Nothing here is sent anywhere, and none
+ * of these keys match the prefixes analytics clears
+ * (src/lib/analytics/posthog-storage.ts), so saying no to analytics changes
+ * none of it.
  */
 
-import { local } from "@/lib/safe-storage";
+import { local, session } from "@/lib/safe-storage";
 
-import { isSeason, monthOf, seasonToShow, visitorHemisphere, type Season } from "./season";
+import { DEFAULT_SEASON, FOLLOW, follows, isSeason, previewLapsed, seasonOutside, seasonToShow, visitorHemisphere, type Remembered, type Season } from "./season";
 
-/** The chosen season: "autumn" | "winter" | "spring" | "summer". */
+/**
+ * FOLLOW once the visitor has turned the seasons on, by changing season with
+ * the picker or the bookmark's switch: every visit then opens in the season
+ * outside. A season's name left here from before previews counts the same
+ * (follows in season.ts).
+ */
 export const SEASON_KEY = "denot-season";
 /**
- * The month it was chosen in, on the visitor's own clock: "2026-12". The
- * choice holds for the rest of that season; after it, the site follows the
- * calendar (seasonToShow in season.ts). Absent on a choice made before
- * months were stored, in December 2026.
+ * The month a season was chosen in, from before previews. Read by nothing,
+ * and taken away the next time the visitor changes season.
  */
-export const CHOSEN_IN_KEY = "denot-season-month";
+export const OLD_MONTH_KEY = "denot-season-month";
+/** In sessionStorage: the season this tab is previewing. */
+export const PREVIEW_KEY = "denot-season-preview";
+/**
+ * In sessionStorage: when this tab was put away (Date.now()): hidden, left
+ * for another page, closed. Taken away as the visitor comes back to it.
+ * Away longer than VISIT_GAP_MS, the visit is over and the preview with it
+ * (previewLapsed in season.ts).
+ */
+export const PREVIEW_AWAY_KEY = "denot-season-preview-away";
 /** "on" while Festive decorations are switched on; absent otherwise. */
 export const FESTIVE_KEY = "denot-decorations";
 /**
@@ -34,7 +49,7 @@ export const GLIMPSED = "glimpsed";
  */
 export const READ_MS = 5000;
 
-// Storage blocked, a read finds nothing (a first visit), and a choice still
+// Storage blocked, a read finds nothing (a first visit), and a change still
 // holds for this page view (src/lib/safe-storage.ts).
 const read = local.get;
 
@@ -43,20 +58,70 @@ function write(key: string, value: string | null): void {
   else local.set(key, value);
 }
 
-/**
- * The season to show a visitor who has chosen one, at `now`: their choice
- * for the rest of the season they made it in, the season outside their window
- * after that (seasonToShow). Null for a visitor who never chose: autumn.
- */
-export function readStoredSeason(now: Date = new Date()): Season | null {
-  const choice = read(SEASON_KEY);
-  return isSeason(choice) ? seasonToShow(choice, read(CHOSEN_IN_KEY), now, visitorHemisphere()) : null;
+function remembered(): Remembered {
+  return { follow: read(SEASON_KEY), preview: session.get(PREVIEW_KEY), previewAway: session.get(PREVIEW_AWAY_KEY) };
 }
 
-/** Remembers a choice of season, and the month it was made in. */
+function forgetPreview(): void {
+  session.remove(PREVIEW_KEY);
+  session.remove(PREVIEW_AWAY_KEY);
+}
+
+/** Whether the visitor has turned the seasons on. */
+export function isFollowing(): boolean {
+  return follows(read(SEASON_KEY));
+}
+
+/**
+ * The season to show at `now` (seasonToShow): the preview, the season
+ * outside for a visitor following the seasons. Null for a visitor who has
+ * never turned them on and is previewing nothing: autumn.
+ */
+export function readStoredSeason(now: Date = new Date()): Season | null {
+  const stored = remembered();
+  const previewing = isSeason(stored.preview) && !previewLapsed(stored.previewAway, now);
+  if (!previewing && !follows(stored.follow)) return null;
+  return seasonToShow(stored, now, visitorHemisphere());
+}
+
+/**
+ * A change of season, with the picker or the bookmark's switch. It turns the
+ * seasons on for good, and previews `season` for the rest of the visit,
+ * unless it is the season outside: then there is nothing to preview, and a
+ * preview there was is over.
+ */
 export function writeStoredSeason(season: Season, now: Date = new Date()): void {
-  write(CHOSEN_IN_KEY, monthOf(now));
-  write(SEASON_KEY, season);
+  write(SEASON_KEY, FOLLOW);
+  write(OLD_MONTH_KEY, null);
+  if (season === seasonOutside(now)) return forgetPreview();
+  session.remove(PREVIEW_AWAY_KEY);
+  session.set(PREVIEW_KEY, season);
+}
+
+/**
+ * This tab is put away (hidden, left, closed) at `now`, with a preview: its
+ * visit goes on until VISIT_GAP_MS from then. Already away, it stays away
+ * from when it first went: a tab put away and then closed, long after,
+ * does not start its time again.
+ */
+export function markPreviewAway(now: Date = new Date()): void {
+  if (session.get(PREVIEW_KEY) === null || session.get(PREVIEW_AWAY_KEY) !== null) return;
+  session.set(PREVIEW_AWAY_KEY, String(now.getTime()));
+}
+
+/**
+ * The visitor is back on this tab at `now`. A preview whose visit is over
+ * (previewLapsed) is forgotten; one still on is on screen again. Returns
+ * whether one was forgotten.
+ */
+export function markPreviewBack(now: Date = new Date()): boolean {
+  if (session.get(PREVIEW_KEY) === null) return false;
+  if (previewLapsed(session.get(PREVIEW_AWAY_KEY), now)) {
+    forgetPreview();
+    return true;
+  }
+  session.remove(PREVIEW_AWAY_KEY);
+  return false;
 }
 
 export function readFestive(): boolean {
@@ -69,6 +134,16 @@ export function writeFestive(on: boolean): void {
 
 export function wasAsked(): boolean {
   return read(ASKED_KEY) === "1";
+}
+
+/**
+ * Whether the opening bookmark is to drop: only to ask a visitor who has not
+ * turned the seasons on, and has not answered it or put it away, whether
+ * they would like the season outside. In autumn there is nothing to ask: it
+ * waits, unasked, for the visitor's first visit in another season.
+ */
+export function bookmarkDue(now: Date = new Date()): boolean {
+  return !wasAsked() && !isFollowing() && seasonOutside(now) !== DEFAULT_SEASON;
 }
 
 export function markAsked(): void {

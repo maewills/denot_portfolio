@@ -1,25 +1,26 @@
 /**
- * The wait before the season bookmark comes: once per browser, after the
- * opening and the cookie banner, a leaf flies to the picker, which pulses,
- * and then the bookmark arrives. Without a picker, a leaf, Web Animations or
+ * The wait before the season bookmark comes: while it is due (bookmarkDue:
+ * once per browser, the seasons not yet on, a season outside that is not
+ * autumn), after the opening and the cookie banner, a leaf flies to the
+ * picker, which pulses, and then the bookmark arrives. Without a picker, a leaf, Web Animations or
  * with reduced motion, it simply arrives. Leaving the page stops it.
  */
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AFTER_BANNER_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
+import { AFTER_BANNER_MS, PING_BEFORE_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
 import type { Clasp } from "./use-leaf-arrival";
 
 const s = vi.hoisted(() => ({
-  asked: false,
+  due: true,
   reduced: false,
   consent: "granted" as string,
   animates: true,
   flight: null as null | { onfinish: (() => void) | null; cancel: ReturnType<typeof vi.fn> },
   flown: [] as { leaf: HTMLElement; to: DOMRect }[],
 }));
-vi.mock("@/lib/season/storage", () => ({ wasAsked: () => s.asked }));
+vi.mock("@/lib/season/storage", () => ({ bookmarkDue: () => s.due }));
 vi.mock("@/lib/browser/reduced-motion", () => ({ prefersReducedMotion: () => s.reduced }));
 vi.mock("@/lib/analytics", () => ({ CONSENT_CLOSED_EVENT: "consent-closed", readConsent: () => s.consent }));
 vi.mock("./bookmark-motion", () => ({
@@ -53,7 +54,7 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(s, { asked: false, reduced: false, consent: "granted", animates: true, flight: null, flown: [] });
+  Object.assign(s, { due: true, reduced: false, consent: "granted", animates: true, flight: null, flown: [] });
   arrive = vi.fn();
   picker = document.createElement("div");
   clasp = { picker, rect: RECT };
@@ -76,26 +77,26 @@ describe("useLeafArrival", () => {
     expect(arrive).not.toHaveBeenCalled();
     act(() => s.flight!.onfinish!());
     expect(picker.classList.contains("season-ping")).toBe(true);
-    wait(449);
+    wait(PING_BEFORE_MS - 1);
     expect(arrive).not.toHaveBeenCalled();
     wait(1);
     expect(arrive).toHaveBeenCalledTimes(1);
     expect(picker.classList.contains("season-ping")).toBe(true);
-    wait(2400 - 450);
+    wait(2400 - PING_BEFORE_MS);
     expect(picker.classList.contains("season-ping")).toBe(false);
   });
 
-  it("never comes once the visitor has been asked", () => {
-    s.asked = true;
+  it("never comes when it is not due: asked already, the seasons on, or autumn outside", () => {
+    s.due = false;
     mount();
     wait(60_000);
     expect(arrive).not.toHaveBeenCalled();
     expect(s.flown).toHaveLength(0);
   });
 
-  it("does not come if the visitor is asked while it waits", () => {
+  it("does not come if it stops being due while it waits (the picker used meanwhile)", () => {
     mount();
-    s.asked = true;
+    s.due = false;
     wait(PROMPT_AFTER_MS);
     expect(arrive).not.toHaveBeenCalled();
     expect(s.flown).toHaveLength(0);

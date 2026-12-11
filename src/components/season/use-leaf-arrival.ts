@@ -3,20 +3,21 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { CONSENT_CLOSED_EVENT, readConsent } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
-import { AFTER_BANNER_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
-import { wasAsked } from "@/lib/season/storage";
+import { AFTER_BANNER_MS, PING_BEFORE_MS, PROMPT_AFTER_MS, REDUCED_AFTER_MS } from "@/lib/season/bookmark-stay";
+import { bookmarkDue } from "@/lib/season/storage";
 import { canAnimate, flyLeaf } from "./bookmark-motion";
 
-/** After the leaf lands, the picker pulses this long before the bookmark comes. */
-const PING_BEFORE_MS = 450;
+/** How long the picker's pulse runs, once the leaf has landed. */
 const PING_MS = 2400;
 
 /** Where the bookmark hangs from: the season picker, if it is shown. */
 export type Clasp = { picker: HTMLElement; rect: DOMRect } | null;
 
 /**
- * The wait before the bookmark comes, once per browser (until `wasAsked`):
- * for the opening to play (`PROMPT_AFTER_MS`), then for the cookie banner to
+ * The wait before the bookmark comes, while it is due (`bookmarkDue`: never
+ * answered or put away, the seasons not turned on, and a season outside that
+ * is not autumn), checked as the page loads and again as the leaf is about to
+ * fly: for the opening to play (`PROMPT_AFTER_MS`), then for the cookie banner to
  * be answered, then a leaf (`leafRef`) flies to the season picker, which
  * pulses, and `arrive` is called. `place` runs first, measures where the
  * bookmark is to hang and returns the picker; with no picker shown, reduced
@@ -32,7 +33,7 @@ export function useLeafArrival(leafRef: RefObject<HTMLElement | null>, place: ()
   });
 
   useEffect(() => {
-    if (wasAsked()) return;
+    if (!bookmarkDue()) return;
     const reduced = prefersReducedMotion();
     let cancelled = false;
     const timers: number[] = [];
@@ -43,7 +44,7 @@ export function useLeafArrival(leafRef: RefObject<HTMLElement | null>, place: ()
     };
 
     const send = () => {
-      if (cancelled || wasAsked()) return;
+      if (cancelled || !bookmarkDue()) return;
       const at = placeRef.current();
       const leaf = leafRef.current;
       if (reduced || !at || !leaf || !canAnimate(leaf)) return reveal();

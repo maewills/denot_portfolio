@@ -1,15 +1,17 @@
 # Seasons
 
-**denot.app always opens in autumn.** That is the site as it was drawn: its
-colours, its night-to-day opening, its moon and its falling leaves. A visitor
-can then switch to winter, spring or summer, and turn on Festive decorations,
-from the nav. Their choice is remembered in their browser for the rest of
-that season; once it turns, the site follows the calendar for them, season
-after season, until they choose again
-([A choice follows the seasons](#a-choice-follows-the-seasons)).
+**denot.app opens in autumn.** That is the site as it was drawn: its
+colours, its night-to-day opening, its moon and its falling leaves, and a
+visitor who never touches the seasons sees it that way for good. **Once they
+do** (the bookmark's **Update season?** switch, or the season picker in the
+nav), **the seasons are on**: every visit after that opens in the season
+outside their window and turns with the calendar. A season picked in the
+picker that is not the one outside is a preview, for that visit only
+([Previewing, and following the seasons](#previewing-and-following-the-seasons)).
+Festive decorations are switched on and off by a lightbulb in the corner.
 
 - [What a visitor sees](#what-a-visitor-sees)
-- [A choice follows the seasons](#a-choice-follows-the-seasons)
+- [Previewing, and following the seasons](#previewing-and-following-the-seasons)
 - [The rule: autumn never changes](#the-rule-autumn-never-changes)
 - [What each season changes](#what-each-season-changes)
 - [Change a season's colours](#change-a-seasons-colours)
@@ -24,9 +26,15 @@ after season, until they choose again
 
 1. **The site opens in autumn**, whatever the date. Nothing about the opening
    is different from before seasons existed.
-2. **Once the opening has finished** (and the cookie banner has been answered),
-   a leaf flies to the season picker in the nav, the picker pulses, and a
-   **paper bookmark** unrolls beneath it. Like a real bookmark its ribbon is
+2. **Outside autumn, once the opening has finished** (and the cookie banner
+   has been answered), a leaf flies to the season picker in the nav (1 s,
+   `FLIGHT_MS`), the picker pulses (0.3 s, `PING_BEFORE_MS`), and a
+   **paper bookmark** unrolls beneath it. It only comes to ask: while the
+   season outside is autumn (by the visitor's clock and hemisphere) there is
+   nothing to ask, so there is no leaf and no bookmark, and nothing is
+   marked as asked; the same browser gets it on its first visit in winter.
+   Nor does it come to a visitor who has turned the seasons on already
+   (`bookmarkDue()` in `storage.ts`). Like a real bookmark its ribbon is
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
@@ -106,50 +114,65 @@ after season, until they choose again
    swaps in place and the visitor stays where they are. Festive never
    reloads anything.
 
-## A choice follows the seasons
+## Previewing, and following the seasons
 
-A visitor who has chosen a season (with the bookmark's **Update season?**
-switch, or the picker) is never left in it once it is over. **Their choice
-holds for the rest of the season they made it in, and after that they see
-the season outside their window, turning as the seasons do**, until they
-choose again (`seasonToShow()` in `season.ts`):
+Everyone starts in autumn, and **a visitor who never touches the seasons
+stays in autumn for good**: the bookmark ignored, put away or never seen
+changes nothing. **Changing season once turns the seasons on**: the
+bookmark's switch, or any change of season with the picker (to the season
+outside or to any other). From then on every visit opens in **the season
+outside their window**, turning as the seasons do (`seasonToShow()` in
+`season.ts`). A season picked in the picker that is not the one outside is a
+**preview**: it is shown for the rest of that visit, and never saved.
 
-| Chose | Comes back | Sees |
+| Visitor | Sees |
+|---|---|
+| Never changed season (the bookmark ignored, put away or never seen) | Autumn, always |
+| Turned the seasons on, not previewing | The season outside: their own clock, their hemisphere from their time zone |
+| Previewing | The season they picked, until the visit ends |
+
+For example, a visitor in London who first comes on 10 December:
+
+| They | Then | Sees |
 |---|---|---|
-| winter, 10 December | 20 February | winter: their choice, the same season |
-| winter, 10 December | 1 March | spring, then summer from June, autumn from September, winter again from December |
-| summer (for fun), 10 December | 20 February | summer: a choice holds, whatever it is |
-| summer (for fun), 10 December | 1 March | spring |
-| summer, 10 December, in Sydney | 1 March | autumn: their own hemisphere's season |
-| nothing (the bookmark put away, or never seen) | any day | autumn, the site as drawn |
+| ignore the bookmark | come back on 1 March | autumn |
+| turn its switch on | come back on 1 March | winter now; spring on 1 March, summer from June |
+| pick summer in the picker, for fun | go on to Field Notes, reload | summer: the preview holds for the visit |
+| pick summer in the picker | come back tomorrow | winter: the preview was for that visit; the seasons are on |
+| pick summer, then winter | | winter, and no preview: picking the season outside ends one |
+| pick summer in Sydney | come back on 1 March | autumn: their own hemisphere's season |
 
-- **Seasons are by the month**, the meteorological ones the bookmark already
-  names (December to February is winter in the north and summer in the
-  south), on the visitor's own clock, with their hemisphere from their time
-  zone.
-- **"The season they made it in" is that season and no other.** Summer
-  chosen in December is not summer again next December: the next December is
-  another winter, so it is winter.
-- **Choosing again starts it over**: the new choice holds for the rest of
-  the season it is made in, and the site's other open tabs follow it at
-  once, even when only the month has changed (winter chosen in December,
-  winter again in March). Choosing the season already shown changes
-  nothing.
-- **Festive is unchanged**: on stays on, and shows what the new season
-  brings out.
+- **A visit ends** when the tab is closed, or after **30 minutes away from
+  it** (`VISIT_GAP_MS`, the gap after which PostHog starts a new session).
+  While the page is on screen the preview holds however long they read. A
+  reload, another page of the site, or the tab brought back from the
+  background within 30 minutes are the same visit.
+- **The seasons stay on.** There is no way back to "autumn for good":
+  picking autumn after that is a preview like any other.
+- **Seasons are by the month**, the meteorological ones the bookmark names
+  (December to February is winter in the north and summer in the south), on
+  the visitor's own clock, with their hemisphere from their time zone.
+- **Other tabs**: turning the seasons on moves the site's other open tabs to
+  the season outside at once, unless they are previewing. A preview is the
+  tab's own (`sessionStorage`).
+- **Festive is unchanged**: on stays on, and shows what the season brings
+  out.
 - **A page left open as the season turns** (a tab kept for days, or one the
   browser brings back from its back/forward cache) moves on when the visitor
-  comes back to it, quietly, with no night (`SeasonKeeper`). Every page that
-  loads is right from its first paint (the boot script).
-- **What it remembers is the month**, next to the season
-  (`denot-season-month`, `2026-12`), never the day, and never sent anywhere.
-  The site's own record of the choice is left as it was made: moving on with
-  the calendar writes nothing, and reports no `season_changed`, because the
-  visitor changed nothing.
-- **Choices made before the month was stored** (3 to 10 December 2026, when
-  seasons were new) have no month, and count as made in December 2026, which
-  every one of them was (`SEASONS_BEGAN`). From March 2027 they follow the
-  calendar like any other.
+  comes back to it, quietly, with no night (`SeasonKeeper`); and a preview
+  left for more than 30 minutes gives way to the season outside the same
+  way. Every page that loads is right from its first paint (the boot
+  script).
+- **Essential cookies only makes no difference.** The 30 minutes are
+  measured by the site itself, in the tab's own storage, not by PostHog or
+  a cookie, and saying no to analytics clears only PostHog's keys
+  (`posthog-storage.ts`), never these. Without consent no `season_changed`
+  is sent; that is all.
+- **Choices saved before previews** (3 to 11 December 2026: a season's
+  name in `denot-season`, with or without `denot-season-month`) count as
+  the seasons turned on: those browsers see the season outside from their
+  next load. The month is read by nothing, and goes on their next change of
+  season.
 
 ### Why 8 seconds and three actions
 
@@ -777,11 +800,14 @@ bookmark's motto, questions and button. `{season}` in
   data-deco="off">`). Every page is static, so the season is worked out in
   the browser.
 - **A tiny script at the top of `<head>`** (`src/lib/season/boot.ts`) reads
-  the remembered choice and the month it was made in, and sets `data-season` /
+  whether the seasons are on (`localStorage`) and the tab's preview and
+  when the tab was put away (`sessionStorage`, in a `try` of its own, so a
+  browser that blocks one still gets the other), and sets `data-season` /
   `data-deco` before the first paint, so a returning visitor never sees a
   flash of autumn, nor of last season. It is built from `season.ts`'s own
-  tables (the months, the southern time zones) and a test runs it against
-  `seasonToShow()` for every month, hemisphere and stored value.
+  tables and numbers (the months, the southern time zones, `VISIT_GAP_MS`)
+  and a test runs it against `seasonToShow()` for every month, hemisphere,
+  stored value, preview and time away.
 - **`SeasonKeeper` keeps it there.** React owns `<html>`. If a page ever
   fails to hydrate, React draws it again in the browser and writes the
   server's autumn and Festive-off back over the visitor's choice.
@@ -789,7 +815,12 @@ bookmark's motto, questions and button. `{season}` in
   before the browser paints (`restoreStoredSeason()` in `store.ts`). It runs
   it again whenever the page comes back into view (`visibilitychange`,
   `pageshow`), so a page left open as the season turns moves on; never while
-  a change of season is on its way.
+  a change of season is on its way. It also keeps the time for a preview:
+  as the tab is put away (hidden, `pagehide`) it notes when
+  (`markPreviewAway()`, only the first time, so a tab that keeps coming and
+  going does not stretch the visit), and as the tab comes back it ends the
+  preview if that was more than `VISIT_GAP_MS` ago, or takes the note away
+  if not (`markPreviewBack()`).
   Hydration should not fail in the first place. A part of a page that reads
   where it is should be told by the page rather than ask `usePathname()`:
   behind the site's rewrites, the server can be given another path for a
@@ -801,7 +832,8 @@ bookmark's motto, questions and button. `{season}` in
 - **`useSeason()` / `useFestive()`** (`src/lib/season/store.ts`) are for the
   few things that only exist in the browser: the picker, the bookmark, the
   drifting pieces, the festive scenes, the book's characters.
-- **`setSeason(next)`** stores the choice, reports `season_changed`, and asks
+- **`setSeason(next)`** turns the seasons on and stores the preview (or ends
+  it, for the season outside), reports `season_changed`, and asks
   `SeasonNight` to run dusk; the season is swapped at full dark. On a page
   whose opening starts in the night (the hero carries `data-season-opening`)
   it starts the page again instead (`page.startAgain()`): the browser is
@@ -834,14 +866,17 @@ bookmark's motto, questions and button. `{season}` in
   background once did, and which iOS Safari has always honoured for a fixed
   child.
 
-**What is remembered**, in `localStorage` only, never sent anywhere:
+**What is remembered**, in the browser only, never sent anywhere, and never
+cleared by saying no to analytics:
 
-| Key | Value |
-|---|---|
-| `denot-season` | `autumn`, `winter`, `spring` or `summer` |
-| `denot-season-month` | the month that season was chosen in, on the visitor's clock: `2026-12`. It holds until that season is over ([A choice follows the seasons](#a-choice-follows-the-seasons)) |
-| `denot-decorations` | `on` while Festive is on |
-| `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
+| Where | Key | Value |
+|---|---|---|
+| `localStorage` | `denot-season` | `follow` once the visitor has changed season: the seasons are on. A season's name, saved before previews, reads the same |
+| `localStorage` | `denot-season-month` | from before previews (the month a season was chosen in). Read by nothing, and taken away on the next change of season |
+| `localStorage` | `denot-decorations` | `on` while Festive is on |
+| `localStorage` | `denot-season-asked` | `1` once the bookmark has been answered, closed, rolled up or left behind; `glimpsed` after its page went once before it could be read (it drops once more) |
+| `sessionStorage` (this tab) | `denot-season-preview` | the season this tab is previewing |
+| `sessionStorage` | `denot-season-preview-away` | when the tab was put away, in ms (`Date.now()`), while a preview is kept; gone while the tab is on screen. More than `VISIT_GAP_MS` ago, the preview is over; a value it cannot read ends it too |
 
 And for one reload only, in `sessionStorage`: `denot-started-again` (`1`)
 while the home page that a change of season started again is loading.
@@ -869,7 +904,10 @@ without the Navigation API); `left_as` is the navigation (`reload`, `push`,
 `replace`, `traverse`); `pulled_down` is a wheel turned upwards at the very
 top in the moment before (a trackpad pull down); `drops_again` is true when `out_ms` was under `READ_MS`
 and it will drop again on the next load. `source` is `picker` or `prompt` (the bookmark's switch) for a
-season, and always `picker` for Festive (the lightbulb).
+season, and always `picker` for Festive (the lightbulb). Every
+`season_changed` turns the seasons on; one from the picker to a season
+that is not the one outside is a preview. Nothing is sent as a preview
+ends or the calendar moves on, since the visitor changed nothing.
 
 Every page of the site also says how it came to be reloaded, bookmark or
 no bookmark: `page_reloaded`, sent by the page that loads, with what the
@@ -883,9 +921,10 @@ whole table.
 
 | | |
 |---|---|
-| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a choice holds for its season, then the calendar), `seasonNumber()`, `SEASONS_BEGAN`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
-| `src/lib/season/storage.ts` | The four `localStorage` keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the choice and its month); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
-| `src/lib/season/bookmark-stay.ts` | How long the bookmark stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
+| `src/lib/season/season.ts` | Seasons, today's season by date and hemisphere, `seasonToShow()` (a live preview, else the season outside once the seasons are on, else autumn), `FOLLOW`, `follows()`, `VISIT_GAP_MS`, `previewLapsed()`, `seasonOrDefault()`, `NON_AUTUMN_SEASONS` |
+| `src/lib/season/storage.ts` | The keys; `readStoredSeason()` (the season to show, now) and `writeStoredSeason()` (the seasons on, and the preview set or ended); `markPreviewAway()` and `markPreviewBack()`; `bookmarkDue()` (not asked, the seasons not on, the season outside not autumn); `READ_MS` and `markGlimpsed`, for a bookmark taken away unread |
+| `src/lib/season/bookmark-stay.ts` | When the bookmark comes (`PROMPT_AFTER_MS`, `AFTER_BANNER_MS`, `PING_BEFORE_MS`), how long it stays out as the visitor browses on, and what counts as an action: `STAY_MS`, `ROLL_UP_ON_ACTION`, `ACTION_GAP_MS`, `SCROLL_AWAY_PX` |
+| `src/components/season/bookmark-motion.ts`, `use-leaf-arrival.ts` | The leaf's flight to the picker (`FLIGHT_MS`, 1 s) and the wait for it |
 | `src/lib/season/boot.ts` | The pre-paint script |
 | `src/lib/season/store.ts` | `useSeason`, `useFestive`, `setSeason`, `setFestive`, `restoreStoredSeason`; `SEASON_CHOSEN_EVENT`, which the bookmark takes as its answer |
 | `src/lib/season/tokens/palette.ts` | The palettes and `mapColor`; the slider's panel colours (`sliderPanel`) and the strength of its ghost letters under the words (`GHOST_UNDER_WORDS`) |
@@ -906,15 +945,26 @@ whole table.
 
 ## Tests
 
-- `npm test`: dates and hemispheres; a choice holding for the rest of its
-  season and the calendar after it (`seasonToShow()`, `storage.test.ts`,
-  north and south, across the new year, a year on, a month it cannot read,
-  a choice with no month); the boot script against `seasonToShow()` in every
-  month from November 2026 to December 2028 and seven time zones, for every
-  stored choice and month (45,864 cases), and against `seasonOrDefault()`; a
-  page left open as the season turns moving on as the visitor comes back
-  (`SeasonKeeper.test.tsx`, `store.test.ts`), but never over a change on its
-  way;
+- `npm test`: dates and hemispheres; autumn for good until the seasons are
+  turned on, then the season outside, north and south, and a preview for
+  its visit (`seasonToShow()`, `previewLapsed()`, `storage.test.ts`: the
+  picker and the bookmark both turn the seasons on, picking the season
+  outside ends a preview, a preview lasts while its tab is on screen however
+  long, ends after more than 30 minutes away but not at 30, is timed from
+  when the tab first went away, is never brought back once over, a choice
+  saved before previews follows the seasons, and a value it cannot read is
+  never a preview); the boot script against `seasonToShow()` in every month
+  from November 2026 to December 2027 and seven time zones, for every stored
+  value, preview and time away (87,808 cases), and against
+  `seasonOrDefault()`; a page left open as the season turns moving on as the
+  visitor comes back, and a preview left for more than 30 minutes ending the
+  same way (`SeasonKeeper.test.tsx`, `store.test.ts`), but never over a
+  change on its way; another tab turning the seasons on (`store.test.ts`);
+  when the bookmark drops (`SeasonPrompt.test.tsx`, `use-leaf-arrival.test.tsx`:
+  in December, in Sydney's summer, never in October and nothing marked, then
+  in December; never to a visitor following the seasons, nor once the
+  picker is used while it waits); the leaf's flight, 1 s, turning one way
+  and no faster than it did over 1.9 s (`bookmark-motion.test.ts`);
   cover-fit maths, festive placement on the masks at four screen sizes
   (spring's flowers in clumps of many sizes on their one tree, soft, round and thinning at the
   edge, and the blossom pictures' sizes read from the files; the band's six
@@ -996,13 +1046,21 @@ whole table.
   both landscapes and at four widths, and its bulb on the home page only;
   winter's lights, every bulb on one clock and as bright as its circuit should
   be at six moments of the program, and lit and steady with reduced motion; the picker in a phone's bar, left of the menu button and not in the menu; reduced motion;
-  analytics only after consent. "A season chosen, as the seasons turn"
-  (`e2e/seasons-visit.spec.ts`): winter chosen in December is spring in
-  March before any of the site's script runs, summer in July, autumn in
-  October; in Sydney, autumn in March; any choice holds to the end of its
-  season; a choice with no month counts as December 2026's; the picker stores
-  the month and the page moves on at the turn; and a tab left open overnight
-  into March is spring when the visitor comes back to it. `e2e/site-pages.spec.ts`, "background
+  analytics only after consent. The bookmark (`e2e/seasons-visit.spec.ts`,
+  "a first visit"): winter offered in December, once, and summer in Sydney;
+  in October no leaf, no bookmark and nothing stored, and the same browser
+  gets it in December; none in Sydney's April; none to a visitor who has
+  used the picker. "Previewing, and following the seasons"
+  (`e2e/seasons-visit.spec.ts`): a visitor who never changed season is
+  autumn all year; the picker previews a season for the rest of the visit,
+  across pages and a reload, and the next visit is the season outside; a
+  preview holds while its page is on screen, and ends after more than 30
+  minutes away; picking the season outside ends a preview; following the
+  seasons, the season outside before anything paints, even with scripts
+  blocked, and in Sydney the season there; a choice kept before previews
+  follows the seasons; another open tab follows once they are on but keeps
+  its own preview; and a tab left open as the season turns moves on when
+  the visitor comes back to it. `e2e/site-pages.spec.ts`, "background
   pictures on a phone": on every page, in all four seasons with Festive on,
   no background picture is drawn bigger than it is (more than one CSS pixel
   for each of its pixels); run against the code before, it names the band's
@@ -1069,8 +1127,8 @@ site's data deleted with Chrome's "Delete browsing data", a reload, then
   those page views has no click, the page still at the very top (scrolled
   0 px), and no `season_changed`.
 - It does not follow the leaf or the bookmark. Twice it came before the
-  bookmark was out (once 0.8 s after the choice; the bookmark cannot drop
-  sooner than 2.3 s after it), the other times 0.1 to 6.7 s after it
+  bookmark was out (once 0.8 s after the choice; the bookmark could not
+  then drop sooner than 2.3 s after it), the other times 0.1 to 6.7 s after it
   dropped. And in four of the tests the page it reloaded into flew the same
   leaf and dropped the same bookmark 8 s later, and stayed.
 - It may follow the deletion instead: in the two tests where the recording
@@ -1118,10 +1176,23 @@ one taken after by about 4 in 255 all over. Wait for them first:
 `e2e/seasons-picker.spec.ts` does. Before it did, "summer's glow keeps clear of
 words" failed 6 runs in 12; since, none in 12.
 
-**A visitor is stuck on a season.** A choice holds only until its season
-is over; after that the site follows the calendar. Check `denot-season-month`
-in the site's local storage: the season shown is the choice while that month
-is in the season outside, and the season outside after it. To see a choice
-move on without waiting, set `denot-season-month` to an earlier season's
-month (`2026-09`) and reload. Clearing the site's data makes it a first visit
-again: autumn.
+**A visitor is stuck on a season.** Look at the site's storage in the
+developer tools (Application):
+
+- `denot-season` missing (or not `follow` nor a season's name): they have
+  never changed season, so autumn is right. Changing season with the
+  picker or the bookmark turns the seasons on.
+- `denot-season` is `follow` and the tab's session storage has
+  `denot-season-preview`: that tab is previewing. It ends when the tab is
+  closed, after more than 30 minutes away from it, or when they pick the
+  season outside. To end it now, delete `denot-season-preview` and reload.
+- `follow` and no preview, yet the season is wrong: the season comes from
+  the visitor's own clock and time zone. A wrong date or zone on their
+  device gives the wrong season.
+
+Clearing the site's data makes it a first visit again: autumn.
+
+**The bookmark does not drop in autumn.** As it should: it only asks while
+the season outside is not autumn, and in autumn there is nothing to ask.
+To see it, give the browser a winter date or a southern time zone (in the
+developer tools, Sensors, Location), or wait for December.

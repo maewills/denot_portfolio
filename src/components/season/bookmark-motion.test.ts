@@ -52,8 +52,19 @@ describe("flyLeaf", () => {
     expect(first.transform).toBe(`translate(${window.innerWidth * 0.22}px,${window.innerHeight * 0.78}px) rotate(0deg) scale(1.3)`);
     expect(first.opacity).toBe(0);
     // The leaf is 46px across: its middle lands on the picker's.
-    expect(last.transform).toBe("translate(527px,17px) rotate(520deg) scale(.5)");
+    expect(last.transform).toBe("translate(527px,17px) rotate(270deg) scale(.5)");
     expect(last.opacity).toBe(0);
+  });
+
+  it("is quick, and spins no faster than its old, slower flight did (a turn and a half in 1.9 s)", () => {
+    const leaf = animated();
+    flyLeaf(leaf.element, { left: 500, top: 20, width: 100, height: 40 } as DOMRect);
+    const [run] = leaf.runs;
+    expect(FLIGHT_MS).toBe(1000);
+    const turns = run.keyframes.map((frame) => Number(/rotate\((-?[\d.]+)deg\)/.exec(String(frame.transform))![1]));
+    // always the same way round
+    for (let i = 1; i < turns.length; i++) expect(turns[i]).toBeGreaterThan(turns[i - 1]);
+    expect(turns.at(-1)! / FLIGHT_MS).toBeLessThanOrEqual(520 / 1900);
   });
 });
 

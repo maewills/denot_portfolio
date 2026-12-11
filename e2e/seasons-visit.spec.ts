@@ -5,10 +5,11 @@ import { returning } from "./support/visitor";
 import { html, bookmark, startsAgain, scrollDown, watchBookmark, noBookmark, bookmarkAnimated, navControls, pick } from "./support/seasons";
 
 /**
- * A first visit and a returning one: the site opens in autumn, and a
- * bookmark then offers today's season and Festive decorations, once. A
- * season chosen holds for the rest of the season it was chosen in, and the
- * site follows the calendar after that.
+ * A first visit and a returning one: the site opens in autumn, and outside
+ * autumn a bookmark then offers today's season, once. A visitor who changes
+ * season (the bookmark's switch, or the picker) turns the seasons on: every
+ * visit after opens in the season outside, turning with the calendar, and a
+ * season picked with the picker is a preview for the rest of the visit.
  * Seasons: docs/seasons.md; shared helpers: e2e/support/seasons.ts.
  */
 
@@ -69,6 +70,9 @@ test.describe("a first visit", () => {
     await noBookmark(page);
     expect(await bookmarkAnimated(page)).toEqual([]);
 
+    // The seasons are on, and winter is the season outside: nothing to preview.
+    expect(await page.evaluate(() => [localStorage.getItem("denot-season"), sessionStorage.getItem("denot-season-preview")])).toEqual(["follow", null]);
+
     await page.reload();
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     await expect(html(page)).toHaveAttribute("data-deco", "off");
@@ -95,7 +99,8 @@ test.describe("a first visit", () => {
     await context.close();
   });
 
-  test("in October the bookmark says the visitor is already in season", async ({ page }) => {
+  test("in October no leaf and no bookmark: it waits, unasked, for the visitor's first visit in another season", async ({ page }) => {
+    await watchBookmark(page);
     await page.addInitScript(() => {
       try {
         window.localStorage.setItem("analytics-consent", "false");
@@ -103,9 +108,43 @@ test.describe("a first visit", () => {
     });
     await page.clock.install({ time: new Date("2026-10-20T10:00:00Z") });
     await page.goto("/");
+    await noBookmark(page);
+    expect(await bookmarkAnimated(page)).toEqual([]);
+    await expect(html(page)).toHaveAttribute("data-season", "autumn");
+    expect(await page.evaluate(() => [localStorage.getItem("denot-season-asked"), localStorage.getItem("denot-season")])).toEqual([null, null]);
+    // The same visitor, back in December: now it asks.
+    await page.clock.setSystemTime(new Date("2026-12-10T10:00:00Z"));
+    await page.reload();
     await expect(bookmark(page)).toBeVisible({ timeout: 20_000 });
-    await expect(bookmark(page)).toContainText("You're already in season");
-    await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeDisabled();
+    await expect(bookmark(page)).toContainText("Switch from autumn to winter");
+  });
+
+  test("in Sydney in April, autumn there, no bookmark either", async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: "Australia/Sydney" });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("analytics-consent", "false");
+      } catch {}
+    });
+    await page.clock.install({ time: new Date("2027-04-10T01:00:00Z") });
+    await page.goto("/");
+    await noBookmark(page);
+    expect(await page.evaluate(() => localStorage.getItem("denot-season-asked"))).toBeNull();
+    await context.close();
+  });
+
+  test("never to a visitor who has turned the seasons on with the picker", async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("analytics-consent", "false");
+        window.localStorage.setItem("denot-season", "follow");
+      } catch {}
+    });
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-season", "winter");
+    await noBookmark(page);
   });
 
   test("the bookmark stays off other pages", async ({ page }) => {
@@ -122,7 +161,7 @@ test.describe("a first visit", () => {
 
 test.describe("a returning visitor", () => {
   test("gets their season before anything paints, even with scripts blocked", async ({ page }) => {
-    await returning(page, { "denot-season": "winter" });
+    await returning(page, {}, { season: "winter" });
     await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(html(page)).toHaveAttribute("data-season", "winter");
@@ -136,7 +175,7 @@ test.describe("a returning visitor", () => {
   });
 
   test("in winter, the browser, the nav bar and a phone's system bar are one colour", async ({ page }) => {
-    await returning(page, { "denot-season": "winter" });
+    await returning(page, {}, { season: "winter" });
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-season", "winter");
     // Chrome on Android paints its system bar from the canvas
@@ -148,7 +187,7 @@ test.describe("a returning visitor", () => {
   });
 
   test("in winter, the slider's panel is the owner's red, its words snow-white, never pink", async ({ page }) => {
-    await returning(page, { "denot-season": "winter" });
+    await returning(page, {}, { season: "winter" });
     await page.goto("/");
     const panel = page.locator(".img-wrap.is-after");
     await panel.scrollIntoViewIfNeeded();
@@ -167,7 +206,7 @@ test.describe("a returning visitor", () => {
     ["summer", "228, 126, 44", "rgb(31, 51, 29)", "rgba(21, 41, 23, 0.88)"], // #E47E2C
   ] as const) {
     test(`in ${season}, the slider's panel is the owner's colour, not a paler wash, and its label reads`, async ({ page }) => {
-      await returning(page, { "denot-season": season });
+      await returning(page, {}, { season });
       await page.goto("/");
       const panel = page.locator(".img-wrap.is-after");
       await panel.scrollIntoViewIfNeeded();
@@ -187,6 +226,11 @@ test.describe("a returning visitor", () => {
 
   test("an unknown stored value falls back to autumn", async ({ page }) => {
     await returning(page, { "denot-season": "monsoon" });
+    await page.addInitScript(() => {
+      try {
+        window.sessionStorage.setItem("denot-season-preview", "monsoon");
+      } catch {}
+    });
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-season", "autumn");
   });
@@ -200,7 +244,7 @@ test.describe("a returning visitor", () => {
       const failures: string[] = [];
       page.on("pageerror", (e) => failures.push(e.message));
       page.on("console", (m) => m.type() === "error" && /hydrat|did not match|#41[89]|#42[35]/i.test(m.text()) && failures.push(m.text()));
-      await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+      await returning(page, { "denot-decorations": "on" }, { season: "winter" });
       await page.goto(path);
       // hydrated, and drawn a few times over: a redraw would have happened by now
       await expect.poll(() => page.evaluate(() => document.readyState)).toBe("complete");
@@ -213,7 +257,9 @@ test.describe("a returning visitor", () => {
   }
 });
 
-test.describe("a season chosen, as the seasons turn", () => {
+test.describe("previewing, and following the seasons", () => {
+  // Every visitor here is essential-cookies-only (returning()): what the site
+  // remembers of the seasons is the same with or without analytics.
   test.use({ timezoneId: "Europe/London" });
 
   /** What the page shows: its season, and the browser bars' colour. */
@@ -221,102 +267,144 @@ test.describe("a season chosen, as the seasons turn", () => {
     await expect(html(page)).toHaveAttribute("data-season", season);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", bars);
   };
+  const kept = (page: Page) => page.evaluate(() => [localStorage.getItem("denot-season"), sessionStorage.getItem("denot-season-preview")]);
+  /** The tab put away, as when the visitor switches to another, or back to it. */
+  const putAway = (page: Page, hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (hidden ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
 
-  test("winter chosen in December is spring in March, before anything paints", async ({ page }) => {
+  test("a visitor who never changed season stays in autumn, all year", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await returning(page);
+    await page.goto("/field-notes");
+    await shows(page, "autumn", "#ECDBA9");
+    await page.clock.setSystemTime(new Date("2027-07-01T10:00:00Z"));
+    await page.reload();
+    await shows(page, "autumn", "#ECDBA9");
+  });
+
+  test("the picker previews a season for the rest of the visit; the next visit is the season outside", async ({ context }) => {
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await returning(page);
+    await page.goto("/field-notes");
+    await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
+    await pick(page, "Summer");
+    await shows(page, "summer", "#F3E6CD");
+    expect(await kept(page)).toEqual(["follow", "summer"]);
+    // nothing of the month a choice was once kept with
+    expect(await page.evaluate(() => localStorage.getItem("denot-season-month"))).toBeNull();
+
+    // the rest of the visit: another page, a reload
+    await page.goto("/about");
+    await shows(page, "summer", "#F3E6CD");
+    await page.reload();
+    await shows(page, "summer", "#F3E6CD");
+
+    // the next visit, in a new tab: winter, the season outside
+    const next = await context.newPage();
+    await next.clock.install({ time: new Date("2026-12-12T10:00:00Z") });
+    await next.goto("/field-notes");
+    await shows(next, "winter", "#F6FCFD");
+    // and on with the calendar
+    await next.clock.setSystemTime(new Date("2027-03-15T10:00:00Z"));
+    await next.reload();
+    await shows(next, "spring", "#F6EFE0");
+  });
+
+  test("a preview holds while its page is on screen, and ends after more than 30 minutes away", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await returning(page);
+    await page.goto("/field-notes");
+    await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
+    await pick(page, "Summer");
+    await shows(page, "summer", "#F3E6CD");
+
+    // read for two hours, then reloaded: still the same visit
+    await page.clock.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+    await page.reload();
+    await shows(page, "summer", "#F3E6CD");
+
+    // away 20 minutes: the visit goes on
+    await putAway(page, true);
+    await page.clock.setSystemTime(new Date("2026-12-10T12:20:00Z"));
+    await putAway(page, false);
+    await shows(page, "summer", "#F3E6CD");
+
+    // away 31 minutes: the visit is over, and the page moves to winter, quietly
+    await putAway(page, true);
+    await page.clock.setSystemTime(new Date("2026-12-10T12:51:00Z"));
+    await putAway(page, false);
+    await shows(page, "winter", "#F6FCFD");
+    await expect(page.locator(".season-night")).toBeHidden();
+    await expect(navControls(page).getByRole("radio", { name: "Winter" })).toBeChecked();
+    expect(await kept(page)).toEqual(["follow", null]);
+  });
+
+  test("picking the season outside ends a preview", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
+    await returning(page, {}, { season: "spring" });
+    await page.goto("/field-notes");
+    await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
+    await shows(page, "spring", "#F6EFE0");
+    await pick(page, "Winter");
+    await shows(page, "winter", "#F6FCFD");
+    expect(await kept(page)).toEqual(["follow", null]);
+  });
+
+  test("following the seasons, the season outside before anything paints, even with scripts blocked", async ({ page }) => {
     await page.clock.install({ time: new Date("2027-03-15T10:00:00Z") });
-    await returning(page, { "denot-season": "winter", "denot-season-month": "2026-12" });
+    await returning(page, { "denot-season": "follow" });
     // the boot script alone: none of the site's own script runs
     await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) => route.abort());
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await shows(page, "spring", "#F6EFE0");
-    // what they chose, and when, is left as it was
-    expect(await page.evaluate(() => [localStorage.getItem("denot-season"), localStorage.getItem("denot-season-month")])).toEqual(["winter", "2026-12"]);
-  });
-
-  test("and on through the year, in step with the calendar", async ({ page }) => {
-    await page.clock.install({ time: new Date("2027-07-01T10:00:00Z") });
-    await returning(page, { "denot-season": "winter", "denot-season-month": "2026-12" });
-    await page.goto("/field-notes");
-    await shows(page, "summer", "#F3E6CD");
-    await page.clock.setSystemTime(new Date("2027-10-01T10:00:00Z"));
-    await page.reload();
-    await shows(page, "autumn", "#ECDBA9");
   });
 
   test("in Sydney, the season there", async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: "Australia/Sydney" });
     const page = await context.newPage();
     await page.clock.install({ time: new Date("2027-03-15T10:00:00Z") });
-    await returning(page, { "denot-season": "summer", "denot-season-month": "2026-12" });
+    await returning(page, { "denot-season": "follow" });
     await page.goto("/field-notes");
     await shows(page, "autumn", "#ECDBA9");
     await context.close();
   });
 
-  test("any season chosen holds for the rest of the season it was chosen in", async ({ page }) => {
-    await page.clock.install({ time: new Date("2027-02-27T10:00:00Z") });
+  test("a choice kept before previews now follows the seasons", async ({ page }) => {
+    await page.clock.install({ time: new Date("2027-01-20T10:00:00Z") });
     await returning(page, { "denot-season": "summer", "denot-season-month": "2026-12" });
     await page.goto("/field-notes");
-    await shows(page, "summer", "#F3E6CD");
-  });
-
-  test("a choice made before months were stored counts as December 2026's", async ({ page }) => {
-    await page.clock.install({ time: new Date("2027-01-20T10:00:00Z") });
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem("seeded")) return;
-      sessionStorage.setItem("seeded", "1");
-      localStorage.setItem("analytics-consent", "false");
-      localStorage.setItem("cookie-consent", "essential");
-      localStorage.setItem("denot-season-asked", "1");
-      localStorage.setItem("denot-season", "summer"); // and no month
-    });
-    await page.goto("/field-notes");
-    await shows(page, "summer", "#F3E6CD");
-    await page.clock.setSystemTime(new Date("2027-03-02T10:00:00Z"));
-    await page.reload();
-    await shows(page, "spring", "#F6EFE0");
-  });
-
-  test("the picker remembers the month, and the next season moves the visitor on", async ({ page }) => {
-    await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
-    await returning(page);
-    await page.goto("/field-notes");
-    await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
-    await pick(page, "Summer");
-    await expect(html(page)).toHaveAttribute("data-season", "summer");
+    await shows(page, "winter", "#F6FCFD");
+    // read, never written over, until the visitor changes season
     expect(await page.evaluate(() => [localStorage.getItem("denot-season"), localStorage.getItem("denot-season-month")])).toEqual(["summer", "2026-12"]);
-
-    // still summer in February, spring from March
-    await page.clock.setSystemTime(new Date("2027-02-28T10:00:00Z"));
-    await page.reload();
-    await shows(page, "summer", "#F3E6CD");
-    await page.clock.setSystemTime(new Date("2027-03-01T10:00:00Z"));
-    await page.reload();
-    await shows(page, "spring", "#F6EFE0");
+    await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
+    await pick(page, "Spring");
+    expect(await page.evaluate(() => [localStorage.getItem("denot-season"), localStorage.getItem("denot-season-month")])).toEqual(["follow", null]);
   });
 
-  test("another open tab follows a choice, even of the season already stored", async ({ browser }) => {
+  test("another open tab follows the seasons once they are on, but keeps its own preview", async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: "Europe/London" });
     await context.clock.install({ time: new Date("2027-03-10T10:00:00Z") });
     const [first, second] = [await context.newPage(), await context.newPage()];
     for (const page of [first, second]) {
-      // winter chosen in December: spring now, in both
-      await returning(page, { "denot-season": "winter", "denot-season-month": "2026-12" });
+      await returning(page);
       await page.goto("/field-notes");
-      await shows(page, "spring", "#F6EFE0");
+      await shows(page, "autumn", "#ECDBA9");
     }
-    // winter again, in the second: only the month changes in storage
+    // winter, picked in the second: a preview there; the first follows the seasons, to spring
     await expect(navControls(second)).toBeVisible({ timeout: 15_000 });
     await pick(second, "Winter");
-    await expect(html(second)).toHaveAttribute("data-season", "winter");
-    expect(await second.evaluate(() => localStorage.getItem("denot-season-month"))).toBe("2027-03");
-    await shows(first, "winter", "#F6FCFD");
+    await shows(second, "winter", "#F6FCFD");
+    await shows(first, "spring", "#F6EFE0");
     await context.close();
   });
 
   test("a page left open as the season turns follows when the visitor comes back to it", async ({ page }) => {
     await page.clock.install({ time: new Date("2027-02-28T22:00:00Z") });
-    await returning(page, { "denot-season": "winter", "denot-season-month": "2027-02" });
+    await returning(page, { "denot-season": "follow" });
     await page.goto("/field-notes");
     await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
     await shows(page, "winter", "#F6FCFD");

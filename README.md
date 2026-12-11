@@ -192,19 +192,23 @@ directly, so every study can be shared and found by search.
 
 ## Seasons
 
-The site always opens in autumn, exactly as it was drawn. A picker in the nav
-then lets a visitor switch to winter, spring or summer, and a **Festive**
+The site opens in autumn, exactly as it was drawn. A picker in the nav
+lets a visitor switch to winter, spring or summer, and a **Festive**
 switch adds decorations inside the landscapes (a pair of eyes in the trees, glowing jack-o'-lanterns and a bat in autumn;
-Christmas lights blinking in a pattern; a tree in heavy blossom lit as for yozakura, with paper lanterns and glittering dew; fireflies). On a first visit a vintage bookmark unrolls
-under the picker and offers today's season, once: changing season answers it,
+Christmas lights blinking in a pattern; a tree in heavy blossom lit as for yozakura, with paper lanterns and glittering dew; fireflies). Outside autumn, a vintage bookmark unrolls
+under the picker on a first visit and offers today's season, once: changing season answers it,
 and a reload puts it away (unless the page went within 5 s of it coming out,
 before it could be read: then it drops once more). Festive is not asked there;
-it is the lightbulb in the home page's corner. The choice is kept in the visitor's browser
-(`denot-season`, `denot-season-month`, `denot-decorations`, `denot-season-asked` in
-`localStorage`) and never sent anywhere. It holds for the rest of the season
-it was made in; after that the site follows the calendar for that visitor,
-season after season, until they choose again
-([docs/seasons.md](docs/seasons.md#a-choice-follows-the-seasons)).
+it is the lightbulb in the home page's corner. A visitor who never changes
+season stays in autumn for good. Once they change season (the bookmark's
+switch or the picker), the seasons are on: every visit opens in the season
+outside, turning with the calendar, and a season picked that is not the one
+outside is a preview for that visit only (the tab closed, or 30 minutes
+away from it, ends it). It is all kept in the visitor's browser
+(`denot-season`, `denot-decorations`, `denot-season-asked` in
+`localStorage`; `denot-season-preview`, `denot-season-preview-away` in
+`sessionStorage`) and never sent anywhere
+([docs/seasons.md](docs/seasons.md#previewing-and-following-the-seasons)).
 
 - **Autumn never changes.** Every colour is a token whose autumn value is the
   literal it replaced; other seasons override tokens. Tests hold this.

@@ -29,11 +29,12 @@ function motion(allowed: boolean) {
 
 const season = () => document.documentElement.getAttribute("data-season");
 const stored = () => window.localStorage.getItem("denot-season");
+const previewed = () => window.sessionStorage.getItem("denot-season-preview");
 
 beforeEach(async () => {
   vi.resetModules();
   vi.useFakeTimers();
-  // 10 December 2026, in London: a season stored with no month holds
+  // 10 December 2026, in London: winter outside
   vi.setSystemTime(new Date(2026, 11, 10, 12));
   vi.spyOn(Intl, "DateTimeFormat").mockReturnValue({ resolvedOptions: () => ({ timeZone: "Europe/London" }) } as Intl.DateTimeFormat);
   store = await import("./store");
@@ -62,7 +63,9 @@ afterEach(() => {
 describe("a change of season on a page without an opening", () => {
   it("passes through night and swaps in place at full dark", () => {
     store.setSeason("winter");
-    expect(stored()).toBe("winter");
+    // the season outside: the seasons are on, and there is nothing to preview
+    expect(stored()).toBe("follow");
+    expect(previewed()).toBeNull();
     expect(nights).toHaveLength(1);
     expect(nights[0].detail).toMatchObject({ season: "winter", restart: false });
     // nothing changes before full dark
@@ -117,7 +120,7 @@ describe("a change of season on the home page", () => {
 
   it("falls to night, then starts the page again instead of swapping in place", async () => {
     store.setSeason("winter");
-    expect(stored()).toBe("winter");
+    expect(stored()).toBe("follow");
     expect(nights).toHaveLength(1);
     expect(nights[0].detail).toMatchObject({ season: "winter", restart: true });
     // The event leaves before the page does.
@@ -154,7 +157,9 @@ describe("a change of season on the home page", () => {
     store.setSeason("winter");
     store.setSeason("autumn");
     expect(nights).toHaveLength(2);
-    expect(stored()).toBe("autumn");
+    // autumn in December: a preview, for the page that starts again
+    expect(stored()).toBe("follow");
+    expect(previewed()).toBe("autumn");
     expect(track).toHaveBeenLastCalledWith("season_changed", { season: "autumn", from: "winter", source: "picker" }, { beforeUnload: true });
     nights[1].detail.swap();
     await settle();
@@ -217,7 +222,7 @@ describe("a page React has to draw again", () => {
   };
 
   it("keeps the visitor's season and Festive", async () => {
-    window.localStorage.setItem("denot-season", "winter");
+    window.localStorage.setItem("denot-season", "follow");
     window.localStorage.setItem("denot-decorations", "on");
     redraw();
     const seen = changes();
@@ -228,13 +233,21 @@ describe("a page React has to draw again", () => {
     // React's subscribers hear of it once
     expect(seen).toEqual(["winter"]);
     // and nothing is stored or tracked: it is the same choice
-    expect(stored()).toBe("winter");
+    expect(stored()).toBe("follow");
     expect(track).not.toHaveBeenCalled();
   });
 
-  it("changes nothing when the page already shows the visitor's choice", () => {
-    window.localStorage.setItem("denot-season", "spring");
-    document.documentElement.setAttribute("data-season", "spring");
+  it("keeps a preview", () => {
+    window.localStorage.setItem("denot-season", "follow");
+    window.sessionStorage.setItem("denot-season-preview", "summer");
+    redraw();
+    expect(store.restoreStoredSeason()).toBe(true);
+    expect(season()).toBe("summer");
+  });
+
+  it("changes nothing when the page already shows the visitor's season", () => {
+    window.localStorage.setItem("denot-season", "follow");
+    document.documentElement.setAttribute("data-season", "winter");
     document.documentElement.setAttribute("data-deco", "off");
     const seen = changes();
     expect(store.restoreStoredSeason()).toBe(false);
@@ -249,23 +262,23 @@ describe("a page React has to draw again", () => {
   });
 });
 
-describe("a choice of season as the seasons turn", () => {
-  it("is stored with the month it was made in", () => {
+describe("a change of season, and the seasons turned on", () => {
+  it("turns the seasons on, and previews a season that is not the one outside", () => {
     motion(false);
     store.setSeason("summer");
-    expect(stored()).toBe("summer");
-    expect(window.localStorage.getItem("denot-season-month")).toBe("2026-12");
+    expect(stored()).toBe("follow");
+    expect(previewed()).toBe("summer");
+    expect(window.localStorage.getItem("denot-season-month")).toBeNull();
   });
 
   it("moves a page left open on to the new season, and says nothing of it", () => {
-    window.localStorage.setItem("denot-season", "winter");
-    window.localStorage.setItem("denot-season-month", "2027-02");
+    window.localStorage.setItem("denot-season", "follow");
     vi.setSystemTime(new Date(2027, 1, 28, 23, 30));
     document.documentElement.setAttribute("data-season", "winter");
     document.documentElement.setAttribute("data-deco", "off");
     const seen: string[] = [];
     const stop = store.subscribeToSeason(() => seen.push(season() ?? ""));
-    // still February: winter holds
+    // still February: winter
     expect(store.restoreStoredSeason()).toBe(false);
     vi.setSystemTime(new Date(2027, 2, 1, 8));
     // March: spring, with spring's bars
@@ -274,39 +287,51 @@ describe("a choice of season as the seasons turn", () => {
     expect(season()).toBe("spring");
     expect(seen).toEqual(["spring"]);
     expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content).toBe("#F6EFE0");
-    // the visitor's choice is left as they made it, and no change of theirs is reported
-    expect(stored()).toBe("winter");
-    expect(window.localStorage.getItem("denot-season-month")).toBe("2027-02");
+    // nothing stored, and no change of the visitor's reported
+    expect(stored()).toBe("follow");
     expect(track).not.toHaveBeenCalled();
   });
 
-  it("follows a choice made in another tab, even of the season already stored", () => {
-    // winter chosen in December; March now, so the page shows spring
-    window.localStorage.setItem("denot-season", "winter");
-    window.localStorage.setItem("denot-season-month", "2026-12");
-    vi.setSystemTime(new Date(2027, 2, 10, 12));
-    store.restoreStoredSeason();
-    expect(season()).toBe("spring");
-    const stop = store.subscribeToSeason(() => {});
-    // another tab chooses winter again: only the month changes in storage
-    window.localStorage.setItem("denot-season-month", "2027-03");
-    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season-month", oldValue: "2026-12", newValue: "2027-03", storageArea: window.localStorage }));
+  it("moves a page on from a preview whose tab was away more than 30 minutes", async () => {
+    motion(false);
+    store.setSeason("summer");
+    expect(season()).toBe("summer");
+    const { markPreviewAway } = await import("./storage");
+    markPreviewAway();
+    vi.setSystemTime(new Date(2026, 11, 10, 12, 29));
+    expect(store.restoreStoredSeason()).toBe(false);
+    expect(season()).toBe("summer");
+    vi.setSystemTime(new Date(2026, 11, 10, 12, 31));
+    expect(store.restoreStoredSeason()).toBe(true);
     expect(season()).toBe("winter");
-    // and then summer: both keys
-    window.localStorage.setItem("denot-season", "summer");
-    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season", oldValue: "winter", newValue: "summer", storageArea: window.localStorage }));
+    // the visitor changed nothing: only their own change was reported
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows another tab turning the seasons on, unless this one is previewing", () => {
+    store.restoreStoredSeason();
+    expect(season()).toBe("autumn");
+    const stop = store.subscribeToSeason(() => {});
+    // another tab turns the seasons on: this one shows the season outside
+    window.localStorage.setItem("denot-season", "follow");
+    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season", oldValue: null, newValue: "follow", storageArea: window.localStorage }));
+    expect(season()).toBe("winter");
+    // previewing summer here, it stays on its preview
+    window.sessionStorage.setItem("denot-season-preview", "summer");
+    store.restoreStoredSeason();
+    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season", oldValue: "follow", newValue: "follow", storageArea: window.localStorage }));
     expect(season()).toBe("summer");
     // the site's storage emptied there: nothing to follow, the page stays as it is
     window.localStorage.clear();
+    window.sessionStorage.clear();
     window.dispatchEvent(new StorageEvent("storage", { key: null, storageArea: window.localStorage }));
-    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season", oldValue: "summer", newValue: null, storageArea: window.localStorage }));
+    window.dispatchEvent(new StorageEvent("storage", { key: "denot-season", oldValue: "follow", newValue: null, storageArea: window.localStorage }));
     expect(season()).toBe("summer");
     stop();
   });
 
   it("never steps on a change of season on its way", () => {
-    window.localStorage.setItem("denot-season", "winter");
-    window.localStorage.setItem("denot-season-month", "2026-12");
+    window.localStorage.setItem("denot-season", "follow");
     store.setSeason("summer");
     // dusk is falling: summer is chosen and stored, not yet shown
     expect(nights).toHaveLength(1);
