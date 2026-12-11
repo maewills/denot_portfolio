@@ -55,9 +55,10 @@ export function HowWeWork({ words }: { words: Words }) {
             {t("about.label")}
           </div>
 
-          <p className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ color: "var(--color-ink)", fontWeight: 300, paddingBottom: "4rem" }}>
+          {/* the band's heading, as Selected Work's title is its band's */}
+          <h2 className="text-display text-3xl md:text-4xl lg:text-6xl leading-tight" style={{ color: "var(--color-ink)", fontWeight: 300, paddingBottom: "4rem" }}>
             {t("about.title")}
-          </p>
+          </h2>
 
           {/* The words: a paragraph with no words (an emptied or unticked
               Site Copy row, src/lib/copy/site-copy.ts HIDEABLE) is left out,

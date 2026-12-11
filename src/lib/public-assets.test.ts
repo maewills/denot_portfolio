@@ -126,8 +126,8 @@ function unnamed(publicFiles: string[], names: { strings: string[]; patterns: Re
 describe("the files the code names", () => {
   it("are read from the whole site, the components and the stylesheets", () => {
     const at = (p: string) => named.filter((n) => n.path === p).map((n) => n.at.replace(/:\d+$/, ""));
-    expect(at("/slider/sign.png")).toContain("src/components/home/BeforeAfterSlider.tsx");
-    expect(at("/scenes/moon.png")).toContain("src/app/seasons.css");
+    expect(at("/slider/sign.webp")).toContain("src/components/home/BeforeAfterSlider.tsx");
+    expect(at("/scenes/moon.webp")).toContain("src/app/seasons.css");
     expect(named.length).toBeGreaterThan(50);
   });
 
@@ -151,8 +151,8 @@ describe("the files the code names", () => {
   });
 
   it("are served from public/, the app's own icons, or a route", () => {
-    expect(served("/slider/sign.png")).toBe(true);
-    expect(served("/seasons/autumn/pile-main.png")).toBe(true);
+    expect(served("/slider/sign.webp")).toBe(true);
+    expect(served("/seasons/autumn/pile-main.webp")).toBe(true);
     expect(served("/favicon.ico")).toBe(true);
     expect(served("/media/anything.webp")).toBe(true);
     expect(served("/pointer.png")).toBe(false);

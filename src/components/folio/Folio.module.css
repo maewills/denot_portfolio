@@ -17,15 +17,30 @@
 .folio {
   --cols: 2;
   --W: min(50cqi, 900px);
+  /* The height the book is drawn at, from its width. It is taller when a
+     page's words need more room: the book is as tall as its tallest story
+     page (.sizer), in CSS alone, so it has its height on the first paint. */
   --H: clamp(600px, calc(var(--W) * 0.9), 820px);
   --u: calc(var(--W) / 100);
   --shade: var(--k-40-20-4);
   --paper: var(--k-f4e7c6);
   --paper-deep: var(--k-e6d2a2);
   --card: var(--k-fffdf6);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  /* The book's inks, a shade deeper than the screen's: its small print holds
+     4.5:1 on paper shaded toward the spine, and its rust (the plate, the
+     page's numeral, the proof's figure) keeps clear of it too (WCAG 1.4.3;
+     docs/accessibility.md). Each season's inks map from these
+     (src/lib/season/tokens/palette.ts). */
+  --color-ash: var(--k-5e4426);
+  --color-pumpkin: var(--k-8a3a05);
+  position: relative;
+  /* keeps the ring's z-index below inside the book's section */
+  isolation: isolate;
+  /* the book, then its controls, centred: a grid, so the ring below can
+     take the book's row for its box */
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
   gap: 20px;
   width: 100%;
   outline: none;
@@ -39,9 +54,29 @@
   }
 }
 
-.folio:focus-visible .book {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: -2px;
+/* The ring round the book while it has the keyboard (its arrow keys turn
+   the pages), WCAG 2.4.7. An outline on this element would run round the
+   controls too, the full width of the page, so the ring is the element's
+   own ::after laid over the book (the grid's first row, however tall its
+   words make it): just inside the book's edge, since the pages would cover
+   a ring under them and the stage clips one outside. Drawn on the focused
+   element itself, so a check that reads only it and its pseudo-elements
+   sees it. */
+.folio:focus-visible::after {
+  content: "";
+  position: absolute;
+  /* the book's row, its end line named: for a box placed absolutely, an
+     auto line is the grid's own edge, under the controls */
+  grid-area: 1 / 1 / 2 / 2;
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  width: calc(var(--W) * var(--cols) - 6px);
+  translate: -50% 0;
+  z-index: 2;
+  border: 2px solid var(--color-pumpkin);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 /* ── The book ─────────────────────────────────────────────────────────── */
@@ -49,7 +84,7 @@
 .book {
   position: relative;
   width: calc(var(--W) * var(--cols));
-  height: var(--H);
+  /* as tall as .sizer, the one thing in it laid out in flow */
   perspective: calc(var(--W) * 4.5);
   perspective-origin: 50% 45%;
   touch-action: pan-y;
@@ -63,9 +98,9 @@
 .shadow {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   width: var(--W);
-  height: var(--H);
 }
 
 .sheetR {
@@ -109,9 +144,9 @@
 .leaf {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: calc(var(--W) * (var(--cols) - 1));
   width: 0;
-  height: var(--H);
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -119,7 +154,7 @@
 .strip {
   position: absolute;
   top: 0;
-  height: var(--H);
+  bottom: 0;
   transform-style: preserve-3d;
   transform-origin: 0 50%;
   will-change: transform;
@@ -128,8 +163,8 @@
 .face {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
-  height: var(--H);
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -143,9 +178,9 @@
 .clone {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   width: var(--W);
-  height: var(--H);
 }
 
 .shade {
@@ -159,7 +194,8 @@
 .page {
   position: relative;
   width: var(--W);
-  height: var(--H);
+  /* the book's height, whatever its tallest page makes it */
+  height: 100%;
   overflow: hidden;
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -239,6 +275,8 @@
   border-bottom: 1px solid var(--color-rule);
 }
 
+/* A long name takes two lines, evenly (it ran off the page on one: "How to
+   Puzzle Out AI Writing" lost "Writing" on every laptop). */
 .name {
   margin: 0;
   font-family: var(--font-display);
@@ -246,7 +284,8 @@
   font-size: calc(var(--u) * 10);
   line-height: 1;
   letter-spacing: -0.03em;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   color: var(--color-ink);
 }
 
@@ -369,12 +408,18 @@
   cursor: default;
 }
 
-.read:focus-visible,
 .catch:focus-visible,
 .arrow:focus-visible,
 .num:focus-visible {
   outline: 2px solid var(--color-pumpkin);
   outline-offset: 3px;
+}
+
+/* The ticket's ring is inside it, in paper: the notches cut its corners
+   with a mask, which would cut away a ring outside it (WCAG 2.4.7) */
+.read:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: -6px;
 }
 
 /* Left page: the product shots, with the project's character in front. */
@@ -485,7 +530,6 @@
 
 .single .name {
   font-size: calc(var(--u) * 11);
-  white-space: normal;
 }
 
 .single .hook {
@@ -601,6 +645,39 @@
 
   .hintLeaf {
     display: block;
+  }
+}
+
+/* The story pages drawn again, out of sight and unheard, to give the book
+   its height (Folio.tsx): each at a page's width, its words in flow below
+   the inset they have on a page, all stacked in one cell, never shorter
+   than the height the book is drawn at. So the book is as tall as the page
+   with the most words needs: a long name or paragraph from Notion, a
+   reader's own wider letter and line spacing, a font that comes in larger
+   than its stand-in. CSS alone, so it holds before script runs and as the
+   words change size. A phone's page needs none: its pictures give way to
+   its words. */
+.sizer {
+  display: grid;
+  min-height: var(--H);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sizer > .page {
+  grid-area: 1 / 1;
+  height: auto;
+  min-height: var(--H);
+  padding: calc(var(--u) * 6.4) calc(var(--u) * 8) calc(var(--u) * 6.2);
+}
+
+.sizer .pad {
+  position: static;
+}
+
+@container (max-width: 899px) {
+  .sizer > .page {
+    display: none;
   }
 }
 

@@ -351,7 +351,7 @@
   width: 160px;
   height: 160px;
   transform: translateX(-50%);
-  background: url("/scenes/moon.png") center / contain no-repeat;
+  background: url("/scenes/moon.webp") center / contain no-repeat;
   opacity: 0.85;
   filter: drop-shadow(0 0 30px #fff) brightness(1.5) contrast(1.3) saturate(1.2);
 }
@@ -364,6 +364,9 @@
   top: 0;
   width: 46px;
   height: auto;
+  /* its picture's shape, so its box is known before it loads (lazy, as it
+     is hidden on a phone; public/seasons/autumn/leaf-3.webp, 256 x 351) */
+  aspect-ratio: 256 / 351;
   z-index: 80;
   pointer-events: none;
   opacity: 0;
@@ -716,6 +719,20 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   padding-bottom: var(--section-padding-y);
 }
 .season-band-content { position: relative; z-index: 1; }
+/* The picture holds still while the words scroll over all of it, so the
+   band's coloured words (its label, the quote, the way on to About) wear a
+   halo of the band's paper, opaque at the letters' edge: no tree passing
+   under them takes them below AA (WCAG 1.4.3; docs/accessibility.md). The
+   quote is a shade deeper than the site's rust here, for the same reason. */
+.season-band-content :is(.section-label, .pull-quote, .pg-more-link) {
+  text-shadow:
+    0 0 1px var(--k-ebdaa9),
+    0 0 3px var(--k-ebdaa9),
+    0 0 9px var(--k-ebdaa9);
+}
+.season-band-content .pull-quote {
+  color: var(--k-a8430a);
+}
 .season-band-layer {
   position: absolute;
   inset: 0;
@@ -736,7 +753,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
 /* The paper colour is part of the picture: its left half fades into it, and
    the season's grade tints both together. */
 .season-band-bg {
-  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.png") center / cover no-repeat;
+  background: var(--k-ebdaa9) url("/scenes/autumn-river-flipped.webp") center / cover no-repeat;
   filter: var(--scene-grade);
 }
 /* Pieces fade out under the words, which sit on the left */

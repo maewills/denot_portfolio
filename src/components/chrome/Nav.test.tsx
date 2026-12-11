@@ -64,6 +64,14 @@ describe("the nav, as served", () => {
       expect(bulb(false), path).toBe(false);
     }
   });
+
+  it("gives the lightbulb a landmark of its own, outside the nav, so a screen reader's list of the page's parts has it", () => {
+    where.path = "/";
+    const page = new DOMParser().parseFromString(renderToStaticMarkup(<Nav words={DEFAULT_COPY} home />), "text/html");
+    const aside = page.querySelector("[data-festive-button]")!.closest("aside")!;
+    expect(aside.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.festive"]);
+    expect(aside.closest("nav")).toBeNull();
+  });
 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -131,7 +139,8 @@ describe("the phone menu", () => {
     expect(root.dataset.menu).toBe("open");
     expect(root.style.overflow).toBe("hidden");
     expect(main.hasAttribute("inert")).toBe(true);
-    expect(document.querySelector("[data-festive-button]")!.hasAttribute("inert")).toBe(true);
+    // the lightbulb's landmark, and so the lightbulb in it
+    expect(document.querySelector("[data-festive-button]")!.closest("aside")!.hasAttribute("inert")).toBe(true);
     expect(document.querySelector("nav")!.closest("[inert]")).toBeNull();
 
     vi.useFakeTimers();

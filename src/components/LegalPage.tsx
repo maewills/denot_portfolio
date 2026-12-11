@@ -1,14 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { MAIN_ID } from "@/components/chrome/SkipLink";
+
 /**
- * The frame of a legal page (Privacy, Terms): the way back home, the title,
- * the sections handed in, then the flourish and the footnote. The pieces
+ * The frame of a legal page (Privacy, Terms, and the page for an address
+ * the site has none for): the page's main landmark, with the way back home,
+ * the title, the sections handed in, then the flourish and the footnote. The pieces
  * below are what its sections are made of.
  */
 export function LegalPage({ back, title, footnote, children }: { back: string; title: string; footnote: string; children: ReactNode }) {
   return (
-    <div style={{
+    <main id={MAIN_ID} style={{
       minHeight: "100vh",
       backgroundColor: "var(--color-paper)",
       padding: "clamp(40px, 8vw, 80px)",
@@ -64,7 +67,7 @@ export function LegalPage({ back, title, footnote, children }: { back: string; t
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

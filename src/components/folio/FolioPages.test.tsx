@@ -13,8 +13,20 @@ vi.mock("next/image", () => ({
   default: ({ src, alt, loading }: { src: string; alt: string; loading?: "eager" | "lazy" }) => <img src={src} alt={alt} loading={loading} />,
 }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, className, "aria-label": label }: { href: string; children: ReactNode; className?: string; "aria-label"?: string }) => (
-    <a href={href} className={className} aria-label={label}>
+  default: ({
+    href,
+    children,
+    className,
+    "aria-label": label,
+    "aria-describedby": describedBy,
+  }: {
+    href: string;
+    children: ReactNode;
+    className?: string;
+    "aria-label"?: string;
+    "aria-describedby"?: string;
+  }) => (
+    <a href={href} className={className} aria-label={label} aria-describedby={describedBy}>
       {children}
     </a>
   ),
@@ -122,11 +134,15 @@ describe("StoryPage", () => {
     act(() => root.render(<StoryPage project={WORK} index={0} count={2} t={t} next={NEXT} onNext={onNext} />));
     const read = host.querySelector<HTMLAnchorElement>(cls("read"))!;
     expect(read.getAttribute("href")).toBe(`/work/${WORK.id}`);
-    expect(read.getAttribute("aria-label")).toBe("Read the Lantern case study");
+    // each is named by its own words, so a voice command for what is on the screen finds it (WCAG 2.5.3)
+    expect(read.getAttribute("aria-label")).toBeNull();
     expect(read.textContent).toBe(t("book.read"));
+    // and the case study is described by the work's name, the page's heading
+    expect(host.querySelector(`[id="${read.getAttribute("aria-describedby")}"]`)).toBe(host.querySelector("h3"));
     const next = host.querySelector<HTMLButtonElement>(`button${cls("catch")}`)!;
-    expect(next.getAttribute("aria-label")).toBe("Next work: Owl Post");
-    expect(next.textContent).toBe(`${t("book.catch.next")}Owl Post`);
+    expect(next.getAttribute("aria-label")).toBeNull();
+    // a space between "Next" and the name, so a screen reader parts them
+    expect(next.textContent).toBe(`${t("book.catch.next")} Owl Post`);
     act(() => next.click());
     expect(onNext).toHaveBeenCalledTimes(1);
     act(() => root.unmount());
@@ -136,14 +152,14 @@ describe("StoryPage", () => {
   it("ends the book with Finis on the last work", () => {
     const end = page(<StoryPage project={WORK} index={0} count={1} t={t} />).querySelector(cls("catchEnd"))!;
     expect(end.tagName).toBe("SPAN");
-    expect(end.textContent).toBe(`${t("book.catch.end")}${t("book.catch.finis")}`);
+    expect(end.textContent).toBe(`${t("book.catch.end")} ${t("book.catch.finis")}`);
   });
 
   it("on a turning page's copy names the next work in plain text, with nothing to press", () => {
     const copy = page(<StoryPage project={WORK} index={0} count={2} t={t} next={NEXT} interactive={false} />);
     expect(copy.querySelector("a, button")).toBeNull();
     expect(copy.querySelector(cls("read"))!.textContent).toBe(t("book.read"));
-    expect(copy.querySelector(cls("catchEnd"))!.textContent).toBe(`${t("book.catch.next")}Owl Post`);
+    expect(copy.querySelector(cls("catchEnd"))!.textContent).toBe(`${t("book.catch.next")} Owl Post`);
   });
 });
 
@@ -156,6 +172,8 @@ describe("PhonePage", () => {
     expect(phone.querySelector(cls("hook"))!.textContent).toBe("Reading by lamplight.");
     expect(phone.querySelector(`a${cls("visit")}`)).not.toBeNull();
     expect(phone.querySelector(`button${cls("catch")}`)).not.toBeNull();
+    const read = phone.querySelector(`a${cls("read")}`)!;
+    expect(phone.querySelector(`[id="${read.getAttribute("aria-describedby")}"]`)).toBe(phone.querySelector("h3"));
   });
 });
 

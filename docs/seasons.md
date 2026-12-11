@@ -457,8 +457,9 @@ everything that floats over the page (the nav with its phone menu and the
 bookmark, the Festive bulb and bat, any pop-up). Anything new that floats
 goes above it.
 
-Autumn uses two pictures: `public/seasons/autumn/pile-main.png` (most piles) and
-`public/seasons/autumn/pile-alt.png` (one). For a season:
+Autumn uses two pictures: `public/seasons/autumn/pile-main.webp` (most piles) and
+`public/seasons/autumn/pile-alt.webp` (one), encoded from their originals in
+`art/seasons/autumn/` by `npm run pictures` (docs/performance.md). For a season:
 
 1. Draw the equivalents at the **same canvas size (1024 x 1403), transparent**,
    with the pile sitting where autumn's does. Keep the originals in
@@ -757,10 +758,11 @@ screen sizes.
 ### The tree-top mask
 
 Lights and blossom are only ever placed on foliage. Each landscape has a
-mask (64 x 43 cells) read from the picture's own pixels:
+mask (64 x 43 cells) read from the picture's own pixels, its original in
+`art/scenes/`:
 
 ```bash
-python3 scripts/foliage-mask.py public /tmp/preview
+python3 scripts/foliage-mask.py art /tmp/preview
 ```
 
 It prints the rows for `HERO_MASK` and `ABOUT_MASK` in
@@ -779,7 +781,7 @@ strong orange. It errs towards wood (a shadowed tangle of branches counts),
 so a lantern is only ever hung where the leaves are plain.
 
 ```bash
-python3 scripts/trunk-mask.py public /tmp/preview
+python3 scripts/trunk-mask.py art /tmp/preview
 ```
 
 It prints the rows for `HERO_TRUNKS` and `ABOUT_TRUNKS` in

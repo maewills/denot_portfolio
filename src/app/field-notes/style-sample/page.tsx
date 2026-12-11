@@ -6,6 +6,7 @@ import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
 import { getSiteContent } from "@/lib/content/store";
+import { withPictureSizes } from "@/lib/content/note-pictures";
 import { fillIn } from "@/lib/copy/reader";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { tagClass } from "@/lib/field-notes/notion-colors";
@@ -22,7 +23,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function StyleSamplePage() {
   const t = fieldNotesT(await getSiteContent());
-  const blocks = await sampleBlocks();
+  const blocks = await withPictureSizes(await sampleBlocks());
   const ctx = makeContext(blocks, () => undefined, blockLabels(t));
   const minutes = readingMinutes(blocksText(blocks));
 

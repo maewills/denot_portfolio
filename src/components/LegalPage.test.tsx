@@ -40,7 +40,9 @@ describe("LegalPage", () => {
 
   it("frames its sections: the way home, the title, then the flourish and the footnote last", () => {
     expect(html).toMatch(/<a href="\/"[^>]*>← Back home<\/a><h1[^>]*>The title<\/h1>/);
-    expect(html).toMatch(/<span class="orn-flourish" aria-hidden="true"[^>]*><\/span><div[^>]*><p>The footnote<\/p><\/div><\/div><\/div><\/div>$/);
+    expect(html).toMatch(/<span class="orn-flourish" aria-hidden="true"[^>]*><\/span><div[^>]*><p>The footnote<\/p><\/div><\/div><\/div><\/main>$/);
+    // the page's main landmark, where the skip link goes (SkipLink.tsx)
+    expect(html).toMatch(/^<main id="main"/);
     expect(html.indexOf("A heading")).toBeGreaterThan(html.indexOf("The title"));
     expect(html.indexOf("The footnote")).toBeGreaterThan(html.indexOf("denot.app</a>"));
   });

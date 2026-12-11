@@ -103,7 +103,8 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
       }}
     >
       <span className="festive-ring" aria-hidden="true" />
-      <Image className="festive-bulb" src={BULB} alt="" width={48} height={48} draggable={false} />
+      {/* on the first screen wherever it shows, and a few KB: fetched at once */}
+      <Image className="festive-bulb" src={BULB} alt="" width={48} height={48} loading="eager" draggable={false} />
       {bursts > 0 && (
         <span key={bursts} className="festive-sparks" aria-hidden="true">
           {SPARKS.map((piece, i) => (

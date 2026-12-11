@@ -111,6 +111,16 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         data-folio-index={index}
       >
         <div ref={book} className={styles.book} {...bookHandlers}>
+          {/* The story pages again, out of sight and unheard: the book is as
+              tall as the one with the most words needs, in CSS alone
+              (Folio.module.css, .sizer). Hidden pages hold no link or
+              button, so nothing here takes the keyboard; `inert` is kept
+              for the page in the air (PageLeaf). */}
+          <div className={styles.sizer} aria-hidden="true">
+            {projects.map((project, i) => (
+              <StoryPage key={project.id} {...page(i)} interactive={false} />
+            ))}
+          </div>
           <div className={`${styles.sheet} ${styles.sheetL}`}>
             <ShotPage {...page(left)} interactive={resting} />
           </div>
@@ -163,14 +173,15 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
             <ol className={styles.nums}>
               {projects.map((project, i) => (
                 <li key={project.id}>
+                  {/* Named by its numeral, as it reads on the screen, and then the work (WCAG 2.5.3) */}
                   <button
                     type="button"
                     className={styles.num}
-                    aria-label={project.name}
                     aria-current={i === index ? "true" : undefined}
                     onClick={() => goTo(i)}
                   >
                     {roman(i + 1)}
+                    <span className={styles.sr}> {project.name}</span>
                   </button>
                 </li>
               ))}
@@ -193,7 +204,9 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
           {position(index)}
         </p>
 
-        {/* Every character is fetched up front, so a page never turns to a blank one. */}
+        {/* Every character is fetched up front, so a page never turns to a blank one;
+            low, so none is asked for in the page's head ahead of its styles and
+            scripts, nor before the pictures on screen. */}
         <div className={styles.preload} aria-hidden="true">
           {projects.map((project) => {
             const art = illustrationFor(project);
@@ -206,6 +219,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
                 alt=""
                 sizes="(min-width: 900px) 22vw, 48vw"
                 loading="eager"
+                fetchPriority="low"
               />
             );
           })}

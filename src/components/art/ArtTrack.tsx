@@ -19,8 +19,10 @@ import { pictureProps } from "@/lib/media/display-widths";
  * A track whose player Bandcamp could not be asked for (it could not be
  * reached) is a link to it on Bandcamp instead, in a new tab.
  *
- * The button's name says where it plays from (`art.track.play`); the player,
- * once there, takes the keyboard.
+ * The button's name is what it does (`art.track.play`, unseen) and then the
+ * words on it, whose it is and where it plays from, so a voice command for
+ * what is on the screen finds it (WCAG 2.5.3); the player, once there,
+ * takes the keyboard.
  */
 export function ArtTrack({
   track,
@@ -34,7 +36,8 @@ export function ArtTrack({
   artist: string;
   /** where it plays from, under that (`art.track.from`) */
   from: string;
-  /** the play button's name, or the link's when there is no player */
+  /** what the play button does, or the link where there is no player: the
+   *  start of its name, for a screen reader, before the words on it */
   label: string;
   sizes: string;
 }) {
@@ -46,6 +49,7 @@ export function ArtTrack({
 
   const face = (
     <>
+      <span className="sr-only">{label}</span>
       <span className="pg-track-cover">
         {track.cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- through the media route, at the width it is shown
@@ -55,7 +59,7 @@ export function ArtTrack({
         )}
         <span className="pg-video-mark" aria-hidden="true" />
       </span>
-      <span className="pg-track-band" aria-hidden="true">
+      <span className="pg-track-band">
         <span className="pg-track-artist">{artist}</span>
         <span className="pg-track-from">{from}</span>
       </span>
@@ -73,11 +77,11 @@ export function ArtTrack({
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : track.player ? (
-        <button type="button" className="pg-video-play pg-track-play" onClick={() => setPlaying(true)} aria-label={label}>
+        <button type="button" className="pg-video-play pg-track-play" onClick={() => setPlaying(true)}>
           {face}
         </button>
       ) : (
-        <a className="pg-video-play pg-track-play" href={track.url} target="_blank" rel="noopener" aria-label={label}>
+        <a className="pg-video-play pg-track-play" href={track.url} target="_blank" rel="noopener">
           {face}
         </a>
       )}

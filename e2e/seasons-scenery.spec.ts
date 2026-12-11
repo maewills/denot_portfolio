@@ -51,7 +51,7 @@ test.describe("the \"How we work\" band's picture", () => {
   const pictureReady = (page: Page) =>
     page.evaluate(async () => {
       const picture = new Image();
-      picture.src = "/scenes/autumn-river-flipped.png";
+      picture.src = "/scenes/autumn-river-flipped.webp";
       await picture.decode();
     });
   /** Where the band starts on the page, once the page has stopped moving. */
@@ -81,7 +81,7 @@ test.describe("the \"How we work\" band's picture", () => {
         await expect(picture).toBeVisible();
         // the band draws no picture of its own: there is one, on its layer
         await expect(band).toHaveCSS("background-image", "none");
-        await expect(picture).toHaveCSS("background-image", /scenes\/autumn-river-flipped\.png/);
+        await expect(picture).toHaveCSS("background-image", /scenes\/autumn-river-flipped\.webp/);
         await expect(picture).toHaveCSS("position", "fixed");
         // autumn is the picture as drawn; the other seasons regrade it
         if (season === "autumn") await expect(picture).toHaveCSS("filter", "none");

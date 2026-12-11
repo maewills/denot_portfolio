@@ -407,11 +407,14 @@
     clip-path: inset(-10% -2% -10% 0);
   }
 }
+/* A halo of paper round the words, opaque at the letters' edge, so the
+   picture behind never takes them under 4.5:1 (WCAG 1.4.3) */
 .bio-handle,
 .bio-roles,
 .bio-line {
   text-shadow:
-    0 0 2px rgb(var(--k-242-228-196) / 0.9),
+    0 0 1px rgb(var(--k-242-228-196)),
+    0 0 2px rgb(var(--k-242-228-196)),
     0 0 12px rgb(var(--k-242-228-196) / 0.95);
   animation: bio-up 0.9s var(--ease-out-expo) both;
 }
@@ -856,8 +859,10 @@
   transition: scale 0.55s var(--bio-spring);
 }
 /* Its name, on a slip above it */
+/* Seen, not read: the link is named already, and a screen reader would say it twice */
 .bio-social li::after {
   content: attr(data-tip);
+  content: attr(data-tip) / "";
   position: absolute;
   left: 50%;
   bottom: calc(100% + 0.6rem);

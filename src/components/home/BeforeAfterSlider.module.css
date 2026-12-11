@@ -109,6 +109,7 @@
 }
 
 .word {
+  display: block;
   overflow: visible;
   color: var(--color-paper);
   text-align: left;

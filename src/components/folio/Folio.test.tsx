@@ -15,8 +15,8 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, "aria-label": label }: { href: string; children: ReactNode; "aria-label"?: string }) => (
-    <a href={href} aria-label={label} data-study>
+  default: ({ href, children, "aria-describedby": describedBy }: { href: string; children: ReactNode; "aria-describedby"?: string }) => (
+    <a href={href} aria-describedby={describedBy} data-study>
       {children}
     </a>
   ),
@@ -39,7 +39,14 @@ let root: Root;
 const region = () => host.querySelector<HTMLElement>('[role="region"]')!;
 const book = () => region().firstElementChild as HTMLElement;
 const at = () => Number(region().dataset.folioIndex);
-const button = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+/** A button by the name a screen reader gives it: its label, or else its words. */
+const button = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+    (b) => (b.getAttribute("aria-label") ?? b.textContent!.replace(/\s+/g, " ").trim()) === name
+  ) ?? null!;
+/** The numeral that turns to a work: named by its numeral, as it reads, and then the work. */
+const numeral = (work: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>("li > button")].find((b) => b.textContent!.replace(/^[IVXLC]+ /, "") === work) ?? null!;
 const click = (el: Element, init: MouseEventInit = {}) =>
   act(() => {
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, ...init }));
@@ -100,7 +107,7 @@ describe("Folio", () => {
 
   it("shows a project on a computer and a phone, each in its frame", async () => {
     const at_ = projects.findIndex((p) => p.id === "sea-buddies");
-    await click(button(projects[at_].name));
+    await click(numeral(projects[at_].name));
     expect(at()).toBe(at_);
     const links = [...host.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')].map((a) => a.href);
     expect(links).toContain("https://sea-buddies.deadgoodclub.com/");
@@ -129,7 +136,7 @@ describe("Folio", () => {
     const at_ = projects.findIndex((p) => p.id === "sea-buddies");
     const shots = { "sea-buddies": { phone: "/media/token.sig/tank-on-a-phone.png" } };
     await render(<Folio words={{ ...WORDS, "book.project.sea-buddies.shot.phone": "A tank, new" }} shots={shots} />);
-    await click(button(projects[at_].name));
+    await click(numeral(projects[at_].name));
     const phones = [...host.querySelectorAll<HTMLImageElement>('[data-device="phone"] img')].filter((img) => img.alt === "A tank, new");
     expect(phones.length).toBeGreaterThan(0);
     for (const img of phones) {
@@ -166,10 +173,13 @@ describe("Folio", () => {
   });
 
   it("jumps to a work by its numeral and marks it current", async () => {
-    await click(button(projects[2].name));
+    await click(numeral(projects[2].name));
     expect(at()).toBe(2);
-    expect(button(projects[2].name).getAttribute("aria-current")).toBe("true");
-    expect(button(projects[0].name).getAttribute("aria-current")).toBeNull();
+    expect(numeral(projects[2].name).getAttribute("aria-current")).toBe("true");
+    expect(numeral(projects[0].name).getAttribute("aria-current")).toBeNull();
+    // named by the numeral it shows, then the work, with no label over its words (WCAG 2.5.3)
+    expect(numeral(projects[2].name).getAttribute("aria-label")).toBeNull();
+    expect(numeral(projects[2].name).textContent).toBe(`III ${projects[2].name}`);
   });
 
   it("turns with the keyboard", async () => {
@@ -201,7 +211,7 @@ describe("Folio", () => {
   });
 
   it("turns from the catchword that names the next work", async () => {
-    await click(button(`Next work: ${projects[1].name}`));
+    await click(button(`${WORDS["book.catch.next"]} ${projects[1].name}`));
     expect(at()).toBe(1);
   });
 
@@ -231,7 +241,10 @@ describe("Folio", () => {
     expect(host.querySelector("h3")!.textContent).toBe("Starboard, from Notion");
     expect(host.textContent).toContain("A hook an editor wrote.");
     expect(host.querySelector("a[data-study]")!.textContent).toBe("Open the study");
-    expect(host.querySelector("a[data-study]")!.getAttribute("aria-label")).toBe("Read the Starboard, from Notion case study");
+    // named by its own words, and described by the work's name, the page's heading
+    const study = host.querySelector("a[data-study]")!;
+    expect(study.getAttribute("aria-label")).toBeNull();
+    expect(document.getElementById(study.getAttribute("aria-describedby")!)!.textContent).toBe("Starboard, from Notion");
     await click(button("Onwards"));
     expect(at()).toBe(1);
   });
@@ -244,10 +257,10 @@ describe("Folio", () => {
     expect(host.querySelector('[aria-live="polite"]')!.textContent).toBe(`${name("repothem")}, 1 of 3`);
     // one numeral per work, in that order
     for (const [i, id] of ids.entries()) {
-      await click(button(name(id)));
+      await click(numeral(name(id)));
       expect(at()).toBe(i);
     }
-    expect(button(name("deadgoodclub"))).toBeNull();
+    expect(numeral(name("deadgoodclub"))).toBeNull();
     expect([...host.querySelectorAll("a[data-study]")].map((a) => a.getAttribute("href"))).toContain("/work/sea-buddies");
     await click(button("Next page"));
     expect(at()).toBe(2);
@@ -262,6 +275,21 @@ describe("Folio", () => {
     nav.pathname = "/work/deadgoodclub";
     await render(<Folio words={WORDS} ids={["repothem", "starboard"]} />);
     expect(at()).toBe(1);
+  });
+
+  it("draws every story page again inside the book, unheard and out of reach, to size it by", () => {
+    const copies = [...host.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find((el) => el.querySelector("h3"))!;
+    expect(copies).toBeDefined();
+    // not inert: that marks the page in the air, and only it
+    expect(copies.hasAttribute("inert")).toBe(false);
+    expect([...copies.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(projects.map((p) => p.name));
+    // pictures of pages, not pages: nothing in them is a link or a button
+    expect(copies.querySelector("a, button")).toBeNull();
+    // in the book, as the one thing laid out in flow, so the book is as tall
+    // as they are: in CSS, with no height set by script (jsdom lays nothing out)
+    expect(copies.parentElement!.className).toMatch(/^_book_/);
+    expect(copies.className).toMatch(/^_sizer_/);
+    expect(region().getAttribute("style")).toBeNull();
   });
 
   it("rests on the work whose case study is open over it", async () => {

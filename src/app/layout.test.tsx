@@ -28,6 +28,7 @@ vi.mock("@/components/ornaments/Ornaments", () => ({ OrnamentDefs: () => null })
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/boot";
+import { CONSENT_BOOT_SCRIPT } from "@/lib/analytics/boot";
 import { PROFILES } from "@/lib/site/person";
 import RootLayout, { generateMetadata, viewport } from "./layout";
 
@@ -59,15 +60,23 @@ describe("the root layout", () => {
     expect([...html.matchAll(/<link[^>]*>/g)].map(([link]) => link).filter((link) => /fonts\./.test(link))).toEqual([]);
   });
 
-  it("runs the season's boot script before any other script or style in <head>, and declares each of her profiles as hers", async () => {
+  it("runs the season's boot script, then the cookie banner's, before any other script or style in <head>, and declares each of her profiles as hers", async () => {
     given();
     const html = await draw();
     const head = html.match(/<head>([\s\S]*?)<\/head>/)![1];
     // React hoists the <link> tags ahead of it; they draw nothing
     const first = head.replace(/^(<link [^>]*\/>)*/, "");
-    expect(first.startsWith(`<script>${SEASON_BOOT_SCRIPT}</script>`)).toBe(true);
+    expect(first.startsWith(`<script>${SEASON_BOOT_SCRIPT}</script><script>${CONSENT_BOOT_SCRIPT}</script>`)).toBe(true);
     expect(head).toContain("<noscript><style>");
     for (const profile of PROFILES) expect(head).toContain(`<link rel="me" href="${profile.href}"/>`);
+  });
+
+  it("puts the skip link first in <body>, in the words Notion has for it, to the page's main landmark", async () => {
+    given();
+    const body = (await draw()).match(/<body>([\s\S]*)<\/body>/)![1];
+    expect(body.startsWith(`<a href="#main" class="skip-link">${DEFAULT_COPY["nav.skip"]}</a>`)).toBe(true);
+    given({ copy: { "nav.skip": "Straight to the page" } });
+    expect((await draw()).match(/<body>([\s\S]*)<\/body>/)![1]).toMatch(/^<a href="#main" class="skip-link">Straight to the page<\/a>/);
   });
 
   it("draws the page and the panel over it, inside the error page's words", async () => {

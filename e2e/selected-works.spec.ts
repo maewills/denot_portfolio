@@ -17,6 +17,10 @@ import { returning } from "./support/visitor";
 const WORKS = ["Starboard Manifest", "REPO THEM", "Sea-Buddies", "How to Puzzle Out AI Writing", "Dead Good Club"];
 
 const folio = (page: Page) => page.getByRole("region", { name: "Selected work" });
+/** The numeral under the book that turns to a work: named by the numeral it shows, then the work (Folio.tsx). */
+const numeral = (page: Page, i: number) => folio(page).getByRole("button", { name: `${["I", "II", "III", "IV", "V"][i]} ${WORKS[i]}`, exact: true });
+/** The way into the case study at the foot of the page: named by its own words, described by the work's name (FolioPages.tsx). */
+const study = (page: Page) => folio(page).getByRole("link", { name: "Read the case study", exact: true });
 const book = (page: Page) => folio(page).locator("> div").first();
 const leaf = (page: Page) => folio(page).locator("[inert]");
 const panel = (page: Page) => page.locator("dialog[open]");
@@ -130,15 +134,15 @@ test.describe("Selected Work on a wide screen", () => {
     expect(link!.x + link!.width).toBeLessThan(720);
 
     // REPO THEM's is the repository.
-    await folio(page).getByRole("button", { name: WORKS[1], exact: true }).click();
+    await numeral(page, 1).click();
     await expectWork(page, 1);
     await expect(folio(page).getByRole("link", { name: /^Visit the repo on GitHub/ }).filter({ visible: true })).toHaveAttribute("href", "https://github.com/maewills/repo-them-cms");
 
     // Sea-Buddies has its own site, and a screenshot on each screen. (A frame
     // with none says "Coming soon": src/components/folio/Folio.test.tsx.)
-    await folio(page).getByRole("button", { name: WORKS[2], exact: true }).click();
+    await numeral(page, 2).click();
     await expectWork(page, 2);
-    await expect(folio(page).getByRole("link", { name: /^Visit sea-buddies\.deadgoodclub\.com/ }).filter({ visible: true })).toHaveAttribute("href", "https://sea-buddies.deadgoodclub.com/");
+    await expect(folio(page).getByRole("link", { name: "Visit Sea-Buddies (opens in a new tab)", exact: true }).filter({ visible: true })).toHaveAttribute("href", "https://sea-buddies.deadgoodclub.com/");
     await expect(folio(page).getByRole("img", { name: /^Sea-Buddies on a phone/ }).filter({ visible: true })).toBeVisible();
     await expect(folio(page).locator("[data-soon]").filter({ visible: true })).toHaveCount(0);
     await expect(shown(page, "Fig. III: Sea-Buddies, a decorated tank")).toBeVisible();
@@ -196,13 +200,13 @@ test.describe("Selected Work on a wide screen", () => {
 
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
-    await folio(page).getByRole("button", { name: "Next work: Sea-Buddies" }).click();
+    await folio(page).getByRole("button", { name: "Next Sea-Buddies", exact: true }).click();
     await expectWork(page, 2);
 
     // A numeral jumps there, riffling through the pages in between.
-    await folio(page).getByRole("button", { name: WORKS[0], exact: true }).click();
+    await numeral(page, 0).click();
     await expectWork(page, 0);
-    await folio(page).getByRole("button", { name: WORKS[4], exact: true }).click();
+    await numeral(page, 4).click();
     await expectWork(page, 4);
     await expect(folio(page).getByRole("button", { name: "Next page", exact: true })).toBeDisabled();
     await expect(folio(page).getByText("Finis").filter({ visible: true })).toBeVisible();
@@ -235,7 +239,7 @@ test.describe("Selected Work on a wide screen", () => {
     const opened: string[] = [];
     context.on("page", (popup) => opened.push(popup.url()));
     const controls = [
-      folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }),
+      study(page),
       folio(page).getByRole("link", { name: /^Visit starboardmanifest\.com/ }).filter({ visible: true }),
     ];
     for (const control of controls) {
@@ -265,13 +269,17 @@ test.describe("Selected Work on a wide screen", () => {
           Math.max(
             0,
             ...[...el.querySelectorAll<HTMLElement>("h3")]
-              .filter((h) => h.offsetParent)
+              // the pages on show, not the copies the book is sized by
+              .filter((h) => h.offsetParent && !h.closest('[aria-hidden="true"]'))
               .map((h) => {
                 const pad = h.parentElement!.parentElement!;
                 const box = pad.getBoundingClientRect();
                 return Math.max(
                   pad.scrollHeight - pad.clientHeight,
-                  ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom)
+                  ...[...pad.children].map((child) => child.getBoundingClientRect().bottom - box.bottom),
+                  // a title too long for one line wraps; it is never cut at the page's edge
+                  h.scrollWidth - h.clientWidth,
+                  h.getBoundingClientRect().right - box.right
                 );
               })
           )
@@ -280,6 +288,62 @@ test.describe("Selected Work on a wide screen", () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
     }
+  });
+
+  /*
+   * The book is as tall as its fullest page (Folio.module.css, .sizer): at
+   * 1280 px a stand-in page needs more than the height it is drawn at. All
+   * that is drawn the book's height takes that height too: the pages at rest
+   * and in the air, their shadows, and the ring round it on the keyboard.
+   */
+  test("when its words make the book taller, a page in the air and the ring are as tall as it", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openBook(page);
+    const tall = await book(page).evaluate((el) => {
+      const width = el.getBoundingClientRect().width / 2;
+      return { height: el.getBoundingClientRect().height, drawn: Math.min(Math.max(600, width * 0.9), 820) };
+    });
+    expect(tall.height, "taller than drawn, so the rest is tested at a height of its words' making").toBeGreaterThan(tall.drawn + 1);
+
+    // the ring, drawn by the book's region on itself, just inside the book's edge
+    await folio(page).focus();
+    const ring = await folio(page).evaluate((el) => ({ visible: el.matches(":focus-visible"), height: parseFloat(getComputedStyle(el, "::after").height) }));
+    expect(ring.visible).toBe(true);
+    expect(Math.abs(ring.height - (tall.height - 6))).toBeLessThan(1);
+    await folio(page).evaluate((el) => (el as HTMLElement).blur());
+
+    // a page held in the air, halfway over
+    const from = await point(book(page), 0.9, 0.12);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x - tall.height * 0.5, from.y, { steps: 8 });
+    await expect(leaf(page)).toHaveCount(1);
+    // every part's own height, before the turn's 3D lean (offsetHeight, rounded as the book's is);
+    // a part is known by its stylesheet class, built as a hash and then its name ("x1y2_page")
+    const heights = await book(page).evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>(":scope > div, :scope > div > div, [inert] div")]
+        .map((part) => ({ part, name: [...part.classList].map((c) => c.match(/(?:^|_)(leaf|strip|face|clone|page|sheet|shadow)$/)?.[1]).find(Boolean) }))
+        // drawn: not in the phone's sheet, which a wide screen leaves out
+        .filter(({ part, name }) => name && part.getClientRects().length > 0)
+        // not the copies the book is sized by
+        .filter(({ part }) => !part.closest('[aria-hidden="true"]:not([inert])'))
+        .map(({ part, name }) => ({ part: name!, height: part.offsetHeight }))
+    );
+    expect(new Set(heights.map(({ part }) => part))).toEqual(new Set(["leaf", "strip", "face", "clone", "page", "sheet", "shadow"]));
+    for (const { part, height } of heights) expect(Math.abs(height - Math.round(tall.height)), part).toBeLessThanOrEqual(1);
+    await page.mouse.up();
+  });
+
+  test("a click gives the book its arrow keys, without the keyboard's ring", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openBook(page);
+    const right = await point(book(page), 0.8, 0.3);
+    await page.mouse.click(right.x, right.y);
+    await expectWork(page, 1);
+    // focused, so the arrow keys turn it; the ring is the keyboard's (WCAG 2.4.7), not the mouse's
+    expect(await folio(page).evaluate((el) => ({ focused: document.activeElement === el, ring: el.matches(":focus-visible") }))).toEqual({ focused: true, ring: false });
+    await page.keyboard.press("ArrowRight");
+    await expectWork(page, 2);
   });
 
   test("with reduced motion a turn is an instant swap", async ({ page }) => {
@@ -297,7 +361,8 @@ test.describe("Selected Work on a wide screen", () => {
     await expectWork(page, 1);
     const scrolled = await page.evaluate(() => window.scrollY);
 
-    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
+    await expect(study(page)).toHaveAccessibleDescription("REPO THEM");
+    await study(page).click();
     await expect(page).toHaveURL(/\/work\/repothem$/);
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).getByRole("heading", { level: 2, name: "REPO THEM" })).toBeVisible();
@@ -324,16 +389,22 @@ test.describe("Selected Work on a wide screen", () => {
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
   });
 
-  test("the panel closes from its button, from Escape and from the backdrop", async ({ page }) => {
+  test("the panel closes from its button, from Escape, from the backdrop and from Back, and the keyboard goes on from the link that opened it", async ({ page }) => {
     await openBook(page);
     const open = async () => {
-      await folio(page).getByRole("link", { name: "Read the Starboard Manifest case study" }).click();
+      await expect(study(page)).toHaveAccessibleDescription("Starboard Manifest");
+      // opened from the keyboard, as a screen reader opens it
+      await study(page).focus();
+      await page.keyboard.press("Enter");
       await expect(panel(page)).toBeVisible();
     };
     const closed = async () => {
       await expect(panel(page)).toHaveCount(0);
       await expect(page).toHaveURL(/\/$/);
       await expectWork(page, 0);
+      // a dialog taken out of the page gives the focus to nobody; the panel
+      // gives it back to the link (WCAG 2.4.3)
+      await expect(study(page)).toBeFocused();
     };
 
     await open();
@@ -346,6 +417,10 @@ test.describe("Selected Work on a wide screen", () => {
 
     await open();
     await page.mouse.click(120, 450);
+    await closed();
+
+    await open();
+    await page.goBack();
     await closed();
   });
 
@@ -401,11 +476,12 @@ test.describe("Selected Work on a wide screen", () => {
     await openBook(page);
     // one numeral per work in the book, in Notion's order, and none for the one left out
     const numerals = folio(page).locator("ol li button");
+    // each named by its numeral, as it reads, and then the work, with no label over its words
     expect(await numerals.evaluateAll((buttons) => buttons.map((b) => [b.getAttribute("aria-label"), b.textContent]))).toEqual(
-      WORKS.map((name, i) => [name, ["I", "II", "III", "IV", "V"][i]])
+      WORKS.map((name, i) => [null, `${["I", "II", "III", "IV", "V"][i]} ${name}`])
     );
-    await expect(folio(page).getByRole("button", { name: "Mobile Free Mondays", exact: true })).toHaveCount(0);
-    await expect(folio(page).getByRole("button", { name: "Next work: REPO THEM" }).filter({ visible: true })).toBeVisible();
+    await expect(folio(page).getByRole("button", { name: /Mobile Free Mondays/ })).toHaveCount(0);
+    await expect(folio(page).getByRole("button", { name: "Next REPO THEM", exact: true }).filter({ visible: true })).toBeVisible();
 
     // left out of the book, Mobile Free Mondays is still a page and a plate
     expect((await request.get("/work/mobilefreemondays")).status()).toBe(200);
@@ -440,7 +516,8 @@ test.describe("Selected Work on a wide screen", () => {
     });
     await expect.poll(() => rec.gaEvent("work_page_turned")?.params.get("ep.method")).toBe("nav");
 
-    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
+    await expect(study(page)).toHaveAccessibleDescription("REPO THEM");
+    await study(page).click();
     await expect(panel(page)).toBeVisible();
     await expect.poll(() => rec.posthogEvent("case_study_opened")?.properties).toMatchObject({
       project: "REPO THEM",
@@ -522,7 +599,7 @@ test.describe("Selected Work on a phone", () => {
         if (i) await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
         await expectWork(page, i);
         const spill = await folio(page).evaluate((el) => {
-          const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent)!.parentElement!.parentElement!;
+          const pad = [...el.querySelectorAll<HTMLElement>("h3")].find((h) => h.offsetParent && !h.closest('[aria-hidden="true"]'))!.parentElement!.parentElement!;
           const box = pad.getBoundingClientRect();
           return Math.max(
             pad.scrollHeight - pad.clientHeight,
@@ -540,7 +617,8 @@ test.describe("Selected Work on a phone", () => {
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
 
-    await folio(page).getByRole("link", { name: "Read the REPO THEM case study" }).click();
+    await expect(study(page)).toHaveAccessibleDescription("REPO THEM");
+    await study(page).click();
     await expect(page).toHaveURL(/\/work\/repothem$/);
     const side = () => panel(page).locator("[data-case-study-panel]").boundingBox();
     await expect.poll(async () => [Math.round((await side())!.x), Math.round((await side())!.y), Math.round((await side())!.width)]).toEqual([0, 0, 390]);

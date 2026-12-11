@@ -16,7 +16,11 @@ import { ArtTrack } from "./ArtTrack";
 const URL_ = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
 const PLAYER = "https://bandcamp.com/EmbeddedPlayer/track=2024000002/size=large/bgcol=fbf3dc/linkcol=c4520a/tracklist=false/transparent=true/";
 const COVER = "/media/abc.def/tonights-a-drum.jpg";
-const LABEL = "Listen to Tonight’s a drum (plays from Bandcamp)";
+const LABEL = "Listen to Tonight’s a drum";
+
+/** The name a screen reader gives a control named by its content: its words, in order, each part apart. */
+const nameOf = (el: Element) =>
+  [...el.querySelectorAll(".sr-only, .pg-track-artist, .pg-track-from")].map((part) => part.textContent).join(" ");
 
 let root: Root | null = null;
 
@@ -35,11 +39,14 @@ afterEach(() => {
 });
 
 describe("ArtTrack", () => {
-  it("shows the track's cover, from this site, and a play button named for the track and where it plays from", () => {
+  it("shows the track's cover, from this site, and a play button named for the track, whose it is and where it plays from", () => {
     const host = render();
     const button = host.querySelector("button")!;
     expect(button.getAttribute("type")).toBe("button");
-    expect(button.getAttribute("aria-label")).toBe(LABEL);
+    // named by its content: what it does, unseen, then the words on it (WCAG 2.5.3), with no label over them
+    expect(button.hasAttribute("aria-label")).toBe(false);
+    expect(button.querySelector(".sr-only")?.textContent).toBe(LABEL);
+    expect(nameOf(button)).toBe(`${LABEL} Birdie Jung Plays from Bandcamp`);
     const cover = button.querySelector<HTMLImageElement>(".pg-track-cover img")!;
     // through the media route, at the width it is shown
     expect(cover.getAttribute("src")).toMatch(/^\/media\/abc\.def\/tonights-a-drum\.jpg\?w=\d+$/);
@@ -47,9 +54,9 @@ describe("ArtTrack", () => {
     expect(cover.getAttribute("sizes")).toBe("22rem");
     expect(cover.getAttribute("alt")).toBe("");
     expect([cover.getAttribute("width"), cover.getAttribute("height")]).toEqual(["700", "700"]);
-    // whose it is and where it plays from, on the frame's paper; the button already says it
+    // whose it is and where it plays from, on the frame's paper: part of the button's name
     const band = button.querySelector(".pg-track-band")!;
-    expect(band.getAttribute("aria-hidden")).toBe("true");
+    expect(band.hasAttribute("aria-hidden")).toBe(false);
     expect(band.querySelector(".pg-track-artist")?.textContent).toBe("Birdie Jung");
     expect(band.querySelector(".pg-track-from")?.textContent).toBe("Plays from Bandcamp");
     expect(button.querySelector(".pg-video-mark")?.getAttribute("aria-hidden")).toBe("true");
@@ -89,7 +96,8 @@ describe("ArtTrack", () => {
     expect(link.getAttribute("href")).toBe(URL_);
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
-    expect(link.getAttribute("aria-label")).toBe(label);
+    expect(link.hasAttribute("aria-label")).toBe(false);
+    expect(nameOf(link)).toBe(`${label} Birdie Jung Plays from Bandcamp`);
     act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
     expect(host.querySelector("iframe")).toBeNull();
   });

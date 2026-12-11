@@ -23,7 +23,7 @@ import {
   POSTHOG_UI_HOST,
   isTrackedHostname,
 } from "./config";
-import { ANALYTICS_CONSENT_KEY, readConsent, writeConsent } from "./consent";
+import { ANALYTICS_CONSENT_KEY, forgetEarlyChoice, readConsent, writeConsent } from "./consent";
 import { deleteCookies, disableGA, loadGA, sendGAEvent } from "./ga";
 import { isPostHogStorageKey } from "./posthog-storage";
 
@@ -215,10 +215,13 @@ export function setAnalyticsConsent(granted: boolean): void {
 /**
  * window "storage" listener: applies a choice made in another tab of the site,
  * so no other open tab keeps tracking (or recreates the cookies) after
- * "Essential Only". A null key means that tab cleared all storage.
+ * "Essential Only". A null key means that tab cleared all storage. A choice
+ * made here before the page's script ran gives way to what storage now keeps
+ * (forgetEarlyChoice()), so a cleared choice stops tracking here too.
  */
 export function syncConsentFromStorage(event: StorageEvent): void {
   if (event.key !== ANALYTICS_CONSENT_KEY && event.key !== null) return;
+  forgetEarlyChoice();
   if (readConsent() === "granted") startAnalytics();
   else stopAnalytics();
 }

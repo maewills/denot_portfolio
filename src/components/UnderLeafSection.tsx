@@ -47,8 +47,12 @@ export function UnderLeafSection({ words }: { words: Words }) {
   };
 
   return (
+    // The page's footer landmark (contentinfo): its links, her marks and the
+    // small print. It stays a section, for the leaf pile above it.
     <section
       ref={sectionRef}
+      role="contentinfo"
+      className="footer-strip"
       data-entrance="desktop"
       style={{
         backgroundColor: "var(--strip)",

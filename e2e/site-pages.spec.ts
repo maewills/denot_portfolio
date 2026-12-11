@@ -303,6 +303,18 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect(handle.headers().location).toBe("/links");
   });
 
+  test("the paintings' PNG addresses land on their WebP for good, and no page names its server", async ({ request }) => {
+    // scripts/pictures.ts encodes them; next.config.ts keeps the old addresses
+    const leaf = await request.get("/seasons/autumn/leaf-3.png", { maxRedirects: 0 });
+    expect(leaf.status()).toBe(308);
+    expect(leaf.headers().location).toBe("/seasons/autumn/leaf-3.webp");
+    const hero = await request.get("/scenes/hero-landscape.png");
+    expect(hero.status()).toBe(200);
+    expect(hero.headers()["content-type"]).toBe("image/webp");
+    const home = await request.get("/");
+    expect(home.headers()["x-powered-by"]).toBeUndefined();
+  });
+
   test("the drawn share card never replaces a picture set in Notion", async ({ page }) => {
     // the stand-in Notion has a picture for the whole site: every page about Megan shares it
     await page.goto("/about");
@@ -426,7 +438,9 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
 
     // the two Bandcamp answered for: their covers from this site, and a play button each
     for (const [n, title] of [[0, "Tonight\u2019s a drum"], [1, "Night bus"]] as const) {
-      const play = frames.nth(n).getByRole("button", { name: `Listen to ${title} (plays from Bandcamp)` });
+      const play = frames.nth(n).getByRole("button", { name: `Listen to ${title}` });
+      // named by what it does, then the words on it: whose it is and where it plays from (WCAG 2.5.3)
+      await expect(play).toHaveAccessibleName(new RegExp(`^Listen to ${title}\\s+Birdie Jung\\s+Plays from Bandcamp$`, "i"));
       await play.scrollIntoViewIfNeeded();
       const cover = play.locator(".pg-track-cover img");
       await expect(cover).toHaveAttribute("src", /^\/media\/[^/]+\/[a-z-]+\.jpg\?w=\d+$/);
@@ -435,7 +449,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
       await expect(play.locator(".pg-track-from")).toHaveText("Plays from Bandcamp");
     }
     // the one Bandcamp could not give: a card with a drawn record, to the track in a new tab
-    const card = frames.nth(2).getByRole("link", { name: "Listen to Static on Bandcamp (opens in a new tab)" });
+    const card = frames.nth(2).getByRole("link", { name: /^Listen to Static on Bandcamp \(opens in a new tab\)\s+Birdie Jung\s+Plays from Bandcamp$/i });
     await expect(card).toHaveAttribute("href", `${BANDCAMP}/track/static`);
     await expect(card).toHaveAttribute("target", "_blank");
     await expect(card.locator("svg.pg-track-disc")).toHaveCount(1);
@@ -458,6 +472,29 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     expect(Math.abs(playing.height - box.height)).toBeLessThan(2);
     // the others wait for their own press
     await expect(music.locator("iframe")).toHaveCount(1);
+  });
+
+  test("a song's words, as its page on Bandcamp gives them, open under its frame; an instrumental has none (WCAG 1.2.1)", async ({ page }) => {
+    await page.goto("/art");
+    const music = chapter(page, "music");
+    const figures = music.locator(".pg-tracks figure");
+    // Night bus is sung; Tonight's a drum is not, and Static's page could not be read
+    await expect(figures.nth(0).locator("details")).toHaveCount(0);
+    await expect(figures.nth(2).locator("details")).toHaveCount(0);
+    const lyrics = figures.nth(1).locator("details.pg-track-lyrics");
+    const opener = lyrics.locator("summary");
+    // named by its words, then the track it is for
+    await expect(opener).toHaveText("Lyrics");
+    await expect(opener).toHaveAccessibleDescription("Night bus");
+    await expect(lyrics.locator("p")).toHaveCount(2);
+    await expect(lyrics.locator("p").first()).not.toBeVisible();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    // each verse its own paragraph, each line its own line
+    await expect(lyrics.locator("p")).toHaveText(["Last bus home,the top deck to myself", "The city humsand I hum back"]);
+    await expect(lyrics.locator("p").first().locator("br")).toHaveCount(1);
+    await expect(lyrics.locator("p").first()).toBeVisible();
   });
 
   test("Birdie Jung's frames sit side by side on a wide screen, one above the next on a phone, each a size a cover reads at, nothing spilling", async ({ page }) => {
@@ -844,7 +881,7 @@ test.describe("the fonts", { tag: "@smoke" }, () => {
     }
   });
 
-  test("keep Fraunces's optical size and softness, and its weights and italic", async ({ page }) => {
+  test("keep Fraunces's optical size, weights and italic, and leave out its softness", async ({ page }) => {
     await page.goto("/about");
     const specimen = (id: string, css: string) =>
       page.evaluate(
@@ -879,8 +916,8 @@ test.describe("the fonts", { tag: "@smoke" }, () => {
 
     // the hero title's flight sets "opsz" (src/components/home/TitleFlight.tsx): small sizes are drawn wider
     expect(await width("opsz9")).toBeGreaterThan((await width("opsz144")) * 1.1);
-    // softness rounds the same letters without moving them much: it shows in the pixels
-    expect((await look("soft0")).equals(await look("soft100"))).toBe(false);
+    // softness is not shipped (fonts.ts): nothing sets it, and its files weigh twice as much
+    expect((await look("soft0")).equals(await look("soft100"))).toBe(true);
     expect(await width("black")).toBeGreaterThan((await width("light")) * 1.05);
     expect(await page.evaluate(() => document.fonts.check('italic 400 48px "Fraunces"'))).toBe(true);
     expect(

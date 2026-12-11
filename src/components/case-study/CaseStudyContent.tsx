@@ -104,7 +104,7 @@ export function CaseStudyContent({
         <SlipRow term={t("study.stack")}>{project.stack.join(" · ")}</SlipRow>
       </StudyCard>
 
-      <StudyShots shots={project.shots} soon={soon} visit={visit} />
+      <StudyShots shots={project.shots} soon={soon} visit={visit} lead={surface === "page"} />
 
       <Paragraphs text={project.description} />
 

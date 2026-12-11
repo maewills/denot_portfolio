@@ -4,8 +4,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({
-  // eslint-disable-next-line @next/next/no-img-element
-  default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+  default: ({ src, alt, preload, fetchPriority }: { src: string; alt: string; preload?: boolean; fetchPriority?: "high" }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} data-preload={preload ? "" : undefined} fetchPriority={fetchPriority} />
+  ),
 }));
 
 import { MoonMinimal } from "./MoonMinimal";
@@ -32,8 +34,14 @@ describe("MoonMinimal", () => {
   it("is up at once, named by the words it is given", () => {
     expect(moon()!.style.opacity).toBe("0.85");
     const img = moon()!.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe("/scenes/moon.png");
+    expect(img.getAttribute("src")).toBe("/scenes/moon.webp");
     expect(img.getAttribute("alt")).toBe("The moon");
+  });
+
+  it("is asked for first: preloaded, at high priority (a phone's largest paint)", () => {
+    const img = moon()!.querySelector("img")!;
+    expect(img.hasAttribute("data-preload")).toBe(true);
+    expect(img.getAttribute("fetchpriority")).toBe("high");
   });
 
   it("starts to set after a second and a half, and is gone once it has", () => {

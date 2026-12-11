@@ -44,10 +44,17 @@ const WRITTEN = {
   "nav.links.about": "About",
   "nav.links.fieldNotes": "Field Notes",
   "nav.logo": "Denot",
-  "nav.badge": "Available",
+  "nav.badge": "Available for new work",
   "nav.menu.close": "Close menu",
   "nav.menu.open": "Open menu",
   "nav.menu.contents": "Contents",
+  // the bar's name to a screen reader, among the page's other ways round
+  // (the footer's is footer.nav)
+  "nav.label": "Main",
+
+  // The skip link, first on every page (src/components/chrome/SkipLink.tsx):
+  // the keyboard's way past the nav to the page
+  "nav.skip": "Skip to content",
 
   // The season picker, the Festive button and the opening bookmark (src/components/season)
   "nav.season.label": "Season",
@@ -110,13 +117,11 @@ const WRITTEN = {
   "book.running": "Selected Work",
   "book.problem.label": "The Problem",
   "book.read": "Read the case study",
-  "book.read.label": "Read the {name} case study",
   "book.visit": "Visit {site}",
   "book.visit.label": "Visit {site} (opens in a new tab)",
   "book.catch.next": "Next",
   "book.catch.end": "End",
   "book.catch.finis": "Finis",
-  "book.catch.label": "Next work: {name}",
   "book.nav.prev": "Previous page",
   "book.nav.next": "Next page",
   "book.hint.spread": "Click or drag a page to turn it",
@@ -124,7 +129,7 @@ const WRITTEN = {
 
   // A case study, as a panel over the book or at /work/<id> (src/components/case-study)
   "meta.work.title": "{name}: case study - Denot",
-  "meta.work.description": "{hook}",
+  "meta.work.description": "{sentence} A case study by Megan Aileen Williams.",
   // client work's case study: a title that names no client (src/lib/site/portfolio.ts)
   "meta.work.client.title": "{kind}: case study - Denot",
   "study.kicker": "Case study {n} of {count}",
@@ -163,9 +168,11 @@ const WRITTEN = {
   "about.body.8": "After a decade in product work, crafting content, platforms, processes, and learning experiences for organisations like Google, PwC, Coca-Cola, Unilever, and Mastercard she knows what works. Where people lean in or when people tune out.",
 
   // Home: Experience Design (BeforeAfterSlider.tsx)
-  "xd.handle.alt": "Slider handle",
+  "xd.handle.alt": "Slide the page to see the world beneath",
   "xd.handle.sign": "Slide",
-  "xd.cat.alt": "Cat illustration",
+  // what a screen reader says of where the edge is: {page} and {world} are percents
+  "xd.handle.value": "{page}% page, {world}% world beneath",
+  "xd.cat.alt": "A black cat with amber eyes, lying down and looking up",
   "xd.before.1": "BUILDING",
   "xd.before.2": "WORLDS",
   "xd.before.3": "TO LOSE",
@@ -219,7 +226,7 @@ const WRITTEN = {
   "cookie.status": "Analytics are currently",
   "cookie.status.on": "on",
   "cookie.status.off": "off",
-  "cookie.learnMore": "Learn more",
+  "cookie.learnMore": "Read the privacy policy",
   "cookie.accept": "Accept All",
   "cookie.essential": "Essential Only",
   "cookie.settings": "Cookie settings",
@@ -292,7 +299,7 @@ const WRITTEN = {
 
   // /privacy's title, description and share picture
   "meta.privacy.title": "Privacy Policy - Denot",
-  "meta.privacy.description": "Privacy policy for Denot website and services.",
+  "meta.privacy.description": "What the Denot website collects, the cookies it sets, the analytics that run only with your consent, and your rights over your information.",
   "meta.privacy.image": "Privacy Policy - Denot",
 
   // /terms
@@ -327,7 +334,7 @@ const WRITTEN = {
 
   // /terms's title, description and share picture
   "meta.terms.title": "Terms of Service - Denot",
-  "meta.terms.description": "Terms of service for Denot website and services.",
+  "meta.terms.description": "The terms for using the Denot website and its services: what Denot provides, what it asks of you, who owns the work, and how client work is handled.",
   "meta.terms.image": "Terms of Service - Denot",
 
   // Field Notes' own words
@@ -379,7 +386,7 @@ const WRITTEN = {
   "meta.field-notes.image": "Field Notes · Denot",
   "meta.field-notes.note.title": "{title} · Field Notes · Denot",
   "meta.field-notes.tag.title": "{tag} · Field Notes · Denot",
-  "meta.field-notes.tag.description": "Field notes tagged {tag}.",
+  "meta.field-notes.tag.description": "Field notes tagged {tag}, from the workbench of Megan Aileen Williams: process, experiments and the odd strange thing found along the way.",
   // The pages about Megan: titles and descriptions for search and share cards
   "meta.about.title": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
   "meta.about.image": "Megan Aileen Williams · Founder, Builder, Designer & Artist",
@@ -390,7 +397,7 @@ const WRITTEN = {
   "meta.portfolio.description": "Selected work by Megan Aileen Williams: zero-to-one products, learning journeys at scale, small worlds to play in, and design for public events.",
   "meta.portfolio.image": "Work · Megan Aileen Williams, Product, UX and Web Designer",
   "meta.art.title": "Art · Megan Aileen Williams",
-  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, a work of historical nautical fiction, the dreamwave films of Midori Note, the music of Birdie Jung, and her Etsy shop.",
+  "meta.art.description": "The art of Megan Aileen Williams: image-making, dance, World Zombie Day: London, nautical fiction, films as Midori Note, music as Birdie Jung and her Etsy shop.",
   "meta.art.image": "Art · Megan Aileen Williams",
   "meta.links.title": "Megan Aileen Williams · Links",
   "meta.links.description": "Product, UX and web designer in London. Work, CV, writing and where to find @maewills.",
@@ -478,11 +485,15 @@ const WRITTEN = {
   // A film in a chapter's frame (src/components/art/ArtVideo.tsx): what its play button is called
   "art.video.play": "Play {title} (plays from {provider})",
   // A track in a frame of its own (src/components/art/ArtTrack.tsx): what its play
-  // button is called, the line under its cover until it plays, and, when Bandcamp
-  // could not be asked for its player, what the frame's link to it is called
-  "art.track.play": "Listen to {title} (plays from Bandcamp)",
+  // button does, the line under its cover until it plays, and, when Bandcamp
+  // could not be asked for its player, what the frame's link to it does. A screen
+  // reader hears the first or the last, then whose it is and the line under it.
+  "art.track.play": "Listen to {title}",
   "art.track.from": "Plays from Bandcamp",
   "art.track.open": "Listen to {title} on Bandcamp",
+  // Under a track's frame when its page on Bandcamp gives its words: what opens
+  // them (a screen reader hears the track's name after it). An instrumental has none.
+  "art.track.lyrics": "Lyrics",
 
   // Sponsor (src/app/sponsor, src/lib/site/sponsor.ts): a coffee, or a sponsor
   // for one project. A way to give (support.way.<id>: its words on the button)

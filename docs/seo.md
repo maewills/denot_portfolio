@@ -8,6 +8,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 - [Changing a fact](#changing-a-fact)
 - [Adding pictures](#adding-pictures)
 - [Rules the site keeps](#rules-the-site-keeps)
+- [How a page shows in search results](#how-a-page-shows-in-search-results)
 - [What only you can do](#what-only-you-can-do)
 - [Checking it works](#checking-it-works)
 
@@ -168,6 +169,40 @@ search but not training, give the training crawlers their own rule:
 ```
 
 and remove them from `AI_CRAWLERS`.
+
+## How a page shows in search results
+
+A result shows a page's title and its description: about 60 characters of
+the title and about 160 of the description, cut with "..." after that.
+Under about 50 characters, a description says too little, and Google
+writes its own from the page. So, for every Site Copy row named
+`meta.*.title` or `meta.*.description`, and every Field Note's title and
+Description:
+
+- **a description of 50 to 160 characters** that says what is on the page;
+- **a title whose own words come first**, so a cut takes only the end
+  ("· Field Notes · Denot"), never the words that say what the page is.
+
+`src/lib/seo/metadata.test.ts` holds the code's words to this: every
+page's description, every case study's (made from its hook or tagline) and
+every page's title. It cannot check Notion's words; those are yours.
+
+**Rows whose words the code changed.** On 11 December 2026, at her word,
+six rows in Notion took the code's newer words, so Notion and the code now
+agree on them; the row is still hers to change, and wins:
+`meta.privacy.description`, `meta.terms.description`,
+`meta.field-notes.tag.description`, `meta.work.description` (`{sentence}`
+is the work's hook with a full stop, then "A case study by Megan Aileen
+Williams."), `meta.art.description` (which names the chapters added since
+the row was written) and `cookie.learnMore` ("Read the privacy policy": a
+link's words say where it goes).
+
+**Field Notes, as they stand on 11 December 2026.** Every title is over 60
+characters with " · Field Notes · Denot" after it, from 65 to 106; each
+note's own words come first, so a cut takes the ending. To keep more of a
+long title, set `meta.field-notes.note.title` to `{title} · Denot`. Every
+note's Description is 111 to 158 characters: "Turning Prototypes Into
+Working Experiences", 178 until 11 December 2026, is now 152.
 
 ## What only you can do
 

@@ -854,9 +854,11 @@ test.describe("the picker", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click({ timeout: 15_000 });
     await expect(page.locator("#nav-menu").getByRole("switch")).toHaveCount(0);
-    await expect(bulb(page)).toHaveAttribute("inert", "");
+    // out of reach: the bulb's own landmark (Nav.tsx) is made inert while the menu is open (page-hold.ts)
+    const held = bulb(page).locator("xpath=ancestor-or-self::*[@inert]");
+    await expect(held).toHaveCount(1);
     await page.getByRole("button", { name: "Close menu" }).click();
-    await expect(bulb(page)).not.toHaveAttribute("inert");
+    await expect(held).toHaveCount(0);
     await bulb(page).click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
 

@@ -14,6 +14,7 @@ vi.mock("@/components/season/GroundGlow", () => ({
   GroundGlow: ({ bottom, height }: { bottom: number; height: string }) => <i data-glow={`${bottom} ${height}`} />,
 }));
 
+import { headOf, preloadedImages } from "@/test/head";
 import { Footer } from "./Footer";
 
 const draw = (mobile: boolean) => {
@@ -29,6 +30,10 @@ beforeEach(() => {
 });
 
 describe("Footer", () => {
+  it("is the ground the leaf pile stands on, not the page's footer landmark (the strip under it is: UnderLeafSection.tsx)", () => {
+    expect(draw(false).getAttribute("role")).toBe("presentation");
+  });
+
   it("is a zero-height anchor on the ground's layer, the strip reaching up over the section above", () => {
     for (const mobile of [false, true]) {
       const footer = draw(mobile);
@@ -45,11 +50,24 @@ describe("Footer", () => {
   it("piles autumn's leaves: nine with six scattered leaves on a desktop, five and none on a phone", () => {
     const desktop = imgs(autumn(draw(false)));
     expect(desktop.filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toHaveLength(9);
-    expect(desktop.filter((i) => /^\/seasons\/autumn\/leaf-\d+\.png$/.test(i.getAttribute("src")!))).toHaveLength(6);
+    expect(desktop.filter((i) => /^\/seasons\/autumn\/leaf-\d+\.webp$/.test(i.getAttribute("src")!))).toHaveLength(6);
     const phone = imgs(autumn(draw(true)));
     expect(phone).toHaveLength(5);
     expect(phone.every((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"))).toBe(true);
     for (const img of [...desktop, ...phone]) expect(img.getAttribute("alt")).toBe("");
+  });
+
+  it("fetches autumn's piles up front but low, so none is preloaded in the head ahead of the page's styles and scripts", () => {
+    for (const mobile of [false, true]) {
+      const piles = imgs(autumn(draw(mobile))).filter((i) => i.getAttribute("src")!.startsWith("/seasons/autumn/pile-"));
+      expect(piles.length).toBeGreaterThan(0);
+      for (const pile of piles) {
+        expect(pile.getAttribute("fetchpriority")).toBe("low");
+        expect(pile.getAttribute("loading")).toBeNull();
+      }
+      screen.mobile = mobile;
+      expect(preloadedImages(headOf(<Footer />)).filter((src) => src.includes("pile-"))).toEqual([]);
+    }
   });
 
   it("mirrors the piles marked to be, and lets a little of the page through them", () => {

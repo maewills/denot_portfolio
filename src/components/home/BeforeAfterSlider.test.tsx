@@ -15,6 +15,7 @@ import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { resolveCopy } from "@/lib/copy/slots";
 import { HOME_SLOTS } from "@/lib/copy/surfaces";
 import { media, rule, stylesheet, uses } from "@/test/css";
+import { headOf, preloadedImages } from "@/test/head";
 import { GHOST_UNDER_WORDS } from "@/lib/season/tokens/palette";
 
 // the edge's motion runs only in the browser, after drawing
@@ -33,12 +34,15 @@ describe("the slider's page", () => {
     document.body.innerHTML = renderToStaticMarkup(<BeforeAfterSlider words={resolveCopy({}, HOME_SLOTS)} />);
   });
 
-  it("draws the world's six words in the world, and their ghost on the page, hidden from a screen reader", () => {
+  it("draws the world's six words in the world, one paragraph a word or two to a line, and their ghost on the page, hidden from a screen reader", () => {
     const world = document.querySelector(".img-wrap.is-before")!;
     const page = document.querySelector(".img-wrap.is-after")!;
     const ghost = page.querySelector(".xd-ghost")!;
-    expect([...world.querySelectorAll("p")].map((p) => p.textContent)).toEqual(SHOUTED);
-    expect([...ghost.querySelectorAll("p")].map((p) => p.textContent)).toEqual(SHOUTED);
+    // read as the sentence they are, not six paragraphs
+    expect(world.querySelectorAll("p")).toHaveLength(1);
+    expect(world.querySelector("p")!.textContent).toBe(SHOUTED.join(" "));
+    expect([...world.querySelectorAll("p > span")].map((line) => line.textContent)).toEqual(SHOUTED);
+    expect([...ghost.querySelectorAll("p > span")].map((line) => line.textContent)).toEqual(SHOUTED);
     expect(ghost.getAttribute("aria-hidden")).toBe("true");
     // laid out by the world's own rule, so the two line up letter for letter
     const worldClass = [...world.classList].find((name) => name !== "img-wrap" && name !== "is-before")!;
@@ -46,6 +50,20 @@ describe("the slider's page", () => {
     // the ghost lies under the page's words, and the boxed veil is gone
     expect(ghost.compareDocumentPosition(page.querySelector(".xd-words")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(document.querySelector(".xd-veil")).toBeNull();
+  });
+
+  it("is a slider named for what it does, saying where its edge rests in words, before any script", () => {
+    const area = document.querySelector("[role=slider]")!;
+    expect(area.getAttribute("aria-label")).toBe(DEFAULT_COPY["xd.handle.alt"]);
+    expect(area.getAttribute("aria-valuenow")).toBe("70");
+    expect(area.getAttribute("aria-valuetext")).toBe("70% page, 30% world beneath");
+  });
+
+  it("fetches its sign up front but low, so it is not preloaded in the head ahead of the page's scripts", () => {
+    const sign = document.querySelector<HTMLImageElement>('.slide-sign img[src="/slider/sign.webp"]')!;
+    expect(sign.getAttribute("fetchpriority")).toBe("low");
+    expect(sign.getAttribute("loading")).toBeNull();
+    expect(preloadedImages(headOf(<BeforeAfterSlider words={resolveCopy({}, HOME_SLOTS)} />))).not.toContain("/slider/sign.webp");
   });
 
   it("sets one flourish, between the lead and the ifs, and none under them: the closing line follows the last if", () => {

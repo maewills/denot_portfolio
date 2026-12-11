@@ -22,6 +22,7 @@
  */
 import type { NextRequest } from "next/server";
 
+import { captionType } from "@/lib/media/captions";
 import { verifyMedia } from "@/lib/media/media";
 import { MAX_RESIZE_BYTES, RESIZABLE, resizeToWebp, sourceAt } from "@/lib/media/media-resize";
 import { mediaWidth } from "@/lib/media/display-widths";
@@ -43,7 +44,7 @@ export const dynamic = "force-dynamic";
 const MAX_BYTES = 100 * 1024 * 1024;
 
 /** Shown in the browser rather than downloaded. */
-const INLINE = /^(image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)|video\/|audio\/|application\/pdf$)/i;
+const INLINE = /^(image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)|video\/|audio\/|application\/pdf$|text\/vtt$)/i;
 
 /** Never served as themselves from this origin: they could run as a page. */
 const DANGEROUS = /^(text\/html|application\/(xhtml\+xml|javascript|ecmascript|x-javascript)|text\/(javascript|ecmascript|xml)|application\/xml)/i;
@@ -260,6 +261,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ part
   let type = (upstream.headers.get("content-type") ?? "application/octet-stream").split(";")[0].trim().toLowerCase();
   if (DANGEROUS.test(type)) type = "application/octet-stream";
   const filename = safeName(name);
+  // a film's captions, which a host that does not know .vtt calls a download
+  type = captionType(type, filename);
 
   // A picture at the width asked for. Only a whole picture of a known,
   // bounded size is read into memory; anything else is streamed as it is.

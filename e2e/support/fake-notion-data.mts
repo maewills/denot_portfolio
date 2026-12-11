@@ -242,6 +242,10 @@ function bodies(base: string, ids: { spells: string }): Record<string, Spec[]> {
       b("code", { rich_text: [t(".grid {\n  display: grid;\n  grid-template-columns: repeat(12, 1fr); /* twelve */\n}")], language: "css", caption: [] }),
       b("bookmark", { url: "https://www.notion.com/", caption: [t("Where these notes are written.")] }),
       b("video", { type: "external", external: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }, caption: [t("A short film about grids")] }),
+      // a film uploaded to the note, its captions in two languages straight after it
+      b("video", { type: "file", file: hosted(base, "grid-film.webm").file, caption: [t("Drawing the grid, in two seconds")], name: "grid-film.webm" }),
+      b("file", { type: "file", file: hosted(base, "grid-film.vtt").file, caption: [], name: "grid-film.vtt" }),
+      b("file", { type: "file", file: hosted(base, "grid-film.fr.vtt").file, caption: [t("Fran\u00e7ais, sous-titres")], name: "grid-film.fr.vtt" }),
       b("pdf", { type: "file", file: hosted(base, "grid-template.pdf").file, caption: [], name: "grid-template.pdf" }),
       b("link_to_page", { type: "page_id", page_id: ids.spells }),
       b("synced_block", { synced_from: null }, [p(t("Synced words, kept in step across notes."))]),
@@ -612,10 +616,11 @@ function artBodies(): Record<string, Spec[]> {
  * code's two tracks (src/lib/site/art.ts) and those of Birdie Jung's row
  * (ART_MUSIC); `static`'s page fails, as a Bandcamp that cannot be reached.
  */
-export const BANDCAMP: Record<string, { id: string; title: string; artist: string; cover: string } | { status: number }> = {
+/** The stand-in Bandcamp's tracks. Night bus is a song, with words (its page's structured data gives them); the rest are instrumentals. */
+export const BANDCAMP: Record<string, { id: string; title: string; artist: string; cover: string; lyrics?: string } | { status: number }> = {
   "jungrdryas.bandcamp.com/1015-con-science": { id: "1015000001", title: "1015 Con Science", artist: "Birdie Jung", cover: "cover-con-science.jpg" },
   "jungrdryas.bandcamp.com/tonights-a-drum": { id: "2024000002", title: "Tonight's a drum", artist: "Birdie Jung", cover: "cover-drum.jpg" },
-  "jungrdryas.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg" },
+  "jungrdryas.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg", lyrics: "Last bus home,\nthe top deck to myself\n\nThe city hums\nand I hum back" },
   "jungrdryas.bandcamp.com/static": { status: 503 },
 };
 
@@ -645,6 +650,7 @@ export function bandcampPage(path: string, base: string): { status: number; body
 <meta property="og:video:secure_url" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/tracklist=false/artwork=small/">
 <meta property="twitter:player" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=${track.id}/size=large/linkcol=0084B4/notracklist=true/twitter=true/">
 <meta name="bc-page-properties" content="${attr(properties)}">
+<script type="application/ld+json">${JSON.stringify({ "@type": "MusicRecording", name: track.title, ...(track.lyrics ? { recordingOf: { "@type": "MusicComposition", lyrics: { "@type": "CreativeWork", text: track.lyrics } } } : {}) })}</script>
 </head><body><h2 class="trackTitle">${attr(track.title)}</h2></body></html>`,
   };
 }
@@ -1011,12 +1017,25 @@ const SCENES: Record<string, { w: number; h: number; svg: (w: number, h: number)
 const made = new Map<string, Promise<{ bytes: Buffer; type: string } | null>>();
 
 /** A file the stand-in hosts, by name: pictures drawn here, and a PDF. */
+/** The note's uploaded film (Haunting the grid), as base64. */
+const GRID_FILM = "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAPHEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggOx7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYhhJwjiOmzqPZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAX14QDgibCBQLqBJJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYhhJwjiOmzqPWfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVCDOeBAKPBgQAAgJADAJ0BKkAAJAAARwiFhYiFhIgCAgJ1qgP4A/oCBzt54s8zHl4A/vOk//9ViHyMEP+qx//s8mJdEw/7NgCjloEAZADRAQABEBAAGAAYWC/0AAiMAACjloEAyADRAQABEBAAGAAYWC/0AAiMAACjloEBLADRAQABEBAAGAAYWC/0AAiMAACjloEBkADRAQABEBAAGAAYWC/0AAiMAACjloEB9ADRAQABEBAAGAAYWC/0AAiMAACjloECWADRAQABEBAAGAAYWC/0AAiMAACjlYECvACxAQABEBAUYABhYL/QACIwAKOWgQMgANEBAAEQEAAYABhYL/QACIwAAKOWgQOEANEBAAEQEAAYABhYL/QACIwAAKOWgQPoANEBAAEQEAAYABhYL/QACIwAAKOWgQRMANEBAAEQEAAYABhYL/QACIwAAKOWgQSwANEBAAEQEAAYABhYL/QACIwAAKOWgQUUANEBAAEQEAAYABhYL/QACIwAAKOWgQV4ANEBAAEQEAAYABhYL/QACIwAAKOWgQXcANEBAAEQEAAYABhYL/QACIwAAKOWgQZAANEBAAEQEAAYABhYL/QACIwAAKOWgQakANEBAAEQEAAYABhYL/QACIwAAKOVgQcIALEBAAEQEBRgAGFgv9AAIjAAo5aBB2wA0QEAARAQABgAGFgv9AAIjAAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw==";
+
+/** Its captions, as WebVTT files. */
+const GRID_CAPTIONS: Record<string, string> = {
+  "grid-film.vtt": "WEBVTT\n\n00:00.000 --> 00:01.000\nFirst the margins.\n\n00:01.000 --> 00:02.000\nThen the columns.\n",
+  "grid-film.fr.vtt": "WEBVTT\n\n00:00.000 --> 00:01.000\nD'abord les marges.\n\n00:01.000 --> 00:02.000\nPuis les colonnes.\n",
+};
+
 export function picture(name: string): Promise<{ bytes: Buffer; type: string } | null> {
   const key = decodeURIComponent(name.split("?")[0]);
   let pending = made.get(key);
   if (!pending) {
     pending = (async () => {
       if (key === "grid-template.pdf") return { bytes: Buffer.from("%PDF-1.4\n% stand-in\n"), type: "application/pdf" };
+      // two seconds of pumpkin, a real film a browser plays (VP8, made with ffmpeg)
+      if (key === "grid-film.webm") return { bytes: Buffer.from(GRID_FILM, "base64"), type: "video/webm" };
+      // captions, which a file store that does not know .vtt calls a download
+      if (key in GRID_CAPTIONS) return { bytes: Buffer.from(GRID_CAPTIONS[key]), type: "application/octet-stream" };
       const scene = SCENES[key];
       if (!scene) return null;
       const sharp = require("sharp") as typeof import("sharp").default;

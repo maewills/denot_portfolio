@@ -111,6 +111,14 @@ describe("a first visit", () => {
     expect(asked()).toBeNull();
   });
 
+  it("names the size of the leaf that flies to the picker, so its box is known before it loads", () => {
+    render();
+    const leaf = document.querySelector<HTMLImageElement>("img.season-guide")!;
+    expect(leaf.getAttribute("src")).toBe("/seasons/autumn/leaf-3.webp");
+    expect([leaf.getAttribute("width"), leaf.getAttribute("height")]).toEqual(["256", "351"]);
+    expect(leaf.getAttribute("loading")).toBe("lazy");
+  });
+
   it("asks one thing, Update season?, under its motto and swash: no Get festive?, no Seasons label", () => {
     out();
     expect(bookmark()!.querySelector(".bm-label")).toBeNull();

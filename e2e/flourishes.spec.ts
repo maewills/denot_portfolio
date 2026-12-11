@@ -48,7 +48,8 @@ test.describe("what Denot builds", () => {
     // the words alone are the list's text: the numbers are drawn, not written
     expect(await lines.first().textContent()).toBe("Custom web applications and websites");
     const numbers = await lines.evaluateAll((all) => all.map((li) => getComputedStyle(li, "::before").content));
-    expect(new Set(numbers)).toEqual(new Set(['counter(builds, upper-roman) "."']));
+    // drawn, not read: the list is read as a list already (content's alternative text is "")
+    expect(new Set(numbers)).toEqual(new Set(['counter(builds, upper-roman) "." / ""']));
     // nothing on a line looks as if it opens: no fleuron, no rule
     await expect(builds(page).locator(".orn-bullet, .builds-mark, button, [aria-expanded]")).toHaveCount(0);
     expect(await lines.evaluateAll((all) => all.map((li) => getComputedStyle(li, "::after").content))).toEqual(Array(5).fill("none"));
@@ -135,7 +136,8 @@ test.describe("the footer's marks move as the link-in-bio page's do", () => {
     const swell = () => github.locator("a").evaluate((a) => getComputedStyle(a, "::before").transform);
     const slip = () => github.evaluate((li) => ({ words: getComputedStyle(li, "::after").content, opacity: Number(getComputedStyle(li, "::after").opacity) }));
     expect(await swell()).toBe("matrix(0, 0, 0, 0, 0, 0)");
-    expect(await slip()).toEqual({ words: '"GitHub"', opacity: 0 });
+    // drawn, not read: the link is named already (content's alternative text is "")
+    expect(await slip()).toEqual({ words: '"GitHub" / ""', opacity: 0 });
     await github.locator("a").hover();
     await expect.poll(swell).toBe("matrix(1, 0, 0, 1, 0, 0)");
     await expect.poll(async () => (await slip()).opacity).toBe(1);

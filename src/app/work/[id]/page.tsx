@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import styles from "@/components/case-study/CaseStudy.module.css";
+import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { loadStudy } from "@/components/case-study/study";
 import { projects } from "@/lib/site/projects";
 import { ENTRIES } from "@/lib/site/portfolio";
@@ -36,7 +37,7 @@ export default async function WorkPage({ params }: Props) {
   const study = await loadStudy(id);
   if (!study) notFound();
   return (
-    <main className={styles.page}>
+    <main id={MAIN_ID} className={styles.page}>
       <div className={styles.pageInner}>
         <div className={styles.bar}>
           <Link className={styles.back} href={study.listedAt}>

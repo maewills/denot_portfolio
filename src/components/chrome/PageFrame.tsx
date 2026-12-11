@@ -2,6 +2,7 @@ import type React from "react";
 
 import { Footer } from "@/components/chrome/Footer";
 import { Nav } from "@/components/chrome/Nav";
+import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { UnderLeafSection } from "@/components/UnderLeafSection";
 import { Postmark } from "@/components/ornaments/Ornaments";
 import { Reveal } from "@/components/Reveal";
@@ -38,7 +39,7 @@ export async function PageFrame({
   return (
     <>
       <Nav words={words} />
-      <main className="page-frame" data-ground-clear="" data-track-location={location}>
+      <main id={MAIN_ID} className="page-frame" data-ground-clear="" data-track-location={location}>
         <div className="page-ornaments" aria-hidden="true">
           {postmark ? (
             <Postmark top={postmark.top} bottom={stamp} date={postmark.date} />

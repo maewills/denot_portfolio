@@ -3,30 +3,33 @@
 import { useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { makeT, type T, type Words } from "@/lib/copy/words";
+import { fillIn } from "@/lib/copy/reader";
 import styles from "./BeforeAfterSlider.module.css";
 import { useSlideEdge } from "./use-slide-edge";
 import { useWordsEnd } from "./use-words-end";
 
-/** One of the great words shouted over the "before" world. */
+/** One of the great words shouted over the "before" world, a line of its own. */
 function BeforeWord({ className, children }: { className: string; children: ReactNode }) {
-  return <p className={`text-display font-black leading-none ${styles.word} ${className}`}>{children}</p>;
+  return <span className={`text-display font-black leading-none ${styles.word} ${className}`}>{children}</span>;
 }
 
 /**
- * The six words shouted over the "before" world. The page draws them a
- * second time, as a ghost of themselves, in the same place: so the letters
- * show through the page's paper while the page keeps its own colour.
+ * The six words shouted over the "before" world: one line of words, a word
+ * or two to a line, so a screen reader reads them as the sentence they are
+ * and not six paragraphs. The page draws them a second time, as a ghost of
+ * themselves, in the same place: so the letters show through the page's
+ * paper while the page keeps its own colour.
  */
 function Shout({ t }: { t: T }) {
   return (
-    <div className={`text-left ${styles.shout}`}>
-      <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>
-      <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>
-      <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>
-      <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>
-      <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>
+    <p className={`text-left ${styles.shout}`}>
+      <BeforeWord className={styles.word1}>{t("xd.before.1")}</BeforeWord>{" "}
+      <BeforeWord className={styles.word2}>{t("xd.before.2")}</BeforeWord>{" "}
+      <BeforeWord className={styles.word3}>{t("xd.before.3")}</BeforeWord>{" "}
+      <BeforeWord className={styles.closingWord}>{t("xd.before.4")}</BeforeWord>{" "}
+      <BeforeWord className={styles.closingWord}>{t("xd.before.5")}</BeforeWord>{" "}
       <BeforeWord className={styles.closingWord}>{t("xd.before.6")}</BeforeWord>
-    </div>
+    </p>
   );
 }
 
@@ -37,7 +40,9 @@ function Shout({ t }: { t: T }) {
  */
 export function BeforeAfterSlider({ words }: { words: Words }) {
   const t = makeT(words);
-  const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge();
+  // what a screen reader says of the edge: "70% page, 30% world beneath"
+  const valueText = (page: number) => fillIn(t("xd.handle.value"), { page, world: 100 - page });
+  const { wrapRef, afterRef, draggerRef, areaRef, dragging } = useSlideEdge(valueText);
   const sectionRef = useRef<HTMLElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
   useWordsEnd(afterRef, wordsRef, sectionRef);
@@ -60,13 +65,16 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={70}
+              aria-valuetext={valueText(70)}
             />
 
             {/* The sign at the page's edge: a painted wooden arrow, lettered "Slide" */}
             <div ref={draggerRef} className={`dragger ${styles.dragger}`}>
               <div className="slide-sign" aria-hidden="true">
+                {/* Fetched up front but low: the slider is far down the page, and a picture
+                    neither lazy nor low goes in the page's head ahead of its scripts. */}
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small painted sign, drawn at its own size */}
-                <img src="/slider/sign.png" alt="" width={300} height={200} draggable={false} />
+                <img src="/slider/sign.webp" alt="" width={300} height={200} draggable={false} fetchPriority="low" />
                 <span>{t("xd.handle.sign")}</span>
               </div>
             </div>
@@ -104,10 +112,11 @@ export function BeforeAfterSlider({ words }: { words: Words }) {
                       <span>{t("xd.label")}</span>
                     </div>
 
-                    <div className={styles.heading}>
-                      <div className={`text-caption tracking-widest uppercase ${styles.kicker}`}>{t("xd.kicker")}</div>
-                      <p className={`text-display text-4xl sm:text-6xl lg:text-8xl font-black ${styles.title}`}>{t("xd.title")}</p>
-                    </div>
+                    {/* the band's heading: "Denot Builds", its kicker over its title */}
+                    <h2 className={styles.heading}>
+                      <span className={`text-caption tracking-widest uppercase ${styles.kicker}`}>{t("xd.kicker")}</span>{" "}
+                      <span className={`text-display text-4xl sm:text-6xl lg:text-8xl font-black ${styles.title}`}>{t("xd.title")}</span>
+                    </h2>
 
                     <p className={line}>{t("xd.lead")}</p>
 

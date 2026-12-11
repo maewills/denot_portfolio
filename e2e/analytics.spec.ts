@@ -27,6 +27,126 @@ test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke
   expect(await postHogStorage(page)).toEqual([]);
 });
 
+/*
+ * The first visit's banner is in the page's HTML, and CSS shows it to a
+ * visitor the pre-paint script has marked undecided (src/lib/analytics/boot.ts,
+ * globals.css "The cookie pop-up"): it does not wait for the page's script,
+ * which on a slow phone made it the last thing to paint. So it comes up with
+ * that script held back, sliding up as the page first paints; and never for
+ * a visitor who has chosen.
+ */
+test("a first visit's banner slides up with the first paint, without waiting for the page's script", { tag: "@smoke" }, async ({ page }) => {
+  let held = 0;
+  await page.route(/\/_next\/static\/chunks\/.+\.js$/, (route) => {
+    held++;
+    return route.abort();
+  });
+  // when, from the first paint, the banner is first there to be seen (styled: its stylesheet in)
+  await page.addInitScript(() => {
+    const tick = () => {
+      const el = document.querySelector('[data-testid="cookie-consent"]');
+      if (el && getComputedStyle(el).position === "fixed" && el.checkVisibility({ visibilityProperty: true }))
+        (window as Window & { bannerSeen?: number }).bannerSeen = performance.now();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-consent", "unset");
+  await expect(banner(page)).toBeVisible({ timeout: 5000 });
+  await expect(banner(page)).toHaveCSS("opacity", "1");
+  // there from the first paint's frames on: no pause before it
+  const after = await page.evaluate(() => {
+    const painted = performance.getEntriesByName("first-contentful-paint")[0].startTime;
+    return (window as Window & { bannerSeen?: number }).bannerSeen! - painted;
+  });
+  expect(after).toBeLessThan(500);
+  // and it slides up as it did: the same slide, at once
+  expect(await banner(page).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.animationName, style.animationDuration, style.animationDelay];
+  })).toEqual(["cookie-in", "0.8s", "0s"]);
+  await expect(banner(page).getByRole("button", { name: "Accept All" })).toBeVisible();
+  expect(held, "the page's script was held back").toBeGreaterThan(0);
+  expect(await page.evaluate(() => Object.keys(document.querySelector('[data-testid="cookie-consent"]')!).some((key) => key.startsWith("__react")))).toBe(false);
+
+  // a visitor who has chosen: never, with script or without
+  await page.addInitScript(() => window.localStorage.setItem("analytics-consent", "false"));
+  await page.goto("/about");
+  await expect(page.locator("html")).not.toHaveAttribute("data-consent", /.*/);
+  // hidden, and no slide in waiting to bring it up
+  expect(await banner(page).evaluate((el) => [getComputedStyle(el).display, el.getAnimations().length])).toEqual(["none", 0]);
+  await page.unrouteAll();
+  await page.goto("/");
+  await hydrated(page);
+  await expect(banner(page)).toHaveCount(0);
+});
+
+/*
+ * The banner sits inside the window on the narrowest phone and the usual
+ * one, 20px in from either side, and at most 500px wide and centred on a
+ * computer: no button or edge of it past the screen.
+ */
+for (const width of [320, 390, 1440]) {
+  test(`the banner fits a ${width}px window, 20px in from either side`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(banner(page)).toBeVisible();
+    await expect(banner(page)).toHaveCSS("opacity", "1");
+    const box = (await banner(page).boundingBox())!;
+    const wide = Math.min(width - 40, 500);
+    expect(Math.round(box.width)).toBe(wide);
+    expect(Math.round(box.x)).toBe((width - wide) / 2);
+    for (const name of ["Accept All", "Essential Only"]) {
+      const button = (await banner(page).getByRole("button", { name }).boundingBox())!;
+      expect(button.x, name).toBeGreaterThanOrEqual(0);
+      expect(button.x + button.width, name).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+/*
+ * On a slow phone the banner is up before the page's script, so the pre-paint
+ * script answers its buttons until that script has it: the choice is kept,
+ * the banner slides out, and nothing is sent until the page's script runs
+ * and acts on it, as on a choice it took itself.
+ */
+for (const { choice, button, stored, smoke } of [
+  { choice: "all", button: "Accept All", stored: ["all", "true"], smoke: true },
+  { choice: "essential", button: "Essential Only", stored: ["essential", "false"], smoke: false },
+]) {
+  test(`${button}, tapped before the page's script runs, is kept and acted on once it does`, { tag: smoke ? "@smoke" : [] }, async ({ page }) => {
+    const rec = await AnalyticsRecorder.attach(page);
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await banner(page).getByRole("button", { name: button }).click({ timeout: 5000 });
+
+    await expect(page.locator("html")).toHaveAttribute("data-consent", choice);
+    await expect(banner(page)).toBeHidden();
+    expect(await page.evaluate(() => ["cookie-consent", "analytics-consent"].map((key) => localStorage.getItem(key)))).toEqual(stored);
+    // still the server's banner: the page's script has not run
+    expect(await banner(page).evaluate((el) => Object.keys(el).some((key) => key.startsWith("__react")))).toBe(false);
+    expect(rec.requests.map(String)).toEqual([]);
+
+    release();
+    await hydrated(page);
+    await expect(banner(page)).toHaveCount(0);
+    if (choice === "all") {
+      await expect.poll(() => rec.posthogEvent("$pageview")).toBeTruthy();
+      await expect.poll(() => rec.gaEvent("page_view")).toBeTruthy();
+    } else {
+      await flushed(page);
+      expect(rec.requests.map(String)).toEqual([]);
+      expect(await analyticsCookies(page)).toEqual([]);
+    }
+  });
+}
+
 test("Accept All starts PostHog (first-party proxy) and GA4", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");

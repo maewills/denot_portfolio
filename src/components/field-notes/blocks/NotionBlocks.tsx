@@ -13,6 +13,8 @@ import type React from "react";
 import { videoFor, type Video } from "@/lib/media/embeds";
 import { fillIn } from "@/lib/copy/reader";
 import { hostOf } from "@/lib/site/web-address";
+import { decodedOrRaw } from "@/lib/site-url";
+import { captionLanguage, isCaptionFile, languageName } from "@/lib/media/captions";
 import { mediaUrl } from "@/lib/media/media";
 import { pictureProps } from "@/lib/media/display-widths";
 import { splitCaption } from "@/lib/notion/alt-text";
@@ -48,8 +50,26 @@ const LIST_TYPES = ["bulleted_list_item", "numbered_list_item"] as const;
 type ListKind = (typeof LIST_TYPES)[number];
 const isListKind = (type: string): type is ListKind => (LIST_TYPES as readonly string[]).includes(type);
 
-/** Consecutive list items of one kind, as one list. */
-type Group = { list: ListKind; items: ReadBlock[] } | { block: ReadBlock };
+/** Consecutive list items of one kind, as one list; a film uploaded to the
+ *  page, with the caption files straight after it as its `tracks`. */
+type Group = { list: ListKind; items: ReadBlock[] } | { block: ReadBlock; tracks?: ReadBlock[] };
+
+/** A film the browser's own player plays: uploaded, or an address of a file,
+ *  not YouTube's or Vimeo's (whose players have captions of their own). */
+const playsHere = (block: ReadBlock) => {
+  if (block.type !== "video") return false;
+  const p = payloadOf(block);
+  return Boolean(p.media) && !(p.source === "external" && videoFor(p.external ?? undefined));
+};
+
+/** A file's own name: as uploaded, or the end of its address. */
+const fileName = (block: ReadBlock) => {
+  const p = payloadOf(block);
+  return p.name || decodedOrRaw(p.external?.split(/[?#]/)[0].split("/").pop() ?? "");
+};
+
+/** A WebVTT file (src/lib/media/captions.ts). */
+const isCaptions = (block: ReadBlock) => block.type === "file" && Boolean(payloadOf(block).media) && isCaptionFile(fileName(block));
 
 function group(blocks: ReadBlock[]): Group[] {
   const out: Group[] = [];
@@ -59,20 +79,50 @@ function group(blocks: ReadBlock[]): Group[] {
     if (isListKind(type)) {
       if (last && "list" in last && last.list === type) last.items.push(block);
       else out.push({ list: type, items: [block] });
-    } else out.push({ block });
+    } else if (last && "block" in last && playsHere(last.block) && isCaptions(block)) (last.tracks ??= []).push(block);
+    else out.push({ block });
   }
   return out;
 }
 
-/** Every block in order, list items gathered into their lists. */
+/** Every block in order, list items gathered into their lists and a film's
+ *  caption files into the film. */
 export function Blocks({ blocks, ctx }: { blocks: ReadBlock[]; ctx: RenderContext }) {
   return (
     <>
       {group(blocks).map((g) =>
-        "list" in g ? <List key={g.items[0].id} kind={g.list} items={g.items} ctx={ctx} /> : <Block key={g.block.id} block={g.block} ctx={ctx} />,
+        "list" in g ? (
+          <List key={g.items[0].id} kind={g.list} items={g.items} ctx={ctx} />
+        ) : (
+          <Block key={g.block.id} block={g.block} tracks={g.tracks} ctx={ctx} />
+        ),
       )}
     </>
   );
+}
+
+/**
+ * A film's captions, one `<track>` per caption file, in the language its name
+ * ends with; the first on unless the visitor turns it off. The file's caption
+ * in Notion, if it has one, names it in the player's menu ("English, with
+ * sounds"); otherwise the language does.
+ */
+function Tracks({ tracks }: { tracks?: ReadBlock[] }) {
+  return tracks?.map((track, i) => {
+    const p = payloadOf(track);
+    const name = fileName(track);
+    const lang = captionLanguage(name);
+    return (
+      <track
+        key={track.id}
+        kind="captions"
+        src={mediaUrl(p.media!, "captions.vtt")}
+        srcLang={lang}
+        label={plainText(p.caption).trim() || languageName(lang)}
+        default={i === 0}
+      />
+    );
+  });
 }
 
 function List({ kind, items, ctx }: { kind: ListKind; items: ReadBlock[]; ctx: RenderContext }) {
@@ -181,7 +231,7 @@ function FileCard({ block, verb, ctx }: { block: ReadBlock; verb: string; ctx: R
   );
 }
 
-function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.ReactNode {
+function Block({ block, tracks, ctx }: { block: ReadBlock; tracks?: ReadBlock[]; ctx: RenderContext }): React.ReactNode {
   const p = payloadOf(block);
   const color = colorClass(p.color);
   switch (block.type) {
@@ -298,10 +348,13 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
       // without one, the caption under the picture is its description, read
       // once, so the picture itself is not announced a second time
       const { caption, alt } = splitCaption(p.caption);
+      // its file's size, where read (src/lib/content/note-pictures.ts), keeps
+      // its place on the page before it arrives
+      const size = p.size ? { width: p.size.width, height: p.size.height } : {};
       return (
         <Figure block={block} ctx={ctx} caption={caption} className="n-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...pictureProps(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} alt={alt ?? ""} />
+          <img {...pictureProps(mediaUrl(p.media, "image"), "(min-width: 760px) 680px, 100vw")} {...size} alt={alt ?? ""} />
         </Figure>
       );
     }
@@ -314,6 +367,7 @@ function Block({ block, ctx }: { block: ReadBlock; ctx: RenderContext }): React.
       return (
         <Figure block={block} ctx={ctx}>
           <video controls preload="metadata" src={src} className="n-media">
+            <Tracks tracks={tracks} />
             <a href={src}>{ctx.labels.downloadVideo}</a>
           </video>
         </Figure>

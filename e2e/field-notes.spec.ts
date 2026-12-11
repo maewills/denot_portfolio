@@ -110,6 +110,37 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     expect((await request.get(forged)).status()).toBe(404);
   });
 
+  test("a film uploaded to a note plays with the captions put after it, in the languages their names say (WCAG 1.2.2)", async ({ page, request }) => {
+    await returning(page);
+    await page.goto("/field-notes/haunting-the-grid");
+    const film = page.locator("video.n-media");
+    await expect(film).toHaveCount(1);
+    const tracks = film.locator("track");
+    await expect(tracks).toHaveCount(2);
+    await expect(tracks.nth(0)).toHaveAttribute("srclang", "en");
+    await expect(tracks.nth(0)).toHaveAttribute("label", "English");
+    await expect(tracks.nth(1)).toHaveAttribute("srclang", "fr");
+    await expect(tracks.nth(1)).toHaveAttribute("label", "Fran\u00e7ais, sous-titres");
+    // the caption files are the film's, not downloads on the page
+    await expect(page.locator(".n-file", { hasText: "grid-film" })).toHaveCount(0);
+    // the store called them downloads; the site sends them as WebVTT, or a
+    // browser told not to guess would show none
+    const res = await request.get((await tracks.nth(0).getAttribute("src"))!);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("text/vtt");
+    expect(res.headers()["x-content-type-options"]).toBe("nosniff");
+    // and the browser reads them: the first is on, its words ready to show
+    await film.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        film.evaluate((video: HTMLVideoElement) => {
+          const [first, second] = [...video.textTracks];
+          return { on: first?.mode, cue: (first?.cues?.[0] as VTTCue | undefined)?.text ?? null, other: second?.mode };
+        }),
+      )
+      .toEqual({ on: "showing", cue: "First the margins.", other: "disabled" });
+  });
+
   test("each page fetches the one picture it opens on first, and no more than one", async ({ page }) => {
     for (const [path, lead] of [
       ["/field-notes", ".fn-card-feature .fn-card-cover img"],
@@ -126,6 +157,44 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     // a note without a cover opens on no picture at all
     await page.goto("/field-notes/small-spells");
     await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(0);
+  });
+
+  test("a picture in a note keeps its place before it arrives, at its file's shape", async ({ page }) => {
+    // the picture held back at the door until its box has been measured
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/media\/[^/]+\/image\?w=/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/field-notes/haunting-the-grid", { waitUntil: "domcontentloaded" });
+    const img = page.getByRole("img", { name: "A pencil grid on parchment under a crescent moon" });
+    await img.scrollIntoViewIfNeeded();
+    const box = () => img.evaluate((el: HTMLImageElement) => ({ complete: el.complete && el.naturalWidth > 0, height: el.getBoundingClientRect().height, width: Number(el.getAttribute("width")), tall: Number(el.getAttribute("height")), natural: el.naturalWidth / (el.naturalHeight || 1) }));
+    const waiting = await box();
+    expect(waiting.complete).toBe(false);
+    expect(waiting.width).toBeGreaterThan(0);
+    // its box is already as tall as the picture will be, not a line high
+    expect(waiting.height).toBeGreaterThan(100);
+
+    release();
+    await expect.poll(async () => (await box()).complete).toBe(true);
+    const arrived = await box();
+    // the size the page was told is the file's own
+    expect(arrived.natural).toBeCloseTo(waiting.width / waiting.tall, 2);
+    // and nothing moved when it came
+    expect(Math.abs(arrived.height - waiting.height)).toBeLessThan(1);
+  });
+
+  test("a film uploaded to a note holds a film's shape before it knows its own", async ({ page }) => {
+    // the film's file never answered, so the browser cannot know its shape
+    await page.route("**/media/**", (route) => (route.request().resourceType() === "media" ? undefined : route.continue()));
+    await page.goto("/field-notes/haunting-the-grid", { waitUntil: "domcontentloaded" });
+    const film = page.locator("video.n-media");
+    await film.scrollIntoViewIfNeeded();
+    const box = await film.evaluate((video: HTMLVideoElement) => ({ known: video.videoWidth > 0, ratio: video.getBoundingClientRect().width / video.getBoundingClientRect().height }));
+    expect(box.known).toBe(false);
+    expect(box.ratio).toBeCloseTo(16 / 9, 1);
   });
 
     test("a tag page lists the notes under it", async ({ page }) => {

@@ -160,6 +160,7 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
     <>
       <nav
         ref={navRef}
+        aria-label={t("nav.label")}
         // its pieces are unseen from the first paint until they come in
         data-entrance="motion"
         className="fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow]"
@@ -296,8 +297,14 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
       </nav>
 
       {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner,
-          home page only, where the Festive pieces are */}
-      {home && <FestiveButton words={words} ref={bulbRef} />}
+          home page only, where the Festive pieces are. Its own landmark, so a
+          screen reader's list of the page's parts has it; outside the nav,
+          whose entrance may move it, as the bulb is fixed to the screen. */}
+      {home && (
+        <aside aria-label={t("nav.season.festive")}>
+          <FestiveButton words={words} ref={bulbRef} />
+        </aside>
+      )}
     </>
   );
 }

@@ -12,11 +12,12 @@ npm run notion:fake  # a stand-in Notion with sample notes, for working on Field
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
 npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
+npm run pictures     # encode the landscapes, the moon, autumn's leaves and piles and the slider's sign to WebP (docs/performance.md)
 npm run links:scene  # cut the landscape behind /links into parallax layers (docs/links.md; needs Python with Pillow, NumPy, SciPy)
 npm run build
 ```
 
-The TypeScript scripts (`frames`, `brand`, `season:*`, `notion:seed-copy`,
+The TypeScript scripts (`frames`, `brand`, `pictures`, `season:*`, `notion:seed-copy`,
 `notion:page-body`) all start from `scripts/cli.ts`, which names the script
 to run; each script only exports its `main`, so a test can import it safely.
 
@@ -92,7 +93,7 @@ drawn from the stamp on the site with `npm run brand`;
 change the stamp.
 
 **No picture the code names is missing**: a test reads every path a
-component or stylesheet names (`src="/slider/sign.png"`, `url("/scenes/moon.png")`)
+component or stylesheet names (`src="/slider/sign.webp"`, `url("/scenes/moon.webp")`)
 and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
 Before deleting a file from `public/`, search for its name; if the test still
 passes once it is gone, nothing drew it.
@@ -236,6 +237,15 @@ off, or if script never arrives, the page is simply there.
 **[docs/entrances.md](docs/entrances.md)** covers how it works and how to
 add something that comes in by script.
 
+## Accessibility
+
+WCAG 2.2 AA on every page, in every season, on a phone and a laptop: a
+skip link first on every page, one main landmark each, controls named by
+the words on them, and inks deep enough for whatever is behind them.
+`e2e/accessibility.spec.ts` runs axe-core's rules over all of it.
+**[docs/accessibility.md](docs/accessibility.md)** covers what is checked,
+what is let through on purpose, and what a person still has to check.
+
 ## Type
 
 Three typefaces, all served from denot.app itself: **Fraunces** for display,
@@ -250,9 +260,12 @@ and a slow connection to Google can no longer hold a page up.
   `src/app/globals.css` (`--font-display`, `--font-sans`, `--font-hand`)
   name the variable first, then the family by name. Set type with the
   tokens, never a family name: a test fails on one.
-- Fraunces keeps its optical size (`opsz`, which the title's flight sets) and
-  softness (`SOFT`) axes, and both faces keep their italics. To add a weight,
-  style or axis, change the call in `fonts.ts`; the next build fetches it.
+- Fraunces keeps its optical size axis (`opsz`, which the title's flight
+  sets), and both faces keep their italics. Its softness axis (`SOFT`) is
+  left out: nothing sets it, and without it Fraunces' files weigh half as
+  much for the same pixels (a test fails if something starts setting it). To
+  add a weight, style or axis, change the call in `fonts.ts`; the next build
+  fetches it.
 - The build has to reach Google Fonts (Vercel's does). Visitors never do.
 
 Tests: `src/app/fonts.test.ts` (what the build fetches),

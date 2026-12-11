@@ -3,7 +3,7 @@ Reads the trunks and boughs out of the landscape illustrations, so spring's
 paper lanterns hang among the leaves and never on the wood
 (src/lib/season/scene/scenery.ts, docs/seasons.md).
 
-    python3 scripts/trunk-mask.py public [preview-dir]
+    python3 scripts/trunk-mask.py art [preview-dir]
 
 Prints each picture's trunks as the rows of HERO_TRUNKS / ABOUT_TRUNKS:
 128 x 86 cells (twice as fine as the foliage mask, for a trunk is thin),

@@ -14,8 +14,10 @@ const LIB = join(SRC, "lib");
 
 /** Lowest first. A package may import from any package on an earlier line, never a later one. */
 const LAYERS: string[][] = [
-  // on their own: they import no other package of src/lib
-  ["analytics", "bio-scene", "browser", "frames", "html", "http", "log"],
+  // the one way markup goes into a page unescaped: imports nothing
+  ["html"],
+  // on their own: they import no other package of src/lib but html
+  ["analytics", "bio-scene", "browser", "frames", "http", "log"],
   // Notion as it is (the client, rows, blocks and properties); the seasons, which report a change
   ["notion", "motion", "season"],
   // files and pictures kept in Notion, served from this site

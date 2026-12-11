@@ -177,9 +177,9 @@ const ABOUT_MASK = [
     "0000000000000000000000000000000000000000000000000000000000000000",
 ].join("");
 
-/** The hero: /scenes/hero-landscape.png */
+/** The hero: /scenes/hero-landscape.webp */
 export const HERO_LANDSCAPE: Landscape = {
-  image: "/scenes/hero-landscape.png",
+  image: "/scenes/hero-landscape.webp",
   width: 1536,
   height: 1024,
   focusX: 0.5,
@@ -216,9 +216,9 @@ export const HERO_LANDSCAPE: Landscape = {
   ],
 };
 
-/** "How we work": /scenes/autumn-river-flipped.png */
+/** "How we work": /scenes/autumn-river-flipped.webp */
 export const ABOUT_LANDSCAPE: Landscape = {
-  image: "/scenes/autumn-river-flipped.png",
+  image: "/scenes/autumn-river-flipped.webp",
   width: 1536,
   height: 1024,
   focusX: 0.5,

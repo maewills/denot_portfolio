@@ -35,12 +35,15 @@ export function MoonMinimal({ alt }: { alt: string }) {
       }}
     >
       <Image
-        src="/scenes/moon.png"
+        src="/scenes/moon.webp"
         alt={alt}
         width={160}
         height={160}
-        // it is up at once, on the opening's first frames
+        // it is up at once, on the opening's first frames: the largest thing
+        // a phone paints first, so asked for ahead of the rest, not after the
+        // stylesheet and fonts (docs/performance.md, "Which pictures load first")
         preload
+        fetchPriority="high"
         style={{
           width: "160px",
           height: "160px",

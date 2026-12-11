@@ -114,7 +114,7 @@ describe("generateMetadata", () => {
     given(NOTES);
     const meta = await generateMetadata(props("css"));
     expect(meta.title).toBe("CSS · Field Notes · Denot");
-    expect(meta.description).toBe("Field notes tagged CSS.");
+    expect(meta.description).toBe("Field notes tagged CSS, from the workbench of Megan Aileen Williams: process, experiments and the odd strange thing found along the way.");
     expect(meta.alternates?.canonical).toBe("/field-notes/tag/css");
     expect(meta.openGraph).toMatchObject({ title: "CSS · Field Notes · Denot", url: "/field-notes/tag/css", type: "website" });
     expect(meta.twitter).toBeUndefined();

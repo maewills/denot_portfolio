@@ -21,7 +21,11 @@ type CaseStudyOverlayProps = {
  * browser's Back closes it and leaves the book where it was.
  *
  * A native modal dialog keeps focus inside, closes on Escape, and makes the
- * page behind inert.
+ * page behind inert. It closes by going Back, which takes it out of the page
+ * before it is closed, and a dialog taken out of the page gives the focus
+ * back to nobody: so the panel hands it back itself, to whatever had it when
+ * the panel opened (the book's Read link), and a keyboard or screen reader
+ * goes on from where it was (WCAG 2.4.3).
  */
 export function CaseStudyOverlay({ name, titleId, backLabel, children }: CaseStudyOverlayProps) {
   const router = useRouter();
@@ -30,9 +34,15 @@ export function CaseStudyOverlay({ name, titleId, backLabel, children }: CaseStu
 
   useEffect(() => {
     const el = dialog.current;
+    // what opened the panel: none when the study was opened at its address
+    const was = document.activeElement;
+    const opener = was instanceof HTMLElement && was !== document.body && !el?.contains(was) ? was : null;
     if (el && !el.open) el.showModal();
     return () => {
       if (el?.open) el.close();
+      // unless the reader has gone on to another page, or the focus has a place already
+      const lost = !document.activeElement || document.activeElement === document.body;
+      if (opener?.isConnected && lost) opener.focus({ preventScroll: true });
     };
   }, []);
 

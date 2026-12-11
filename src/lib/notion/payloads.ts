@@ -27,6 +27,9 @@ export type MediaPayload = {
   external?: string | null;
   name?: string | null;
   media?: MediaRef;
+  /** a picture's size in pixels, read from its file when the page is drawn
+   *  (src/lib/content/note-pictures.ts); Notion's API gives none */
+  size?: { width: number; height: number };
 };
 
 type Link = { url?: string; caption?: RichRun[] };

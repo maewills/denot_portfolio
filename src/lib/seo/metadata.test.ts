@@ -8,7 +8,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { drawnPicture, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, workMetadata } from "./metadata";
+import { asSentence, drawnPicture, entryMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, workMetadata } from "./metadata";
+import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { fillIn } from "@/lib/copy/reader";
+import { ENTRIES, entryUrl } from "@/lib/site/portfolio";
+import { projects, workUrl } from "@/lib/site/projects";
 import { structuredData } from "./jsonld";
 
 const NONE = { copy: {}, pictures: {} };
@@ -91,15 +95,15 @@ describe("the site's metadata", () => {
 });
 
 describe("a page's metadata", () => {
-  it("is the old privacy and terms titles and descriptions, with each page's own canonical", () => {
+  it("is the privacy and terms pages' titles, what each page says, and each page's own canonical", () => {
     expect(pageMetadata(NONE, "privacy", "/privacy")).toEqual({
       title: "Privacy Policy - Denot",
-      description: "Privacy policy for Denot website and services.",
+      description: "What the Denot website collects, the cookies it sets, the analytics that run only with your consent, and your rights over your information.",
       alternates: { canonical: "/privacy" },
     });
     expect(pageMetadata(NONE, "terms", "/terms")).toEqual({
       title: "Terms of Service - Denot",
-      description: "Terms of service for Denot website and services.",
+      description: "The terms for using the Denot website and its services: what Denot provides, what it asks of you, who owns the work, and how client work is handled.",
       alternates: { canonical: "/terms" },
     });
   });
@@ -123,7 +127,7 @@ describe("a case study's metadata", () => {
   it("is written around the project's name and hook, on the page and its share card", () => {
     const meta = workMetadata(NONE, project, "/work/repothem");
     expect(meta.title).toBe("REPO THEM: case study - Denot");
-    expect(meta.description).toBe("A website you write in Notion, with no admin to log in to and no build to run.");
+    expect(meta.description).toBe("A website you write in Notion, with no admin to log in to and no build to run. A case study by Megan Aileen Williams.");
     expect(meta.alternates).toEqual({ canonical: "/work/repothem" });
     expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot" });
     expect(meta.twitter).toMatchObject({ title: meta.title, description: meta.description, card: "summary_large_image" });
@@ -256,5 +260,50 @@ describe("the structured data", () => {
   it("takes Notion's words", () => {
     const graph = structuredData({ "profile.jobTitle": "Designer, from Notion", "meta.site.author": "A. N. Other" })["@graph"];
     expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion", name: "A. N. Other" });
+  });
+});
+
+describe("what a search result shows of each page, in the code's words", () => {
+  // Google shows about 160 characters of a description and 60 of a title;
+  // under 50, a description says too little to be chosen over the page's text
+  const fits = (description: string) => description.length >= 50 && description.length <= 160;
+
+  it("describes every page in 50 to 160 characters", () => {
+    const fixed = Object.entries(DEFAULT_COPY).filter(([key, words]) => /^meta\..+\.description$/.test(key) && !/\{\w+\}/.test(words!));
+    expect(fixed.length).toBeGreaterThan(8);
+    for (const [key, words] of fixed) expect(fits(words!), `${key}: ${words!.length} characters`).toBe(true);
+    for (const tag of ["CSS", "Accessibility"]) {
+      const words = fillIn(DEFAULT_COPY["meta.field-notes.tag.description"]!, { tag });
+      expect(fits(words), `a tag page: ${words.length} characters`).toBe(true);
+    }
+  });
+
+  it("describes every case study and every other piece of work in 50 to 160 characters, titled within 60", () => {
+    const studies = [
+      ...projects.map((project) => workMetadata(NONE, project, workUrl(project))),
+      ...ENTRIES.map((entry) => entryMetadata(NONE, entry, entryUrl(entry))),
+    ];
+    expect(studies.length).toBe(projects.length + ENTRIES.length);
+    for (const meta of studies) {
+      expect(fits(String(meta.description)), `${String(meta.title)}: ${String(meta.description).length} characters`).toBe(true);
+      expect(String(meta.title).length, String(meta.title)).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it("titles every page within 60 characters", () => {
+    for (const [key, words] of Object.entries(DEFAULT_COPY).filter(([key, words]) => /^meta\..+\.title$/.test(key) && !/\{\w+\}/.test(words!)))
+      expect(words!.length, key).toBeLessThanOrEqual(60);
+  });
+
+  it("ends a hook as a sentence before the words after it, and leaves one that ends already", () => {
+    expect(asSentence("Sixteen cards from sailor tattoo lore")).toBe("Sixteen cards from sailor tattoo lore.");
+    expect(asSentence("The sea, by the hour.")).toBe("The sea, by the hour.");
+    expect(asSentence("Who goes there?")).toBe("Who goes there?");
+    expect(asSentence("And then\u2026")).toBe("And then\u2026");
+    expect(asSentence("\u201cBoo.\u201d")).toBe("\u201cBoo.\u201d");
+    expect(asSentence("  spaced out  ")).toBe("spaced out.");
+    expect(asSentence("")).toBe("");
+    // a description is one sentence after the next, never a stop doubled
+    expect(entryMetadata(NONE, { name: "Tide Tables", tagline: "The sea, by the hour.", kind: "App" }, "/work/tide-tables").description).toBe("The sea, by the hour. A case study by Megan Aileen Williams.");
   });
 });

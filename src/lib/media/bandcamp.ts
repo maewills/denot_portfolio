@@ -27,6 +27,8 @@ export type BandcampPage = {
   artist?: string;
   /** its cover's address, when it is Bandcamp's own picture (or the page's own host's) */
   cover?: string;
+  /** its words, line by line, when its page gives them: the text a song is heard as (WCAG 1.2.1) */
+  lyrics?: string;
 };
 
 /** An artist's own address on Bandcamp: `<artist>.bandcamp.com`. */
@@ -137,10 +139,58 @@ function coverFrom(raw: string | undefined, page: URL | undefined): string | und
   return bandcamps || (page && url.origin === page.origin) ? url.toString() : undefined;
 }
 
+/** The most of a song's words kept: a long song's run to a few thousand characters. */
+const MAX_LYRICS = 20_000;
+
+/** Words as lines: each line's spaces closed up, no blank line at either end, no more than one blank line between verses. */
+function asLines(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[\t ]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, MAX_LYRICS);
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'", nbsp: " " };
+const unescape = (text: string) =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (whole, name: string) => {
+    if (name[0] === "#") {
+      const code = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : whole;
+    }
+    return ENTITIES[name.toLowerCase()] ?? whole;
+  });
+
+/**
+ * A song's words, as its page gives them: in its structured data (a
+ * recording of a composition whose lyrics are the text), or else in the
+ * page's own block of them (`lyricsText`). Undefined when it gives none,
+ * as an instrumental's page does.
+ */
+function lyricsOf(html: string): string | undefined {
+  for (const [, json] of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const said = JSON.parse(json) as { recordingOf?: { lyrics?: { text?: unknown } } };
+      const text = said?.recordingOf?.lyrics?.text;
+      if (typeof text === "string" && text.trim()) return asLines(text);
+    } catch {
+      // not data this reads; the page's own block may still say them
+    }
+  }
+  const block = /<div[^>]*class=["'][^"']*\blyricsText\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i.exec(html)?.[1];
+  if (!block) return undefined;
+  const text = asLines(unescape(block.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")));
+  return text || undefined;
+}
+
 /**
  * What a track's page on Bandcamp says of it: its number, its name and whose
- * it is (its share title, "<name>, by <artist>"), and its cover. Undefined
- * when the page is not a track's, or does not say its number.
+ * it is (its share title, "<name>, by <artist>"), its cover, and its words
+ * when it has them. Undefined when the page is not a track's, or does not
+ * say its number.
  * `pageUrl`: where the page was fetched from, whose own pictures may be its cover.
  */
 export function readBandcampPage(html: string, pageUrl?: string): BandcampPage | undefined {
@@ -152,7 +202,8 @@ export function readBandcampPage(html: string, pageUrl?: string): BandcampPage |
   const title = (by > 0 ? shared.slice(0, by) : shared).trim();
   const artist = by > 0 ? shared.slice(by + 5).trim() : "";
   const cover = coverFrom(metas.get("og:image"), parseUrl(pageUrl ?? "") ?? undefined);
-  return { id, ...(title ? { title } : {}), ...(artist ? { artist } : {}), ...(cover ? { cover } : {}) };
+  const lyrics = lyricsOf(html);
+  return { id, ...(title ? { title } : {}), ...(artist ? { artist } : {}), ...(cover ? { cover } : {}), ...(lyrics ? { lyrics } : {}) };
 }
 
 /**

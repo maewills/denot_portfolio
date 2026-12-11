@@ -28,34 +28,34 @@ import { GROUND_ART_SEASONS, GROUND_LAYER, PILE_STRIP, groundArtSrc } from "@/li
    the dip between its neighbours; none sits high enough to show the edge of
    the panel beneath it. */
 const DESKTOP_PILES = [
-  { src: "/seasons/autumn/pile-main.png", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/seasons/autumn/pile-main.png", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
-  { src: "/seasons/autumn/pile-main.png", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/seasons/autumn/pile-alt.png", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
-  { src: "/seasons/autumn/pile-main.png", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.webp", left: "-20%", w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "-4%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "14%",  w: "40%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.webp", left: "31%",  w: "38%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "46%",  w: "36%", flip: true,  op: 0.96, bottom: 3 },
+  { src: "/seasons/autumn/pile-main.webp", left: "60%",  w: "34%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-alt.webp", left: "74%",  w: "38%", flip: true,  op: 1.00, bottom: 4 },
+  { src: "/seasons/autumn/pile-main.webp", left: "90%",  w: "44%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "106%", w: "20%", flip: true,  op: 1.00, bottom: 2 },
 ] as const;
 
 /* Mobile: 5 piles, each ~75-90 % of container width so they stay tall */
 const MOBILE_PILES = [
-  { src: "/seasons/autumn/pile-main.png", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
-  { src: "/seasons/autumn/pile-main.png", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
-  { src: "/seasons/autumn/pile-main.png", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "-25%", w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "-8%",  w: "88%", flip: false, op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "18%",  w: "84%", flip: true,  op: 1.00, bottom: 0 },
+  { src: "/seasons/autumn/pile-main.webp", left: "48%",  w: "72%", flip: false, op: 1.00, bottom: 2 },
+  { src: "/seasons/autumn/pile-main.webp", left: "92%",  w: "28%", flip: false, op: 1.00, bottom: 0 },
 ] as const;
 
 /* Scattered leaves: desktop only, they become invisible slivers on mobile */
 const SCATTERED_LEAVES = [
-  { src: "/seasons/autumn/leaf-1.png",  left: "5%",  bottom: 115, rot:  35, size: 40 },
-  { src: "/seasons/autumn/leaf-7.png",  left: "22%", bottom: 95,  rot:  78, size: 36 },
-  { src: "/seasons/autumn/leaf-4.png",  left: "40%", bottom: 78,  rot: -23, size: 40 },
-  { src: "/seasons/autumn/leaf-9.png",  left: "57%", bottom: 65,  rot: 134, size: 34 },
-  { src: "/seasons/autumn/leaf-6.png",  left: "74%", bottom: 90,  rot:  45, size: 38 },
-  { src: "/seasons/autumn/leaf-11.png", left: "90%", bottom: 112, rot: -67, size: 36 },
+  { src: "/seasons/autumn/leaf-1.webp",  left: "5%",  bottom: 115, rot:  35, size: 40 },
+  { src: "/seasons/autumn/leaf-7.webp",  left: "22%", bottom: 95,  rot:  78, size: 36 },
+  { src: "/seasons/autumn/leaf-4.webp",  left: "40%", bottom: 78,  rot: -23, size: 40 },
+  { src: "/seasons/autumn/leaf-9.webp",  left: "57%", bottom: 65,  rot: 134, size: 34 },
+  { src: "/seasons/autumn/leaf-6.webp",  left: "74%", bottom: 90,  rot:  45, size: 38 },
+  { src: "/seasons/autumn/leaf-11.webp", left: "90%", bottom: 112, rot: -67, size: 36 },
 ] as const;
 
 export function Footer() {
@@ -69,7 +69,10 @@ export function Footer() {
   const pileTopOffset = strip.overFooter - pileH;
 
   return (
+    // The ground the leaf pile stands on: a picture, not the page's footer,
+    // whose landmark is the strip under it (UnderLeafSection.tsx)
     <footer
+      role="presentation"
       style={{
         /* Zero-height transparent anchor: the pile container uses a
            negative top to climb up over the before/after section above.
@@ -140,12 +143,17 @@ export function Footer() {
         </svg>
 
         {/* ── Pile images ──────────────────────────────────────────────── */}
+        {/* Fetched up front, but low: a pile is a long scroll down every page
+            it is on, and asked for at the usual priority React put it in the
+            page's head, where it held back the page's scripts on a slow
+            connection (docs/performance.md, "Which pictures load first"). */}
         {piles.map((pile, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`pile-${i}`}
             src={pile.src}
             alt=""
+            fetchPriority="low"
             style={{
               position:  "absolute",
               bottom:    pile.bottom,
