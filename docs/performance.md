@@ -7,6 +7,7 @@ the fonts, which pictures load first, and how to measure a change.
 - [The paintings served as they are](#the-paintings-served-as-they-are)
 - [Fonts](#fonts)
 - [Which pictures load first](#which-pictures-load-first)
+- [The cookie banner](#the-cookie-banner)
 - [Headers](#headers)
 - [Measured](#measured)
 - [Measuring a change](#measuring-a-change)
@@ -81,6 +82,10 @@ which would then need the axis back in `src/app/fonts.ts`.
   reads each picture's size from its file once, and keeps it for as long as
   the file is the same (`src/lib/content/note-pictures.ts`, as the Art page
   does), so the words under a picture never jump when it arrives.
+- The home page's moon is asked for in `<head>` and first
+  (`fetchpriority="high"`, `MoonMinimal.tsx`): on a phone it is the largest
+  thing the opening paints, and asked for at the usual priority it waited
+  behind the stylesheet and fonts on a slow connection.
 - The Festive bulb loads at once: it is on the first screen wherever it
   shows, and weighs a few KB.
 - Everything else waits until it nears the screen (`loading="lazy"`). A lazy
@@ -93,6 +98,42 @@ drawings in the book, the pictures on Art). Those are kept: their box is
 known, and the audit measures no layout shift. A Field Notes card's cover
 and the work's screenshots carry no size either, and need none: each fills
 a frame of a fixed shape (`.fn-card-cover` is 16:10), so nothing can move.
+
+## The cookie banner
+
+On a first visit the cookie banner is the largest thing on a phone's
+screen, so it is what the browser counts as the page's largest paint
+(LCP, one of the three Core Web Vitals). Script used to draw it: once the
+page's script had loaded and run, a second's pause, then it slid in. On a
+slow phone that was the last thing to paint, six to seven seconds in.
+
+It is now in every page's HTML, hidden. A few bytes of script at the top of
+`<head>` mark a visitor who has not chosen, before anything paints
+(`data-consent="unset"` on `<html>`, `src/lib/analytics/boot.ts`), and CSS
+shows them the banner from that first paint, after the same pause and with
+the same slide (`globals.css`, "The cookie pop-up"; with reduce motion, the
+pause and no slide). The page's script, once it runs, keeps it open, slides
+it out when a choice is made, and slides it in again from "Cookie
+settings". A visitor who has chosen never sees it, and with scripting off no
+one does, as before: without script nothing is collected to ask about.
+
+On a slow phone the banner can so be up seconds before the page's script.
+Its two buttons answer from the start: until that script has the banner,
+the same few bytes of script take a tap, keep the choice exactly as the
+banner keeps it, mark `<html>` with it (`data-consent="all"` or
+`"essential"`, which CSS slides the banner out on, and which
+`readConsent()` reads where storage is blocked), and say the banner has
+closed, for the season's bookmark. When the page's script runs it acts on
+that choice as on one it took itself: analytics start only after "Accept
+All". "Read the privacy policy" is a plain link and always works.
+
+`e2e/analytics.spec.ts` holds it: with the page's script held back, the
+banner still comes up, after its pause measured from the first paint, and
+never for a visitor who has chosen; a choice tapped then is kept, sends
+nothing, and is acted on once the script runs. `src/lib/analytics/boot.test.ts`
+holds the mark to `readConsent()`, storage blocked included, and the kept
+choice to `writeConsent()`; `CookieConsent.test.tsx` runs the script against
+the banner as the server draws it.
 
 ## Headers
 
@@ -119,6 +160,26 @@ phone (412 x 823) and a computer, unthrottled, one run each, on
 | Every other page | 1.4 to 2.8 MB | 0.6 to 1.1 MB |
 
 Largest paint, layout shift and blocking time stayed good on every page.
+
+The same build on a slow phone (412 x 823, the CPU four times slower, slow
+4G, the median of three loads each) on a first visit, before and after the
+cookie banner came into the HTML and the moon was asked for first:
+
+| Page | Largest paint before | After | What it is |
+| --- | --- | --- | --- |
+| About | 6.95 s | 3.15 s | the cookie banner |
+| A Field Note (style sample) | 7.16 s | 3.20 s | the cookie banner |
+| A Field Note (Haunting the Grid) | 7.19 s | 3.50 s | the cookie banner |
+| A case study (Starboard) | 5.96 s | 2.84 s | the cookie banner |
+| Home | 2.80 s | 2.80 s | the moon |
+
+What is left of the banner's is the page's first paint, about two seconds
+on that phone, and the second it waits after it, as it always has. The moon
+was asked for 1.34 s after the page arrived, and is now asked for at once
+(0.05 s): it is ready before the first paint, so the home page's largest
+paint is now its first. A returning visitor, who is not asked, sees the
+largest paint at 2.3 to 2.9 s on every page. The style sample's layout
+shift on a phone went from 0.16 to 0.02 once its pictures held their place.
 The leaf piles were checked against the live site at 1440 and 390 pixels:
 the same mounds in the same places, their outlines identical to the pixel.
 
@@ -138,7 +199,17 @@ styles, caching) is the same before and after.
 
 ## What is still open
 
-- A film uploaded to a Field Note is a line high until its first frame's
-  size arrives; a film from YouTube or Vimeo keeps its shape.
+- A film uploaded to a Field Note holds a film's shape (16:9) until its own
+  arrives (`globals.css`, `.fn-prose video.n-media`), so most never move; an
+  upright one, filmed on a phone, grows taller then. Its shape is not in the
+  note to read beforehand. A film from YouTube or Vimeo keeps its shape.
 - The home page weighs most in its scripts after its pictures: GSAP, Lenis
-  and the season's motion.
+  and the season's motion. On the slow phone above its main thread is busy
+  for 0.7 s before it answers (blocking time), and opening the menu takes
+  about 0.24 s to show.
+- The first paint on that phone is about two seconds on every page: the
+  three stylesheets (39 KB compressed) and laying out the page on a slow
+  CPU. It wants a trace before any change.
+- On a first visit the banner, the largest paint, waits a second after the
+  first paint by design. Shown at once, the largest paint would be the
+  first paint; that is a choice about how it looks.

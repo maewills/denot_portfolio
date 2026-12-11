@@ -2171,8 +2171,22 @@ html[data-menu="open"] .cookie-pocket {
   border-radius: 0;
 }
 
-/* The cookie pop-up: the same pocket, a different slip */
+/* The cookie pop-up: the same pocket, a different slip.
+
+   It is in every page's HTML, and hidden. A visitor who has not chosen is
+   marked on <html> before the first paint (data-consent="unset",
+   src/lib/analytics/boot.ts), and sees it from that paint: after a short
+   pause it slides up into place, unseen and out of reach until then. So it
+   never waits for the page's script, which on a slow phone made it, the
+   largest thing on a first visit's screen, the last to paint, six seconds
+   in (docs/performance.md, "The cookie banner"). Until the page's script
+   has it, the pre-paint script answers its buttons, and it slides out below.
+   Script keeps it open (data-open), and slides it out once a choice is
+   made, or in again from "Cookie settings" (CookieConsent.tsx, by GSAP's
+   inline styles, which this slide in gives way to: a choice takes the mark
+   off <html>). With reduce motion the pause holds and each slide is a step. */
 .cookie-pocket {
+  display: none;
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -2180,8 +2194,37 @@ html[data-menu="open"] .cookie-pocket {
   z-index: 1000;
   max-width: 500px;
   margin: 0 auto;
-  opacity: 0;
   filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+}
+html[data-consent="unset"] .cookie-pocket[data-first],
+.cookie-pocket[data-open] {
+  display: grid;
+}
+html[data-consent="unset"] .cookie-pocket[data-first] {
+  /* GSAP's power3.out, as the reopened banner slides in */
+  animation: cookie-in 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) 1s backwards;
+}
+@keyframes cookie-in {
+  from {
+    opacity: 0;
+    translate: 0 100px;
+    visibility: hidden;
+  }
+}
+/* Chosen before the page's script had it: the pre-paint script marks <html>
+   with the choice, and the banner slides out as script slides it out. */
+html[data-consent="all"] .cookie-pocket[data-first]:not([data-open]),
+html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
+  display: grid;
+  /* GSAP's power3.in */
+  animation: cookie-out 0.6s cubic-bezier(0.895, 0.03, 0.685, 0.22) forwards;
+}
+@keyframes cookie-out {
+  to {
+    opacity: 0;
+    translate: 0 100px;
+    visibility: hidden;
+  }
 }
 .cookie-pocket .slip-head {
   font-size: 0.78rem;
