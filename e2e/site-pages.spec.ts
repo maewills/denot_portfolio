@@ -44,7 +44,7 @@ const wordsPastTheEdge = (page: Page) =>
 
 const personalMail = new RegExp(`@g${"mail"}\\.`, "i");
 
-test.describe("pages about Megan", () => {
+test.describe("pages about Megan", { tag: "@smoke" }, () => {
   for (const { path, h1, title } of PAGES) {
     test(`${path} says who she is in its raw HTML`, async ({ request, page }) => {
       const response = await request.get(path);
@@ -758,7 +758,7 @@ test.describe("the link-in-bio page with reduced motion", () => {
   });
 });
 
-test.describe("Denot's mark", () => {
+test.describe("Denot's mark", { tag: "@smoke" }, () => {
   // The bookplate stamp as the favicon and home-screen icon (docs/brand.md).
   test("every page links the stamp's icons, and the site serves each one", async ({ request }) => {
     const html = await (await request.get("/about")).text();
@@ -803,7 +803,7 @@ test.describe("Denot's mark", () => {
   });
 });
 
-test.describe("with JavaScript off", () => {
+test.describe("with JavaScript off", { tag: "@smoke" }, () => {
   test.use({ javaScriptEnabled: false });
 
   test("the CV and the link-in-bio page still read in full", async ({ page }) => {
@@ -819,7 +819,7 @@ test.describe("with JavaScript off", () => {
 /** Google's font hosts: the stylesheet API and the files it points to. */
 const GOOGLE_FONTS = /^fonts\.(googleapis|gstatic)\.com$/;
 
-test.describe("the fonts", () => {
+test.describe("the fonts", { tag: "@smoke" }, () => {
   // src/app/fonts.ts: next/font fetches them at build time and the site serves them
   test("come from the site itself: no page asks Google for anything", async ({ page, request }) => {
     const requests: URL[] = [];

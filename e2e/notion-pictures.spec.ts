@@ -32,7 +32,7 @@ async function loaded(img: Locator) {
 /** A picture from Notion comes through the media route, at a width it chose. */
 const fromNotion = (name: string) => new RegExp(`^/media/[^/]+/${name.replace(".", "\\.")}\\?w=\\d+$`);
 
-test.describe("pictures of the work set in Notion", () => {
+test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
   test("a Work row's pictures fill the frames on the Work page, described by their slots", async ({ page }) => {
     await page.goto("/work");
     const plate = page.locator("#google-retail-training");
@@ -76,7 +76,7 @@ test.describe("pictures of the work set in Notion", () => {
   });
 });
 
-test.describe("pictures of the art set in Notion", () => {
+test.describe("pictures of the art set in Notion", { tag: "@smoke" }, () => {
   const dance = (page: Page) => page.locator('section[aria-labelledby="dance"]');
 
   test("a chapter's picture takes the plate's place, cut for a computer on a wide screen", async ({ page }) => {
@@ -140,7 +140,7 @@ test.describe("pictures of the art set in Notion", () => {
   });
 });
 
-test.describe("a chapter Notion takes off the Art page", () => {
+test.describe("a chapter Notion takes off the Art page", { tag: "@smoke" }, () => {
   test("an unticked Art row takes its chapter off, the rest renumbered, and llms.txt follows", async ({ page, request }) => {
     await page.goto("/art");
     // the stand-in's World Zombie Day: London row is unticked: gone, picture and all
