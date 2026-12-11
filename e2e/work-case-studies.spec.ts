@@ -13,7 +13,7 @@ const panel = (page: Page) => page.locator("dialog[open]");
 const FIGURE = /\d+\s*%|\bNPS\b|\b\d{1,3},\d{3}\b/;
 const CLIENT = ["google-retail-training", "waymo-learning-journeys", "learn-chromebook"];
 
-test.describe("every piece of work's case study", () => {
+test.describe("every piece of work's case study", { tag: "@smoke" }, () => {
   test("every plate on the Work page leads to a case study, which reads as a page of its own", async ({ page }) => {
     await page.goto("/work");
     const plates = await page.locator("article.pg-folio").evaluateAll((articles) =>
@@ -109,7 +109,7 @@ test.describe("every piece of work's case study", () => {
   });
 });
 
-test.describe("with JavaScript off", () => {
+test.describe("with JavaScript off", { tag: "@smoke" }, () => {
   test.use({ javaScriptEnabled: false });
 
   test("a piece of work's case study still reads in full", async ({ page }) => {

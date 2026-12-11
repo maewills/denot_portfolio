@@ -12,6 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test --grep @smoke",
     "notion:fake": "node --disable-warning=ExperimentalWarning e2e/support/fake-notion.mts",
     "notion:seed-copy": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-seed-copy",
     "notion:page-body": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-page-body",

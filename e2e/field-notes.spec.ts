@@ -15,7 +15,7 @@ const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notio
  * notes, an author, and Field Notes' own words in Site Copy.
  */
 
-test.describe("Field Notes", () => {
+test.describe("Field Notes", { tag: "@smoke" }, () => {
   test("the index shows the live notes, featured first, with Notion's intro", async ({ page }) => {
     await page.goto("/field-notes");
     await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
@@ -167,7 +167,7 @@ test.describe("Field Notes", () => {
   });
 });
 
-test.describe("getting there", () => {
+test.describe("getting there", { tag: "@smoke" }, () => {
   test("the home page's nav and footer link to Field Notes", async ({ page }) => {
     await returning(page);
     await page.goto("/");

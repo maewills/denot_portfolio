@@ -15,7 +15,7 @@ import {
 } from "./support/analytics";
 import { flushed, hydrated } from "./support/settle";
 
-test("sends nothing and sets no cookies before a choice is made", async ({ page }) => {
+test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -27,7 +27,7 @@ test("sends nothing and sets no cookies before a choice is made", async ({ page 
   expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("Accept All starts PostHog (first-party proxy) and GA4", async ({ page }) => {
+test("Accept All starts PostHog (first-party proxy) and GA4", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -117,7 +117,7 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
   expect(rec.failures).toEqual([]);
 });
 
-test("Essential Only sends nothing, now or on later visits", async ({ page }) => {
+test("Essential Only sends nothing, now or on later visits", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -135,7 +135,7 @@ test("Essential Only sends nothing, now or on later visits", async ({ page }) =>
   expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", async ({ page }) => {
+test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -182,7 +182,7 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
   expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("once consent is withdrawn the Google tag reaches Google no more, not even with reports on itself", async ({ page }) => {
+test("once consent is withdrawn the Google tag reaches Google no more, not even with reports on itself", { tag: "@smoke" }, async ({ page }) => {
   // gtag.js reports on itself to googletagmanager.com (/a as it handles an
   // event, /td on a timer and as the page goes), on one page load in two
   // hundred, by its own draw: ga-disable, which stops GA4's hits, does not

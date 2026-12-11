@@ -7,6 +7,7 @@ npm install
 npm run dev          # http://localhost:3002
 npm test             # unit tests (Vitest)
 npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work, the pages about Megan and the frames on Art (Playwright, builds the site)
+npm run test:e2e:smoke  # the end-to-end smoke set a pull request runs (tests tagged @smoke)
 npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
 npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
 npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
@@ -357,7 +358,7 @@ The `script` rows, the reload key, the `top` pointer and an extension's backgrou
 
   By default, outgoing analytics data is intercepted and never delivered. In the browser, Playwright's `page.route` answers it. But Chromium sends what a page sends as it goes (sendBeacon and keepalive requests: `$pageleave`, session replay, the bookmark's `left_page`) past `page.route`. So the test build's `/ingest` goes to a stand-in PostHog (`e2e/support/fake-posthog.mts`, set by `POSTHOG_INGEST_STAND_IN`). The tests read back from the stand-in what pages said as they went, and a page that is going sends GA4 nothing (`e2e/support/analytics.ts`). A request still unanswered as its page goes is sent again by PostHog, so one event can be heard by both: `everySent()` keeps one per `uuid`, as PostHog does. A test that is not about the cookie banner or the season bookmark starts as a `returning()` visitor (`e2e/support/visitor.ts`), who has answered both: the banner comes a second after a page loads, so a test that looks for it once can miss it and have it come up over its next click, and answering it on the page brings the bookmark down a moment later. Run `E2E_LIVE=1 npm run test:e2e` to send it all to the real PostHog and GA4 and check that both accept it. The first time on a new machine, run `npx playwright install chromium`.
 
-- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every pull request and every push to main (a branch is checked through its pull request, so each check shows once), and the end-to-end suite on pull requests, every night and by hand. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
+- CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every pull request and every push to main (a branch is checked through its pull request, so each check shows once). A pull request also runs the end-to-end smoke set: the tests tagged `@smoke` (every page, consent and analytics, what Notion sets, the book), about three minutes, as long as the unit tests, so a pull request is checked in minutes. The whole suite, some fifteen minutes, runs every night on main and by hand (Actions, Checks, Run workflow, on any branch; its result shows on that branch's pull request). A draft pull request runs the unit tests alone, and one that changes only docs (`*.md`, `docs/`) runs nothing. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
 
 ## Retired components
 

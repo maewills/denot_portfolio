@@ -42,7 +42,7 @@ const HOME = {
 
 const words = (key: WrittenKey) => DEFAULT_COPY[key];
 
-test.describe("a Page row's body set in Notion", () => {
+test.describe("a Page row's body set in Notion", { tag: "@smoke" }, () => {
   test("the CV's body gives What I do whole, adds a job before the code's, and closes in its own words", async ({ page }) => {
     await page.goto("/cv");
     // What I do: the body's two, none of the code's eleven
