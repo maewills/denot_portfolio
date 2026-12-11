@@ -4,7 +4,7 @@
  * page starts again from the top at full dark, so the opening plays again in
  * the new season.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 vi.mock("@/lib/analytics", () => ({
   EVENTS: { seasonChanged: "season_changed", festiveToggled: "decorations_toggled" },
@@ -13,9 +13,9 @@ vi.mock("@/lib/analytics", () => ({
 
 type Store = typeof import("./store");
 let store: Store;
-let track: ReturnType<typeof vi.fn>;
+let track: Mock<() => void>;
 let nights: CustomEvent<import("./store").NightDetail>[];
-let startAgain: ReturnType<typeof vi.fn>;
+let startAgain: Mock<() => void>;
 
 /** SeasonNight's part: take the change on and remember it, to swap at "full dark". */
 const takeNight = (event: CustomEvent<import("./store").NightDetail>) => {
@@ -38,7 +38,7 @@ beforeEach(async () => {
   vi.setSystemTime(new Date(2026, 11, 10, 12));
   vi.spyOn(Intl, "DateTimeFormat").mockReturnValue({ resolvedOptions: () => ({ timeZone: "Europe/London" }) } as Intl.DateTimeFormat);
   store = await import("./store");
-  track = (await import("@/lib/analytics")).track as unknown as ReturnType<typeof vi.fn>;
+  track = (await import("@/lib/analytics")).track as unknown as Mock<() => void>;
   track.mockClear();
   startAgain = vi.fn();
   vi.spyOn(store.pageReload, "startAgain").mockImplementation(startAgain);

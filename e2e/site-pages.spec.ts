@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SECURITY_HEADERS } from "../next.config";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { banner } from "./support/analytics";
 import { frames, hydrated, jumpBy, scrollRest } from "./support/settle";
@@ -312,6 +313,18 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect((await request.get("/about", { maxRedirects: 0 })).status()).toBe(200);
     // the analytics proxy is never sent elsewhere (skipTrailingSlashRedirect, next.config.ts)
     expect((await request.get("/ingest/e/", { maxRedirects: 0 })).status()).not.toBe(308);
+  });
+
+  test("every page refuses to be framed, keeps its referrer to its own address and names its file types (next.config.ts)", async ({ request }) => {
+    for (const path of ["/", "/about", "/field-notes", "/field-notes/rss.xml", "/llms.txt", "/opengraph-image", "/no-such-page"]) {
+      const headers = (await request.get(path, { maxRedirects: 0 })).headersArray();
+      for (const { key, value } of SECURITY_HEADERS) {
+        expect(
+          headers.filter((h) => h.name.toLowerCase() === key.toLowerCase()).map((h) => h.value),
+          `${path} ${key}`,
+        ).toEqual([value]);
+      }
+    }
   });
 
   test("a case study says in structured data which work it is about and whose it is; client work says nothing", async ({ request }) => {

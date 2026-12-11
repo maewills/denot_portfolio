@@ -11,5 +11,9 @@ export default defineConfig({
     environmentOptions: { jsdom: { url: "https://denot.app/" } },
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts", "*.config.test.ts"],
     restoreMocks: true,
+    // posthog-js ships ES modules as .mjs, which Vitest would otherwise leave
+    // to Node, whose cache vi.resetModules() can't clear: every page load in
+    // posthog-consent.test.ts would get the one instance, already started.
+    server: { deps: { inline: ["posthog-js"] } },
   },
 });

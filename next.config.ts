@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { POSTHOG_ASSETS_ORIGIN, POSTHOG_INGEST_ORIGIN } from "./src/lib/analytics/config";
+import { POSTHOG_ASSETS_ORIGIN, POSTHOG_INGEST_ORIGIN, POSTHOG_KEY } from "./src/lib/analytics/config";
 
 /**
  * Pictures that sat loose at the root of public/ until they were filed in
@@ -54,6 +54,51 @@ const MOVED_FILES: readonly (readonly [string, string])[] = [
 /** Any page's address with a slash on the end, but the analytics proxy's and the API's. */
 const TRAILING_SLASH = "/:path((?!ingest/|api/).+)/";
 
+/**
+ * What /ingest passes on to PostHog, and nothing else (docs/performance.md,
+ * "The analytics proxy"). Everything here is answered from this site's own
+ * address, so a path that reached PostHog's private API, or another
+ * project's scripts, would be served as the site's:
+ *
+ * - `INGESTED`: where posthog-js sends what it records and asks for flags,
+ *   surveys, tours, experiments and chat. The paths under `e`, `s` and `i`
+ *   are chosen by PostHog's remote config (it says `/i/v0/e/` for events),
+ *   so those three are taken whole.
+ * - the static files posthog-js loads (its recorder, its surveys), by name;
+ * - this project's own remote config, and no other project's.
+ *
+ * A path's letters are held to what PostHog's are: no dot outside a static
+ * file's name, and no `..`, which the host would resolve, after the match,
+ * into a path these rules refuse. next.config.test.ts reads the installed
+ * posthog-js for every path it asks for, so an upgrade that asks for a new
+ * one fails there until it is let through.
+ */
+const INGESTED = "e|s|i|flags|api/(?:surveys|product_tours|web_experiments|early_access_features|conversations)";
+const STATIC_FILE = "[\\w-][\\w.-]*(?:/[\\w-][\\w.-]*)*";
+const REMOTE_CONFIG = "config|config\\.js";
+
+/**
+ * Headers every page and file the site sends carries, but /media's, which
+ * sends a stricter set of its own (src/app/media/[...parts]/route.ts): two
+ * policies sent together are both enforced only where the host keeps both
+ * (docs/performance.md, "Headers"). The policy names no script source: one
+ * strict enough to matter needs a nonce per request, and that would render
+ * every page on every visit. What it does hold: no other site may frame a
+ * page, no `<base>` can move the page's own links, no plugin runs, and no
+ * form posts anywhere but here.
+ */
+export const SECURITY_HEADERS: readonly { key: string; value: string }[] = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  // frame-ancestors' older form, for browsers that predate it
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+/** Every address but /media's. */
+const ALL_BUT_MEDIA = "/:path((?!media/).*)";
+
 const nextConfig: NextConfig = {
   // No X-Powered-By header: it tells a visitor nothing and an attacker which
   // server to try (docs/performance.md, "Headers").
@@ -64,18 +109,23 @@ const nextConfig: NextConfig = {
   // PostHog's API paths rely on trailing slashes (e.g. /ingest/e/); don't
   // let Next.js redirect them away.
   skipTrailingSlashRedirect: true,
+  async headers() {
+    return [{ source: ALL_BUT_MEDIA, headers: [...SECURITY_HEADERS] }];
+  },
   async rewrites() {
     // First-party proxy for PostHog (EU) so ad blockers don't drop events.
     // posthog-js is initialised with api_host "/ingest" (src/lib/analytics).
     // The end-to-end tests build with POSTHOG_INGEST_STAND_IN, a stand-in
     // PostHog (e2e/support/fake-posthog.mts), so no test event reaches the
     // real project; unset everywhere else. Scripts and remote config carry
-    // no visitor data and always come from PostHog.
+    // no visitor data and always come from PostHog. Only what INGESTED,
+    // STATIC_FILE and REMOTE_CONFIG name is passed on; any other /ingest
+    // address is the site's 404.
     const ingest = process.env.POSTHOG_INGEST_STAND_IN?.trim().replace(/\/+$/, "") || POSTHOG_INGEST_ORIGIN;
     return [
-      { source: "/ingest/static/:path*", destination: `${POSTHOG_ASSETS_ORIGIN}/static/:path*` },
-      { source: "/ingest/array/:path*", destination: `${POSTHOG_ASSETS_ORIGIN}/array/:path*` },
-      { source: "/ingest/:path*", destination: `${ingest}/:path*` },
+      { source: `/ingest/static/:path(${STATIC_FILE})`, destination: `${POSTHOG_ASSETS_ORIGIN}/static/:path` },
+      { source: `/ingest/array/${POSTHOG_KEY}/:file(${REMOTE_CONFIG})`, destination: `${POSTHOG_ASSETS_ORIGIN}/array/${POSTHOG_KEY}/:file` },
+      { source: `/ingest/:path((?:${INGESTED})(?:/[\\w/-]*)?)`, destination: `${ingest}/:path` },
     ];
   },
   async redirects() {

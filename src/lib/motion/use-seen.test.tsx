@@ -6,13 +6,13 @@
  */
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { useSeen } from "./use-seen";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-type Watch = { fire: (isIntersecting: boolean) => void; options?: IntersectionObserverInit; disconnect: ReturnType<typeof vi.fn>; observed: Element[] };
+type Watch = { fire: (isIntersecting: boolean) => void; options?: IntersectionObserverInit; disconnect: Mock<() => void>; observed: Element[] };
 let watches: Watch[] = [];
 let reduced = false;
 

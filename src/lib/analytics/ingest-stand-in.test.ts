@@ -13,10 +13,23 @@ import nextConfig from "../../../next.config";
 import { answer, startFakePostHog, type FakePostHog, type HeardRequest } from "../../../e2e/support/fake-posthog.mts";
 import { POSTHOG_ASSETS_ORIGIN, POSTHOG_INGEST_ORIGIN } from "./config";
 
+/** Each /ingest rule's destination, by what it passes on (next.config.ts,
+ *  whose own test holds which paths each one takes). */
 async function rewrites() {
   const all = await nextConfig.rewrites!();
   if (!Array.isArray(all)) throw new Error("expected a plain list of rewrites");
-  return Object.fromEntries(all.map((r) => [r.source, r.destination]));
+  const ingest = all.filter((r) => r.source.startsWith("/ingest/"));
+  const one = (start: string) => {
+    const found = ingest.filter((r) => r.source.startsWith(start));
+    expect(found, start).toHaveLength(1);
+    return found[0].destination;
+  };
+  return {
+    static: one("/ingest/static/"),
+    config: one("/ingest/array/"),
+    events: one("/ingest/:path("),
+    count: ingest.length,
+  };
 }
 
 describe("the /ingest rewrite", () => {
@@ -24,20 +37,20 @@ describe("the /ingest rewrite", () => {
 
   it("sends events to PostHog EU, scripts and remote config from its assets host", async () => {
     vi.stubEnv("POSTHOG_INGEST_STAND_IN", "");
-    expect(await rewrites()).toEqual({
-      "/ingest/static/:path*": `${POSTHOG_ASSETS_ORIGIN}/static/:path*`,
-      "/ingest/array/:path*": `${POSTHOG_ASSETS_ORIGIN}/array/:path*`,
-      "/ingest/:path*": `${POSTHOG_INGEST_ORIGIN}/:path*`,
-    });
+    const r = await rewrites();
+    expect(r.count).toBe(3);
+    expect(r.events).toBe(`${POSTHOG_INGEST_ORIGIN}/:path`);
+    expect(r.static).toBe(`${POSTHOG_ASSETS_ORIGIN}/static/:path`);
+    expect(r.config.startsWith(`${POSTHOG_ASSETS_ORIGIN}/array/`)).toBe(true);
   });
 
   it("built for the end-to-end tests, sends events to the stand-in and nothing to PostHog", async () => {
     vi.stubEnv("POSTHOG_INGEST_STAND_IN", " http://127.0.0.1:3198/ ");
     const r = await rewrites();
-    expect(r["/ingest/:path*"]).toBe("http://127.0.0.1:3198/:path*");
+    expect(r.events).toBe("http://127.0.0.1:3198/:path");
     // Scripts carry no visitor data: still PostHog's own.
-    expect(r["/ingest/static/:path*"]).toBe(`${POSTHOG_ASSETS_ORIGIN}/static/:path*`);
-    expect(r["/ingest/array/:path*"]).toBe(`${POSTHOG_ASSETS_ORIGIN}/array/:path*`);
+    expect(r.static).toBe(`${POSTHOG_ASSETS_ORIGIN}/static/:path`);
+    expect(r.config.startsWith(`${POSTHOG_ASSETS_ORIGIN}/array/`)).toBe(true);
   });
 });
 

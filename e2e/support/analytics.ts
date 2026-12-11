@@ -147,7 +147,7 @@ export class AnalyticsRecorder {
       .map((request) => ({ url: new URL(`/ingest${request.url}`, FAKE_POSTHOG_URL), body: Buffer.from(request.body, "base64") }))
       .filter(({ url }) => isPostHogCapture(url))
       .flatMap(({ url, body }) => decodePostHog(url, body))
-      .filter((e) => visitors.has(e.properties.distinct_id));
+      .filter((e) => visitors.has(e.properties?.distinct_id));
   }
 
   /**
@@ -194,12 +194,14 @@ function isGACollect(url: URL) {
 
 function decodePostHog(url: URL, body: Buffer | null): PostHogEvent[] {
   if (!body) return [];
-  let raw = url.searchParams.get("compression") === "gzip-js" ? gunzipSync(body) : body;
-  let text = raw.toString("utf8");
-  if (text.startsWith("data=")) {
-    raw = Buffer.from(decodeURIComponent(text.slice(5)), "base64");
-    text = raw.toString("utf8");
-  }
+  // gzip is told by its first two bytes: posthog-js names it in the query
+  // (compression=gzip-js) only in older releases, and PostHog reads the body.
+  const gzipped = url.searchParams.get("compression") === "gzip-js" || (body[0] === 0x1f && body[1] === 0x8b);
+  let text = (gzipped ? gunzipSync(body) : body).toString("utf8");
+  // base64, sent as a form (data=…) by fetch, or bare by a beacon
+  // (compression=base64 in the query)
+  if (text.startsWith("data=")) text = Buffer.from(decodeURIComponent(text.slice(5)), "base64").toString("utf8");
+  else if (url.searchParams.get("compression") === "base64") text = Buffer.from(text, "base64").toString("utf8");
   let json;
   try {
     json = JSON.parse(text);

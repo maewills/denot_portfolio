@@ -167,6 +167,19 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(0);
   });
 
+  test("a picture from Notion comes with its own policy, which runs nothing, and only that one", async ({ request }) => {
+    const html = await (await request.get("/field-notes/haunting-the-grid")).text();
+    const src = html.match(/src="(\/media\/[^"]+)"/)?.[1].replaceAll("&amp;", "&");
+    expect(src, "a picture from Notion on the note").toBeTruthy();
+    const file = await request.get(src!);
+    expect(file.status()).toBe(200);
+    // two policies sent together hold only where the host keeps both (next.config.ts)
+    const policies = file.headersArray().filter((h) => h.name.toLowerCase() === "content-security-policy").map((h) => h.value);
+    expect(policies).toHaveLength(1);
+    expect(policies[0]).toMatch(/\bsandbox\b/);
+    expect(policies[0]).toContain("default-src 'none'");
+  });
+
   test("a picture in a note keeps its place before it arrives, at its file's shape", async ({ page }) => {
     // the picture held back at the door until its box has been measured
     let release = () => {};
