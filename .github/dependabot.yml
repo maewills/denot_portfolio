@@ -1,0 +1,27 @@
+# Dependabot proposes updates as pull requests, which CI checks like any
+# other. A release must be two weeks old first (cooldown): packages have
+# been poisoned at release and pulled within days, posthog-js's family
+# among them. Minor and patch updates come grouped, one pull request a week
+# for each ecosystem; a major one comes on its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        update-types: [minor, patch]

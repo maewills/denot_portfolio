@@ -21,9 +21,11 @@ What was hers:
   look of those references and sat with the rest of the set;
 - the standards every change is held to, written down with the reason for
   each in [`CLAUDE.md`](CLAUDE.md): Notion's words always win over the
-  code's, no em dashes, and the checks that run before anything is pushed;
-- what went in: every change came as a pull request, and she merged it or
-  sent it back.
+  code's, and nothing is pushed until the checks pass;
+- what went in: every change came as a pull request. She read Claude's
+  account of it in the session, merged it once the checks passed, and
+  checked it on the live site. Earlier changes she ran and tested on her
+  own machine first.
 
 What Claude did: wrote the code, its tests and its docs to those
 standards, proposed how to build each piece, and ran the checks.
@@ -36,6 +38,9 @@ How the standard is held:
 - a test is checked by breaking the code it covers and watching it fail;
 - the docs in [`docs/`](docs) change with the code, and say why each rule
   exists as well as what it is;
+- Dependabot proposes dependency updates every week, each at least two
+  weeks old ([`.github/dependabot.yml`](.github/dependabot.yml)), and CI
+  checks them like any other change;
 - every page meets WCAG 2.2 AA, analytics start only after a visitor says
   yes, and a film loads its player only when play is pressed.
 
