@@ -7,53 +7,42 @@ Next.js 16 (App Router) site for Denot, deployed on Vercel.
 Megan Aileen Williams designed and directed this site, and decides every
 word on it. The code was written with
 [Claude Code](https://claude.com/claude-code), Anthropic's AI coding agent,
-and the history says so: most commits are Claude's, each linking the
-session it came from, and Megan's are the merges of the pull requests
-every change came in.
+to the standards she set.
 
-It began in August as a small Next.js site. On 30 November it moved onto
-the Notion system of [REPO THEM](https://github.com/maewills/repo-them-cms),
-her public template for sites written in Notion, and was built out from
-there, most of it in the first two weeks of December.
+It started in August as a small Next.js site, and on 30 November moved onto
+[REPO THEM](https://github.com/maewills/repo-them-cms), her own public
+template for sites written in Notion.
 
-What was hers:
+Hers:
 
 - what the site is and who it is for, how it looks and moves, and what it
   says (the words live in Notion, where she edits them);
-- the storybook artwork and the landscapes: her own designs, made in
-  [Recraft](https://www.recraft.ai), an AI image tool, from vintage
-  Halloween and storybook references, and kept only once each held to the
-  look of those references and sat with the rest of the set;
-- the standards every change is held to, written down with the reason for
-  each in [`CLAUDE.md`](CLAUDE.md): Notion's words always win over the
-  code's, and nothing is pushed until the checks pass;
-- what went in: every change came as a pull request. She read Claude's
-  account of it in the session, merged it once the checks passed, and
-  checked it on the live site. Earlier changes she ran and tested on her
-  own machine first.
+- the storybook artwork and the landscapes: her designs, made in
+  [Recraft](https://www.recraft.ai) from vintage Halloween and storybook
+  references, and curated into one set;
+- the rules every change is held to, each written down with its reason in
+  [`CLAUDE.md`](CLAUDE.md);
+- what ships: every change comes in as a pull request, checked by CI, and
+  goes live when she merges it.
 
-What Claude did: wrote the code, its tests and its docs to those
-standards, proposed how to build each piece, and ran the checks.
+Claude's: the code, its tests and its docs, proposals for how to build each
+piece, and running the checks.
 
-How the standard is held:
+The site changes without a deploy (every word is edited live in Notion) and
+turns through four seasons, each with its own colours and motion. What keeps
+that safe:
 
-- every pull request runs types, lint, the unit tests and the end-to-end
-  smoke set ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)),
-  and the whole end-to-end suite runs every night;
+- every pull request runs types, lint, the unit tests and an end-to-end
+  smoke set, and the whole end-to-end suite runs every night, checking every
+  page for accessibility in all four seasons on a phone and a laptop
+  ([`.github/workflows/checks.yml`](.github/workflows/checks.yml));
 - a test is checked by breaking the code it covers and watching it fail;
 - the docs in [`docs/`](docs) change with the code, and say why each rule
-  exists as well as what it is;
-- Dependabot proposes dependency updates every week, each at least two
-  weeks old ([`.github/dependabot.yml`](.github/dependabot.yml)), and CI
-  checks them like any other change;
-- every page meets WCAG 2.2 AA, analytics start only after a visitor says
-  yes, and a film loads its player only when play is pressed.
-
-Why a portfolio carries this many tests: every word is edited live in
-Notion, with no deploy, and the site turns through four seasons, each with
-its own colours and motion, with every page checked in all four on a phone
-and a laptop. The tests are what let it change that freely without
-breaking.
+  exists;
+- Dependabot proposes dependency updates weekly, each at least two weeks old
+  ([`.github/dependabot.yml`](.github/dependabot.yml));
+- pages are built to WCAG 2.2 AA, analytics wait for a visitor's yes, and a
+  film loads its player only when play is pressed.
 
 Where to start:
 
