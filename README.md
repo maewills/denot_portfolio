@@ -15,6 +15,8 @@ What was hers:
 
 - what the site is and who it is for, how it looks and moves, and what it
   says (the words live in Notion, where she edits them);
+- the storybook artwork and the landscapes, her own designs, redrafted from
+  vintage Halloween and storybook references;
 - the standards every change is held to, written down with the reason for
   each in [`CLAUDE.md`](CLAUDE.md): Notion's words always win over the
   code's, no em dashes, and the checks that run before anything is pushed;
