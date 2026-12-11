@@ -14,7 +14,10 @@ export const PROMPT_AFTER_MS = 5600;
 export const REDUCED_AFTER_MS = 1200;
 
 /** After the cookie banner is answered, a breath before the leaf flies. */
-export const AFTER_BANNER_MS = 900;
+export const AFTER_BANNER_MS = 400;
+
+/** After the leaf lands, the picker pulses this long before the bookmark comes. */
+export const PING_BEFORE_MS = 300;
 
 /**
  * Going on browsing rolls it up only once it has been out this long (ms),

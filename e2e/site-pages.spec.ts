@@ -1199,10 +1199,10 @@ test.describe("background pictures on a phone", () => {
           window.localStorage.setItem("analytics-consent", "false");
           window.localStorage.setItem("cookie-consent", "essential");
           window.localStorage.setItem("denot-season-asked", "1");
-          window.localStorage.setItem("denot-season", chosen);
-          // chosen this month: it holds (docs/seasons.md)
-          const now = new Date();
-          window.localStorage.setItem("denot-season-month", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+          // the seasons on, and this season previewed in the tab: it holds
+          // for the visit, whatever the date (docs/seasons.md)
+          window.localStorage.setItem("denot-season", "follow");
+          window.sessionStorage.setItem("denot-season-preview", chosen);
           window.localStorage.setItem("denot-decorations", "on");
         } catch {}
       }, season);

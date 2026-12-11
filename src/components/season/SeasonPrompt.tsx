@@ -59,8 +59,10 @@ function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: 
 }
 
 /**
- * The opening bookmark. Once per browser, on the home page, after autumn's
- * opening has played and the cookie banner is out of the way: a leaf flies
+ * The opening bookmark. Once per browser, on the home page, and only to ask
+ * a visitor still in autumn, in a season outside that is not autumn
+ * (bookmarkDue in storage.ts), whether they would like the seasons: after
+ * autumn's opening has played and the cookie banner is out of the way, a leaf flies
  * to the season picker, the picker pulses, and a paper bookmark unrolls
  * from the top of the page asking "Update season?". Its ribbon is sewn in
  * at the top edge and runs behind the picker, which holds it like a clasp;
@@ -79,9 +81,10 @@ function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: 
  * page went before it could be read: then it drops again on the next page
  * load, once. With reduced motion it simply appears and disappears.
  *
- * Changing season, with its switch or the picker, answers it: it rolls up
- * as night falls, and the page that starts again (store.ts) does not bring
- * it back. It drops once.
+ * Changing season, with its switch or the picker, answers it, and turns the
+ * seasons on (writeStoredSeason in storage.ts): it rolls up as night falls,
+ * and the page that starts again (store.ts) does not bring it back. It drops
+ * once.
  */
 /**
  * `card` takes the focus now if nothing has it, or later if what has it
@@ -340,7 +343,6 @@ export function SeasonPrompt({ words }: { words: Words }) {
     return () => window.removeEventListener("pagehide", onHide);
   }, [leaveBehind]);
 
-  const inSeason = outside === "autumn";
   const shown = chosen ?? season;
   return (
     <>
@@ -382,19 +384,9 @@ export function SeasonPrompt({ words }: { words: Words }) {
               <div className="bm-row">
                 <span>
                   <b>{t("nav.season.prompt.update")}</b>
-                  <small>
-                    {inSeason
-                      ? t("nav.season.prompt.update.inSeason")
-                      : fillIn(t("nav.season.prompt.update.switch"), { season: t(`nav.season.${outside}`).toLowerCase() })}
-                  </small>
+                  <small>{fillIn(t("nav.season.prompt.update.switch"), { season: t(`nav.season.${outside}`).toLowerCase() })}</small>
                 </span>
-                {inSeason ? (
-                  <button type="button" role="switch" aria-checked="true" aria-label={t("nav.season.prompt.update.label")} className="season-switch" disabled>
-                    <i aria-hidden="true" />
-                  </button>
-                ) : (
-                  <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
-                )}
+                <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
               </div>
             </div>
           </div>

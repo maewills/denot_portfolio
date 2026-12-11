@@ -11,7 +11,7 @@ const ROLL_UP_EASE = "cubic-bezier(.55,.05,.35,1)";
 const UNROLL_MS = 1100;
 const UNROLL_EASE = "cubic-bezier(.33,.7,.25,1)";
 /** How long the leaf takes to fly to the picker. */
-export const FLIGHT_MS = 1900;
+export const FLIGHT_MS = 1000;
 
 /** The sheet's clip, open (all of it shows) and shut (none of it). */
 const OPEN = "inset(0 -40px -40px -40px)";
@@ -22,7 +22,11 @@ export function canAnimate(element: Element): boolean {
   return typeof element.animate === "function";
 }
 
-/** The leaf, from low on the left of the window, spinning in to the picker's middle (`to`). */
+/**
+ * The leaf, from low on the left of the window, spinning in to the picker's
+ * middle (`to`): three quarters of a turn, so that it turns at the pace it
+ * did on its old, slower flight (a turn and a half in 1.9 s).
+ */
 export function flyLeaf(leaf: HTMLElement, to: DOMRect): Animation {
   const endX = to.left + to.width / 2 - 23;
   const endY = to.top + to.height / 2 - 23;
@@ -31,9 +35,9 @@ export function flyLeaf(leaf: HTMLElement, to: DOMRect): Animation {
   return leaf.animate(
     [
       { transform: `translate(${startX}px,${startY}px) rotate(0deg) scale(1.3)`, opacity: 0 },
-      { transform: `translate(${startX + (endX - startX) * 0.35}px,${startY - 60}px) rotate(140deg) scale(1.3)`, opacity: 1, offset: 0.25 },
-      { transform: `translate(${startX + (endX - startX) * 0.7}px,${endY + 190}px) rotate(300deg) scale(1.1)`, opacity: 1, offset: 0.65 },
-      { transform: `translate(${endX}px,${endY}px) rotate(520deg) scale(.5)`, opacity: 0 },
+      { transform: `translate(${startX + (endX - startX) * 0.35}px,${startY - 60}px) rotate(70deg) scale(1.3)`, opacity: 1, offset: 0.25 },
+      { transform: `translate(${startX + (endX - startX) * 0.7}px,${endY + 190}px) rotate(155deg) scale(1.1)`, opacity: 1, offset: 0.65 },
+      { transform: `translate(${endX}px,${endY}px) rotate(270deg) scale(.5)`, opacity: 0 },
     ],
     { duration: FLIGHT_MS, easing: "cubic-bezier(.45,.05,.3,1)" },
   );

@@ -52,7 +52,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("autumn's jack-o'-lanterns stay lit, steady, with no candle flicker", async ({ page }) => {
-    await returning(page, { "denot-season": "autumn", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "autumn" });
     await page.goto("/");
     const face = page.locator("#hero .season-lantern").first();
     await expect(face).toBeAttached({ timeout: 15_000 });
@@ -63,7 +63,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
   });
 
   test("winter's Christmas lights stay lit, steady, with no blinking", async ({ page }) => {
-    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "winter" });
     await page.goto("/");
     const lit = page.locator("#hero .season-light-lit");
     await expect(lit.first()).toBeAttached({ timeout: 15_000 });
@@ -82,7 +82,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
   });
 
   test("spring's dew holds still: there with its point of light, but not glittering", async ({ page }) => {
-    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "spring" });
     await page.goto("/");
     for (const on of ["leaf", "grass"]) {
       const drop = page.locator(`#hero .season-dewdrop[data-on="${on}"]`).first();
@@ -95,7 +95,7 @@ test.describe("the Festive lightbulb with reduced motion", () => {
   });
 
   test("spring's lanterns and its light hold still: lit, hanging straight, steady", async ({ page }) => {
-    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "spring" });
     await page.goto("/");
     await expect(page.locator("#hero .season-paper-lantern").first()).toBeAttached({ timeout: 15_000 });
     for (const piece of [".season-paper-sway", ".season-paper-bloom", ".season-crown-glow", ".season-soft-glow", ".season-uplight"]) {

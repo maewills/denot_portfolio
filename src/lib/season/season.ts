@@ -1,12 +1,12 @@
 /**
  * Seasons for denot.app (docs/seasons.md).
  *
- * The site opens in autumn for a visitor who has never chosen a season. A
- * visitor may switch to any season with the picker in the nav or the opening
- * bookmark; that choice is remembered in their browser, with the month it was
- * made in. It holds for the rest of that season, and from then on the site
- * follows the calendar: the season outside the visitor's window, turning as
- * the seasons do, until they choose again (seasonToShow).
+ * The site opens in autumn, and stays in autumn for a visitor who never asks
+ * for anything else. A visitor who changes season (the picker in the nav, or
+ * the opening bookmark's switch) turns the seasons on: from then on every
+ * visit opens in the season outside their window, turning as the seasons do
+ * (seasonToShow). A season picked with the picker is a preview: it lasts the
+ * rest of the visit, and is never kept.
  */
 
 export const SEASONS = ["autumn", "winter", "spring", "summer"] as const;
@@ -116,53 +116,67 @@ export function seasonOutside(now: Date = new Date()): Season {
 }
 
 /**
- * Which season of all time a month falls in: one more at the start of each
- * December, March, June and September (the meteorological seasons'
- * boundaries, the same in both hemispheres). December 2026 to February 2027
- * is one season; March 2027 the next. `month` counts from 0 = January.
+ * What `denot-season` holds once a visitor has turned the seasons on, by
+ * changing season with the picker or the bookmark's switch (storage.ts).
  */
-export function seasonNumber(year: number, month: number): number {
-  return Math.floor((year * 12 + month + 1) / 3);
-}
-
-/** A month as it is stored with a choice, on the visitor's own clock: "2026-12". */
-export const MONTH_PATTERN = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
-
-/** The month of `date`, on the visitor's own clock, as MONTH_PATTERN writes it. */
-export function monthOf(date: Date): string {
-  return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-}
+export const FOLLOW = "follow";
 
 /**
- * The month seasons came to the site (3 December 2026). A choice stored
- * before the month was stored with it has no month, and was made in this one.
+ * A visit ends after this long away from its tab (ms), and a preview with it:
+ * the same 30 minutes PostHog takes to end a session. Time with the page on
+ * screen never counts, however long the visitor reads.
  */
-export const SEASONS_BEGAN = "2026-12";
+export const VISIT_GAP_MS = 30 * 60 * 1000;
 
 /**
- * The season a visitor sees, from what their browser remembers: `choice`
- * (the season they chose) and `chosenIn` (the month they chose it in,
- * MONTH_PATTERN; absent for a choice made before months were stored, which
- * was made in SEASONS_BEGAN).
+ * Whether a stored `denot-season` turns the seasons on: FOLLOW, or a season's
+ * name, as a choice was stored before previews (December 2026). Anything else,
+ * nothing included, leaves the visitor in autumn.
+ */
+export function follows(stored: unknown): boolean {
+  return stored === FOLLOW || isSeason(stored);
+}
+
+/** Digits only: when a preview's tab was put away (Date.now()), as stored. */
+const AWAY_PATTERN = /^[0-9]+$/;
+
+/**
+ * Whether a preview's visit is over: its tab put away (`away`, as stored)
+ * more than VISIT_GAP_MS before `now`. Nothing stored is a tab on screen,
+ * whose visit goes on however long the visitor reads; a time that cannot be
+ * read is over. A time ahead of `now` (the clock put back) has not lapsed.
+ */
+export function previewLapsed(away: unknown, now: Date): boolean {
+  if (away === null || away === undefined) return false;
+  if (typeof away !== "string" || !AWAY_PATTERN.test(away)) return true;
+  return now.getTime() - Number(away) > VISIT_GAP_MS;
+}
+
+/** What a visitor's browser remembers of the seasons, as stored (storage.ts). */
+export type Remembered = {
+  /** `denot-season`, kept: FOLLOW once they have turned the seasons on. */
+  follow: unknown;
+  /** `denot-season-preview`, for this tab: the season being previewed. */
+  preview: unknown;
+  /** `denot-season-preview-away`, for this tab: when it was put away, if it is away. */
+  previewAway: unknown;
+};
+
+/**
+ * The season a visitor sees, from what their browser remembers:
  *
- * - Never chose a season: autumn, the site as it was drawn.
- * - Chose one this season: their choice, whatever it is. Summer picked in
- *   December stays summer until March.
- * - Chose one in an earlier season: the season outside their window now,
- *   by their own clock and hemisphere. Winter picked in December is spring
- *   in March, summer in June, and so on, until they choose again.
+ * - A season they are previewing, until the visit is over (previewLapsed).
+ * - Otherwise, if they have turned the seasons on (follows): the season
+ *   outside their window now, by their own clock and hemisphere. December is
+ *   winter in London and summer in Sydney; March is spring and autumn.
+ * - Otherwise autumn, the site as it was drawn, for good.
  *
  * The boot script (boot.ts) does the same before the first paint, and
  * season.test.ts holds the two together.
  */
-export function seasonToShow(choice: unknown, chosenIn: unknown, now: Date, hemisphere: Hemisphere): Season {
-  if (!isSeason(choice)) return DEFAULT_SEASON;
-  const month = chosenIn ?? SEASONS_BEGAN;
-  const thisSeason = seasonNumber(now.getFullYear(), now.getMonth());
-  if (typeof month === "string" && MONTH_PATTERN.test(month)) {
-    if (seasonNumber(Number(month.slice(0, 4)), Number(month.slice(5)) - 1) === thisSeason) return choice;
-  }
-  return seasonForDate(now, hemisphere);
+export function seasonToShow({ follow, preview, previewAway }: Remembered, now: Date, hemisphere: Hemisphere): Season {
+  if (isSeason(preview) && !previewLapsed(previewAway, now)) return preview;
+  return follows(follow) ? seasonForDate(now, hemisphere) : DEFAULT_SEASON;
 }
 
 /** The night sky each season's opening and season changes pass through.

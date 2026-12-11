@@ -1,7 +1,8 @@
 /**
  * The opening bookmark (SeasonPrompt.tsx, docs/seasons.md): it asks one
- * thing, "Update season?", and drops once per browser. Changing season
- * answers it; going on browsing rolls it up, but only once it has been out
+ * thing, "Update season?", and drops once per browser, only outside autumn
+ * and only to a visitor who has not turned the seasons on. Changing season
+ * answers it, and turns the seasons on; going on browsing rolls it up, but only once it has been out
  * for STAY_MS and only on the visitor's third action on the page, never
  * while they keep still; a reload, the tab closed or a link out with it out
  * puts it away for good, so it never flies in and unrolls a second time.
@@ -140,6 +141,61 @@ describe("a first visit", () => {
   });
 });
 
+describe("when it drops", () => {
+  /** The visitor's browser in a time zone. */
+  const inZone = (timeZone: string) =>
+    vi.spyOn(Intl, "DateTimeFormat").mockReturnValue({ resolvedOptions: () => ({ timeZone }) } as Intl.DateTimeFormat);
+
+  it("offers the season outside, by the visitor's hemisphere", () => {
+    inZone("Australia/Sydney");
+    out();
+    expect(bookmark()!.textContent).toContain("Switch from autumn to summer");
+    act(() => seasonSwitch().click());
+    expect(document.documentElement.getAttribute("data-season")).toBe("summer");
+  });
+
+  it("never in autumn: no leaf, no bookmark, and nothing marked, so it waits for another season", () => {
+    vi.setSystemTime(new Date("2026-10-20T10:00:00Z"));
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(0);
+    expect(asked()).toBeNull();
+    pageHide();
+    unmount();
+    expect(asked()).toBeNull();
+    // the same browser, back in December
+    vi.setSystemTime(new Date("2026-12-10T10:00:00Z"));
+    out();
+  });
+
+  it("never in the south's autumn", () => {
+    inZone("Australia/Sydney");
+    vi.setSystemTime(new Date("2027-04-10T10:00:00Z"));
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBeNull();
+  });
+
+  it("never to a visitor who has turned the seasons on", () => {
+    window.localStorage.setItem("denot-season", "follow");
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(0);
+  });
+
+  it("not once the picker has turned the seasons on while it waited", () => {
+    render();
+    wait(PROMPT_AFTER_MS - 1000);
+    act(() => setSeason("summer", "picker"));
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(0);
+  });
+});
+
 describe("changing season while it is out answers it", () => {
   it("with its switch: put away for good, said by beacon before the page goes", () => {
     out();
@@ -177,11 +233,21 @@ describe("changing season while it is out answers it", () => {
     expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
   });
 
+  it("turns the seasons on with its switch: the season outside, with nothing to preview", () => {
+    out();
+    act(() => seasonSwitch().click());
+    expect(window.localStorage.getItem("denot-season")).toBe("follow");
+    expect(window.sessionStorage.getItem("denot-season-preview")).toBeNull();
+  });
+
   it("with the picker, its clasp, too", () => {
     out();
     act(() => setSeason("spring", "picker"));
     expect(bookmark()).toBeNull();
     expect(asked()).toBe("1");
+    // the seasons on, and spring a preview for the visit
+    expect(window.localStorage.getItem("denot-season")).toBe("follow");
+    expect(window.sessionStorage.getItem("denot-season-preview")).toBe("spring");
     expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "switched", out_ms: 0, actions: 0 }, { beforeUnload: true }]]);
   });
 

@@ -7,8 +7,8 @@ import { returning, starsGone } from "./support/visitor";
 import { html, navControls, pick, bulb, startsAgain, scrollDown } from "./support/seasons";
 
 /**
- * The picker in the nav: it changes season at any time, and the choice
- * is remembered.
+ * The picker in the nav: it changes season at any time. Doing so turns the
+ * seasons on, and the season picked is a preview for the rest of the visit.
  * Seasons: docs/seasons.md; shared helpers: e2e/support/seasons.ts.
  */
 
@@ -35,7 +35,8 @@ test.describe("the picker", () => {
     });
     await expect(html(page)).toHaveAttribute("data-season", "spring");
     await expect(navControls(page).getByRole("radio", { name: "Spring" })).toBeChecked({ timeout: 15_000 });
-    expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("spring");
+    // The seasons are on, and spring is this tab's (a preview, unless it is spring outside).
+    expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("follow");
     // The opening plays again: the hero starts in spring's night (black, never green) and breaks into day.
     const overlay = page.locator(".hero-overlay");
     await expect(overlay).toHaveCSS("background-image", /rgba\(11, 12, 16, 0\.85\)/);
@@ -50,6 +51,7 @@ test.describe("the picker", () => {
     await expect(page.locator('[data-ground="spring"] img[src*="/seasons/spring/pile-"]').first()).toBeAttached();
     await expect(page.locator('[data-ground="winter"]')).toHaveCSS("display", "none");
 
+    // The preview goes on to the next page of the visit.
     await page.goto("/field-notes");
     await expect(html(page)).toHaveAttribute("data-season", "spring");
     await expect(page.locator("main.page-frame")).toBeVisible();
@@ -57,7 +59,7 @@ test.describe("the picker", () => {
   });
 
   test("elsewhere, changes season through night in place, where the visitor is", async ({ page }) => {
-    await returning(page, { "denot-season": "spring" });
+    await returning(page, {}, { season: "spring" });
     await page.goto("/about");
     await expect(navControls(page)).toBeVisible({ timeout: 15_000 });
     const scrolled = await scrollDown(page, 900);
@@ -70,11 +72,11 @@ test.describe("the picker", () => {
     // No reload, and the page has not moved.
     expect(await page.evaluate(() => "__sameVisit" in window)).toBe(true);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(2);
-    expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("autumn");
+    expect(await page.evaluate(() => window.localStorage.getItem("denot-season"))).toBe("follow");
   });
 
   test("winter brings the illustrated snow: piles at the foot, snowballs and snowflakes falling", async ({ page }) => {
-    await returning(page, { "denot-season": "winter" });
+    await returning(page, {}, { season: "winter" });
     const snow: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("/seasons/winter/")) snow.push(request.url());
@@ -89,7 +91,7 @@ test.describe("the picker", () => {
   });
 
   test("summer brings the illustrated grass, dandelions standing in it and seeds rising", async ({ page }) => {
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     const art: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("/seasons/summer/")) art.push(request.url());
@@ -124,7 +126,7 @@ test.describe("the picker", () => {
   });
 
   test("summer's dandelions stand sparsely across the whole width, never over the closing words", async ({ page }) => {
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     // short windows and tall: the words are centred in a section as tall as the window
     const windows = [[390, 664], [390, 844], [600, 900], [767, 600], [767, 1024], [1024, 600], [1024, 768], [1280, 800], [1440, 700], [1440, 900], [1920, 1080]];
     for (const [width, height] of windows) {
@@ -182,7 +184,7 @@ test.describe("the picker", () => {
   test("every summer clock shows its head above the grass, on a phone and a desktop", async ({ page }) => {
     // the rising seeds hold still, so two pictures of the page differ only in the grass
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     for (const width of [390, 600, 767, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
@@ -316,7 +318,7 @@ test.describe("the picker", () => {
   test("summer's grass and clocks glow softly, the same on a phone and a desktop, from the footer's edge to above every head", async ({ page }) => {
     // the rising seeds hold still, so two pictures of the page differ only in the glow
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     const lift: number[] = [];
     for (const [width, height] of [[390, 844], [1440, 900], [1920, 1080]]) {
       const ground = await summerFoot(page, "/", width, height);
@@ -385,7 +387,7 @@ test.describe("the picker", () => {
 
   test("summer's glow keeps clear of words: they read exactly as without it, on the home page and the others", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     // windows of a laptop's height, where the closing words come down into
     // the glow, and wide ones, where it rises to a page's last lines
     const visits: [string, number, number][] = [
@@ -433,7 +435,7 @@ test.describe("the picker", () => {
 
   test("summer's glow never rises behind the nav, scrolled to the foot of a short window", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await returning(page, { "denot-season": "summer" });
+    await returning(page, {}, { season: "summer" });
     for (const [path, width, height] of [["/", 1440, 700], ["/", 1024, 600], ["/about", 1366, 768], ["/", 390, 664]] as const) {
       await summerFoot(page, path, width, height);
       // as far down as the page goes
@@ -607,7 +609,7 @@ test.describe("the picker", () => {
 
   test("in spring, Festive puts one tree in heavy blossom, soft and a little see-through, lit as for yozakura with paper lanterns, and dew that glitters", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "spring" });
     await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
@@ -746,7 +748,7 @@ test.describe("the picker", () => {
 
   test("on a phone, the band's dew stays hidden under the words", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await returning(page, { "denot-season": "spring", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "spring" });
     await page.goto("/");
     await expect(page.locator("#hero .season-blossom-tree image").first()).toBeAttached({ timeout: 15_000 });
     await page.locator("#about").scrollIntoViewIfNeeded();
@@ -758,7 +760,7 @@ test.describe("the picker", () => {
   });
 
   test("keeps festive pieces inside the hero at phone, tablet and desktop widths", async ({ page }) => {
-    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "winter" });
     for (const [width, height] of [[390, 780], [820, 1000], [1280, 800], [1920, 1000]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
@@ -782,7 +784,7 @@ test.describe("the picker", () => {
 
   test("winter's Christmas lights blink in a pattern: each circuit's bulbs in step, running the program", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await returning(page, { "denot-season": "winter", "denot-decorations": "on" });
+    await returning(page, { "denot-decorations": "on" }, { season: "winter" });
     await page.goto("/");
     const lit = page.locator("#hero .season-light-lit");
     await expect(lit.first()).toBeAttached({ timeout: 15_000 });
