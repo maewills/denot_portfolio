@@ -87,9 +87,9 @@ CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every
 
 ## Every word is edited in Notion
 
-Every word on the site is a **Site Copy** row in the **🎃 Denot content**
-Notion database. That includes page titles, share text and share pictures,
-the privacy and terms pages. Change a row's **Text** and
+Every word on the site is a **Site Copy** row in the **🎃db** Notion
+database. That includes page titles, share text and share pictures, the
+privacy and terms pages. Change a row's **Text** and
 the site follows within a minute, with no deploy.
 
 An unticked row, or no row, shows the words in the code, so the site never
@@ -154,7 +154,7 @@ and the steps only Megan can take.
 [denot.app/field-notes](https://denot.app/field-notes) is written in Notion, using
 [REPO THEM](https://github.com/maewills/repo-them-cms)'s Notion system. To add a note:
 
-1. In the **🎃 Denot content** database, add a row with **Kind = Post**.
+1. In the **🎃db** database, add a row with **Kind = Post**.
 2. Write it.
 3. Tick **Published**.
 

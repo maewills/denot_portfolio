@@ -48,8 +48,8 @@ function fakeClient({
 
 describe("findDataSource", () => {
   it("reads a database's first data source", async () => {
-    const { client } = fakeClient({ databases: { db: [{ id: "ds1", name: "Denot content" }, { id: "ds2" }] } });
-    expect(await findDataSource(client, "db")).toEqual({ id: "ds1", name: "Denot content", count: 2 });
+    const { client } = fakeClient({ databases: { db: [{ id: "ds1", name: "🎃db" }, { id: "ds2" }] } });
+    expect(await findDataSource(client, "db")).toEqual({ id: "ds1", name: "🎃db", count: 2 });
   });
 
   it("takes a data source's own ID as it is", async () => {

@@ -43,7 +43,7 @@ describe("getSiteContent", () => {
     store.resetForTests();
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
     vi.stubEnv("NOTION_DATABASE_ID", "1234567890ab4cde8f0123456789abcd");
-    client.retrieveDataSource.mockResolvedValue({ properties: { Title: { type: "title" }, Kind: { type: "select" } }, description: "Denot content" });
+    client.retrieveDataSource.mockResolvedValue({ properties: { Title: { type: "title" }, Kind: { type: "select" } }, description: "🎃db" });
     client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("c", "Site Copy", "field-notes.intro", "From Notion.")]);
   });
   afterEach(() => {
