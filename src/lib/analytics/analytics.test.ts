@@ -33,6 +33,8 @@ import {
 import { GA4_MEASUREMENT_ID, POSTHOG_KEY, isTrackedHostname } from "./config";
 import {
   ANALYTICS_CONSENT_KEY,
+  CHOICE,
+  CONSENT_MARK,
   COOKIE_CONSENT_KEY,
   OPEN_CONSENT_EVENT,
   openConsentSettings,
@@ -480,6 +482,52 @@ describe("consent changes from other tabs", () => {
 
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+  });
+
+  describe("after a choice made before the page's script ran", () => {
+    const html = document.documentElement;
+    afterEach(() => html.removeAttribute(CONSENT_MARK.attribute));
+
+    // The pre-paint script kept the tap in storage and marked <html> with it (boot.ts).
+    const choseEarly = (granted: boolean) => {
+      writeConsent(granted);
+      html.setAttribute(CONSENT_MARK.attribute, granted ? CHOICE.granted : CHOICE.denied);
+    };
+
+    it.each([
+      ["clears all storage", null],
+      ["removes the choice", ANALYTICS_CONSENT_KEY],
+    ])("stops both tools, and keeps them stopped, when another tab %s", (_, key) => {
+      choseEarly(true);
+      startAnalytics();
+      ph.init.mockClear();
+      if (key) localStorage.removeItem(key);
+      else localStorage.clear();
+      syncConsentFromStorage(storageEvent(key, null));
+
+      expect(ph.opt_out_capturing).toHaveBeenCalled();
+      expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+      // the early mark no longer stands for a choice, so nothing starts them again
+      expect(html.hasAttribute(CONSENT_MARK.attribute)).toBe(false);
+      expect(readConsent()).toBe("unset");
+      track(EVENTS.workPageTurned, { work: "starboard" });
+      expect(ph.init).not.toHaveBeenCalled();
+    });
+
+    it("follows another tab that accepts, after an early Essential Only", () => {
+      choseEarly(false);
+      localStorage.setItem(ANALYTICS_CONSENT_KEY, "true");
+      syncConsentFromStorage(storageEvent(ANALYTICS_CONSENT_KEY, "true"));
+      expect(readConsent()).toBe("granted");
+      expect(ph.has_opted_out_capturing()).toBe(false);
+    });
+
+    it("leaves an undecided visitor's mark, so their banner stays up", () => {
+      html.setAttribute(CONSENT_MARK.attribute, CONSENT_MARK.undecided);
+      localStorage.clear();
+      syncConsentFromStorage(storageEvent(null, null));
+      expect(html.getAttribute(CONSENT_MARK.attribute)).toBe(CONSENT_MARK.undecided);
+    });
   });
 
   it("ignores unrelated storage changes", () => {

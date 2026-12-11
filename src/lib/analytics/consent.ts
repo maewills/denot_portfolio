@@ -19,7 +19,8 @@ export const CHOICE = { granted: "all", denied: "essential" } as const;
  * <html>'s consent mark, set by the pre-paint script (boot.ts) for a visitor
  * who has not chosen: `undecided` until they do. Chosen on the first visit's
  * banner before the page's script has run, it is that choice (CHOICE's
- * value) for the rest of the page view.
+ * value) for the rest of the page view, until another tab changes the
+ * choice storage keeps (forgetEarlyChoice()).
  */
 export const CONSENT_MARK = { attribute: "data-consent", undecided: "unset" } as const;
 
@@ -43,6 +44,19 @@ export function readConsent(): ConsentState {
   if (early === CHOICE.granted) return "granted";
   if (early === CHOICE.denied) return "denied";
   return "unset";
+}
+
+/**
+ * Another tab has changed the choice storage keeps, so storage works here and
+ * what it keeps is the choice: one made on this page before its script ran
+ * (CONSENT_MARK, read where storage holds none) no longer stands. Without
+ * this, a choice cleared in another tab would still read as the early one.
+ * An undecided visitor's mark stays, and with it their banner.
+ */
+export function forgetEarlyChoice(): void {
+  const html = document.documentElement;
+  const mark = html.getAttribute(CONSENT_MARK.attribute);
+  if (mark === CHOICE.granted || mark === CHOICE.denied) html.removeAttribute(CONSENT_MARK.attribute);
 }
 
 /** Keeps the visitor's choice. Storage blocked, it still applies for this page view. */

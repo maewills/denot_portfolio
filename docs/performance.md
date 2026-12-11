@@ -143,7 +143,10 @@ banner keeps it, mark `<html>` with it (`data-consent="all"` or
 `readConsent()` reads where storage is blocked), and say the banner has
 closed, for the season's bookmark. When the page's script runs it acts on
 that choice as on one it took itself: analytics start only after "Accept
-All". "Read the privacy policy" is a plain link and always works.
+All". If another tab then changes or clears the choice kept, this tab
+follows it, as it always has, and the early mark gives way
+(`forgetEarlyChoice()`, `syncConsentFromStorage()`): cleared, tracking
+stops here too. "Read the privacy policy" is a plain link and always works.
 
 `e2e/analytics.spec.ts` holds it: with the page's script held back, the
 banner still comes up, within half a second of the first paint, with its
