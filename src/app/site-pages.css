@@ -148,18 +148,10 @@
   line-height: 0.75;
   color: var(--color-pumpkin);
 }
-/* The ways on, centred under the quote's words rather than the page: as
-   wide as the quote (.pg-quote) and clear of its sprig's margin, as its
-   words are (globals.css, .sprig-quote, a smaller sprig on a phone) */
+/* The ways on, centred on the page (not under the quote's words, which
+   stand right of its sprig) */
 .pg-about .pg-actions {
   justify-content: center;
-  max-width: 40rem;
-  padding-left: calc(var(--sprig, 2.4rem) * 1.6);
-}
-@media (max-width: 640px) {
-  .pg-about .pg-actions {
-    --sprig: 2rem;
-  }
 }
 .pg-about .pg-facts {
   display: grid;

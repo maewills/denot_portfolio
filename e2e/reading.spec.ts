@@ -479,7 +479,7 @@ test.describe("a pencilled button", () => {
 
 test.describe("the About page's ways on", () => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 900 }, { width: 1440, height: 900 }]) {
-    test(`stand centred under the quote's words, not its sprig's margin, ${viewport.width} wide`, async ({ page }) => {
+    test(`stand centred on the page, not under the quote's words, ${viewport.width} wide`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await returning(page);
       await page.goto("/about");
@@ -487,14 +487,19 @@ test.describe("the About page's ways on", () => {
       await actions.scrollIntoViewIfNeeded();
       await rested(actions);
       const centres = await page.evaluate(() => {
-        const paragraphs = [...document.querySelectorAll(".pg-quote p")].map((p) => p.getBoundingClientRect());
-        const words = (Math.min(...paragraphs.map((r) => r.left)) + Math.max(...paragraphs.map((r) => r.right))) / 2;
         const links = [...document.querySelectorAll(".pg-about .pg-actions a")].map((a) => a.getBoundingClientRect());
         const pair = (Math.min(...links.map((r) => r.left)) + Math.max(...links.map((r) => r.right))) / 2;
-        return { words, pair, primary: (links[0].left + links[0].right) / 2, stacked: links[0].top !== links[1].top };
+        return {
+          page: document.documentElement.clientWidth / 2,
+          stacked: links[0].top !== links[1].top,
+          pair,
+          each: links.map((r) => (r.left + r.right) / 2),
+        };
       });
       // side by side, the pair is centred; stacked on a phone, each is
-      expect(Math.abs((centres.stacked ? centres.primary : centres.pair) - centres.words)).toBeLessThanOrEqual(2);
+      for (const centre of centres.stacked ? centres.each : [centres.pair]) {
+        expect(Math.abs(centre - centres.page)).toBeLessThanOrEqual(2);
+      }
     });
   }
 });
