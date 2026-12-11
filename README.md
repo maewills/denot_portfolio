@@ -2,6 +2,58 @@
 
 Next.js 16 (App Router) site for Denot, deployed on Vercel.
 
+## How this was made
+
+Megan Aileen Williams designed and directed this site, and decides every
+word on it. The code was written with
+[Claude Code](https://claude.com/claude-code), Anthropic's AI coding agent,
+to the standards she set.
+
+It started in August as a small Next.js site, and on 30 November moved onto
+[REPO THEM](https://github.com/maewills/repo-them-cms), her own public
+template for sites written in Notion.
+
+Hers:
+
+- what the site is and who it is for, how it looks and moves, and what it
+  says (the words live in Notion, where she edits them);
+- the storybook artwork and the landscapes: her designs, made in
+  [Recraft](https://www.recraft.ai) from vintage Halloween and storybook
+  references, and curated into one set;
+- the rules every change is held to, each written down with its reason in
+  [`CLAUDE.md`](CLAUDE.md);
+- what ships: every change comes in as a pull request, checked by CI, and
+  goes live when she merges it.
+
+Claude's: the code, its tests and its docs, proposals for how to build each
+piece, and running the checks.
+
+The site changes without a deploy (every word is edited live in Notion) and
+turns through four seasons, each with its own colours and motion. What keeps
+that safe:
+
+- every pull request runs types, lint, the unit tests and an end-to-end
+  smoke set, and the whole end-to-end suite runs every night, checking every
+  page for accessibility in all four seasons on a phone and a laptop
+  ([`.github/workflows/checks.yml`](.github/workflows/checks.yml));
+- a test is checked by breaking the code it covers and watching it fail;
+- the docs in [`docs/`](docs) change with the code, and say why each rule
+  exists;
+- Dependabot proposes dependency updates weekly, each at least two weeks old
+  ([`.github/dependabot.yml`](.github/dependabot.yml));
+- pages are built to WCAG 2.2 AA, analytics wait for a visitor's yes, and a
+  film loads its player only when play is pressed.
+
+Where to start:
+
+- [`CLAUDE.md`](CLAUDE.md): the standing rules, each with its reason;
+- [`docs/accessibility.md`](docs/accessibility.md): the standard, what
+  checks it, and what a person still has to check;
+- [maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116):
+  a security review's findings, fixed, each with a test shown to catch it;
+- [`docs/seasons.md`](docs/seasons.md): how four seasons share one set of
+  pages.
+
 ```bash
 npm install
 npm run dev          # http://localhost:3002
