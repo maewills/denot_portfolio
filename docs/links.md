@@ -57,7 +57,8 @@ reduced motion.
   icon turns a little, and the profile's name appears on a slip above it.
 
 Analytics are untouched: the buttons keep `bio-link`, `data-bio-position` and
-`data-bio-label` for `link_in_bio_clicked` (README, Analytics).
+`data-bio-label` for `link_in_bio_clicked`
+([analytics.md](analytics.md#custom-events-same-name-in-both-tools)).
 
 ### Reduced motion, no script
 

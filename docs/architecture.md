@@ -22,7 +22,7 @@ Notion's colours. What draws them is `src/components/field-notes`.
 | `copy` | Every word by slot (`site-copy.ts`), Notion's laid over the code's (`slots.ts`), the reader a component uses (`words.ts`, `reader.ts`), and the seed that adds a Site Copy row for each slot Notion has none for (`seed.ts`). |
 | `pages` | A Page or Work row's body, read (`page-body.ts`, `work-body.ts`) and laid over its page's slots (`page-words.ts`, `work-words.ts`). |
 | `content` | Everything Notion says, read once and cached (`store.ts`), its pictures, and revalidation. |
-| `seo`, `field-notes`, `brand` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed, selection and highlighting; the brand's files. |
+| `seo`, `field-notes`, `brand`, `readme` | What is made from all of it: metadata, structured data, `llms.txt`; the notes' feed, selection and highlighting; the brand's files; the README's pictures of the site, which `npm run readme-images` takes. |
 
 ### The words' path: `site`, `copy`, `pages`, `content`
 
@@ -130,3 +130,14 @@ once, so each sets its own markup in its route and borrows components only
 for the pieces more than one page draws: About, CV, Work, Art and Sponsor
 inside `PageFrame`, Privacy and Terms inside `LegalPage`, the links page
 over `BioScene`. Field Notes' pages are made of `field-notes` components.
+
+## `public`
+
+**No picture the code names is missing**: a test reads every path a
+component or stylesheet names (`src="/slider/sign.webp"`, `url("/scenes/moon.webp")`)
+and fails on one with no file in `public/` (`src/lib/public-assets.test.ts`).
+Before deleting a file from `public/`, search for its name; if the test still
+passes once it is gone, nothing drew it.
+
+Components no page draws any more, and the commit to bring each back, are in
+[retired.md](retired.md).

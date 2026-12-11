@@ -342,4 +342,4 @@ registered at your home, use a registered-office service.
   Claude and Perplexity "Who is Megan Aileen Williams?" and see whether they
   cite denot.app.
 - **Which links people use:** `social_clicked` and `link_in_bio_clicked` in
-  PostHog and GA4 (README, Analytics).
+  PostHog and GA4 ([analytics.md](analytics.md)).

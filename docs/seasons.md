@@ -968,8 +968,8 @@ Every page of the site also says how it came to be reloaded, bookmark or
 no bookmark: `page_reloaded`, sent by the page that loads, with what the
 page before it saw as it went (`src/lib/analytics/reloads.ts`). A change
 of season on the home page reads `left_by` `script`, `left_from`
-`Object.startAgain …`. The README's
-[Why did a page reload?](../README.md#why-did-a-page-reload) has the
+`Object.startAgain …`. Analytics'
+[Why did a page reload?](analytics.md#why-did-a-page-reload) has the
 whole table.
 
 ## Where the code is
@@ -1234,8 +1234,8 @@ site's data deleted with Chrome's "Delete browsing data", a reload, then
 So it is asked for from outside the page's code, in that browser: an
 extension, the developer tools, or the browser itself. The page that
 loads now says which, as far as a page can know: read that visit's
-`page_reloaded` with the README's
-[Why did a page reload?](../README.md#why-did-a-page-reload). The quickest
+`page_reloaded` with analytics'
+[Why did a page reload?](analytics.md#why-did-a-page-reload). The quickest
 check by hand is a private window: extensions do not run there unless
 allowed to. Whatever reloads it, the bookmark is not lost to it: gone
 within `READ_MS` of coming out, it drops again on the next load.
