@@ -194,7 +194,10 @@ function isGACollect(url: URL) {
 
 function decodePostHog(url: URL, body: Buffer | null): PostHogEvent[] {
   if (!body) return [];
-  let raw = url.searchParams.get("compression") === "gzip-js" ? gunzipSync(body) : body;
+  // gzip is told by its first two bytes: posthog-js names it in the query
+  // (compression=gzip-js) only in older releases, and PostHog reads the body.
+  const gzipped = url.searchParams.get("compression") === "gzip-js" || (body[0] === 0x1f && body[1] === 0x8b);
+  let raw = gzipped ? gunzipSync(body) : body;
   let text = raw.toString("utf8");
   if (text.startsWith("data=")) {
     raw = Buffer.from(decodeURIComponent(text.slice(5)), "base64");

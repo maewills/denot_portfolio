@@ -162,11 +162,75 @@ the banner as the server draws it.
 The site sends no `X-Powered-By` header (`poweredByHeader: false` in
 `next.config.ts`): it told visitors nothing and named the server.
 
+Every address but `/media` sends the same five (`SECURITY_HEADERS` in
+`next.config.ts`):
+
+| Header | What it holds |
+| --- | --- |
+| `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` | No other site can frame a page under a look of its own (and click through it); a `<base>` slipped into a page can't move its links; no plugin runs; nothing posts a form off the site |
+| `X-Frame-Options: DENY` | The same refusal for browsers older than `frame-ancestors` |
+| `X-Content-Type-Options: nosniff` | A file is read as the type it is sent as, never guessed |
+| `Referrer-Policy: strict-origin-when-cross-origin` | Another site is told which site a visitor came from, never which page |
+| `Permissions-Policy: camera=(), microphone=(), geolocation=()` | Nothing on a page can ask for these; the films' and the shop's frames keep what their `allow` asks (autoplay, full screen, payment) |
+
+The policy has no `script-src`. A strict one needs a fresh nonce in every
+page, which would render every page on every visit instead of serving it
+built; and nothing from Notion or a visitor reaches a page unescaped (React
+escapes it, and only `<Markup>` writes the site's own markup as it is:
+`src/lib/html/markup.ts`, held by lint), which is what stops a script
+getting in.
+
+`frame-ancestors 'none'` stops every site framing a page, her own Notion
+embeds included. To let one in, name it there (`frame-ancestors
+https://www.notion.so`) and drop `X-Frame-Options`, which can only say all
+or none.
+
+`/media` sends its own set instead (`src/app/media/[...parts]/route.ts`):
+a policy that runs nothing (`default-src 'none'`, `sandbox`), so a drawing
+uploaded to Notion can't run as the site when opened on its own. The site's
+policy leaves `/media/` out, because two policies sent together hold only
+where the host keeps both. `next.config.test.ts` holds both, and the
+end-to-end specs check what a built site sends (`e2e/site-pages.spec.ts`,
+`e2e/field-notes.spec.ts`).
+
 The paintings are served under their own names, not names that change with
 their contents, so they are not cached for a year: a painting replaced
 under the same name would stay old in a returning visitor's browser, out of
 step with the masks drawn from it. Each answers a returning visitor's
 browser with "not changed" instead, which costs a moment and no download.
+
+## The analytics proxy
+
+PostHog's traffic goes through `/ingest` on this site (the README,
+"Analytics"). The proxy answers from the site's own address, so it passes
+on only what posthog-js sends, by path (`rewrites()` in `next.config.ts`):
+
+| Asked for | Passed to |
+| --- | --- |
+| `/ingest/e/…`, `/s/…`, `/i/…` (events, recordings, logs) and `/flags/…` | PostHog's ingestion host, `eu.i.posthog.com` |
+| `/ingest/api/surveys`, `product_tours`, `web_experiments`, `early_access_features`, `conversations` (and under them) | the same |
+| `/ingest/static/<file>` (the recorder, the surveys) | PostHog's assets host, `eu-assets.i.posthog.com` |
+| `/ingest/array/<this project's key>/config` and `config.js` | the same |
+
+Anything else under `/ingest` is the site's 404: PostHog's private API
+(`/api/users/@me/`, `/api/projects/`), its login page, and another
+project's scripts, which would otherwise run on a page as the site's own.
+The paths under `e`, `s` and `i` are named by PostHog's remote config (it
+says `/i/v0/e/` for events), so those three are taken whole. A path's
+letters are held to PostHog's: no `..`, which the host resolves after the
+match, and no dot outside a static file's name.
+
+Site apps (`/site_app/…`) are not passed on: the project has none, and one
+would be a stranger's script under the site's name. Turning one on in
+PostHog needs a rule here first.
+
+`next.config.test.ts` reads every path the installed posthog-js asks for
+and fails on one the proxy would refuse, so an upgrade that asks for a new
+path fails there until it is let through. A new posthog-js goes in only
+once it is two weeks old (`npm install posthog-js@<version>
+--before=<two weeks ago>`): its packages have been hit by a supply-chain
+worm before. `e2e/analytics.spec.ts` checks a built site against the
+stand-in PostHog.
 
 ## Measured
 

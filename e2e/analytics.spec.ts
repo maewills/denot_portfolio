@@ -1,7 +1,10 @@
+import { get as httpGet } from "node:http";
+
 import { expect, test, type Page } from "@playwright/test";
 import { GA4_MEASUREMENT_ID, POSTHOG_KEY } from "../src/lib/analytics/config";
 import {
   AnalyticsRecorder,
+  FAKE_POSTHOG_URL,
   GA_DROPPED_KEY,
   LIVE,
   acceptAll,
@@ -13,6 +16,7 @@ import {
   stopLinkNavigation,
   toGoogle,
 } from "./support/analytics";
+import type { HeardRequest } from "./support/fake-posthog.mts";
 import { flushed, hydrated } from "./support/settle";
 
 test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke" }, async ({ page }) => {
@@ -410,6 +414,46 @@ test.describe("what a page sends as it goes (a reload, a link out)", () => {
     const pageLeave = (await rec.sentAsPagesWent()).find((e) => e.event === "$pageleave")!;
     expect(pageLeave.properties.token).toBe(POSTHOG_KEY);
     expect(Number(await page.evaluate((key) => sessionStorage.getItem(key), GA_DROPPED_KEY))).toBeGreaterThanOrEqual(1);
+  });
+});
+
+test.describe("the /ingest proxy passes on what posthog-js sends, and nothing else (next.config.ts)", { tag: "@smoke" }, () => {
+  test.skip(LIVE, "the stand-in PostHog is where it is heard");
+
+  /** A GET sent as written, `..` and all: a browser, and Playwright's own
+   *  requests, resolve dot segments before sending. */
+  const raw = (base: string, path: string) =>
+    new Promise<number>((resolve, reject) => {
+      const { hostname, port } = new URL(base);
+      httpGet({ hostname, port, path }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      }).on("error", reject);
+    });
+
+  const heard = async () => ((await (await fetch(`${FAKE_POSTHOG_URL}/__requests`)).json()) as HeardRequest[]).map((r) => r.url);
+
+  test("an event and the flags reach PostHog; its private API, another project's scripts and a path climbing out are the site's 404", async ({ request, baseURL }) => {
+    const marker = `e2e-proxy-${Date.now()}`;
+    const sent = await request.post(`/ingest/i/v0/e/?ip=0&_=${marker}`, { data: { event: "$pageview", api_key: POSTHOG_KEY } });
+    expect(sent.status()).toBe(200);
+    expect((await request.post("/ingest/flags/?v=2", { data: { token: POSTHOG_KEY } })).status()).toBe(200);
+    await expect.poll(heard).toContain(`/i/v0/e/?ip=0&_=${marker}`);
+
+    for (const path of [
+      "/ingest/api/users/@me/",
+      "/ingest/api/projects/",
+      "/ingest/login",
+      "/ingest/array/phc_e2eSomeoneElse/config.js",
+      "/ingest/flagsx/",
+    ]) {
+      expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+    }
+    for (const path of ["/ingest/e/../api/users/@me/", "/ingest/i/v0/../../api/projects/", "/ingest/static/../../api/projects/"]) {
+      expect(await raw(baseURL!, path), path).toBe(404);
+    }
+    const reached = await heard();
+    expect(reached.filter((url) => /\/api\/(users|projects)|\/login|e2eSomeoneElse|flagsx/.test(url))).toEqual([]);
   });
 });
 
