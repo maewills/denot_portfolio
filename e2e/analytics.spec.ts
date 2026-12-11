@@ -435,7 +435,9 @@ test.describe("the /ingest proxy passes on what posthog-js sends, and nothing el
 
   test("an event and the flags reach PostHog; its private API, another project's scripts and a path climbing out are the site's 404", async ({ request, baseURL }) => {
     const marker = `e2e-proxy-${Date.now()}`;
-    const sent = await request.post(`/ingest/i/v0/e/?ip=0&_=${marker}`, { data: { event: "$pageview", api_key: POSTHOG_KEY } });
+    // an event as posthog-js sends one, from a visitor no other test has
+    const event = { event: "e2e_proxy_check", properties: { token: POSTHOG_KEY, distinct_id: marker } };
+    const sent = await request.post(`/ingest/i/v0/e/?ip=0&_=${marker}`, { data: [event] });
     expect(sent.status()).toBe(200);
     expect((await request.post("/ingest/flags/?v=2", { data: { token: POSTHOG_KEY } })).status()).toBe(200);
     await expect.poll(heard).toContain(`/i/v0/e/?ip=0&_=${marker}`);
