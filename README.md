@@ -15,10 +15,10 @@ What was hers:
 
 - what the site is and who it is for, how it looks and moves, and what it
   says (the words live in Notion, where she edits them);
-- the storybook artwork and the landscapes: her own designs, worked up in
+- the storybook artwork and the landscapes: her own designs, made in
   [Recraft](https://www.recraft.ai), an AI image tool, from vintage
-  Halloween and storybook references, round after round, until each one
-  was right;
+  Halloween and storybook references, and kept only once each held to the
+  look of those references and sat with the rest of the set;
 - the standards every change is held to, written down with the reason for
   each in [`CLAUDE.md`](CLAUDE.md): Notion's words always win over the
   code's, no em dashes, and the checks that run before anything is pushed;
@@ -38,6 +38,22 @@ How the standard is held:
   exists as well as what it is;
 - every page meets WCAG 2.2 AA, analytics start only after a visitor says
   yes, and a film loads its player only when play is pressed.
+
+Why a portfolio carries this many tests: every word is edited live in
+Notion, with no deploy, and the site turns through four seasons, each with
+its own colours and motion, with every page checked in all four on a phone
+and a laptop. The tests are what let it change that freely without
+breaking.
+
+Where to start:
+
+- [`CLAUDE.md`](CLAUDE.md): the standing rules, each with its reason;
+- [`docs/accessibility.md`](docs/accessibility.md): the standard, what
+  checks it, and what a person still has to check;
+- [maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116):
+  a security review's findings, fixed, each with a test shown to catch it;
+- [`docs/seasons.md`](docs/seasons.md): how four seasons share one set of
+  pages.
 
 ```bash
 npm install
