@@ -140,7 +140,7 @@ shows every block type. It stays unticked, so it never reaches the site.
 | **Tags** | Any number. Each one gets a page listing its notes (`/field-notes/tag/<tag>`). Notion's tag colours are kept, in the site's inks. |
 | **Category** | Optional. Printed above the title. |
 | **Featured** | Ticked: shown first and large at the top of Field Notes. **Feature Block** orders several featured notes (1 first). |
-| **Cover** / **Image** | The picture on the card and at the top of the note. The page's own Notion cover comes first; otherwise the first file in **Image** is used. **Cover Position** (Top, Upper, Middle, Lower, Bottom) says where it is cropped. |
+| **Cover** / **Image** | The picture on the card and at the top of the note. The page's own Notion cover comes first; otherwise the first file in **Image** is used. **Cover Position** (Top, Upper, Middle, Lower, Bottom) says where it is cropped. It is the note's share picture too; a note with neither shares `meta.field-notes.image` if it is set, else a card drawn from its title, byline and date (`/field-notes/<slug>/share-card`). |
 | **Author** | The name of a **Person** row (see [People](#people)). That row's portrait, job title and bio appear under the note. Empty: Megan, from her own Person row. |
 | **Font** | Notion's page style: **Serif** sets the note in the display face, **Mono** in a typewriter face. |
 | **Full width** | A wider page, as Notion's own page option does. |

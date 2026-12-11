@@ -7,10 +7,10 @@ import { TagRow } from "@/components/field-notes/TagRow";
 import { fillIn } from "@/lib/copy/reader";
 import { noSuchPage } from "@/lib/content/missing";
 import { getSiteContent } from "@/lib/content/store";
-import { ownXCard, pagePicture } from "@/lib/seo/metadata";
+import { drawnPicture, pagePicture, xCard } from "@/lib/seo/metadata";
 import { fieldNotesT } from "@/lib/field-notes/meta";
 import { liveNotes, taggedWith, tags, tagUrl } from "@/lib/field-notes/select";
-import { decodedOrRaw } from "@/lib/site-url";
+import { decodedOrRaw, OG_LOCALE } from "@/lib/site-url";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -31,13 +31,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!found) return { title: t("meta.field-notes.title"), robots: { index: false } };
   const title = fillIn(t("meta.field-notes.tag.title"), { tag: found.tag.name });
   const description = fillIn(t("meta.field-notes.tag.description"), { tag: found.tag.name });
-  const picture = pagePicture(content, "meta.field-notes.image");
+  // Field Notes' own picture from Notion, else the site's, else the card drawn from her name
+  const picture = pagePicture(content, "meta.field-notes.image") ?? drawnPicture(content.copy);
   return {
     title,
     description,
     alternates: { canonical: tagUrl(found.tag.slug) },
-    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: t("meta.site.name"), locale: "en_US", ...(picture ? { images: [picture] } : {}) },
-    ...ownXCard(content, "meta.field-notes.image", { title, description }),
+    openGraph: { title, description, type: "website", url: tagUrl(found.tag.slug), siteName: t("meta.site.name"), locale: OG_LOCALE, images: [picture] },
+    ...xCard(picture, { title, description }),
   };
 }
 

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import styles from "@/components/case-study/CaseStudy.module.css";
 import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { loadStudy } from "@/components/case-study/study";
+import { JsonLd } from "@/components/JsonLd";
 import { projects } from "@/lib/site/projects";
 import { ENTRIES } from "@/lib/site/portfolio";
 
@@ -50,6 +51,7 @@ export default async function WorkPage({ params }: Props) {
         </div>
         {study.content("page")}
       </div>
+      {study.jsonLd ? <JsonLd data={study.jsonLd} /> : null}
     </main>
   );
 }

@@ -204,8 +204,21 @@ export const PROFILES: readonly Profile[] = [
   },
 ];
 
-/** Everything that is officially hers, for structured data. */
-export const SAME_AS: readonly string[] = [...PROFILES.map((p) => p.href), "https://www.starboardmanifest.com"];
+/**
+ * Her profiles, for structured data: pages that are about her and nobody
+ * else, which is what schema.org's `sameAs` means. Starboard's website is
+ * about the app, not about her: it is tied to her as the app's author
+ * (STARBOARD_ID in structuredData, src/lib/seo/jsonld.ts), and naming it here
+ * would tell a search engine that she and the app are one thing.
+ */
+export const SAME_AS: readonly string[] = PROFILES.map((p) => p.href);
+
+/**
+ * Denot's logo, as structured data gives it to search engines: the clean
+ * stamp, square and transparent (docs/brand.md), one of the files
+ * `npm run brand` draws (src/lib/brand/files.ts).
+ */
+export const LOGO = { path: "/brand/denot-stamp.png", size: 4096 } as const;
 
 /** When the facts on these pages were last checked. Update it when you change them. */
 export const FACTS_UPDATED = "2026-11-30";

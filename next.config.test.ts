@@ -37,3 +37,30 @@ describe("the headers", () => {
     expect(config.poweredByHeader).toBe(false);
   });
 });
+
+describe("the redirects for moved and doubled addresses", () => {
+  const rules = async () => config.redirects!();
+
+  it("send /support to the sponsor page for good, as it was renamed for good", async () => {
+    expect(await rules()).toContainEqual({ source: "/support", destination: "/sponsor", permanent: true });
+  });
+
+  it("give each page one address: a slash on the end leads, for good, to the page without it", async () => {
+    // Next's own matcher, as the redirects are matched (strict: the slash is not optional)
+    const { getPathMatch } = await import("next/dist/shared/lib/router/utils/path-match");
+    const rule = (await rules()).find(({ destination }) => destination === "/:path")!;
+    expect(rule.permanent).toBe(true);
+    const match = getPathMatch(rule.source, { strict: true, removeUnnamedParams: true });
+    expect(match("/about/")).toEqual({ path: "about" });
+    expect(match("/field-notes/tag/design/")).toEqual({ path: "field-notes/tag/design" });
+    expect(match("/llms.txt/")).toEqual({ path: "llms.txt" });
+    // the page itself, and the home page, are left alone
+    expect(match("/about")).toBe(false);
+    expect(match("/")).toBe(false);
+    // PostHog's paths need their slash (skipTrailingSlashRedirect), and the API's are left as they are
+    expect(match("/ingest/e/")).toBe(false);
+    expect(match("/ingest/flags/")).toBe(false);
+    expect(match("/api/revalidate/")).toBe(false);
+    expect(config.skipTrailingSlashRedirect).toBe(true);
+  });
+});

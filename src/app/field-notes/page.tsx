@@ -5,9 +5,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { NoteShelf } from "@/components/field-notes/NoteShelf";
 import { TagRow } from "@/components/field-notes/TagRow";
 import { getSiteContent } from "@/lib/content/store";
-import { ownXCard, pagePicture } from "@/lib/seo/metadata";
+import { drawnPicture, pagePicture, xCard } from "@/lib/seo/metadata";
 import { blogJsonLd, fieldNotesT } from "@/lib/field-notes/meta";
 import { featuredFirst, liveNotes, tags } from "@/lib/field-notes/select";
+import { OG_LOCALE } from "@/lib/site-url";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -15,7 +16,8 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
   const t = fieldNotesT(content);
-  const picture = pagePicture(content, "meta.field-notes.image");
+  // Field Notes' own picture from Notion, else the site's, else the card drawn from her name
+  const picture = pagePicture(content, "meta.field-notes.image") ?? drawnPicture(content.copy);
   return {
     title: t("meta.field-notes.title"),
     description: t("field-notes.intro"),
@@ -29,10 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       url: "/field-notes",
       siteName: t("meta.site.name"),
-      locale: "en_US",
-      ...(picture ? { images: [picture] } : {}),
+      locale: OG_LOCALE,
+      images: [picture],
     },
-    ...ownXCard(content, "meta.field-notes.image", { title: t("meta.field-notes.title"), description: t("field-notes.intro") }),
+    ...xCard(picture, { title: t("meta.field-notes.title"), description: t("field-notes.intro") }),
   };
 }
 

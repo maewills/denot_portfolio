@@ -33,6 +33,10 @@ All in `public/brand/`, so each is at `https://denot.app/brand/<name>`:
 | `/brand/denot-stamp-reversed.png` | The paper logo, 4096 pixels square, transparent |
 | `/brand/denot-stamp-avatar.png` | A profile picture: the inked stamp on paper, 1024 pixels, inside the circle avatars are cut to |
 
+`/brand/denot-stamp.png` is also the studio's logo in the site's structured
+data (`LOGO` in `src/lib/site/person.ts`): search engines may show it beside
+Denot. If it is renamed or redrawn at another size, change `LOGO` with it.
+
 The ink is the site's purple, `#3d1d5c` (`--color-purple`); the paper is
 `#f2e4c4` (`--color-paper`). The logo stands upright; the site tilts its
 stamp 9 degrees, as if pressed by hand.

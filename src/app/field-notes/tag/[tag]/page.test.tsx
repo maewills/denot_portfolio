@@ -110,14 +110,17 @@ describe("a tag's page", () => {
 });
 
 describe("generateMetadata", () => {
-  it("names the page after the tag, at the tag's canonical address", async () => {
+  it("names the page after the tag, at the tag's canonical address, its share card the tag's own", async () => {
     given(NOTES);
     const meta = await generateMetadata(props("css"));
     expect(meta.title).toBe("CSS · Field Notes · Denot");
     expect(meta.description).toBe("Field notes tagged CSS, from the workbench of Megan Aileen Williams: process, experiments and the odd strange thing found along the way.");
     expect(meta.alternates?.canonical).toBe("/field-notes/tag/css");
-    expect(meta.openGraph).toMatchObject({ title: "CSS · Field Notes · Denot", url: "/field-notes/tag/css", type: "website" });
-    expect(meta.twitter).toBeUndefined();
+    expect(meta.openGraph).toMatchObject({ title: "CSS · Field Notes · Denot", url: "/field-notes/tag/css", type: "website", locale: "en_GB" });
+    // never bare, and never the home page's words: the card drawn from her name, under the tag's title
+    const drawn = { url: "https://denot.app/opengraph-image", alt: "Megan Aileen Williams: Founder, Builder, Designer, Artist" };
+    expect((meta.openGraph as { images: unknown[] }).images).toEqual([drawn]);
+    expect(meta.twitter).toEqual({ card: "summary_large_image", title: meta.title, description: meta.description, images: [drawn] });
   });
 
   it("uses Notion's words for the title when it has them", async () => {

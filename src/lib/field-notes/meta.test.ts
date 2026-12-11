@@ -9,7 +9,7 @@ import type { FieldNote } from "@/lib/notion/rows";
 import type { MediaRef } from "@/lib/notion/types";
 import { PERSON } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
-import { AUTHOR_ID, PUBLISHER_ID, blogJsonLd, coverImage, fieldNotesT, noteJsonLd } from "./meta";
+import { AUTHOR_ID, PUBLISHER_ID, blogJsonLd, coverImage, fieldNotesT, noteCardUrl, noteJsonLd } from "./meta";
 
 const note = (over: Partial<FieldNote> = {}): FieldNote => ({
   id: "00000001-0000-0000-0000-000000000000",
@@ -113,6 +113,11 @@ describe("noteJsonLd", () => {
       author: { "@type": "Person", name: "A Guest" },
       keywords: "Autumn, Trees",
     });
+  });
+
+  it("shows the picture the note shares, when its page names one", () => {
+    const [post] = noteJsonLd(note(), { authorName: PERSON.name, wordCount: 1, t, image: noteCardUrl(note()) });
+    expect(post).toMatchObject({ image: `${SITE_URL}/field-notes/on-leaves/share-card` });
   });
 
   it("takes her byline as it is written in Field Notes' words for her", () => {

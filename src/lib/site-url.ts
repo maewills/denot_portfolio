@@ -7,6 +7,13 @@
 export const SITE_URL = "https://denot.app";
 
 /**
+ * The language a share card says the site is in: British English, as it is
+ * written, from London (and as the sister sites say, en-GB). Open Graph
+ * spells it with an underscore.
+ */
+export const OG_LOCALE = "en_GB";
+
+/**
  * `text` read as an address (against `base`, if given), or null when it is
  * not one: the one way the site asks. URL.parse where the browser has it;
  * an older one (Safari before 18, Chrome before 126) only has the

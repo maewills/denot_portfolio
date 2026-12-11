@@ -96,7 +96,7 @@ describe("the Field Notes index", () => {
 });
 
 describe("generateMetadata", () => {
-  it("names the index, its feed and canonical address, with no picture or X card when Notion has none", async () => {
+  it("names the index, its feed and canonical address, and shares the card drawn from her name when Notion has no picture", async () => {
     given([]);
     const meta = await generateMetadata();
     expect(meta.title).toBe(DEFAULT_COPY["meta.field-notes.title"]);
@@ -105,8 +105,11 @@ describe("generateMetadata", () => {
       canonical: "/field-notes",
       types: { "application/rss+xml": [{ url: "/field-notes/rss.xml", title: DEFAULT_COPY["meta.field-notes.title"] }] },
     });
-    expect((meta.openGraph as { images?: unknown }).images).toBeUndefined();
-    expect(meta.twitter).toBeUndefined();
+    // never bare: the card drawn from her name, on Open Graph and on X, under the index's own words
+    const drawn = { url: "https://denot.app/opengraph-image", alt: "Megan Aileen Williams: Founder, Builder, Designer, Artist" };
+    expect((meta.openGraph as { images?: unknown }).images).toEqual([drawn]);
+    expect(meta.openGraph).toMatchObject({ locale: "en_GB" });
+    expect(meta.twitter).toEqual({ card: "summary_large_image", title: DEFAULT_COPY["meta.field-notes.title"], description: DEFAULT_COPY["field-notes.intro"], images: [drawn] });
   });
 
   it("shares the Field Notes picture set in Notion, on Open Graph and the X card", async () => {
@@ -118,10 +121,13 @@ describe("generateMetadata", () => {
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [images[0]] });
   });
 
-  it("falls back to the site's picture for Open Graph, but draws no X card of its own", async () => {
+  it("falls back to the site's picture, on Open Graph and on an X card with the index's own words", async () => {
     given([], { pictures: { "meta.site.image": { owner: "page", id: "site", field: "cover", v: "1" } } as SiteContent["pictures"] });
     const meta = await generateMetadata();
-    expect((meta.openGraph as { images?: unknown[] }).images).toHaveLength(1);
-    expect(meta.twitter).toBeUndefined();
+    const images = (meta.openGraph as { images: { url: string }[] }).images;
+    expect(images).toHaveLength(1);
+    expect(images[0].url).toMatch(/^https:\/\/denot\.app\/media\//);
+    // the X card is the index's, not the home page's the layout would hand down
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: DEFAULT_COPY["meta.field-notes.title"], images });
   });
 });

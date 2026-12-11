@@ -76,6 +76,14 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     expect(ld.join("")).toContain('"@type":"BlogPosting"');
   });
 
+  test("a note draws its own share card: its title on the site's paper, and none for a note not yet out", async ({ request }) => {
+    const card = await request.get("/field-notes/haunting-the-grid/share-card");
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toBe("image/png");
+    expect((await card.body()).subarray(1, 4).toString()).toBe("PNG");
+    expect((await request.get("/field-notes/no-such-note/share-card")).status()).toBe(404);
+  });
+
   test("a toggle opens, and a video loads nothing until played", async ({ page }) => {
     const youtube: string[] = [];
     page.on("request", (r) => {

@@ -303,6 +303,47 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect(handle.headers().location).toBe("/links");
   });
 
+  test("each page has one address: a slash on the end leads to the page without it, but PostHog's paths keep theirs", async ({ request }) => {
+    for (const [asked, page] of [["/about/", "/about"], ["/field-notes/haunting-the-grid/", "/field-notes/haunting-the-grid"], ["/work/starboard/?from=x", "/work/starboard?from=x"]]) {
+      const response = await request.get(asked, { maxRedirects: 0 });
+      expect(response.status(), asked).toBe(308);
+      expect(response.headers().location, asked).toBe(page);
+    }
+    expect((await request.get("/about", { maxRedirects: 0 })).status()).toBe(200);
+    // the analytics proxy is never sent elsewhere (skipTrailingSlashRedirect, next.config.ts)
+    expect((await request.get("/ingest/e/", { maxRedirects: 0 })).status()).not.toBe(308);
+  });
+
+  test("a case study says in structured data which work it is about and whose it is; client work says nothing", async ({ request }) => {
+    const blocks = jsonLd(await (await request.get("/work/starboard")).text()).flat() as Record<string, unknown>[];
+    const work = blocks.find((block) => block["@type"] === "CreativeWork")!;
+    expect(work).toMatchObject({
+      "@id": "https://denot.app/work/starboard#work",
+      name: "Starboard Manifest",
+      url: "https://denot.app/work/starboard",
+      creator: { "@id": "https://denot.app/#megan-williams" },
+      dateCreated: "2026",
+    });
+    // the study's pictures are Notion's, at this site's address
+    expect((work.image as string[]).every((url) => url.startsWith("https://denot.app/"))).toBe(true);
+    expect(blocks.some((block) => block["@type"] === "BreadcrumbList")).toBe(true);
+    const client = jsonLd(await (await request.get("/work/learn-chromebook")).text()).flat() as Record<string, unknown>[];
+    expect(client.some((block) => block["@type"] === "CreativeWork" || block["@type"] === "BreadcrumbList")).toBe(false);
+  });
+
+  test("the studio's structured data carries its logo, a file that is there", async ({ request }) => {
+    const graph = (jsonLd(await (await request.get("/")).text()) as { "@graph"?: Record<string, unknown>[] }[]).flatMap((block) => block["@graph"] ?? []);
+    const studio = graph.find((node) => node["@type"] === "Organization")!;
+    const logo = studio.logo as { url: string; width: number };
+    expect(logo.url).toBe("https://denot.app/brand/denot-stamp.png");
+    const file = await request.get(new URL(logo.url).pathname);
+    expect(file.status()).toBe(200);
+    expect(file.headers()["content-type"]).toBe("image/png");
+    // a page about her names her profiles as hers, and not her app's site
+    const person = graph.find((node) => node["@type"] === "Person")!;
+    expect(person.sameAs).not.toContain("https://www.starboardmanifest.com");
+  });
+
   test("the paintings' PNG addresses land on their WebP for good, and no page names its server", async ({ request }) => {
     // scripts/pictures.ts encodes them; next.config.ts keeps the old addresses
     const leaf = await request.get("/seasons/autumn/leaf-3.png", { maxRedirects: 0 });

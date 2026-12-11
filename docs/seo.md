@@ -8,6 +8,8 @@ covers what the site does, how to change it, and the part only Megan can do.
 - [Changing a fact](#changing-a-fact)
 - [Adding pictures](#adding-pictures)
 - [Rules the site keeps](#rules-the-site-keeps)
+- [Who is who in the structured data](#who-is-who-in-the-structured-data)
+- [The sister sites](#the-sister-sites)
 - [How a page shows in search results](#how-a-page-shows-in-search-results)
 - [What only you can do](#what-only-you-can-do)
 - [Checking it works](#checking-it-works)
@@ -21,17 +23,30 @@ covers what the site does, how to change it, and the part only Megan can do.
 | [`/work`](https://denot.app/work) | The portfolio, grouped by theme, a plate for every piece of work, each leading to its case study at `/work/<id>`: the six Selected Work studies, and a shorter one for the rest (the client work, The Sailor's Oracle, World Zombie Day). Client work's studies are left out of the sitemap and of search (rule 2). Client work written up in Field Notes also links to that note under its pictures. |
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, Birdie Jung, her music on Bandcamp, each of her tracks playing in a frame of its own, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
-| [`/sponsor`](https://denot.app/sponsor) | Buy her a coffee (Ko-fi or GitHub Sponsors, each once its address is in Notion; Ko-fi's button opens Ko-fi's own panel in a popup), sponsor REPO THEM (on GitHub Sponsors; no button opens an email), or get involved with The Dead Good Club and Mobile Free Mondays on their own sites. REPO THEM's case study sends "Sponsor this project" to GitHub Sponsors; The Dead Good Club's and Mobile Free Mondays' studies say how to join in. Clicks are counted as `support_clicked`. It was `/support` until it was renamed, so it would not read as a helpdesk; `/support` still leads here. |
+| [`/sponsor`](https://denot.app/sponsor) | Buy her a coffee (Ko-fi or GitHub Sponsors, each once its address is in Notion; Ko-fi's button opens Ko-fi's own panel in a popup), sponsor REPO THEM (on GitHub Sponsors; no button opens an email), or get involved with The Dead Good Club and Mobile Free Mondays on their own sites. REPO THEM's case study sends "Sponsor this project" to GitHub Sponsors; The Dead Good Club's and Mobile Free Mondays' studies say how to join in. Clicks are counted as `support_clicked`. It was `/support` until it was renamed, so it would not read as a helpdesk; `/support` still leads here, by a permanent redirect, so search engines move its standing to `/sponsor`. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
 
 Every page carries structured data (schema.org JSON-LD) naming the same
-person, with the same id. A page with no share picture in Notion shares a
-card drawn from her name and roles (`/opengraph-image`); a picture in a
-`meta.*.image` row replaces it. `robots.txt` lets search engines and the AI assistants' crawlers in,
-and `sitemap.xml` lists every page.
+person, with the same id. Each case study adds the work it tells of
+(a `CreativeWork` made by her, with its kind, year, pictures and live
+site) and the trail to it from `/work`; client work's studies add none
+(rule 2). A page with no share picture in Notion shares a card drawn from
+her name and roles (`/opengraph-image`); a picture in a `meta.*.image` row
+replaces it. A Field Note with no cover shares a card drawn from its own
+title, byline and date (`/field-notes/<slug>/share-card`), unless
+`meta.field-notes.image` is set; a share also names the page's own address
+(`og:url`) and says the site is in British English (`en_GB`, `OG_LOCALE`
+in `src/lib/site-url.ts`). `robots.txt` lets search engines and the AI assistants'
+crawlers in, and `sitemap.xml` lists every page.
+
+**One address per page.** `/about/` leads to `/about`, and so on for every
+page, by a permanent redirect (`next.config.ts`), so search engines never
+count the same page twice. PostHog's `/ingest/` and the site's `/api/`
+paths are left alone.
 
 `/portfolio` now redirects to `/work`, so old links keep working and the
-credit for the portfolio comes to denot.app.
+credit for the portfolio comes to denot.app. That redirect is temporary on
+purpose, so browsers don't hold it if the portfolio moves again.
 
 A Knowledge Panel cannot be applied for. Google makes one when it finds the
 same facts about a person in several independent places. The site is one of
@@ -170,6 +185,57 @@ search but not training, give the training crawlers their own rule:
 
 and remove them from `AI_CRAWLERS`.
 
+## Who is who in the structured data
+
+Each page's structured data names three things, each with one id that every
+page and the sister sites use (`src/lib/seo/jsonld.ts`):
+
+| Id | Who |
+| --- | --- |
+| `https://denot.app/#megan-williams` | Megan Aileen Williams. Her page is `/about`. |
+| `https://denot.app/#organization` | Denot, the studio. Its logo is `/brand/denot-stamp.png` (`LOGO` in `src/lib/site/person.ts`). |
+| `https://denot.app/#website` | denot.app itself. |
+
+`sameAs` means "another page about this same one". So her `sameAs` lists
+her own profiles (`PROFILES` in `person.ts`) and nothing else: not
+Starboard's site, which is about the app, and is named as her work instead.
+The studio has no `sameAs` until it has profiles of its own (a Companies
+House entry, a LinkedIn company page): add them to the Organization in
+`jsonld.ts` then. A test holds both to this (`src/lib/seo/metadata.test.ts`).
+
+## The sister sites
+
+Her other sites tell search engines and assistants who made them. They
+name her with the same id, so all of it is read as one person's work:
+
+| Site | Repository | How it names her |
+| --- | --- | --- |
+| [starboardmanifest.com](https://www.starboardmanifest.com) | | By `https://denot.app/#megan-williams`, linking here. |
+| [repo-them.denot.app](https://repo-them.denot.app) | `maewills/repo-them-cms` | As the template's maker, by the same id (`MAKER.id` in `lib/site.ts`), her `url` `denot.app/about`. It was `https://denot.app/#person` until 11 December 2026. |
+| [deadgoodclub.com](https://deadgoodclub.com) | `maewills/dgc` | As the club's `founder`, by the same id (`lib/founder.ts`); the footer credits her, linked to `denot.app/about`. |
+| [mobilefreemondays.com](https://www.mobilefreemondays.com) | `maewills/mfm` | As the campaign's `founder`, by the same id (`FOUNDER` in `lib/seo.ts`); the footer credits her, linked to `denot.app/about`. |
+
+The last three changes are on the branch `claude/vibrant-dirac-mvbdpm` in
+each repository, made on 11 December 2026, and reach the sites once merged.
+The founder is on each page as well as in the data: structured data says
+only what a reader can see. If this site's id for her ever changes
+(`PERSON_ID`, `src/lib/site/person.ts`), change it in all four.
+
+A new site of hers names her the same way, inside its Organization:
+
+```json
+"founder": {
+  "@type": "Person",
+  "@id": "https://denot.app/#megan-williams",
+  "name": "Megan Aileen Williams",
+  "url": "https://denot.app/about"
+}
+```
+
+Off the sites: Starboard's Product Hunt page and its press kit and case
+study on Notion credit "Megan Williams" and do not link here. Use the full
+name, and link `denot.app/about`.
+
 ## How a page shows in search results
 
 A result shows a page's title and its description: about 60 characters of
@@ -219,7 +285,9 @@ In order of how much each one matters.
    where there is only one link. The link back is what proves the accounts
    are yours.
 
-2. **Verify the site with Google and Bing.**
+2. **Verify the site with Google and Bing.** On 11 December 2026 a web
+   search for "Megan Aileen Williams", "denot.app" or "Denot" did not find
+   the site: until a search engine is told of it, it may not be listed.
    - [Google Search Console](https://search.google.com/search-console): add
      `denot.app`, choose the HTML tag method, and put the code in a Vercel
      environment variable named `GOOGLE_SITE_VERIFICATION`. Redeploy, verify,
@@ -233,7 +301,9 @@ In order of how much each one matters.
    `threads.com/@maewills` and `bsky.app/profile/maewills.bsky.social`. If
    either is different, correct its `href` in `src/lib/site/person.ts`.
 
-4. **Get mentioned elsewhere, under the full name.** This is what a
+4. **Get mentioned elsewhere, under the full name.** Start with the
+   places that already credit "Megan Williams" (see
+   [The sister sites](#the-sister-sites)). This is what a
    Knowledge Panel depends on most. Companies House entries for Denot LTD and
    The Dead Good Club CIC, a Crunchbase profile, Starboard on Product Hunt
    and the app stores (with you named as the maker), interviews, podcasts,
@@ -264,7 +334,10 @@ registered at your home, use a registered-office service.
   [Rich Results Test](https://search.google.com/test/rich-results) or the
   [Schema Markup Validator](https://validator.schema.org).
 - **Share card:** paste an address into LinkedIn's
-  [Post Inspector](https://www.linkedin.com/post-inspector/).
+  [Post Inspector](https://www.linkedin.com/post-inspector/). A note's
+  drawn card is at `https://denot.app/field-notes/<slug>/share-card`.
+- **One address per page:** `curl -sI https://denot.app/about/` answers
+  `308` with `location: /about`.
 - **AI answers:** a few weeks after the pages are indexed, ask ChatGPT,
   Claude and Perplexity "Who is Megan Aileen Williams?" and see whether they
   cite denot.app.

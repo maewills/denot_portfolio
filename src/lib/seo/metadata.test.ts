@@ -8,12 +8,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MediaRef } from "@/lib/notion/types";
-import { asSentence, drawnPicture, entryMetadata, ownXCard, pageMetadata, pagePicture, sharePicture, siteMetadata, workMetadata } from "./metadata";
+import { asSentence, drawnPicture, entryMetadata, pageMetadata, pagePicture, sharePicture, siteMetadata, workMetadata, xCard } from "./metadata";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { fillIn } from "@/lib/copy/reader";
 import { ENTRIES, entryUrl } from "@/lib/site/portfolio";
 import { projects, workUrl } from "@/lib/site/projects";
-import { structuredData } from "./jsonld";
+import { structuredData, studyJsonLd } from "./jsonld";
 
 const NONE = { copy: {}, pictures: {} };
 
@@ -57,7 +57,7 @@ describe("the site's metadata", () => {
         description: "We design and build carefully considered apps, websites, and digital worlds.",
         type: "website",
         siteName: "Denot",
-        locale: "en_US",
+        locale: "en_GB",
         images: [DRAWN],
       },
       twitter: {
@@ -95,26 +95,45 @@ describe("the site's metadata", () => {
 });
 
 describe("a page's metadata", () => {
-  it("is the privacy and terms pages' titles, what each page says, and each page's own canonical", () => {
+  /** The site's share card, at a page's own address, with the drawn picture. */
+  const siteCardAt = (url: string) => ({
+    title: "Denot · Making. Marking. Meaning.",
+    description: "We design and build carefully considered apps, websites, and digital worlds.",
+    type: "website",
+    siteName: "Denot",
+    locale: "en_GB",
+    url,
+    images: [DRAWN],
+  });
+
+  it("is the privacy and terms pages' titles, what each page says, each page's own canonical, and the site's share card at its address", () => {
     expect(pageMetadata(NONE, "privacy", "/privacy")).toEqual({
       title: "Privacy Policy - Denot",
       description: "What the Denot website collects, the cookies it sets, the analytics that run only with your consent, and your rights over your information.",
       alternates: { canonical: "/privacy" },
+      openGraph: siteCardAt("/privacy"),
     });
     expect(pageMetadata(NONE, "terms", "/terms")).toEqual({
       title: "Terms of Service - Denot",
       description: "The terms for using the Denot website and its services: what Denot provides, what it asks of you, who owns the work, and how client work is handled.",
       alternates: { canonical: "/terms" },
+      openGraph: siteCardAt("/terms"),
     });
   });
 
-  it("leaves the home page's title and share card to the site's", () => {
-    expect(pageMetadata(NONE, "home", "/")).toEqual({ alternates: { canonical: "/" } });
+  it("leaves the home page's title and X card to the site's, and shares the site's card at the home page's address", () => {
+    expect(pageMetadata(NONE, "home", "/")).toEqual({ alternates: { canonical: "/" }, openGraph: siteCardAt("/") });
+  });
+
+  it("shares the site's picture from Notion when the page has none of its own, and keeps the site's X card", () => {
+    const meta = pageMetadata({ copy: {}, pictures: { "meta.site.image": picture("s", "site.jpg") } }, "terms", "/terms");
+    expect((meta.openGraph as { images: { url: string }[] }).images.map((i) => i.url.split("/").pop())).toEqual(["site.jpg"]);
+    expect(meta.twitter).toBeUndefined();
   });
 
   it("repeats the site's share card with a page's own picture", () => {
     const meta = pageMetadata({ copy: {}, pictures: { "meta.privacy.image": picture("p") } }, "privacy", "/privacy");
-    expect(meta.openGraph).toMatchObject({ title: "Denot · Making. Marking. Meaning.", siteName: "Denot", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
+    expect(meta.openGraph).toMatchObject({ title: "Denot · Making. Marking. Meaning.", siteName: "Denot", url: "/privacy", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: expect.stringContaining("https://denot.app/media/") }] });
     // no handle on X is credited: none is confirmed as Megan's
     expect(meta.twitter).not.toHaveProperty("creator");
@@ -129,7 +148,8 @@ describe("a case study's metadata", () => {
     expect(meta.title).toBe("REPO THEM: case study - Denot");
     expect(meta.description).toBe("A website you write in Notion, with no admin to log in to and no build to run. A case study by Megan Aileen Williams.");
     expect(meta.alternates).toEqual({ canonical: "/work/repothem" });
-    expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot" });
+    // at the study's own address, so a share is credited to it
+    expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description, type: "article", siteName: "Denot", url: "/work/repothem" });
     expect(meta.twitter).toMatchObject({ title: meta.title, description: meta.description, card: "summary_large_image" });
     // with no picture in Notion, the drawn card, on Open Graph and on X alike
     expect(meta.openGraph).toMatchObject({ images: [DRAWN] });
@@ -149,14 +169,15 @@ describe("a case study's metadata", () => {
   });
 });
 
-describe("ownXCard", () => {
-  it("is nothing without the page's own picture, even when the site has one", () => {
-    expect(ownXCard({ copy: {}, pictures: { "meta.site.image": picture("s") } }, "meta.field-notes.image", { title: "Field Notes" })).toEqual({});
+describe("xCard", () => {
+  it("carries the page's own title, words and picture, so X never shows the home page's words under it", () => {
+    expect(xCard(DRAWN, { title: "Field Notes", description: "Notes." })).toEqual({
+      twitter: { card: "summary_large_image", title: "Field Notes", description: "Notes.", images: [DRAWN] },
+    });
   });
 
-  it("carries the page's own picture, title and words", () => {
-    const card = ownXCard({ copy: {}, pictures: { "meta.field-notes.image": picture("f", "notes.png") } }, "meta.field-notes.image", { title: "Field Notes", description: "Notes." });
-    expect(card.twitter).toMatchObject({ card: "summary_large_image", title: "Field Notes", description: "Notes.", images: [{ url: expect.stringMatching(/notes\.png$/) }] });
+  it("leaves the description out when the page has none", () => {
+    expect(xCard(DRAWN, { title: "Field Notes" }).twitter).not.toHaveProperty("description");
   });
 });
 
@@ -202,7 +223,17 @@ describe("the structured data", () => {
           email: "hello@denot.app",
           founder: { "@id": "https://denot.app/#megan-williams" },
           address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
-          sameAs: ["https://github.com/maewills"],
+          // the stamp, square, as the logo search results show beside the studio's name
+          logo: {
+            "@type": "ImageObject",
+            "@id": "https://denot.app/#logo",
+            url: "https://denot.app/brand/denot-stamp.png",
+            contentUrl: "https://denot.app/brand/denot-stamp.png",
+            width: 4096,
+            height: 4096,
+            caption: "Denot",
+          },
+          image: { "@id": "https://denot.app/#logo" },
         },
         {
           "@type": "Person",
@@ -240,7 +271,6 @@ describe("the structured data", () => {
             "https://www.linkedin.com/in/maewills/",
             "https://www.threads.com/@maewills",
             "https://bsky.app/profile/maewills.bsky.social",
-            "https://www.starboardmanifest.com",
           ],
         },
         {
@@ -260,6 +290,55 @@ describe("the structured data", () => {
   it("takes Notion's words", () => {
     const graph = structuredData({ "profile.jobTitle": "Designer, from Notion", "meta.site.author": "A. N. Other" })["@graph"];
     expect(graph[2]).toMatchObject({ jobTitle: "Designer, from Notion", name: "A. N. Other" });
+  });
+});
+
+describe("a case study's structured data (studyJsonLd)", () => {
+  const facts = {
+    path: "/work/my-thing",
+    name: "My Thing",
+    description: "A thing, in a sentence.",
+    pictures: [
+      { src: "/work/my thing.jpg", alt: "", width: 10, height: 10 },
+      { src: "/media/page/abc/cover/1", alt: "", remote: true as const },
+    ],
+  };
+
+  it("names the work, its maker by her @id, its pictures at full addresses, and the trail from Work", () => {
+    const [work, crumbs] = studyJsonLd({}, { ...facts, kind: "Event website", year: " 2024 ", site: "https://example.com/" });
+    expect(work).toEqual({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "@id": "https://denot.app/work/my-thing#work",
+      name: "My Thing",
+      description: "A thing, in a sentence.",
+      url: "https://denot.app/work/my-thing",
+      mainEntityOfPage: "https://denot.app/work/my-thing",
+      creator: { "@id": "https://denot.app/#megan-williams" },
+      author: { "@id": "https://denot.app/#megan-williams" },
+      genre: "Event website",
+      dateCreated: "2024",
+      // a file is escaped as a URL; Notion's picture is asked for at a share card's width
+      image: ["https://denot.app/work/my%20thing.jpg", expect.stringMatching(/^https:\/\/denot\.app\/media\/page\/abc\/cover\/1(\?w=\d+)?$/)],
+      sameAs: ["https://example.com/"],
+      inLanguage: "en",
+    });
+    expect(crumbs).toMatchObject({ "@type": "BreadcrumbList" });
+    const trail = (crumbs as { itemListElement: { name: string; item: string }[] }).itemListElement;
+    expect(trail.map((crumb) => crumb.name)).toEqual([DEFAULT_COPY["meta.site.name"], DEFAULT_COPY["jsonld.crumb.work"], "My Thing"]);
+  });
+
+  it("claims no date it cannot stand behind, and leaves out what the work does not have", () => {
+    const [work] = studyJsonLd({}, { ...facts, year: "Ongoing", pictures: [] }) as Record<string, unknown>[];
+    expect(work).not.toHaveProperty("dateCreated");
+    expect(work).not.toHaveProperty("genre");
+    expect(work).not.toHaveProperty("image");
+    expect(work).not.toHaveProperty("sameAs");
+  });
+
+  it("takes Notion's words for the trail", () => {
+    const [, crumbs] = studyJsonLd({ "jsonld.crumb.work": "Projects, from Notion" }, facts);
+    expect((crumbs as { itemListElement: { name: string }[] }).itemListElement[1].name).toBe("Projects, from Notion");
   });
 });
 

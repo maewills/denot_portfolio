@@ -9,11 +9,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { NotionBody } from "@/components/field-notes/blocks/NotionBlocks";
 import { Signoff } from "@/components/field-notes/Signoff";
 import { noSuchPage } from "@/lib/content/missing";
-import { getNoteBody, getSiteContent } from "@/lib/content/store";
+import { getNoteBody, getSiteContent, type SiteContent } from "@/lib/content/store";
+import type { FieldNote } from "@/lib/notion/rows";
+import { SHARE_CARD_SIZE } from "@/components/ShareCard";
 import { withPictureSizes } from "@/lib/content/note-pictures";
 import { pagePicture } from "@/lib/seo/metadata";
 import { fillIn } from "@/lib/copy/reader";
-import { coverImage, fieldNotesT, noteJsonLd } from "@/lib/field-notes/meta";
+import { coverImage, fieldNotesT, noteCardUrl, noteJsonLd } from "@/lib/field-notes/meta";
 import { mediaUrl } from "@/lib/media/media";
 import { pictureProps } from "@/lib/media/display-widths";
 import { tagClass } from "@/lib/field-notes/notion-colors";
@@ -36,7 +38,7 @@ import { fillNodes } from "@/lib/copy/nodes";
 import { authorLink, noteAuthor } from "@/lib/site/author";
 import { SPONSOR_PATH } from "@/lib/site/sponsor";
 import { logFor } from "@/lib/log/log";
-import { decodedOrRaw } from "@/lib/site-url";
+import { decodedOrRaw, OG_LOCALE } from "@/lib/site-url";
 
 /** Notion is read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -52,6 +54,21 @@ export async function generateStaticParams() {
   return liveNotes(notes).map((note) => ({ slug: note.slug }));
 }
 
+/**
+ * The picture a note shares, and its structured data shows: its cover, else
+ * the Field Notes picture set in Notion, else its own drawn card
+ * (./share-card), so a link to a note never shares bare.
+ */
+function notePicture(content: SiteContent, note: FieldNote): { url: string; width: number; height?: number; alt: string } {
+  const cover = coverImage(note);
+  if (cover) return { url: cover, width: 1280, alt: note.title };
+  // the picture's own row's words are its alt text
+  const shared = pagePicture(content, "meta.field-notes.image");
+  if (shared) return { url: shared.url, width: 1280, alt: shared.alt };
+  // the card shows the title, so the title says what it is
+  return { url: noteCardUrl(note), ...SHARE_CARD_SIZE, alt: note.title };
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const content = await getSiteContent();
   const t = fieldNotesT(content);
@@ -59,7 +76,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!note) return { title: t("meta.field-notes.title"), robots: { index: false } };
   // a body that cannot be read costs the description alone; the page itself asks again, and says so
   const description = note.description || blocksExcerpt(await orElse(() => getNoteBody(note), [], logFor("field-notes"), "a note's body could not be read for its description")) || undefined;
-  const image = coverImage(note) ?? pagePicture(content, "meta.field-notes.image")?.url;
+  const image = notePicture(content, note);
   const title = fillIn(t("meta.field-notes.note.title"), { title: note.title });
   return {
     title,
@@ -71,15 +88,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       type: "article",
       url: noteUrl(note),
       siteName: t("meta.site.name"),
-      locale: "en_US",
+      locale: OG_LOCALE,
       publishedTime: isoDate(noteDate(note)),
       modifiedTime: note.lastEdited || undefined,
       authors: [note.author || t("field-notes.note.author")],
       tags: note.tags.map((t) => t.name),
-      ...(image ? { images: [{ url: image, width: 1280 }] } : {}),
+      images: [image],
     },
     // Next would copy the Open Graph picture here; it is named so the X card never depends on that
-    twitter: { card: image ? "summary_large_image" : "summary", title: note.title, description, ...(image ? { images: [image] } : {}) },
+    twitter: { card: "summary_large_image", title: note.title, description, images: [{ url: image.url, alt: image.alt }] },
   };
 }
 
@@ -231,7 +248,7 @@ export default async function FieldNotePage(props: Props) {
       <div className="container pg-section fn-follow">
         <FollowBlock />
       </div>
-      <JsonLd data={noteJsonLd(note, { authorName, wordCount: words.split(/\s+/).filter(Boolean).length, t })} />
+      <JsonLd data={noteJsonLd(note, { authorName, wordCount: words.split(/\s+/).filter(Boolean).length, t, image: notePicture(content, note).url })} />
       <FieldNoteTracker slug={note.slug} tags={note.tags.map((tag) => tag.name)} />
     </FieldNotesFrame>
   );

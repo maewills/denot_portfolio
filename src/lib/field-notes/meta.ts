@@ -24,6 +24,13 @@ export function coverImage(note: FieldNote): string | undefined {
   return note.cover ? `${SITE_URL}${mediaUrl(note.cover, "cover")}?w=1280` : undefined;
 }
 
+/**
+ * A note's own drawn share card (src/app/field-notes/[slug]/share-card): what
+ * it shares, and its structured data shows, when it has no cover and Notion
+ * has no Field Notes picture.
+ */
+export const noteCardUrl = (note: Pick<FieldNote, "slug">): string => `${SITE_URL}${noteUrl(note)}/share-card`;
+
 /** The Blog and its notes, for the index. */
 export function blogJsonLd(notes: FieldNote[], description: string, t: T) {
   return {
@@ -46,10 +53,13 @@ export function blogJsonLd(notes: FieldNote[], description: string, t: T) {
   };
 }
 
-/** One note, for its page: the post and the trail back to Field Notes. */
-export function noteJsonLd(note: FieldNote, { authorName, wordCount, t }: { authorName: string; wordCount: number; t: T }) {
+/**
+ * One note, for its page: the post and the trail back to Field Notes.
+ * `image`: the picture the note shares (its page's notePicture); its cover
+ * when not given.
+ */
+export function noteJsonLd(note: FieldNote, { authorName, wordCount, t, image = coverImage(note) }: { authorName: string; wordCount: number; t: T; image?: string }) {
   const url = `${SITE_URL}${noteUrl(note)}`;
-  const image = coverImage(note);
   // her own notes point at the one Megan every page describes; a guest is named
   const isSiteAuthor = isSiteAuthorName(authorName, t("field-notes.note.author"));
   return [
