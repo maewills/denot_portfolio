@@ -93,7 +93,7 @@ describe("the Art page's chapters", () => {
   it("tell search engines only what is on the page", async () => {
     await draw();
     const [whole] = structured();
-    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@MidoriNoteDreamwave", "https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
+    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@hiraesu.cafe.dreamwave", "https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
     expect((whole.hasPart as unknown[]).length).toBe(9);
     await draw(["drawings", "youtube"]);
     const [collection] = structured();
@@ -246,5 +246,18 @@ describe("a chapter that is in Notion alone", () => {
     expect(listen.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
     // Birdie Jung's own button is still hers
     expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+  });
+
+  it("words its button as its row's Link: line says, on a place or anywhere else", async () => {
+    await draw([], { newArt: [chapter({ visit: { url: "https://pots.example.com/shop", label: "Buy a pot" } })] });
+    const buy = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(buy.textContent).toBe("Buy a pot");
+    expect(buy.getAttribute("aria-label")).toBe("Buy a pot (opens in a new tab)");
+    await draw([], { newArt: [chapter({ visit: { url: "https://someone.bandcamp.com/album/x", place: "bandcamp", label: "Hear the album" } })] });
+    const hear = pots().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
+    expect(hear.textContent).toBe("Hear the album");
+    expect(hear.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
+    // the code's Bandcamp button keeps its own words
+    expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.textContent).toBe("Listen on Bandcamp");
   });
 });

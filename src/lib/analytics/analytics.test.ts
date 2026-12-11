@@ -40,6 +40,7 @@ import {
   writeConsent,
 } from "./consent";
 import { GTAG_SCRIPT_ID } from "./ga";
+import { googleClosed, openGoogleForTests } from "./google-guard";
 import { WORK_PATH } from "@/lib/site/person";
 import { forgetHeldForTests } from "@/lib/safe-storage";
 
@@ -85,6 +86,7 @@ beforeEach(() => {
   delete window.gtag;
   delete window.dataLayer;
   delete window[`ga-disable-${GA4_MEASUREMENT_ID}`];
+  openGoogleForTests();
   document.head.innerHTML = "";
   document.body.innerHTML = "";
   history.replaceState(null, "", "/");
@@ -356,6 +358,39 @@ describe("stopAnalytics", () => {
     ]);
     expect(gtagScripts()).toHaveLength(1);
   });
+
+  it("closes the page to Google's tag at once, its reports on itself included, and opens it again on Accept All", () => {
+    const report = `https://www.googletagmanager.com/a?id=${GA4_MEASUREMENT_ID}&v=3&e=gtm.linkClick`;
+    setAnalyticsConsent(true);
+    expect(googleClosed()).toBe(false);
+
+    setAnalyticsConsent(false);
+    expect(googleClosed()).toBe(true);
+    // gtag.js's report on itself, as it sends it: a pixel (google-guard.test.ts has the rest).
+    const pixel = new Image(1, 1);
+    pixel.src = report;
+    expect(pixel.getAttribute("src")).toBeNull();
+
+    setAnalyticsConsent(true);
+    expect(googleClosed()).toBe(false);
+    pixel.src = report;
+    expect(pixel.getAttribute("src")).toBe(report);
+  });
+
+  it("closes it before the tag hears consent is withdrawn, so not even its answer reaches Google", () => {
+    setAnalyticsConsent(true);
+    const closedWhenTold: boolean[] = [];
+    const push = window.dataLayer!.push.bind(window.dataLayer);
+    window.dataLayer!.push = (...items: unknown[]) => {
+      closedWhenTold.push(googleClosed());
+      return push(...items);
+    };
+
+    setAnalyticsConsent(false);
+
+    expect(closedWhenTold).toEqual([true]);
+    expect(dataLayer().at(-1)).toEqual(["consent", "update", expect.objectContaining({ analytics_storage: "denied" })]);
+  });
 });
 
 describe("with storage blocked (private browsing, cookies switched off)", () => {
@@ -426,6 +461,7 @@ describe("consent changes from other tabs", () => {
     expect(ph.reset).toHaveBeenCalledOnce();
     expect(ph.opt_out_capturing).toHaveBeenCalledOnce();
     expect(window[`ga-disable-${GA4_MEASUREMENT_ID}`]).toBe(true);
+    expect(googleClosed()).toBe(true);
   });
 
   it("starts both tools when another tab accepts", () => {

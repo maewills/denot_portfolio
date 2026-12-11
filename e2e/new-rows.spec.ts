@@ -30,7 +30,7 @@ const NEW_CHAPTER = {
   next: "Each one is signed underneath.",
 };
 
-test.describe("a Work row the code does not have", () => {
+test.describe("a Work row the code does not have", { tag: "@smoke" }, () => {
   test("is a plate on the Work page, under its Theme's chapter, with its pictures and its words", async ({ page }) => {
     await page.goto("/work");
     // no Slug on the row: its Title made one
@@ -80,7 +80,7 @@ test.describe("a Work row the code does not have", () => {
   });
 });
 
-test.describe("an Art row the code does not have", () => {
+test.describe("an Art row the code does not have", { tag: "@smoke" }, () => {
   test("is the Art page's last chapter: its Title, its Description, its page, an easel and a button to its Link", async ({ page, request }) => {
     await page.goto("/art");
     const chapters = page.locator("section.pg-chapter");

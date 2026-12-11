@@ -53,15 +53,36 @@ async function centreBook(page: Page) {
   }
 }
 
-/** Open the home page with the book in the middle of the screen and nothing over it. */
+/**
+ * Open the home page with the book in the middle of the screen, nothing over
+ * it, at rest.
+ *
+ * About 0.7s after the book comes into view its first page lifts a corner, for
+ * about 1.5s (`peek`, src/components/folio/use-flip.ts). While a page is in
+ * the air the book's links are taken out, so a link found just before the
+ * lift is gone when it is used: its box is null. So this waits until the
+ * corner has lifted and fallen back. With reduced motion it never lifts.
+ */
 async function openBook(page: Page) {
-  // A visitor who has answered the cookie banner and the season bookmark: the
-  // banner would sit over the foot of the book, and the bookmark that comes
-  // once it is answered over its top.
+  // A visitor who has answered the cookie banner and the season bookmark:
+  // neither comes up over the book (e2e/support/visitor.ts).
   await returning(page);
+  // Noted from the first script on, as the lift can come and go before the
+  // test looks.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      if (!document.querySelector("[data-folio-index] [inert]")) return;
+      (window as Window & { bookLifted?: boolean }).bookLifted = true;
+      watch.disconnect();
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
   await page.goto("/");
   await centreBook(page);
-  await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
+  await page.waitForFunction(
+    () => (window as Window & { bookLifted?: boolean }).bookLifted || matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  await expectWork(page, 0);
 }
 
 /** A point on the book, as fractions of its width and height. */
@@ -81,7 +102,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 test.describe("Selected Work on a wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("shows the first work as a spread that fills the section", async ({ page }) => {
+  test("shows the first work as a spread that fills the section", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     const box = (await book(page).boundingBox())!;
     expect(Math.round(box.x)).toBe(0);
@@ -139,7 +160,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(page.locator("[data-soon]")).toHaveCount(0);
   });
 
-  test("turns a page on a click: right page forward, left page back", async ({ page }) => {
+  test("turns a page on a click: right page forward, left page back", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     const right = await point(book(page), 0.8, 0.12);
     const left = await point(book(page), 0.2, 0.12);
@@ -270,7 +291,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(leaf(page)).toHaveCount(0);
   });
 
-  test("a case study opens as a panel at its own address, and Back returns to the book", async ({ page }) => {
+  test("a case study opens as a panel at its own address, and Back returns to the book", { tag: "@smoke" }, async ({ page }) => {
     await openBook(page);
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();
     await expectWork(page, 1);
@@ -328,8 +349,7 @@ test.describe("Selected Work on a wide screen", () => {
     await closed();
   });
 
-  test("opened directly, a case study is a page of its own", async ({ page }) => {
-    // nothing hangs over Next study
+  test("opened directly, a case study is a page of its own", { tag: "@smoke" }, async ({ page }) => {
     await returning(page);
     const response = await page.goto("/work/deadgoodclub");
     expect(response!.status()).toBe(200);
@@ -364,7 +384,7 @@ test.describe("Selected Work on a wide screen", () => {
     await expect(folio(page)).toBeVisible();
   });
 
-  test("a study that does not exist is a 404, and the studies are in the sitemap", async ({ page, request }) => {
+  test("a study that does not exist is a 404, and the studies are in the sitemap", { tag: "@smoke" }, async ({ page, request }) => {
     expect((await page.goto("/work/not-a-project"))!.status()).toBe(404);
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const id of ["starboard", "deadgoodclub", "sea-buddies", "how-to-puzzle-out-ai-writing", "mobilefreemondays", "repothem"]) {
@@ -377,7 +397,7 @@ test.describe("Selected Work on a wide screen", () => {
     }
   });
 
-  test("the book follows the Order set in Notion, and a study left out keeps its page and plate", async ({ page, request }) => {
+  test("the book follows the Order set in Notion, and a study left out keeps its page and plate", { tag: "@smoke" }, async ({ page, request }) => {
     await openBook(page);
     // one numeral per work in the book, in Notion's order, and none for the one left out
     const numerals = folio(page).locator("ol li button");

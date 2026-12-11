@@ -277,10 +277,10 @@ describe("getSiteContent", () => {
     // a row whose Slug the code does not have is a new chapter, as the row says it, its linked paragraph a link
     expect(newArt).toEqual([{ fromNotion: true, id: "pottery", title: "Pots", plate: "easel", body: ["Thrown on a wheel.", "Tonight's a drum, by Birdie Jung"], pictures: [] }]);
     expect(links["art.section.pottery.body.2"]).toBe(TRACK);
-    // Birdie Jung's row: its title, its track hung in a frame of its own, and its Link for the button
+    // Birdie Jung's row: its title, its track hung in a frame of its own, and its Link for the button, on her home page there
     expect(copy["art.section.music.title"]).toBe("Birdie Jung");
     expect(copy["art.section.music.track.1"]).toBe("Tonight's a drum");
-    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": TRACK });
+    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
     // the track is not also a paragraph: the chapter keeps the code's words
     expect(copy["art.section.music.body.1"]).toBeUndefined();
     expect(links["art.section.music.body.1"]).toBeUndefined();
@@ -293,6 +293,42 @@ describe("getSiteContent", () => {
     expect(copy["art.section.youtube.title"]).toBe("Midori, from Site Copy");
     // Image-making's page is never read
     expect(client.listChildren.mock.calls.map(([id]) => id).sort()).toEqual(["a1", "a3", "a4", "p1"]);
+  });
+
+  it("takes a chapter's button and film from its Art row too, over their Site Copy rows, as her Hiraesu Café row holds them", async () => {
+    const withProps = (r: ReturnType<typeof row>, more: Record<string, unknown>) => ({ ...r, properties: { ...r.properties, ...more } });
+    const link = (url: string) => ({ Link: { type: "url", url } });
+    client.queryRows.mockResolvedValue([
+      // the Site Copy rows the chapter's button and film had until now
+      withProps(row("c1", "Site Copy", "art.link.youtube", "Watch on YouTube"), link("https://www.youtube.com/@MidoriNoteDreamwave")),
+      row("c2", "Site Copy", "art.section.youtube.video", "Serendipity Stream"),
+      withProps(row("c3", "Site Copy", "art.link.etsy", "Shop on Etsy"), link("https://www.etsy.com/shop/ilfuoco")),
+      // the chapter's own row: its Link, its button's words, and a film on its page
+      withProps(row("a1", "Art", "Hiraesu Caf\u00e9 // Dreamwave LoFi", "Link: Watch the films", "youtube"), link("https://www.youtube.com/@hiraesu.cafe.dreamwave?si=AbCdEf")),
+      // a Link off Etsy: the Site Copy row's address stands
+      withProps(row("a2", "Art", "Il Fuoco Designs", "", "etsy"), link("https://etsy.com.evil.example/shop/x")),
+    ]);
+    client.listChildren.mockImplementation(async (id: string) => ({
+      results:
+        id === "a1"
+          ? [
+              child("b1", "paragraph", "Each film is a quiet space."),
+              { object: "block", id: "b2", type: "video", has_children: false, video: { type: "external", external: { url: "https://youtu.be/Ezxu8pwoMFk" }, caption: [{ plain_text: "Serendipity Stream, 396 Hz" }] } },
+            ]
+          : [],
+      has_more: false,
+      next_cursor: null,
+    }));
+    const { copy, links } = await store.getSiteContent();
+    expect(copy["art.section.youtube.title"]).toBe("Hiraesu Caf\u00e9 // Dreamwave LoFi");
+    expect(copy["art.section.youtube.body.1"]).toBe("Each film is a quiet space.");
+    expect(copy["art.link.youtube"]).toBe("Watch the films");
+    expect(links["art.link.youtube"]).toBe("https://www.youtube.com/@hiraesu.cafe.dreamwave");
+    expect(copy["art.section.youtube.video"]).toBe("Serendipity Stream, 396 Hz");
+    expect(links["art.section.youtube.video"]).toBe("https://youtu.be/Ezxu8pwoMFk");
+    // what the Etsy row leaves out, or gets wrong, stays as its Site Copy rows have it
+    expect(copy["art.link.etsy"]).toBe("Shop on Etsy");
+    expect(links["art.link.etsy"]).toBe("https://www.etsy.com/shop/ilfuoco");
   });
 
   it("hangs the tracks Birdie Jung's page links to, each caption and address over the code's, the rest blanked", async () => {

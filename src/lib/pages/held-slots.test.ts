@@ -37,10 +37,14 @@ describe("heldSlots against the stand-in Notion", () => {
     // an unticked Art row keeps its chapter's words as a draft: they are held too
     expect(held).toContain("art.section.world-zombie-day.title");
     expect(held).toContain("art.section.world-zombie-day.body.1");
+    // the YouTube row gives its button's words and address, and its film with a caption: all held
+    for (const key of ["art.section.youtube.title", "art.link.youtube", "art.section.youtube.video"]) expect(held).toContain(key);
     // a hidden Art row, and slots no row speaks for, hold nothing
     expect(held).not.toContain("art.section.fiction.title");
     expect(held).not.toContain("book.project.starboard.shot.desktop");
     expect(held).not.toContain("art.title");
+    // the Etsy chapter has no row: its button's Site Copy row is its only home
+    expect(held).not.toContain("art.link.etsy");
   });
 
   it("reads only the bodies of rows for work and chapters the site has, one after another", async () => {

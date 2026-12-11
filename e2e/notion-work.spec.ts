@@ -33,7 +33,7 @@ const MONDAYS = {
 const chapter = (page: import("@playwright/test").Page, title: string) =>
   page.locator("section.pg-chapter").filter({ has: page.getByRole("heading", { level: 2, name: title, exact: true }) });
 
-test.describe("a Work row's words set in Notion", () => {
+test.describe("a Work row's words set in Notion", { tag: "@smoke" }, () => {
   test("rename, redescribe and relink a piece of work on the Work page and its case study, under the chapter its Theme names", async ({ page }) => {
     await page.goto("/work");
     const plate = page.locator("#world-zombie-day-london");

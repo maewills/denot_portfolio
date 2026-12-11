@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll } from "./support/analytics";
-import { returning } from "./support/visitor";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
 import { animationsDone } from "./support/settle";
+import { returning } from "./support/visitor";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
  *  e2e/support/fake-notion-data.mts, which runs as an ES module of its own). */
@@ -15,7 +15,7 @@ const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notio
  * notes, an author, and Field Notes' own words in Site Copy.
  */
 
-test.describe("Field Notes", () => {
+test.describe("Field Notes", { tag: "@smoke" }, () => {
   test("the index shows the live notes, featured first, with Notion's intro", async ({ page }) => {
     await page.goto("/field-notes");
     await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
@@ -66,7 +66,11 @@ test.describe("Field Notes", () => {
     await expect(page.getByRole("img", { name: "A pencil grid on parchment under a crescent moon" })).toBeVisible();
     await expect(page.getByText("31 October 2026")).toBeVisible();
     await expect(page.locator(".fn-author")).toContainText("Product Experience & Web Designer");
+    // Come by a link, the note's head can arrive a moment after its words, the
+    // index's canonical and og:type still beside its own: one each, then read.
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes/haunting-the-grid");
+    await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.join("")).toContain('"@type":"BlogPosting"');
@@ -163,7 +167,7 @@ test.describe("Field Notes", () => {
   });
 });
 
-test.describe("getting there", () => {
+test.describe("getting there", { tag: "@smoke" }, () => {
   test("the home page's nav and footer link to Field Notes", async ({ page }) => {
     await returning(page);
     await page.goto("/");

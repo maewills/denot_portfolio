@@ -6,6 +6,7 @@
  * who never accepts is never sent the SDK.
  * "Essential Only" (now or later, via "Cookie settings", in any open tab)
  * stops both tools and removes their cookies; PostHog's storage goes too.
+ * From then on nothing more reaches Google from the page (google-guard.ts).
  *
  * Usage:  track(EVENTS.caseStudyOpened, { project: "Starboard" })
  * Debug:  add ?analytics_debug to any URL: PostHog logs to the console and

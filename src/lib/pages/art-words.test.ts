@@ -8,9 +8,11 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 import { SECTIONS } from "@/lib/site/art";
-import { artCopy, artLinks, artTrackSlots, chapterParagraphs, hasArtBody, hasArtTracks, trackCaption, withArtRows } from "./art-words";
+import { artCopy, artHeld, artLinks, artTrackSlots, chapterParagraphs, hasArtBody, hasArtTracks, trackCaption, withArtLinks, withArtRows, type ArtPage } from "./art-words";
 
 const defaults = DEFAULT_COPY as Record<string, string>;
+/** A row's page of paragraphs, none of them a link. */
+const page = (...paragraphs: string[]): ArtPage => ({ lines: paragraphs.map((text) => ({ text })) });
 /** How many paragraphs the code has for a chapter. */
 const codeHas = (id: string) => SECTIONS.find((section) => section.id === id)!.body.length;
 
@@ -51,7 +53,7 @@ describe("chapterParagraphs", () => {
 
 describe("artCopy", () => {
   it("fills a chapter's title and paragraphs, as her Hiraesu Café row does Midori Note's", () => {
-    const copy = artCopy({ youtube: { title: "Hiraesu Café // Dreamwave LoFi", description: "There is a meadow at the edge of the map." } }, { youtube: ["It plays lo-fi.", "Come and sit."] });
+    const copy = artCopy({ youtube: { title: "Hiraesu Café // Dreamwave LoFi", description: "There is a meadow at the edge of the map." } }, { youtube: page("It plays lo-fi.", "Come and sit.") });
     expect(copy).toMatchObject({
       "art.section.youtube.title": "Hiraesu Café // Dreamwave LoFi",
       "art.section.youtube.body.1": "There is a meadow at the edge of the map.",
@@ -62,7 +64,7 @@ describe("artCopy", () => {
 
   it("is the whole list: more paragraphs than the code has are added, and every one past the last is blanked", () => {
     const more = Array.from({ length: codeHas("etsy") + 2 }, (_, i) => `Paragraph ${i + 1}.`);
-    const long = artCopy({}, { etsy: more });
+    const long = artCopy({}, { etsy: page(...more) });
     expect(Object.keys(long)).toEqual(more.map((_, i) => `art.section.etsy.body.${i + 1}`));
     // one paragraph where the code has three, and a Site Copy row holds a fourth
     expect(codeHas("dance")).toBe(3);
@@ -79,29 +81,29 @@ describe("artCopy", () => {
     // a Title alone: the paragraphs stay as Site Copy and the code have them
     expect(artCopy({ fiction: { title: "Stories" } })).toEqual({ "art.section.fiction.title": "Stories" });
     // paragraphs alone: the title stays
-    expect(artCopy({}, { fiction: ["One."] })).not.toHaveProperty("art.section.fiction.title");
+    expect(artCopy({}, { fiction: page("One.") })).not.toHaveProperty("art.section.fiction.title");
     expect(artCopy({})).toEqual({});
   });
 
   it("gives Image-making its heading and its line, and never reads its page", () => {
-    const copy = artCopy({ drawings: { title: "Image-making", description: "Drawn by hand, then by machine." } }, { drawings: ["Images by Megan.", "The black cat"] });
+    const copy = artCopy({ drawings: { title: "Image-making", description: "Drawn by hand, then by machine." } }, { drawings: page("Images by Megan.", "The black cat") });
     expect(copy).toEqual({ "art.ui.drawings.heading": "Image-making", "art.ui.drawings.intro": "Drawn by hand, then by machine." });
     expect(artCopy({ drawings: { title: "Image-making" } })).toEqual({ "art.ui.drawings.heading": "Image-making" });
   });
 
   it("passes over a row for a chapter the page does not have", () => {
-    expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: ["On a wheel."] })).toEqual({});
+    expect(artCopy({ pottery: { title: "Pots", description: "Thrown." } }, { pottery: page("On a wheel.") })).toEqual({});
   });
 
   it("gives Birdie Jung's row its chapter, as her Art row words it", () => {
-    expect(artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one and vaporwave meditations." } }, { music: [] })).toEqual({
+    expect(artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one and vaporwave meditations." } }, { music: page() })).toEqual({
       "art.section.music.title": "Birdie Jung",
       "art.section.music.body.1": "Sound baths for no one and vaporwave meditations.",
     });
   });
 
   it("fills Birdie Jung's chapter from her row: its title, its line and each paragraph", () => {
-    const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: ["1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung"] });
+    const copy = artCopy({ music: { title: "Birdie Jung", description: "Sound baths for no one." } }, { music: page("1015 Con Science, by Birdie Jung", "Tonight's a drum, by Birdie Jung") });
     expect(copy).toEqual({
       "art.section.music.title": "Birdie Jung",
       "art.section.music.body.1": "Sound baths for no one.",
@@ -121,7 +123,7 @@ describe("withArtRows", () => {
     const copy = withArtRows(
       { "art.section.etsy.title": "A Site Copy title", "art.section.etsy.body.1": "A Site Copy paragraph.", "art.title": "Art" },
       { etsy: { title: "Il Fuoco Designs", description: "Hand-drawn patterns." } },
-      { etsy: ["Made to order."] },
+      { etsy: page("Made to order.") },
     );
     expect(copy["art.section.etsy.title"]).toBe("Il Fuoco Designs");
     expect(copy["art.section.etsy.body.1"]).toBe("Hand-drawn patterns.");
@@ -132,6 +134,85 @@ describe("withArtRows", () => {
   it("changes nothing with no rows", () => {
     const copy = { "art.section.etsy.title": "A Site Copy title" };
     expect(withArtRows(copy, {})).toEqual(copy);
+  });
+});
+
+describe("the button and the film, from the Art row", () => {
+  const CHANNEL = "https://www.youtube.com/@hiraesu.cafe.dreamwave";
+  const FILM = "https://youtu.be/Ezxu8pwoMFk";
+
+  it("takes the button's address from the row's Link and its words from the Text's Link: line", () => {
+    const words = { youtube: { link: CHANNEL, linkLabel: "Watch the films" }, etsy: { link: "https://ilfuoco.etsy.com", linkLabel: "Visit the shop" } };
+    expect(artLinks(words)).toEqual({ "art.link.youtube": CHANNEL, "art.link.etsy": "https://ilfuoco.etsy.com/" });
+    expect(artCopy(words)).toEqual({ "art.link.youtube": "Watch the films", "art.link.etsy": "Visit the shop" });
+  });
+
+  it("leaves YouTube's share tag off, as a Site Copy row's Link has it", () => {
+    expect(artLinks({ youtube: { link: `${CHANNEL}?si=AbCdEf123456` } })).toEqual({ "art.link.youtube": CHANNEL });
+  });
+
+  it("passes over a Link off the place's own site, so the Site Copy row's or the code's stands", () => {
+    for (const slip of ["https://youtube.com.evil.example/@x", "http://www.youtube.com/@x", "https://www.etsy.com/shop/ilfuoco", "youtube.com/@x"]) {
+      expect(artLinks({ youtube: { link: slip } }), slip).toEqual({});
+    }
+    const links = withArtLinks({ "art.link.youtube": CHANNEL }, { youtube: { link: "https://vimeo.com/x" } });
+    expect(links["art.link.youtube"]).toBe(CHANNEL);
+  });
+
+  it("gives a button only to a chapter that has one: Birdie Jung's Bandcamp, not Dance nor Image-making", () => {
+    const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const words = { dance: { link: "https://www.youtube.com/@dance", linkLabel: "Watch" }, music: { link: TRACK, linkLabel: "Listen on Bandcamp" }, drawings: { link: CHANNEL, linkLabel: "See" } };
+    // a track of hers lands the button on her home page there (src/lib/site/art.ts, placeUrl)
+    expect(artLinks(words)).toEqual({ "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
+    expect(artCopy(words)).toEqual({ "art.link.bandcamp": "Listen on Bandcamp" });
+    // Bandcamp's button takes Bandcamp only
+    expect(artLinks({ music: { link: CHANNEL } })).toEqual({});
+  });
+
+  it("plays the film on the row's page in the chapter's frame, its caption under it", () => {
+    const bodies = { youtube: { lines: [], film: { url: FILM, caption: "Serendipity Stream, 396 Hz" } } };
+    expect(artLinks({}, bodies)).toEqual({ "art.section.youtube.video": FILM });
+    expect(artCopy({}, bodies)).toEqual({ "art.section.youtube.video": "Serendipity Stream, 396 Hz" });
+    // no caption: the caption stays as Site Copy and the code have it
+    expect(artCopy({}, { youtube: { lines: [], film: { url: FILM } } })).toEqual({});
+    // a chapter whose frame holds no film passes it over
+    expect(artLinks({}, { etsy: { lines: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
+    expect(artCopy({}, { etsy: { lines: [], film: { url: FILM, caption: "A film" } } })).toEqual({});
+  });
+
+  it("lays the row's addresses over the Site Copy rows' Links, keeping every other", () => {
+    const links = withArtLinks(
+      { "art.link.youtube": "https://www.youtube.com/@old", "art.section.youtube.video": "https://youtu.be/old", "support.way.kofi": "https://ko-fi.com/x" },
+      { youtube: { link: CHANNEL } },
+      { youtube: { lines: [], film: { url: FILM } } },
+    );
+    expect(links).toEqual({ "art.link.youtube": CHANNEL, "art.section.youtube.video": FILM, "support.way.kofi": "https://ko-fi.com/x" });
+    expect(withArtLinks({ "art.link.etsy": "https://www.etsy.com/shop/x" }, {})).toEqual({ "art.link.etsy": "https://www.etsy.com/shop/x" });
+  });
+
+  it("only ever fills slots the site has", () => {
+    const words = Object.fromEntries(SECTIONS.map((section) => [section.id, { link: CHANNEL, linkLabel: "L" }]));
+    const bodies = Object.fromEntries(SECTIONS.map((section) => [section.id, { lines: [], film: { url: FILM, caption: "C" } }]));
+    for (const key of [...Object.keys(artCopy(words, bodies)), ...Object.keys(artLinks(words, bodies))]) expect(defaults[key], key).toBeDefined();
+  });
+});
+
+describe("artHeld", () => {
+  it("holds every slot the row fills with words, and a button or a film once the row gives its address too", () => {
+    const whole = artHeld(
+      { youtube: { title: "Hiraesu Café", description: "A meadow.", link: "https://www.youtube.com/@hiraesu.cafe.dreamwave", linkLabel: "Watch" } },
+      { youtube: { ...page("Films."), film: { url: "https://youtu.be/Ezxu8pwoMFk", caption: "Serendipity Stream" } } },
+    );
+    expect(whole).toEqual(expect.arrayContaining(["art.section.youtube.title", "art.section.youtube.body.1", "art.section.youtube.body.2", "art.link.youtube", "art.section.youtube.video"]));
+  });
+
+  it("leaves a button its Site Copy row while that row still holds the address", () => {
+    // the words in the row, the address only in Site Copy: that row is still needed
+    expect(artHeld({ youtube: { linkLabel: "Watch" } })).not.toContain("art.link.youtube");
+    // an address the button cannot take is no address
+    expect(artHeld({ youtube: { linkLabel: "Watch", link: "https://vimeo.com/x" } })).not.toContain("art.link.youtube");
+    // the address alone in the row: the Site Copy row still holds the words
+    expect(artHeld({ youtube: { link: "https://www.youtube.com/@x" } })).toEqual([]);
   });
 });
 
@@ -204,21 +285,23 @@ describe("artLinks", () => {
   const OTHER = "https://jungrdryas.bandcamp.com/track/1015-con-science";
 
   it("puts a row's Link under its chapter's button, for a chapter whose art is elsewhere", () => {
-    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": TRACK });
+    expect(artLinks({ music: { link: "https://birdiejung.bandcamp.com" } })).toEqual({ "art.link.bandcamp": "https://birdiejung.bandcamp.com" });
+    // one of an artist's tracks: the button goes to their home page there
+    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
     // Dance has no button, and a chapter the page lacks has nothing at all
     expect(artLinks({ dance: { link: TRACK }, pottery: { link: TRACK } })).toEqual({});
     expect(artLinks({})).toEqual({});
   });
 
   it("puts a linked paragraph's address under its slot, counted after the Description", () => {
-    const lines = { music: [{ text: "1015 Con Science", href: OTHER }, { text: "A plain line." }, { text: "Tonight's a drum", href: TRACK }] };
+    const lines = { music: { lines: [{ text: "1015 Con Science", href: OTHER }, { text: "A plain line." }, { text: "Tonight's a drum", href: TRACK }] } };
     expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": OTHER, "art.section.music.body.4": TRACK });
     // no Description: the page's first paragraph is the chapter's first
     expect(artLinks({}, lines)).toEqual({ "art.section.music.body.1": OTHER, "art.section.music.body.3": TRACK });
   });
 
   it("counts a page that opens with the Description once, as the words are", () => {
-    const lines = { music: [{ text: "sound  baths." }, { text: "Tonight's a drum", href: TRACK }] };
+    const lines = { music: { lines: [{ text: "sound  baths." }, { text: "Tonight's a drum", href: TRACK }] } };
     expect(artLinks({ music: { description: "Sound baths." } }, lines)).toEqual({ "art.section.music.body.2": TRACK });
   });
 

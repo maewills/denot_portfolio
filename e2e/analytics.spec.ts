@@ -11,10 +11,11 @@ import {
   gaDisabled,
   postHogStorage,
   stopLinkNavigation,
+  toGoogle,
 } from "./support/analytics";
 import { flushed, hydrated } from "./support/settle";
 
-test("sends nothing and sets no cookies before a choice is made", async ({ page }) => {
+test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -26,7 +27,7 @@ test("sends nothing and sets no cookies before a choice is made", async ({ page 
   expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("Accept All starts PostHog (first-party proxy) and GA4", async ({ page }) => {
+test("Accept All starts PostHog (first-party proxy) and GA4", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -98,7 +99,8 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
   await page.goto("/art");
   await acceptAll(page);
   for (const [id, name] of [
-    ["youtube", "Watch on YouTube (opens in a new tab)"],
+    // worded by the stand-in's YouTube Art row (ART_PLACE in e2e/support/fake-notion-data.mts)
+    ["youtube", "Watch the films (opens in a new tab)"],
     ["music", "Listen on Bandcamp (opens in a new tab)"],
     ["etsy", "Shop on Etsy (opens in a new tab)"],
   ]) {
@@ -115,7 +117,7 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
   expect(rec.failures).toEqual([]);
 });
 
-test("Essential Only sends nothing, now or on later visits", async ({ page }) => {
+test("Essential Only sends nothing, now or on later visits", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -133,7 +135,7 @@ test("Essential Only sends nothing, now or on later visits", async ({ page }) =>
   expect(await postHogStorage(page)).toEqual([]);
 });
 
-test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", async ({ page }) => {
+test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -178,6 +180,36 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
   expect(rec.requests.slice(beforeReload).map(String)).toEqual([]);
   expect(await analyticsCookies(page)).toEqual([]);
   expect(await postHogStorage(page)).toEqual([]);
+});
+
+test("once consent is withdrawn the Google tag reaches Google no more, not even with reports on itself", { tag: "@smoke" }, async ({ page }) => {
+  // gtag.js reports on itself to googletagmanager.com (/a as it handles an
+  // event, /td on a timer and as the page goes), on one page load in two
+  // hundred, by its own draw: ga-disable, which stops GA4's hits, does not
+  // stop these. An address with gtm_latency in it makes gtag report every time.
+  const rec = await AnalyticsRecorder.attach(page);
+  await page.clock.install();
+  await page.goto("/?gtm_latency=1");
+  await acceptAll(page);
+  await expect.poll(() => rec.gaEvent("page_view")).toBeTruthy();
+  const tagReports = () => rec.requests.filter((url) => url.hostname.endsWith("googletagmanager.com") && /^\/(a|td)$/.test(url.pathname));
+  await expect.poll(() => tagReports().length).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await expect(banner(page)).toContainText("Analytics are currently on");
+  await essentialOnly(page);
+  const before = rec.requests.length;
+
+  // What set it reporting with consent: a link clicked, its timers run, the page going.
+  await stopLinkNavigation(page);
+  await page.locator('[data-track-location="hero"]').getByRole("link", { name: "Say hello!" }).click();
+  await flushed(page);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false })));
+  await flushed(page);
+
+  // PostHog's last batch can still leave, with what was recorded before
+  // "Essential Only" (that click among it): the site's own /ingest, not Google.
+  expect(rec.requests.slice(before).filter(toGoogle).map(String)).toEqual([]);
 });
 
 test("withdrawing consent in one tab stops analytics in other open tabs", async ({ page, context }) => {

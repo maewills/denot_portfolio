@@ -18,8 +18,9 @@ picture on the site. The code's words are only the fallback.
   its Site Copy rows and the code (docs/site-copy.md, "A piece of work's own row").
   Its Text holds its pictures' alt text and caption, its credit and its
   link's words, and wins over their Site Copy rows and the code.
-- An Art row's Title, Description and page body are its chapter's words and
-  win over the Art page's row, its Site Copy rows and the code
+- An Art row's Title, Description and page body are its chapter's words, and
+  its Link, its Text's `Link:` line and a film on its page its button and
+  film; they win over the Art page's row, its Site Copy rows and the code
   (docs/site-copy.md, "Art"). Seeding never adds a Site Copy row for a slot a
   Work or Art row fills.
 - A ticked Work or Art row whose Slug the code does not have is new work, or
@@ -35,8 +36,17 @@ picture on the site. The code's words are only the fallback.
 
 - No em dashes in code, docs or site words (tests write it as the escape `\u2014`).
 - Run `npx tsc --noEmit`, `npx vitest run` and `npm run lint` before pushing.
-- For a change to a page, its motion or how Notion is read, also run
-  `npm run test:e2e -- --trace off` (it builds the site against stand-in
-  Notion and PostHog; no account needed). CI (`.github/workflows/checks.yml`)
-  runs the first three on every pull request and every push to main, and
-  the end-to-end suite on pull requests and nightly.
+- For a change to a page, its motion or how Notion is read, also run the
+  end-to-end specs that cover it (`npx playwright test e2e/<name>.spec.ts
+  --trace off`) and the smoke set (`npm run test:e2e:smoke -- --trace off`).
+  Each builds the site against stand-in Notion and PostHog; no account
+  needed. Run the whole suite (`npm run test:e2e -- --trace off`, some
+  fifteen minutes) only for a change that reaches across the site: the
+  layout, the seasons, the analytics.
+- CI (`.github/workflows/checks.yml`) runs the first three and the smoke set
+  on every pull request (a draft: the first three alone), the first three on
+  every push to main, and the whole suite nightly and by hand (Actions,
+  Checks, Run workflow, on the branch).
+- Tag a new end-to-end test `@smoke` only if it takes seconds and a broken
+  site would fail it: a page that no longer renders, consent and analytics,
+  what Notion sets. The smoke set stays near three minutes in CI.

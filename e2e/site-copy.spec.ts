@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   await AnalyticsRecorder.attach(page);
 });
 
-test("the home page says what Notion says, and the code's words where Notion agrees", async ({ page }) => {
+test("the home page says what Notion says, and the code's words where Notion agrees", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/");
   const body = page.locator("body");
   // the edited row's words, and not the code's
@@ -41,7 +41,7 @@ test("the home page says what Notion says, and the code's words where Notion agr
   await expect(page).toHaveTitle(words("meta.site.title"));
 });
 
-test("a share picture set in Notion is every page's share image, and the media route serves it", async ({ page, request }) => {
+test("a share picture set in Notion is every page's share image, and the media route serves it", { tag: "@smoke" }, async ({ page, request }) => {
   await page.goto("/");
   const image = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect(image).toMatch(/^https:\/\/denot\.app\/media\/[^/]+\/share-site\.jpg$/);
@@ -55,7 +55,7 @@ test("a share picture set in Notion is every page's share image, and the media r
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", image as string);
 });
 
-test("a page with its own share picture shares that one", async ({ page }) => {
+test("a page with its own share picture shares that one", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/terms");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/share-terms\.jpg$/);
   // X too: without its own card, X would keep the layout's, with the site's picture
@@ -63,7 +63,7 @@ test("a page with its own share picture shares that one", async ({ page }) => {
   await expect(page).toHaveTitle(words("meta.terms.title"));
 });
 
-test("a ticked row left blank hides a list item, never a heading", async ({ page }) => {
+test("a ticked row left blank hides a list item, never a heading", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/privacy");
   const intro = page.getByText(words("privacy.use.intro"), { exact: true });
   const items = intro.locator("xpath=following-sibling::ul[1]/li");
@@ -72,14 +72,14 @@ test("a ticked row left blank hides a list item, never a heading", async ({ page
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/privacy");
 });
 
-test("an unticked row is never read", async ({ page }) => {
+test("an unticked row is never read", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/terms");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(words("terms.title"));
   await expect(page.locator("body")).not.toContainText(UNPUBLISHED_TERMS_TITLE);
   await expect(page.locator("body")).toContainText(words("terms.updated"));
 });
 
-test("the book and a case study say what Notion says", async ({ page }) => {
+test("the book and a case study say what Notion says", { tag: "@smoke" }, async ({ page }) => {
   // the book on the home page, from its slots and each project's
   await page.goto("/");
   const book = page.getByRole("region", { name: words("book.label") });

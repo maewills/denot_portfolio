@@ -27,6 +27,7 @@
  *   Description   its opening paragraph, and its page carries on (./art-body.ts)
  *   Desktop Image, Mobile Image, Text   its pictures and their words
  *   Link          a button under its words, in a new tab (https only)
+ *   Text's `Link:` line   that button's words
  *
  * The Slug is the row's address: lower-case letters, digits and hyphens. A
  * row with none takes one from its Title (src/lib/notion/rows.ts). A row
@@ -39,8 +40,7 @@ import { DRAWINGS_CHAPTER, placeOf, SECTIONS, type ArtSection } from "@/lib/site
 import { THEMES, type WorkEntry } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 import { parseUrl } from "@/lib/site-url";
-import type { ArtLine } from "./art-body";
-import { chapterParagraphs } from "./art-words";
+import { chapterParagraphs, type ArtPage } from "./art-words";
 import type { WorkBody } from "./work-body";
 import { isWorkId, themeNamed } from "./work-words";
 
@@ -99,9 +99,9 @@ function httpsAddress(raw: string | undefined): string | undefined {
  * The new chapters of the Art page (see above): each Art row with a Title
  * whose Slug the code does not have, in the rows' Order (a row with none
  * after those with one, as the rows came), with its page's paragraphs
- * (`lines`).
+ * (`bodies`).
  */
-export function newChapters(words: Record<string, ArtWords>, lines: Record<string, readonly ArtLine[]> = {}, order: Record<string, number> = {}): ArtSection[] {
+export function newChapters(words: Record<string, ArtWords>, bodies: Record<string, ArtPage> = {}, order: Record<string, number> = {}): ArtSection[] {
   const chapters = Object.entries(words).flatMap(([id, row]): ArtSection[] => {
     if (!isNewChapter(id) || !row.title) return [];
     const url = httpsAddress(row.link);
@@ -112,9 +112,9 @@ export function newChapters(words: Record<string, ArtWords>, lines: Record<strin
         id,
         title: row.title,
         plate: "easel",
-        body: chapterParagraphs(row, (lines[id] ?? []).map((line) => line.text)),
+        body: chapterParagraphs(row, (bodies[id]?.lines ?? []).map((line) => line.text)),
         pictures: [],
-        ...(url ? { visit: { url, ...(place ? { place } : {}) } } : {}),
+        ...(url ? { visit: { url, ...(place ? { place } : {}), ...(row.linkLabel ? { label: row.linkLabel } : {}) } } : {}),
       },
     ];
   });
