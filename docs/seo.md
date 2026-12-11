@@ -206,17 +206,22 @@ House entry, a LinkedIn company page): add them to the Organization in
 ## The sister sites
 
 Her other sites tell search engines and assistants who made them. They
-should name her with the same id, so all of it is read as one person's
-work. On 11 December 2026:
+name her with the same id, so all of it is read as one person's work:
 
-| Site | What it says of her | To change (in its own code) |
+| Site | Repository | How it names her |
 | --- | --- | --- |
-| [starboardmanifest.com](https://www.starboardmanifest.com) | Names her by `https://denot.app/#megan-williams` and links here. | Nothing. |
-| [repo-them.denot.app](https://repo-them.denot.app) | Names her by `https://denot.app/#person`, an id no other page uses. | Use `https://denot.app/#megan-williams`, with `url` `https://denot.app/about`. |
-| [deadgoodclub.com](https://deadgoodclub.com) | Nothing of who founded it, and no link here. | Add her as its `founder`, by the id above, and link `denot.app/about` from its About or footer. |
-| [mobilefreemondays.com](https://mobilefreemondays.com) | Its parent, The Dead Good Club, but no person. | Add her as its `founder` or `creator`, whichever is true, by the id above. |
+| [starboardmanifest.com](https://www.starboardmanifest.com) | | By `https://denot.app/#megan-williams`, linking here. |
+| [repo-them.denot.app](https://repo-them.denot.app) | `maewills/repo-them-cms` | As the template's maker, by the same id (`MAKER.id` in `lib/site.ts`), her `url` `denot.app/about`. It was `https://denot.app/#person` until 11 December 2026. |
+| [deadgoodclub.com](https://deadgoodclub.com) | `maewills/dgc` | As the club's `founder`, by the same id (`lib/founder.ts`); the footer credits her, linked to `denot.app/about`. |
+| [mobilefreemondays.com](https://www.mobilefreemondays.com) | `maewills/mfm` | As the campaign's `founder`, by the same id (`FOUNDER` in `lib/seo.ts`); the footer credits her, linked to `denot.app/about`. |
 
-The block to add to a site's JSON-LD, inside its Organization:
+The last three changes are on the branch `claude/vibrant-dirac-mvbdpm` in
+each repository, made on 11 December 2026, and reach the sites once merged.
+The founder is on each page as well as in the data: structured data says
+only what a reader can see. If this site's id for her ever changes
+(`PERSON_ID`, `src/lib/site/person.ts`), change it in all four.
+
+A new site of hers names her the same way, inside its Organization:
 
 ```json
 "founder": {
