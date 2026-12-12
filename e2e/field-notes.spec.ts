@@ -308,3 +308,25 @@ test("opening a note counts field_note_opened, after Accept All", async ({ page 
   await expect.poll(() => rec.posthogEvent("field_note_opened")?.properties).toMatchObject({ slug: "haunting-the-grid", tags: "Design,Process" });
   await expect.poll(() => rec.gaEvent("field_note_opened")?.params.get("ep.slug")).toBe("haunting-the-grid");
 });
+
+test("a card pressed as the index wakes leaves the note one title, one canonical and one og:type, its own", async ({ page }) => {
+  // A slow phone: script runs at a sixth of the speed, and the card is pressed
+  // the moment it is there. React hydrates the card first and replays the
+  // press as a navigation, before the index's head tags have hydrated; they
+  // are left behind, and the note's own join them (src/lib/seo/head-orphans.ts).
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await returning(page);
+  await page.goto("/field-notes");
+  await page.getByRole("link", { name: /Haunting the grid/ }).click();
+  await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes/haunting-the-grid");
+  await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect(page.locator("head title")).toHaveCount(1);
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+  // the season's theme colour, which script keeps and React never draws, stays
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+});
