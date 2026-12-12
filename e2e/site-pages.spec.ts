@@ -238,6 +238,7 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     const link = ps.getByRole("link", { name: DEFAULT_COPY["portfolio.ui.ps.link"] });
     await expect(ps.locator("a")).toHaveCount(1);
     await expect(link).not.toHaveAttribute("target");
+    await risen(link);
     await link.click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.locator("main .pg-title-foot .page-intro")).toHaveText(tagline);
