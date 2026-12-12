@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { roman } from "@/components/work-parts/roman";
 import { PageFrame } from "@/components/chrome/PageFrame";
-import { Handwritten } from "@/components/ornaments/Handwritten";
+import { Postscript } from "@/components/Postscript";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { projects, workUrl } from "@/lib/site/projects";
@@ -30,11 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The first four case studies, the ones with the most to show. */
 const FEATURED = projects.slice(0, 4);
-
-/** The postscript's mark is only four strokes, so the pencil takes them
- *  slowly enough to be seen, once the flourish above has come in. */
-const PS_PACE = 3;
-const PS_WAIT = 400;
 
 const updated = new Date(`${FACTS_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -208,30 +203,20 @@ export default async function AboutPage() {
         </dl>
       </section>
 
-      {/* The postscript: the page's one way on, to her Field Notes. Its mark
-          is pencilled in, letter by letter, as it scrolls into view; the note
+      {/* The postscript: the page's one way on, to her Field Notes; the note
           under its line is Field Notes' own intro. */}
-      <section className="container pg-section pg-ps" aria-labelledby="postscript">
-        <span className="orn-flourish" aria-hidden="true" data-enter="" />
-        <p className="pg-ps-mark" aria-hidden="true">
-          <Handwritten text={t("profile.ui.ps.mark")} className="pg-ps-hand" pace={PS_PACE} delay={PS_WAIT} />
-        </p>
-        <h2 id="postscript" className="pg-ps-line" data-enter="">
-          {t("profile.ui.ps.line")}
-        </h2>
-        <p className="pg-ps-note" data-enter="">
-          {t("field-notes.intro")}
-        </p>
-        <p data-enter="">
-          <Link href={FIELD_NOTES_PATH} className="pg-ps-link">
-            <span className="pencil-underline">{t("profile.ui.ps.link")}</span>
-            <span className="pencil-arrow" aria-hidden="true" />
-          </Link>
-        </p>
+      <Postscript
+        id="postscript"
+        mark={t("profile.ui.ps.mark")}
+        line={t("profile.ui.ps.line")}
+        note={t("field-notes.intro")}
+        href={FIELD_NOTES_PATH}
+        link={t("profile.ui.ps.link")}
+      >
         <p className="pg-updated" data-enter="">
           <time dateTime={FACTS_UPDATED}>{fillIn(t("profile.ui.updated"), { date: updated })}</time>
         </p>
-      </section>
+      </Postscript>
       </div>
       <JsonLd data={profilePageJsonLd(copy)} />
     </PageFrame>

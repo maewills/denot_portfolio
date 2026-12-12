@@ -872,7 +872,7 @@ test.describe("the picker", () => {
     await expect(html(page)).toHaveAttribute("data-season", "summer");
   });
 
-  test("on a phone, each tap turns the glyph on, and its season is chosen once the ring has closed round it: passing a season by changes nothing", async ({ page }) => {
+  test("on a phone, each tap turns the glyph on, and its season is chosen as soon as it has turned, nothing drawn to wait out: passing a season by changes nothing", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await page.clock.install();
     await returning(page);
@@ -887,29 +887,40 @@ test.describe("the picker", () => {
     });
     await page.goto("/about");
     await hydrated(page);
+    // The page's clock stands still from here but for runClock, so the wait
+    // after a tap is measured to the millisecond however slowly the test runs.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
     const controls = navControls(page);
     const seasons = () => page.evaluate(() => (window as unknown as { __seasons: string[] }).__seasons);
-    const ring = controls.locator(".season-ring");
+    // anything drawn round the glyph, over the button (its glyphs are in .season-turn-glyphs)
+    const drawnRound = controls.locator(".season-turn > svg");
 
     await turnButton(page).click();
     expect(await glyphShown(page)).toBe("winter");
     await expect(turnButton(page)).toHaveAttribute("aria-label", "Season: Winter. Tap for Spring");
     // said aloud, for a screen reader may not read the button's new name
     await expect(controls.locator('[aria-live="polite"]')).toHaveText("Winter");
-    // the ring closes round it, in TURN_HOLD_MS, as it waits for another tap
-    await expect(ring).toBeVisible();
-    expect(await ring.evaluate((el) => getComputedStyle(el.querySelector("circle")!).animationDuration)).toBe(`${TURN_HOLD_MS / 1000}s`);
+    // nothing drawn round it to wait out
+    await expect(drawnRound).toHaveCount(0);
+    // the season waits only as long as the glyph takes to turn in
+    const turnMs = await controls
+      .locator(".season-turn-glyphs > span[data-on]")
+      .evaluate((glyph) => parseFloat(getComputedStyle(glyph).animationDuration) * 1000);
+    expect(turnMs).toBeGreaterThan(0);
+    expect(TURN_HOLD_MS).toBeGreaterThanOrEqual(turnMs);
+    expect(TURN_HOLD_MS).toBeLessThanOrEqual(turnMs + 300);
     await runClock(page, TURN_HOLD_MS - 300);
     await expect(html(page)).toHaveAttribute("data-season", "autumn");
 
-    // Another tap, in time: on to spring, its wait starting again.
+    // Another tap, in time: on to spring, its wait starting again, and
+    // spring chosen the moment it is over.
     await turnButton(page).click();
     expect(await glyphShown(page)).toBe("spring");
-    await runClock(page, TURN_HOLD_MS - 300);
+    await runClock(page, TURN_HOLD_MS - 1);
     await expect(html(page)).toHaveAttribute("data-season", "autumn");
-    await runClock(page, 400);
+    await runClock(page, 1);
     await expect(html(page)).toHaveAttribute("data-season", "spring");
-    await expect(ring).toHaveCount(0);
+    await expect(drawnRound).toHaveCount(0);
     // one change, to spring: winter, passed on the way, was never chosen
     expect(await seasons()).not.toContain("winter");
     expect(await seasons()).toContain("spring");
@@ -918,7 +929,7 @@ test.describe("the picker", () => {
     const before = (await seasons()).length;
     for (let tap = 0; tap < 4; tap++) await turnButton(page).click();
     expect(await glyphShown(page)).toBe("spring");
-    await expect(ring).toHaveCount(0);
+    await expect(drawnRound).toHaveCount(0);
     await runClock(page, TURN_HOLD_MS * 2);
     await expect(html(page)).toHaveAttribute("data-season", "spring");
     expect((await seasons()).length).toBe(before);

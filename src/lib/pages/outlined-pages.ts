@@ -110,11 +110,23 @@ const art: Outline = {
   ],
 };
 
-/** Work (src/app/work): the intro, then each theme, its intro. A Work row's
+/** Work (src/app/work): the intro, then each theme, its intro, and the
+ *  postscript, its line and a `Link:` line, its link's words, as the About
+ *  page's is (./page-about.ts): its heading only names it (the pencilled mark
+ *  stays its Site Copy row), and it is known by its name alone, so a heading
+ *  of hers after the themes that names nothing is not read into it. A Work row's
  *  Theme names its chapter by these titles (src/lib/pages/work-words.ts, filedUnder). */
 const work: Outline = {
   opening: [text("portfolio.ui.intro")],
-  sections: THEMES.map((theme) => titled(themeKey(theme.id, "title"), text(themeKey(theme.id, "intro")))),
+  sections: [
+    ...THEMES.map((theme) => titled(themeKey(theme.id, "title"), text(themeKey(theme.id, "intro")))),
+    {
+      names: ["portfolio.ui.ps.mark"],
+      also: ["P.S.", "PS", "Postscript"],
+      byName: true,
+      pieces: [text("portfolio.ui.ps.line"), field("portfolio.ui.ps.link", ["Link"])],
+    },
+  ],
 };
 
 /**

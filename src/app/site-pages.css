@@ -217,9 +217,10 @@
 .pg-about .pg-updated {
   text-align: center;
 }
-/* The postscript that ends the page: a flourish, "P.S." pencilled in her
-   hand (the pencil's own colour, which turns with the season), one line in
-   italic, Field Notes' intro under it, and the way there */
+/* The postscript that ends the About and Work pages (Postscript.tsx): a
+   flourish, "P.S." pencilled in her hand (the pencil's own colour, which
+   turns with the season), one line in italic, the other page's own words
+   under it, and the way there */
 .pg-ps {
   text-align: center;
 }

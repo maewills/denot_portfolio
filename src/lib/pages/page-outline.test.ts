@@ -74,6 +74,22 @@ describe("a part's heading", () => {
     expect(Object.values(past.slots)).not.toContain("Private.");
   });
 
+  it("reads the Work page's postscript by its name alone: its line and its link's words, as the About page's", () => {
+    const themes = THEMES.flatMap((theme) => [h2(theme.title), p(`${theme.id} intro.`)]);
+    const words = read("work", [...themes, h2("P.S."), p("The author has a page too."), p("Link: Meet her")]).slots;
+    expect(words).toMatchObject({ "portfolio.ui.ps.line": "The author has a page too.", "portfolio.ui.ps.link": "Meet her" });
+    // the heading only names it: the pencilled mark stays its Site Copy row
+    expect(words).not.toHaveProperty("portfolio.ui.ps.mark");
+    // by its other names, wherever it is
+    expect(read("work", [h2("Postscript"), p("Ahead of the rest.")]).slots).toEqual({ "portfolio.ui.ps.line": "Ahead of the rest." });
+    // and as Site Copy rewords its mark
+    expect(read("work", [h2("PPS"), p("Again.")], { "portfolio.ui.ps.mark": "PPS" }).slots).toEqual({ "portfolio.ui.ps.line": "Again." });
+    // never by its place: a heading of hers after the themes that names nothing stays hers alone
+    const hers = read("work", [...themes, h2("Notes to self"), p("Private."), p("Link: Mine")]).slots;
+    expect(Object.keys(hers).filter((key) => key.startsWith("portfolio.ui.ps."))).toEqual([]);
+    expect(Object.values(hers)).not.toContain("Private.");
+  });
+
   it("knows a part by its other names", () => {
     expect(read("sponsor", [h2("Thank you"), p("Thanks, all.")]).slots).toEqual({ "support.ui.thanks": "Thanks, all." });
     expect(read("home", [h2("Experience design"), p("Title: Makes")]).slots).toEqual({ "xd.title": "Makes" });
@@ -524,6 +540,16 @@ describe("the bodies written", () => {
     const art = written("art");
     expect(art.filter((line) => line.startsWith("heading_2"))).toEqual([`heading_2: ${code("art.ui.drawings.heading")}`, ...SECTIONS.map((section) => `heading_2: ${section.title}`)]);
     expect(art.filter((line) => line.startsWith("heading_3"))).toEqual(drawingsWithWords(makeT(DEFAULT_COPY)).map((drawing) => `heading_3: ${drawing.caption}`));
-    expect(written("work").filter((line) => line.startsWith("heading_2"))).toEqual(themesWithWords(makeT(DEFAULT_COPY)).map((theme) => `heading_2: ${theme.title}`));
+    // and the Work page's postscript after its themes, its mark the heading, its line under it
+    const work = written("work");
+    expect(work.filter((line) => line.startsWith("heading_2"))).toEqual([
+      ...themesWithWords(makeT(DEFAULT_COPY)).map((theme) => `heading_2: ${theme.title}`),
+      `heading_2: ${code("portfolio.ui.ps.mark")}`,
+    ]);
+    expect(work.slice(-3)).toEqual([
+      `heading_2: ${code("portfolio.ui.ps.mark")}`,
+      `paragraph: ${code("portfolio.ui.ps.line")}`,
+      `paragraph: Link: ${code("portfolio.ui.ps.link")}`,
+    ]);
   });
 });

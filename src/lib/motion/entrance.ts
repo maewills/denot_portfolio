@@ -53,7 +53,7 @@ export const ENTER_PROPERTY = "--enter";
  */
 export const NO_SCRIPT_CSS: Markup = madeHere(
   `[data-entrance]{${ENTER_PROPERTY}:1!important}` +
-  ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both!important}" +
+  ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both,heroNightFoot 1.2s ease-out 1.8s both!important}" +
   ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}",
 );
 

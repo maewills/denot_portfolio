@@ -612,6 +612,64 @@ test.describe("Selected Work on a phone", () => {
     }
   });
 
+  test("the numerals have a row to themselves under the book, never running under the arrows, however many works Notion holds", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [430, 390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await openBook(page);
+      // The stand-in has five works; Notion can hold more (a ticked Work row
+      // is live). Numerals are added for the sixth to the ninth, as a longer
+      // book would draw them, to measure where they fall.
+      for (const works of [5, 6, 9]) {
+        const laid = await folio(page).evaluate((el, works) => {
+          const numerals = el.querySelector("ol")!;
+          const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+          while (numerals.children.length < works) {
+            const more = numerals.lastElementChild!.cloneNode(true) as HTMLElement;
+            more.querySelector("button")!.removeAttribute("aria-current");
+            more.querySelector("button")!.firstChild!.textContent = roman[numerals.children.length];
+            numerals.append(more);
+          }
+          const box = (node: Element) => {
+            const { left, right, top, bottom, width, height } = node.getBoundingClientRect();
+            return { left, right, top, bottom, width, height };
+          };
+          const shown = (node: Element) => (node as HTMLElement).offsetParent !== null;
+          return {
+            numerals: [...numerals.querySelectorAll("button")].map(box),
+            arrows: [...el.querySelectorAll('button[aria-label$="page"]')].filter(shown).map(box),
+            hint: box([...el.querySelectorAll("p")].find((p) => shown(p) && /swipe/i.test(p.textContent ?? ""))!),
+          };
+        }, works);
+        const at = `${works} works at ${width}px`;
+        const apart = (a: typeof laid.hint, b: typeof laid.hint) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5;
+        expect(laid.numerals, at).toHaveLength(works);
+        expect(laid.arrows, at).toHaveLength(2);
+        for (const numeral of laid.numerals) {
+          // each still a whole 44 px target, on the screen
+          expect(numeral.width, at).toBeGreaterThanOrEqual(44);
+          expect(numeral.height, at).toBeGreaterThanOrEqual(44);
+          expect(numeral.left, at).toBeGreaterThanOrEqual(0);
+          expect(numeral.right, at).toBeLessThanOrEqual(width);
+          for (const arrow of laid.arrows) expect(apart(numeral, arrow), at).toBe(true);
+        }
+        for (const [i, numeral] of laid.numerals.entries()) for (const other of laid.numerals.slice(i + 1)) expect(apart(numeral, other), at).toBe(true);
+        // the arrows, below the numerals, either side of the hint
+        const [prev, next] = laid.arrows;
+        const lowest = Math.max(...laid.numerals.map((n) => n.bottom));
+        expect(prev.top, at).toBeGreaterThanOrEqual(lowest - 0.5);
+        expect(prev.right, at).toBeLessThanOrEqual(laid.hint.left + 0.5);
+        expect(next.left, at).toBeGreaterThanOrEqual(laid.hint.right - 0.5);
+        expect(Math.round(prev.top), at).toBe(Math.round(next.top));
+        expect(prev.left, at).toBeGreaterThanOrEqual(0);
+        expect(next.right, at).toBeLessThanOrEqual(width);
+        // and a book of five or six works keeps its numerals on one line
+        if (works <= 6) expect(new Set(laid.numerals.map((n) => Math.round(n.top))).size, at).toBe(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+    }
+  });
+
   test("a case study takes the whole screen, and Back returns to the same work", async ({ page }) => {
     await openBook(page);
     await folio(page).getByRole("button", { name: "Next page", exact: true }).click();

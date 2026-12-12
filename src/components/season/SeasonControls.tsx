@@ -65,8 +65,8 @@ type Turned = { to: Season; tap: number } | null;
 
 /**
  * On a phone, the one glyph's turning: each tap turns it on to the next
- * season, and once it has waited TURN_HOLD_MS for another tap its season is
- * chosen. Turned all the way round, back to the season in place, there is
+ * season, and once it has turned, TURN_HOLD_MS with no other tap, its season
+ * is chosen. Turned all the way round, back to the season in place, there is
  * nothing to choose. A change of season, by this picker or anything else,
  * settles it there.
  */
@@ -101,8 +101,6 @@ function useShown(shown: Season) {
   return glyphs;
 }
 
-const HOLD_STYLE = { "--hold": `${TURN_HOLD_MS}ms` } as CSSProperties;
-
 /**
  * The season picker, in the nav's bar at every width (docs/seasons.md,
  * "What a visitor sees"). On a desktop, the four glyphs, bare: the season
@@ -110,8 +108,8 @@ const HOLD_STYLE = { "--hold": `${TURN_HOLD_MS}ms` } as CSSProperties;
  * its name under it to a pointer or the keyboard, and is a radio, `id`
  * naming their group. On a phone, one glyph, the season shown, a 44 px
  * target: each tap turns it on to the next, four dots under it saying which
- * of the four it is, and a ring closes round it as it waits for another tap
- * before its season is chosen (`useTurn`). Both invite a visitor who has
+ * of the four it is, and its season is chosen as soon as it has turned,
+ * unless another tap comes first (`useTurn`). Both invite a visitor who has
  * never used it to try it (`useSeasonInvite`): the desktop's glyphs lift in
  * turn, the dot running under them; the phone's glyph turns through the
  * seasons and home again.
@@ -171,11 +169,6 @@ export function SeasonControls({ id, words, bookmark = false }: { id: string; wo
               </span>
             ))}
           </span>
-          {turned && (
-            <svg key={turned.tap} className="season-ring" viewBox="0 0 44 44" style={HOLD_STYLE} aria-hidden="true">
-              <circle cx="22" cy="22" r="20" pathLength="100" />
-            </svg>
-          )}
           <span className="season-dots" aria-hidden="true">
             {SEASONS.map((option) => (
               <i key={option} data-on={glyphs.on === option ? "" : undefined} />

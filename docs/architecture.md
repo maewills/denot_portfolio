@@ -61,7 +61,8 @@ draws the bookplate into the brand's files at build time.
 The page's chrome is in `chrome` (the nav and its links, the footer, the page
 frame), and the cookie banner and its settings button in `consent`. Small
 pieces any page may use sit at the root (`Reveal`, `Markup`, `JsonLd`,
-`SocialIcon`, the Ko-fi popup, the legal page). Each part of the site has a
+`SocialIcon`, the Ko-fi popup, the legal page, the postscript that ends the
+About and Work pages). Each part of the site has a
 folder: `home`, `folio` and `case-study` (the work), `art`, `field-notes`,
 `links`, `season`, `ornaments`. `work-parts` holds the pieces the book, the
 studies and the Work page all draw (the screenshot frames, the paragraphs,
