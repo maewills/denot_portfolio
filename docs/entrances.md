@@ -83,7 +83,17 @@ turns `--enter` to 1 over 0.8 s, starting 8 s after it is drawn
 (`ENTER_ANYWAY_MS`, `ENTER_ANYWAY_FADE_MS`). Where script has taken a piece
 over, its inline style wins and the clock changes nothing. Where it never
 came, the piece fades in. The hero's night (`.hero-overlay`, at
-`1 - --enter`) and moon (`.hero-moon`) lift with the same clock. The
+`1 - --enter`) and moon (`.hero-moon`) lift with the same clock.
+
+**The night's foot.** As the hero's night lifts, its foot fades out over
+the lowest 40% of the hero (`--night-foot`, a registered percentage in the
+night's mask; `NIGHT_FOOT` in `Hero.tsx`): by GSAP on a desktop, in 2 s of
+its 5.5 s lift; by `heroNightFoot` on a touch screen, in 1.2 s from the
+start of the fade; with the clock, and with scripting off, alongside it.
+Ended square at the hero's foot, a page scrolled while the night was
+lifting showed it as a hard line over the paper below. While the night
+holds it is whole, so it is the night a change of season falls to (below).
+(Until 12 December 2026 it was square to the end.) The
 lightbulb's nudge keeps the clock first in its `animation`, so the nudge
 does not stop it (`seasons.css`).
 

@@ -32,6 +32,15 @@ const REVEAL_MS = 1000;
  */
 const REVEAL_AT = [2800, 3100, 3400, 3700, 4000, 4300];
 
+/**
+ * How far up from the hero's foot its night fades out once it starts to
+ * lift (--night-foot, globals.css, which says the same for a touch screen):
+ * ended square at the hero's foot, a page scrolled while the night was
+ * lifting showed it as a hard line over the paper below. Whole while the
+ * night holds, so it opens on the night a change of season fell to.
+ */
+export const NIGHT_FOOT = "40%";
+
 /** If the opening has not finished by now (ms), everything is shown anyway. */
 const SAFETY_MS = 8000;
 
@@ -46,7 +55,8 @@ function unclip(el: HTMLElement) {
 /** Everything is simply there: no opening, or one that failed or ran too long. */
 function showAll(night: Part, parts: readonly Part[]) {
   if (night) {
-    night.style.transition = "opacity 1.5s ease-out";
+    night.style.transition = "opacity 1.5s ease-out, --night-foot 1s ease-out";
+    night.style.setProperty("--night-foot", NIGHT_FOOT);
     night.style.opacity = "0";
     night.style.pointerEvents = "none";
   }
@@ -134,7 +144,7 @@ export function Hero({ words }: { words: Words }) {
     const playOpening = () => {
       const ctx = gsap.context(() => {
         try {
-          gsap.set(overlayRef.current, { opacity: 1 });
+          gsap.set(overlayRef.current, { opacity: 1, "--night-foot": "0%" });
           gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
           gsap.set(subheadRef.current, { opacity: 0, y: 24 });
           gsap.set(bodyRef.current, { opacity: 0, y: 28 });
@@ -157,6 +167,8 @@ export function Hero({ words }: { words: Words }) {
           // the night lifts slowly; the prehead wipes in left to right; the
           // title's letters cascade up from below
           tl.to(overlayRef.current, { opacity: 0, duration: 5.5, ease: "power2.inOut" }, 0);
+          // its foot fading out as it starts to lift, so no line shows where the hero ends
+          tl.to(overlayRef.current, { "--night-foot": NIGHT_FOOT, duration: 2, ease: "power2.out" }, 0);
           tl.to(preheadRef.current, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9 }, 0.6);
           tl.to(
             split.chars,

@@ -47,8 +47,11 @@ vi.mock("./MoonMinimal", () => ({ MoonMinimal: () => null }));
 vi.mock("@/components/home/TitleFlight", () => ({ TitleFlight: () => null }));
 vi.mock("@/components/season/Decorations", () => ({ Decorations: () => null }));
 
+import postcss from "postcss";
+
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
-import { Hero } from "./Hero";
+import { keyframes, media, property, rule, stylesheet } from "@/test/css";
+import { Hero, NIGHT_FOOT } from "./Hero";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -103,6 +106,8 @@ describe("the hero's opening", () => {
     expect(pieces(container)).toHaveLength(6);
     for (const el of pieces(container)) expect(el.style.opacity).toBe("1");
     expect(container.querySelector<HTMLElement>(".hero-overlay")?.style.opacity).toBe("0");
+    // its foot fading out as it goes, so no line shows where the hero ends
+    expect(container.querySelector<HTMLElement>(".hero-overlay")?.style.getPropertyValue("--night-foot")).toBe(NIGHT_FOOT);
     expect(g.context).not.toHaveBeenCalled();
   });
 
@@ -145,6 +150,22 @@ describe("the hero's opening", () => {
     expect(g.killAll).not.toHaveBeenCalled();
   });
 
+  it("feathers the night's foot as it starts to lift, from whole, on a pointer screen", async () => {
+    const { gsap } = await import("@/lib/gsap");
+    const overlay = (target: unknown) => (target as Element | null)?.classList?.contains("hero-overlay");
+    render(<Hero words={DEFAULT_COPY} />);
+    fontsArrive();
+    await vi.advanceTimersByTimeAsync(0);
+    const set = vi.mocked(gsap.set).mock.calls.find(([target]) => overlay(target));
+    expect(set?.[1]).toMatchObject({ opacity: 1, "--night-foot": "0%" });
+    const tweens = vi.mocked(gsap.timeline().to).mock.calls.filter(([target]) => overlay(target)).map(([, vars]) => vars as unknown as Record<string, unknown>);
+    const fade = tweens.find((vars) => "opacity" in vars)!;
+    const foot = tweens.find((vars) => "--night-foot" in vars)!;
+    expect(foot["--night-foot"]).toBe(NIGHT_FOOT);
+    // feathered well before the night has gone, so a page scrolled meanwhile shows no line
+    expect(foot.duration as number).toBeLessThan((fade.duration as number) / 2);
+  });
+
   it("never starts when the page is left before the fonts arrive", async () => {
     const { unmount } = render(<Hero words={DEFAULT_COPY} />);
     unmount();
@@ -157,6 +178,29 @@ describe("the hero's opening", () => {
     const { container } = render(<Hero words={DEFAULT_COPY} />);
     await vi.advanceTimersByTimeAsync(8000);
     for (const el of pieces(container)) expect(el.style.opacity).toBe("1");
+  });
+});
+
+describe("the night's foot in the stylesheet", () => {
+  const sheet = stylesheet("src/app/globals.css");
+
+  it("is whole until the night lifts, then fades out over NIGHT_FOOT of the hero, on a touch screen too", () => {
+    const night = rule(sheet, ".hero-overlay");
+    expect(night["mask-image"]).toBe("linear-gradient(to bottom, #000 calc(100% - var(--night-foot)), transparent)");
+    expect(night["-webkit-mask-image"]).toBe(night["mask-image"]);
+    // a number that animates, from 0: whole as the page opens, as the night a season change fell to is
+    expect(property(sheet, "--night-foot")).toEqual({ syntax: '"<percentage>"', inherits: "false", "initial-value": "0%" });
+    expect(keyframes(sheet, "heroNightFoot")).toEqual([
+      { at: "from", declarations: { "--night-foot": "0%" } },
+      { at: "to", declarations: { "--night-foot": NIGHT_FOOT } },
+    ]);
+    // on a touch screen it starts with the fade and is done well before it
+    const touch = rule(media(sheet, "(pointer: coarse)"), ".hero-overlay").animation;
+    const [fade, feather] = postcss.list.comma(touch);
+    expect(fade).toMatch(/^heroOverlayFade 3s .* 1\.8s forwards$/);
+    expect(feather).toMatch(/^heroNightFoot 1\.2s .* 1\.8s forwards$/);
+    // and with the clock, if script never came, it goes with the night
+    expect(rule(media(sheet, "(prefers-reduced-motion: no-preference)"), '[data-entrance="motion"] .hero-overlay')["--night-foot"]).toBe(`calc(var(--enter) * ${NIGHT_FOOT})`);
   });
 });
 
