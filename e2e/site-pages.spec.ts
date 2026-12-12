@@ -196,6 +196,67 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await context.close();
   });
 
+  test("the work page ends on a postscript, as the about page does, that leads to About: her tagline as About has it under its line", async ({ page }) => {
+    // her tagline, as her About page's title page says it
+    await page.goto("/about");
+    const tagline = (await page.locator("main .pg-title-foot .page-intro").innerText()).trim();
+    expect(tagline.length).toBeGreaterThan(0);
+
+    await page.goto("/work");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    await expect(ps).toHaveCount(1);
+    // after every chapter: the book's last page
+    const after = await ps.evaluate((el) => [...document.querySelectorAll("main .pg-chapter")].every((chapter) => chapter.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(after).toBe(true);
+    await expect(page.getByRole("region", { name: DEFAULT_COPY["portfolio.ui.ps.line"] })).toBeVisible();
+    await expect(ps.locator(".pg-ps-note")).toHaveText(tagline);
+    // the mark in the season's pencil, written in as it is seen, as the about page's is
+    const mark = ps.locator(".pg-ps-hand");
+    await expect(mark).toHaveText(DEFAULT_COPY["portfolio.ui.ps.mark"]);
+    await expect(mark).toHaveAttribute("data-write", "waiting");
+    await mark.scrollIntoViewIfNeeded();
+    await expect(mark).toHaveAttribute("data-write", "written");
+    const colours = await mark.evaluate((el) => {
+      const span = el.appendChild(document.createElement("span"));
+      span.style.color = "var(--color-ash)";
+      const pencil = getComputedStyle(span).color;
+      span.remove();
+      return { mark: getComputedStyle(el).color, pencil };
+    });
+    expect(colours.mark).toBe(colours.pencil);
+    // set down the middle of the column, as the about page's is
+    const middle = async (selector: string) => ps.locator(selector).evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return Math.round(box.left + box.width / 2);
+    });
+    const line = await middle(".pg-ps-line");
+    expect(Math.abs((await middle(".pg-ps-link")) - line)).toBeLessThanOrEqual(2);
+    expect(Math.abs((await middle(".orn-flourish")) - line)).toBeLessThanOrEqual(2);
+    // one way on, to About
+    const link = ps.getByRole("link", { name: DEFAULT_COPY["portfolio.ui.ps.link"] });
+    await expect(ps.locator("a")).toHaveCount(1);
+    await expect(link).not.toHaveAttribute("target");
+    await link.click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator("main .pg-title-foot .page-intro")).toHaveText(tagline);
+  });
+
+  test("the work page's postscript is simply there with motion reduced, and fits a phone", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/work");
+    await hydrated(page);
+    const ps = page.locator("main section.pg-ps");
+    await ps.scrollIntoViewIfNeeded();
+    await expect(ps.locator(".pg-ps-hand")).toHaveAttribute("data-write", "plain");
+    await expect(ps.locator(".pg-ps-line")).toBeVisible();
+    await expect(ps.getByRole("link", { name: DEFAULT_COPY["portfolio.ui.ps.link"] })).toBeInViewport();
+    expect(await wordsPastTheEdge(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await context.close();
+  });
+
   test("the work page leads every piece of work to its case study, the client work low key and with no figures", async ({ page, request }) => {
     await page.goto("/work");
     // a case study is a way in to its own page

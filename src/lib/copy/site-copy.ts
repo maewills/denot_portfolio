@@ -470,6 +470,12 @@ const WRITTEN = {
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
   "portfolio.ui.client": "Client",
+  // The postscript that ends the page, as the About page's does: her hand's
+  // mark, a line, and the way to About. The note under the line is her own
+  // tagline (profile.tagline), so the two pages never disagree.
+  "portfolio.ui.ps.mark": "P.S.",
+  "portfolio.ui.ps.line": "The hand behind these pages has a page of her own.",
+  "portfolio.ui.ps.link": "About the author",
 
   // The Art page (src/app/art); its drawings and sections are art.* (profile.ts)
   "art.ui.label": "Art",

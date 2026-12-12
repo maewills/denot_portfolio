@@ -30,8 +30,8 @@ export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "book.project
 /** The CV page. */
 export const CV_SLOTS = ["cv.", "profile.", "meta.site.author"] as const;
 
-/** The Work page: its chapters and entries, the book's work in them, and the pictures' words. */
-export const WORK_SLOTS = ["portfolio.", "book.project.", "study.shot.", "meta.site.author"] as const;
+/** The Work page: its chapters and entries, the book's work in them, the pictures' words, and her tagline under its postscript. */
+export const WORK_SLOTS = ["portfolio.", "book.project.", "study.shot.", "meta.site.author", "profile.tagline"] as const;
 
 /** The Art page. */
 export const ART_SLOTS = ["art.", "meta.site.author"] as const;
