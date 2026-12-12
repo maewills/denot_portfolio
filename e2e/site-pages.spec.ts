@@ -379,6 +379,38 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect((await request.get("/about", { maxRedirects: 0 })).status()).toBe(200);
     // the analytics proxy is never sent elsewhere (skipTrailingSlashRedirect, next.config.ts)
     expect((await request.get("/ingest/e/", { maxRedirects: 0 })).status()).not.toBe(308);
+    // the home page answers at /index too (Next's name for it), and leads to / for good
+    const index = await request.get("/index", { maxRedirects: 0 });
+    expect(index.status()).toBe(308);
+    expect(index.headers().location).toBe("/");
+  });
+
+  test("every address in the sitemap is one Google can file: 200, indexable, and one canonical, its own", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+    expect(addresses.length).toBeGreaterThan(10);
+    for (const address of addresses) {
+      const path = new URL(address).pathname;
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      const html = await response.text();
+      const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+      // Next writes the home page's as the bare origin, which is the same address
+      expect(canonicals.map((c) => (c === "https://denot.app" ? "https://denot.app/" : c)), path).toEqual([address]);
+      expect(html, path).not.toMatch(/<meta name="robots" content="[^"]*noindex/);
+      expect(response.headers()["x-robots-tag"] ?? "", path).not.toContain("noindex");
+    }
+  });
+
+  test("an address with no page answers 404, is kept out of search, and names no canonical", async ({ request }) => {
+    for (const path of ["/no-such-page", "/work/no-such-work", "/field-notes/no-such-note", "/field-notes/tag/no-such-tag"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      const html = await response.text();
+      expect(html, path).toMatch(/<meta name="robots" content="noindex/);
+      // a 404 pointing its canonical at the home page would be a mixed signal (src/lib/seo/metadata.ts)
+      expect(html, path).not.toContain('rel="canonical"');
+    }
   });
 
   test("every page refuses to be framed, keeps its referrer to its own address and names its file types (next.config.ts)", async ({ request }) => {
@@ -402,6 +434,8 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
       url: "https://denot.app/work/starboard",
       creator: { "@id": "https://denot.app/#megan-williams" },
       dateCreated: "2026",
+      // the app as starboardmanifest.com describes it, by the id it gives it
+      about: { "@id": "https://www.starboardmanifest.com/#app" },
     });
     // the study's pictures are Notion's, at this site's address
     expect((work.image as string[]).every((url) => url.startsWith("https://denot.app/"))).toBe(true);
@@ -421,6 +455,9 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     // a page about her names her profiles as hers, and not her app's site
     const person = graph.find((node) => node["@type"] === "Person")!;
     expect(person.sameAs).not.toContain("https://www.starboardmanifest.com");
+    // the graph on every page is the site, the studio and Megan, and no app: Google
+    // would read one as an invalid Software App item on every page
+    expect(graph.map((node) => node["@type"])).toEqual(["WebSite", "Organization", "Person"]);
   });
 
   test("the paintings' PNG addresses land on their WebP for good, and no page names its server", async ({ request }) => {

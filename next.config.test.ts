@@ -101,6 +101,10 @@ describe("the redirects for moved and doubled addresses", () => {
     expect(match("/api/revalidate/")).toBe(false);
     expect(config.skipTrailingSlashRedirect).toBe(true);
   });
+
+  it("give the home page one address: /index, which Next answers with the home page, leads to / for good", async () => {
+    expect(await rules()).toContainEqual({ source: "/index", destination: "/", permanent: true });
+  });
 });
 
 /** Where /ingest sends `asked` (the address PostHog is sent, path and all),

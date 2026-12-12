@@ -85,7 +85,10 @@ export function siteMetadata(content: Pick<SiteContent, "copy" | "pictures">): M
     metadataBase: new URL(SITE_URL),
     title: t("meta.site.title"),
     description: t("meta.site.description"),
-    alternates: { canonical: "/" },
+    // No canonical here. Every page inherits this, so a canonical of "/" would
+    // tell Google that any page which sets none (the 404, the style sample) is
+    // a copy of the home page. Each page names its own address (pageMetadata,
+    // sitePageMetadata, studyMetadata, and the Field Notes pages).
     // No icons here: src/app/favicon.ico, icon.svg and apple-icon.png are the
     // stamp's (docs/brand.md), and Next writes their links itself.
     keywords: commaList(t("meta.site.keywords")),

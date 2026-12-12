@@ -26,6 +26,10 @@ beforeEach(() => vi.stubEnv("MEDIA_SIGNING_KEY", "metadata-test"));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the site's metadata", () => {
+  it("names no canonical, so a page that sets none (the 404, the style sample) is never filed as the home page", () => {
+    expect(siteMetadata(NONE)).not.toHaveProperty("alternates");
+  });
+
   it("names the studio and Megan, with no Notion", () => {
     const meta = siteMetadata(NONE);
     expect(meta.metadataBase?.toString()).toBe("https://denot.app/");
@@ -33,7 +37,6 @@ describe("the site's metadata", () => {
       metadataBase: undefined,
       title: "Denot · AppCraft for the Strange, by Megan Aileen Williams",
       description: "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
-      alternates: { canonical: "/" },
       keywords: [
         "Megan Aileen Williams",
         "Megan Williams",
@@ -273,18 +276,13 @@ describe("the structured data", () => {
             "https://bsky.app/profile/maewills.bsky.social",
           ],
         },
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://www.starboardmanifest.com/#app",
-          name: "Starboard Manifest",
-          url: "https://www.starboardmanifest.com",
-          applicationCategory: "LifestyleApplication",
-          operatingSystem: "iOS, Android, Web",
-          author: { "@id": "https://denot.app/#megan-williams" },
-          publisher: { "@id": "https://denot.app/#organization" },
-        },
       ],
     });
+  });
+
+  it("names only the site, the studio and Megan: a node here is on every page, so an app here would be on /privacy too", () => {
+    const types = structuredData({})["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["WebSite", "Organization", "Person"]);
   });
 
   it("takes Notion's words", () => {
@@ -334,6 +332,16 @@ describe("a case study's structured data (studyJsonLd)", () => {
     expect(work).not.toHaveProperty("genre");
     expect(work).not.toHaveProperty("image");
     expect(work).not.toHaveProperty("sameAs");
+    expect(work).not.toHaveProperty("about");
+  });
+
+  it("names the work by the id its own site gives it, and leaves describing it to that site", () => {
+    const [work] = studyJsonLd({}, { ...facts, site: "https://example.com/", about: "https://example.com/#app" }) as Record<string, unknown>[];
+    expect(work.about).toEqual({ "@id": "https://example.com/#app" });
+  });
+
+  it("names Starboard by the id starboardmanifest.com gives the app", () => {
+    expect(projects.find((project) => project.id === "starboard")?.site?.graphId).toBe("https://www.starboardmanifest.com/#app");
   });
 
   it("takes Notion's words for the trail", () => {

@@ -35,8 +35,6 @@ const WRITTEN = {
   "jsonld.organization.legalName": "Denot LTD",
   "jsonld.organization.description": "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites and digital worlds.",
   "jsonld.person.locality": "London",
-  "jsonld.app.name": "Starboard Manifest",
-  "jsonld.app.os": "iOS, Android, Web",
 
   // The top nav (Nav.tsx, nav-links.ts)
   "nav.links.intro": "Intro",

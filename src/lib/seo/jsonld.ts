@@ -2,7 +2,9 @@
  * Structured data for the pages about Megan: each page says which person it
  * is about, in the words of its Site Copy slots. The person herself is
  * described once (personJsonLd), and every page's graph (structuredData,
- * layout.tsx) names the site, Denot and Starboard around her.
+ * layout.tsx) names the site and Denot around her. A work with structured
+ * data of its own on its own site is named there, by the id that site gives
+ * it, from its case study (studyJsonLd's `about`).
  */
 import { projects, workUrl } from "@/lib/site/projects";
 import { commaList } from "@/lib/seo/metadata";
@@ -13,7 +15,7 @@ import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
-import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, LOGO, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, STARBOARD_ID, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
+import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, LOGO, ORGANIZATION_ID, PERSON, PERSON_ID, SAME_AS, WEBSITE_ID, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/display-widths";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
@@ -152,6 +154,9 @@ export type StudyFacts = {
   year?: string;
   /** The live work, which the study links out to. */
   site?: string;
+  /** The id the work's own site gives it in its structured data
+   *  (ProjectSite.graphId), so the two sites' graphs name one thing. */
+  about?: string;
   /** Its pictures, as the study shows them. */
   pictures: readonly ProjectShot[];
 };
@@ -186,6 +191,8 @@ export function studyJsonLd(copy: SiteCopy, work: StudyFacts) {
       ...(work.pictures.length ? { image: work.pictures.map(pictureAddress) } : {}),
       // the work's own website names it as nothing else does
       ...(work.site ? { sameAs: [work.site] } : {}),
+      // what the case study is about, as the work's own site describes it
+      ...(work.about ? { about: { "@id": work.about } } : {}),
       inLanguage: "en",
     },
     breadcrumbJsonLd(copy, [
@@ -311,16 +318,12 @@ export function structuredData(copy: SiteCopy, portrait?: string) {
         // naming it here would tell a search engine Denot and Megan are one.
       },
       personJsonLd(copy, portrait ? { image: portrait } : {}),
-      {
-        "@type": "SoftwareApplication",
-        "@id": STARBOARD_ID,
-        name: t("jsonld.app.name"),
-        url: "https://www.starboardmanifest.com",
-        applicationCategory: "LifestyleApplication",
-        operatingSystem: t("jsonld.app.os"),
-        author: { "@id": PERSON_ID },
-        publisher: { "@id": ORGANIZATION_ID },
-      },
+      // No app here. A node in this graph is on every page, so Starboard as a
+      // SoftwareApplication was one on /privacy too: not what that page is
+      // about, and an invalid Software App item in Search Console on every page
+      // (Google asks an app for its price and its ratings, which this site
+      // does not show). Starboard's own site describes the app; its case study
+      // points at that node by its id (StudyFacts.about).
     ],
   };
 }

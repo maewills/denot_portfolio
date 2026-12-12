@@ -14,9 +14,19 @@ import { projects } from "@/lib/site/projects";
 import { DEVICES, shotAlt, shotsFor, type Device, type WorkShots } from "@/lib/site/shots";
 import { siteOf } from "@/lib/site/web-address";
 import { itemsOf, type Reader } from "./reader";
-import type { Project } from "@/lib/site/project-types";
+import type { Project, ProjectSite } from "@/lib/site/project-types";
 
 export type ProjectKey = `book.project.${string}`;
+
+/**
+ * The site's own id for the work (ProjectSite.graphId) belongs to the code's
+ * address: kept while Notion's link still goes to that site, dropped when it
+ * goes elsewhere, whose structured data would not know the id.
+ */
+function withGraphId(site: ProjectSite | undefined, own: ProjectSite): ProjectSite | undefined {
+  if (!site || !own.graphId) return site;
+  return new URL(site.url).host === new URL(own.url).host ? { ...site, graphId: own.graphId } : site;
+}
 
 /** A project's lists: each item is `<list>.<n>`, from 1. */
 export type ProjectList = "decision" | "outcome" | "note" | "stack";
@@ -110,7 +120,7 @@ export function projectsWithWords(t: Reader<ProjectKey>, { list = projects, shot
       next: t(k("next")),
       shotCaption: t(k("shotCaption")),
       stack: each(p.stack, "stack"),
-      site: p.site ? siteOf(t(k("url")), t(k("site"))) : undefined,
+      site: p.site ? withGraphId(siteOf(t(k("url")), t(k("site"))), p.site) : undefined,
       shots: shotsFor(p.shots, shots[p.id], (device) => t(k(`shot.${device}`))),
     };
   });

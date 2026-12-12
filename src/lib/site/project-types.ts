@@ -19,6 +19,11 @@ export type ProjectSite = {
   url: string;
   /** How the link names it, after "Visit": "starboardmanifest.com". */
   label: string;
+  /** The `@id` the site gives the work in its own structured data, when it
+   *  has one: the case study's structured data names the work by it
+   *  (studyJsonLd), and leaves describing it to that site. Check the live
+   *  site before setting it, and change it if the site changes its own. */
+  graphId?: string;
 };
 
 export type Project = {

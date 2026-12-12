@@ -146,6 +146,9 @@ const nextConfig: NextConfig = {
       // would do this itself but for skipTrailingSlashRedirect (above), which
       // PostHog's /ingest/ paths need; those and the API's are left alone.
       { source: TRAILING_SLASH, destination: "/:path", permanent: true },
+      // The home page answers at /index too (Next's name for the root page),
+      // a second copy of it; it leads to / for good.
+      { source: "/index", destination: "/", permanent: true },
       ...MOVED_FILES.map(([from, to]) => ({ source: encodeURI(`/${from}`), destination: `/${to}`, permanent: true })),
     ];
   },

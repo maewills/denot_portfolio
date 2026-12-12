@@ -174,7 +174,12 @@ describe("where the work links out", () => {
 
   it("is the code's, unchanged, when nothing is set in Notion", () => {
     const t = reader({});
-    for (const project of projectsWithWords(t)) expect(project.site, project.id).toEqual(project.site && { url: expect.stringMatching(/^https:\/\//), label: expect.any(String) });
+    for (const project of projectsWithWords(t)) {
+      const own = project.site?.graphId ? { graphId: expect.stringMatching(/^https:\/\//) } : {};
+      expect(project.site, project.id).toEqual(project.site && { url: expect.stringMatching(/^https:\/\//), label: expect.any(String), ...own });
+    }
+    // the one work whose own site gives it an id in its structured data (src/lib/seo/jsonld.ts)
+    expect(projectsWithWords(t).find((p) => p.id === "starboard")?.site?.graphId).toBe("https://www.starboardmanifest.com/#app");
     expect(projectsWithWords(t).find((p) => p.id === "repothem")?.site).toEqual({ url: "https://github.com/maewills/repo-them-cms", label: "the repo on GitHub" });
     expect(entriesWithWords(t).find((e) => e.slug === "world-zombie-day-london")?.site).toEqual({ url: "https://worldzombieday.co.uk/", label: "worldzombieday.co.uk" });
   });

@@ -1,4 +1,5 @@
 import { Project } from "@/lib/site/project-types";
+import { STARBOARD_ID } from "@/lib/site/person";
 
 /**
  * The Selected Work projects, in the order the book shows them.
@@ -56,7 +57,7 @@ const everyProject: Project[] = [
     ],
     next: "More montage templates, and shareable boards that keep the privacy defaults intact.",
     shotCaption: "the home screen on web and phone",
-    site: { url: "https://www.starboardmanifest.com/", label: "starboardmanifest.com" },
+    site: { url: "https://www.starboardmanifest.com/", label: "starboardmanifest.com", graphId: STARBOARD_ID },
     shots: {
       desktop: { src: "/work/starboard-desktop.jpg", alt: "Starboard Manifest: the home page, headed \"Your vision board, replayed daily\"", width: 1440, height: 900 },
       phone: { src: "/work/starboard-phone.jpg", alt: "Starboard Manifest: the home page on a phone", width: 780, height: 1688 },

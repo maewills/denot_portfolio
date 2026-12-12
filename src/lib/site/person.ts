@@ -22,6 +22,8 @@ import type { IconName } from "./icons";
 export const PERSON_ID = `${SITE_URL}/#megan-williams`;
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+/** The id Starboard's own site gives the app (a MobileApplication there); its
+ *  case study names the app by it (ProjectSite.graphId). */
 export const STARBOARD_ID = "https://www.starboardmanifest.com/#app";
 
 export const ABOUT_PATH = "/about";
@@ -208,7 +210,7 @@ export const PROFILES: readonly Profile[] = [
  * Her profiles, for structured data: pages that are about her and nobody
  * else, which is what schema.org's `sameAs` means. Starboard's website is
  * about the app, not about her: it is tied to her as the app's author
- * (STARBOARD_ID in structuredData, src/lib/seo/jsonld.ts), and naming it here
+ * (STARBOARD_ID, the case study's `about`, src/lib/seo/jsonld.ts), and naming it here
  * would tell a search engine that she and the app are one thing.
  */
 export const SAME_AS: readonly string[] = PROFILES.map((p) => p.href);

@@ -42,7 +42,13 @@ crawlers in, and `sitemap.xml` lists every page.
 **One address per page.** `/about/` leads to `/about`, and so on for every
 page, by a permanent redirect (`next.config.ts`), so search engines never
 count the same page twice. PostHog's `/ingest/` and the site's `/api/`
-paths are left alone.
+paths are left alone. `/index`, which Next answers with the home page, leads
+to `/` the same way. Every page names its own address as its canonical; the
+site's base metadata, which every page inherits, names none, so a page that
+sets none (the 404, the style sample) is never filed as the home page
+(`src/lib/seo/metadata.ts`). `e2e/site-pages.spec.ts` holds every address in
+the sitemap to one canonical, its own, and every address with no page to a
+404 with none.
 
 `/portfolio` now redirects to `/work`, so old links keep working and the
 credit for the portfolio comes to denot.app. That redirect is temporary on
@@ -104,7 +110,10 @@ from `meta.site.author`, `jsonld.person.alternateNames`, `profile.jobTitle`
 and `profile.ui.facts.basedValue` (also the title page's imprint), and what
 she founded is in her tagline and the Founder facet.
 `profile.ui.quoteBy` ("In her words", once under the About page's quote) is
-read no more either: the quote is hers without a label.
+read no more either: the quote is hers without a label. Nor are
+`jsonld.app.name` and `jsonld.app.os`, the app's name and systems in the
+structured data every page carried (see
+[Who is who](#who-is-who-in-the-structured-data)).
 
 After changing a fact about yourself, set `FACTS_UPDATED` in
 `src/lib/site/person.ts` to today's date, and make the same change on
@@ -213,6 +222,16 @@ page and the sister sites use (`src/lib/seo/jsonld.ts`):
 | `https://denot.app/#megan-williams` | Megan Aileen Williams. Her page is `/about`. |
 | `https://denot.app/#organization` | Denot, the studio. Its logo is `/brand/denot-stamp.png` (`LOGO` in `src/lib/site/person.ts`). |
 | `https://denot.app/#website` | denot.app itself. |
+
+What a page is not about stays off it: these three are on every page, so
+nothing else is. Starboard is described by its own site, as a
+`MobileApplication` with its prices, under `https://www.starboardmanifest.com/#app`;
+Starboard's case study names it by that id (`about`, from `graphId` on its
+site in `src/lib/site/projects.ts`). Described here on every page, it was an
+invalid Software App item in Search Console on each one, since Google asks
+an app's markup for its price and its ratings, and this site shows neither.
+If starboardmanifest.com changes its id, change `STARBOARD_ID` in
+`src/lib/site/person.ts`.
 
 `sameAs` means "another page about this same one". So her `sameAs` lists
 her own profiles (`PROFILES` in `person.ts`) and nothing else: not

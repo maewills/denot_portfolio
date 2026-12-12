@@ -66,7 +66,7 @@ function factsOf(item: WorkItem | undefined): StudyFacts | undefined {
   const pictures = (shots: { desktop?: ProjectShot; phone?: ProjectShot } = {}) => [shots.desktop, shots.phone].filter((shot): shot is ProjectShot => Boolean(shot));
   if (item.kind === "study") {
     const { project } = item;
-    return { path: workUrl(project), name: project.name, description: project.hook, kind: project.tagline, year: project.year, site: project.site?.url, pictures: pictures(project.shots) };
+    return { path: workUrl(project), name: project.name, description: project.hook, kind: project.tagline, year: project.year, site: project.site?.url, about: project.site?.graphId, pictures: pictures(project.shots) };
   }
   const { entry } = item;
   if (entry.clientWork) return undefined;

@@ -282,4 +282,10 @@ describe("the words made from data files", () => {
     expect(starboard?.shots?.desktop?.src).toBe(original?.shots?.desktop?.src);
     expect(starboard?.proof).toEqual(original?.proof);
   });
+
+  it("keep the work's own site's id while Notion's link goes to that site, and drop it when the link goes elsewhere", () => {
+    const starboard = (words: Partial<Words>) => projectsWithWords(makeT({ ...projectCopyDefaults(), ...words } as Words)).find((p) => p.id === "starboard");
+    expect(starboard({ "book.project.starboard.url": "https://www.starboardmanifest.com/app" })?.site?.graphId).toBe("https://www.starboardmanifest.com/#app");
+    expect(starboard({ "book.project.starboard.url": "https://example.com/" })?.site).not.toHaveProperty("graphId");
+  });
 });
