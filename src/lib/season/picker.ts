@@ -11,11 +11,13 @@ import { SEASONS, type Season } from "./season";
 
 /**
  * On a phone, how long the one glyph, turned by a tap, waits for another
- * before its season is chosen (ms): the time its ring takes to close round
- * it. Tapping again starts the wait again, so passing winter on the way to
+ * before its season is chosen (ms): about as long as the glyph takes to turn
+ * in (season-turn-in, 0.38 s, seasons.css), so the season comes as soon as
+ * the glyph has settled, and nothing is drawn to wait out. A quick second
+ * tap is in time and starts the wait again, so passing winter on the way to
  * spring changes the season once, to spring.
  */
-export const TURN_HOLD_MS = 1400;
+export const TURN_HOLD_MS = 500;
 
 /** The season `by` places after `season` in the picker's order, round again after summer. */
 export function nextSeason(season: Season, by = 1): Season {

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { Postscript } from "@/components/Postscript";
 import { roman } from "@/components/work-parts/roman";
 import { Paragraphs } from "@/components/work-parts/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
@@ -197,6 +198,18 @@ export default async function WorkPage() {
           </div>
         </section>
       ))}
+
+      {/* The postscript, as the About page ends: the book's last page, about
+          its author, and the way there; the note under its line is her own
+          tagline, as her About page has it. */}
+      <Postscript
+        id="postscript"
+        mark={t("portfolio.ui.ps.mark")}
+        line={t("portfolio.ui.ps.line")}
+        note={t("profile.tagline")}
+        href={ABOUT_PATH}
+        link={t("portfolio.ui.ps.link")}
+      />
 
       <JsonLd data={workIndexJsonLd(copy, content.newWork)} />
     </PageFrame>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { READING_PACE } from "../src/lib/motion/use-reading-pace";
-import { runPast } from "./support/settle";
+import { READ_AT, READING_PACE } from "../src/lib/motion/use-reading-pace";
+import { runClock, runPast } from "./support/settle";
 import { returning } from "./support/visitor";
 
 /**
@@ -120,6 +120,76 @@ test.describe("what Denot builds", () => {
     expect(await builds(page).evaluate(thread)).toBe(1);
     await lines.nth(2).hover();
     await expect(builds(page).locator("li[data-read]")).toHaveCount(0);
+  });
+});
+
+test.describe("what Denot builds, on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  /** How far down the margin the thread runs, 0 to 1. */
+  const thread = (ul: Element) => {
+    const transform = getComputedStyle(ul, "::after").transform;
+    return transform === "none" ? 1 : Number(transform.split(",")[3]);
+  };
+  const reading = (page: Page) => builds(page).locator('li[data-read="now"]');
+  /** Scrolls the page so that the reading line, READ_AT down the window, is `y` px down the list. */
+  const readAt = (page: Page, y: number) =>
+    builds(page).evaluate(
+      (ul, [y, at]) => {
+        const top = ul.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + y - window.innerHeight * at, behavior: "instant" });
+      },
+      [y, READ_AT],
+    );
+
+  test("is read by the page's scroll: the thread's tip on the reading line, the line it is on in full ink, still while the page is", async ({ page }) => {
+    await page.clock.install();
+    await returning(page);
+    await page.goto("/");
+    const lines = builds(page).locator("li");
+    await expect(lines).toHaveCount(5);
+    await expect(builds(page)).toHaveAttribute("data-pace", "scroll");
+    const words = await lines.locator(".builds-words").allTextContents();
+    const height = await builds(page).evaluate((ul) => ul.getBoundingClientRect().height);
+
+    // Before the list reaches the reading line: its first line read, the thread not begun.
+    await readAt(page, -120);
+    await expect(builds(page)).toHaveAttribute("data-seen", "in");
+    for (const line of await lines.all()) await expect.poll(() => line.evaluate(opacity)).toBe(1);
+    await expect(reading(page)).toHaveText(words[0]);
+    await expect.poll(() => builds(page).evaluate(thread)).toBe(0);
+
+    // Through each line: that line read, the thread's tip with the reading line.
+    for (const [i, line] of (await lines.all()).entries()) {
+      const middle = await line.evaluate((li) => {
+        const box = li.getBoundingClientRect();
+        return box.top - li.parentElement!.getBoundingClientRect().top + box.height / 2;
+      });
+      await readAt(page, middle);
+      await expect(reading(page)).toHaveText(words[i]);
+      await expect(lines.nth(i)).toHaveAttribute("data-read", "now");
+      if (i) await expect(lines.nth(i - 1)).toHaveAttribute("data-read", "past");
+      if (i < words.length - 1) await expect(lines.nth(i + 1)).toHaveAttribute("data-read", "next");
+      // no easing after it: the tip is there at once, within a pixel
+      await expect.poll(() => builds(page).evaluate(thread)).toBeCloseTo(middle / height, 2);
+    }
+
+    // Still while the page is: no clock reads it on.
+    await readAt(page, height * 0.5);
+    const held = await reading(page).textContent();
+    await runClock(page, READING_PACE * 3);
+    await expect(reading(page)).toHaveText(held!);
+
+    // A tap on a line holds nothing: the scroll alone reads it.
+    const first = (await lines.first().boundingBox())!;
+    await page.touchscreen.tap(first.x + first.width / 2, first.y + first.height / 2);
+    await runClock(page, 200);
+    await expect(reading(page)).toHaveText(held!);
+
+    // Past the list: the last line read, the whole thread drawn.
+    await readAt(page, height + 120);
+    await expect(reading(page)).toHaveText(words[words.length - 1]);
+    await expect.poll(() => builds(page).evaluate(thread)).toBe(1);
   });
 });
 

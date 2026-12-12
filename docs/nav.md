@@ -28,7 +28,7 @@ of the screen, and the opening bookmark hangs from it there
 ([seasons.md](seasons.md)), on the narrowest phones (320 px) too. On a
 phone the picker is one glyph, the season shown, a round 44 px button a
 thumb can find, with four dots under it; each tap turns it on to the next
-season, chosen once a ring has closed round it (`SeasonControls.tsx`;
+season, chosen as soon as it has turned (`SeasonControls.tsx`;
 [seasons.md](seasons.md), "What a visitor sees"). So a season is a tap or
 two away, with no menu to open first. It stays in the bar while the menu is
 open. (Until 11 December 2026 it was the desktop's four glyphs in a pill,

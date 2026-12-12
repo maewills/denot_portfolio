@@ -78,14 +78,28 @@
      and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
      keeps the element at opacity:0 after the animation finishes.            */
   .hero-overlay {
-    animation: heroOverlayFade 3s ease-in-out 1.8s forwards;
+    animation:
+      heroOverlayFade 3s ease-in-out 1.8s forwards,
+      heroNightFoot 1.2s ease-out 1.8s forwards;
   }
 }
 
 /* The hero's night (Hero.tsx), which a page starting again in a new season
-   falls to stop for stop (seasons.css, .season-night[data-restart]). */
+   falls to stop for stop (seasons.css, .season-night[data-restart]).
+   As it lifts, its foot fades out over the hero's lowest part
+   (--night-foot, 0 to NIGHT_FOOT in Hero.tsx): ended square at the hero's
+   foot, a page scrolled while the night was lifting showed it as a hard
+   line over the paper below. Whole while it holds, so the night it opens on
+   is the one a season change fell to. */
+@property --night-foot {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
 .hero-overlay {
   background: radial-gradient(ellipse at center, rgb(var(--night-rgb) / 0.85) 0%, rgb(var(--night-rgb) / 0.92) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--night-foot)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--night-foot)), transparent);
 }
 
 /* ─── Mobile Optimizations ───────────────────────────────────────────────── */
@@ -1093,6 +1107,11 @@ h2.text-display,
   /* easing is set on the animation property (ease-out): no intermediate
      stops needed; ease-out alone gives a smooth decelerated fade */
 }
+/* its foot feathering as it starts to lift, ahead of the fade (NIGHT_FOOT, Hero.tsx) */
+@keyframes heroNightFoot {
+  from { --night-foot: 0%; }
+  to { --night-foot: 40%; }
+}
 /* With reduced motion there is no night to open on: the hero is simply there,
    in daylight, its words already shown (Hero.tsx). Script fades the night
    only as part of the opening, so without this rule it never lifted. */
@@ -1146,6 +1165,7 @@ h2.text-display,
      never came they stayed for good. They go with the clock instead. */
   [data-entrance="motion"] .hero-overlay {
     opacity: calc(1 - var(--enter));
+    --night-foot: calc(var(--enter) * 40%);
   }
   [data-entrance="motion"] .hero-moon {
     animation: hero-moon-set 0.8s ease-out 8s forwards;
@@ -2020,7 +2040,8 @@ html[data-menu="open"] .cookie-pocket {
    (use-reading-pace.ts): each line numbered in roman, in the display face;
    one line at a time in full ink, its number stepped in, the rest faint; and
    down the margin a fine line, with a pumpkin thread drawn over it from the
-   top to the foot of the line being read. Reached, its lines rise one after
+   top to the foot of the line being read (on a phone, to the reading line
+   as the page scrolls). Reached, its lines rise one after
    another and the margin line is drawn down (use-seen.ts sets data-seen).
    With reduced motion, or no script, every line is in full ink with the
    whole thread beside it. */
@@ -2093,6 +2114,16 @@ html[data-menu="open"] .cookie-pocket {
 }
 .builds-item[data-read="now"]::before {
   translate: 2px 0;
+}
+/* On a phone the page's scroll reads it (use-reading-pace.ts, READ_BY_SCROLL):
+   the thread's tip is the reading line, pixel for pixel, with no easing
+   after it, and a line takes its ink as quickly as the scroll reaches it */
+.builds[data-pace="scroll"]::after {
+  transition: none;
+}
+.builds[data-pace="scroll"] .builds-words,
+.builds[data-pace="scroll"] .builds-item::before {
+  transition-duration: 0.3s;
 }
 .builds[data-seen="wait"]::before,
 .builds[data-seen="wait"]::after {

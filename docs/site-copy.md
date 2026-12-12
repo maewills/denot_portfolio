@@ -672,7 +672,9 @@ the part, and the page keeps its own heading: to reword it, edit its Site
 Copy row. Either way a heading is known by its name. On Sponsor, Privacy,
 Terms, Art, Work and the home page, a heading whose name matches no part is
 taken for the part at its own place on the page, unless that one is named
-elsewhere in the body, so renaming a section where it stands works. Keep the
+elsewhere in the body, so renaming a section where it stands works (the Work
+page's **P.S.** is the one part never taken by its place: it is known by its
+name alone, so a heading of yours after the themes stays yours). Keep the
 sections in the page's order when you rename one. On the CV, About and Links,
 a heading whose name matches no part is left off the page (the CV's last one
 is its closing), and a part written under two of its names is read as one.
@@ -998,6 +1000,7 @@ It is where her design work comes from. ...
 |---|---|---|
 | (the words before the first heading) | The intro under the page's title | `portfolio.ui.intro` |
 | Each theme, by its title: **Zero-to-one products**, **Learning journeys at scale**, **Small worlds and play**, **Public and community** | The theme's title, and the line under it | `portfolio.theme.<id>.title`, `.intro` |
+| **P.S.** (its mark; or PS, Postscript) | The postscript that ends the page, as the About page's does, its way on to About: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link. The note between them is her own tagline (`profile.tagline`), so it is not written here. The mark is its Site Copy row's (`portfolio.ui.ps.mark`); the heading only names the part. Known by its name alone: a heading after the themes that names nothing is never read into it | `portfolio.ui.ps.line`, `.link` |
 
 A Work row's **Theme** files its work under the chapter whose title it names,
 as the code has the title or as Notion has it now. So when you rename a theme
@@ -1013,6 +1016,11 @@ From a blank page to something shipped: strategy, design, build and measurement.
 
 ## Learning journeys at scale
 Journeys, dialogue and systems that help large groups of people learn, and keep going.
+...
+
+## P.S.
+The hand behind these pages has a page of her own.
+Link: About the author
 ```
 
 ### The home page (`home`)

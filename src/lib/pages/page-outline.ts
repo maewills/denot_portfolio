@@ -82,6 +82,9 @@ export type Part = {
   names?: readonly SlotKey[];
   /** other names the part goes by; the first is the heading the writer gives a part with no title */
   also?: readonly string[];
+  /** known by its name alone, never by its place: a part added after bodies were written, which
+   *  a heading of hers no name matches must not fall into (the Work page's postscript) */
+  byName?: boolean;
   pieces: readonly Piece[];
   /** the part's entries, each under a Heading 3 */
   entries?: readonly Part[];
@@ -282,11 +285,13 @@ export function readOutline(outline: Outline, body: PageBody, copy: SiteCopy = {
     else headed.push(section);
   }
   readPieces(outline.opening, linesOf(opening), copy, out);
-  matchByName(
-    headed.map((section) => section.name),
-    names,
-  ).forEach((at, j) => {
-    if (at !== undefined) readPart(outline.sections[at], headed[j], copy, out);
+  const written = headed.map((section) => section.name);
+  const named = matchByName(written, names, { byPlace: false });
+  matchByName(written, names).forEach((at, j) => {
+    if (at === undefined) return;
+    // a part known by its name alone takes no heading by its place
+    if (outline.sections[at].byName && named[j] !== at) return;
+    readPart(outline.sections[at], headed[j], copy, out);
   });
   if (closing) readPieces(closing.pieces, closed, copy, out);
   return out.words;
