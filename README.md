@@ -313,3 +313,13 @@ reloaded a page, and the tests.
 | [analytics.md](docs/analytics.md) | PostHog and GA4, consent, every custom event |
 | [seo.md](docs/seo.md) | What search engines and assistants are told, and the rules the site keeps |
 | [retired.md](docs/retired.md) | Components no page draws any more, and how to bring one back |
+
+## Copyright
+
+© 2026 Megan Aileen Williams. All rights reserved.
+
+The code, the words and the artwork here are public to read, not to reuse:
+no licence is given to copy, change or share them, in whole or in part.
+GitHub's terms let anyone view this repository and fork it on GitHub;
+anything beyond that, ask first at hello@denot.app. The open-source
+packages and typefaces the site uses keep their own licences.
