@@ -5,6 +5,9 @@
 # for each ecosystem; a major one comes on its own. @types/node keeps to the
 # Node line the site runs on (22: package.json's engines, CI and Vercel), so
 # only its minor and patch releases are proposed; move it with that line.
+# TypeScript keeps below where the lint config stops: eslint-config-next and
+# typescript-eslint take TypeScript below 6.1 only, so 6.1 and up are not
+# proposed; move the bound when theirs moves (src/lib/dependabot.test.ts).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -19,6 +22,8 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        versions: [">= 6.1"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
