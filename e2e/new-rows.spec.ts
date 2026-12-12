@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { risen } from "./support/settle";
+
 /**
  * Work and a chapter that are in Notion alone (src/lib/pages/new-rows.ts):
  * the stand-in has a ticked Work row and a ticked Art row whose Slugs the
@@ -71,7 +73,9 @@ test.describe("a Work row the code does not have", { tag: "@smoke" }, () => {
 
   test("is reached from the Work page, and told to search engines and llms.txt", async ({ page, request }) => {
     await page.goto("/work");
-    await page.locator(`article#${NEW_WORK.slug}`).getByRole("link", { name: /case study/i }).click();
+    const open = page.locator(`article#${NEW_WORK.slug}`).getByRole("link", { name: /case study/i });
+    await risen(open);
+    await open.click();
     await expect(page.locator(`article[data-entry="${NEW_WORK.slug}"]`)).toBeVisible();
     expect(await (await request.get("/sitemap.xml")).text()).toContain(`https://denot.app/work/${NEW_WORK.slug}`);
     const llms = await (await request.get("/llms.txt")).text();

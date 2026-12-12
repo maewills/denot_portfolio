@@ -38,7 +38,7 @@ function text(file: string): string {
 
 describe("no Notion IDs from the site's own workspace", () => {
   it("reads the whole repo", () => {
-    expect(files).toEqual(expect.arrayContaining(["README.md", "src/lib/notion/config.test.ts", ".env.example"]));
+    expect(files).toEqual(expect.arrayContaining(["README.md", "src/lib/notion/config.test.ts", "docs/field-notes.md"]));
   });
 
   it("knows one when it sees one, with or without hyphens, and not a made-up one", () => {

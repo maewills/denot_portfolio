@@ -1,5 +1,5 @@
 /**
- * A stand-in for api.notion.com holding a small "Denot content" database,
+ * A stand-in for api.notion.com holding a small "🎃db" database,
  * shaped exactly as Notion's 2025-09-03 API answers: a database with one data
  * source, a query that filters and pages, block children in pages, and files
  * with expiring addresses.
@@ -107,7 +107,7 @@ export async function startFakeNotion({ port = 0, pageSize }: { port?: number; p
 
     if ((match = m(/^\/v1\/databases\/([^/]+)$/)) && req.method === "GET") {
       if (bare(match[1]) !== bare(FAKE_DATABASE_ID)) return send(notFound());
-      return send(json(200, { object: "database", id: FAKE_DATABASE_ID, title: [], data_sources: [{ id: FAKE_DATA_SOURCE_ID, name: "Denot content" }] }));
+      return send(json(200, { object: "database", id: FAKE_DATABASE_ID, title: [], data_sources: [{ id: FAKE_DATA_SOURCE_ID, name: "🎃db" }] }));
     }
 
     if ((match = m(/^\/v1\/data_sources\/([^/]+)$/)) && req.method === "GET") {

@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = path.resolve(__dirname, "../..");
 const DOCS = path.join(ROOT, "docs");
 
-const FILES = [path.join(ROOT, "README.md"), ...readdirSync(DOCS).filter((name) => name.endsWith(".md")).map((name) => path.join(DOCS, name))];
+const FILES = [path.join(ROOT, "README.md"), path.join(ROOT, "SECURITY.md"), ...readdirSync(DOCS).filter((name) => name.endsWith(".md")).map((name) => path.join(DOCS, name))];
 
 /** A heading's anchor, as GitHub makes it: its words, lower case, punctuation gone, spaces to hyphens. */
 export function slug(heading: string): string {

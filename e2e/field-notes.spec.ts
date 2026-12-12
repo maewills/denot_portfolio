@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll } from "./support/analytics";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
-import { animationsDone } from "./support/settle";
+import { animationsDone, risen } from "./support/settle";
 import { returning } from "./support/visitor";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
@@ -58,7 +58,9 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
   test("a card opens its note, drawn from Notion's blocks", async ({ page }) => {
     await returning(page);
     await page.goto("/field-notes");
-    await page.getByRole("link", { name: /Haunting the grid/ }).click();
+    const card = page.getByRole("link", { name: /Haunting the grid/ });
+    await risen(card);
+    await card.click();
     await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
     await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Why a grid at all" })).toBeVisible();
@@ -92,10 +94,14 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     await page.route(/youtube-nocookie\.com/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
     await returning(page);
     await page.goto("/field-notes/haunting-the-grid");
-    await page.getByText("The maths, if you want it").click();
+    const toggle = page.getByText("The maths, if you want it");
+    await risen(toggle);
+    await toggle.click();
     await expect(page.locator("details.n-toggle math").first()).toBeVisible();
     expect(youtube).toEqual([]);
-    await page.getByRole("button", { name: /Play video/ }).click();
+    const play = page.getByRole("button", { name: /Play video/ });
+    await risen(play);
+    await play.click();
     await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/dQw4w9WgXcQ']")).toBeVisible();
   });
 
@@ -301,4 +307,26 @@ test("opening a note counts field_note_opened, after Accept All", async ({ page 
   await page.reload();
   await expect.poll(() => rec.posthogEvent("field_note_opened")?.properties).toMatchObject({ slug: "haunting-the-grid", tags: "Design,Process" });
   await expect.poll(() => rec.gaEvent("field_note_opened")?.params.get("ep.slug")).toBe("haunting-the-grid");
+});
+
+test("a card pressed as the index wakes leaves the note one title, one canonical and one og:type, its own", async ({ page }) => {
+  // A slow phone: script runs at a sixth of the speed, and the card is pressed
+  // the moment it is there. React hydrates the card first and replays the
+  // press as a navigation, before the index's head tags have hydrated; they
+  // are left behind, and the note's own join them (src/lib/seo/head-orphans.ts).
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await returning(page);
+  await page.goto("/field-notes");
+  await page.getByRole("link", { name: /Haunting the grid/ }).click();
+  await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://denot.app/field-notes/haunting-the-grid");
+  await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect(page.locator("head title")).toHaveCount(1);
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+  // the season's theme colour, which script keeps and React never draws, stays
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
 });

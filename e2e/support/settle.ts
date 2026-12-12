@@ -71,6 +71,35 @@ export async function animationsDone(target: Locator): Promise<void> {
   );
 }
 
+/**
+ * Scrolls `target` into view and waits until it rests there in full sight:
+ * every entrance around it (`[data-enter]`, docs/entrances.md) risen to full
+ * ink and its place. An inside page's pieces are drawn unseen until they
+ * rise, but keep their boxes, so Playwright counts a waiting piece as
+ * visible and will press it; the rise then carries it 30px down and back,
+ * and a press aimed a moment before lands on whatever was under it. A
+ * visitor can only press what they can see: press nothing on an inside page
+ * before this. Where nothing rises (a touch screen, reduced motion) it
+ * returns at once. Not with the page's clock installed, which holds the
+ * rise still.
+ */
+export async function risen(target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      target.evaluate((element) => {
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          if (!node.matches("[data-enter]")) continue;
+          const style = getComputedStyle(node);
+          const moved = style.transform !== "none" && new DOMMatrix(style.transform);
+          if (style.opacity !== "1" || (moved && (moved.m41 !== 0 || moved.m42 !== 0))) return false;
+        }
+        return true;
+      }),
+    )
+    .toBe(true);
+}
+
 /** Scrolls by `by` at once and waits for the page to have heard it (or,
  *  at the end of the page with nowhere to go, for a frame to pass). */
 export async function jumpBy(page: Page, by: number): Promise<void> {

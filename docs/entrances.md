@@ -213,6 +213,19 @@ reading by the scroll.
   has taken the page over. Run against the code before, it fails at 390 and
   700 px (`#work` 116 px shorter with script).
 
+### Pressing a piece in a test
+
+A piece waiting to rise is unseen but keeps its box, so Playwright counts it
+visible and will press it; the rise then carries it 30 px down and back, and
+a press aimed a moment before lands on whatever was under it (the Work
+page's "case study" once missed its button this way in CI, and nothing
+happened). In an end-to-end test, wait with `risen(locator)`
+(`e2e/support/settle.ts`) before pressing anything on an inside page: it
+scrolls the piece into view and waits until every entrance around it is at
+full ink and in its place, as a visitor would. It returns at once where
+nothing rises (a touch screen, reduced motion). Not with the page's clock
+installed, which holds the rise still.
+
 ## Troubleshooting
 
 **A piece shows, goes and comes back.** It is drawn visible: it has no

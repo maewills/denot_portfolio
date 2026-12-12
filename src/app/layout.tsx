@@ -9,6 +9,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
+import { HeadKeeper } from "@/components/providers/HeadKeeper";
 import { ErrorWords } from "@/components/providers/ErrorWords";
 import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata } from "@/lib/seo/metadata";
@@ -90,6 +91,8 @@ export default async function RootLayout({
           </ErrorWords>
         </SmoothScroll>
         <SeasonNight />
+        {/* One of each head tag after a link pressed as the page woke (src/lib/seo/head-orphans.ts) */}
+        <HeadKeeper />
         <AnalyticsProvider />
         <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>

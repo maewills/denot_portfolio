@@ -1,6 +1,6 @@
 # Site copy: every word on denot.app, edited in Notion
 
-Every word on the site is a row in the **🎃 Denot content** database. That
+Every word on the site is a row in the **🎃db** database. That
 covers the home page, the nav, the footer and the cookie banner. It also
 covers the privacy and terms pages and Field Notes' own labels. Page titles, descriptions, keywords,
 share text and share pictures, and what search engines are told about Denot,
@@ -31,7 +31,7 @@ Copy, with one rule softened so the site can never go blank (see
 
 ## Change some words
 
-1. Open **🎃 Denot content** and filter **Kind** to **Site Copy**. A saved view
+1. Open **🎃db** and filter **Kind** to **Site Copy**. A saved view
    with that filter is worth making.
 2. Find the row by its Title. Searching for words you can see on the site
    works too, because the Text is searchable.
@@ -468,7 +468,7 @@ Notion off, and one reading every slot from the stand-in.
 ## Adding work or a chapter from Notion
 
 A new piece of work, or a new chapter of the Art page, needs no code. Add a
-row to the **🎃 Denot content** database, give it a **Title**, set its
+row to the **🎃db** database, give it a **Title**, set its
 **Kind**, and tick **Published**: it is on the site within a minute or so.
 Untick Published (or tick **Hidden**) and it is a draft again, shown nowhere.
 
@@ -511,7 +511,7 @@ seeding adds none for it (`src/lib/pages/new-rows.ts`).
 
 ## A piece of work's own row
 
-Each piece of work has a row of its own in the **🎃 Denot content** database:
+Each piece of work has a row of its own in the **🎃db** database:
 **Kind** = Work, its **Slug** the work's id (`starboard`,
 `google-retail-training`). Its fields under **Work and art** are the work's
 words on the site, wherever it shows: the book, its case study, its plate on
@@ -611,7 +611,7 @@ within a minute, with no deploy.
 
 ## A page's own row
 
-Nine pages can each have a row of their own in the **🎃 Denot content**
+Nine pages can each have a row of their own in the **🎃db**
 database: **Kind** = Page, its **Slug** the page's. They are the CV (`cv`),
 the About page (`about`), the Links page (`links`), Sponsor (`sponsor`),
 Privacy (`privacy`), Terms (`terms`), Art (`art`), Work (`work`) and the home
@@ -1094,7 +1094,7 @@ newest edit, until you edit that line in the page.
 ## Pictures of the work and the art
 
 Pictures are set on the rows of the work and the art themselves, in the
-**🎃 Denot content** database, in two properties under **Work and art**:
+**🎃db** database, in two properties under **Work and art**:
 
 | Property | On a **Work** row | On an **Art** row |
 |---|---|---|

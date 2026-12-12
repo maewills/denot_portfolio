@@ -172,6 +172,24 @@ Tests fail if these are broken (`src/lib/seo/site.test.ts`,
    sitemap. The tests check the code's words; keep to the rule in Notion too.
 3. **Education has no years.**
 
+### One of each head tag
+
+Next streams each page's head tags (title, description, canonical, Open
+Graph) beside the page, in a Suspense boundary of their own, and React
+hoists them into `<head>`; React owns them only once that boundary has
+hydrated. A link pressed before then (a tap on a slow phone as the page
+wakes) is replayed as a navigation as soon as the link hydrates, and the
+boundary is thrown away still dehydrated: the first page's tags stay in the
+head for good, beside the next page's. Two canonicals, the old one first,
+which is the one a phone's Share button reads. `HeadKeeper` (in the root
+layout, `src/components/providers/HeadKeeper.tsx`) takes them out after each
+navigation: a tag the server sent, that React does not own, and whose place
+a tag React does own has taken (`src/lib/seo/head-orphans.ts`). A tag nobody
+replaced stays, so the season's theme colour, which script keeps and React
+never draws, is never touched. `e2e/field-notes.spec.ts` presses a card
+with the processor slowed six times to make the race happen, and checks the
+note has one title, one canonical and one `og:type`.
+
 ### AI crawlers
 
 `src/app/robots.ts` names the AI crawlers and lets them in. That is what

@@ -22,6 +22,7 @@ vi.mock("@/components/providers/ErrorWords", () => ({
 }));
 vi.mock("@/components/consent/CookieConsent", () => ({ CookieConsent: ({ words }: { words: Words }) => <div data-cookie-words={JSON.stringify(words)} /> }));
 vi.mock("@/components/providers/AnalyticsProvider", () => ({ AnalyticsProvider: () => <i data-analytics="" /> }));
+vi.mock("@/components/providers/HeadKeeper", () => ({ HeadKeeper: () => <i data-head-keeper="" /> }));
 vi.mock("@/components/season/SeasonNight", () => ({ SeasonNight: () => null }));
 vi.mock("@/components/season/SeasonKeeper", () => ({ SeasonKeeper: () => <i data-keeper="" /> }));
 vi.mock("@/components/ornaments/Ornaments", () => ({ OrnamentDefs: () => null }));
@@ -69,6 +70,11 @@ describe("the root layout", () => {
     expect(first.startsWith(`<script>${SEASON_BOOT_SCRIPT}</script><script>${CONSENT_BOOT_SCRIPT}</script>`)).toBe(true);
     expect(head).toContain("<noscript><style>");
     for (const profile of PROFILES) expect(head).toContain(`<link rel="me" href="${profile.href}"/>`);
+  });
+
+  it("keeps one of each head tag across navigations, on every page", async () => {
+    given();
+    expect((await draw()).match(/data-head-keeper/g)).toHaveLength(1);
   });
 
   it("puts the skip link first in <body>, in the words Notion has for it, to the page's main landmark", async () => {

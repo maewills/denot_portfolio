@@ -9,8 +9,8 @@
 # minutes, as long as the unit tests. The whole suite (some fifteen minutes)
 # runs every night on main and by hand: Actions, Checks, Run workflow, on any
 # branch; its result shows on that branch's pull request too. A draft runs
-# the unit tests alone, and a pull request that changes only docs runs
-# nothing.
+# the unit tests alone. A pull request that changes only docs runs both: the
+# unit tests read the docs, and main's ruleset requires both checks.
 name: Checks
 
 on:
@@ -18,9 +18,6 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:

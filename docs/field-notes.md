@@ -6,7 +6,7 @@ and inks. There is no admin to log in to and no deploy to run.
 
 The Notion side is [REPO THEM](https://github.com/maewills/repo-them-cms)'s.
 It uses the same database shape, property names and conventions, so the
-**🎃 Denot content** database (a copy of the REPO THEM template) works as it is.
+**🎃db** database (a copy of the REPO THEM template) works as it is.
 Much of the code that reads it began as REPO THEM's own, file for file: the
 Notion client, rows, blocks and links (`src/lib/notion`), the media addresses
 and route (`src/lib/media`, `src/app/media`), the outbound fetch and secrets
@@ -34,7 +34,7 @@ and selection (`src/lib/field-notes`) and the block renderer
    - Give it **Read content** and nothing else. The site never writes to Notion.
    - Copy its token (`ntn_…`).
 2. **Connect it to the database.**
-   - Open **🎃 Denot content**.
+   - Open **🎃db**.
    - Under **⋯ → Connections**, add the integration.
    - Without this step, Notion tells the site there is no database.
 3. **Give Vercel the two settings.** In the `denot-portfolio` project, go to
@@ -60,7 +60,7 @@ and selection (`src/lib/field-notes`) and the block renderer
    Connections, and add it.
 
 That is everything a working blog needs. Every other setting is optional
-([`.env.example`](../.env.example) lists them all):
+([the README's Settings](../README.md#settings) lists them all):
 
 | Setting | What it is for |
 |---|---|
@@ -74,7 +74,7 @@ works as before.
 
 ## Write a note
 
-1. In **🎃 Denot content**, add a row and set **Kind** to **Post**. The **Post**
+1. In **🎃db**, add a row and set **Kind** to **Post**. The **Post**
    template under **New ▾** does this for you.
 2. Give it a **Title**, and write the note in the page itself.
 3. Tick **Published**.
@@ -311,7 +311,7 @@ site, unset `NOTION_WEBHOOK_SECRET` first, then follow the steps again.
 
 **B. A database automation.**
 
-1. In **🎃 Denot content**, add an automation: **When** a page is edited →
+1. In **🎃db**, add an automation: **When** a page is edited →
    **Send webhook** to `https://denot.app/api/revalidate`.
 2. Add a header `x-revalidation-secret` whose value is your
    `REVALIDATION_SECRET`.
@@ -389,7 +389,7 @@ stand-in and checks it in a browser.
 | What you see | Why, and what to do |
 |---|---|
 | Field Notes says "The first notes are still being written" | No note is live yet. Check **Kind** is **Post**, **Published** is ticked, and **Published Date** is not in the future. If notes are ticked, check `NOTION_TOKEN` and `NOTION_DATABASE_ID` are set in Vercel, and that you redeployed after setting them. |
-| Vercel's log says `object_not_found` or "Could not find database" | The integration is not connected to the database: open **⋯ → Connections** on 🎃 Denot content. |
+| Vercel's log says `object_not_found` or "Could not find database" | The integration is not connected to the database: open **⋯ → Connections** on 🎃db. |
 | Vercel's log says `unauthorized` | The token is wrong or was revoked. Copy it again from the integration. |
 | A change takes a minute to appear | That is the cache; set up a [webhook](#updates-in-seconds-webhooks) for seconds. A page is drawn again in the background, so the first visit after a change can still show the page before it: look again a moment later. |
 | I changed a Site Copy row but the site shows other words | The slot is also told by a Page row's page (Kind = Page, for the CV, About, Links, Sponsor, Privacy, Terms, Art, Work or the home page), and that line was edited after the row: the newest edit wins ([A page's own row](site-copy.md#a-pages-own-row)). Edit the line in the page instead, or edit the row again. Unticking a row shows the code's words, except for a line that can go, which comes off the page ([the rules](site-copy.md#the-rules)). |

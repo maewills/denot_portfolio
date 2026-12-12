@@ -71,9 +71,9 @@ describe("notionSetupProblem", () => {
     vi.stubEnv("NOTION_TOKEN", "ntn_secret_value");
     vi.stubEnv("NOTION_DATABASE_ID", "");
     expect(notionSetupProblem()).toMatch(/^NOTION_DATABASE_ID is not set/);
-    vi.stubEnv("NOTION_DATABASE_ID", "Denot content");
+    vi.stubEnv("NOTION_DATABASE_ID", "🎃db");
     const problem = notionSetupProblem()!;
-    expect(problem).toMatch(/has no Notion ID in it. It reads "Denot content" \(13 characters\)/);
+    expect(problem).toMatch(/has no Notion ID in it. It reads "\\ud83c\\udf83db" \(4 characters\)/);
     expect(problem).not.toContain("ntn_secret_value");
     // a mistyped ID is shown as it is, with an invisible character spelled out
     vi.stubEnv("NOTION_DATABASE_ID", "1234567890ab4cde8fO123456789abcd\u200b!");

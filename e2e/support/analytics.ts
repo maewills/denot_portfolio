@@ -2,6 +2,7 @@ import { expect, type Page, type Request } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
 import { GA4_MEASUREMENT_ID } from "../../src/lib/analytics/config";
 import { isPostHogStorageKey } from "../../src/lib/analytics/posthog-storage";
+import type { HeardRequest } from "./fake-posthog.mts";
 
 /**
  * Shared by the end-to-end specs: records and decodes every analytics request
@@ -142,8 +143,12 @@ export class AnalyticsRecorder {
   async sentAsPagesWent(): Promise<PostHogEvent[]> {
     if (LIVE) return [];
     const visitors = new Set(this.posthog.map((e) => e.properties.distinct_id).filter(Boolean));
-    const heard = (await (await fetch(`${FAKE_POSTHOG_URL}/__requests`)).json()) as { url: string; body: string }[];
+    const heard = (await (await fetch(`${FAKE_POSTHOG_URL}/__requests`)).json()) as HeardRequest[];
     return heard
+      // Events come only in a POST (posthog-js's fetch, a beacon). A GET to
+      // the same path is a test checking the proxy (site-pages.spec.ts), and
+      // has no body to read.
+      .filter((request) => request.method === "POST")
       .map((request) => ({ url: new URL(`/ingest${request.url}`, FAKE_POSTHOG_URL), body: Buffer.from(request.body, "base64") }))
       .filter(({ url }) => isPostHogCapture(url))
       .flatMap(({ url, body }) => decodePostHog(url, body))

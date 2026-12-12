@@ -2,7 +2,7 @@
 
 ## Hard rule: the owner's Notion writes always win
 
-Notion (the **🎃 Denot content** database) is the source of every word and
+Notion (the **🎃db** database) is the source of every word and
 picture on the site. The code's words are only the fallback.
 
 - Never write the code's words, the live site's words, or your own over a

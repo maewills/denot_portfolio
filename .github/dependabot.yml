@@ -2,7 +2,9 @@
 # other. A release must be two weeks old first (cooldown): packages have
 # been poisoned at release and pulled within days, posthog-js's family
 # among them. Minor and patch updates come grouped, one pull request a week
-# for each ecosystem; a major one comes on its own.
+# for each ecosystem; a major one comes on its own. @types/node keeps to the
+# Node line the site runs on (22: package.json's engines, CI and Vercel), so
+# only its minor and patch releases are proposed; move it with that line.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -14,6 +16,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
