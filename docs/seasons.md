@@ -105,14 +105,16 @@ Festive decorations are switched on and off by a lightbulb in the corner.
      the season shown, in its deep colour: a round 44 px button. Each tap
      turns it on to the next season (autumn, winter, spring, summer, and
      round), the new glyph turning in as the old one turns away; four dots
-     under it say which of the four it shows. A ring of the season's accent
-     closes round it as it waits for another tap, and once it has closed
-     (`TURN_HOLD_MS`, 1.4 s) the season is chosen. Tapping again in time
-     starts the wait again, so a visitor passing winter on the way to
-     spring changes the season once, to spring; tapped all the way round,
+     under it say which of the four it shows. The season is chosen as soon
+     as the glyph has turned (`TURN_HOLD_MS`, 0.5 s, about as long as its
+     0.38 s turn), with nothing drawn round it to wait out. A quick second
+     tap is in time and starts the wait again, so a visitor passing winter
+     on the way to spring changes the season once, to spring; tapped all the way round,
      back to the season shown, there is nothing to choose. A screen reader
      hears it as "Season: Autumn. Tap for Winter" (`nav.season.turn`) and
-     is told each new season as it is tapped.
+     is told each new season as it is tapped. (Until 12 December 2026 a
+     ring of the season's accent closed round the glyph over 1.4 s before
+     its season was chosen; every tap felt slow.)
    - **Its invite.** So that a visitor who has never used it sees it is
      there to be used, and not decoration, it shows itself off once the
      opening is over (`INVITE_AFTER_MS`, the 5.6 s the bookmark's leaf
@@ -1027,8 +1029,9 @@ whole table.
   mid-unroll (`bookmark-motion.test.ts`);
   the picker (`SeasonControls.test.tsx`): the desktop's radios, named and
   saying their names for the eye only, the dot under the season; the
-  phone's one glyph turning on at a tap and saying so, its season chosen
-  `TURN_HOLD_MS` after the last tap and not before, a season passed on the
+  phone's one glyph turning on at a tap and saying so, nothing drawn round
+  it, its season chosen `TURN_HOLD_MS` after the last tap and not before,
+  that wait no longer than the glyph's turn and a little, a season passed on the
   way never chosen, all the way round choosing nothing, settling on a
   season changed meanwhile, and choosing nothing once it is gone; the
   invite's steps on both, choosing nothing; when the invite plays
@@ -1124,7 +1127,8 @@ whole table.
   picker on a phone one glyph in the middle of the bar, a 44 px button
   named for its season, tapped through to change season with the menu
   shut or open and not in the menu, each tap turning it on and its season
-  chosen only once the ring has closed (a season passed by never chosen,
+  chosen `TURN_HOLD_MS` after the last tap, to the millisecond, and with
+  nothing drawn round it (a season passed by never chosen,
   all the way round nothing), and on a desktop its glyphs bare, the season
   deep with the dot under it, the others quiet, a name under the pointer
   and the keyboard's focus, the dot running to a new choice; its invite

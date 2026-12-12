@@ -240,10 +240,11 @@ nav[data-paper] .season-picker {
    menu button (Nav.tsx, the bar's middle column), and the opening bookmark
    hangs from it there, down the middle of the screen. It is one glyph, the
    season shown, in its deep colour: a round 44 px target. Each tap turns it
-   on to the next season, the new glyph turning in as the old turns away; a
-   ring of the season's accent closes round it while it waits for another
-   tap (--hold, TURN_HOLD_MS in src/lib/season/picker.ts), and then the
-   season is chosen. Four dots under it say which of the four it shows. */
+   on to the next season, the new glyph turning in as the old turns away,
+   and once it has turned the season is chosen, unless another tap has come
+   (TURN_HOLD_MS in src/lib/season/picker.ts, about as long as
+   season-turn-in). Nothing is drawn to wait out. Four dots under it say
+   which of the four it shows. */
 @media (max-width: 767.98px) {
   .season-picker {
     width: 44px;
@@ -299,23 +300,6 @@ nav[data-paper] .season-picker {
   .season-turn[data-turning] .season-turn-glyphs > span[data-gone] {
     animation: season-turn-out 0.3s ease-in;
   }
-  .season-ring {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    rotate: -90deg;
-    pointer-events: none;
-  }
-  .season-ring circle {
-    fill: none;
-    stroke: var(--season-accent);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: season-ring-close var(--hold) linear forwards;
-  }
   .season-dots {
     position: absolute;
     top: calc(100% + 1px);
@@ -364,9 +348,6 @@ nav[data-paper] .season-picker {
 @keyframes season-turn-out {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: rotate(70deg) scale(0.6); }
-}
-@keyframes season-ring-close {
-  to { stroke-dashoffset: 0; }
 }
 
 /* ── Festive: a lightbulb in the corner ───────────────────────────────── */
@@ -1114,12 +1095,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .season-dot,
   .season-turn {
     transition: none;
-  }
-  /* The ring is there while a tap's season waits to be chosen, drawn whole */
-  .season-ring circle {
-    animation: none;
-    stroke-dashoffset: 0;
-    opacity: 0.6;
   }
   .festive-sparks {
     display: none;

@@ -2,8 +2,9 @@
  * The season picker. On a desktop: one radio per season, the one in season
  * checked, each named by its slot and saying its name under it, a dot under
  * the season shown; choosing one changes the season. On a phone: one glyph,
- * each tap turning it on to the next season, chosen once it has waited
- * TURN_HOLD_MS for another tap. Both play the invite's steps. And the switch
+ * each tap turning it on to the next season, chosen as soon as it has
+ * turned (TURN_HOLD_MS) unless another tap comes first, with nothing drawn
+ * to wait out. Both play the invite's steps. And the switch
  * it shares with the bookmark.
  */
 import { act } from "react";
@@ -46,7 +47,8 @@ const glyphShown = () => {
   return on.find(Boolean);
 };
 const dotsOn = () => [...host.querySelectorAll(".season-dots i")].map((dot) => dot.hasAttribute("data-on"));
-const ring = () => host.querySelector(".season-ring");
+/** Anything drawn round the glyph while its season waits to be chosen: nothing ever is. */
+const ring = () => [...host.querySelectorAll(".season-turn svg")].find((svg) => !svg.closest(".season-turn-glyphs")) ?? null;
 const said = () => host.querySelector('[aria-live="polite"]')!.textContent;
 const draw = (words = DEFAULT_COPY, bookmark?: boolean) => act(() => root.render(<SeasonControls id="nav" words={words} bookmark={bookmark} />));
 const tap = () => act(() => turnButton().click());
@@ -132,7 +134,7 @@ describe("SeasonControls on a phone", () => {
     expect(said()).toBe("");
   });
 
-  it("turns on to the next season at a tap, says it, and chooses it once it has waited for another", () => {
+  it("turns on to the next season at a tap, says it, and chooses it as soon as it has turned", () => {
     draw();
     tap();
     expect(glyphShown()).toBe("winter");
@@ -140,9 +142,9 @@ describe("SeasonControls on a phone", () => {
     expect(turnButton().hasAttribute("data-turning")).toBe(true);
     expect(turnButton().getAttribute("aria-label")).toBe("Season: Winter. Tap for Spring");
     expect(said()).toBe("Winter");
-    // the ring closes round it as it waits, in TURN_HOLD_MS
-    expect(ring()).not.toBeNull();
-    expect((ring() as SVGElement).style.getPropertyValue("--hold")).toBe(`${TURN_HOLD_MS}ms`);
+    // nothing is drawn round it to wait out: its season comes within a moment
+    expect(ring()).toBeNull();
+    expect(TURN_HOLD_MS).toBeLessThanOrEqual(700);
     wait(TURN_HOLD_MS - 1);
     expect(state.setSeason).not.toHaveBeenCalled();
     wait(1);
@@ -153,11 +155,9 @@ describe("SeasonControls on a phone", () => {
   it("passes a season on the way without choosing it: one change, to where the taps stop", () => {
     draw();
     tap();
-    const first = ring();
     wait(TURN_HOLD_MS - 200);
     tap();
-    // its wait, and its ring, start again
-    expect(ring()).not.toBe(first);
+    // its wait starts again
     expect(glyphShown()).toBe("spring");
     expect(said()).toBe("Spring");
     wait(TURN_HOLD_MS - 1);

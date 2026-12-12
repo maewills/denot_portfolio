@@ -29,12 +29,17 @@ export const glyphShown = (page: Page) =>
  * which is chosen TURN_HOLD_MS after the last tap. That wait is on the
  * page's own clock: a spec that has installed Playwright's (`clock`) runs it
  * on; otherwise it passes as it would for the visitor.
+ *
+ * The first tap waits for the glyph to be there to tap, as any click does;
+ * the rest follow at once, at the same spot (`force`), as a visitor's quick
+ * taps would: waiting for the glyph to settle from each press (a fifth of a
+ * second) could let TURN_HOLD_MS pass, and choose a season on the way.
  */
 export async function pick(page: Page, season: string, { clock = false } = {}) {
   const radio = navControls(page).getByRole("radio", { name: season });
   if (await radio.isVisible()) return radio.click({ force: true });
   const want = season.toLowerCase();
-  for (let taps = 0; taps < SEASONS.length && (await glyphShown(page)) !== want; taps++) await turnButton(page).click();
+  for (let taps = 0; taps < SEASONS.length && (await glyphShown(page)) !== want; taps++) await turnButton(page).click({ force: taps > 0 });
   expect(await glyphShown(page)).toBe(want);
   if (clock) await runClock(page, TURN_HOLD_MS);
 }

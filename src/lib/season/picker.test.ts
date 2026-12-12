@@ -48,8 +48,10 @@ describe("the invite", () => {
 });
 
 describe("the phone's turn", () => {
-  it("waits long enough for a second tap, and not so long the choice seems lost", () => {
-    expect(TURN_HOLD_MS).toBeGreaterThanOrEqual(1000);
-    expect(TURN_HOLD_MS).toBeLessThanOrEqual(2000);
+  it("chooses its season as soon as the glyph has turned, and not before a quick second tap could come", () => {
+    // a double tap's second tap comes within some 300 ms of the first
+    expect(TURN_HOLD_MS).toBeGreaterThanOrEqual(350);
+    // past the glyph's turn (season-turn-in, 0.38 s) a wait would be felt
+    expect(TURN_HOLD_MS).toBeLessThanOrEqual(700);
   });
 });
