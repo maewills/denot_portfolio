@@ -3,7 +3,8 @@
 Denot's logo is the purple bookplate stamp on the site: flowers growing from
 an open book, ringed by **From the library of · Denot · London**. It is the
 favicon, the home-screen icon, and a set of logo files anyone can download
-from `denot.app/brand/`.
+from `denot.app/brand/`, and it is pressed on the repo's card, the picture
+GitHub shows when the repository is shared.
 
 Every file is drawn from the stamp on the site, so the logo and the site
 never drift apart: its lines and the rubber-stamp ink (`orn-ink`) are kept
@@ -66,6 +67,42 @@ The speckle (the loose dots and sparkles) is left off; at that size it is
 only dust. Its proportions are `MARK` in `src/lib/brand/stamp.ts`. The
 home-screen icons are big enough for the whole stamp, words and all.
 
+## The repo's card
+
+`/brand/denot-social-preview.jpg` is the picture GitHub shows when the
+repository is shared: its social preview, 1280 by 640. It is the home
+page's first screen in autumn, the site's own season: the hero's landscape
+under its paper wash, graded and washed as the site does it in autumn
+(`--hero-grade` and the wash's colours in `season-tokens.css`). Over it sit
+the site's address between two fleurons, the hero's title, **Denot**, and
+the line under it, **AppCraft for the strange.**, in Ysabeau Office and
+Fraunces at the hero's weights and tracking; the season picker's four
+glyphs (`src/lib/season/glyphs.tsx`) as the nav shows them in autumn, the
+maple leaf in purple with the orange dot under it and the rest in faded
+ash; and the inked stamp, tilted 9 degrees as on the hero. Everything that
+matters stays 40 pixels in from each edge, where GitHub asks, so a preview
+cut to another shape still shows it.
+
+It carries only words that read the same everywhere. The hero's prehead and
+the paragraph under it are left off: Notion holds them twice (their Site
+Copy rows and the Home page's body), and the site shows whichever line was
+edited last, so a picture made once could say the wrong one.
+
+GitHub takes the picture by hand, not from the repo: in the repository,
+**Settings**, **General**, **Social preview**, **Edit**, **Upload an
+image**, and choose `public/brand/denot-social-preview.jpg`. Upload it again
+whenever it is redrawn.
+
+It is a JPEG, at quality 90 with its colour kept at full detail so the type
+keeps its edges, about 145 KB: as a lossless PNG the painting is 1.5 MB, past
+GitHub's 1 MB limit. `src/lib/brand/card.ts` draws it, and `npm run brand`
+writes it with the logo files and redraws it when the landscape, autumn's
+grade or wash, the stamp or the words change. Its words are outlines, like
+the stamp's (below): `src/lib/brand/card.json` names each line's Site Copy
+slot and type, and Fraunces is cut at its optical size for the line's size,
+as a browser sets it, from a file Google Fonts makes for that exact size.
+The outlines match Chrome's own setting of the same words to the pixel.
+
 ## Changing the stamp
 
 Change the `Bookplate` as you like; then draw the files again:
@@ -84,26 +121,32 @@ missing or stale. Commit the files with the code.
 from, with what to run.
 
 When the stamp's **words** change (`ex.bookplate.top` and
-`ex.bookplate.bottom` in `src/lib/copy/site-copy.ts`), or its arcs, or its
-type (`.bookplate text` in `globals.css`), outline the lettering first:
+`ex.bookplate.bottom` in `src/lib/copy/site-copy.ts`), or its arcs
+(`BOOKPLATE_ARCS` in `src/lib/brand/bookplate.ts`), or its type
+(`.bookplate text` in `globals.css`), or the card's words (`links.ui.home`,
+`hero.title`, `hero.subtitle`) or type (`src/lib/brand/card.json`), outline
+the lettering first:
 
 ```bash
-pip install fonttools uharfbuzz
+pip install -r scripts/requirements.txt
 python3 scripts/brand-lettering.py
 npm run brand
 ```
 
+The pinned versions in `scripts/requirements.txt` cut the outlines exactly
+as committed, so running it again changes nothing that has not moved.
 `brand-lettering.py` reads the words, arcs and type from the site, fetches
 Ysabeau Office at the stamp's weight from Google Fonts (or takes
 `--font path/to/YsabeauOffice-Bold.ttf`), sets the words with HarfBuzz
 (kerning on, ligatures off, as a browser does with tracking), and writes
-each arc's outlines to `src/lib/brand/lettering.json`. The test says when
-the lettering no longer matches the stamp. The site serves its own copy of
+each arc's outlines to `src/lib/brand/lettering.json`, then the card's
+three lines, each set straight along its baseline in its own face. The
+test says when the lettering no longer matches the stamp or the card. The site serves its own copy of
 the family (`src/app/fonts.ts`, which next/font takes from Google Fonts at
 build time); the script still fetches the TTF from Google Fonts, the same
 family at the same weight, so the logo and the stamp are set from the same
 outlines.
 
-The logo carries the stamp's words as they ship in the code. Words
-changed in Notion change the stamp on the site, not the logo: put them in
-`site-copy.ts` and run the two commands above to change the logo too.
+The logo and the card carry their words as they ship in the code. Words
+changed in Notion change the site, not the pictures: put them in
+`site-copy.ts` and run the two commands above to change the pictures too.

@@ -1,8 +1,10 @@
 /**
  * Every file the stamp is drawn into (docs/brand.md): the logo, in public/brand
- * for anyone to download, and the site's icons. `npm run brand` writes them;
- * brand.test.ts checks each still matches the stamp.
+ * for anyone to download, the site's icons, and the repo's card. `npm run
+ * brand` writes them; brand.test.ts checks each still matches what it is
+ * drawn from.
  */
+import { CARD, cardSvg } from "./card";
 import { HOME_SCREEN_ICONS, ICON_FILL, MASKABLE_FILL, PAPER } from "./icons";
 import { markSvg, stampSvg } from "./stamp";
 
@@ -18,6 +20,8 @@ export type BrandFile = {
   | { kind: "png"; size: number }
   /** A favicon .ico, holding the mark at each of these sizes. */
   | { kind: "ico"; sizes: number[] }
+  /** A painted picture, too large as a lossless PNG for where it goes: a JPEG at this quality, colour kept at full detail. */
+  | { kind: "jpg"; width: number; height: number; quality: number }
 );
 
 /** On a phone's home screen the stamp sits on paper, with a margin round it. */
@@ -44,6 +48,8 @@ export const BRAND_FILES: BrandFile[] = [
     size,
     svg: onPaper(purpose === "maskable" ? MASKABLE_FILL : ICON_FILL),
   })),
+  // The repo's card: what GitHub shows when the repository is shared (src/lib/brand/card.ts)
+  { path: "public/brand/denot-social-preview.jpg", use: "The repo's card, for GitHub's social preview: the home page's first screen, in autumn", kind: "jpg", width: CARD.width, height: CARD.height, quality: 90, svg: (size) => cardSvg(size) },
 ];
 
 /** Where a file in public/ is served from. */
