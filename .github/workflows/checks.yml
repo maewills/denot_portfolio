@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           # Node 22, the line package.json's engines asks for (URL.parse needs 22.1)
           node-version: 22
@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           # Node 22, the line package.json's engines asks for (URL.parse needs 22.1)
           node-version: 22
