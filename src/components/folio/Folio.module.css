@@ -631,6 +631,7 @@
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  text-wrap: balance;
   color: var(--color-ash);
 }
 
@@ -638,6 +639,11 @@
   display: none;
 }
 
+/* One page at a time (a phone, a narrow window): the numerals have the
+   width to themselves, in a row under the book, and the arrows flank the
+   hint below them. Between the arrows, five or more numerals, each a 44 px
+   target, were wider than a phone and ran under them. A row that still
+   does not fit, a long book, wraps, centred; nothing shrinks. */
 @container (max-width: 899px) {
   .hintSpread {
     display: none;
@@ -645,6 +651,40 @@
 
   .hintLeaf {
     display: block;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    grid-template-areas:
+      "nums nums nums"
+      "prev hint next";
+    align-items: center;
+    gap: 6px 10px;
+    /* the book's own width, the arrows just inside its edges */
+    max-width: var(--W);
+  }
+
+  .mid {
+    display: contents;
+  }
+
+  .nums {
+    grid-area: nums;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hint {
+    grid-area: hint;
+  }
+
+  .prev {
+    grid-area: prev;
+  }
+
+  .next {
+    grid-area: next;
   }
 }
 

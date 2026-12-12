@@ -226,6 +226,15 @@ laptop:
   on a page, its arrows and numerals, and the keyboard; the Experience
   Design slider's edge goes where it is tapped or clicked, and moves by the
   arrow keys, Page Up and Down, Home and End.
+- **Nothing under anything**: a page at a time (a phone, a narrow window),
+  the book's numerals have a row to themselves under it, each a whole 44 px
+  target, and its arrows sit below them either side of "Tap or swipe to
+  turn the page" (`Folio.module.css`, `.controls`). Between the arrows, five
+  or more numerals were wider than a phone and ran under them. A longer
+  book's numerals wrap, centred; none shrinks. `e2e/selected-works.spec.ts`
+  checks it at 430, 390, 360 and 320 px with five, six and nine works.
+  (Until 12 December 2026 the numerals sat between the arrows at every
+  width.)
 - **Either way up** (WCAG 1.3.4): no page asks to be turned, and a phone on
   its side reads as the 200% zoom does (above).
 

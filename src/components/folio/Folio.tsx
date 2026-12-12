@@ -162,7 +162,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         <div className={styles.controls}>
           <button
             type="button"
-            className={styles.arrow}
+            className={`${styles.arrow} ${styles.prev}`}
             aria-label={t("book.nav.prev")}
             disabled={index === 0}
             onClick={() => turn(-1, "nav")}
@@ -191,7 +191,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
           </div>
           <button
             type="button"
-            className={styles.arrow}
+            className={`${styles.arrow} ${styles.next}`}
             aria-label={t("book.nav.next")}
             disabled={index === count - 1}
             onClick={() => turn(1, "nav")}
