@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SECURITY_HEADERS } from "../next.config";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { banner } from "./support/analytics";
-import { frames, hydrated, jumpBy, scrollRest } from "./support/settle";
+import { frames, hydrated, jumpBy, risen, scrollRest } from "./support/settle";
 import { pick } from "./support/seasons";
 
 /**
@@ -177,6 +177,7 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await expect(link).toHaveCount(1);
     await expect(ps.locator("a")).toHaveCount(1);
     await expect(link).not.toHaveAttribute("target");
+    await risen(link);
     await link.click();
     await expect(page).toHaveURL(/\/field-notes$/);
     await expect(page.locator("h1")).toHaveText("Field Notes");
@@ -263,7 +264,9 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     expect(html).toContain('<link rel="canonical" href="https://denot.app/work/starboard"/>');
     expect(html).toContain('"name":"Megan Aileen Williams"');
     await page.goto("/work");
-    await page.locator("#starboard a").first().click();
+    const open = page.locator("#starboard a").first();
+    await risen(open);
+    await open.click();
     await expect(page).toHaveURL(/\/work\/starboard$/);
     await expect(page.getByRole("heading", { name: "Starboard Manifest" }).first()).toBeVisible();
   });
@@ -460,6 +463,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     await page.waitForLoadState("networkidle");
     expect(youtube).toEqual([]);
 
+    await risen(play);
     await play.click();
     const player = frame.locator("iframe");
     await expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/UqOwXgdIz-o?autoplay=1&rel=0");
@@ -515,6 +519,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
     const box = (await frames.nth(0).locator(".pg-track").boundingBox())!;
     // its cover square, its words beneath on the frame's paper
     expect(box.height - box.width).toBeGreaterThan(100);
+    await risen(frames.nth(0).getByRole("button"));
     await frames.nth(0).getByRole("button").click();
     const player = frames.nth(0).locator("iframe");
     await expect(player).toHaveAttribute("src", "https://bandcamp.com/EmbeddedPlayer/track=2024000002/size=large/bgcol=fbf3dc/linkcol=c4520a/tracklist=false/transparent=true/");

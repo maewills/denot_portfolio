@@ -17,7 +17,7 @@ import {
   toGoogle,
 } from "./support/analytics";
 import type { HeardRequest } from "./support/fake-posthog.mts";
-import { flushed, hydrated } from "./support/settle";
+import { flushed, hydrated, risen } from "./support/settle";
 
 test("sends nothing and sets no cookies before a choice is made", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
@@ -228,8 +228,10 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
     ["music", "Listen on Bandcamp (opens in a new tab)"],
     ["etsy", "Shop on Etsy (opens in a new tab)"],
   ]) {
+    const link = page.locator(`section[aria-labelledby="${id}"]`).getByRole("link", { name });
+    await risen(link);
     const tab = page.context().waitForEvent("page");
-    await page.locator(`section[aria-labelledby="${id}"]`).getByRole("link", { name }).click();
+    await link.click();
     await (await tab).close();
   }
   await expect.poll(() => rec.posthog.filter((e) => e.event === "social_clicked").map((e) => e.properties)).toMatchObject([

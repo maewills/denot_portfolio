@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { risen } from "./support/settle";
+
 /**
  * Every piece of work has a case study of its own, at /work/<id>: the six
  * Selected Work studies (CaseStudyContent) and the rest of the work
@@ -71,9 +73,9 @@ test.describe("every piece of work's case study", { tag: "@smoke" }, () => {
 
   test("opens as a panel over the Work page, leads on to the next piece of work, and Back returns to the Work page", async ({ page }) => {
     await page.goto("/work");
-    const oracle = page.locator("#oracle-cards");
-    await oracle.scrollIntoViewIfNeeded();
-    await oracle.getByRole("link", { name: "Read the case study" }).click();
+    const read = page.locator("#oracle-cards").getByRole("link", { name: "Read the case study" });
+    await risen(read);
+    await read.click();
     await expect(page).toHaveURL(/\/work\/oracle-cards$/);
     await expect(panel(page).getByRole("heading", { level: 2, name: "The Sailor's Oracle" })).toBeVisible();
     await expect(panel(page).getByRole("link", { name: "Visit The Sailor's Oracle (opens in a new tab)" }).first()).toHaveAttribute(

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { AnalyticsRecorder, acceptAll } from "./support/analytics";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
-import { animationsDone } from "./support/settle";
+import { animationsDone, risen } from "./support/settle";
 import { returning } from "./support/visitor";
 
 /** The stand-in's `field-notes.intro` Site Copy row (FAKE_INTRO in
@@ -58,7 +58,9 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
   test("a card opens its note, drawn from Notion's blocks", async ({ page }) => {
     await returning(page);
     await page.goto("/field-notes");
-    await page.getByRole("link", { name: /Haunting the grid/ }).click();
+    const card = page.getByRole("link", { name: /Haunting the grid/ });
+    await risen(card);
+    await card.click();
     await expect(page).toHaveURL(/\/field-notes\/haunting-the-grid$/);
     await expect(page.getByRole("heading", { level: 1, name: "Haunting the grid" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Why a grid at all" })).toBeVisible();
@@ -92,10 +94,14 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     await page.route(/youtube-nocookie\.com/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
     await returning(page);
     await page.goto("/field-notes/haunting-the-grid");
-    await page.getByText("The maths, if you want it").click();
+    const toggle = page.getByText("The maths, if you want it");
+    await risen(toggle);
+    await toggle.click();
     await expect(page.locator("details.n-toggle math").first()).toBeVisible();
     expect(youtube).toEqual([]);
-    await page.getByRole("button", { name: /Play video/ }).click();
+    const play = page.getByRole("button", { name: /Play video/ });
+    await risen(play);
+    await play.click();
     await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/dQw4w9WgXcQ']")).toBeVisible();
   });
 
