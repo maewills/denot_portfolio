@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { defineConfig, devices } from "@playwright/test";
@@ -14,10 +14,15 @@ const FAKE_NOTION_DATABASE_ID = "5d1f0c0e-6a4b-4c2e-9f3a-1b2c3d4e5f60";
 
 /** Every slot's words, for the stand-in to hold a Site Copy row for each, as
  *  the real database does once seeded. Written fresh each run, so it always
- *  matches the code. */
+ *  matches the code. Every process that loads this config writes it (the
+ *  runner and each worker, while the stand-in is serving), and the stand-in
+ *  reads it on every request: so it is written whole beside the file and
+ *  renamed into place, and a reader never finds it half written. */
 const SITE_COPY_FILE = join(process.cwd(), "node_modules", ".cache", "denot-e2e", "site-copy.json");
 mkdirSync(join(SITE_COPY_FILE, ".."), { recursive: true });
-writeFileSync(SITE_COPY_FILE, JSON.stringify(DEFAULT_COPY));
+const SITE_COPY_DRAFT = `${SITE_COPY_FILE}.${process.pid}`;
+writeFileSync(SITE_COPY_DRAFT, JSON.stringify(DEFAULT_COPY));
+renameSync(SITE_COPY_DRAFT, SITE_COPY_FILE);
 
 /**
  * End-to-end checks against a real production build.
