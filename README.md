@@ -79,6 +79,30 @@ The TypeScript scripts (`frames`, `brand`, `pictures`, `readme-images`, `season:
 `notion:seed-copy`, `notion:page-body`) all start from `scripts/cli.ts`, which names the script
 to run; each script only exports its `main`, so a test can import it safely.
 
+### Settings
+
+None is needed to build: without the Notion pair, Field Notes is empty and
+every word comes from the code. On Vercel they go under Settings,
+Environment Variables; on your own machine, in `.env.local` (git ignores
+every `.env` file).
+
+| Setting | What it is for | More |
+| --- | --- | --- |
+| `NOTION_TOKEN` | The Notion integration's secret, with Read content only. Server-only: never prefix it with `NEXT_PUBLIC_` | [field-notes.md](docs/field-notes.md) |
+| `NOTION_DATABASE_ID` | The 🎃db database: its link (Share, Copy link) or its ID | [field-notes.md](docs/field-notes.md) |
+| `NOTION_WEBHOOK_SECRET` | Optional. Changes in seconds: the verification token Notion sends to `/api/notion-webhook` | [field-notes.md](docs/field-notes.md#updates-in-seconds-webhooks) |
+| `REVALIDATION_SECRET` | Optional. Changes in seconds from a Notion "Send webhook" automation, or by hand, through `/api/revalidate` | [field-notes.md](docs/field-notes.md#updates-in-seconds-webhooks) |
+| `MEDIA_SIGNING_KEY` | Optional. Signs picture addresses (`/media/…`); unset, a key is derived from `NOTION_TOKEN` | [field-notes.md](docs/field-notes.md) |
+| `NOTION_SEED_TOKEN` | Only for `npm run notion:seed-copy`, on your own machine: an integration with Insert content, so the site's own token stays read-only. Never on Vercel | [site-copy.md](docs/site-copy.md) |
+| `NEXT_PUBLIC_ANALYTICS_FORCE` | `true` runs analytics on localhost; otherwise they run on denot.app only | [analytics.md](docs/analytics.md) |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional. The codes Google Search Console and Bing Webmaster Tools give (HTML tag method); unset, no tag is written | [seo.md](docs/seo.md) |
+
+The tests set their own stand-ins (`NOTION_API_BASE_URL`,
+`POSTHOG_INGEST_STAND_IN`, `BANDCAMP_STAND_IN`); never set those on a live
+deployment. `src/lib/settings-doc.test.ts` fails when the code reads a
+setting this table doesn't name, or the table names one the code no longer
+reads.
+
 Where the code lives, and which way its packages may import one another:
 **[docs/architecture.md](docs/architecture.md)**. Components no page draws
 any more, and the commit to bring each back: [docs/retired.md](docs/retired.md).
@@ -173,7 +197,7 @@ Without them, Field Notes is simply empty and every word comes from the code.
 - webhooks;
 - troubleshooting.
 
-[`.env.example`](.env.example) lists every setting.
+[Settings](#settings) lists every setting.
 
 ## Selected Work (the book on the homepage)
 
