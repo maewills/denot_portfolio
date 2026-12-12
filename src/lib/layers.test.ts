@@ -31,7 +31,7 @@ const LAYERS: string[][] = [
   // everything Notion says, read once and cached
   ["content"],
   // what is made from all of it
-  ["seo", "field-notes", "brand"],
+  ["seo", "field-notes", "brand", "readme"],
 ];
 
 const layerOf = (pkg: string) => LAYERS.findIndex((layer) => layer.includes(pkg));

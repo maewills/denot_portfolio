@@ -12,6 +12,7 @@ const SCRIPTS = {
   "notion-page-body": () => import("./notion-page-body"),
   "notion-seed-copy": () => import("./notion-seed-copy"),
   pictures: () => import("./pictures"),
+  "readme-images": () => import("./readme-images"),
   "season-lights": () => import("./season-lights"),
   "season-tokens": () => import("./season-tokens"),
 } satisfies Record<string, () => Promise<{ main: () => Promise<void> | void }>>;

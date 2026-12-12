@@ -201,8 +201,8 @@ browser with "not changed" instead, which costs a moment and no download.
 
 ## The analytics proxy
 
-PostHog's traffic goes through `/ingest` on this site (the README,
-"Analytics"). The proxy answers from the site's own address, so it passes
+PostHog's traffic goes through `/ingest` on this site
+([analytics.md](analytics.md)). The proxy answers from the site's own address, so it passes
 on only what posthog-js sends, by path (`rewrites()` in `next.config.ts`):
 
 | Asked for | Passed to |

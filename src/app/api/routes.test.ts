@@ -70,12 +70,12 @@ describe("/api/notion-webhook", () => {
 
   it("refreshes the notes and that note's body, at once, on a signed page event", async () => {
     vi.stubEnv("NOTION_WEBHOOK_SECRET", SECRET);
-    const body = JSON.stringify({ type: "page.content_updated", entity: { id: "1046f6cc-b2c1-826d-8f66-01b419bf949b", type: "page" } });
+    const body = JSON.stringify({ type: "page.content_updated", entity: { id: "12345678-90ab-4cde-8f01-23456789abcd", type: "page" } });
     const res = await webhook(post("/api/notion-webhook", body, { "x-notion-signature": sign(body) }));
     expect(res.status).toBe(200);
     expect(cache.tags).toEqual([
       ["notion", { expire: 0 }],
-      ["field-note:1046f6ccb2c1826d8f6601b419bf949b", { expire: 0 }],
+      ["field-note:1234567890ab4cde8f0123456789abcd", { expire: 0 }],
     ]);
     // a Site Copy row can change words on any page, so every page is drawn afresh
     expect(cache.paths).toEqual(["/ (layout)", "/sitemap.xml"]);

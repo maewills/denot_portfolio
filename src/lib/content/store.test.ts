@@ -42,7 +42,7 @@ describe("getSiteContent", () => {
     // each test is a fresh server instance: no last good answer, nothing said yet
     store.resetForTests();
     vi.stubEnv("NOTION_TOKEN", "ntn_test");
-    vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
+    vi.stubEnv("NOTION_DATABASE_ID", "1234567890ab4cde8f0123456789abcd");
     client.retrieveDataSource.mockResolvedValue({ properties: { Title: { type: "title" }, Kind: { type: "select" } }, description: "Denot content" });
     client.queryRows.mockResolvedValue([row("a", "Post", "A note"), row("c", "Site Copy", "field-notes.intro", "From Notion.")]);
   });

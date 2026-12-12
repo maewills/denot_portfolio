@@ -6,7 +6,7 @@ import { mediaWidth, pictureProps } from "./display-widths";
 import { fetchable, fetchPublic, isPrivateAddress, NOT_PUBLIC, outbound } from "@/lib/http/outbound";
 import type { MediaRef } from "@/lib/notion/types";
 
-const ref: MediaRef = { owner: "page", id: "1046f6cc-b2c1-826d-8f66-01b419bf949b", field: "cover", v: "2026-11-27T10:00:00.000Z" };
+const ref: MediaRef = { owner: "page", id: "12345678-90ab-4cde-8f01-23456789abcd", field: "cover", v: "2026-11-27T10:00:00.000Z" };
 
 describe("signed media addresses", () => {
   afterEach(() => vi.unstubAllEnvs());

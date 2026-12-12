@@ -297,7 +297,7 @@ never break the layout:
   whatever you type);
 - the dates and order of things, except the case studies' order: the
   **Order** of each **Kind** = Work row sets which are in the Selected Work
-  book and where ([README](../README.md#selected-work-the-book-on-the-homepage)).
+  book and where ([selected-work.md](selected-work.md#order-set-in-notion)).
 
 Each piece of words is its own slot. On the privacy page, for example, the bold
 "Log Data:" (`privacy.collect.logData.label`) and the sentence after it
@@ -574,7 +574,7 @@ adds no Site Copy row for a slot it fills.
 names no chapter leaves the work where the code files it.
 
 **Order** puts a case study in the book
-([README](../README.md#selected-work-the-book-on-the-homepage)); **Desktop
+([selected-work.md](selected-work.md#order-set-in-notion)); **Desktop
 Image** and **Mobile Image** are its pictures (below). Every piece of work
 has a case study at `/work/<slug>`, so the site does not read **Case
 Study**: it is ticked on every Work row as a record. A Selected Work study's

@@ -18,6 +18,7 @@
     "notion:page-body": "vite-node --config vitest.config.ts scripts/cli.ts -- notion-page-body",
     "frames": "vite-node --config vitest.config.ts scripts/cli.ts -- frames",
     "pictures": "vite-node --config vitest.config.ts scripts/cli.ts -- pictures",
+    "readme-images": "vite-node --config vitest.config.ts scripts/cli.ts -- readme-images",
     "season:tokens": "vite-node --config vitest.config.ts scripts/cli.ts -- season-tokens",
     "season:lights": "vite-node --config vitest.config.ts scripts/cli.ts -- season-lights",
     "brand": "vite-node --config vitest.config.ts scripts/cli.ts -- brand",

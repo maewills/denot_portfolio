@@ -10,7 +10,7 @@ import { AnalyticsRecorder, acceptAll } from "./support/analytics";
  * when it was not the site and not the visitor: a browser extension, real
  * and loaded into a real Chromium. The three ways one can reload a page
  * read three different ways, which is what makes the event worth reading
- * (README.md, "Why did a page reload?").
+ * (docs/analytics.md, "Why did a page reload?").
  *
  * The extension is written out for the test: on a page of the site, once
  * analytics have been accepted, it reloads the page the way sessionStorage's

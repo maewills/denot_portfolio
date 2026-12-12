@@ -101,7 +101,7 @@ ones:
   is used instead.
 - **Work**: a piece of work, by its **Slug**. Its **Order** is the place of
   its case study in the Selected Work book (empty: not in the book; see
-  "Order, set in Notion" in the [README](../README.md#selected-work-the-book-on-the-homepage)),
+  "Order, set in Notion" in [selected-work.md](selected-work.md#order-set-in-notion)),
   its **Desktop Image** and **Mobile Image** are the pictures in its
   computer and phone frames wherever it is shown, and its **Title**, **Work
   Type**, **Description**, **Year**, **Role**, **Client**, **Link** and

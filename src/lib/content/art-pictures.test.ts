@@ -20,7 +20,7 @@ import type { MediaRef } from "@/lib/notion/types";
 import { chapterPictures } from "./art-pictures";
 import { artJsonLd } from "@/lib/seo/jsonld";
 
-const ID = "4296f6cc-b2c1-8172-984a-c3dd621e2dc3";
+const ID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
 const ref = (prop: string, index = 0, more: Partial<MediaRef> = {}): MediaRef => ({ owner: "page", id: ID, field: "prop", prop, index, v: `v${index}`, ...more });
 
 /** A picture of this many pixels, as a file host sends it. */
@@ -33,7 +33,7 @@ const asked: string[] = [];
 beforeEach(() => {
   vi.stubEnv("MEDIA_SIGNING_KEY", "a key for the tests");
   vi.stubEnv("NOTION_TOKEN", "ntn_test");
-  vi.stubEnv("NOTION_DATABASE_ID", "1046f6ccb2c1826d8f6601b419bf949b");
+  vi.stubEnv("NOTION_DATABASE_ID", "1234567890ab4cde8f0123456789abcd");
   files = {};
   asked.length = 0;
   outbound.send = async (url) => {

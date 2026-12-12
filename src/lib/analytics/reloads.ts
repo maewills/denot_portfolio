@@ -21,8 +21,8 @@
  *   the page, and not the visitor's hands.
  *
  * Each of those was checked in a real Chrome, with a real extension, real
- * key presses and a real click on its reload button (README.md, "Why did a
- * page reload?").
+ * key presses and a real click on its reload button (docs/analytics.md, "Why did
+ * a page reload?").
  *
  * Kept, and sent, only with analytics accepted.
  */
