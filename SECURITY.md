@@ -38,5 +38,6 @@ releases to patch.
 ## What's already in place
 
 The security headers, the analytics proxy and the picture route's checks
-are in [docs/performance.md](docs/performance.md), and the README's
-[How this was made](README.md#how-this-was-made) lists the last review.
+are in [docs/performance.md](docs/performance.md). The last review is
+[maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116):
+each finding fixed, with a test shown to catch it.

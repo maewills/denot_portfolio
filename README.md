@@ -69,11 +69,12 @@ The visitor’s season preference is kept in their browser. For the details of h
 
 For a deeper look at how the site works:
 
-- `CLAUDE.md`: The standing rules and the reasons behind them
-- `Architecture`: How the site is structured
-- `Site copy and Notion`: How site content is managed in Notion
-- `Field Notes`: How the Field Notes section works
-- `Seasons`: How the seasonal experience works
+- [CLAUDE.md](CLAUDE.md): The standing rules and the reasons behind them
+- [Architecture](docs/architecture.md): How the site is structured
+- [Site copy and Notion](docs/site-copy.md): How site content is managed in Notion
+- [Field Notes](docs/field-notes.md): How the Field Notes section works
+- [Seasons](docs/seasons.md): How the seasonal experience works
+- [Development](docs/development.md): How to run the site, its settings, its checks, and every doc
 
 ## Accessibility
 
