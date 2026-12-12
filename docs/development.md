@@ -80,6 +80,9 @@ What else holds every change:
 
 - a test is checked by breaking the code it covers and watching it fail;
 - the docs change with the code, and say why each rule exists;
+- LICENSE repeats the README's Copyright word for word, so GitHub shows
+  the terms beside the repository, and package.json gives no licence
+  (`UNLICENSED`); change them together (`src/lib/licence.test.ts`);
 - Dependabot proposes dependency updates weekly, each at least two weeks old
   ([`.github/dependabot.yml`](../.github/dependabot.yml));
 - the last security review's findings were each fixed with a test shown to
