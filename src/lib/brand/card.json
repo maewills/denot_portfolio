@@ -1,0 +1,5 @@
+{
+  "kicker": { "slot": "links.ui.home", "family": "Ysabeau Office", "weight": 500, "size": 19, "tracking": 0.26, "uppercase": true },
+  "title": { "slot": "hero.title", "family": "Fraunces", "weight": 400, "size": 212, "tracking": -0.03, "uppercase": false },
+  "subtitle": { "slot": "hero.subtitle", "family": "Fraunces", "weight": 400, "size": 58, "tracking": -0.03, "uppercase": false }
+}

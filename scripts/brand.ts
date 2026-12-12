@@ -1,8 +1,9 @@
 /**
  * Draws the bookplate stamp into the logo files (public/brand) and the
  * site's icons (src/app/icon.svg, favicon.ico, apple-icon.png), from the
- * stamp on the site, and notes what each picture was drawn from in
- * src/lib/brand/manifest.json, so a test can tell when one is stale.
+ * stamp on the site, and the repo's card (public/brand/denot-social-preview.jpg)
+ * from the home page's first screen, and notes what each picture was drawn
+ * from in src/lib/brand/manifest.json, so a test can tell when one is stale.
  *
  *   npm run brand              # write every file
  *   npm run brand -- --check   # change nothing; fail if a file is missing or stale
@@ -30,13 +31,14 @@ const ROOT = path.resolve(__dirname, "..");
 const OVERSAMPLE_BELOW = 256;
 const OVERSAMPLE = 4;
 
-/** A file's drawing as a square PNG, `size` pixels across, on a transparent ground. */
-async function picture(page: Page, file: BrandFile, size: number): Promise<Buffer> {
-  const drawn = size < OVERSAMPLE_BELOW ? size * OVERSAMPLE : size;
-  await page.setViewportSize({ width: drawn, height: drawn });
-  await page.setContent(`<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>${file.svg(drawn)}`);
+/** A file's drawing as a PNG, `size` pixels across (and `height` high: square unless said), on a transparent ground. */
+async function picture(page: Page, file: BrandFile, size: number, height = size): Promise<Buffer> {
+  const over = size < OVERSAMPLE_BELOW ? OVERSAMPLE : 1;
+  await page.setViewportSize({ width: size * over, height: height * over });
+  // setContent waits for the page's load, so the card's landscape is in before the shot.
+  await page.setContent(`<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>${file.svg(size * over)}`);
   const shot = sharp(await page.screenshot({ omitBackground: true, type: "png" }));
-  return (drawn === size ? shot : shot.resize(size, size, { kernel: "lanczos3" })).png({ compressionLevel: 9 }).toBuffer();
+  return (over === 1 ? shot : shot.resize(size, height, { kernel: "lanczos3" })).png({ compressionLevel: 9 }).toBuffer();
 }
 
 async function contents(page: Page, file: BrandFile): Promise<Buffer> {
@@ -50,6 +52,12 @@ async function contents(page: Page, file: BrandFile): Promise<Buffer> {
       for (const size of file.sizes) images.push({ size, png: await picture(page, file, size) });
       return icoFrom(images);
     }
+    case "jpg":
+      // mozjpeg, with colour at full detail (no 4:2:0 subsampling) so the type keeps its edges.
+      return sharp(await picture(page, file, file.width, file.height))
+        .flatten()
+        .jpeg({ quality: file.quality, chromaSubsampling: "4:4:4", mozjpeg: true })
+        .toBuffer();
   }
 }
 

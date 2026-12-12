@@ -953,11 +953,12 @@ test.describe("Denot's mark", { tag: "@smoke" }, () => {
     }
   });
 
-  test("the logo files are there to download", async ({ request }) => {
-    for (const name of ["denot-stamp.svg", "denot-stamp-inked.svg", "denot-stamp-reversed.svg", "denot-stamp.png", "denot-stamp-inked.png", "denot-stamp-reversed.png", "denot-stamp-avatar.png"]) {
+  test("the logo files, and the repo's card, are there to download", async ({ request }) => {
+    const TYPES = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg" } as Record<string, string>;
+    for (const name of ["denot-stamp.svg", "denot-stamp-inked.svg", "denot-stamp-reversed.svg", "denot-stamp.png", "denot-stamp-inked.png", "denot-stamp-reversed.png", "denot-stamp-avatar.png", "denot-social-preview.jpg"]) {
       const response = await request.get(`/brand/${name}`);
       expect(response.status(), name).toBe(200);
-      expect(response.headers()["content-type"], name).toContain(name.endsWith(".svg") ? "image/svg+xml" : "image/png");
+      expect(response.headers()["content-type"], name).toContain(TYPES[name.split(".").pop()!]);
     }
   });
 });

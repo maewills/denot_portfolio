@@ -13,8 +13,9 @@ export const MANIFEST_PATH = "src/lib/brand/manifest.json";
 /** Each picture's path, and what it was drawn from. */
 export type Manifest = Record<string, string>;
 
-/** A picture's drawing at each size it holds, as one short hash. */
+/** A picture's drawing at each size it holds, as one short hash (a JPEG's with its quality). */
 export function drawnFrom(file: BrandFile): string {
-  const sizes = file.kind === "png" ? [file.size] : file.kind === "ico" ? file.sizes : [];
-  return sourceHash(sizes.map((size) => `${size}\n${file.svg(size)}`).join("\n"));
+  const sizes = file.kind === "png" ? [file.size] : file.kind === "ico" ? file.sizes : file.kind === "jpg" ? [file.width] : [];
+  const drawing = sizes.map((size) => `${size}\n${file.svg(size)}`).join("\n");
+  return sourceHash(file.kind === "jpg" ? `quality ${file.quality}\n${drawing}` : drawing);
 }
