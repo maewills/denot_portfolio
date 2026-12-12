@@ -5,7 +5,10 @@ privately first, so it can be fixed before anyone else knows about it.
 
 ## Reporting it
 
-Email **hello@denot.app** with:
+Use GitHub's private form:
+[Report a vulnerability](https://github.com/maewills/denot_portfolio/security/advisories/new)
+(Security tab). Only you and I can see it. Or email **hello@denot.app**.
+Either way, say:
 
 - what you found and where (a page, a route or a file);
 - how to make it happen;

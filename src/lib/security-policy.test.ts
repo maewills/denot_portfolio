@@ -1,8 +1,10 @@
 // @vitest-environment node
 /**
  * SECURITY.md is the page GitHub's Security tab shows a stranger who has found
- * a hole. It must send them somewhere that answers: the site's own public
- * address, and no other, and it must name the routes the site really has.
+ * a hole. It must send them somewhere that answers: GitHub's private form for
+ * this repository (private vulnerability reporting is on in its settings) or
+ * the site's own public address, and no other, and it must name the routes
+ * the site really has.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -34,6 +36,10 @@ describe("SECURITY.md", () => {
       if (route === "/ingest") expect(readFileSync(path.join(ROOT, "next.config.ts"), "utf8"), route).toContain("source: `/ingest/");
       else expect(existsSync(path.join(ROOT, ROUTE_FILES[route] ?? "missing")), route).toBe(true);
     }
+  });
+
+  it("offers GitHub's private report form for this repository", () => {
+    expect(POLICY).toContain("(https://github.com/maewills/denot_portfolio/security/advisories/new)");
   });
 
   it("asks for a private report, never a public issue", () => {
