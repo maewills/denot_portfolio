@@ -4,7 +4,7 @@
  *
  *   npm run readme-images                                # from denot.app
  *   npm run readme-images -- --url http://localhost:3002 # from another site
- *   npm run readme-images -- book                        # only those whose path holds a word
+ *   npm run readme-images -- season                      # only those whose path holds a word
  *
  * The visitor has answered the cookie banner "Essential Only", so nothing is
  * counted, and has put the season bookmark away, as `returning()` in
@@ -137,7 +137,7 @@ async function take(browser: Browser, site: string, picture: ReadmePicture): Pro
     await picturesLoaded(page);
     shot = await page.screenshot({ type: "png" });
   } else {
-    const part = picture.shot === "book" ? page.locator("#work") : await mostFramed(page);
+    const part = await mostFramed(page);
     await part.scrollIntoViewIfNeeded();
     await page.waitForTimeout(ARRIVE_MS);
     await picturesLoaded(part);

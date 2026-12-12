@@ -60,7 +60,7 @@ and selection (`src/lib/field-notes`) and the block renderer
    Connections, and add it.
 
 That is everything a working blog needs. Every other setting is optional
-([the README's Settings](../README.md#settings) lists them all):
+([Settings](development.md#settings) lists them all):
 
 | Setting | What it is for |
 |---|---|

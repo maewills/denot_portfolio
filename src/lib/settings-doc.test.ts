@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * The README's Settings table is the one list of what the site can be set
- * with (on Vercel, or in .env.local). It must name every setting the code
+ * The Settings table in docs/development.md is the one list of what the
+ * site can be set with (on Vercel, or in .env.local). It must name every setting the code
  * reads, and nothing the code no longer reads, or a deploy goes without a
  * setting nobody knew about.
  */
@@ -32,12 +32,12 @@ function read(): Set<string> {
   return new Set(names.filter((name) => !PLATFORM.has(name)));
 }
 
-/** The README's Settings section, to the next heading. */
-const SECTION = /^### Settings\n([\s\S]*?)^#{2,3} /m.exec(readFileSync(path.join(ROOT, "README.md"), "utf8"))?.[1] ?? "";
+/** The Settings section of docs/development.md, to the next heading. */
+const SECTION = /^## Settings\n([\s\S]*?)^## /m.exec(readFileSync(path.join(ROOT, "docs/development.md"), "utf8"))?.[1] ?? "";
 /** Every setting it names; a prefix (`NEXT_PUBLIC_`) is not one. */
 const named = new Set([...SECTION.matchAll(/`([A-Z][A-Z0-9_]{2,})`/g)].map(([, name]) => name).filter((name) => !name.endsWith("_")));
 
-describe("the README's Settings", () => {
+describe("the Settings in docs/development.md", () => {
   it("is there", () => {
     expect(SECTION).toContain("| Setting |");
   });

@@ -5,214 +5,43 @@
 Next.js 16 (App Router) site for Denot, deployed on Vercel. Live at
 [denot.app](https://denot.app).
 
-## How this was made
+### AppCraft for the strange.
 
-Megan Aileen Williams designed and directed this site, and decides every
-word on it. The code was written with
-[Claude Code](https://claude.com/claude-code), Anthropic's AI coding agent,
-to the standards she set.
+Denot is my maker-minded indie studio for custom apps, story-led sites, and digital worlds.
 
-It started in August as a small Next.js site, and on 30 November moved onto
-[REPO THEM](https://github.com/maewills/repo-them-cms), her own public
-template for sites written in Notion.
+This repository is home to denot.app: my studio website and portfolio. It brings together my work in product design, development, writing, and art, with a taste for the vintage, the uncanny, and a little mystery.
 
-Hers:
+[Visit Denot](https://denot.app) · [Explore the work](https://denot.app/work) · [Read Field Notes](https://denot.app/field-notes)
 
-- what the site is and who it is for, how it looks and moves, and what it
-  says (the words live in Notion, where she edits them);
-- the storybook artwork and the landscapes: her designs, made in
-  [Recraft](https://www.recraft.ai) from vintage Halloween and storybook
-  references, and curated into one set;
-- the rules every change is held to, each written down with its reason in
-  [`CLAUDE.md`](CLAUDE.md);
-- what ships: every change comes in as a pull request, checked by CI, and
-  goes live when she merges it.
+## Powered by REPO THEM
 
-Claude's: the code, its tests and its docs, proposals for how to build each
-piece, and running the checks.
+Denot started as a small Next.js site in August 2026. On 30 November, I upgraded it to use [REPO THEM](https://github.com/maewills/repo-them-cms), my open-source template for websites written in Notion, and updated the seasons and site copy. I can now edit the words in Notion and see the changes on the site without a new deployment.
 
-The site changes without a deploy (every word is edited live in Notion) and
-turns through four seasons, each with its own colours and motion. What keeps
-that safe:
+REPO THEM is a separate project that others can use for their own sites. Its [repository](https://github.com/maewills/repo-them-cms) includes the template, documentation, and setup instructions.
 
-- every pull request runs types, lint, the unit tests and an end-to-end
-  smoke set, and the whole end-to-end suite runs every night, checking every
-  page for accessibility in all four seasons on a phone and a laptop
-  ([`.github/workflows/checks.yml`](.github/workflows/checks.yml));
-- a test is checked by breaking the code it covers and watching it fail;
-- the docs in [`docs/`](docs) change with the code, and say why each rule
-  exists;
-- Dependabot proposes dependency updates weekly, each at least two weeks old
-  ([`.github/dependabot.yml`](.github/dependabot.yml));
-- pages are built to WCAG 2.2 AA, analytics wait for a visitor's yes, and a
-  film loads its player only when play is pressed.
+## How it was made
 
-Where to start:
+I’m Megan Aileen Williams. I designed and directed Denot, from its structure and seasonal details to its visual world. I created the storybook artwork and landscapes in Recraft, drawing on my imagination and references from vintage Halloween and storybooks.
 
-- [`CLAUDE.md`](CLAUDE.md): the standing rules, each with its reason;
-- [`docs/accessibility.md`](docs/accessibility.md): the standard, what
-  checks it, and what a person still has to check;
-- [maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116):
-  a security review's findings, fixed, each with a test shown to catch it;
-- [`docs/seasons.md`](docs/seasons.md): how four seasons share one set of
-  pages.
+I used Claude Code to write the code and reviewed the work against the standards I set. I make the creative and development decisions and am responsible for the finished site.
 
-## Running it
+Denot is built with Next.js and TypeScript, uses Notion for content, and is deployed on Vercel.
 
-```bash
-npm install
-npm run dev          # http://localhost:3002
-npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests: analytics, Field Notes, site copy, Selected Work, the pages about Megan and the frames on Art (Playwright, builds the site)
-npm run test:e2e:smoke  # the end-to-end smoke set a pull request runs (tests tagged @smoke)
-npm run notion:fake  # a stand-in Notion with sample notes, for working on Field Notes
-npm run notion:seed-copy -- --dry-run   # what the Notion database is missing of the site's words
-npm run frames       # render the Art page's carved wooden frames (docs/frames.md)
-npm run brand        # draw the logo files and the favicons from the bookplate stamp (docs/brand.md)
-npm run pictures     # encode the landscapes, the moon, autumn's leaves and piles and the slider's sign to WebP (docs/performance.md)
-npm run links:scene  # cut the landscape behind /links into parallax layers (docs/links.md; needs Python with Pillow, NumPy, SciPy)
-npm run readme-images  # photograph the site for this README, from denot.app or --url (docs/images)
-npm run build
-```
+## A closer look
 
-The TypeScript scripts (`frames`, `brand`, `pictures`, `readme-images`, `season:*`,
-`notion:seed-copy`, `notion:page-body`) all start from `scripts/cli.ts`, which names the script
-to run; each script only exports its `main`, so a test can import it safely.
+- **A portfolio in the form of a book.** Selected projects sit across illustrated spreads, with pages you can turn and case studies you can open and share.
+- **Made to be explored.** From carved frames on the Art page to a layered landscape on the links page, the details are part of the experience.
+- **Built with care.** The site includes reduced-motion support, accessibility checks, Playwright end-to-end tests, and opt-in analytics.
 
-### Settings
+## Four seasons
 
-None is needed to build: without the Notion pair, Field Notes is empty and
-every word comes from the code. On Vercel they go under Settings,
-Environment Variables; on your own machine, in `.env.local` (git ignores
-every `.env` file).
+Denot opens in autumn, the season it was first drawn in. Visitors can use the picker in the navigation to explore winter, spring, and summer, each with its own colours, landscapes, and details.
 
-| Setting | What it is for | More |
-| --- | --- | --- |
-| `NOTION_TOKEN` | The Notion integration's secret, with Read content only. Server-only: never prefix it with `NEXT_PUBLIC_` | [field-notes.md](docs/field-notes.md) |
-| `NOTION_DATABASE_ID` | The 🎃db database: its link (Share, Copy link) or its ID | [field-notes.md](docs/field-notes.md) |
-| `NOTION_WEBHOOK_SECRET` | Optional. Changes in seconds: the verification token Notion sends to `/api/notion-webhook` | [field-notes.md](docs/field-notes.md#updates-in-seconds-webhooks) |
-| `REVALIDATION_SECRET` | Optional. Changes in seconds from a Notion "Send webhook" automation, or by hand, through `/api/revalidate` | [field-notes.md](docs/field-notes.md#updates-in-seconds-webhooks) |
-| `MEDIA_SIGNING_KEY` | Optional. Signs picture addresses (`/media/…`); unset, a key is derived from `NOTION_TOKEN` | [field-notes.md](docs/field-notes.md) |
-| `NOTION_SEED_TOKEN` | Only for `npm run notion:seed-copy`, on your own machine: an integration with Insert content, so the site's own token stays read-only. Never on Vercel | [site-copy.md](docs/site-copy.md) |
-| `NEXT_PUBLIC_ANALYTICS_FORCE` | `true` runs analytics on localhost; otherwise they run on denot.app only | [analytics.md](docs/analytics.md) |
-| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional. The codes Google Search Console and Bing Webmaster Tools give (HTML tag method); unset, no tag is written | [seo.md](docs/seo.md) |
+Outside autumn, a paper bookmark offers to change the site to the season outside. Once a visitor changes season, future visits follow the seasons where they are. They can still preview another season whenever they like.
 
-The tests set their own stand-ins (`NOTION_API_BASE_URL`,
-`POSTHOG_INGEST_STAND_IN`, `BANDCAMP_STAND_IN`); never set those on a live
-deployment. `src/lib/settings-doc.test.ts` fails when the code reads a
-setting this table doesn't name, or the table names one the code no longer
-reads.
+There’s a little more to find: the lightbulb in the corner of the home page switches on festive details, from glowing jack-o’-lanterns and a bat in autumn to winter lights, spring lanterns, and summer fireflies.
 
-Where the code lives, and which way its packages may import one another:
-**[docs/architecture.md](docs/architecture.md)**. Components no page draws
-any more, and the commit to bring each back: [docs/retired.md](docs/retired.md).
-
-CI (`.github/workflows/checks.yml`) runs the types, lint and unit tests on every pull request and every push to main (a branch is checked through its pull request, so each check shows once). A pull request also runs the end-to-end smoke set: the tests tagged `@smoke` (every page, consent and analytics, what Notion sets, the book), about three minutes, as long as the unit tests, so a pull request is checked in minutes. The whole suite, some fifteen minutes, runs every night on main and by hand (Actions, Checks, Run workflow, on any branch; its result shows on that branch's pull request). A draft pull request runs the unit tests alone. One that changes only the docs runs both, since the unit tests read the docs (their links, the README's pictures, the security policy). On GitHub, a ruleset keeps `main` to pull requests whose two checks pass (Types, lint and unit tests; End-to-end (smoke)), with no force pushes and no deleting it. The suite needs no secrets: it builds against the stand-in Notion and PostHog. When it fails, what failed is kept as the run's `e2e-results` artifact for a week.
-
-## Every word is edited in Notion
-
-Every word on the site is a **Site Copy** row in the **🎃db** Notion
-database. That includes page titles, share text and share pictures, the
-privacy and terms pages. Change a row's **Text** and
-the site follows within a minute, with no deploy.
-
-An unticked row, or no row, shows the words in the code, so the site never
-goes blank. **[docs/site-copy.md](docs/site-copy.md)** covers:
-
-- finding a slot;
-- what is safe to empty;
-- the `{blanks}`;
-- share pictures;
-- seeding the database;
-- adding a slot.
-
-## The pages about Megan
-
-The site says who made it: [About](https://denot.app/about),
-[CV](https://denot.app/cv), [Work](https://denot.app/work),
-[Art](https://denot.app/art), a link-in-bio page at
-[/links](https://denot.app/links) and a way to back the work at
-[/sponsor](https://denot.app/sponsor) (once `/support`, which still leads there): a coffee through Ko-fi
-or GitHub Sponsors (each shown once its address is in the Link of its
-`support.way.*` row, Ko-fi's button opening Ko-fi's own panel in a popup), GitHub Sponsors to back
-REPO THEM (no button opens an email), and a way to get involved with The Dead Good Club (become a member, or donate) and Mobile Free
-Mondays (take the pledge). They are written so that Google and AI
-assistants can recognise **Megan Aileen Williams** as a founder, builder,
-designer and artist.
-
-Their words are Site Copy rows like every other (`profile.`, `cv.`,
-`portfolio.`, `art.`, `links.`, `support.`), with the fallback in
-`src/lib/site/`. Megan's portrait, job title and bio are her **Person** row
-in Notion ([docs/field-notes.md](docs/field-notes.md#people)). The site's own
-words carry no em dashes; a Field Note keeps every dash as written
-([docs/site-copy.md](docs/site-copy.md)).
-
-[![A chapter of the Art page: two of Birdie Jung's tracks, each hung in a carved wooden frame of its own, one near black and one carved with leaves, beside the chapter's name and a link to Bandcamp](docs/images/art-frames.webp)](https://denot.app/art)
-
-On [Art](https://denot.app/art) every picture hangs in a carved wooden frame
-of its own: oak, walnut, mahogany, ebonised pear, chestnut, cherry, pine and
-a walnut oval. Midori Note's film and each of Birdie Jung's tracks hang in
-one too, played from YouTube or Bandcamp only when pressed. Pictures uploaded
-to a chapter's Art row in Notion hang in place of the code's drawings
-([docs/site-copy.md](docs/site-copy.md#pictures-of-the-work-and-the-art)).
-The frames are drawn in code and rendered to pictures with `npm run frames`;
-**[docs/frames.md](docs/frames.md)** covers changing one and adding one.
-
-The link-in-bio page stands in the home page's opening landscape, cut into
-five layers that move in parallax with the mouse, an Android phone's tilt
-and the scroll; its buttons are slips of paper that deal in and catch the
-light. **[docs/links.md](docs/links.md)** covers what moves and how.
-
-Denot's logo is the purple bookplate stamp, **From the library of · Denot ·
-London**, which is also the favicon and the home-screen icon. The logo files
-are in `public/brand` (served at `denot.app/brand/`);
-**[docs/brand.md](docs/brand.md)** covers what each file is for and how to
-change the stamp.
-
-**[docs/seo.md](docs/seo.md)** covers changing a fact, adding pictures, the
-rules the site keeps (one public email address, no figures for client work)
-and the steps only Megan can take.
-
-## Field Notes (the blog, written in Notion)
-
-[denot.app/field-notes](https://denot.app/field-notes) is written in Notion, using
-[REPO THEM](https://github.com/maewills/repo-them-cms)'s Notion system. To add a note:
-
-1. In the **🎃db** database, add a row with **Kind = Post**.
-2. Write it.
-3. Tick **Published**.
-
-It is on the site within a minute, or within seconds with a webhook. A future
-**Published Date** schedules it. The intro line under the heading is the
-`field-notes.intro` Site Copy row. Pictures, code, maths, video, tables and
-the rest are drawn in the site's own style.
-
-The site needs two Vercel settings, `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
-Without them, Field Notes is simply empty and every word comes from the code.
-**[docs/field-notes.md](docs/field-notes.md)** covers:
-
-- setting it up;
-- every property;
-- alt text;
-- webhooks;
-- troubleshooting.
-
-[Settings](#settings) lists every setting.
-
-## Selected Work (the book on the homepage)
-
-[![The Selected Work book open at its first spread: Starboard Manifest's home screen on a laptop and a phone on the left page, beside a vintage storybook girl dressed as a witch, with a black cat, and its name, line and problem on the right page, with the page numbers I to VI underneath](docs/images/book.webp)](https://denot.app/#work)
-
-The `#work` section is a book that fills the section: each project is a spread
-(one page on a phone) and moving between projects turns a page, by a click, a
-drag or swipe, the arrow keys or the controls underneath. "Read the case
-study" opens `/work/<id>`: as a panel over the book when clicked from the
-site, and as a full page when the address is opened directly. Every word, the
-book's order and each project's screenshots are set in Notion.
-**[docs/selected-work.md](docs/selected-work.md)** covers the words, the
-order, adding a project or other work, screenshots, links out and the code.
-
-## Seasons
+The visitor’s season preference is kept in their browser. For the details of how it all works, see [Seasons](https://github.com/maewills/denot_portfolio/blob/main/docs/seasons.md).
 
 <table>
   <tr>
@@ -225,43 +54,27 @@ order, adding a project or other work, screenshots, links out and the code.
   </tr>
 </table>
 
-The site opens in autumn, exactly as it was drawn. A picker in the nav
-lets a visitor switch to winter, spring or summer, and a **Festive**
-switch, the lightbulb in the home page's corner, adds decorations inside
-the landscapes (a pair of eyes in the trees, glowing jack-o'-lanterns and a
-bat in autumn; Christmas lights blinking in a pattern; a tree in heavy
-blossom lit as for yozakura, with paper lanterns and glittering dew;
-fireflies). Outside autumn, a vintage bookmark under the picker offers
-today's season once; a visitor who changes season then opens every visit in
-the season outside. It is all kept in the visitor's browser and never sent
-anywhere.
+## More to explore
 
-- **Autumn never changes.** Every colour is a token whose autumn value is the
-  literal it replaced; other seasons override tokens. Tests hold this.
-- **Colours** per season are in `src/lib/season/tokens/palette.ts`. After changing
-  one, or adding a colour token, run `npm run season:tokens`.
-- **Your own artwork** (seasonal piles, character outfits, landscapes) drops
-  in without code changes beyond listing the file.
+- [About](https://denot.app/about): Who I am, what I do, and the ideas behind my work.
+- [CV](https://denot.app/cv): My experience, skills, and selected work.
+- [Work](https://denot.app/work): Projects and case studies across design and development.
+- [Art](https://denot.app/art): My creative work, from drawing and fiction to music and film.
+- [Links](https://denot.app/links): A little landscape of places to find me.
+- [Sponsor](https://denot.app/sponsor): Ways to support my work and get involved with The Dead Good Club and Mobile Free Mondays.
 
-[docs/seasons.md](docs/seasons.md) explains all of it: what a visitor sees,
-previewing and following the seasons, what each season changes, and how.
+[![A chapter of the Art page: two of Birdie Jung's tracks, each hung in a carved wooden frame of its own, one near black and one carved with leaves, beside the chapter's name and a link to Bandcamp](docs/images/art-frames.webp)](https://denot.app/art)
 
-## The nav
+## Documentation
 
-Four links at the centre of the page on a desktop; on a phone, a menu that
-opens as one full-height sheet laid out as a book's contents page, set to
-the left, with a floral sprig in each corner and the season picker under the
-chapters, ruled off as they are. **[docs/nav.md](docs/nav.md)** covers both.
+For a deeper look at how the site works:
 
-## Entrances
-
-What script brings in (the home page's opening, the nav, the sections and
-pages whose words rise into view) is unseen from the very first paint, so
-nothing shows, goes and comes back: not on a first load, and not when the
-home page starts again in a new season. With reduced motion, with scripting
-off, or if script never arrives, the page is simply there.
-**[docs/entrances.md](docs/entrances.md)** covers how it works and how to
-add something that comes in by script.
+- [CLAUDE.md](CLAUDE.md): The standing rules and the reasons behind them
+- [Architecture](docs/architecture.md): How the site is structured
+- [Site copy and Notion](docs/site-copy.md): How site content is managed in Notion
+- [Field Notes](docs/field-notes.md): How the Field Notes section works
+- [Seasons](docs/seasons.md): How the seasonal experience works
+- [Development](docs/development.md): How to run the site, its settings, its checks, and every doc
 
 ## Accessibility
 
@@ -272,47 +85,11 @@ the words on them, and inks deep enough for whatever is behind them.
 **[docs/accessibility.md](docs/accessibility.md)** covers what is checked,
 what is let through on purpose, and what a person still has to check.
 
-## Type
+## Say hello
 
-Three typefaces, all served from denot.app itself: **Fraunces** for display,
-**Ysabeau Office** for body and UI, and **Reenie Beanie** for the few
-pencilled words. They are fetched from Google Fonts once, at build time, and
-shipped with the site, so no visitor's browser asks Google for anything.
-**[docs/type.md](docs/type.md)** covers how they are set and how to add a
-weight, a style or an axis.
+I’m always interested in thoughtful projects with a point of view.
 
-## Analytics
-
-Two tools, PostHog (EU Cloud) and Google Analytics 4, both **opt-in**:
-nothing loads, no cookies are set and nothing is sent until a visitor clicks
-**Accept All** in the cookie banner, and "Cookie settings" takes it back,
-deleting what either tool kept. Data is sent from denot.app only, and
-PostHog's traffic goes through the site's own `/ingest`.
-**[docs/analytics.md](docs/analytics.md)** covers how consent behaves, every
-custom event, the one-time dashboard setup, checking it works, telling who
-reloaded a page, and the tests.
-
-## The docs
-
-| Doc | What it covers |
-| --- | --- |
-| [architecture.md](docs/architecture.md) | Where the code lives, and which way its packages may import one another |
-| [site-copy.md](docs/site-copy.md) | Every word in Notion: finding a slot, what is safe to empty, adding a slot |
-| [field-notes.md](docs/field-notes.md) | The blog: setting it up, every property, webhooks, troubleshooting |
-| [selected-work.md](docs/selected-work.md) | The book on the homepage, its order and its case studies |
-| [seasons.md](docs/seasons.md) | The four seasons and Festive: what each changes and how |
-| [frames.md](docs/frames.md) | The Art page's carved wooden frames |
-| [links.md](docs/links.md) | The link-in-bio page's parallax landscape |
-| [brand.md](docs/brand.md) | The bookplate stamp, the logo files and the icons |
-| [nav.md](docs/nav.md) | The nav on a desktop and the contents-page menu on a phone |
-| [entrances.md](docs/entrances.md) | What comes in by script, without a flash |
-| [title-flight.md](docs/title-flight.md) | The home page's title, which flies up into the nav on the first scroll |
-| [type.md](docs/type.md) | The three typefaces, served from the site itself |
-| [accessibility.md](docs/accessibility.md) | WCAG 2.2 AA: what is checked, and what a person still has to check |
-| [performance.md](docs/performance.md) | Pictures, fonts, the security headers, the analytics proxy, and what was measured |
-| [analytics.md](docs/analytics.md) | PostHog and GA4, consent, every custom event |
-| [seo.md](docs/seo.md) | What search engines and assistants are told, and the rules the site keeps |
-| [retired.md](docs/retired.md) | Components no page draws any more, and how to bring one back |
+hello@denot.app
 
 ## Copyright
 

@@ -65,6 +65,18 @@ describe("links between the README and the docs", () => {
     expect(FILES.map((file) => path.relative(ROOT, file))).toEqual(expect.arrayContaining(["README.md", "docs/analytics.md", "docs/seasons.md"]));
   });
 
+  it("leaves no doc that the README cannot lead to", () => {
+    const reached = new Set([path.join(ROOT, "README.md")]);
+    for (const file of reached) {
+      if (!file.endsWith(".md") || !existsSync(file) || statSync(file).isDirectory()) continue;
+      for (const target of links(file)) {
+        const where = target.split("#")[0];
+        if (where) reached.add(path.resolve(path.dirname(file), decodeURI(where)));
+      }
+    }
+    expect(FILES.filter((file) => !reached.has(file)).map((file) => path.relative(ROOT, file))).toEqual([]);
+  });
+
   for (const file of FILES) {
     it(`${path.relative(ROOT, file)} links only to what is there`, () => {
       const broken = links(file).filter((target) => {
