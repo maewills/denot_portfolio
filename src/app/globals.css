@@ -2020,7 +2020,8 @@ html[data-menu="open"] .cookie-pocket {
    (use-reading-pace.ts): each line numbered in roman, in the display face;
    one line at a time in full ink, its number stepped in, the rest faint; and
    down the margin a fine line, with a pumpkin thread drawn over it from the
-   top to the foot of the line being read. Reached, its lines rise one after
+   top to the foot of the line being read (on a phone, to the reading line
+   as the page scrolls). Reached, its lines rise one after
    another and the margin line is drawn down (use-seen.ts sets data-seen).
    With reduced motion, or no script, every line is in full ink with the
    whole thread beside it. */
@@ -2093,6 +2094,16 @@ html[data-menu="open"] .cookie-pocket {
 }
 .builds-item[data-read="now"]::before {
   translate: 2px 0;
+}
+/* On a phone the page's scroll reads it (use-reading-pace.ts, READ_BY_SCROLL):
+   the thread's tip is the reading line, pixel for pixel, with no easing
+   after it, and a line takes its ink as quickly as the scroll reaches it */
+.builds[data-pace="scroll"]::after {
+  transition: none;
+}
+.builds[data-pace="scroll"] .builds-words,
+.builds[data-pace="scroll"] .builds-item::before {
+  transition-duration: 0.3s;
 }
 .builds[data-seen="wait"]::before,
 .builds[data-seen="wait"]::after {

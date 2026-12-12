@@ -139,15 +139,28 @@ full ink and the rest faint, and runs a pumpkin thread down the margin to the
 foot of that line, moving on every 2.4 seconds while the list is on screen
 and the tab is open, from the last line back to the first. A line under the
 mouse (or tapped) is read at once and held until the pointer leaves the list.
-It sets `data-pace` and `--thread` on the list and `data-read` ("past",
-"now", "next") on each line; CSS does the rest. With reduced motion, no
-script or a single line it sets nothing: every line is in full ink, with the
-whole thread.
+On a phone (narrower than 768 px, `READ_BY_SCROLL`) the page's own scroll
+reads it instead, and nothing moves while the visitor does not: a reading
+line across the middle of the window (`READ_AT`) is the thread's tip, which
+follows it down the margin pixel for pixel, with no easing after it, and the
+line it is on is in full ink (each line reaching halfway across the gap to
+the next). Before the list reaches the reading line its first line is read
+and the thread has not begun; once the list has passed it, the last line is
+read with the whole thread. A tap holds nothing there. It listens to the
+scroll only while the list is on screen and measures once a frame; a phone
+turned, or a window narrowed past a phone's width, reads it the other way.
+(Until 12 December 2026 a phone read it at the pace too, on a clock of its
+own while the visitor scrolled past.)
+It sets `data-pace` (`""` at the pace, `"scroll"` by the scroll) and
+`--thread` on the list and `data-read` ("past", "now", "next") on each
+line; CSS does the rest. With reduced motion, no script or a single line
+it sets nothing: every line is in full ink, with the whole thread.
 
 The footer's marks move as the link-in-bio page's do ([links.md](links.md)):
 a press drops a ring of ink with the same `dropRipple`
 (`src/lib/motion/ripple.ts`). `e2e/flourishes.spec.ts` checks both pieces,
-and `use-reading-pace.test.tsx` the reading pace's every turn.
+and `use-reading-pace.test.tsx` the reading pace's every turn and the phone's
+reading by the scroll.
 
 ## Where the code is
 
