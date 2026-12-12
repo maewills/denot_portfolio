@@ -20,10 +20,9 @@ export const LIVE_SITE = "https://denot.app";
 /**
  * What is photographed:
  * - `window`: the window as the page opens, after its opening has played;
- * - `book`: the Selected Work section, its heading and the book's first spread;
  * - `chapter`: the Art page's chapter that hangs the most frames.
  */
-export type Shot = "window" | "book" | "chapter";
+export type Shot = "window" | "chapter";
 
 export type ReadmePicture = {
   /** From the repo's root. */
@@ -48,7 +47,6 @@ export const README_PICTURES: readonly ReadmePicture[] = [
   { path: "docs/images/season-winter.webp", page: "/", shot: "window", season: "winter", width: HALF },
   { path: "docs/images/season-spring.webp", page: "/", shot: "window", season: "spring", width: HALF },
   { path: "docs/images/season-summer.webp", page: "/", shot: "window", season: "summer", width: HALF },
-  { path: "docs/images/book.webp", page: "/", shot: "book", width: FULL },
   { path: "docs/images/art-frames.webp", page: "/art", shot: "chapter", width: FULL },
 ];
 
